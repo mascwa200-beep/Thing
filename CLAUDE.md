@@ -16447,3 +16447,93 @@ says it stood down. **Do NOT test with a real emergency call.**
 **Wave 4 (P1–P5) is complete** on draft PR #482 → `main`. Next: **Wave 5 — texts** (LCARS becomes the
 default SMS/MMS app, RCS off), a separate PR.
 
+
+### WORLD STATE — Phase 0: plan, decisions, staging (this session, branch `claude/world-state`)
+
+The owner sent the 135-page **World State** feature specification (v1.0, 28 Nov 2026: 415 requirement
+IDs, Phases 0–11) and asked: *"Make this a reality in my app but designed with the same visuals as the
+LCARS system purely for the aesthetic and not the functionality."* So the specification's behaviour is
+built as written, and the LCARS kit supplies only the look: no Star Trek behaviour or vocabulary.
+**Read `docs/world-state/PLAN.md` and `DECISIONS.md` before any World State work; they win over this
+section.**
+
+**The owner's answers (AskUserQuestion):**
+- **O-01, the backend:** GitHub Actions, as an hourly job in this repo.
+- **O-11, the model budget:** "Free", read as **$0**. Calls use GitHub Models through the workflow's own
+  `GITHUB_TOKEN` (`permissions: models: read`): no key, no account, nothing that can bill. Alert and
+  stop are both 0.
+- **O-02, the audience:** just the owner, so the free non-commercial sources are allowed.
+- **Where the work goes:** the new branch `claude/world-state`, stacked on Wave 4 at `8760b5a`.
+  ⚠️ **PR #482 (Wave 4) stays open: the owner refused its merge, so do not retry it.** After it merges,
+  `git merge --no-ff origin/main` into `claude/world-state` and retarget the draft PR to `main`.
+
+The deviations from the specification are recorded as DEV-01 to DEV-04 in DECISIONS.md: the LCARS kit,
+dark only, SQLite plus static `v1.` JSON plus hourly runs, and free-tier models (about 10–15 stories a
+day, not 80).
+
+**Where things live:**
+
+| Path | What |
+|---|---|
+| `docs/world-state/` | The specification (PDF plus `spec.txt`), PLAN, DECISIONS, and `audit/` (raw notes that PLAN supersedes) |
+| `worldstate-engine/` | A Kotlin/JVM `application`. Nothing depends on it, and no APK or MSI contains it. Commands: `health`, `publish`, `print-config` |
+| `worldstate-engine/src/main/resources/worldstate/config/` | `default.json` is generated from Appendix B.3 and must not be hand-edited; also `owner.json`, `staging.json` and `production.json` |
+| `tools/worldstate/extract_default_config.py` | Regenerates `default.json`; `--check` is run by CI |
+| `.github/workflows/world-state.yml` | Staging: test, build, `health`, `publish` to the `world-state-staging` prerelease |
+
+**Verified locally:**
+- 50 engine tests green under the kotlinc harness, with 0 compiler warnings.
+- **18 rules negative-tested.** Each perturbation was asserted to have matched the source exactly once,
+  against a baseline asserted green, restored by a shell `trap … EXIT` and byte-compared. All 18 came
+  back awake, each failing exactly the test written for it.
+- The CLI was run from the compiled classes. `health` with no token writes both payloads and records
+  the probe as SKIPPED; `publish` with no token refuses, with exit 3.
+
+**The rules worth not re-deriving.** Each is held by a test, and all 18 were negative-tested.
+- ⚠️ **`isWorldStateTag`** allows only `world-state(-[a-z0-9]+)*`. Both the configuration and the
+  publisher refuse any other tag, so the engine can never write over an app's `*-latest` release.
+- ⚠️ **`encodeDefaults = true` is load-bearing.** Without it, a field equal to its default (a $0 budget,
+  for example) is left out of the manifest.
+- **The manifest goes up last.** Each asset goes up as `name.next`, then the old asset is deleted, then
+  the new one is renamed into place. A reader therefore never sees a new manifest naming files that are
+  not there yet. One 422 on a rename is retried after 3 s.
+- **The layers** are default → owner → profile, and the profile wins, so staging is always $0. Objects
+  merge key by key; arrays and scalars replace; `_`-prefixed keys are notes and are dropped at every
+  depth.
+- **What the configuration refuses:** an unknown phase flag (a misspelt one cannot silently stay off), a
+  non-boolean flag, a non-number budget, and a profile naming the wrong environment.
+- **The budget rule:** `allows(estimate) = spent + estimate <= stop`. The state is STOPPED only when
+  `spent > 0`, so with stop = 0, free calls are allowed and any recorded cost stops spending.
+- **Probes never throw.** A refused or unreachable probe marks the run DEGRADED, and a skipped one does
+  not. The inference probe runs in staging only, because hourly in production would spend 48 requests a
+  day of the free quota. The token is redacted from every excerpt.
+- ⚠️ **`schedule:` and `workflow_dispatch` only run from the default branch.** Until a file is on `main`,
+  staging runs only on a push to `claude/world-state`. Phase 1's hourly production run needs a one-file
+  scheduler PR to `main`, and that is the owner's decision.
+
+**CI facts:**
+- `android-build.yml` ignores `docs/**`, `worldstate-engine/**`, `tools/worldstate/**` and
+  `world-state.yml`, so engine-only and docs-only commits never republish the APK.
+- `settings.gradle.kts` is NOT ignored and never may be. Registering the module therefore fired every
+  app build once, on the first push.
+- The android build configures every project without `--configure-on-demand`, under Java 17. That
+  includes this module and its `jvmToolchain(21)`, which is safe for the reason `:desktop` is: the
+  toolchain is resolved only when its tasks run.
+
+**Local verification, and the proxy trap.**
+- ⚠️ Gradle resolution through this container's proxy is unreliable: the same Maven URL alternates
+  between 404 and 200, Gradle caches each miss, and a failed resolve inside `compileKotlin` can crash
+  Gradle's own error rendering ("Cannot invoke List.get because path is null"). Do not burn a session
+  on it.
+- The fallback is to compile main and test sources with kotlinc from `/opt/gradle-8.14.3/lib`. That
+  needs the serialization compiler plugin plus the core and json runtime jars (1.7.3), fetched once
+  with curl. JUnit 4 then runs every `*Test`.
+- Assert that classes were actually produced: an empty grep over a run that never compiled looks
+  exactly like a pass.
+- CI is the gate for the build script itself.
+
+**Open items for the owner:**
+- Before Phase 1: create a free Guardian developer key and add it as the repo secret `GUARDIAN_API_KEY`.
+- At the end of Phase 1: approve the scheduler PR to `main`.
+- After a week of hourly runs, check Settings → Billing → Actions.
+- To pause everything, set the repo variable `WORLD_STATE_ENABLED=false`; skipped jobs bill nothing.

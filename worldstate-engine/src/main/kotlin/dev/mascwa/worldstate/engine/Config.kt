@@ -1,0 +1,180 @@
+package dev.mascwa.worldstate.engine
+
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonPrimitive
+
+/** A configuration the engine will not run with, said in a sentence an owner can act on. */
+class ConfigError(message: String) : Exception(message)
+
+/**
+ * The twelve build phases of Chapter 20, Phase 0 aside, each behind its own flag (G-09).
+ *
+ * The flag keys are what the app will read from `v1.flags.json`, so they are part of the payload
+ * contract: add a phase at the end, never rename one.
+ */
+enum class Phase(val number: Int, val key: String) {
+    INGESTION(1, "ingestion"),
+    PUBLISHING(2, "publishing"),
+    TICKER(3, "ticker"),
+    STORY_DEPTH(4, "story_depth"),
+    EVIDENCE_BOARD(5, "evidence_board"),
+    FUTURES(6, "futures"),
+    HINDSIGHT(7, "hindsight"),
+    SIGNALS(8, "signals"),
+    PARTICIPATION(9, "participation"),
+    COMMUNITY(10, "community"),
+    OPERATIONS(11, "operations"),
+}
+
+/** The environments the engine can run as. Each has a profile, `<name>.json`. */
+val ENVIRONMENTS: List<String> = listOf("staging", "production")
+
+/**
+ * Whether [tag] is one of World State's own releases.
+ *
+ * ⚠️ This is the rule that keeps the engine off the apps' releases. `latest`, `nutrition-latest`,
+ * `sky-latest` and `desktop-latest` are what four self-updating applications read, and one of them
+ * installs whatever it finds there without asking. A profile naming one of them, or a publisher handed
+ * one, is refused rather than trusted. One definition, used by both.
+ */
+fun isWorldStateTag(tag: String): Boolean = Regex("world-state(-[a-z0-9]+)*").matches(tag)
+
+/** The configuration a run actually uses: B.3, then the owner's decisions, then the environment's profile. */
+class EffectiveConfig(val tree: JsonObject) {
+
+    /** The value at [path], one segment per key. B.3's `engine.version` is one key with a dot in it. */
+    fun at(vararg path: String): JsonElement? {
+        var node: JsonElement = tree
+        for (key in path) node = (node as? JsonObject)?.get(key) ?: return null
+        return node
+    }
+
+    fun string(vararg path: String): String {
+        val p = at(*path) as? JsonPrimitive
+        if (p == null || !p.isString || p.content.isBlank()) {
+            throw ConfigError("The configuration needs a text value at ${path.joinToString(".")}.")
+        }
+        return p.content
+    }
+
+    fun double(vararg path: String): Double =
+        (at(*path) as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
+            ?: throw ConfigError("The configuration needs a number at ${path.joinToString(".")}.")
+
+    fun boolean(vararg path: String, default: Boolean): Boolean {
+        val node = at(*path) ?: return default
+        return (node as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+            ?: throw ConfigError("${path.joinToString(".")} must be true or false.")
+    }
+
+    val environment: String get() = string("environment")
+    val releaseTag: String get() = string("release_tag")
+    val configVersion: String get() = string("engine.version")
+    val probeInference: Boolean get() = boolean("health", "probe_inference", default = false)
+
+    /** Every phase, in build order. One the configuration does not mention is off. */
+    val flags: Map<Phase, Boolean>
+        get() = Phase.entries.associateWith { boolean("flags", it.key, default = false) }
+
+    fun render(): String = PrettyJson.encodeToString(JsonObject.serializer(), tree)
+
+    private companion object {
+        @OptIn(ExperimentalSerializationApi::class)
+        val PrettyJson = Json { prettyPrint = true; prettyPrintIndent = "  " }
+    }
+}
+
+object ConfigLoader {
+
+    /** Reads a bundled configuration file, or null if there is none by that name. */
+    fun resource(name: String): String? =
+        ConfigLoader::class.java.getResourceAsStream("/worldstate/config/$name")
+            ?.use { it.readBytes().toString(Charsets.UTF_8) }
+
+    fun load(environment: String, read: (String) -> String? = ::resource): EffectiveConfig {
+        if (environment !in ENVIRONMENTS) {
+            throw ConfigError("There is no '$environment' environment. Use one of: ${ENVIRONMENTS.joinToString(", ")}.")
+        }
+        val layers = listOf("default.json", "owner.json", "$environment.json").map { name ->
+            val text = read(name) ?: throw ConfigError("The configuration file $name is missing.")
+            val parsed = try {
+                Json.parseToJsonElement(text)
+            } catch (e: Exception) {
+                throw ConfigError("$name is not valid JSON: ${e.message}")
+            }
+            parsed as? JsonObject ?: throw ConfigError("$name must hold one JSON object.")
+        }
+        val merged = layers.map { stripNotes(it) as JsonObject }.reduce { base, over -> merge(base, over) as JsonObject }
+        return validate(EffectiveConfig(merged), environment)
+    }
+
+    /**
+     * [over] laid on [base]. Two objects merge key by key, so a layer names only what it changes;
+     * anything else, arrays included, is replaced whole. An array is replaced rather than appended to,
+     * because a list in B.3 is a complete statement (the tracking parameters, the review days), and
+     * appending would leave no way to remove an entry.
+     */
+    fun merge(base: JsonElement, over: JsonElement): JsonElement {
+        if (base !is JsonObject || over !is JsonObject) return over
+        val out = LinkedHashMap<String, JsonElement>(base)
+        for ((key, value) in over) out[key] = out[key]?.let { merge(it, value) } ?: value
+        return JsonObject(out)
+    }
+
+    /** Drops every key beginning with `_`, at any depth: those are notes for whoever edits the file. */
+    fun stripNotes(element: JsonElement): JsonElement = when (element) {
+        is JsonObject -> JsonObject(
+            element.filterKeys { !it.startsWith("_") }.mapValues { stripNotes(it.value) },
+        )
+        is JsonArray -> JsonArray(element.map { stripNotes(it) })
+        else -> element
+    }
+
+    private fun validate(config: EffectiveConfig, environment: String): EffectiveConfig {
+        if (config.environment != environment) {
+            throw ConfigError(
+                "The $environment profile says it is '${config.environment}'. " +
+                    "Each profile has to name its own environment, or a copied file would run as the wrong one.",
+            )
+        }
+        val tag = config.releaseTag
+        if (!isWorldStateTag(tag)) {
+            throw ConfigError(
+                "The release tag '$tag' is not one of World State's. The engine only publishes to tags " +
+                    "beginning 'world-state', so it can never write over an app's own release.",
+            )
+        }
+        val known = Phase.entries.map { it.key }.toSet()
+        val flags = config.at("flags")
+        if (flags != null && flags !is JsonObject) throw ConfigError("flags must be an object of phase names.")
+        val unknown = (flags as? JsonObject)?.keys.orEmpty() - known
+        if (unknown.isNotEmpty()) {
+            throw ConfigError(
+                "Unknown phase flag ${unknown.sorted().joinToString(", ")}. The phases are: " +
+                    known.joinToString(", ") + ". A misspelt flag would otherwise stay off without saying so.",
+            )
+        }
+        // Read every flag now, so a flag that is not true or false fails here and not halfway through a run.
+        check(config.flags.size == Phase.entries.size)
+        config.configVersion
+        config.double("budget", "alert_usd_per_day")
+        config.double("budget", "stop_usd_per_day")
+        return config
+    }
+}
+
+/** The model names, as the provider knows them (DEV-04). */
+fun EffectiveConfig.models(): Map<String, String> = linkedMapOf(
+    "provider" to (at("models", "provider")?.jsonPrimitive?.content ?: "anthropic"),
+    "fast" to string("models", "fast"),
+    "main" to string("models", "main"),
+    "strongest" to string("models", "strongest"),
+    "escalation" to string("models", "escalation"),
+)

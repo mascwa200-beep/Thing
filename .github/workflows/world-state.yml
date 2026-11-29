@@ -1,0 +1,89 @@
+name: World State (staging)
+
+# The World State engine's staging run (docs/world-state/PLAN.md). Phase 0: check the configuration
+# against the specification, test and build the engine, ask GitHub Models what it will serve, and
+# publish `v1.manifest.json` and `v1.flags.json` to the `world-state-staging` prerelease.
+#
+# ⚠️ `schedule:` and `workflow_dispatch` only run from the default branch, so until this file is on
+# `main` the only trigger that works is a push to the World State branch. Phase 1's hourly production
+# run needs a one-file scheduler PR to `main`; that is an owner decision and is asked for then.
+#
+# ⚠️ Creating the release creates its tag. That cannot set off another workflow, although two of them
+# (desktop-build, sky-catalogue) have no branch filter: events made with the workflow's own
+# GITHUB_TOKEN never start a new run. It is the same reason the apps' own `*-latest` tags are inert.
+on:
+  push:
+    branches: ["claude/world-state"]
+    paths:
+      - "worldstate-engine/**"
+      - "tools/worldstate/**"
+      - "docs/world-state/spec.txt"
+      - ".github/workflows/world-state.yml"
+      # The shared build files: a change to any of them can stop the engine building.
+      - "settings.gradle.kts"
+      - "build.gradle.kts"
+      - "gradle/libs.versions.toml"
+      - "gradle.properties"
+      - "gradle/wrapper/**"
+  workflow_dispatch:
+
+# One run at a time, and a queued run waits rather than cancelling the one in progress. Staging holds
+# no state yet; from Phase 1 a run reads and writes the state file, and two at once would fork it.
+concurrency:
+  group: world-state-staging
+  cancel-in-progress: false
+
+permissions:
+  # To create the prerelease and upload its assets.
+  contents: write
+  # GitHub Models, through this workflow's own token (DEV-04): no key, and nothing that can bill.
+  models: read
+
+jobs:
+  staging:
+    # The off switch: set the repository variable WORLD_STATE_ENABLED to false and every run is
+    # skipped before a runner starts, which bills nothing.
+    if: vars.WORLD_STATE_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check the default configuration against Appendix B.3
+        run: python3 tools/worldstate/extract_default_config.py --check
+
+      - name: Test and build the engine
+        run: ./gradlew :worldstate-engine:test :worldstate-engine:installDist --configure-on-demand --stacktrace --no-daemon
+
+      - name: Health
+        # `shell: bash` is what adds pipefail. Without it a failing engine would be hidden behind tee,
+        # which succeeds, and the step would pass on a run that wrote nothing.
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # tee opens its file as the pipeline starts, before the engine has made any directory.
+          mkdir -p build
+          worldstate-engine/build/install/worldstate-engine/bin/worldstate-engine \
+            health --env staging --out build/worldstate | tee build/health.txt
+          # The first line of the report, as an annotation: annotations show on every GitHub client,
+          # including the phone app, where a job summary does not.
+          echo "::notice title=World State staging::$(head -n 1 build/health.txt)"
+
+      - name: Publish to the staging prerelease
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          worldstate-engine/build/install/worldstate-engine/bin/worldstate-engine \
+            publish --env staging --dir build/worldstate
+
+      - name: Show the manifest
+        if: always()
+        run: cat build/worldstate/v1.manifest.json || echo "No manifest was written."

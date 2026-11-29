@@ -1,0 +1,173 @@
+{
+  "engine.version": "1.0.0",
+  "models": {
+    "fast": "claude-haiku-5-5",
+    "main": "claude-sonnet-5-5",
+    "strongest": "claude-opus-5-5",
+    "escalation": "claude-fable-5-2"
+  },
+  "ticker": {
+    "window_hours": 72,
+    "half_life_hours": 24,
+    "magnitude_weight": {
+      "RIPPLE": 1,
+      "WAVE": 2,
+      "TECTONIC": 4
+    },
+    "role_bonus": {
+      "TURNING_POINT": 0.6,
+      "INCITING_INCIDENT": 0.5,
+      "REVERSAL": 0.5,
+      "ESCALATION": 0.3,
+      "FALLOUT": 0.2,
+      "FORESHADOWING": 0.2,
+      "WORLD_DETAIL": 0.1
+    },
+    "attention_coeff": 0.2,
+    "relevance_coeff": 0.5,
+    "update_card_multiplier": 1.2,
+    "diversity": {
+      "max_consecutive_system": 2,
+      "max_per_storyline_top10": 2
+    },
+    "refresh_seconds": 300,
+    "retag_dot_days": 7
+  },
+  "pipeline": {
+    "ingest_minutes": 15,
+    "gdelt_min_seconds_between_requests": 5,
+    "simhash_max_distance": 3,
+    "cluster_similarity": 0.82,
+    "cluster_tiebreak_low": 0.75,
+    "cluster_window_hours": 72,
+    "attach_window_days": 7,
+    "max_articles_per_story": 3,
+    "max_words_per_article": 6000,
+    "source_text_ttl_hours": 72,
+    "gate_pass_band": [0.05, 0.2],
+    "board_candidates": 20,
+    "node_candidates": 12,
+    "tracking_params": ["utm_*", "fbclid", "gclid", "ref", "cmpid"],
+    "queries": {
+      "TECH_AI": ["..."],
+      "LABOR_ECONOMY": ["..."]
+    },
+    "wire_patterns": ["..."]
+  },
+  "limits": {
+    "headline_chars": 90,
+    "deck_words": 30,
+    "summary_words": [120, 220],
+    "cover_line_words": 6,
+    "script_words": 70,
+    "script_sentences": [2, 4],
+    "crawl_chars": 90,
+    "key_figures": [2, 4],
+    "quote_words_max": 14,
+    "node_statement_chars": 120,
+    "node_label_chars": 48,
+    "whatif_words": [90, 150],
+    "instead_words": 20
+  },
+  "engine": {
+    "lr_values": [0.2, 0.33, 0.5, 0.67, 1, 1.5, 2, 3, 5],
+    "weights": {
+      "PRIMARY_RECORD": 1.0,
+      "NEWS_TIER1": 1.0,
+      "NEWS_TIER2": 0.6,
+      "NEWS_TIER3": 0.2,
+      "HARD_DATA": 0.8,
+      "ONLINE_REACTION": 0.25,
+      "ATTENTION": 0.0
+    },
+    "caps": {
+      "PRIMARY_RECORD": 1.0,
+      "NEWS_TIER1": 0.7,
+      "NEWS_TIER2": 0.5,
+      "NEWS_TIER3": 0.2,
+      "HARD_DATA": 0.6,
+      "ONLINE_REACTION": 0.2
+    },
+    "daily_cap_logit": 1.2,
+    "prior_clamp": [0.03, 0.97],
+    "default_priors": {
+      "LEGISLATIVE": 0.15,
+      "ADOPTION": 0.25,
+      "INSTITUTIONAL": 0.3,
+      "SCIENTIFIC": 0.2,
+      "OTHER": 0.25
+    },
+    "pooling_alpha": {
+      "EXACT": 0.5,
+      "CLOSE": 0.7
+    },
+    "exclusive_sum_max": 0.98,
+    "mc_samples": 20000,
+    "min_display_move_pts": 1,
+    "calibration_min_resolved": 200,
+    "calibration_refit_days": 30
+  },
+  "fog": {
+    "max_months": 36,
+    "max_pending_ancestors": 2
+  },
+  "reaction": {
+    "weight": 0.25,
+    "cap": 0.2,
+    "stance_sample_per_day": 200,
+    "flag_near_dup_rate": 0.3,
+    "flag_top1_share": 0.4,
+    "raw_text_ttl_hours": 24,
+    "sample_ids_ttl_days": 7
+  },
+  "hindsight": {
+    "review_days_major": [7, 30, 90, 180, 365],
+    "review_days_minor": [30, 180],
+    "settle_days": 30,
+    "confirm_followons": 2,
+    "confirm_odds_pts": 15,
+    "fade_days": 180,
+    "fade_days_slow": 365,
+    "quiet_days": 120,
+    "event_review_hours": 24
+  },
+  "resolution": {
+    "daily_check_utc": "04:00",
+    "auto_apply_confidence": "HIGH",
+    "ambiguous_alert_days": 7,
+    "instead_window_days": 90
+  },
+  "futures": {
+    "max_active": 12,
+    "max_new_futures_per_week": 2,
+    "max_new_nodes_per_week": 10,
+    "require_owner_approval": true,
+    "balance": {
+      "min_hopeful_share": 0.25,
+      "max_dark_share": 0.5
+    },
+    "dormant_after_days": 180,
+    "dedupe_similarity": 0.85,
+    "proposal_schedule": "SUN 06:00 UTC"
+  },
+  "community": {
+    "min_accounts": 20,
+    "min_account_age_hours": 24,
+    "refresh_minutes": 10,
+    "max_call_updates_per_day": 200
+  },
+  "calls": {
+    "min_days_before_deadline": 7,
+    "blind_default": false
+  },
+  "notifications": {
+    "enabled": false,
+    "max_per_day": 3,
+    "quiet_hours": [22, 7],
+    "future_move_pts": 5
+  },
+  "budget": {
+    "alert_usd_per_day": 5,
+    "stop_usd_per_day": 10
+  }
+}

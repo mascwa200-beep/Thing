@@ -1,0 +1,27 @@
+{
+  "_about": "The staging profile. Merged last, over owner.json, so it wins.",
+
+  "environment": "staging",
+  "release_tag": "world-state-staging",
+
+  "_budget": "Staging keeps its own US$0 limits whatever owner.json says, so a test environment can never spend money even if production one day can.",
+  "budget": { "alert_usd_per_day": 0, "stop_usd_per_day": 0 },
+
+  "_health": "Staging runs on a push, a few times a day at most, so it can afford the inference probe: two of the free tier's daily requests, which is what measures the real limits.",
+  "health": { "probe_inference": true },
+
+  "_flags": "G-09: one flag per phase. Phase 0 ships nothing to readers, so every phase is off.",
+  "flags": {
+    "ingestion": false,
+    "publishing": false,
+    "ticker": false,
+    "story_depth": false,
+    "evidence_board": false,
+    "futures": false,
+    "hindsight": false,
+    "signals": false,
+    "participation": false,
+    "community": false,
+    "operations": false
+  }
+}
