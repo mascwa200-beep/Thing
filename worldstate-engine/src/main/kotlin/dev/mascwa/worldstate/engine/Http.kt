@@ -1,0 +1,74 @@
+package dev.mascwa.worldstate.engine
+
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+
+/** One HTTP request, as the engine describes it. Bodies are bytes because release assets are uploaded raw. */
+class HttpCall(
+    val method: String,
+    val url: String,
+    val headers: Map<String, String> = emptyMap(),
+    val body: ByteArray? = null,
+)
+
+/** One HTTP answer. Header names are kept as the server sent them; [header] looks them up ignoring case. */
+class HttpAnswer(
+    val status: Int,
+    val headers: Map<String, List<String>> = emptyMap(),
+    val body: ByteArray = ByteArray(0),
+) {
+    fun header(name: String): String? =
+        headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value?.firstOrNull()
+
+    fun text(): String = body.toString(Charsets.UTF_8)
+
+    val ok: Boolean get() = status in 200..299
+}
+
+/**
+ * The engine's only way to reach the network.
+ *
+ * An interface so every test runs against a fake, and so no test can reach GitHub by accident: the
+ * real transport is constructed in exactly one place, [Cli.main].
+ */
+fun interface Transport {
+    fun send(call: HttpCall): HttpAnswer
+}
+
+/**
+ * The JDK's HTTP client. Its default proxy selector honours the `https.proxyHost` system properties,
+ * which is how a run behind a proxy reaches GitHub; a runner has none and connects directly.
+ */
+class JdkTransport(private val timeout: Duration = Duration.ofSeconds(60)) : Transport {
+    private val client: HttpClient = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(20))
+        .followRedirects(HttpClient.Redirect.NORMAL)
+        .build()
+
+    override fun send(call: HttpCall): HttpAnswer {
+        val body = call.body?.let { HttpRequest.BodyPublishers.ofByteArray(it) }
+            ?: HttpRequest.BodyPublishers.noBody()
+        val builder = HttpRequest.newBuilder(URI.create(call.url))
+            .timeout(timeout)
+            .method(call.method, body)
+        call.headers.forEach { (name, value) -> builder.header(name, value) }
+        val response = client.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray())
+        return HttpAnswer(response.statusCode(), response.headers().map(), response.body())
+    }
+}
+
+/**
+ * At most [limit] characters of a response body, on one line, with the token taken out.
+ *
+ * Bodies are quoted into the manifest and the run log so a refusal can be read without re-running it.
+ * GitHub does not echo a token back in an error, but the manifest is published, so this does not rely
+ * on that.
+ */
+internal fun excerpt(text: String, token: String?, limit: Int = 300): String {
+    var s = text.replace(Regex("\\s+"), " ").trim()
+    if (!token.isNullOrEmpty()) s = s.replace(token, "[redacted]")
+    return if (s.length <= limit) s else s.take(limit) + "…"
+}

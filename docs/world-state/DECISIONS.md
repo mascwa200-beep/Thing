@@ -1,0 +1,307 @@
+# World State — decision log
+
+This file is the binding record of every decision about the World State feature:
+
+- the owner's decisions;
+- the specification's decisions;
+- every change made to a specification decision during the build.
+
+The specification itself is `docs/world-state/World_State_Feature_Spec.pdf`, with its text in
+`docs/world-state/spec.txt`. It sets two rules for this log:
+
+- A **[USER]** decision changes only when the owner is asked.
+- A **[SPEC]** decision may change for a concrete reason. The change is recorded here, and the owner is
+  told in plain words.
+
+Entries are append-only. A decision that is reversed gets a new entry saying so, and the old one stays.
+
+---
+
+## Owner instructions given with the specification
+
+| ID   | Date       | Decision [USER] | Effect |
+|------|------------|-----------------|--------|
+| U-01 | 2026-11-29 | "Make this a reality in my app but designed with the same visuals as the LCARS system purely for the aesthetic and not the functionality." | World State is built inside the existing LCARS app. Every screen uses the app's own LCARS kit (frames, rails, blocks, palette, type). The specification's functionality is built as written. The LCARS kit replaces Chapter 16's visual direction (see DEV-01). LCARS supplies the look only: no Star Trek behaviour, vocabulary or franchise material is added. |
+| U-02 | 2026-11-29 | O-11 answered **"Free"**. | Model calls cost nothing. Only free tiers are used, and any recorded cost stops spending for the day (see DEV-04). |
+| U-03 | 2026-11-30 | The public repository: **"Stay public, purge"**. | The repository stays public. The 52 crash reports that carried the assistant's tool or chat text are purged, and reports stop carrying such text (F-03). |
+| U-04 | 2026-11-30 | World State's data: **"Public, headlines only"**. | Everything stays in this repository, in public. World State stores and publishes only headlines, links, short excerpts and its own summaries, never full article text (F-02). |
+| U-05 | 2026-11-30 | The model provider: **"OpenRouter free models"**. | Model calls go to OpenRouter's `:free` models under the owner's key, held as a repository secret (DEV-05). |
+
+---
+
+## The ten decisions (Chapter 2.2, verbatim)
+
+| #   | Question (condensed) | Owner's answer (verbatim) | Implemented by |
+|-----|----------------------|---------------------------|----------------|
+| Q1  | When one story shows up, what should it feel like you're looking at? | "A mix of all of them, with nuance and capability to look into it." (all four formats: magazine page, broadcast, codex entry, evidence board) | STY-01 to STY-29, STY-37 to STY-46 |
+| Q2  | Whose voice tells you what happened? | Plain news + plot tags | CPY-01 to CPY-12, TCK-03 |
+| Q3  | Who are the main and side characters? | You, the reader · Everyday people · Power players · The world itself | STY-30 to STY-36 |
+| Q4  | What should the categories be based on? | Its role in the plot · The future it feeds · The world system it hits · How big the change is | TAX-01 to TAX-30 |
+| Q5  | How should tags handle not knowing which stories are turning points? | Re-tag as it plays out | HND-01 to HND-20 |
+| Q6  | Where should the futures come from? | "An algorithm that precisely predicts how things will go based on history and how society on the internet is dealing with the changes." | ENG-01 to ENG-60 (see 2.3) |
+| Q7  | At a glance, how should distance to each future be shown? | Branching flowchart | FUT-01 to FUT-30 |
+| Q8  | What happens to a missed branch? | Lock it, show what happened · Write the 'what if' · Shift the odds · Graveyard of futures | MIS-01 to MIS-24 |
+| Q9  | What is the reader's role? | Compare with others · Mark hopes and fears · Predict against the algorithm | PAR-01 to PAR-30 |
+| Q10 | What is the first screen? | Live ticker | TCK-01 to TCK-20 |
+
+The specification reads two of these answers in a particular way (Chapter 2.2):
+
+- **Q1:** every format, layered, with depth on demand behind a one-tap switcher.
+- **Q9:** participation is first-class, while reading without participating stays fully possible.
+
+### Q6, read honestly (Chapter 2.3)
+
+Nothing can *precisely* predict how things will go. The engine is built as the closest honest version:
+
+| The owner asked for | This specification builds |
+|---------------------|---------------------------|
+| "predicts how things will go" | Probabilities on every branch, with dates, updated as stories and signals arrive (ENG-10 to ENG-30). |
+| "precisely" | Measurably. A public scorecard of the algorithm's accuracy: Brier scores, a calibration chart, its best calls and its worst misses (ENG-45 to ENG-52). |
+| "based on history" | Starting odds drawn from base rates of comparable past events, and historical analogues in each codex entry, labeled as analogues (ENG-12, STY-24). |
+| "how society on the internet is dealing with the changes" | An online-reaction signal from public social data, weighted lightly, labeled as online reaction rather than public opinion, and checked for coordinated activity (ENG-31 to ENG-36). |
+| (implied: the algorithm makes the futures) | The engine proposes the futures themselves from recurring storylines, with caps and balance rules (ENG-53 to ENG-60). |
+
+---
+
+## Decisions derived by the specification (Chapter 2.4)
+
+| ID   | Decision [SPEC] | Why | Where |
+|------|-----------------|-----|-------|
+| D-01 | The engine outputs probabilities with dates, never verdicts. | Resolves Q6 honestly. | 11.1 |
+| D-02 | The algorithm's accuracy is public inside the app. | Makes "predict against the algorithm" a real contest. | 11.8 |
+| D-03 | Online reaction is a weak, labeled signal; official records, money and hiring weigh more. | Online data is loud and easy to fake. | 11.3, 11.5 |
+| D-04 | Branches too far ahead show fog instead of odds. | Odds beyond a few years are close to meaningless. | 11.6 |
+| D-05 | The ticker shows at most three labels per card; size shows magnitude. | Every lens was chosen; layering keeps the surface readable. | 3.3 |
+| D-06 | Every tag is provisional and revisable, with visible history. | Q5, and P4. | 7 |
+| D-07 | A backend is required. | Secrets, scheduled processing, shared data, community figures. | 12.1 |
+| D-08 | Community figures need accounts and a minimum count before display. | Small samples mislead and are easy to manipulate. | 8.3 |
+| D-09 | No predictions on deaths, violence against people, or candidate election outcomes. | P7, and election neutrality. | 18.1 |
+| D-10 | Algorithm-proposed futures need owner approval in v1 (toggle). | Quality control while the generator is new. | 11.9 |
+| D-11 | The active set of futures stays balanced between hopeful, dark and mixed. | News skews negative; the app should not become a doom feed. | 11.9 |
+| D-12 | The plain-news voice applies to every format, including Page and Broadcast. | Q2 applies to all generated text. | 17 |
+| D-13 | Original summaries and links only; no publisher images without a license. | Copyright and API terms. | 18.6 |
+| D-14 | The ticker ends at "caught up." | P8, wellbeing. | 3.5 |
+| D-15 | Personal profile data stays on the device. | Privacy. | 8.6 |
+| D-16 | Model tiering, batch processing and prompt caching control cost. | Cost scales with volume. | 14.1 |
+| D-17 | Working title "World State." | A name with a source: the game-design term. Rename freely. | Cover |
+| D-18 | A seventh plot role, World Detail, captures how the changed world now works day to day. | The brief's "tech and social infrastructures" visible in the world. | 10.1 |
+| D-19 | Market and forecaster odds are pooled with the engine's where questions match. | Markets and forecasters are strong, independent signals. | 11.4 |
+| D-20 | Each future's arrival odds are computed by simulation over its tree. | Shared milestones and branching make closed-form math fragile. | 11.4 |
+
+---
+
+## Open decisions (Chapter 2.5)
+
+Each decision has a default the build uses until the owner answers. The **Status** column is updated
+when the owner answers or confirms a default.
+
+| ID   | Question for the owner | Default until answered | Blocks | Status |
+|------|------------------------|------------------------|--------|--------|
+| O-01 | Which backend option fits the app (Chapter 12.3)? | Claude Code recommends one after the repository audit. | Phase 1 | **ANSWERED 2026-11-29: GitHub Actions.** An hourly scheduled job in this repository runs the engine, and stories are published as release assets (DEV-03). |
+| O-02 | Personal use only, or a public release? | Personal use. Free, non-commercial data tiers are allowed only while this holds (Chapter 15.6). | Phase 1 | **ANSWERED 2026-11-29: personal use only.** |
+| O-03 | Default geographic scope? | Global, with a "my country" filter. | Phase 3 | default |
+| O-04 | Languages? | English interface; sources in any language GDELT translates. | Phase 2 | default |
+| O-05 | Maximum number of active futures? | 12. | Phase 6 | default |
+| O-06 | Notifications? | Off by default; three opt-in categories (Chapter 3.8). | Phase 11 | default |
+| O-07 | Pay for X API reads? Apply for Google Trends alpha access? | No and no. Bluesky and Wikimedia only. | Phase 8 | default |
+| O-08 | Show "echoes in fiction" on futures (which stories imagined a similar world)? | No. | Phase 6 | default |
+| O-09 | Keep owner approval of new futures after v1? | Yes, until 50 futures have been reviewed. | Phase 6 | default |
+| O-10 | Accounts for community features: anonymous or sign-in? | Anonymous device-bound accounts, with optional sign-in later. | Phase 10 | default |
+| O-11 | Daily budget ceiling for model calls? | Alert at US$5 per day; hard stop at US$10 per day. | Phase 2 | **ANSWERED 2026-11-29: "Free"** (U-02). Alert and stop are both US$0, and only free model tiers are used (DEV-04). The provider DEV-04 chose has since been found retired (F-01), and the owner chose OpenRouter's free models instead (U-05, DEV-05). |
+| O-12 | Read-aloud for the Broadcast format? | Off; on-device text-to-speech if enabled. | Phase 4 | default |
+| O-13 | Election-related forecasting? | Off. Elections appear as stories only. | Phase 6 | default |
+
+---
+
+## Known risks, weakest first (Chapter 2.6)
+
+| ID   | Risk | Mitigation |
+|------|------|------------|
+| R-01 | The forecast engine is the weakest point. Odds with no defensible basis would undercut the whole feature. | Priors from base rates and markets, bounded updates, fog, and the public scorecard (Chapter 11). |
+| R-02 | Hindsight depends on follow-through. If re-tagging stalls, provisional tags harden into guesses presented as structure. | Scheduled and event-driven reviews with monitoring and alerts (HND-05, ARC-14). |
+| R-03 | Clutter. Every lens and every format was chosen; shown all at once they bury the story. | Strict layering: three labels on the surface, everything else one tap down (TCK-03). |
+| R-04 | Futures drift. Generated futures can feel arbitrary, repetitive or dark. | Caps, deduplication, valence balance and owner approval (ENG-53 to ENG-60). |
+| R-05 | Hallucinated facts in generated summaries. | Source-only generation, numeric grounding checks, owner review queue (PIP-30 to PIP-34). |
+| R-06 | Licensing. Free data tiers are mostly non-commercial. | Personal-use default; licensed sources before any public release (Chapter 15.6). |
+| R-07 | Community cold start. Percentages need many users. | Hidden until 20 calls per node (PAR-20). |
+| R-08 | Cost creep as volume grows. | Tiered models, batch processing, caching, budget alarms (Chapter 14.1). |
+| R-09 | Manipulation of online signals by coordinated accounts. | Low weights, coordination heuristics, labels (ENG-33 to ENG-36). |
+
+Risks added by the build are kept in `PLAN.md`, so this table stays the specification's own list.
+
+---
+
+## Changes to specification decisions (append-only)
+
+Each entry gives: the ID, the date, the [SPEC] item changed, what was decided instead, the concrete
+reason, and how the owner was told.
+
+### DEV-01 · 2026-11-29 · DSN-01, DSN-03
+- **Decided instead.** World State uses the app's own LCARS kit (frames, rails, blocks, palette, type)
+  instead of Chapter 16's visual direction and the §16.2 colour tokens.
+- **Rules that still hold.**
+  - Plot-role colours appear only alongside the role's name and icon (DSN-04).
+  - Valence is never encoded as colour (DSN-05).
+  - Contrast and touch targets meet WCAG 2.2 AA (DSN-13).
+  - The palette is checked under colour-blindness simulation (DSN-16).
+- **Reason.** U-01 is the owner's explicit instruction, and DSN-02 already says the existing app's design
+  system takes precedence. The kit is the app's own original homage: it contains no franchise artwork,
+  logos, screenshots or recorded sounds, and its fonts are open-licensed (OFL). DSN-01's purpose, no
+  borrowed assets, therefore still holds.
+- **Owner told.** In the Phase 0 plan, approved on 2026-11-29.
+
+### DEV-02 · 2026-11-29 · DSN-15
+- **Decided instead.** Dark theme only.
+- **Reason.** The app's design system has no light theme. A light World State inside a dark app would not
+  have "the same visuals" (U-01).
+- **Owner told.** In the Phase 0 plan.
+
+### DEV-03 · 2026-11-29 · ARC-02, ARC-06, ARC-07, ARC-15, ARC-16, PIP-01, §12.4 schedules
+⚠️ **The repository is public, not private (F-02). Anyone can read what this backend publishes, the state
+file included, so it holds only what F-02 allows. Everything else here stands.**
+- **Decided instead.** The backend runs on GitHub Actions.
+  - **Database.** A SQLite file is carried between runs as a release asset. Similarity search is
+    brute-force cosine, instead of Postgres with a vector index.
+  - **API.** Versioned static JSON release assets (prefixed `v1.`) replace a live HTTPS `/v1` API.
+  - **Reading.** Readers use the owner's GitHub token, because the repository is private.
+  - **Jetstream.** The Bluesky consumer runs in short sampled windows during each run, instead of always on.
+  - **Schedule.** The engine runs hourly and backfills GDELT's 15-minute files, instead of running every
+    15 minutes.
+  - **Retries.** A retry is a re-run of an idempotent job (ARC-05), not a queue service.
+- **Reason.** O-01 was answered "GitHub Actions": no server and no new account. A scheduled job cannot hold
+  a WebSocket open between runs, and it cannot serve a live API.
+- **Owner told.** In the Phase 0 question and plan.
+
+### DEV-04 · 2026-11-29 · G-08, §14.1 model tiers and modes, D-16
+⚠️ **Its provider is void: GitHub Models was retired on 30 July 2026. See F-01; DEV-05 replaces it. Everything else here stands.**
+- **Decided instead.** Model calls use free tiers only.
+  - **Provider.** The primary provider is GitHub Models, reached through the workflow's own token, with no
+    key and no billing.
+  - **No batching or caching.** There are no Message Batches and no prompt caching, because the free
+    provider offers neither.
+  - **Volume.** It is held to what the free daily limits allow: an expected 10–15 stories a day, to be
+    re-measured in Phase 2.
+  - **Source excerpts.** They are trimmed to fit the free per-request input limit, which is still within
+    PIP-16's maximum.
+  - **Weekly futures proposals.** They work from a chunked digest of the storylines, instead of a
+    300,000-token context.
+  - **Embeddings.** They are computed on the runner with ONNX MiniLM.
+  - **Budget guard.** It still runs, with both alert and stop at US$0, so any recorded cost stops spending.
+  - **Model IDs.** They stay in configuration (G-05), so moving to a paid key later is a configuration
+    change.
+  - **Fallbacks.** Two others are used only with the owner's approval: OpenRouter `:free` models under the
+    owner's existing key, restricted by an allowlist; and Google AI Studio's free tier.
+- **Reason.** O-11 was answered "Free" (U-02), and Anthropic's API has no free tier.
+- **Owner told.** In the Phase 0 plan.
+
+### Note · 2026-11-29 · O-02 personal use (no [USER] change)
+- Community comparisons need other readers, and PAR-20 hides every community figure below 20 eligible
+  accounts. The "compare with others" slot is therefore present and shows that hidden state.
+- The account and aggregation machinery (Phase 10; PAR-13 to PAR-20, ETH-20) is built only if O-02
+  changes to a public release.
+- Phase 9 needs no accounts for a single reader: calls, blind mode, scoring and both scorecards run on
+  the device.
+- The owner was told this when choosing: "built but stays hidden".
+
+### Note · 2026-11-29 · implementation mappings (no change)
+- **DSN-11 (no sounds, one haptic).** The World State subtree switches the kit's sounds and haptics off
+  (`LocalSounds = false`, `LocalHaptics = false`). The single Lock-in haptic still respects the app-wide
+  setting.
+- **CPY-10.** Microcopy lives in `res/values/strings_world_state.xml`, keyed by the §17.5 keys.
+- **Chapter 3.8 notifications.** These go through the app's single notification. The caps, quiet hours
+  and digest option are kept.
+- **Observation, outside World State.** The app's News tab can use an optional NewsAPI.org key. SRC-03
+  governs World State's own sources, and the News tab is unchanged.
+
+### F-01 · 2026-11-29 · GitHub Models is retired, so DEV-04 needs another provider
+✅ **Resolved 2026-11-30: the owner chose OpenRouter's free models (U-05). See DEV-05.**
+- **Found by** the first staging run, on its own: health came back DEGRADED.
+- **What it showed.** `models.github.ai` answers every request, whatever the method or path and with or
+  without a token, with `200 text/plain "OK"`.
+  - The catalog probe correctly refused that, as not a list of models.
+  - The inference probe wrongly called it reachable. It is fixed: only a genuine chat completion counts.
+- **Why.** GitHub retired the service: closed to new customers on 16 June 2026, fully retired on 30 July
+  2026. The plan's choice rested on knowledge from before that. Sources:
+  - https://github.blog/changelog/2026-06-16-github-models-is-no-longer-available-to-new-customers/
+  - https://github.blog/changelog/2026-07-01-github-models-is-being-fully-retired-on-july-30-2026/
+  - https://github.blog/changelog/2026-07-30-github-models-is-now-retired/
+- **What stands.** O-11's answer, "Free" (US$0). DEV-04's volumes, budget guard, local embeddings and
+  configuration-only model IDs. Only the provider is void.
+- **What it blocks.** Nothing until Phase 2. Phase 1 (ingestion, clustering and embeddings) makes no model
+  calls.
+- **Open, for the owner, before Phase 2.** One of:
+  - OpenRouter's `:free` models under the owner's existing key, behind an allowlist so that nothing
+    billable can be called;
+  - Google AI Studio's free tier;
+  - another free provider;
+  - a change to O-11.
+- **Configuration.** `owner.json` keeps `github-models` until the owner chooses. Meanwhile every run
+  reports DEGRADED rather than pretending.
+
+### DEV-05 · 2026-11-30 · G-08, §14.1 model tiers, D-16 (replaces DEV-04's provider)
+- **Decided instead.** Model calls go to **OpenRouter's free models**, whose IDs end in `:free`.
+  - **Key.** The owner's OpenRouter key, as the repository secret `OPENROUTER_API_KEY`. Only the workflow
+    reads it, and no key ships in the app (G-01).
+  - **Guard.** While the daily stop is US$0, configuration validation refuses any model ID without
+    `:free`. A paid twin has the same name without the suffix, so this check is what stands between a
+    typo and a bill. Raising the stop is the owner's decision, and lifts the check with it.
+  - **Models.** `owner.json` names four provisional picks from OpenRouter's public catalogue, which on
+    2026-11-30 listed 10 free models out of 472. Free models come and go, and carry their own rate
+    limits. Phase 2 measures the picks against the golden set, and adds a probe that checks they still
+    exist, before anything relies on them.
+  - **What is sent.** Only public news text: headlines, excerpts and the engine's own drafts. Free
+    endpoints may log prompts or train on them, so nothing personal is ever sent (G-10).
+  - **Unchanged from DEV-04.** The volumes, the budget guard, local embeddings, and model IDs held in
+    configuration.
+- **Reason.** F-01: GitHub Models is retired. The owner chose this from the options F-01 listed (U-05).
+- **Owner told.** In the question that asked for the choice, on 2026-11-30.
+
+### F-02 · 2026-11-30 · The repository is public
+- **Found** in Phase 0: the repository's visibility is `public` (0 forks). The plan had assumed a private
+  one (DEV-03, PLAN §2).
+- **What it means.** Release assets, the `debug-reports` branch, the inbox branch and the workflow logs
+  can all be read by anyone. Standard GitHub-hosted Actions minutes are free for public repositories, as
+  far as is known, so risk B-03 shrinks.
+- **The owner's decision (U-04): stay public, headlines only.**
+  - World State stores and publishes only headlines, links, short excerpts and its own summaries.
+  - Full article text may be read inside a run, to write and check a summary. It is never written to the
+    state file or to a payload.
+  - Before a source is switched on, its terms are checked for what may be republished publicly.
+  - The inbox branch is public too, so anything the owner sends through it can be read by anyone. Notes
+    and the "for you" profile never leave the phone (G-10).
+- **What it changes.** DEV-03's reading through a token, PLAN §2's private data release, risk B-03, and
+  the billing to-do.
+
+### F-03 · 2026-11-30 · Public crash reports carried the assistant's text
+- **Found** while checking what the public repository exposes. 52 of the 678 reports on `debug-reports`,
+  from 28 June to 4 July 2026, carried the assistant's tool-call arguments, web searches among them. One
+  also carried a conversation. The rest of the scan found no spoken commands, emails, phone numbers or
+  coordinates, and only Android's own masked Wi-Fi and MAC values.
+- **Why.** A report copied the activity log word for word, and with the verbose log on (the default) that
+  log holds chat text and tool arguments. Separately, the voice service wrote what it heard to logcat,
+  which reports also copy.
+- **The owner's decision (U-03): stay public, and purge.**
+  - The branch was replaced by one new commit holding every other report, pushed with a lease on its old
+    tip, so no commit on it still holds the 52.
+  - GitHub can keep old commits reachable by their SHA until it collects garbage. GitHub Support can be
+    asked to clear them:
+    https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
+  - The app no longer sends that text. `ReportRedaction` lets an activity category through word for word
+    only when it describes what the app did, and spoken words are no longer logged. `ReportRedactionTest`
+    holds both.
+- **Not World State's,** but recorded here because it has F-02's cause and was decided in the same
+  question.
+
+---
+
+## Log (append-only, newest last)
+
+| Date | Entry |
+|------|-------|
+| 2026-11-29 | Log created from Chapter 2 (Phase 0, step 6). U-01 recorded from the owner's instruction. |
+| 2026-11-29 | O-01, O-02 and O-11 put to the owner with recommendations: GitHub Actions; an Anthropic key with a US$5 cap; personal use; a new branch. |
+| 2026-11-29 | Owner's answers: GitHub Actions; "Free" (U-02); personal use; a new branch stacked on Wave 4 (PR #482 stays open). |
+| 2026-11-29 | DEV-01 to DEV-04 recorded. Phase 0 plan approved by the owner. Work moves to branch `claude/world-state`. |
+| 2026-11-29 | First staging run: `models.github.ai` answers 200 "OK" to everything, and GitHub retired the service on 30 July 2026. F-01 recorded; the inference probe now requires a real chat completion; the provider choice is put to the owner. |
+| 2026-11-30 | The repository is found to be public (F-02), and 52 of its crash reports to carry the assistant's text (F-03). Both put to the owner, with the provider choice. |
+| 2026-11-30 | Owner's answers: stay public and purge (U-03); public, headlines only (U-04); OpenRouter's free models (U-05). DEV-05 recorded. The 52 reports purged from `debug-reports`, and `ReportRedaction` added to the app. |

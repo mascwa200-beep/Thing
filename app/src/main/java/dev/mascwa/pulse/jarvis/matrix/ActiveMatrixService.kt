@@ -411,7 +411,7 @@ class ActiveMatrixService : Service() {
         // session underneath whoever now holds it.
         val step = voice.wakeHeard()
         if (step.action == VoiceMachine.Action.NOTHING) return
-        Log.i(TAG, "wake phrase detected in: \"$text\"")
+        Log.i(TAG, "wake phrase detected (${text.length} characters heard; the words are not logged)")
         perform(step, vosk)
     }
 
@@ -437,7 +437,7 @@ class ActiveMatrixService : Service() {
             google.listen(COMMAND_TIMEOUT_MS, object : VoskListener {
                 override fun onPartial(text: String) { if (text.isNotBlank()) update("◌ $text") }
                 override fun onFinal(text: String) {
-                    Log.i(TAG, "command heard (on-device): \"$text\"")
+                    Log.i(TAG, "command heard on-device (${text.length} characters; the words are not logged)")
                     voiceScope.launch {
                         if (text.isBlank()) rearm(vosk) else respond(vosk, interpret(text))
                     }
@@ -465,7 +465,7 @@ class ActiveMatrixService : Service() {
         vosk.start(dictation = false, grammar = null, timeoutMs = COMMAND_TIMEOUT_MS, listener = object : VoskListener {
             override fun onPartial(text: String) { if (text.isNotBlank()) update("◌ $text") }
             override fun onFinal(text: String) {
-                Log.i(TAG, "command heard (vosk): \"$text\"")
+                Log.i(TAG, "command heard by vosk (${text.length} characters; the words are not logged)")
                 voiceScope.launch {
                     if (text.isBlank()) rearm(vosk) else respond(vosk, interpret(text))
                 }
@@ -493,7 +493,7 @@ class ActiveMatrixService : Service() {
         }.getOrNull().orEmpty()
         // Reject empty or wildly-divergent rewrites — keep the user's words rather than a hallucination.
         if (cleaned.isBlank() || cleaned.length > text.length * 4 + 40) return raw
-        if (!cleaned.equals(text, ignoreCase = true)) Log.i(TAG, "interpreted \"$text\" → \"$cleaned\"")
+        if (!cleaned.equals(text, ignoreCase = true)) Log.i(TAG, "cloud cleanup changed the transcript (${text.length} → ${cleaned.length} characters)")
         return cleaned
     }
 
@@ -526,7 +526,7 @@ class ActiveMatrixService : Service() {
         // The same EmergencyTriage table backs the library tool and the SOS fast path, so all three
         // surfaces give the same first action by construction rather than by three authors agreeing.
         EmergencyTriage.match(command)?.let { e ->
-            Log.i(TAG, "emergency recognised in \"$command\" → ${e.id}")
+            Log.i(TAG, "emergency recognised → ${e.id} (the words are not logged)")
             val spoken = e.label + ". " + e.firstAction
             update(spoken.take(140))
             speakThen(spoken, vosk) { resetConvo(); rearm(vosk) }

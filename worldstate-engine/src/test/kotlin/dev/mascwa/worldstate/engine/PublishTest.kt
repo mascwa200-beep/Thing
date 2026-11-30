@@ -1,0 +1,204 @@
+package dev.mascwa.worldstate.engine
+
+import dev.mascwa.worldstate.payload.FLAGS_NAME
+import dev.mascwa.worldstate.payload.MANIFEST_NAME
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import java.io.ByteArrayOutputStream
+import java.io.PrintStream
+import java.nio.file.Files
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+
+class PublishTest {
+
+    private val repo = "owner/repo"
+    private val files = listOf(MANIFEST_NAME to "{}".toByteArray(), FLAGS_NAME to "{}".toByteArray())
+
+    /** A release API with [existing] assets on it, or no release at all when [exists] is false. */
+    private class FakeReleases(val exists: Boolean, existing: Map<String, Long> = emptyMap()) {
+        val assets = existing.toMutableMap()
+        var nextId = 900L
+        val log = mutableListOf<String>()
+        val net = FakeTransport { call ->
+            val path = call.url.substringAfter(".com")
+            when {
+                call.method == "GET" && path.endsWith("/releases/tags/world-state-staging") ->
+                    if (exists) json(200, release()) else json(404, """{"message":"Not Found"}""")
+                call.method == "POST" && path.endsWith("/releases") -> {
+                    log += "create ${call.body!!.toString(Charsets.UTF_8)}"
+                    json(201, release())
+                }
+                call.method == "PATCH" && path.matches(Regex(".*/releases/\\d+")) -> json(200, release())
+                call.method == "POST" && "/assets?name=" in path -> {
+                    val name = path.substringAfter("name=")
+                    val id = nextId++
+                    assets[name] = id
+                    log += "upload $name"
+                    json(201, """{"id":$id,"name":"$name"}""")
+                }
+                call.method == "DELETE" -> {
+                    val id = path.substringAfterLast("/").toLong()
+                    val name = assets.entries.single { it.value == id }.key
+                    assets.remove(name)
+                    log += "delete $name"
+                    HttpAnswer(204)
+                }
+                call.method == "PATCH" && "/releases/assets/" in path -> {
+                    val id = path.substringAfterLast("/").toLong()
+                    val to = Json.parseToJsonElement(call.body!!.toString(Charsets.UTF_8)).jsonObject["name"]!!.jsonPrimitive.content
+                    val from = assets.entries.single { it.value == id }.key
+                    assets.remove(from)
+                    assets[to] = id
+                    log += "rename $from -> $to"
+                    json(200, """{"id":$id,"name":"$to"}""")
+                }
+                else -> throw AssertionError("unexpected ${call.method} $path")
+            }
+        }
+
+        private fun release(): String =
+            """{"id":42,"assets":[${assets.entries.joinToString(",") { """{"id":${it.value},"name":"${it.key}"}""" }}]}"""
+    }
+
+    @Test
+    fun aMissingReleaseIsCreatedAsAPrereleaseThatIsNeverLatest() {
+        val api = FakeReleases(exists = false)
+        val report = ReleasePublisher(api.net, "t0ken", repo).publish("world-state-staging", "t", "n", "abc", files)
+        assertTrue(report.created)
+        val created = Json.parseToJsonElement(api.log.first().removePrefix("create ")).jsonObject
+        assertEquals("true", created["prerelease"]!!.jsonPrimitive.content)
+        assertEquals("false", created["make_latest"]!!.jsonPrimitive.content)
+        assertEquals("abc", created["target_commitish"]!!.jsonPrimitive.content)
+        assertEquals(setOf(FLAGS_NAME, MANIFEST_NAME), api.assets.keys)
+    }
+
+    @Test
+    fun theManifestGoesUpLast() {
+        // `v1.ticker.json` sorts AFTER the manifest, so plain alphabetical order would put the
+        // manifest second; with only the flags beside it, alphabetical order alone would pass.
+        val three = files + ("v1.ticker.json" to "{}".toByteArray())
+        val api = FakeReleases(exists = true)
+        val report = ReleasePublisher(api.net, "t0ken", repo).publish("world-state-staging", "t", "n", null, three)
+        assertEquals(listOf(FLAGS_NAME, "v1.ticker.json", MANIFEST_NAME), report.published)
+        assertEquals("upload $MANIFEST_NAME.next", api.log.filter { it.startsWith("upload") }.last())
+    }
+
+    @Test
+    fun anAssetIsReplacedByUploadingFirstThenSwappingItIn() {
+        val api = FakeReleases(exists = true, existing = mapOf(FLAGS_NAME to 1L, "$FLAGS_NAME.next" to 2L))
+        ReleasePublisher(api.net, "t0ken", repo).publish("world-state-staging", "t", "n", null, listOf(FLAGS_NAME to "{}".toByteArray()))
+        assertEquals(
+            listOf("delete $FLAGS_NAME.next", "upload $FLAGS_NAME.next", "delete $FLAGS_NAME", "rename $FLAGS_NAME.next -> $FLAGS_NAME"),
+            api.log,
+        )
+        assertEquals(setOf(FLAGS_NAME), api.assets.keys)
+    }
+
+    @Test
+    fun aRenameRefusedOnceIsRetriedOnceAndThenReported() {
+        var patches = 0
+        var pauses = 0
+        val net = FakeTransport { call ->
+            val path = call.url.substringAfter(".com")
+            when {
+                call.method == "GET" -> json(200, """{"id":42,"assets":[]}""")
+                call.method == "PATCH" && "/releases/assets/" in path -> { patches++; json(422, """{"message":"already_exists"}""") }
+                call.method == "PATCH" -> json(200, "{}")
+                call.method == "POST" -> json(201, """{"id":7}""")
+                else -> throw AssertionError("unexpected ${call.method} $path")
+            }
+        }
+        try {
+            ReleasePublisher(net, "t0ken", repo, pause = { pauses++ }).publish("world-state-staging", "t", "n", null, files.take(1))
+            fail("a second refusal should be reported")
+        } catch (e: PublishError) {
+            assertTrue(e.message!!, e.message!!.contains("422"))
+        }
+        assertEquals(2, patches)
+        assertEquals(1, pauses)
+    }
+
+    @Test
+    fun thePublisherWillNotWriteToAnAppsRelease() {
+        for (tag in listOf("latest", "nutrition-latest", "sky-latest", "desktop-latest")) {
+            try {
+                ReleasePublisher(NoNetwork, "t0ken", repo).publish(tag, "t", "n", null, files)
+                fail("publishing to $tag must be refused")
+            } catch (e: PublishError) {
+                assertTrue(e.message!!.contains("only writes to World State's own releases"))
+            }
+        }
+    }
+
+    @Test
+    fun anUnexpectedAnswerIsReportedWithItsStatus() {
+        val net = FakeTransport { json(500, """{"message":"Server Error"}""") }
+        try {
+            ReleasePublisher(net, "t0ken", repo).publish("world-state-staging", "t", "n", null, files)
+            fail("expected the 500 to be reported")
+        } catch (e: PublishError) {
+            assertTrue(e.message!!, e.message!!.contains("answered 500"))
+        }
+    }
+
+    // The command line's refusals: each says why in a sentence, and none touches the network.
+
+    private val clock = Clock.fixed(Instant.parse("2026-11-29T22:30:00Z"), ZoneOffset.UTC)
+
+    private fun cli(env: Map<String, String>, vararg args: String): Pair<Int, String> {
+        val err = ByteArrayOutputStream()
+        val code = Cli(env, NoNetwork, clock, PrintStream(ByteArrayOutputStream()), PrintStream(err)).run(arrayOf(*args))
+        return code to err.toString()
+    }
+
+    private fun payloadDir() = Files.createTempDirectory("ws-pub").also {
+        Files.writeString(it.resolve(MANIFEST_NAME), "{}")
+    }
+
+    @Test
+    fun publishWithNoTokenRefusesInASentence() {
+        val (code, err) = cli(mapOf("GITHUB_REPOSITORY" to repo), "publish", "--env", "staging", "--dir", payloadDir().toString())
+        assertEquals(3, code)
+        assertTrue(err, err.contains("there is no GITHUB_TOKEN"))
+    }
+
+    @Test
+    fun publishWithNoRepositoryRefuses() {
+        val (code, err) = cli(mapOf("GITHUB_TOKEN" to "t0ken"), "publish", "--env", "staging", "--dir", payloadDir().toString())
+        assertEquals(3, code)
+        assertTrue(err, err.contains("GITHUB_REPOSITORY"))
+    }
+
+    @Test
+    fun publishWithNothingToPublishRefuses() {
+        val empty = Files.createTempDirectory("ws-empty").toString()
+        val (code, err) = cli(mapOf("GITHUB_TOKEN" to "t0ken", "GITHUB_REPOSITORY" to repo), "publish", "--env", "staging", "--dir", empty)
+        assertEquals(3, code)
+        assertTrue(err, err.contains("Run health first"))
+    }
+
+    @Test
+    fun aBadCommandLinePrintsUsage() {
+        assertEquals(2, cli(emptyMap()).first)
+        assertEquals(2, cli(emptyMap(), "health", "--env").first)
+        assertEquals(2, cli(emptyMap(), "dance").first)
+        val (code, err) = cli(emptyMap(), "health", "--env", "qa", "--out", "x")
+        assertEquals(2, code)
+        assertTrue(err, err.contains("There is no 'qa' environment"))
+    }
+
+    @Test
+    fun healthWithNoTokenStillWritesItsPayloads() {
+        val dir = Files.createTempDirectory("ws-cli-health")
+        val (code, _) = cli(emptyMap(), "health", "--env", "staging", "--out", dir.toString())
+        assertEquals(0, code)
+        assertTrue(Files.readString(dir.resolve(MANIFEST_NAME)).contains("SKIPPED"))
+    }
+}
