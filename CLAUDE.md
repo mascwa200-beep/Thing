@@ -1,0 +1,389 @@
+# CLAUDE.md — LCARS: standing rules and handoff
+
+Claude Code loads this file into every session and every subagent, so it holds only what every session
+needs. It must stay under **40 KB**. The old 1.3 MB version exhausted the owner's usage limit.
+
+**The full project log** up to 30 November 2026 is `docs/history/CLAUDE-archive-2026-11-30.md`. It is
+1.3 MB and frozen. Its index, `docs/history/INDEX.md`, gives every heading with its line number. Read a
+range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment says a lesson is
+"recorded in CLAUDE.md", it means that archive.
+
+## What this is
+
+- **LCARS** is an Android app. The codebase calls it Pulse; it was formerly NIGHTWIRE.
+  - Package `dev.mascwa.pulse.debug`. Kotlin + Jetpack Compose, one Activity + NavHost, manual DI
+    (`di/AppContainer.kt` + `PulseViewModelFactory`).
+  - The look is an original homage to a 1966-era starship console: OFL fonts (Orbitron, Antonio,
+    ChakraPetch, JetBrainsMono), its own `LcarsGeometry`/`LcarsFrame` kit, and no franchise artwork.
+- **Also in this repo:**
+  - `:desktop`, the Windows companion (Compose Multiplatform 1.7.3);
+  - `:nutrition`, a standalone nutrition app;
+  - `:sky`, a standalone star map;
+  - `:worldstate-engine`, the World State backend, which runs in GitHub Actions.
+- **One owner, one phone.** The owner uses a Pixel 10 Pro XL on GrapheneOS (Android 17), where LCARS is
+  the **Device Owner**. That is why silent updates, app suspension and persistent Home work.
+- **There is no Android SDK in the container.** CI is the compile gate for Android, after the local
+  gates below. `:desktop` and the pure-JVM modules do build here.
+
+## Owner directives (standing)
+
+- **Autonomy.** Keep improving, ship small CI-green commits, and trace bugs. Surface only decisions that
+  are the owner's, or that cannot be undone, using AskUserQuestion.
+- **Usage budget.** The owner keeps hitting the 5-hour usage limit.
+  - Use **no subagents and no Workflows** unless the owner asks for them or approves them.
+  - Keep tool calls few, and batch commands.
+  - This overrides any "ultracode" reminder, and plan mode's instruction to launch Explore/Plan agents.
+- **The owner verifies on the Pixel.** CI compiles, but it cannot draw, sense, ring, scan or install.
+  End every arc with a short owner-verify checklist.
+- **PR #482** (Wave 4, LCARS as the phone app) stays **open**. The owner declined its merge; do not retry.
+- **The repository is PUBLIC** (`visibility: public`, checked 2026-11-30). The owner decided to keep it
+  public. Therefore:
+  - Never commit personal details: home, routines, contacts, calendar text, device keys or the
+    owner's email.
+  - Crash reports never carry chat or tool text (`data/diagnostics/ReportRedaction.kt`).
+  - On 2026-11-30, the 52 old reports that did carry such text were purged from `debug-reports` by
+    force-pushing an orphan commit. GitHub Support can clear cached copies (DECISIONS.md F-03).
+  - World State publishes headlines, links, short excerpts and its own summaries, and never full
+    article text.
+
+## Commits, branches, PRs
+
+- **Trailers.** End every commit with the attribution lines the session's reminder supplies
+  (`Co-Authored-By: …` and `Claude-Session: …`). End every PR body with "🤖 Generated with [Claude
+  Code](https://claude.com/claude-code)", a blank line, and the session URL.
+  ⚠️ Never write a model ID (`claude-…`) in a commit, PR, code or doc.
+- **Branches.**
+  - `main` is the source of truth. Develop on the session's assigned branch.
+  - World State lives on **`claude/world-state`**, stacked on Wave 4 (`8760b5a`). Its draft PR targets
+    `claude/loving-edison-bd65oa`. Once #482 merges, run `git merge --no-ff origin/main` and retarget
+    the PR to `main`.
+- **PRs.** Open them as drafts, and only flip to ready in order to merge. Merge = squash with the head
+  SHA pinned, and pass the PR body as the commit message: GitHub's default concatenates every commit
+  message, and one squash came out at 159 KB.
+- **After a merge:**
+  - Re-sync the dev branch with `git merge --no-ff origin/main`. A plain merge fast-forwards onto
+    GitHub's commit, and the stop-hook flags that committer.
+  - If `git diff --stat <tip that CI already built> origin/main` is empty, **cancel the `main` runs**.
+    They would republish byte-identical apps under new version codes, and the phone downloads every
+    one.
+- **Force-pushing.** Never, without the owner's explicit OK. If a push is rejected, fetch and merge
+  rather than rebase. Push with `git push -u origin <branch>`, retrying network errors 4 times.
+- **Push protection.** Build realistic secret-shaped test fixtures from parts. Never click "allow secret".
+- **Staging.** Stage paths individually, then read `git status`. A `git add` naming a path that no
+  longer exists aborts the WHOLE add; this has bitten four times.
+- **Commit and push each verified slice at once.** Verified-but-local work has been lost twice, when
+  the container was reclaimed during a wait. A wait includes plan mode, a question or an approval
+  prompt.
+- **GitHub access.** The GitHub MCP is retired; use `gh api` (REST only — GraphQL is refused).
+  - Checks: `gh api repos/mascwa200-beep/Thing/commits/<sha>/check-runs`.
+  - Runs: `gh api 'repos/mascwa200-beep/Thing/actions/runs?head_sha=<sha>'`.
+  - A job's log URL can be fetched with curl once the job has finished. A 215-byte `BlobNotFound`
+    means it is not uploaded yet.
+- **Waiting.** End the turn, or use Monitor with an until-loop; foreground `sleep` is blocked. `date -u`
+  is the only clock. Re-read it after anything that waited on the owner.
+- **When the owner says a feature "doesn't work"**, read the newest report on `debug-reports` first.
+  Its `build:` line often shows the phone is simply on an older build.
+
+## Build, CI, release
+
+- **Pipeline.** `android-build.yml` runs unit tests, then `assembleRelease`, then the packaging
+  checks, then publishes `app-release.apk` to the rolling **`latest`** release.
+  - It runs on every push to any branch except `debug-reports`.
+  - "Run unit tests" is the `:app` compile gate (about 3 min). The APK step takes about 7–9 min more.
+  - `concurrency: cancel-in-progress`: a new push supersedes the run in flight.
+- **R8 is ON** (`isMinifyEnabled = true` since PR #328). Keep rules live in `app/proguard-rules.pro`.
+  - Python reaches Kotlin through `jclass('…')`. A CI step derives those names from
+    `app/src/main/python` and fails the build if R8 renamed one.
+  - ⚠️ An `nm` check of a JNI symbol proves the native half only, never the DEX half.
+- **Identity.** The release build keeps the debug identity: suffix `.debug`, signed with the
+  **committed** `app/debug.keystore`. `versionCode` = `github.run_number`. compileSdk/targetSdk 35,
+  AGP 8.7.3, Kotlin 2.0.21. minSdk is 31 for `:app`, 26 for `:nutrition` and 23 for `:sky`; NewApi is
+  promoted to fatal in lintVital.
+- **Rolling releases, one tag each**, because the release NAME is where each updater reads its build
+  number:
+
+  | Tag | What it holds |
+  |---|---|
+  | `latest` | LCARS, about 660 MB: `food.db` 445 MB + `stars.skycat` 295 MB |
+  | `sky-latest` | Star Map, about 291 MB |
+  | `nutrition-latest` | Nutrition, about 180 MB; its food database is a separate downloadable pack |
+  | `desktop-latest` | Windows MSI, installed per user |
+  | `world-state-staging` | World State staging payloads |
+
+- **Auto-update.** The phone updates itself with no tap: it is the device owner, and
+  `PackageInstaller` + `ApkInstaller` do the install. It does so on unmetered networks while the app is
+  not in front, via `RefreshWorker`, or on `onStop`. `unconfirmedUpdateCode` breaks install loops.
+  ⚠️ **Every published build is a full download for the owner**, so batch pushes.
+- **`paths-ignore` in `android-build.yml`:** `CLAUDE.md`, `docs/**`, `scratchpad/**`, `desktop/**`,
+  `sky/**`, `nutrition/**`, `worldstate-engine/**`, `tools/worldstate/**`, plus the other workflows'
+  own files.
+  - ⚠️ It skips a run only when EVERY changed path matches.
+  - `settings.gradle.kts`, the root build files, `gradle/**` and `core/**` are never ignored.
+  - The other workflows use allowlists (`paths:`).
+- **Caches are branch-scoped.** A branch reads its own caches and `main`'s, and an entry is evicted
+  after 7 days unused. Keys are emitted once and shared.
+  - The **food database** takes about 8 min to build, and is shared by the android and nutrition
+    workflows.
+  - The **star catalogue** (Gaia DR3, G<15, 36.9M stars) is built by `.github/actions/star-catalogue`,
+    which takes 65–100 min cold.
+  - ⚠️ Since 2026-11-29 the Gaia TAP service has been **down for DR4 preparation**. It answers HTML,
+    which the builder reads as 0 stars, and the cache has expired. So **every LCARS and Star Map build
+    fails at "The star catalogue"**.
+  - When Gaia returns, dispatch `sky-catalogue.yml` on `main`, or re-run a failed build.
+  - An open option is a fallback that copies `stars.skycat` out of the published Star Map APK, where it
+    is stored uncompressed.
+- **Public repo.** Standard GitHub-hosted Actions minutes are free, as far as is known.
+- **Native code.** `liblcarsnative.so` holds whisper.cpp `v1.9.2` + llama.cpp `b10276`, a **matched
+  ggml pair**: pick pins by diffing the two `ggml/include` directories. It also holds quickjs-ng
+  `v0.16.0`; **do not lower it**, because older versions time out on YouTube's player.
+  `ndkVersion` must equal the CI `sdkmanager` string.
+- **Chaquopy.** The block is top-level `chaquopy {}`, and the setting is the property
+  `version = "3.12"`. Pinned: yt-dlp 2026.07.04, plus yt-dlp-ejs matching its `vendor.VERSION`. The
+  configuration cache is off.
+- **`debug-reports` branch.** The phone (`DebugUploader`), nutrition and desktop apps upload scrubbed
+  crash reports there, and app workflows skip it. The branch is **public**.
+
+## Modules (where things live)
+
+**Shared modules**
+- **`:core:telemetry`** — plain JVM, the pure cores, CI-tested. Phone and desktop both depend on it,
+  and there are no mirrors (since `f07953b`). The only Android import is `DeviceContextProvider`.
+  - ⚠️ A JDK API newer than Android's minimum compiles here and crashes on a phone, so check its API
+    level. `Math.floorDiv` is fine: R8 backports it.
+- **`:core:feeds`** — plain JVM: HTTP, `DiskCache`, 22 repositories, `FeedDate`.
+- **`:core:database`** — Room: `JarvisDatabase` (destructive migration) and `TranscriptDatabase`.
+- **`:core:health`** — nutrition and body; shared by the HEALTH tab and `:nutrition`.
+- **`:core:sky`** — the star-map engine, assets and `SkyChart`.
+- **`:core:update`** — self-update, crash reporter, `Breadcrumbs`, `DeviceProbeReader`.
+- **`:core:scan`** — barcodes, via ML Kit plus a ZXing fallback.
+- **`:core:model-inference`** — cloud via OpenRouter, or on-device.
+
+**The app's subsystems**
+- **Assistant:** `jarvis/agent/AgentOrchestrator`, with tools in `AppContainer.agentTools`.
+- **Oracle:** `core:telemetry/Oracle.kt` + `data/oracle`.
+- **Sensorium and the acting layer:** `AmbientRules` + `AmbientActuator`. `AmbientAction` is a CLOSED
+  enum of holds with ceilings.
+- **Widget:** `widget/LockWidgetProvider`. Its class name is persisted identity; never rename it.
+- **Lock board / home console:** `feature/lockboard`, `feature/lcarsboard`, `feature/launcher`.
+- **Keyboard:** `feature/keyboard`. **Phone:** `feature/phone` (Wave 4).
+- **Library and study:** 865 guides in `app/src/main/assets/survival`. Content waves are PARKED; that
+  is the owner's call.
+- **Theater:** Chaquopy + yt-dlp + QuickJS.
+- **Interrogator:** whisper + llama, local only and NEVER through `RoutingInferenceEngine`.
+- **Self-coding:** `data/selfcode`.
+
+**Tandem rule.** Reading and knowledge surfaces (library, study, search, news, sky, settings search)
+go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
+
+## Invariants (never weaken)
+
+- **Self-code human gate.** Only `ApprovalGate.apply` calls `SelfCoder.commit`.
+  `GitHubRepo.isProtected` (CI, signing, manifest, gate, self-coder) is never editable by the loop.
+- **Secrets.**
+  - `AppSettings.allSecretValues()` is the one list of secrets.
+  - `SecretScrub` cleans every outbound diagnostic.
+  - `SettingsBackup` blanks secrets on export and keeps the device's own on restore.
+  - Each new secret goes into all three, which `CredentialCoverageTest` enforces.
+- **Diagnostics carry no personal content.**
+  - Activity labels in reports go through `ReportRedaction`.
+  - The keyboard and phone record nothing: `KeyboardRecordsNothingTest`, `PhoneRecordsNothingTest`.
+  - Interrogator transcripts never leave the device.
+- **Emergency calls never depend on LCARS.** Telecom hands them to the BUILT-IN dialler, which is never
+  paused (`AppSuspension`). SOS dials the built-in dialler by package.
+- **Every lock or takeover has a way out:** the emergency dialler, plus a release.
+  - Device-policy powers are holds with ceilings, and survive a crash by being reconciled at start.
+  - The persistent default Home has a crash-loop guard.
+- **World State.**
+  - No third-party key ships in the app (G-01).
+  - Personal profile data stays on the phone (G-10).
+  - The engine refuses any model ID not ending `:free`.
+  - Full article text is never stored or published.
+
+## How to verify (cheapest first)
+
+- **Gate chain.** `tools/check_changed.sh` derives the changed files from git and runs:
+  import → duplicate declarations → composition locals → parse → resolve → workflow expressions →
+  `:core:health` compile.
+- **The other gates in `tools/`:**
+  - `kotlin_import_check.py` also catches lowercase `dp`/`sp`, `::class`, and names inside templates.
+  - `kotlin_missing_return.py` · `workflow_expr_check.py` · `module_dep_check.py` ·
+    `cross_module_internal_check.py` · `check_aar_metadata.py` · `run_notifid_test.sh` ·
+    `nutrition_compile_check.sh` · `kotlin_jvm_check.sh` · `compose_scope_check.py` ·
+    `check_sky_standalone.py`.
+  - A broken `${{ }}` expression makes a run with **zero jobs and no log**.
+  - An AAR's `minCompileSdk` and AGP floor are invisible to the compile checks; that is what
+    `check_aar_metadata.py` reads.
+- **`tools/android_compile_check.sh`** compiles against the **public SDK stub** `android.jar`
+  (platform-35), plus `-l group:artifact:version` AARs. A KMP library needs its `-android` or `-jvm`
+  variant.
+  - For Compose, "frontend clean" is the pass: lowering needs the Compose plugin.
+  - It must print a verdict; prove it can fail with a planted typo.
+  - ⚠️ To ask "is this API public?", `javap` the SDK stub, never Robolectric's `android-all`.
+- **`tools/android_resolve_check.sh`** differences unresolved names against HEAD.
+  - Expect cascades from: app-module types, androidx, `:core:sky`/`update`/`health`/`database`
+    members, generated `BuildConfig`/`R`, NEW files (which have no baseline), and `app/src/test`.
+  - Settle each complaint: plant a known-good sibling from the same module and watch it report
+    identically, or compile a typed probe. Never shrug.
+  - After changing a `:core:feeds` signature, rebuild its classes first:
+    `./gradlew :core:feeds:classes --configure-on-demand --no-configuration-cache`.
+- **Pure Kotlin locally.** Use kotlinc from `/opt/gradle-8.14.3/lib` (`kotlin-compiler-embeddable`
+  2.0.21).
+  - The **compiler's own `-cp`** needs kotlin-stdlib, trove4j, annotations-24.0.1 and
+    kotlinx-coroutines. Without coroutines it dies before compiling a line and prints nothing, which
+    looks like a pass.
+  - `@Serializable` needs kotlinx-serialization (runtime + compiler plugin).
+  - `:core:telemetry` needs jsoup.
+  - Tests use JUnit 4.13.2 + hamcrest.
+  - **Assert that classes were produced.** `tools/run_core_test.sh` wraps this for core tests.
+- **Desktop.** `./gradlew :desktop:build --configure-on-demand --no-configuration-cache` genuinely
+  runs here. Add `--rerun-tasks` when what changed lives outside the module.
+  - Gradle's resolution through the proxy is flaky, so the World State engine is checked with kotlinc.
+- **Negative-test every load-bearing rule.**
+  - First assert the baseline is green, and that the perturbation matched exactly once. Restore under
+    `trap … EXIT`, then byte-compare.
+  - A green test proves nothing until it has been seen to fail. It is asleep when:
+    1. the perturbation never matched;
+    2. it touched the code without removing the property;
+    3. the fixture never reached the branch;
+    4. the assertion was too weak;
+    5. the baseline was already failing;
+    6. the harness was killed before it restored;
+    7. the expectation listed tests the perturbation cannot reach;
+    8. it restored a different wrong thing than the real defect.
+- **Compute every expected value from the shipped function on real data** before writing the
+  assertion. Guessing has been wrong about 25 times.
+- **Measure before deciding,** with a live probe, a run over the real corpus, or `javap` on the
+  published artifact. Recalled API details have been wrong repeatedly.
+
+## Recurring traps
+
+**Kotlin**
+- A cross-module smart cast fails: hoist to a local `val`. No local gate sees this.
+- `/*` inside a KDoc opens a nested comment.
+- `Modifier.padding` cannot mix `horizontal` with `top`/`bottom`.
+- `internal` is module-scoped, and so is an `internal companion object`.
+- A delegated (`by`) property never smart-casts.
+- A sealed type is not narrowed by ruling one branch out.
+- Adding an enum constant breaks every exhaustive `when`: grep its consumers.
+- `Long.inv()` flips all 64 bits.
+- `roundToInt` rounds half-up, but `kotlin.math.round` is banker's rounding.
+- Inline value-class parameters mangle JVM names: `javap | grep '[-(]'`.
+
+**Compose**
+- A `Row` neither wraps nor shrinks; what does not fit is not drawn.
+- A lazy list inside an intrinsic-measured dialog throws.
+- `LcarsFrame` puts its content in a `Box`.
+- A keyed `pointerInput` restarts, which cancels presses.
+- An empty `KeyboardActions` handler swallows Done.
+- Two keyed lists in one lazy scope must not share keys (`LazyKeyTest`).
+- `onPreviewKeyEvent` at the root steals typing.
+
+**Android**
+- A background activity start is DROPPED, not thrown.
+- `PendingIntent` identity ignores extras, so give each one its own request code.
+- A local day is not 86,400,000 ms; use the day helpers and `floorDiv`.
+- A `SimpleDateFormat` held as a field is not thread-safe; use `java.time`.
+- A `suspend` function runs on its caller's dispatcher, so decode on IO.
+- A refused `CallStyle` notice is no notice at all.
+
+**Tooling**
+- `pgrep -f` matches its own shell.
+- `nohup … &` inside a foreground call gets reaped; use `run_in_background`.
+- A `#` line in a workflow `run:` is still parsed for `${{ }}`.
+- A script in `/tmp` can shadow a stdlib module.
+- `grep -L` exits 1 when a file matched.
+- A python edit script writes at the END, so one failed assertion means nothing was written.
+- A regex rewrite across code it cannot parse silently mangles it.
+
+## World State (current arc — branch `claude/world-state`)
+
+The owner sent a 135-page specification (v1.0, 415 requirement IDs, Phases 0–11). It is built **as
+written**; the LCARS kit supplies only the look. **`docs/world-state/PLAN.md` and `DECISIONS.md` win
+over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`).
+
+- **Decisions:**
+  - **O-01:** GitHub Actions, hourly.
+  - **O-02:** personal use.
+  - **O-11:** "Free" = **$0**, with alert = stop = 0.
+  - **F-01:** GitHub Models was retired 2026-07-30, so the model provider is **OpenRouter `:free`
+    models** (Phase 2, secret `OPENROUTER_API_KEY`). Config validation refuses any model ID without
+    `:free`.
+  - **F-02:** the repo is public and stays public. World State stores and publishes only headlines,
+    links, short excerpts and its own summaries. Its releases and inbox branch are public.
+  - **DEV-01–04:** the LCARS kit, dark only, SQLite + static `v1.` JSON + hourly runs, free tiers.
+- **Engine (`worldstate-engine/`)** — Kotlin/JVM `application` with commands `health`, `publish` and
+  `print-config`.
+  - Config layers: `default.json` → `owner.json` → `<env>.json`.
+  - ⚠️ `default.json` is generated from Appendix B.3. Never hand-edit it; run
+    `tools/worldstate/extract_default_config.py --check`.
+- **Rules held by tests:**
+  - The tag guard is `world-state(-[a-z0-9]+)*`, so the engine can never touch an app's release.
+  - `encodeDefaults = true` is load-bearing.
+  - Publishing goes manifest-last: `.next`, delete, rename, with one retry on 422.
+  - Unknown flags are refused.
+  - The budget rule is `spent + estimate <= stop`; STOPPED only when spent > 0.
+  - Probes never throw.
+  - **A 2xx is not an answer.** The retired service answered `200 "OK"` to everything, so a probe
+    needs a real completion.
+- **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
+  - ⚠️ `schedule:` and `workflow_dispatch` run only from `main`. The Phase 1 hourly run therefore needs
+    a one-file scheduler PR to `main`, and that is the owner's call.
+  - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
+- **Status.** Phase 0 is done: plan, decisions, staging, F-01–F-03.
+  - **Before Phase 1:** the owner adds the `GUARDIAN_API_KEY` secret and says go.
+  - Phase 1 is ingestion. It must check each source's terms for what may be republished publicly.
+
+## Open items
+
+- **IMAP retirement (task #20): HELD** until the owner confirms on the Pixel that notification-mail
+  works.
+- **Owner's call:**
+  - the CRT `ScanlineOverlay` and eleven unread settings fields (archive: "THE THROTTLES");
+  - a desktop global hotkey;
+  - resuming the KB and lore waves;
+  - the deep-tier/APK-size trade.
+- **Small debts:**
+  - `SettingsSection.key` has zero reads;
+  - the `settings?sec=` deep link;
+  - the deep-sky tap does not identify galaxies;
+  - Health Connect's `stepsBetween` is unwired (needs step-dedup semantics from a device);
+  - MARKETS has no deep reading.
+- **Image wave:** Wikimedia file downloads return 429 here, and fetching through `wsrv.nl` works. Every
+  pick needs reading by hand, because keyword collisions pass every gate.
+- **Owner-verify backlog, newest first** (details in the archive):
+  - Wave 4: the LCARS phone switch, call screen and missed calls;
+  - keyboard K1–K5;
+  - the Android takeover waves (wallpaper, screensaver, assistant, widgets);
+  - lock board and home console;
+  - the widget agenda;
+  - the Stellarium-accuracy star map;
+  - the TROVE recon screen;
+  - the Sensorium acting layer (force-stop while something is held, then reopen: it must release).
+
+## Writing history (keep this file small)
+
+- After an arc, write its detail to `docs/history/YYYY-MM-DD-<slug>.md`. `docs/**` never triggers a
+  build.
+- Add **one line** to "Recent arcs" below, and **promote any new standing rule** into the sections
+  above.
+- Remove lines here that stop being true. Never append a session log to this file again.
+- If a merge brings in the old 1.3 MB CLAUDE.md, or a section appended to it, keep this file: move the
+  new section into `docs/history/`, and keep the archive frozen.
+
+## Recent arcs (newest first)
+
+- **2026-11-30** — World State Phase 0 finished.
+  - GitHub Models retired, so Phase 2 uses OpenRouter `:free`.
+  - The repo is public, so World State keeps headlines only.
+  - 52 crash reports carrying tool or chat text were purged, and `ReportRedaction` was added.
+  - This file was cut from 1.3 MB.
+- **2026-11-29** — World State Phase 0: spec, plan, decisions, engine, staging (`a4925be`).
+- **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
+- **Merged to `main` before that** (all in the archive):
+  - keyboard K1–K5 (#481);
+  - the Android takeover, waves 1–3 (#479, #480);
+  - the console as default Home and lock screen (#477, #478);
+  - the widget calendar and its screenshot fixes (#476);
+  - the Stellarium-accuracy star map, S1–S7 (#474, #475);
+  - and, earlier: Sensorium, TROVE, nutrition, the long watch, the interrogator, Theater, LCARS
+    identity, MAPS & SKY, WEATHER, the Oracle and the study arcs.
