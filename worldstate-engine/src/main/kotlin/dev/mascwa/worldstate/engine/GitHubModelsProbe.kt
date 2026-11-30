@@ -149,11 +149,25 @@ class GitHubModelsProbe(
         }
         val ms = (nanoTime() - started) / 1_000_000
         if (!answer.ok) return refused(name, answer)
-        val usage = try {
-            (Json.parseToJsonElement(answer.text()) as? JsonObject)?.get("usage") as? JsonObject
+        // ⚠️ A 2xx is not an answer. Since GitHub Models was retired (GitHub changelog, 30 July 2026) its
+        // host answers every request, whatever the method or path and with or without a token, with
+        // `200 text/plain "OK"`. The first staging run reported exactly that as REACHABLE. Only a body
+        // that is genuinely a chat completion counts.
+        val reply = try {
+            Json.parseToJsonElement(answer.text()) as? JsonObject
         } catch (e: Exception) {
             null
         }
+        val message = ((reply?.get("choices") as? JsonArray)?.firstOrNull() as? JsonObject)?.get("message")
+        if (message !is JsonObject) {
+            return ProbeResult(
+                name, Outcome.REFUSED, answer.status,
+                "Answered ${answer.status} in $ms ms, but not with a chat completion: " +
+                    excerpt(answer.text(), token).ifEmpty { "(no body)" },
+                rateLimit(answer),
+            )
+        }
+        val usage = reply?.get("usage") as? JsonObject
         val prompt = (usage?.get("prompt_tokens") as? JsonPrimitive)?.intOrNull
         val completion = (usage?.get("completion_tokens") as? JsonPrimitive)?.intOrNull
         val tokens = if (prompt != null && completion != null) ", using $prompt prompt and $completion reply tokens" else ""

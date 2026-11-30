@@ -36,8 +36,6 @@ concurrency:
 permissions:
   # To create the prerelease and upload its assets.
   contents: write
-  # GitHub Models, through this workflow's own token (DEV-04): no key, and nothing that can bill.
-  models: read
 
 jobs:
   staging:

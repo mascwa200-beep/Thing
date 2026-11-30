@@ -1,13 +1,13 @@
 {
   "_about": "The owner's decisions (docs/world-state/DECISIONS.md). Merged over default.json, which is Appendix B.3 verbatim. Keys beginning with _ are notes and are dropped when the file is read.",
 
-  "_models": "DEV-04 (O-11 'Free'): model calls use the free tier of GitHub Models, reached with the workflow's own token, so there is no key and nothing can bill. These are GitHub Models catalog IDs. The health probe records whether each one is in the catalog and what limits it carries, so a wrong ID shows up in the manifest rather than in Phase 2.",
+  "_models": "DEV-05 (O-11 'Free'): OpenRouter's free models, under the owner's key in the repository secret OPENROUTER_API_KEY, which only the workflow reads; no key ships in the app (G-01). A free model's ID ends in ':free' and its paid twin has the same name without it, so while the daily stop is US$0 the engine refuses any model without that suffix. These four are provisional, picked on 2026-11-30 from the 10 free models in OpenRouter's public catalogue. Free models come and go and carry their own rate limits, so Phase 2 measures each one against the golden set, and adds a probe that checks they still exist, before anything relies on them. Only public news text is ever sent to them (G-10).",
   "models": {
-    "provider": "github-models",
-    "fast": "openai/gpt-4.1-mini",
-    "main": "openai/gpt-4.1",
-    "strongest": "openai/gpt-4.1",
-    "escalation": "openai/gpt-4.1"
+    "provider": "openrouter",
+    "fast": "google/gemma-4-26b-a4b-it:free",
+    "main": "google/gemma-4-31b-it:free",
+    "strongest": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "escalation": "nvidia/nemotron-3-ultra-550b-a55b:free"
   },
 
   "_budget": "U-02 (O-11 'Free'): the alert and the stop are both US$0. Free calls cost nothing and are allowed; anything with a cost is refused before it is made, and any recorded cost stops spending for the day.",

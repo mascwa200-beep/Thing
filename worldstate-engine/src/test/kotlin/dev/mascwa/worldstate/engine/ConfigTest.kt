@@ -46,7 +46,39 @@ class ConfigTest {
         val c = ConfigLoader.load("production")
         assertEquals(0.0, c.double("budget", "alert_usd_per_day"), 0.0)
         assertEquals(0.0, c.double("budget", "stop_usd_per_day"), 0.0)
-        assertEquals("github-models", c.models()["provider"])
+        assertEquals("openrouter", c.models()["provider"])
+        // DEV-05: every model a run can call is a free one.
+        val ids = c.models().filterKeys { it != "provider" }.values
+        assertTrue(ids.toString(), ids.isNotEmpty() && ids.all { it.endsWith(":free") })
+    }
+
+    /**
+     * OpenRouter's paid twin of a free model has the same name without ":free". That suffix is all that
+     * stands between O-11's US$0 and a bill, so a zero stop refuses any model without it.
+     */
+    @Test
+    fun aZeroStopRefusesAModelThatIsNotFree() {
+        val owner = ConfigLoader.resource("owner.json")!!
+        val free = ConfigLoader.load("staging").models().getValue("strongest")
+        val paid = free.removeSuffix(":free")
+        val edited = owner.replace("\"strongest\": \"$free\"", "\"strongest\": \"$paid\"")
+        assertTrue("the fixture did not reach owner.json", edited != owner && free != paid)
+        val message = refused({ name -> if (name == "owner.json") edited else ConfigLoader.resource(name) })
+        assertTrue(message, message.contains("strongest = $paid"))
+        assertTrue("a free model was listed as not free: $message", !message.contains("escalation"))
+    }
+
+    /**
+     * B.3's own defaults name paid models under a US$10 stop, and stand as they are: raising the stop is
+     * the owner's decision (O-11), and once it is made the rule steps aside. At US$0 the same paid
+     * models are refused, whichever provider names them.
+     */
+    @Test
+    fun theFreeRuleFollowsTheStopNotTheProvider() {
+        val read: (String) -> String? = { name -> if (name == "owner.json") "{}" else ConfigLoader.resource(name) }
+        assertEquals("claude-haiku-5-5", ConfigLoader.load("production", read).models()["fast"])
+        val message = refused(read) // staging keeps its own US$0 stop
+        assertTrue(message, message.contains("fast = claude-haiku-5-5"))
     }
 
     @Test
@@ -64,8 +96,8 @@ class ConfigTest {
     fun aKeyTheOwnerDoesNotMentionKeepsItsDefault() {
         val c = ConfigLoader.load("staging")
         assertEquals(72, c.at("ticker", "window_hours")!!.jsonPrimitive.int)
-        // owner.json adds a provider to `models` without restating the rest of the object.
-        assertEquals("openai/gpt-4.1-mini", c.string("models", "fast"))
+        // owner.json names its own models (DEV-05), and they win inside the merged `models` object.
+        assertEquals("google/gemma-4-26b-a4b-it:free", c.string("models", "fast"))
     }
 
     @Test
@@ -83,7 +115,10 @@ class ConfigTest {
     @Test
     fun theProfileWinsOverTheOwner() {
         // If the owner ever gives production a paid budget, staging must still be free.
-        val read = layers("owner.json" to """{"budget":{"alert_usd_per_day":5,"stop_usd_per_day":10}}""")
+        // The models are free ones, because at US$0 staging refuses any other (DEV-05).
+        val read = layers(
+            "owner.json" to """{"budget":{"alert_usd_per_day":5,"stop_usd_per_day":10},"models":{"provider":"openrouter","fast":"f:free","main":"m:free","strongest":"s:free","escalation":"e:free"}}""",
+        )
         val staging = ConfigLoader.load("staging", read)
         assertEquals(0.0, staging.double("budget", "stop_usd_per_day"), 0.0)
         val production = ConfigLoader.load("production", read)

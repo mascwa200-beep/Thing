@@ -115,9 +115,9 @@ class HealthTest {
 
     @Test
     fun anotherProviderIsSkippedRatherThanProbedAsGitHub() {
-        val read = layers("owner.json" to """{"budget":{"alert_usd_per_day":0,"stop_usd_per_day":0}}""")
-        val probes = HealthRun.probes(NoNetwork, "token")(ConfigLoader.load("staging", read))
+        // The owner's provider is OpenRouter (DEV-05), which has no probe until Phase 2.
+        val probes = HealthRun.probes(NoNetwork, "token")(ConfigLoader.load("staging"))
         assertEquals(Outcome.SKIPPED, probes.single().outcome)
-        assertTrue(probes.single().detail.contains("'anthropic'"))
+        assertTrue(probes.single().detail, probes.single().detail.contains("'openrouter'"))
     }
 }

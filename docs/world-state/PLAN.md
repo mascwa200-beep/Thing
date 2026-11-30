@@ -21,8 +21,9 @@ That means:
 | Decision | Answer | Consequence |
 |---|---|---|
 | O-01 backend | GitHub Actions | An hourly job in this repository runs the engine. Stories are published as release assets (DEV-03). |
-| O-11 budget | "Free" (U-02) | Free model tiers only. The alert and the stop are both US$0, and any recorded cost stops spending (DEV-04). |
+| O-11 budget | "Free" (U-02) | Free models only: OpenRouter's `:free` ones (U-05, DEV-05). The alert and the stop are both US$0, and any recorded cost stops spending. |
 | O-02 audience | Personal use only | Free, non-commercial data tiers are allowed. Community figures stay hidden (PAR-20). |
+| The repository | Public, and staying so (U-03, U-04) | World State stores and publishes only headlines, links, short excerpts and its own summaries (F-02). |
 | Where the work goes | Branch `claude/world-state`, stacked on Wave 4 | Its own draft PR. The base is `claude/loving-edison-bd65oa` until PR #482 merges, then `main`. |
 
 All other open decisions (O-03 to O-10, O-12, O-13) keep their specification defaults until their
@@ -38,7 +39,7 @@ blocking phase.
         │
         ▼   hourly GitHub Actions run: the worldstate-engine jar on the runner's JDK 21
  ┌──────────────────────────────┐   download / upload   ┌─────────────────────────────────────────┐
- │ SQLite state (one file)      │ ◄──────────────────► │ release `world-state-data` (private):   │
+ │ SQLite state (one file)      │ ◄──────────────────► │ release `world-state-data` (public):    │
  │ jobs: ingest → cluster →     │                      │ worldstate.db.gz + daily snapshots (14d) │
  │ gate → fetch_text → write →  │                      └─────────────────────────────────────────┘
  │ verify → publish → link →    │
@@ -53,6 +54,13 @@ blocking phase.
                 │ owner actions as small JSON files ▸ branch `world-state-inbox` (GitHubRepo.putFile)
                 └ calls, notes, hopes and the "for you" profile never leave the phone (G-10, ARC-10)
 ```
+
+**What is stored and published (F-02).** The repository is public, so everything the engine writes is
+too: the state file, its snapshots, the payloads and the inbox branch.
+- Stored and published: headlines, links, short excerpts and World State's own summaries.
+- Full article text may be read inside a run, to write and check a summary. It is never written to the
+  state file or to a payload.
+- Before a source is switched on, its terms are checked for what may be republished publicly.
 
 **Engine.**
 - `:worldstate-engine` is a Kotlin/JVM application (§12.3: use the language the existing code uses).
@@ -87,8 +95,12 @@ blocking phase.
 - Objects merge key by key; anything else replaces.
 - Keys beginning with `_` are notes and are dropped.
 
-**Models (DEV-04).**
-- The primary provider is GitHub Models, reached with the workflow's own token (`permissions: models: read`).
+**Models (DEV-04, DEV-05).**
+- **OpenRouter's `:free` models,** under the owner's key in the repository secret `OPENROUTER_API_KEY`
+  (DEV-05). The owner chose them on 2026-11-30, after the first staging run found DEV-04's choice, GitHub
+  Models, retired (`DECISIONS.md` F-01). Phase 1 makes no model calls.
+- While the daily stop is US$0, the configuration refuses any model ID without `:free`.
+- The four IDs in `owner.json` are provisional. Phase 2 measures them before anything relies on them.
 - The provider sits behind an interface. Fallback providers need the owner's approval first.
 - Embeddings run on the runner (ONNX MiniLM).
 
@@ -156,7 +168,7 @@ Delivered:
 - The audit notes in `audit/`.
 - The `:worldstate-engine` skeleton, with `health`, `publish` and `print-config` commands.
 - Configuration: B.3 defaults, owner decisions and two profiles.
-- A GitHub Models probe.
+- A model-provider probe. On its first run it found GitHub Models retired (F-01).
 - The staging workflow, publishing `v1.manifest.json` and `v1.flags.json` to the `world-state-staging`
   prerelease.
 
@@ -172,6 +184,8 @@ Touches:
   (polite, SRC-01); Guardian (`GUARDIAN_API_KEY`); canonicalization; SimHash; ONNX MiniLM embeddings;
   clustering, where gray-band tie-breaks use the free model or a deterministic rule; the tier list; the
   budget meter at US$0.
+- **Sources (F-02):** before each source is switched on, its terms are checked for what may be
+  republished publicly. Headlines, links and short excerpts are stored; full text is read and dropped.
 - **App:** an owner console skeleton that reads `v1.manifest.json`.
 - **Owner actions:** the `world-state-inbox` branch (excluded from every workflow trigger).
 - **Production:** the scheduler PR to `main`.
@@ -191,6 +205,9 @@ Touches:
 - **Free tiers:** the limits are re-measured here. If they cannot carry the golden set, the owner is told
   before anything else changes.
 - **DEV-04:** batch processing and prompt caching do not apply.
+- **Provider (DEV-05):** an OpenRouter client behind the provider interface, keyed by
+  `OPENROUTER_API_KEY`. Its probe replaces `GitHubModelsProbe`, which is deleted, and likewise counts
+  only a real completion as an answer.
 
 ### Phase 3 · Live Ticker
 Card sizes, labels, Feeds line, ordering, diversity, the new-moves pill, update cards, the caught-up end,
@@ -274,10 +291,10 @@ The specification's own risks (R-01 to R-09) are in `DECISIONS.md`. These are ad
 |---|---|---|
 | B-01 | The free model limits are too low for a useful feed. | Probed in Phase 0, re-measured in Phase 2; volumes are configuration; fallback providers only with the owner's approval. |
 | B-02 | Free models write weaker summaries than the specification's Claude tiers. | Grounding checks and the hold queue hold weak drafts back. The Chapter 21.2 golden set must still pass, and the owner is told if it cannot. |
-| B-03 | Actions minutes run out, and every workflow stops, APK builds included. | About one billed minute per hourly run; the cadence is configuration; `WORLD_STATE_ENABLED` pauses everything; the owner checks usage after a week. |
+| B-03 | Actions minutes run out, and every workflow stops, APK builds included. | Unlikely while the repository is public: standard GitHub-hosted minutes are free for public repositories, as far as is known (F-02). Were it private, about one billed minute per hourly run. The cadence is configuration, and `WORLD_STATE_ENABLED` pauses everything. |
 | B-04 | GitHub delays or skips scheduled runs at busy times. | Idempotent jobs that catch up on the next run; the manifest shows the last run, and staleness raises an alert. |
 | B-05 | The state file is lost or forked by a failed upload. | One run at a time; upload a new generation before deleting the old; daily snapshots with a tested restore. |
-| B-06 | The terms of the free tiers change. | Rechecked at the start of each phase (G-07); the provider sits behind an interface. |
+| B-06 | The terms of the free tiers change. | Rechecked at the start of each phase (G-07); the provider sits behind an interface. This has already happened once: GitHub Models was retired (F-01). |
 | B-07 | Two branches publish the app to `latest`. | Any Wave 4 fix is merged into `claude/world-state` and pushed after, so the newest build always carries both. |
 
 ---
@@ -287,6 +304,9 @@ The specification's own risks (R-01 to R-09) are in `DECISIONS.md`. These are ad
 - **Before Phase 1:** create a free Guardian Open Platform developer key and add it as the repository
   secret `GUARDIAN_API_KEY` (Settings ▸ Secrets and variables ▸ Actions ▸ New repository secret).
 - **At the end of Phase 1:** approve the one-file scheduler PR to `main`, and the branch it lives on.
-- **A week after hourly runs start:** check Actions usage under Settings ▸ Billing.
+- **Before Phase 2:** add the OpenRouter key as the repository secret `OPENROUTER_API_KEY` (DEV-05). Only
+  `:free` models are called, so nothing is billed.
+- **A week after hourly runs start:** glance at Actions usage under Settings ▸ Billing. For a public
+  repository the minutes should be free (F-02).
 - **Phase 8:** free keys for FRED, api.data.gov and Open States.
 - **Any time:** setting the repository variable `WORLD_STATE_ENABLED` to `false` pauses the engine.

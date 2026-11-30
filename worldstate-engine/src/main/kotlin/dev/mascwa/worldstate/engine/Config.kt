@@ -165,12 +165,25 @@ object ConfigLoader {
         check(config.flags.size == Phase.entries.size)
         config.configVersion
         config.double("budget", "alert_usd_per_day")
-        config.double("budget", "stop_usd_per_day")
+        val stop = config.double("budget", "stop_usd_per_day")
+        // O-11 was answered "Free", and DEV-05 meets it with OpenRouter's free models. A free model's ID
+        // ends in ':free', and its paid twin has the same name without it, so while the stop is US$0 a
+        // model without the suffix is refused here, before any run can call it. Raising the stop is the
+        // owner's decision, which is why B.3's own defaults (paid models under a US$10 stop) stay valid.
+        if (stop == 0.0) {
+            val notFree = config.models().filterKeys { it != "provider" }.filterValues { !it.endsWith(":free") }
+            if (notFree.isNotEmpty()) {
+                throw ConfigError(
+                    "The daily stop is US\$0 (O-11), so every model must be a free one, with an ID ending ':free'. " +
+                        "Not free: " + notFree.entries.joinToString(", ") { "${it.key} = ${it.value}" } + ".",
+                )
+            }
+        }
         return config
     }
 }
 
-/** The model names, as the provider knows them (DEV-04). */
+/** The model names, as the provider knows them (DEV-04, DEV-05). */
 fun EffectiveConfig.models(): Map<String, String> = linkedMapOf(
     "provider" to (at("models", "provider")?.jsonPrimitive?.content ?: "anthropic"),
     "fast" to string("models", "fast"),

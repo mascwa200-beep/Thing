@@ -23,6 +23,9 @@ Entries are append-only. A decision that is reversed gets a new entry saying so,
 |------|------------|-----------------|--------|
 | U-01 | 2026-11-29 | "Make this a reality in my app but designed with the same visuals as the LCARS system purely for the aesthetic and not the functionality." | World State is built inside the existing LCARS app. Every screen uses the app's own LCARS kit (frames, rails, blocks, palette, type). The specification's functionality is built as written. The LCARS kit replaces Chapter 16's visual direction (see DEV-01). LCARS supplies the look only: no Star Trek behaviour, vocabulary or franchise material is added. |
 | U-02 | 2026-11-29 | O-11 answered **"Free"**. | Model calls cost nothing. Only free tiers are used, and any recorded cost stops spending for the day (see DEV-04). |
+| U-03 | 2026-11-30 | The public repository: **"Stay public, purge"**. | The repository stays public. The 52 crash reports that carried the assistant's tool or chat text are purged, and reports stop carrying such text (F-03). |
+| U-04 | 2026-11-30 | World State's data: **"Public, headlines only"**. | Everything stays in this repository, in public. World State stores and publishes only headlines, links, short excerpts and its own summaries, never full article text (F-02). |
+| U-05 | 2026-11-30 | The model provider: **"OpenRouter free models"**. | Model calls go to OpenRouter's `:free` models under the owner's key, held as a repository secret (DEV-05). |
 
 ---
 
@@ -104,7 +107,7 @@ when the owner answers or confirms a default.
 | O-08 | Show "echoes in fiction" on futures (which stories imagined a similar world)? | No. | Phase 6 | default |
 | O-09 | Keep owner approval of new futures after v1? | Yes, until 50 futures have been reviewed. | Phase 6 | default |
 | O-10 | Accounts for community features: anonymous or sign-in? | Anonymous device-bound accounts, with optional sign-in later. | Phase 10 | default |
-| O-11 | Daily budget ceiling for model calls? | Alert at US$5 per day; hard stop at US$10 per day. | Phase 2 | **ANSWERED 2026-11-29: "Free"** (U-02). Alert and stop are both US$0, and only free model tiers are used (DEV-04). |
+| O-11 | Daily budget ceiling for model calls? | Alert at US$5 per day; hard stop at US$10 per day. | Phase 2 | **ANSWERED 2026-11-29: "Free"** (U-02). Alert and stop are both US$0, and only free model tiers are used (DEV-04). The provider DEV-04 chose has since been found retired (F-01), and the owner chose OpenRouter's free models instead (U-05, DEV-05). |
 | O-12 | Read-aloud for the Broadcast format? | Off; on-device text-to-speech if enabled. | Phase 4 | default |
 | O-13 | Election-related forecasting? | Off. Elections appear as stories only. | Phase 6 | default |
 
@@ -154,6 +157,8 @@ reason, and how the owner was told.
 - **Owner told.** In the Phase 0 plan.
 
 ### DEV-03 · 2026-11-29 · ARC-02, ARC-06, ARC-07, ARC-15, ARC-16, PIP-01, §12.4 schedules
+⚠️ **The repository is public, not private (F-02). Anyone can read what this backend publishes, the state
+file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Decided instead.** The backend runs on GitHub Actions.
   - **Database.** A SQLite file is carried between runs as a release asset. Similarity search is
     brute-force cosine, instead of Postgres with a vector index.
@@ -168,6 +173,7 @@ reason, and how the owner was told.
 - **Owner told.** In the Phase 0 question and plan.
 
 ### DEV-04 · 2026-11-29 · G-08, §14.1 model tiers and modes, D-16
+⚠️ **Its provider is void: GitHub Models was retired on 30 July 2026. See F-01; DEV-05 replaces it. Everything else here stands.**
 - **Decided instead.** Model calls use free tiers only.
   - **Provider.** The primary provider is GitHub Models, reached through the workflow's own token, with no
     key and no billing.
@@ -207,6 +213,85 @@ reason, and how the owner was told.
 - **Observation, outside World State.** The app's News tab can use an optional NewsAPI.org key. SRC-03
   governs World State's own sources, and the News tab is unchanged.
 
+### F-01 · 2026-11-29 · GitHub Models is retired, so DEV-04 needs another provider
+✅ **Resolved 2026-11-30: the owner chose OpenRouter's free models (U-05). See DEV-05.**
+- **Found by** the first staging run, on its own: health came back DEGRADED.
+- **What it showed.** `models.github.ai` answers every request, whatever the method or path and with or
+  without a token, with `200 text/plain "OK"`.
+  - The catalog probe correctly refused that, as not a list of models.
+  - The inference probe wrongly called it reachable. It is fixed: only a genuine chat completion counts.
+- **Why.** GitHub retired the service: closed to new customers on 16 June 2026, fully retired on 30 July
+  2026. The plan's choice rested on knowledge from before that. Sources:
+  - https://github.blog/changelog/2026-06-16-github-models-is-no-longer-available-to-new-customers/
+  - https://github.blog/changelog/2026-07-01-github-models-is-being-fully-retired-on-july-30-2026/
+  - https://github.blog/changelog/2026-07-30-github-models-is-now-retired/
+- **What stands.** O-11's answer, "Free" (US$0). DEV-04's volumes, budget guard, local embeddings and
+  configuration-only model IDs. Only the provider is void.
+- **What it blocks.** Nothing until Phase 2. Phase 1 (ingestion, clustering and embeddings) makes no model
+  calls.
+- **Open, for the owner, before Phase 2.** One of:
+  - OpenRouter's `:free` models under the owner's existing key, behind an allowlist so that nothing
+    billable can be called;
+  - Google AI Studio's free tier;
+  - another free provider;
+  - a change to O-11.
+- **Configuration.** `owner.json` keeps `github-models` until the owner chooses. Meanwhile every run
+  reports DEGRADED rather than pretending.
+
+### DEV-05 · 2026-11-30 · G-08, §14.1 model tiers, D-16 (replaces DEV-04's provider)
+- **Decided instead.** Model calls go to **OpenRouter's free models**, whose IDs end in `:free`.
+  - **Key.** The owner's OpenRouter key, as the repository secret `OPENROUTER_API_KEY`. Only the workflow
+    reads it, and no key ships in the app (G-01).
+  - **Guard.** While the daily stop is US$0, configuration validation refuses any model ID without
+    `:free`. A paid twin has the same name without the suffix, so this check is what stands between a
+    typo and a bill. Raising the stop is the owner's decision, and lifts the check with it.
+  - **Models.** `owner.json` names four provisional picks from OpenRouter's public catalogue, which on
+    2026-11-30 listed 10 free models out of 472. Free models come and go, and carry their own rate
+    limits. Phase 2 measures the picks against the golden set, and adds a probe that checks they still
+    exist, before anything relies on them.
+  - **What is sent.** Only public news text: headlines, excerpts and the engine's own drafts. Free
+    endpoints may log prompts or train on them, so nothing personal is ever sent (G-10).
+  - **Unchanged from DEV-04.** The volumes, the budget guard, local embeddings, and model IDs held in
+    configuration.
+- **Reason.** F-01: GitHub Models is retired. The owner chose this from the options F-01 listed (U-05).
+- **Owner told.** In the question that asked for the choice, on 2026-11-30.
+
+### F-02 · 2026-11-30 · The repository is public
+- **Found** in Phase 0: the repository's visibility is `public` (0 forks). The plan had assumed a private
+  one (DEV-03, PLAN §2).
+- **What it means.** Release assets, the `debug-reports` branch, the inbox branch and the workflow logs
+  can all be read by anyone. Standard GitHub-hosted Actions minutes are free for public repositories, as
+  far as is known, so risk B-03 shrinks.
+- **The owner's decision (U-04): stay public, headlines only.**
+  - World State stores and publishes only headlines, links, short excerpts and its own summaries.
+  - Full article text may be read inside a run, to write and check a summary. It is never written to the
+    state file or to a payload.
+  - Before a source is switched on, its terms are checked for what may be republished publicly.
+  - The inbox branch is public too, so anything the owner sends through it can be read by anyone. Notes
+    and the "for you" profile never leave the phone (G-10).
+- **What it changes.** DEV-03's reading through a token, PLAN §2's private data release, risk B-03, and
+  the billing to-do.
+
+### F-03 · 2026-11-30 · Public crash reports carried the assistant's text
+- **Found** while checking what the public repository exposes. 52 of the 678 reports on `debug-reports`,
+  from 28 June to 4 July 2026, carried the assistant's tool-call arguments, web searches among them. One
+  also carried a conversation. The rest of the scan found no spoken commands, emails, phone numbers or
+  coordinates, and only Android's own masked Wi-Fi and MAC values.
+- **Why.** A report copied the activity log word for word, and with the verbose log on (the default) that
+  log holds chat text and tool arguments. Separately, the voice service wrote what it heard to logcat,
+  which reports also copy.
+- **The owner's decision (U-03): stay public, and purge.**
+  - The branch was replaced by one new commit holding every other report, pushed with a lease on its old
+    tip, so no commit on it still holds the 52.
+  - GitHub can keep old commits reachable by their SHA until it collects garbage. GitHub Support can be
+    asked to clear them:
+    https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
+  - The app no longer sends that text. `ReportRedaction` lets an activity category through word for word
+    only when it describes what the app did, and spoken words are no longer logged. `ReportRedactionTest`
+    holds both.
+- **Not World State's,** but recorded here because it has F-02's cause and was decided in the same
+  question.
+
 ---
 
 ## Log (append-only, newest last)
@@ -217,3 +302,6 @@ reason, and how the owner was told.
 | 2026-11-29 | O-01, O-02 and O-11 put to the owner with recommendations: GitHub Actions; an Anthropic key with a US$5 cap; personal use; a new branch. |
 | 2026-11-29 | Owner's answers: GitHub Actions; "Free" (U-02); personal use; a new branch stacked on Wave 4 (PR #482 stays open). |
 | 2026-11-29 | DEV-01 to DEV-04 recorded. Phase 0 plan approved by the owner. Work moves to branch `claude/world-state`. |
+| 2026-11-29 | First staging run: `models.github.ai` answers 200 "OK" to everything, and GitHub retired the service on 30 July 2026. F-01 recorded; the inference probe now requires a real chat completion; the provider choice is put to the owner. |
+| 2026-11-30 | The repository is found to be public (F-02), and 52 of its crash reports to carry the assistant's text (F-03). Both put to the owner, with the provider choice. |
+| 2026-11-30 | Owner's answers: stay public and purge (U-03); public, headlines only (U-04); OpenRouter's free models (U-05). DEV-05 recorded. The 52 reports purged from `debug-reports`, and `ReportRedaction` added to the app. |

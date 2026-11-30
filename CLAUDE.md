@@ -196,7 +196,7 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
 - **World State.**
   - No third-party key ships in the app (G-01).
   - Personal profile data stays on the phone (G-10).
-  - The engine refuses any model ID not ending `:free`.
+  - While the daily stop is $0, the engine refuses any model ID not ending `:free`.
   - Full article text is never stored or published.
 
 ## How to verify (cheapest first)
@@ -306,8 +306,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **O-02:** personal use.
   - **O-11:** "Free" = **$0**, with alert = stop = 0.
   - **F-01:** GitHub Models was retired 2026-07-30, so the model provider is **OpenRouter `:free`
-    models** (Phase 2, secret `OPENROUTER_API_KEY`). Config validation refuses any model ID without
-    `:free`.
+    models** (Phase 2, secret `OPENROUTER_API_KEY`). While the daily stop is $0, config
+    validation refuses any model ID without `:free` (DEV-05).
   - **F-02:** the repo is public and stays public. World State stores and publishes only headlines,
     links, short excerpts and its own summaries. Its releases and inbox branch are public.
   - **DEV-01–04:** the LCARS kit, dark only, SQLite + static `v1.` JSON + hourly runs, free tiers.

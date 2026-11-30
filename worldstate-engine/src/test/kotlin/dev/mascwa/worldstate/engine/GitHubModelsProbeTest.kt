@@ -15,7 +15,11 @@ class GitHubModelsProbeTest {
     ]"""
     private val models = listOf("openai/gpt-4.1-mini", "openai/gpt-4.1")
 
-    private fun network(inference: (HttpCall) -> HttpAnswer = { json(200, """{"usage":{"prompt_tokens":14,"completion_tokens":1}}""") }) =
+    /** A genuine chat completion, as the inference API returns one. */
+    private val COMPLETION =
+        """{"choices":[{"index":0,"message":{"role":"assistant","content":"OK"}}],"usage":{"prompt_tokens":14,"completion_tokens":1}}"""
+
+    private fun network(inference: (HttpCall) -> HttpAnswer = { json(200, COMPLETION) }) =
         FakeTransport { call ->
             when {
                 call.url == GitHubModelsProbe.CATALOG_URL -> json(200, catalog)
@@ -64,7 +68,7 @@ class GitHubModelsProbeTest {
             "X-RateLimit-Limit-Requests" to listOf("150"),
             "content-type" to listOf("application/json"),
         )
-        val net = network(inference = { json(200, """{"usage":{"prompt_tokens":14,"completion_tokens":1}}""", headers) })
+        val net = network(inference = { json(200, COMPLETION, headers) })
         val answer = GitHubModelsProbe(net, "t0ken").run(listOf("openai/gpt-4.1-mini"), true)
             .single { it.name.startsWith("github_models.inference") }
         assertEquals(Outcome.REACHABLE, answer.outcome)
@@ -100,6 +104,21 @@ class GitHubModelsProbeTest {
         assertTrue(results.any { "[redacted]" in it.detail })
         // And it was sent as a bearer token, which is the only place it belongs.
         assertEquals("Bearer $secret", net.calls.first().headers["Authorization"])
+    }
+
+    @Test
+    fun aRetiredServicesBareOkIsNeverReachable() {
+        // What the host answers since GitHub Models was retired: `200 text/plain "OK"` to everything,
+        // with or without a token. The first staging run reported the inference half of this as REACHABLE.
+        val ok = HttpAnswer(200, mapOf("content-type" to listOf("text/plain")), "OK".toByteArray())
+        val results = GitHubModelsProbe(FakeTransport { ok }, "t0ken").run(models, inference = true)
+        assertTrue(results.toString(), results.none { it.outcome == Outcome.REACHABLE })
+        val asked = results.filter { it.name.startsWith("github_models.inference") }
+        assertEquals(models.size, asked.size)
+        for (r in asked) {
+            assertEquals(Outcome.REFUSED, r.outcome)
+            assertTrue(r.detail, r.detail.contains("not with a chat completion: OK"))
+        }
     }
 
     @Test
