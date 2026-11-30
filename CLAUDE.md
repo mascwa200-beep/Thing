@@ -54,7 +54,7 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
   ⚠️ Never write a model ID (`claude-…`) in a commit, PR, code or doc.
 - **Branches.**
   - `main` is the source of truth. Develop on the session's assigned branch.
-  - World State lives on **`claude/world-state`**, stacked on Wave 4 (`8760b5a`). Its draft PR targets
+  - World State lives on **`claude/world-state`**, stacked on Wave 4 (`8760b5a`). Its draft PR, #483, targets
     `claude/loving-edison-bd65oa`. Once #482 merges, run `git merge --no-ff origin/main` and retarget
     the PR to `main`.
 - **PRs.** Open them as drafts, and only flip to ready in order to merge. Merge = squash with the head
@@ -129,6 +129,8 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
   - ⚠️ Since 2026-11-29 the Gaia TAP service has been **down for DR4 preparation**. It answers HTML,
     which the builder reads as 0 stars, and the cache has expired. So **every LCARS and Star Map build
     fails at "The star catalogue"**.
+  - ⚠️ That step runs **before** "Run unit tests", because `SkyCatalogBundleTest` reads the asset. So
+    during the outage CI compiles nothing, and the local gates are the only compile check.
   - When Gaia returns, dispatch `sky-catalogue.yml` on `main`, or re-run a failed build.
   - An open option is a fallback that copies `stars.skycat` out of the published Star Map APK, where it
     is stored uncompressed.
@@ -372,7 +374,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-11-30** — World State Phase 0 finished.
+- **2026-11-30** — World State Phase 0 finished: draft PR #483, with the detail in
+  `docs/history/2026-11-30-world-state-phase-0.md`.
   - GitHub Models retired, so Phase 2 uses OpenRouter `:free`.
   - The repo is public, so World State keeps headlines only.
   - 52 crash reports carrying tool or chat text were purged, and `ReportRedaction` was added.
