@@ -104,16 +104,19 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
 
   | Tag | What it holds |
   |---|---|
-  | `latest` | LCARS, about 660 MB: `food.db` 445 MB + `stars.skycat` 295 MB |
+  | `latest` | LCARS, about 705 MB: `food.db` 571 MB + `stars.skycat` 295 MB |
   | `sky-latest` | Star Map, about 291 MB |
   | `nutrition-latest` | Nutrition, about 180 MB; its food database is a separate downloadable pack |
   | `desktop-latest` | Windows MSI, installed per user |
-  | `world-state-staging` | World State staging payloads |
+  | `world-state`, `world-state-staging` | World State payloads (production hourly, staging per push); state on `<tag>-data` |
 
 - **Auto-update.** The phone updates itself with no tap: it is the device owner, and
   `PackageInstaller` + `ApkInstaller` do the install. It does so on unmetered networks while the app is
   not in front, via `RefreshWorker`, or on `onStop`. `unconfirmedUpdateCode` breaks install loops.
   ⚠️ **Every published build is a full download for the owner**, so batch pushes.
+  ⚠️ **The phone follows the last branch built.** A push build of ANY branch publishes to `latest`, so a
+  build of `main` or of Wave 4's branch replaces World State's on the phone. Give a push to `main`, and a
+  sync merge into another branch, `[skip ci]`.
 - **`paths-ignore` in `android-build.yml`:** `CLAUDE.md`, `docs/**`, `scratchpad/**`, `desktop/**`,
   `sky/**`, `nutrition/**`, `worldstate-engine/**`, `tools/worldstate/**`, plus the other workflows'
   own files.
@@ -333,16 +336,18 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **A 2xx is not an answer.** The retired service answered `200 "OK"` to everything, so a probe
     needs a real completion.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
-  - ⚠️ `schedule:` and `workflow_dispatch` run only from `main`. The Phase 1 hourly run therefore needs
-    a one-file scheduler PR to `main`, and that is the owner's call.
+  - **Production runs hourly** (minute 23) from `world-state-schedule.yml` on `main` (#484, U-07). It
+    calls `world-state.yml@claude/world-state` with `environment: production`, publishes to `world-state`
+    and keeps its state on `world-state-data`. `schedule:` and `workflow_dispatch` run only from `main`.
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
 - **Status.** Phase 0 is done. Phase 1 started on 2026-12-12, with both keys added.
   - Done so far: ingestion from GDELT's 15-minute files (DEV-07), clustering (DEV-06, calibrated on a
     day of files), the state file carried between runs (S6), the owner console skeleton (S7), and World
     State in News (S7b: a tab after Breaking, a band atop Breaking, the console opened from the tab; the
     app reads the public `v1.*.json` with no key). The Guardian stays off until its terms are read.
-  - Next: S8, the scheduler PR to `main` (the owner's call), a 48-hour run and a 100-cluster
-    spot-check.
+  - S8: hourly production started 2026-12-12 23:28 UTC (#484). Next: the 48-hour run (to about
+    2026-12-14 23:30 UTC), a spot-check of 100 clusters (at least 90 right), then production's
+    `ingestion` flag (G-09).
 
 ## Open items
 

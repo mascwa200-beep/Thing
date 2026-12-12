@@ -222,7 +222,8 @@ Touches:
 - **App (U-06):** World State in News, as a tab after Breaking and a band atop Breaking, read from
   `v1.clusters.json`. The owner console skeleton reads `v1.manifest.json` and opens from the tab.
 - **Owner actions:** the `world-state-inbox` branch (excluded from every workflow trigger).
-- **Production:** the scheduler PR to `main`.
+- **Production:** `.github/workflows/world-state-schedule.yml` on `main` (#484, U-07), hourly at minute 23.
+  It calls `world-state.yml` on the World State branch with `environment: production`.
 
 ### Phase 2 · Gate, write, verify, publish
 Prompts and output types (Chapter 14); validation; numeric and entity grounding; hold queue; ticker and
