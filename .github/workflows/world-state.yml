@@ -1,7 +1,8 @@
 name: World State (staging)
 
-# The World State engine's staging run (docs/world-state/PLAN.md). Phase 0: check the configuration
-# against the specification, test and build the engine, ask GitHub Models what it will serve, and
+# The World State engine's staging run (docs/world-state/PLAN.md). Phase 1 so far: check the
+# configuration against the specification, test and build the engine, ask each key's service whether
+# the key works (the Guardian, OpenRouter), collect one round of news into a new state file, and
 # publish `v1.manifest.json` and `v1.flags.json` to the `world-state-staging` prerelease.
 #
 # ⚠️ `schedule:` and `workflow_dispatch` only run from the default branch, so until this file is on
@@ -27,8 +28,8 @@ on:
       - "gradle/wrapper/**"
   workflow_dispatch:
 
-# One run at a time, and a queued run waits rather than cancelling the one in progress. Staging holds
-# no state yet; from Phase 1 a run reads and writes the state file, and two at once would fork it.
+# One run at a time, and a queued run waits rather than cancelling the one in progress. Once the state
+# file is carried between runs, two at once would fork it.
 concurrency:
   group: world-state-staging
   cancel-in-progress: false
@@ -43,7 +44,7 @@ jobs:
     # skipped before a runner starts, which bills nothing.
     if: vars.WORLD_STATE_ENABLED != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -57,6 +58,9 @@ jobs:
       - name: Check the default configuration against Appendix B.3
         run: python3 tools/worldstate/extract_default_config.py --check
 
+      - name: Check the entity word lists against the keyboard dictionary
+        run: python3 -I tools/worldstate/build_common_words.py --check
+
       - name: Test and build the engine
         run: ./gradlew :worldstate-engine:test :worldstate-engine:installDist --configure-on-demand --stacktrace --no-daemon
 
@@ -66,14 +70,96 @@ jobs:
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Each probe says whether its key is there and whether it works, never the key itself, and
+          # GitHub masks a secret's value wherever it would appear in the log.
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           # tee opens its file as the pipeline starts, before the engine has made any directory.
           mkdir -p build
           worldstate-engine/build/install/worldstate-engine/bin/worldstate-engine \
             health --env staging --out build/worldstate | tee build/health.txt
-          # The first line of the report, as an annotation: annotations show on every GitHub client,
-          # including the phone app, where a job summary does not.
+          # The first line of the report, and then each probe's, as annotations: annotations show on
+          # every GitHub client, including the phone app, where a job summary does not.
           echo "::notice title=World State staging::$(head -n 1 build/health.txt)"
+          grep '^  ' build/health.txt | while IFS= read -r line; do
+            echo "::notice title=World State probe::${line#  }"
+          done || true
+
+      - name: Ingest one round into a new state file
+        # A smoke run: carrying the state file from one run to the next comes later in Phase 1. A
+        # source that fails is reported on its job's line rather than failing the step.
+        shell: bash
+        env:
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+        run: |
+          worldstate-engine/build/install/worldstate-engine/bin/worldstate-engine \
+            ingest --env staging --db build/state/world-state.db | tee build/ingest.txt
+          echo "::notice title=World State ingest::$(head -n 1 build/ingest.txt)"
+
+      - name: Keep the smoke run's state file for three days
+        # Headlines, links and the engine's own numbers only (F-02): GDELT gives no article text. Kept
+        # so clustering can be tuned on real headlines.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-state-smoke-state
+          path: build/state/world-state.db
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Read the Guardian's terms (one-off, removed once read)
+        # The terms page will not load outside a browser, so it is read once through the Guardian's own
+        # content API with the key, and the decision on what may be republished publicly (F-02) is made
+        # from the text itself. The key is sent only to the Guardian and never printed.
+        if: always()
+        continue-on-error: true
+        env:
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+        run: |
+          python3 -I - <<'PY'
+          import html, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+
+          key = os.environ.get("GUARDIAN_API_KEY", "").strip()
+          if not key:
+              print("There is no GUARDIAN_API_KEY, so the terms were not fetched.")
+              sys.exit(0)
+
+          def get(path, **params):
+              params["api-key"] = key
+              url = "https://content.guardianapis.com/" + path + "?" + urllib.parse.urlencode(params)
+              request = urllib.request.Request(url, headers={"User-Agent": "world-state-engine/1 (personal, non-commercial)"})
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as answer:
+                      return json.load(answer)
+              except urllib.error.HTTPError as e:
+                  print(f"{path}: HTTP {e.code}")
+              except Exception as e:
+                  print(f"{path}: {type(e).__name__}: {str(e).replace(key, '[redacted]')}")
+              return None
+
+          def plain(body):
+              body = re.sub(r"(?is)<(script|style)\b.*?</\1>", "", body)
+              body = re.sub(r"(?i)<br\s*/?>|</p>|</li>|</h[1-6]>|</tr>", "\n", body)
+              body = re.sub(r"<[^>]+>", "", body)
+              return re.sub(r"\n{3,}", "\n\n", html.unescape(body)).strip()
+
+          data = get("open-platform/terms-and-conditions", **{"show-fields": "body,lastModified"})
+          content = ((data or {}).get("response") or {}).get("content")
+          if content:
+              fields = content.get("fields") or {}
+              print("=" * 72)
+              print(content.get("webTitle"), "|", content.get("webUrl"), "| last modified", fields.get("lastModified"))
+              print("=" * 72)
+              print(plain(fields.get("body", "")))
+              print("=" * 72)
+          else:
+              print("The terms page did not come back as a content item. Candidates:")
+          for query in ["open platform terms and conditions", "open platform terms"]:
+              found = get("search", q=query, **{"page-size": "15"})
+              for r in ((found or {}).get("response") or {}).get("results", []):
+                  print("candidate:", r.get("id"), "|", r.get("type"), "|", r.get("webTitle"))
+          PY
 
       - name: Publish to the staging prerelease
         env:

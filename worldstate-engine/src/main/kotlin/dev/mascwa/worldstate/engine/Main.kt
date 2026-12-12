@@ -5,6 +5,7 @@ import java.io.PrintStream
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Clock
+import java.time.Duration
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
@@ -27,6 +28,7 @@ class Cli(
     private val clock: Clock,
     private val out: PrintStream,
     private val err: PrintStream,
+    private val sleep: (Long) -> Unit = { Thread.sleep(it) },
 ) {
     fun run(args: Array<String>): Int {
         val command = args.firstOrNull() ?: return usage()
@@ -34,6 +36,7 @@ class Cli(
         return try {
             when (command) {
                 "health" -> health(options)
+                "ingest" -> ingest(options)
                 "publish" -> publish(options)
                 "print-config" -> printConfig(options)
                 else -> usage()
@@ -44,11 +47,30 @@ class Cli(
         }
     }
 
+    /**
+     * One round of collection into the state file at `--db` (made and migrated if it is new), then what
+     * the file holds. A source that fails is a finding, recorded in `job_run` and said here, not an exit
+     * code: the next run is the retry (DEV-03).
+     */
+    private fun ingest(options: Map<String, String>): Int {
+        val config = ConfigLoader.load(options["env"] ?: return usage())
+        val db = Path.of(options["db"] ?: return usage()).toAbsolutePath()
+        Files.createDirectories(db.parent)
+        Store.open(db).use { store ->
+            Migrations.migrate(store)
+            val runner = JobRunner(store, config, clock, env["GITHUB_RUN_ID"]) { out.println(it) }
+            runner.run("ingest_gdelt", INGEST_TIMEOUT, GdeltIngest(http, sleep, USER_AGENT))
+            runner.run("ingest_guardian", INGEST_TIMEOUT, GuardianIngest(http, env, sleep, USER_AGENT))
+            IngestSummary.lines(store).forEach { out.println(it) }
+        }
+        return 0
+    }
+
     private fun health(options: Map<String, String>): Int {
         val config = ConfigLoader.load(options["env"] ?: return usage())
         val dir = Path.of(options["out"] ?: return usage())
         val token = env["GITHUB_TOKEN"]?.takeIf { it.isNotBlank() }
-        val report = HealthRun(clock, env, HealthRun.probes(http, token)).write(config, dir)
+        val report = HealthRun(clock, env, HealthRun.probes(http, token, env)).write(config, dir)
         val m = report.manifest
         out.println("World State ${m.environment}: ${m.health}, budget ${m.budget.state}, ${m.models.provider} models.")
         for (p in m.probes) out.println("  ${p.outcome.name.lowercase().padEnd(11)} ${p.name}: ${p.detail}")
@@ -133,10 +155,19 @@ class Cli(
             """
             Usage:
               worldstate-engine health       --env <staging|production> --out <dir>
+              worldstate-engine ingest       --env <staging|production> --db <file>
               worldstate-engine publish      --env <staging|production> --dir <dir>
               worldstate-engine print-config --env <staging|production>
             """.trimIndent(),
         )
         return 2
+    }
+
+    companion object {
+        /** Sent with every request to a news source. It names no person and no repository. */
+        const val USER_AGENT = "world-state-engine/1 (personal, non-commercial)"
+
+        /** 12.4: `ingest_news` may run for five minutes; each source gets its own five. */
+        val INGEST_TIMEOUT: Duration = Duration.ofMinutes(5)
     }
 }

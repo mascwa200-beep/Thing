@@ -114,10 +114,12 @@ class HealthTest {
     }
 
     @Test
-    fun anotherProviderIsSkippedRatherThanProbedAsGitHub() {
-        // The owner's provider is OpenRouter (DEV-05), which has no probe until Phase 2.
-        val probes = HealthRun.probes(NoNetwork, "token")(ConfigLoader.load("staging"))
-        assertEquals(Outcome.SKIPPED, probes.single().outcome)
-        assertTrue(probes.single().detail, probes.single().detail.contains("'openrouter'"))
+    fun withoutKeysNothingIsAskedAndEachProbeSaysWhy() {
+        // NoNetwork fails the test on any request: without a key, no probe may reach out.
+        val probes = HealthRun.probes(NoNetwork, "token", env = emptyMap())(ConfigLoader.load("staging"))
+        assertEquals(listOf("guardian", "openrouter"), probes.map { it.name })
+        assertTrue(probes.all { it.outcome == Outcome.SKIPPED })
+        assertTrue(probes[0].detail, probes[0].detail.contains("GUARDIAN_API_KEY"))
+        assertTrue(probes[1].detail, probes[1].detail.contains("OPENROUTER_API_KEY"))
     }
 }

@@ -85,21 +85,30 @@ class HealthRun(
 
     companion object {
         /** The probes Phase 0 runs: GitHub Models, if that is the configured provider. */
-        fun probes(http: Transport, token: String?): (EffectiveConfig) -> List<ProbeResult> = { config ->
+        /**
+         * Every probe a run asks. Nothing reaches the network for a source whose key is absent: each such
+         * probe is SKIPPED with a sentence, so a run without secrets still writes an honest manifest.
+         */
+        fun probes(http: Transport, token: String?, env: Map<String, String> = emptyMap()): (EffectiveConfig) -> List<ProbeResult> = { config ->
             val models = config.models()
-            if (models["provider"] != "github-models") {
-                listOf(
-                    ProbeResult(
-                        "models", Outcome.SKIPPED,
-                        detail = "The configured provider is '${models["provider"]}', which has no health probe yet.",
-                    ),
-                )
-            } else {
-                GitHubModelsProbe(http, token).run(
+            val modelProbes = when (models["provider"]) {
+                "github-models" -> GitHubModelsProbe(http, token).run(
                     models = listOf(models.getValue("fast"), models.getValue("main")),
                     inference = config.probeInference,
                 )
+                "openrouter" -> OpenRouterProbe(http, env["OPENROUTER_API_KEY"]).run(
+                    models = listOf("fast", "main", "strongest", "escalation").map { models.getValue(it) },
+                    inference = config.probeInference,
+                    stopUsd = config.double("budget", "stop_usd_per_day"),
+                )
+                else -> listOf(
+                    ProbeResult(
+                        "models", Outcome.SKIPPED,
+                        detail = "The configured provider is '${models["provider"]}', which has no health probe.",
+                    ),
+                )
             }
+            listOf(GuardianProbe(http, env["GUARDIAN_API_KEY"]).run()) + modelProbes
         }
     }
 }
