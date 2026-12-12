@@ -291,7 +291,7 @@ class IngestTest {
             gkgLine("https://www.stourbridgenews.co.uk/news/hagley", "Inside Hagley Christmas Trees as new owners take over after 20 years"),
         )
         val older = gkgZip(
-            gkgLine("https://www.bluemountainsgazette.com.au/story/heatwave", "One state bearing the brunt of nationwide heatwave",
+            gkgLine("https://www.bluemountainsgazette.com.au/story/heatwave", "One state bearing the brunt of nationwide heatwave | Blue Mountains Gazette",
                 slot = "20261212070000", tone = "3.25,4,0.75,4.75,18,0,140"),
         )
         val http = gdelt("20261212094500", mapOf("20261212094500" to newest, "20261212070000" to older))
