@@ -67,7 +67,7 @@ class OpenRouterProbe(private val http: Transport, private val key: String?) {
         val out = ArrayList<ProbeResult>()
         out += keyProbe()
         out += catalogue(models.distinct())
-        if (inference) out += completion(models.first(), stopUsd)
+        if (inference) out += completion(models, stopUsd)
         return out
     }
 
@@ -110,10 +110,39 @@ class OpenRouterProbe(private val http: Transport, private val key: String?) {
         }
     }
 
-    private fun completion(model: String, stopUsd: Double): ProbeResult {
-        if (stopUsd == 0.0 && !model.endsWith(":free")) {
-            return ProbeResult("openrouter inference", Outcome.SKIPPED, detail = "$model is not a free model, and the daily stop is US\$0.")
+    /**
+     * One completion, from the first configured model that gives one. A free model is often busy upstream
+     * (a 429 from its provider), and one busy model says nothing about the others, so each distinct model
+     * is asked in turn; health is degraded only when none answers. Paid models are left out while the
+     * daily stop is US$0.
+     */
+    private fun completion(models: List<String>, stopUsd: Double): ProbeResult {
+        val allowed = models.distinct().filter { stopUsd > 0.0 || it.endsWith(":free") }
+        if (allowed.isEmpty()) {
+            return ProbeResult("openrouter inference", Outcome.SKIPPED,
+                detail = "${models.joinToString(", ")}: no free model, and the daily stop is US\$0.")
         }
+        val tried = ArrayList<Asked>()
+        for (model in allowed) {
+            val asked = ask(model)
+            tried += asked
+            val content = asked.content ?: continue
+            val before = tried.dropLast(1).joinToString("; ") { "${it.model} gave ${it.status ?: "no answer"}" }
+            return ProbeResult("openrouter inference", Outcome.REACHABLE, asked.status,
+                "${asked.model} answered: ${excerpt(content, key, 60)}" + (if (before.isEmpty()) "" else " (before it, $before)"),
+                asked.limits)
+        }
+        val last = tried.last()
+        return ProbeResult("openrouter inference", if (tried.all { it.status == null }) Outcome.UNREACHABLE else Outcome.REFUSED,
+            last.status,
+            "No model gave a completion: ${tried.joinToString(", ") { "${it.model} ${it.status ?: "no answer"}" }}. " +
+                "The last said: ${excerpt(last.body, key, 160)}",
+            last.limits)
+    }
+
+    private class Asked(val model: String, val status: Int?, val content: String?, val body: String, val limits: Map<String, String>)
+
+    private fun ask(model: String): Asked {
         val body = buildJsonObject {
             put("model", model)
             put("max_tokens", 60)
@@ -123,19 +152,15 @@ class OpenRouterProbe(private val http: Transport, private val key: String?) {
             })
         }
         val call = HttpCall("POST", CHAT_URL, headers() + ("Content-Type" to "application/json"), body.toString().toByteArray())
-        val answer = send(call) ?: return unreachable("openrouter inference")
+        val answer = send(call) ?: return Asked(model, null, null, "OpenRouter did not answer.", emptyMap())
         val limits = answer.headers.filterKeys { it.lowercase().startsWith("x-ratelimit") }
             .mapValues { it.value.firstOrNull().orEmpty() }.toSortedMap()
         val content = runCatching {
             val choice = ((Json.parseToJsonElement(answer.text()) as JsonObject)["choices"] as JsonArray)[0] as JsonObject
             ((choice["message"] as JsonObject)["content"] as? JsonPrimitive)?.contentOrNull
         }.getOrNull()?.trim()
-        return if (answer.ok && !content.isNullOrEmpty()) {
-            ProbeResult("openrouter inference", Outcome.REACHABLE, answer.status, "$model answered: ${excerpt(content, key, 60)}", limits)
-        } else {
-            ProbeResult("openrouter inference", Outcome.REFUSED, answer.status,
-                "$model gave no completion (${answer.status}): ${excerpt(answer.text(), key, 160)}", limits)
-        }
+        // A 2xx is not an answer (F-01): only a non-empty completion counts.
+        return Asked(model, answer.status, content.takeIf { answer.ok && !it.isNullOrEmpty() }, answer.text(), limits)
     }
 
     private fun send(call: HttpCall): HttpAnswer? = try {

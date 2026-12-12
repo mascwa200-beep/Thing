@@ -72,7 +72,7 @@ class GdeltIngest(
         )
         if (queries.isEmpty()) return JobResult(skipped = "There are no query sets in pipeline.queries.")
         val gapMs = maxOf(5_000L, (config.double("pipeline", "gdelt_min_seconds_between_requests") * 1000).toLong()) + 500
-        val client = GdeltClient(http, Pacer(context.clock, sleep, gapMs), sleep, userAgent)
+        val client = GdeltClient(http, Pacer(context.clock, sleep, gapMs), sleep, userAgent, log = context.log)
         val writer = ArticleWriter(context.store, SourceRules.from(config), config.strings("pipeline", "tracking_params"),
             config::licenseFor, context.clock)
         val cursors = Cursors(context.store, context.clock)
@@ -93,18 +93,26 @@ class GdeltIngest(
             val (start, end) = window(context, cursors.get("gdelt", q.key))
             if (!end.isAfter(start)) continue
             add("requests")
-            when (val fetch = client.artList(q.text, start, end, maxRecords)) {
+            when (val fetch = client.artList(q.text, start, end, maxRecords, "GDELT ${q.key}")) {
                 is Fetch.Ok -> {
                     add("seen", fetch.candidates.size.toLong())
                     if (fetch.capped) add("capped")
+                    var stored = 0
                     context.store.transaction {
-                        for (c in fetch.candidates) add(writer.write(c).name.lowercase())
+                        for (c in fetch.candidates) {
+                            val outcome = writer.write(c)
+                            if (outcome == ArticleWriter.Outcome.STORED) stored++
+                            add(outcome.name.lowercase())
+                        }
                         cursors.set("gdelt", q.key, end)
                     }
+                    context.log("GDELT ${q.key}: ${fetch.candidates.size} articles" +
+                        (if (fetch.capped) " (the cap)" else "") + ", $stored new, $start to $end")
                 }
                 is Fetch.Failed -> {
                     add("failed")
                     lastError = fetch.detail
+                    context.log("GDELT ${q.key} failed: ${fetch.detail}")
                 }
             }
         }
@@ -170,7 +178,8 @@ object IngestSummary {
         return buildList {
             add("The state file holds ${count(total, "article")} from ${count(outlets, "outlet")}.")
             add("By tier: ${pairs("SELECT tier, COUNT(*) FROM source_article GROUP BY tier ORDER BY tier")}. " +
-                "Opinion: $opinion. Wire copy: $wire.")
+                "Opinion: $opinion. Wire-attributed (the wire's own site included): $wire.")
+            add("Vectors: ${store.long("SELECT COUNT(*) FROM source_article WHERE embedding IS NOT NULL")} of $total.")
             add("Languages: ${pairs("SELECT COALESCE(language, '?'), COUNT(*) AS n FROM source_article GROUP BY 1 ORDER BY n DESC, 1 LIMIT 6")}.")
             add("Busiest outlets: ${pairs("SELECT outlet_domain, COUNT(*) AS n FROM source_article GROUP BY 1 ORDER BY n DESC, 1 LIMIT 10")}.")
             add("Newest:")

@@ -37,5 +37,9 @@ dependencies {
     // rebuild and republish LCARS, and the phone downloads every published build in full (about 660 MB)
     // for a change that cannot reach it. Nothing else in the repository uses this library.
     implementation("org.xerial:sqlite-jdbc:3.55.0.0")
+    // Sentence embeddings on the runner (§9.3 step 3): all-MiniLM-L6-v2 through ONNX Runtime, CPU only.
+    // A plain coordinate for the same reason as above. The model itself is not in the repository: the
+    // workflow downloads it at a pinned revision and checks its hash.
+    implementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
     testImplementation(libs.junit)
 }

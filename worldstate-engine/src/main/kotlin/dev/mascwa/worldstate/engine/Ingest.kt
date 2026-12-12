@@ -159,12 +159,14 @@ class GdeltClient(
     private val sleep: (Long) -> Unit,
     private val userAgent: String,
     private val endpoint: String = "https://api.gdeltproject.org/api/v2/doc/doc",
+    private val log: (String) -> Unit = {},
 ) {
-    fun artList(query: String, start: Instant, end: Instant, maxRecords: Int): Fetch {
+    fun artList(query: String, start: Instant, end: Instant, maxRecords: Int, label: String = "GDELT"): Fetch {
         val url = endpoint + "?query=" + enc(query) + "&mode=ArtList&format=json&sort=DateDesc" +
             "&maxrecords=$maxRecords&startdatetime=${STAMP.format(start)}&enddatetime=${STAMP.format(end)}"
-        val answer = withBackoff { http.send(HttpCall("GET", url, mapOf("User-Agent" to userAgent))) }
-            ?: return Fetch.Failed("GDELT did not answer after ${BACKOFF_MS.size + 1} tries.")
+        val tried = withBackoff(label) { http.send(HttpCall("GET", url, mapOf("User-Agent" to userAgent))) }
+        val answer = tried.answer
+            ?: return Fetch.Failed("GDELT did not answer after ${tried.tries} tries; the last: ${tried.error}")
         if (!answer.ok) return Fetch.Failed("GDELT answered ${answer.status}: ${excerpt(answer.text(), null, 160)}", answer.status)
         val text = answer.text().trim()
         if (text.isEmpty() || text == "{}") return Fetch.Ok(emptyList())
@@ -190,21 +192,32 @@ class GdeltClient(
         )
     }
 
-    /** Up to three tries: a 429, a 5xx or a broken connection waits and tries again (§12.4: 3, backoff). */
-    private fun withBackoff(send: () -> HttpAnswer): HttpAnswer? {
-        var waits = BACKOFF_MS.iterator()
+    private class Tried(val answer: HttpAnswer?, val tries: Int, val error: String?)
+
+    /**
+     * Up to three tries: a 429, a 5xx or a broken connection waits and tries again (§12.4: 3, backoff).
+     * Every try is logged with its status, size and time, which is how a slow or refusing GDELT shows.
+     */
+    private fun withBackoff(label: String, send: () -> HttpAnswer): Tried {
+        val waits = BACKOFF_MS.iterator()
+        var tries = 0
         while (true) {
             pacer.pace()
+            tries++
+            val started = System.nanoTime()
+            var error: String? = null
             val answer = try {
                 send()
             } catch (e: Exception) {
+                error = excerpt("${e::class.simpleName}: ${e.message ?: "no message"}", null, 160)
                 null
             } finally {
                 pacer.done()
             }
+            val ms = (System.nanoTime() - started) / 1_000_000
+            log("$label try $tries: ${answer?.let { "${it.status}, ${it.body.size} bytes" } ?: error} in $ms ms")
             val retry = answer == null || answer.status == 429 || answer.status >= 500
-            if (!retry) return answer
-            if (!waits.hasNext()) return answer
+            if (!retry || !waits.hasNext()) return Tried(answer, tries, error)
             sleep(waits.next())
         }
     }

@@ -130,9 +130,12 @@ class IngestTest {
             .run(arrayOf("ingest", "--env", "staging", "--db", db.toString()))
         val lines = out.toString().lines()
         assertEquals(0, code)
-        assertTrue(lines.toString(), lines[0].startsWith("ingest_gdelt: ok") && "stored=1" in lines[0])
-        assertTrue(lines.toString(), lines[1].startsWith("ingest_guardian: skipped"))
-        assertEquals("The state file holds 1 article from 1 outlet.", lines[2])
+        val job = lines.single { it.startsWith("ingest_gdelt: ") }
+        assertTrue(job, job.startsWith("ingest_gdelt: ok") && "requests=20" in job && "stored=1" in job)
+        // Every request says how it went, so a slow or refusing GDELT can be read from the run's log.
+        assertEquals(20, lines.count { Regex("GDELT [A-Z_]+:[0-9a-f]{10} try 1: 200, \\d+ bytes in \\d+ ms").matches(it) })
+        assertTrue(lines.toString(), lines.any { it.startsWith("ingest_guardian: skipped") })
+        assertTrue(lines.toString(), "The state file holds 1 article from 1 outlet." in lines)
         assertTrue(lines.toString(), "  reuters.com: Fed holds rates steady - Reuters" in lines)
         Store.open(db).use { assertEquals(1L, it.long("SELECT COUNT(*) FROM source_article")) }
     }

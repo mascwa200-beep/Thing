@@ -61,6 +61,10 @@ class Cli(
             val runner = JobRunner(store, config, clock, env["GITHUB_RUN_ID"]) { out.println(it) }
             runner.run("ingest_gdelt", INGEST_TIMEOUT, GdeltIngest(http, sleep, USER_AGENT))
             runner.run("ingest_guardian", INGEST_TIMEOUT, GuardianIngest(http, env, sleep, USER_AGENT))
+            // The model is downloaded by the workflow (WORLDSTATE_MODEL_DIR); without it the job says so.
+            Embedder.open(env["WORLDSTATE_MODEL_DIR"]?.takeIf { it.isNotBlank() }?.let { Path.of(it) }).use { embedder ->
+                runner.run("embed", STEP_TIMEOUT, EmbedJob(embedder))
+            }
             IngestSummary.lines(store).forEach { out.println(it) }
         }
         return 0
@@ -169,5 +173,8 @@ class Cli(
 
         /** 12.4: `ingest_news` may run for five minutes; each source gets its own five. */
         val INGEST_TIMEOUT: Duration = Duration.ofMinutes(5)
+
+        /** 12.4: `cluster` may run for five minutes; embedding is its first half and gets its own five. */
+        val STEP_TIMEOUT: Duration = Duration.ofMinutes(5)
     }
 }

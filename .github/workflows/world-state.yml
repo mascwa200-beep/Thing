@@ -61,7 +61,31 @@ jobs:
       - name: Check the entity word lists against the keyboard dictionary
         run: python3 -I tools/worldstate/build_common_words.py --check
 
+      # The embedding model (§9.3 step 3): all-MiniLM-L6-v2 as ONNX, 90 MB, fetched from Hugging Face at a
+      # pinned revision, checked against its hash, and cached under that revision. Its vocabulary is
+      # bundled in the engine; the model itself is not in the repository.
+      - name: Restore the embedding model
+        id: model
+        uses: actions/cache@v4
+        with:
+          path: .cache/minilm
+          key: minilm-l6-v2-1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+
+      - name: Download the embedding model
+        if: steps.model.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .cache/minilm
+          curl -fsSL --retry 4 --retry-delay 5 -o .cache/minilm/model.onnx \
+            https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model.onnx
+
+      - name: Check the embedding model against its hash
+        run: echo "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452  .cache/minilm/model.onnx" | sha256sum -c -
+
       - name: Test and build the engine
+        env:
+          # The tests that need the model run against it, and fail rather than skip if it is missing.
+          WORLDSTATE_MODEL_DIR: ${{ github.workspace }}/.cache/minilm
+          WORLDSTATE_REQUIRE_MODEL: "1"
         run: ./gradlew :worldstate-engine:test :worldstate-engine:installDist --configure-on-demand --stacktrace --no-daemon
 
       - name: Health
@@ -92,10 +116,12 @@ jobs:
         shell: bash
         env:
           GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+          WORLDSTATE_MODEL_DIR: ${{ github.workspace }}/.cache/minilm
         run: |
           worldstate-engine/build/install/worldstate-engine/bin/worldstate-engine \
             ingest --env staging --db build/state/world-state.db | tee build/ingest.txt
-          echo "::notice title=World State ingest::$(head -n 1 build/ingest.txt)"
+          # Each request is logged before the job's own line, so the notice picks that line out.
+          echo "::notice title=World State ingest::$(grep -m 1 '^ingest_gdelt:' build/ingest.txt || echo 'no ingest line')"
 
       - name: Keep the smoke run's state file for three days
         # Headlines, links and the engine's own numbers only (F-02): GDELT gives no article text. Kept

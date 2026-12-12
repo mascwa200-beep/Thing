@@ -74,6 +74,35 @@ class ProbesTest {
         assertEquals(Outcome.REFUSED, r[2].outcome)
     }
 
+    // A free model busy upstream is not a broken key: the next configured model is asked.
+    @Test
+    fun aBusyFreeModelHandsOnToTheNext() {
+        val asked = ArrayList<String>()
+        val http = FakeTransport { call ->
+            when (call.url) {
+                OpenRouterProbe.KEY_URL -> json(200, """{"data":{"usage":0,"is_free_tier":false}}""")
+                OpenRouterProbe.MODELS_URL -> json(200, """{"data":[${models.joinToString(",") { "{\"id\":\"$it\"}" }}]}""")
+                else -> {
+                    val model = models.first { String(call.body!!).contains(it) }
+                    asked += model
+                    if (model == models[0]) json(429, """{"error":{"message":"Provider returned error","code":429}}""")
+                    else json(200, """{"choices":[{"message":{"content":"ready"}}]}""")
+                }
+            }
+        }
+        val r = OpenRouterProbe(http, "k").run(models + models[0], inference = true, stopUsd = 0.0)
+        assertEquals(models.take(2), asked)
+        assertEquals(Outcome.REACHABLE, r[2].outcome)
+        assertTrue(r[2].detail, r[2].detail.startsWith("google/gemma-4-31b-it:free answered: ready (before it, google/gemma-4-26b-a4b-it:free gave 429)"))
+        assertTrue(r[0].detail, r[0].detail.contains("1,000 requests a day"))
+
+        val allBusy = OpenRouterProbe(FakeTransport { call ->
+            if (call.url == OpenRouterProbe.CHAT_URL) json(429, "busy") else http.send(call)
+        }, "k").run(models, inference = true, stopUsd = 0.0)
+        assertEquals(Outcome.REFUSED, allBusy[2].outcome)
+        assertTrue(allBusy[2].detail, allBusy[2].detail.startsWith("No model gave a completion: google/gemma-4-26b-a4b-it:free 429, "))
+    }
+
     // O-11 / DEV-05: nothing is sent to a paid model while the stop is US$0.
     @Test
     fun aPaidModelIsNeverAskedWhileTheStopIsZero() {
