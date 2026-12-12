@@ -133,8 +133,16 @@ object Migrations {
         ),
     )
 
+    /** GDELT's tone score for each article, which §9.2 stores and GDELT's files carry (DEV-07). */
+    private val V2 = Migration(
+        version = 2,
+        name = "tone",
+        up = listOf("ALTER TABLE source_article ADD COLUMN tone REAL"),
+        down = listOf("ALTER TABLE source_article DROP COLUMN tone"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1)
+    val ALL: List<Migration> = listOf(V1, V2)
 
     val LATEST: Int get() = ALL.last().version
 

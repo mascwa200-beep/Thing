@@ -18,6 +18,17 @@ class FakeTransport(private val handler: (HttpCall) -> HttpAnswer) : Transport {
 /** A network a test must never use: any call fails the test at the point it was made. */
 val NoNetwork = Transport { throw AssertionError("no network call was expected, but one was made: ${it.method} ${it.url}") }
 
+/**
+ * A network where only GDELT's file list answers, naming [slot]'s GKG file. That list needs no key
+ * (DEV-07), so health asks for it even without secrets; any other request fails the test.
+ */
+fun gdeltFileListOnly(slot: String) = Transport { call ->
+    if (call.url != GdeltFeed.BASE + GdeltFeed.LAST_UPDATE) {
+        throw AssertionError("no network call was expected, but one was made: ${call.method} ${call.url}")
+    }
+    json(200, "2739863 875539c5a4e20e0bb0a68ea67ed63491 http://data.gdeltproject.org/gdeltv2/$slot.gkg.csv.zip\n")
+}
+
 fun json(status: Int, body: String, headers: Map<String, List<String>> = emptyMap()) =
     HttpAnswer(status, headers, body.toByteArray())
 

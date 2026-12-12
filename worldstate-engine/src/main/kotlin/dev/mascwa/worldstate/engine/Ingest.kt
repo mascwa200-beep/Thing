@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
+import java.io.ByteArrayInputStream
 import java.net.URLEncoder
 import java.security.MessageDigest
 import java.time.Clock
@@ -13,7 +14,10 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.UUID
+import java.util.zip.ZipException
+import java.util.zip.ZipInputStream
 
 /** One article as a source describes it, before it is normalised and stored (PIP-03). */
 data class Candidate(
@@ -27,6 +31,8 @@ data class Candidate(
     val byline: String?,
     val sourceApi: String,
     val opinionHint: Boolean = false,
+    /** GDELT's tone score for the article (§9.2), where the source gives one. */
+    val tone: Double? = null,
 )
 
 /**
@@ -49,9 +55,9 @@ class ArticleWriter(
 
     fun write(c: Candidate): Outcome {
         val canonical = CanonicalUrl.of(c.url, trackingParams) ?: return Outcome.REJECTED
-        val title = clean(c.title)?.take(TITLE_CHARS) ?: return Outcome.REJECTED
-        val lead = clean(c.lead)?.let { excerpt(it) }
         val domain = CanonicalUrl.domain(canonical)
+        val title = headline(c.title, domain)?.take(TITLE_CHARS) ?: return Outcome.REJECTED
+        val lead = clean(c.lead)?.let { excerpt(it) }
         val id = idFor(canonical)
         if (store.long("SELECT COUNT(*) FROM source_article WHERE id = ?", id) > 0) {
             // A second source may know the lead the first did not (GDELT has none). Fill it in, but only
@@ -68,8 +74,8 @@ class ArticleWriter(
         store.execute(
             """
             INSERT INTO source_article (id, canonical_url, url, outlet_domain, outlet_name, title, lead, language,
-              country, published_at, fetched_at, source_api, license, tier, simhash, is_opinion, wire_attribution)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              country, published_at, fetched_at, source_api, license, tier, simhash, is_opinion, wire_attribution, tone)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             id, canonical, c.url.trim(), domain, c.outletName, title, lead, c.language,
             c.country?.uppercase()?.takeIf { it.length == 2 }, c.publishedAt?.let { Utc.format(it) },
@@ -77,6 +83,7 @@ class ArticleWriter(
             SimHash.of(ComparableText.of(title, lead, domain, c.outletName)),
             c.opinionHint || rules.isOpinion(canonical),
             rules.wireAttribution(domain, title, lead, c.byline),
+            c.tone?.takeIf { it.isFinite() },
         )
         return Outcome.STORED
     }
@@ -87,15 +94,82 @@ class ArticleWriter(
 
         fun idFor(canonical: String): String = UUID.nameUUIDFromBytes(canonical.toByteArray(Charsets.UTF_8)).toString()
 
-        /** Markup and entities out, whitespace collapsed; null when nothing is left. */
+        /**
+         * Markup out, entities decoded, whitespace collapsed; null when nothing is left.
+         *
+         * Entities are decoded in one pass, numeric ones included: GDELT writes `&#x2013;` and `&#xA3;`,
+         * and `&amp;lt;` must become `&lt;`, not `<`. Every kind of space, the no-break space included,
+         * collapses to one.
+         */
         fun clean(text: String?): String? {
             if (text == null) return null
-            val s = TAG.replace(text, " ")
-                .replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&apos;", "'")
-                .replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ")
-                .replace(Regex("\\s+"), " ").trim()
+            val s = ENTITY.replace(TAG.replace(text, " ")) { m -> decode(m.groupValues[1]) ?: m.value }
+                .replace(SPACE, " ").trim()
             return s.ifEmpty { null }
         }
+
+        /**
+         * A headline as stored: [clean]ed, then without the outlet's own name where the outlet appends it
+         * ("… | Somerset County Gazette"), so syndicated copies differ by their text alone, for SimHash,
+         * the vectors and the display. Null when nothing is left.
+         */
+        fun headline(raw: String?, domain: String): String? = clean(raw)?.let { withoutOutlet(it, domain) }
+
+        /**
+         * [title] cut at the first ` | `, ` - `, ` – `, ` — ` or ` : ` whose segment names the outlet at
+         * [domain]. In letters and digits only, the segment is the domain's [mainLabel], or "the" and the
+         * label, or (four characters or more) a part of the label. The last segment may also be a longer
+         * name holding a label of six characters or more, in at most six words ("Brent & Kilburn Times" on
+         * kilburntimes.co.uk): outlets put their names at the end, and earlier in a headline such a
+         * segment can be the headline itself. The first segment is never cut, and a title that would be
+         * left shorter than three characters is kept whole.
+         */
+        fun withoutOutlet(title: String, domain: String): String {
+            val label = mainLabel(domain)
+            if (label.isEmpty()) return title
+            for (m in SEPARATOR.findAll(title)) {
+                val rest = title.substring(m.range.last + 1)
+                val next = SEPARATOR.find(rest)
+                val raw = next?.let { rest.substring(0, it.range.first) } ?: rest
+                val segment = alphanumeric(raw)
+                val names = segment == label || segment == "the$label" || (segment.length >= 4 && segment in label) ||
+                    (next == null && label.length >= 6 && label in segment && raw.trim().split(WORDS).size <= 6)
+                if (names) {
+                    val kept = title.substring(0, m.range.first).trim()
+                    return if (kept.length >= 3) kept else title
+                }
+            }
+            return title
+        }
+
+        /** The name in a domain: `somersetcountygazette` for somersetcountygazette.co.uk, `sky` for news.sky.com. */
+        fun mainLabel(domain: String): String {
+            val parts = domain.lowercase(Locale.ROOT).removePrefix("www.").split('.').filter { it.isNotEmpty() }
+            val name = when {
+                parts.size >= 3 && parts.last().length == 2 && parts[parts.size - 2] in SECOND_LEVEL -> parts[parts.size - 3]
+                parts.size >= 2 -> parts[parts.size - 2]
+                else -> parts.firstOrNull().orEmpty()
+            }
+            return alphanumeric(name)
+        }
+
+        private fun alphanumeric(s: String): String = s.lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
+
+        private fun decode(name: String): String? = when {
+            name.startsWith("#x", ignoreCase = true) -> name.substring(2).toIntOrNull(16)?.let(::codePoint)
+            name.startsWith("#") -> name.substring(1).toIntOrNull()?.let(::codePoint)
+            else -> NAMED[name]
+        }
+
+        private fun codePoint(cp: Int): String? =
+            if (cp in 1..0x10FFFF && cp !in 0xD800..0xDFFF) String(Character.toChars(cp)) else null
+
+        private val NAMED = mapOf("amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "nbsp" to " ")
+        private val ENTITY = Regex("&(#[xX][0-9a-fA-F]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);")
+        private val SPACE = Regex("[\\s\\p{Z}]+")
+        private val WORDS = Regex("\\s+")
+        private val SEPARATOR = Regex("\\s+[|\\-–—:]\\s+")
+        private val SECOND_LEVEL = setOf("co", "com", "net", "org", "gov", "ac", "edu", "ne", "or", "go", "gob", "nic", "info", "biz", "ltd", "plc", "nom", "web", "mil")
 
         /** At most [LEAD_CHARS] characters, cut at a word boundary with an ellipsis. */
         fun excerpt(text: String): String {
@@ -148,49 +222,111 @@ sealed class Fetch {
 }
 
 /**
- * GDELT DOC 2.0 in ArtList mode (§9.2, SRC-01): JSON, newest first, between two times.
+ * GDELT's own files (DEV-07). Every quarter hour GDELT publishes one zipped GKG 2.1 file holding every
+ * English article its crawler read in that quarter hour, with its address, headline, publish time and
+ * tone. Discovery reads these rather than the DOC 2.0 search API, which refuses GitHub's runners.
  *
- * GDELT answers a malformed or over-long query with a plain-text sentence and status 200, so a 200 is not
- * taken as success until the body parses as the expected object.
+ * They are static files, four an hour, but they are still asked for politely: SRC-01's gap between
+ * requests, and three tries with backoff. Every try is logged with its status, size and time.
  */
-class GdeltClient(
+class GdeltFeed(
     private val http: Transport,
     private val pacer: Pacer,
     private val sleep: (Long) -> Unit,
     private val userAgent: String,
-    private val endpoint: String = "https://api.gdeltproject.org/api/v2/doc/doc",
+    private val base: String = BASE,
     private val log: (String) -> Unit = {},
 ) {
-    fun artList(query: String, start: Instant, end: Instant, maxRecords: Int, label: String = "GDELT"): Fetch {
-        val url = endpoint + "?query=" + enc(query) + "&mode=ArtList&format=json&sort=DateDesc" +
-            "&maxrecords=$maxRecords&startdatetime=${STAMP.format(start)}&enddatetime=${STAMP.format(end)}"
-        val tried = withBackoff(label) { http.send(HttpCall("GET", url, mapOf("User-Agent" to userAgent))) }
-        val answer = tried.answer
-            ?: return Fetch.Failed("GDELT did not answer after ${tried.tries} tries; the last: ${tried.error}")
-        if (!answer.ok) return Fetch.Failed("GDELT answered ${answer.status}: ${excerpt(answer.text(), null, 160)}", answer.status)
-        val text = answer.text().trim()
-        if (text.isEmpty() || text == "{}") return Fetch.Ok(emptyList())
-        val root = runCatching { Json.parseToJsonElement(text) as JsonObject }.getOrNull()
-            ?: return Fetch.Failed("GDELT answered with something that is not JSON: ${excerpt(text, null, 160)}", answer.status)
-        val articles = (root["articles"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::candidate) }
-        return Fetch.Ok(articles, capped = articles.size >= maxRecords)
+    /** One quarter hour's GKG file as `lastupdate.txt` names it. */
+    data class Listed(val slot: Instant, val size: Long?, val md5: String?)
+
+    /** One article as a GKG row describes it. [seen] is the quarter hour GDELT read it in. */
+    data class Row(val url: String, val title: String, val seen: Instant, val published: Instant?, val tone: Double?)
+
+    sealed class Newest {
+        data class Ok(val file: Listed) : Newest()
+        data class Failed(val detail: String) : Newest()
     }
 
-    private fun candidate(o: JsonObject): Candidate? {
-        val url = o.str("url") ?: return null
-        val title = o.str("title") ?: return null
-        return Candidate(
-            url = url,
-            title = title,
-            lead = null,
-            outletName = null,
-            language = Languages.iso639(o.str("language")),
-            country = Countries.iso2(o.str("sourcecountry")),
-            publishedAt = o.str("seendate")?.let { runCatching { SEEN.parse(it, Instant::from) }.getOrNull() },
-            byline = null,
-            sourceApi = "gdelt",
-        )
+    sealed class Read {
+        data class Ok(val rows: List<Row>, val malformed: Int, val notWeb: Int, val untitled: Int) : Read()
+        /** GDELT published no file for the quarter hour. */
+        object Missing : Read()
+        data class Failed(val detail: String) : Read()
     }
+
+    /** The newest file, from `lastupdate.txt`. A 200 that names no GKG file is a failure, not an empty answer. */
+    fun newest(): Newest {
+        val tried = withBackoff("GDELT file list") { http.send(get(base + LAST_UPDATE)) }
+        val answer = tried.answer
+            ?: return Newest.Failed("GDELT's file list did not answer after ${tried.tries} tries; the last: ${tried.error}")
+        if (!answer.ok) return Newest.Failed("GDELT's file list answered ${answer.status}: ${excerpt(answer.text(), null, 160)}")
+        val file = lastUpdate(answer.text())
+            ?: return Newest.Failed("GDELT's file list names no GKG file: ${excerpt(answer.text(), null, 160)}")
+        return Newest.Ok(file)
+    }
+
+    /**
+     * The rows of the file for [slot]. [listed], given for the newest file, is checked against the file's
+     * size and MD5. Every file's zip entry is checked against its CRC as it is read.
+     */
+    fun read(slot: Instant, listed: Listed? = null): Read {
+        val name = stamp(slot) + GKG_SUFFIX
+        val tried = withBackoff("GDELT $name") { http.send(get(base + name)) }
+        val answer = tried.answer
+            ?: return Read.Failed("$name did not arrive after ${tried.tries} tries; the last: ${tried.error}")
+        if (answer.status == 404) return Read.Missing
+        if (!answer.ok) return Read.Failed("$name: GDELT answered ${answer.status}: ${excerpt(answer.text(), null, 160)}")
+        val body = answer.body
+        listed?.size?.let { size ->
+            if (body.size.toLong() != size) return Read.Failed("$name is ${body.size} bytes, but the file list says $size.")
+        }
+        listed?.md5?.let { expected ->
+            if (md5(body) != expected) return Read.Failed("$name does not match the MD5 in the file list.")
+        }
+        val text = try {
+            unzip(body)
+        } catch (e: Exception) {
+            return Read.Failed("$name could not be read: ${e::class.simpleName}: ${e.message ?: "no message"}")
+        }
+        return parse(text, slot, name)
+    }
+
+    private fun parse(text: String, slot: Instant, name: String): Read {
+        val rows = ArrayList<Row>()
+        var malformed = 0
+        var notWeb = 0
+        var untitled = 0
+        for (line in text.lineSequence()) {
+            if (line.isBlank()) continue
+            val f = line.split('\t')
+            val seen = if (f.size == COLUMNS) parseStamp(f[DATE]) else null
+            if (seen == null) {
+                malformed++
+                continue
+            }
+            if (f[COLLECTION] != "1") {
+                notWeb++
+                continue
+            }
+            val title = TITLE.find(f[EXTRAS])?.groupValues?.get(1)?.takeIf { it.isNotBlank() }
+            if (title == null || f[URL].isBlank()) {
+                untitled++
+                continue
+            }
+            // A publish time after the quarter hour GDELT read the page in is a page's mistake: the
+            // quarter hour stands instead.
+            val published = PUBLISHED.find(f[EXTRAS])?.groupValues?.get(1)?.let(::parseStamp)?.takeIf { !it.isAfter(slot) }
+            val tone = f[TONE].substringBefore(',').toDoubleOrNull()?.takeIf { it.isFinite() }
+            rows += Row(f[URL].trim(), title, seen, published, tone)
+        }
+        if (rows.isEmpty() && notWeb == 0 && untitled == 0) {
+            return Read.Failed("$name holds no well-formed row ($malformed malformed).")
+        }
+        return Read.Ok(rows, malformed, notWeb, untitled)
+    }
+
+    private fun get(url: String) = HttpCall("GET", url, mapOf("User-Agent" to userAgent))
 
     private class Tried(val answer: HttpAnswer?, val tries: Int, val error: String?)
 
@@ -223,10 +359,94 @@ class GdeltClient(
     }
 
     companion object {
+        const val BASE = "https://data.gdeltproject.org/gdeltv2/"
+        const val LAST_UPDATE = "lastupdate.txt"
+        const val GKG_SUFFIX = ".gkg.csv.zip"
+        val SLOT: Duration = Duration.ofMinutes(15)
         val BACKOFF_MS = listOf(10_000L, 30_000L)
+
+        // GKG 2.1's tab-separated columns, from GDELT's GKG 2.1 codebook.
+        private const val COLUMNS = 27
+        private const val DATE = 1
+        private const val COLLECTION = 2
+        private const val URL = 4
+        private const val TONE = 15
+        private const val EXTRAS = 26
+        private val TITLE = Regex("<PAGE_TITLE>(.*?)</PAGE_TITLE>")
+        private val PUBLISHED = Regex("<PAGE_PRECISEPUBTIMESTAMP>(\\d{14})</PAGE_PRECISEPUBTIMESTAMP>")
+        private val GKG_FILE = Regex("/(\\d{14})\\.gkg\\.csv\\.zip$")
+        private val MD5_HEX = Regex("[0-9a-f]{32}")
         private val STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss").withZone(ZoneOffset.UTC)
-        private val SEEN: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneOffset.UTC)
-        private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8).replace("+", "%20")
+
+        fun stamp(slot: Instant): String = STAMP.format(slot)
+
+        fun parseStamp(s: String): Instant? = runCatching { STAMP.parse(s.trim(), Instant::from) }.getOrNull()
+
+        /** The quarter hour [at] falls in. */
+        fun slotOf(at: Instant): Instant = Instant.ofEpochSecond(Math.floorDiv(at.epochSecond, SLOT.seconds) * SLOT.seconds)
+
+        /** The GKG line of `lastupdate.txt` ("size md5 url"), or null when it names none. */
+        fun lastUpdate(text: String): Listed? = text.lineSequence().mapNotNull { line ->
+            val parts = line.trim().split(Regex("\\s+"))
+            val slot = if (parts.size == 3) GKG_FILE.find(parts[2])?.let { parseStamp(it.groupValues[1]) } else null
+            slot?.let { Listed(it, parts[0].toLongOrNull(), parts[1].lowercase(Locale.ROOT).takeIf { m -> MD5_HEX.matches(m) }) }
+        }.firstOrNull()
+
+        /**
+         * The quarter hours a run reads, oldest first: those after [cursor], or the last [firstWindow] on a
+         * first run, but never more than [backfill] behind [newest].
+         */
+        fun slots(cursor: Instant?, newest: Instant, firstWindow: Duration, backfill: Duration): List<Instant> {
+            val from = maxOf(cursor?.plus(SLOT) ?: newest.minus(firstWindow).plus(SLOT), newest.minus(backfill).plus(SLOT))
+            var slot = slotOf(from).let { if (it.isBefore(from)) it.plus(SLOT) else it }
+            val out = ArrayList<Instant>()
+            while (!slot.isAfter(newest)) {
+                out += slot
+                slot = slot.plus(SLOT)
+            }
+            return out
+        }
+
+        /** The single entry of a GKG zip. Reading it to its end makes [ZipInputStream] check the entry's CRC. */
+        fun unzip(bytes: ByteArray): String = ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
+            zip.nextEntry ?: throw ZipException("the file holds no zip entry")
+            zip.readAllBytes().toString(Charsets.UTF_8)
+        }
+
+        private fun md5(bytes: ByteArray): String =
+            MessageDigest.getInstance("MD5").digest(bytes).joinToString("") { "%02x".format(it) }
+    }
+}
+
+/**
+ * The keyword groups of §9.2 (`pipeline.queries.<SYSTEM>`) as GDELT's files allow: matched against the
+ * headline, because the files carry no article text (DEV-07). A phrase matches as whole words, ignoring
+ * case, with an optional plural ("vaccine" finds "vaccines"), and a space or hyphen inside a phrase
+ * matches either ("high-speed rail", "high speed rail"). A system with no phrases matches nothing.
+ */
+class HeadlineMatcher(queries: Map<String, List<String>>) {
+    private val patterns: Map<String, Regex> = queries.toSortedMap().mapNotNull { (system, phrases) ->
+        val alternatives = phrases.map { it.trim().lowercase(Locale.ROOT) }
+            .filter { it.isNotEmpty() && it != "..." }.distinct()
+            .map { phrase -> phrase.split(WORD_GAP).filter { it.isNotEmpty() }.joinToString("[\\s-]+") { Regex.escape(it) } }
+        if (alternatives.isEmpty()) null
+        else system to Regex("(?<![\\p{L}\\p{N}])(?:" + alternatives.joinToString("|") + ")(?:s|es)?(?![\\p{L}\\p{N}])")
+    }.toMap()
+
+    val isEmpty: Boolean get() = patterns.isEmpty()
+
+    fun systems(headline: String): List<String> {
+        val h = headline.lowercase(Locale.ROOT)
+        return patterns.filterValues { it.containsMatchIn(h) }.keys.toList()
+    }
+
+    fun matches(headline: String): Boolean {
+        val h = headline.lowercase(Locale.ROOT)
+        return patterns.values.any { it.containsMatchIn(h) }
+    }
+
+    private companion object {
+        val WORD_GAP = Regex("[\\s-]+")
     }
 }
 
@@ -295,29 +515,3 @@ class GuardianClient(
 }
 
 private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull?.takeIf { it.isNotBlank() }
-
-/**
- * A GDELT query set split into requests short enough for GDELT to accept, each with a stable key for its
- * cursor. The key hashes the request's own text, so editing one system's phrases resets only the cursors
- * of the requests that changed.
- */
-data class GdeltQuery(val system: String, val text: String) {
-    val key: String = system + ":" + sha1(text).take(10)
-
-    companion object {
-        /** OR-joined phrases, at most [maxPhrases] to a request, with [filter] (e.g. `sourcelang:english`) after. */
-        fun build(queries: Map<String, List<String>>, filter: String, maxPhrases: Int): List<GdeltQuery> =
-            queries.toSortedMap().flatMap { (system, phrases) ->
-                phrases.map { it.trim() }.filter { it.isNotEmpty() && it != "..." }.distinct()
-                    .chunked(maxPhrases)
-                    .map { chunk ->
-                        val terms = chunk.map { if (it.contains(' ') || it.contains('-')) "\"$it\"" else it }
-                        val core = if (terms.size == 1) terms.single() else terms.joinToString(" OR ", "(", ")")
-                        GdeltQuery(system, listOf(core, filter.trim()).filter { it.isNotEmpty() }.joinToString(" "))
-                    }
-            }
-
-        private fun sha1(s: String): String =
-            MessageDigest.getInstance("SHA-1").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
-    }
-}

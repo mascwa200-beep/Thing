@@ -77,7 +77,7 @@ class Cli(
         val config = ConfigLoader.load(options["env"] ?: return usage())
         val dir = Path.of(options["out"] ?: return usage())
         val token = env["GITHUB_TOKEN"]?.takeIf { it.isNotBlank() }
-        val report = HealthRun(clock, env, HealthRun.probes(http, token, env)).write(config, dir)
+        val report = HealthRun(clock, env, HealthRun.probes(http, token, env, clock)).write(config, dir)
         val m = report.manifest
         out.println("World State ${m.environment}: ${m.health}, budget ${m.budget.state}, ${m.models.provider} models.")
         for (p in m.probes) out.println("  ${p.outcome.name.lowercase().padEnd(11)} ${p.name}: ${p.detail}")

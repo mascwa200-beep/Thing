@@ -18,7 +18,7 @@
 
   "_pipeline": "Phase 1's ingestion and clustering settings, laid over B.3's pipeline section key by key. B.3 leaves the query sets and wire patterns as placeholders; these are the owner's first versions, to be tuned from the cluster spot-check. A list here replaces B.3's list whole, which is why tracking_params repeats B.3's five.",
   "pipeline": {
-    "_queries": "PIP-02: query sets per world system. Each phrase is matched anywhere in an article; phrases are OR-joined, at most gdelt_phrases_per_request to a request, so a long set costs more requests rather than an over-long query. Prefer phrases about structural change over everyday words: the gate (Phase 2) decides what is world-changing, but every phrase here costs requests and storage.",
+    "_queries": "PIP-02: query sets per world system. Each phrase is matched against the headline of every article in GDELT's 15-minute files (DEV-07): whole words, ignoring case, plurals included, and a space or hyphen inside a phrase matches either. Prefer phrases about structural change over everyday words: the gate (Phase 2) decides what is world-changing, but every phrase here costs storage and model time.",
     "queries": {
       "TECH_AI": [
         "artificial intelligence",
@@ -191,15 +191,11 @@
         "scientists discover"
       ]
     },
-    "gdelt_filter": "sourcelang:english",
-    "_gdelt_filter": "Appended to every GDELT request. English only, because the sentence-embedding model (all-MiniLM-L6-v2) is English-only: other languages would cluster by accident.",
-    "gdelt_phrases_per_request": 8,
-    "gdelt_max_records": 75,
-    "gdelt_max_requests_per_run": 40,
-    "_gdelt_limits": "One request every five and a half seconds (SRC-01, with a margin over GDELT's five), at most 40 to a run: about four minutes of an hourly run. A request capped at gdelt_max_records is counted, not followed.",
+    "gdelt_max_files_per_run": 12,
+    "_gdelt_files": "GDELT's English GKG file for each quarter hour (DEV-07), read oldest first, at most this many to a run, with SRC-01's gap of five and a half seconds between requests: three hours' worth, so a run catches up three times faster than files arrive. English only, because the keyword groups and the sentence-embedding model (all-MiniLM-L6-v2) are English: GDELT's translingual file is not read.",
     "first_window_hours": 3,
     "max_backfill_hours": 24,
-    "_windows": "A query read for the first time looks back first_window_hours; a run that has missed others catches up at most max_backfill_hours, so one long outage cannot turn into a burst of hundreds of requests.",
+    "_windows": "A source read for the first time looks back first_window_hours; a run that has missed others catches up from at most max_backfill_hours back, so one long outage cannot turn into a burst of hundreds of requests.",
     "guardian_sections": [
       "world",
       "politics",

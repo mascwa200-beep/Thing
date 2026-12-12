@@ -45,15 +45,14 @@ private fun window(context: JobContext, cursor: Instant?): Pair<Instant, Instant
 }
 
 /**
- * `ingest_news` for GDELT DOC 2.0 (§9.2, §12.4): every query set, read since its cursor.
+ * `ingest_news` for GDELT (§9.2, §12.4, DEV-07): GDELT's 15-minute GKG files since the cursor, oldest
+ * first, keeping the articles whose headline matches a keyword group (`pipeline.queries`).
  *
- * A request that GDELT caps at `gdelt_max_records` is counted as `capped`: the window was busier than one
- * request returns, and what lay beyond the cap is not fetched. That is the price of asking politely
- * (one request every five seconds, SRC-01), and the count says when it was paid.
- *
- * The job fails only when every request failed, which is what "the source returned errors" means for
- * 12.8's six-hour alert; some requests failing is counted, and the cursors of those queries stay put so
- * the next run reads the same window again.
+ * Each file's articles and the cursor's move are written in one transaction, so a run cut short leaves
+ * the cursor at the last file fully written, and a re-run adds nothing (ARC-05). A quarter hour GDELT
+ * published no file for is passed; any other failure stops the run at that file, which the next run
+ * reads again. The job fails only when nothing it tried worked, which is what "the source returned
+ * errors" means for 12.8's six-hour alert.
  */
 class GdeltIngest(
     private val http: Transport,
@@ -65,62 +64,90 @@ class GdeltIngest(
         if (!config.boolean("sources", "gdelt", "enabled", default = true)) {
             return JobResult(skipped = "GDELT is switched off in the configuration (sources.gdelt.enabled).")
         }
-        val queries = GdeltQuery.build(
-            config.listsByKey("pipeline", "queries"),
-            (config.at("pipeline", "gdelt_filter") as? JsonPrimitive)?.contentOrNull.orEmpty(),
-            config.intOr(7, "pipeline", "gdelt_phrases_per_request"),
-        )
-        if (queries.isEmpty()) return JobResult(skipped = "There are no query sets in pipeline.queries.")
+        val matcher = HeadlineMatcher(config.listsByKey("pipeline", "queries"))
+        if (matcher.isEmpty) return JobResult(skipped = "There are no query sets in pipeline.queries.")
         val gapMs = maxOf(5_000L, (config.double("pipeline", "gdelt_min_seconds_between_requests") * 1000).toLong()) + 500
-        val client = GdeltClient(http, Pacer(context.clock, sleep, gapMs), sleep, userAgent, log = context.log)
-        val writer = ArticleWriter(context.store, SourceRules.from(config), config.strings("pipeline", "tracking_params"),
-            config::licenseFor, context.clock)
+        val feed = GdeltFeed(http, Pacer(context.clock, sleep, gapMs), sleep, userAgent, log = context.log)
+        val tracking = config.strings("pipeline", "tracking_params")
+        val writer = ArticleWriter(context.store, SourceRules.from(config), tracking, config::licenseFor, context.clock)
         val cursors = Cursors(context.store, context.clock)
-        val maxRequests = config.intOr(40, "pipeline", "gdelt_max_requests_per_run")
-        val maxRecords = config.intOr(75, "pipeline", "gdelt_max_records").coerceIn(1, 250)
+        val maxFiles = config.intOr(12, "pipeline", "gdelt_max_files_per_run").coerceAtLeast(1)
+
+        val newest = when (val listed = feed.newest()) {
+            is GdeltFeed.Newest.Ok -> listed.file
+            is GdeltFeed.Newest.Failed -> error(listed.detail)
+        }
+        val slots = GdeltFeed.slots(
+            cursors.get("gdelt", CURSOR), newest.slot,
+            Duration.ofHours(config.intOr(3, "pipeline", "first_window_hours").toLong()),
+            Duration.ofHours(config.intOr(24, "pipeline", "max_backfill_hours").toLong()),
+        )
 
         val counts = sortedMapOf<String, Long>()
-        fun add(key: String, n: Long = 1) { counts[key] = (counts[key] ?: 0) + n }
+        fun add(key: String, n: Long = 1) {
+            if (n > 0) counts[key] = (counts[key] ?: 0) + n
+        }
+        var tried = 0
+        var worked = 0
         var lastError: String? = null
-        // The queries read longest ago go first, so a run cut short by its budget or deadline never
-        // starves the same ones every hour.
-        val ordered = queries.sortedBy { cursors.get("gdelt", it.key) ?: Instant.EPOCH }
-        for (q in ordered) {
-            if ((counts["requests"] ?: 0) >= maxRequests || context.expired()) {
-                add("deferred")
+        for (slot in slots) {
+            if (tried >= maxFiles || context.expired()) break
+            tried++
+            val label = "GDELT ${GdeltFeed.stamp(slot)}"
+            val read = feed.read(slot, newest.takeIf { it.slot == slot })
+            if (read is GdeltFeed.Read.Missing && slot != newest.slot) {
+                worked++
+                add("missing")
+                context.store.transaction { cursors.set("gdelt", CURSOR, slot) }
+                context.log("$label: no file; GDELT published none for this quarter hour.")
                 continue
             }
-            val (start, end) = window(context, cursors.get("gdelt", q.key))
-            if (!end.isAfter(start)) continue
-            add("requests")
-            when (val fetch = client.artList(q.text, start, end, maxRecords, "GDELT ${q.key}")) {
-                is Fetch.Ok -> {
-                    add("seen", fetch.candidates.size.toLong())
-                    if (fetch.capped) add("capped")
-                    var stored = 0
-                    context.store.transaction {
-                        for (c in fetch.candidates) {
-                            val outcome = writer.write(c)
-                            if (outcome == ArticleWriter.Outcome.STORED) stored++
-                            add(outcome.name.lowercase())
-                        }
-                        cursors.set("gdelt", q.key, end)
-                    }
-                    context.log("GDELT ${q.key}: ${fetch.candidates.size} articles" +
-                        (if (fetch.capped) " (the cap)" else "") + ", $stored new, $start to $end")
-                }
-                is Fetch.Failed -> {
-                    add("failed")
-                    lastError = fetch.detail
-                    context.log("GDELT ${q.key} failed: ${fetch.detail}")
-                }
+            if (read !is GdeltFeed.Read.Ok) {
+                val detail = (read as? GdeltFeed.Read.Failed)?.detail
+                    ?: "${GdeltFeed.stamp(slot)}${GdeltFeed.GKG_SUFFIX} is the newest file in the list, but it is not there."
+                lastError = detail
+                add("failed")
+                context.log("$label failed: $detail")
+                break
             }
+            worked++
+            add("files")
+            add("rows", read.rows.size.toLong())
+            add("malformed", read.malformed.toLong())
+            add("not_web", read.notWeb.toLong())
+            add("untitled", read.untitled.toLong())
+            var matched = 0
+            var stored = 0
+            context.store.transaction {
+                for (row in read.rows) {
+                    val domain = CanonicalUrl.of(row.url, tracking)?.let { CanonicalUrl.domain(it) }
+                    val headline = domain?.let { ArticleWriter.headline(row.title, it) }
+                    if (headline == null || !matcher.matches(headline)) continue
+                    matched++
+                    val outcome = writer.write(
+                        Candidate(
+                            url = row.url, title = row.title, lead = null, outletName = null, language = "en",
+                            country = null, publishedAt = row.published ?: row.seen, byline = null,
+                            sourceApi = "gdelt", tone = row.tone,
+                        ),
+                    )
+                    if (outcome == ArticleWriter.Outcome.STORED) stored++
+                    add(outcome.name.lowercase())
+                }
+                cursors.set("gdelt", CURSOR, slot)
+            }
+            add("matched", matched.toLong())
+            val rows = read.rows.size
+            context.log("$label: $rows ${if (rows == 1) "row" else "rows"} read, $matched matched, $stored new")
         }
-        val requests = counts["requests"] ?: 0
-        if (requests > 0 && counts["failed"] == requests) {
-            error("Every GDELT request failed. The last said: $lastError")
-        }
+        add("deferred", (slots.size - tried).toLong())
+        if (tried > 0 && worked == 0) error("Every GDELT file failed. The last said: $lastError")
         return JobResult(counts)
+    }
+
+    companion object {
+        /** The cursor's key: the last quarter hour whose file has been read. */
+        const val CURSOR = "gkg"
     }
 }
 

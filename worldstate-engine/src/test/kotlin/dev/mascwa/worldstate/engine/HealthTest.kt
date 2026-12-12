@@ -114,12 +114,14 @@ class HealthTest {
     }
 
     @Test
-    fun withoutKeysNothingIsAskedAndEachProbeSaysWhy() {
-        // NoNetwork fails the test on any request: without a key, no probe may reach out.
-        val probes = HealthRun.probes(NoNetwork, "token", env = emptyMap())(ConfigLoader.load("staging"))
-        assertEquals(listOf("guardian", "openrouter"), probes.map { it.name })
-        assertTrue(probes.all { it.outcome == Outcome.SKIPPED })
-        assertTrue(probes[0].detail, probes[0].detail.contains("GUARDIAN_API_KEY"))
-        assertTrue(probes[1].detail, probes[1].detail.contains("OPENROUTER_API_KEY"))
+    fun withoutKeysOnlyGdeltsFileListIsAskedAndEachKeyedProbeSaysWhy() {
+        // GDELT's file list needs no key (DEV-07). Any other request fails the test: without a key, no
+        // probe may reach out.
+        val probes = HealthRun.probes(gdeltFileListOnly("20261129221500"), "token", env = emptyMap(), clock = clock)(ConfigLoader.load("staging"))
+        assertEquals(listOf("gdelt", "guardian", "openrouter"), probes.map { it.name })
+        assertEquals(Outcome.REACHABLE, probes[0].outcome)
+        assertTrue(probes.drop(1).all { it.outcome == Outcome.SKIPPED })
+        assertTrue(probes[1].detail, probes[1].detail.contains("GUARDIAN_API_KEY"))
+        assertTrue(probes[2].detail, probes[2].detail.contains("OPENROUTER_API_KEY"))
     }
 }

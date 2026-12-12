@@ -5,9 +5,31 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
 class ProbesTest {
     private val models = listOf("google/gemma-4-26b-a4b-it:free", "google/gemma-4-31b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free")
+
+    // DEV-07: GDELT's file list must name a file under an hour old; a 200 alone is not an answer.
+    @Test
+    fun gdeltsFileListMustNameARecentFile() {
+        val at = Clock.fixed(Instant.parse("2026-12-12T10:40:00Z"), ZoneOffset.UTC)
+        val list = "2739863 875539c5a4e20e0bb0a68ea67ed63491 http://data.gdeltproject.org/gdeltv2/20261212103000.gkg.csv.zip\n"
+        fun probe(http: Transport, enabled: Boolean = true) = GdeltFeedProbe(http, at).run(enabled)
+        val fresh = probe(FakeTransport { json(200, list) })
+        assertEquals(Outcome.REACHABLE, fresh.outcome)
+        assertTrue(fresh.detail, fresh.detail.contains("10 minutes old"))
+        val stale = probe(FakeTransport { json(200, list.replace("20261212103000", "20261212073000")) })
+        assertEquals(Outcome.REFUSED, stale.outcome)
+        assertTrue(stale.detail, stale.detail.contains("3 hours old"))
+        assertEquals(Outcome.REFUSED, probe(FakeTransport { json(200, "<html>OK</html>") }).outcome)
+        assertEquals(Outcome.REFUSED, probe(FakeTransport { json(503, list) }).outcome)
+        assertEquals(Outcome.UNREACHABLE, probe(Transport { throw IOException("connection reset") }).outcome)
+        assertEquals(Outcome.SKIPPED, probe(NoNetwork, enabled = false).outcome)
+    }
 
     @Test
     fun withoutAGuardianKeyNothingIsAsked() {

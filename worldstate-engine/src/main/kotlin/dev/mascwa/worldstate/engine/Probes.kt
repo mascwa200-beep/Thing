@@ -13,6 +13,42 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
 import java.net.URLEncoder
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+
+/**
+ * Whether GDELT's files are current (DEV-07): `lastupdate.txt` must name a GKG file less than an hour
+ * old. A 200 is not an answer by itself; the list has to name a recent file.
+ */
+class GdeltFeedProbe(private val http: Transport, private val clock: Clock, private val base: String = GdeltFeed.BASE) {
+    fun run(enabled: Boolean): ProbeResult {
+        if (!enabled) {
+            return ProbeResult("gdelt", Outcome.SKIPPED, detail = "GDELT is switched off in the configuration (sources.gdelt.enabled).")
+        }
+        val answer = try {
+            http.send(HttpCall("GET", base + GdeltFeed.LAST_UPDATE))
+        } catch (e: Exception) {
+            return ProbeResult("gdelt", Outcome.UNREACHABLE, detail = "GDELT's file list did not answer: ${e::class.simpleName}.")
+        }
+        val file = (if (answer.ok) GdeltFeed.lastUpdate(answer.text()) else null)
+            ?: return ProbeResult(
+                "gdelt", Outcome.REFUSED, answer.status,
+                "GDELT's file list answered ${answer.status} without naming a GKG file: ${excerpt(answer.text(), null, 160)}",
+            )
+        val age = Duration.between(file.slot, Instant.now(clock))
+        val newest = "${GdeltFeed.stamp(file.slot)} UTC"
+        return if (age < MAX_AGE) {
+            ProbeResult("gdelt", Outcome.REACHABLE, answer.status, "The newest file is from $newest, ${age.toMinutes()} minutes old.")
+        } else {
+            ProbeResult("gdelt", Outcome.REFUSED, answer.status, "The newest file is from $newest, ${age.toHours()} hours old: GDELT has stopped publishing.")
+        }
+    }
+
+    companion object {
+        val MAX_AGE: Duration = Duration.ofHours(1)
+    }
+}
 
 /**
  * Whether the Guardian key works: one search for one result, a single call of the key's 500 a day.

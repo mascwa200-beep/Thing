@@ -180,8 +180,8 @@ run without repeated job failures; a spot-check of 100 clusters finds at least 9
 re-running any job creates no duplicates.
 
 Touches:
-- **Engine:** the schema and migrations (versioned, reversible, ARC-18); the job runner; GDELT DOC 2.0
-  (polite, SRC-01); Guardian (`GUARDIAN_API_KEY`); canonicalization; SimHash; ONNX MiniLM embeddings;
+- **Engine:** the schema and migrations (versioned, reversible, ARC-18); the job runner; GDELT's 15-minute
+  GKG files (polite, SRC-01; DEV-07); Guardian (`GUARDIAN_API_KEY`); canonicalization; SimHash; ONNX MiniLM embeddings;
   clustering, where gray-band tie-breaks use the free model or a deterministic rule; the tier list; the
   budget meter at US$0.
 - **Sources (F-02):** before each source is switched on, its terms are checked for what may be

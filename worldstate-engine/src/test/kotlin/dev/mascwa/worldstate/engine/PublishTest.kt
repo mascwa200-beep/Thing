@@ -152,9 +152,9 @@ class PublishTest {
 
     private val clock = Clock.fixed(Instant.parse("2026-11-29T22:30:00Z"), ZoneOffset.UTC)
 
-    private fun cli(env: Map<String, String>, vararg args: String): Pair<Int, String> {
+    private fun cli(env: Map<String, String>, vararg args: String, http: Transport = NoNetwork): Pair<Int, String> {
         val err = ByteArrayOutputStream()
-        val code = Cli(env, NoNetwork, clock, PrintStream(ByteArrayOutputStream()), PrintStream(err)).run(arrayOf(*args))
+        val code = Cli(env, http, clock, PrintStream(ByteArrayOutputStream()), PrintStream(err)).run(arrayOf(*args))
         return code to err.toString()
     }
 
@@ -197,7 +197,8 @@ class PublishTest {
     @Test
     fun healthWithNoTokenStillWritesItsPayloads() {
         val dir = Files.createTempDirectory("ws-cli-health")
-        val (code, _) = cli(emptyMap(), "health", "--env", "staging", "--out", dir.toString())
+        // Only GDELT's file list, which needs no key, is fetched (DEV-07).
+        val (code, _) = cli(emptyMap(), "health", "--env", "staging", "--out", dir.toString(), http = gdeltFileListOnly("20261129221500"))
         assertEquals(0, code)
         assertTrue(Files.readString(dir.resolve(MANIFEST_NAME)).contains("SKIPPED"))
     }

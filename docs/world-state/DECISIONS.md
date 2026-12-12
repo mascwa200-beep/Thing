@@ -319,6 +319,29 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Reason.** Phase 1 has no writer and no model calls (DEV-05), and the state file is SQLite (DEV-03).
 - **Owner told.** In the Phase 1 summary.
 
+
+### DEV-07 · 2026-12-12 · SRC-01, §9.2 ingest table and query sets (Phase 1: GDELT's own files)
+- **Changed.** Discovery reads GDELT's own 15-minute GKG 2.1 files (English) instead of the DOC 2.0
+  search API's ArtList mode. They come from the same crawl the API searches. The keyword groups
+  (`pipeline.queries`) are matched against each article's headline, because the files carry no article
+  text. The files also give GDELT's tone score, which §9.2 lists and the API never returned, so it is
+  now stored. Source country is left empty: the files carry none.
+- **Reason, measured.** On GitHub's runners the API refused most requests with 429 ("one every 5
+  seconds"), although the engine waits 5.5 s between them: 4 of 6 requests, then 15 of 18 tries, then 3
+  of 7. The likely cause is that runners share outgoing addresses. Each run stored one or two articles
+  in five to six minutes. One GKG file, by contrast, holds 600–670 English articles from about 150
+  outlets, every one with a headline. It is 2.7 MB, arrives in 0.3 s and has its MD5 published.
+  Matching headlines keeps 2.6% of articles, about 1,500 a day (8 files, 4,795 articles, 929 outlets).
+- **Politeness.** Four static files an hour, still with SRC-01's gap and backoff. The newest file is
+  checked against its listed size and MD5, and every file against its zip CRC.
+- **Headlines.** An outlet name appended to a headline ("… | Somerset County Gazette") is cut off when
+  the segment names the outlet's domain, so syndicated copies differ by their text alone. A final
+  segment of at most six words that holds a domain name of six letters or more is cut as well ("… |
+  Brent & Kilburn Times" on kilburntimes.co.uk). On 4,784 titled rows this cuts 344 headlines; reading
+  the 88 cut by the longer-name rule found 87 outlet names and one subtitle lost with its outlet.
+  Requiring the name to end the segment would miss 17 real ones ("– The Sun Nigeria").
+- **Owner told.** In the Phase 1 summary.
+
 ---
 
 ## Log (append-only, newest last)
@@ -333,3 +356,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-11-30 | The repository is found to be public (F-02), and 52 of its crash reports to carry the assistant's text (F-03). Both put to the owner, with the provider choice. |
 | 2026-11-30 | Owner's answers: stay public and purge (U-03); public, headlines only (U-04); OpenRouter's free models (U-05). DEV-05 recorded. The 52 reports purged from `debug-reports`, and `ReportRedaction` added to the app. |
 | 2026-12-12 | The owner adds `GUARDIAN_API_KEY` and `OPENROUTER_API_KEY`, and Phase 1 starts. Staging finds both keys working; a free model that is busy upstream now hands the probe on to the next. The Guardian's terms page is not served by its content API (403), so the Guardian stays off until the terms are read another way. DEV-06 recorded. |
+| 2026-12-12 | GDELT's search API refuses GitHub's runners (most requests 429; one or two articles a run), so discovery moves to GDELT's own 15-minute files, matched by headline. DEV-07 recorded. |

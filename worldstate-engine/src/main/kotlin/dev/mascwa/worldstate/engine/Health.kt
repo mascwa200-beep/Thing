@@ -89,7 +89,12 @@ class HealthRun(
          * Every probe a run asks. Nothing reaches the network for a source whose key is absent: each such
          * probe is SKIPPED with a sentence, so a run without secrets still writes an honest manifest.
          */
-        fun probes(http: Transport, token: String?, env: Map<String, String> = emptyMap()): (EffectiveConfig) -> List<ProbeResult> = { config ->
+        fun probes(
+            http: Transport,
+            token: String?,
+            env: Map<String, String> = emptyMap(),
+            clock: Clock = Clock.systemUTC(),
+        ): (EffectiveConfig) -> List<ProbeResult> = { config ->
             val models = config.models()
             val modelProbes = when (models["provider"]) {
                 "github-models" -> GitHubModelsProbe(http, token).run(
@@ -108,7 +113,10 @@ class HealthRun(
                     ),
                 )
             }
-            listOf(GuardianProbe(http, env["GUARDIAN_API_KEY"]).run()) + modelProbes
+            listOf(
+                GdeltFeedProbe(http, clock).run(config.boolean("sources", "gdelt", "enabled", default = true)),
+                GuardianProbe(http, env["GUARDIAN_API_KEY"]).run(),
+            ) + modelProbes
         }
     }
 }
