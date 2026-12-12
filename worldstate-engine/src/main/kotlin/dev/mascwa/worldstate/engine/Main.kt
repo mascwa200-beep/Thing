@@ -15,6 +15,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
@@ -106,7 +107,10 @@ class Cli(
                 }
                 IngestSummary.lines(store).forEach { out.println(it) }
                 ClusterSummary.lines(store).forEach { out.println(it) }
+                // The run's one time, carried by every payload it publishes (see HealthRun.build).
+                val runAt = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS)
                 Collected(
+                    runAt = runAt,
                     jobs = JobRunner.latest(store).map { record ->
                         JobSummary(
                             name = record.job,
@@ -118,7 +122,7 @@ class Cli(
                             failuresInARow = JobRunner.consecutiveFailures(store, record.job),
                         )
                     },
-                    clusters = ClusterPayload.build(store, config.environment, Instant.now(clock)),
+                    clusters = ClusterPayload.build(store, config.environment, runAt),
                     schema = Migrations.version(store),
                     articles = store.long("SELECT COUNT(*) FROM source_article"),
                     clusterCount = store.long("SELECT COUNT(*) FROM event_cluster"),
@@ -154,7 +158,7 @@ class Cli(
             snapshot = saved.snapshot,
         )
         val report = HealthRun(clock, env, HealthRun.probes(http, github.token, env, clock))
-            .build(config, payloads = listOf(CLUSTERS_NAME), jobs = collected.jobs, state = state)
+            .build(config, payloads = listOf(CLUSTERS_NAME), jobs = collected.jobs, state = state, generatedAt = collected.runAt)
         val m = report.manifest
         out.println("World State ${m.environment}: ${m.health}, budget ${m.budget.state}, ${m.models.provider} models.")
         for (p in m.probes) out.println("probe: ${p.outcome.name.lowercase()} ${p.name}: ${p.detail}")
@@ -165,6 +169,7 @@ class Cli(
     }
 
     private class Collected(
+        val runAt: Instant,
         val jobs: List<JobSummary>,
         val clusters: Clusters,
         val schema: Int,

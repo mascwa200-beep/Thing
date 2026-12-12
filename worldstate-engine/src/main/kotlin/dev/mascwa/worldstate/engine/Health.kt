@@ -40,15 +40,20 @@ class HealthRun(
      *
      * Health is DEGRADED when a probe was refused or got no answer, or when a job has failed
      * [ALERT_FAILURES] runs in a row, which is when 12.8 alerts the owner.
+     *
+     * [generatedAt] is the run's one time, when a run hands it in. ⚠️ Every payload of a run carries the
+     * same `generated_at`, because the app keeps its copy of `v1.clusters.json` for as long as the
+     * manifest's time matches the copy's, and fetches the large payload again only when it does not.
      */
     fun build(
         config: EffectiveConfig,
         payloads: List<String> = emptyList(),
         jobs: List<JobSummary> = emptyList(),
         state: StateSummary? = null,
+        generatedAt: Instant? = null,
     ): HealthReport {
         // To the second: a millisecond in a published timestamp is precision nothing reads.
-        val now = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS).toString()
+        val now = (generatedAt ?: Instant.now(clock)).truncatedTo(ChronoUnit.SECONDS).toString()
         val probes = probe(config)
         val degraded = probes.any { it.outcome == Outcome.REFUSED || it.outcome == Outcome.UNREACHABLE } ||
             jobs.any { it.failuresInARow >= ALERT_FAILURES }

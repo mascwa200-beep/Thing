@@ -71,6 +71,17 @@ class RunTest {
         return lines
     }
 
+    // The app fetches the large clusters payload again only when the manifest's time differs from its copy's.
+    @Test
+    fun everyPayloadOfARunCarriesTheRunsOneTime() {
+        // A clock that moves on at every reading, as a real run's does across its minutes of work.
+        clock.tick = Duration.ofSeconds(1)
+        firstRun()
+        val stamp = payload(MANIFEST_NAME)["generated_at"]!!.jsonPrimitive.content
+        assertEquals(stamp, payload(CLUSTERS_NAME)["generated_at"]!!.jsonPrimitive.content)
+        assertEquals(stamp, payload(FLAGS_NAME)["generated_at"]!!.jsonPrimitive.content)
+    }
+
     @Test
     fun aFirstRunStartsAStateFileAndSavesItBeforeItPublishes() {
         val lines = firstRun()

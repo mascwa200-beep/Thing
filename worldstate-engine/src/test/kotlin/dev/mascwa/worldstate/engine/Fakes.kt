@@ -48,11 +48,11 @@ fun layers(vararg overrides: Pair<String, String>): (String) -> String? {
     return { name -> map[name] ?: ConfigLoader.resource(name) }
 }
 
-/** A clock a test can move forward. */
-class MutableClock(var instant: Instant) : Clock() {
+/** A clock a test can move forward, and that can move itself on by [tick] at every reading. */
+class MutableClock(var instant: Instant, var tick: Duration = Duration.ZERO) : Clock() {
     override fun getZone(): ZoneId = ZoneOffset.UTC
     override fun withZone(zone: ZoneId?): Clock = this
-    override fun instant(): Instant = instant
+    override fun instant(): Instant = instant.also { instant = instant.plus(tick) }
     fun advance(d: Duration) {
         instant = instant.plus(d)
     }
