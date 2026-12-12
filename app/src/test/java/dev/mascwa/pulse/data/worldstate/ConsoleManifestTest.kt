@@ -46,6 +46,7 @@ class ConsoleManifestTest {
         assertEquals("DEGRADED", m.health)
         assertEquals("0123456789abcdef", m.commit)
         assertEquals(41L, m.runNumber)
+        assertEquals(listOf("v1.flags.json", "v1.clusters.json"), m.payloads)
         assertEquals(ConsoleManifest.Budget("OK", 0.0, 0.0, 0.0), m.budget)
         assertEquals(listOf("gdelt" to "REACHABLE", "guardian" to "SKIPPED"), m.probes.map { it.name to it.outcome })
         val (cluster, gdelt) = m.jobs

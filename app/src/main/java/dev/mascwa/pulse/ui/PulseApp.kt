@@ -203,7 +203,12 @@ fun PulseApp(
             }
             composable(Routes.NEWS) {
                 val vm: NewsViewModel = viewModel(factory = factory)
-                NewsScreen(vm) { title, url ->
+                val worldStateVm: dev.mascwa.pulse.feature.worldstate.WorldStateNewsViewModel = viewModel(factory = factory)
+                NewsScreen(
+                    vm,
+                    worldState = worldStateVm,
+                    onOpenWorldStateConsole = { navController.navigate(Routes.WORLD_STATE_CONSOLE) { launchSingleTop = true } },
+                ) { title, url ->
                     navController.navigate(
                         "${Routes.READER}?url=${android.net.Uri.encode(url)}" +
                             "&title=${android.net.Uri.encode(title)}",

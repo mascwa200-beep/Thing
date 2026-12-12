@@ -20,8 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.mascwa.pulse.data.worldstate.ConsoleManifest
-import dev.mascwa.pulse.data.worldstate.WorldStateConsoleRepository.Environment
-import dev.mascwa.pulse.data.worldstate.WorldStateConsoleRepository.Load
+import dev.mascwa.pulse.data.worldstate.WorldStateRepository.Environment
+import dev.mascwa.pulse.data.worldstate.WorldStateRepository.Load
 import dev.mascwa.pulse.feature.common.LcarsButton
 import dev.mascwa.pulse.feature.common.LcarsChip
 import dev.mascwa.pulse.feature.common.NeonPanel

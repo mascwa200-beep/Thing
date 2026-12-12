@@ -2,9 +2,9 @@ package dev.mascwa.pulse.feature.worldstate
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.mascwa.pulse.data.worldstate.WorldStateConsoleRepository
-import dev.mascwa.pulse.data.worldstate.WorldStateConsoleRepository.Environment
-import dev.mascwa.pulse.data.worldstate.WorldStateConsoleRepository.Load
+import dev.mascwa.pulse.data.worldstate.WorldStateRepository
+import dev.mascwa.pulse.data.worldstate.WorldStateRepository.Environment
+import dev.mascwa.pulse.data.worldstate.WorldStateRepository.Load
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Backs the World State owner console: one environment's manifest at a time, read on open and on REFRESH. */
-class WorldStateConsoleViewModel(private val repository: WorldStateConsoleRepository) : ViewModel() {
+class WorldStateConsoleViewModel(private val repository: WorldStateRepository) : ViewModel() {
 
     data class UiState(
         // Staging first: it is the only environment the engine publishes until Phase 1 is accepted.

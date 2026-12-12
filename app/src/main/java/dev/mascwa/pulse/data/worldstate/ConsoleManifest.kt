@@ -1,12 +1,8 @@
 package dev.mascwa.pulse.data.worldstate
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 import java.time.Duration
 import java.time.Instant
@@ -31,6 +27,8 @@ data class ConsoleManifest(
     val health: String?,
     val commit: String?,
     val runNumber: Long?,
+    /** The payloads this run published beside the manifest, by file name. */
+    val payloads: List<String>,
     val budget: Budget?,
     val probes: List<Probe>,
     val jobs: List<Job>,
@@ -77,6 +75,7 @@ data class ConsoleManifest(
                 health = root.str("health"),
                 commit = engine?.str("commit"),
                 runNumber = engine?.long("run_number"),
+                payloads = root.strings("payloads"),
                 budget = root.obj("budget")?.let {
                     Budget(it.str("state"), it.double("spent_usd_today"), it.double("alert_usd_per_day"), it.double("stop_usd_per_day"))
                 },
@@ -120,13 +119,5 @@ data class ConsoleManifest(
         /** "stored 180 · files 8": a job's counts, in the order the engine sorted them. */
         fun counts(counts: Map<String, Long>): String = counts.entries.joinToString(" · ") { "${it.key} ${it.value}" }
 
-        private fun JsonObject.obj(key: String) = this[key] as? JsonObject
-        private fun JsonObject.objects(key: String) = (this[key] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
-        private fun JsonObject.prim(key: String) = this[key] as? JsonPrimitive
-        private fun JsonObject.str(key: String) = prim(key)?.contentOrNull?.takeIf { it.isNotBlank() }
-        private fun JsonObject.long(key: String) = prim(key)?.longOrNull
-        private fun JsonObject.int(key: String) = prim(key)?.intOrNull
-        private fun JsonObject.double(key: String) = prim(key)?.doubleOrNull
-        private fun JsonObject.instant(key: String) = str(key)?.let { runCatching { Instant.parse(it) }.getOrNull() }
     }
 }

@@ -487,9 +487,9 @@ class AppContainer(private val appContext: Context) {
         dev.mascwa.pulse.data.survival.PackRepository(http, settingsRepository, packStore, appContext.cacheDir)
     }
 
-    /** The World State engine's public manifest, for the owner console. No key and nothing personal (G-01, G-10). */
-    val worldStateConsole: dev.mascwa.pulse.data.worldstate.WorldStateConsoleRepository by lazy {
-        dev.mascwa.pulse.data.worldstate.WorldStateConsoleRepository(
+    /** What the World State engine publishes, for News and the owner console. No key and nothing personal (G-01, G-10). */
+    val worldState: dev.mascwa.pulse.data.worldstate.WorldStateRepository by lazy {
+        dev.mascwa.pulse.data.worldstate.WorldStateRepository(
             { url, headers -> http.getString(url, headers) },
             appContext.cacheDir,
         )
