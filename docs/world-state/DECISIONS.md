@@ -292,6 +292,33 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Not World State's,** but recorded here because it has F-02's cause and was decided in the same
   question.
 
+
+### DEV-06 · 2026-12-12 · §9.3, §13.2, PIP-07, ARC-05 (Phase 1: clusters, entities, vectors)
+- **Clusters come before stories.** §13.2 has no table for §9.3's groups, because there a story row exists
+  from the start, and a story needs the writer's output. Phase 1 has no writer, so the groups live in
+  `event_cluster` and `cluster_member`. `event_cluster.story_id` is where Phase 2 links a group to its
+  story. Each membership records the rule that made it (seed, copy, same event, gray band), the
+  similarity, and whether the article counts as an independent source (§9.3 step 5).
+- **The gray band without a model.** §9.3 sends a pair between 0.75 and 0.82 to the fast model. Phase 1
+  makes no model calls, so such a pair joins only when the two share at least two distinctive named
+  entities. Phase 2 can put the model call back without changing anything else.
+- **Named entities without a tagger.** The runner has no entity tagger. An entity is a capitalised word
+  that is not a plain English word, an acronym, or a code like "G7", and each run of such words. "Plain
+  English" comes from the keyboard's own word list (AOSP, Apache-2.0), cut into two lists by
+  `tools/worldstate/build_common_words.py`. An entity counts as distinctive only when at most
+  max(10, 3%) of the window's articles carry it, so "US" alone links nothing.
+- **Vectors.** `sentence-transformers/all-MiniLM-L6-v2` (Apache-2.0) through ONNX Runtime on the runner,
+  from the title and lead as §9.3 says. The vocabulary is bundled in the engine; the 90 MB model is
+  downloaded at a pinned revision and checked against its hash. The tokenizer is checked token for token
+  against Hugging Face's own on 44 cases, and the vectors against ONNX Runtime in Python.
+- **Storage.** SQLite, as DEV-03 decided: enums become CHECK constraints, UUIDs and times are text, and a
+  vector is 384 half-precision floats (768 bytes; a cosine changes by under 0.0001). There is no vector
+  index: a week of headlines is compared directly.
+- **Retention.** Articles that no story uses are kept 14 days (`pipeline.retention_days`), job runs 90
+  days (§12.7). The daily clean-up arrives with the `run` command.
+- **Reason.** Phase 1 has no writer and no model calls (DEV-05), and the state file is SQLite (DEV-03).
+- **Owner told.** In the Phase 1 summary.
+
 ---
 
 ## Log (append-only, newest last)
@@ -305,3 +332,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-11-29 | First staging run: `models.github.ai` answers 200 "OK" to everything, and GitHub retired the service on 30 July 2026. F-01 recorded; the inference probe now requires a real chat completion; the provider choice is put to the owner. |
 | 2026-11-30 | The repository is found to be public (F-02), and 52 of its crash reports to carry the assistant's text (F-03). Both put to the owner, with the provider choice. |
 | 2026-11-30 | Owner's answers: stay public and purge (U-03); public, headlines only (U-04); OpenRouter's free models (U-05). DEV-05 recorded. The 52 reports purged from `debug-reports`, and `ReportRedaction` added to the app. |
+| 2026-12-12 | The owner adds `GUARDIAN_API_KEY` and `OPENROUTER_API_KEY`, and Phase 1 starts. Staging finds both keys working; a free model that is busy upstream now hands the probe on to the next. The Guardian's terms page is not served by its content API (403), so the Guardian stays off until the terms are read another way. DEV-06 recorded. |

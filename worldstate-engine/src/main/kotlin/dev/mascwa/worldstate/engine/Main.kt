@@ -62,10 +62,13 @@ class Cli(
             runner.run("ingest_gdelt", INGEST_TIMEOUT, GdeltIngest(http, sleep, USER_AGENT))
             runner.run("ingest_guardian", INGEST_TIMEOUT, GuardianIngest(http, env, sleep, USER_AGENT))
             // The model is downloaded by the workflow (WORLDSTATE_MODEL_DIR); without it the job says so.
-            Embedder.open(env["WORLDSTATE_MODEL_DIR"]?.takeIf { it.isNotBlank() }?.let { Path.of(it) }).use { embedder ->
+            val vectors = Embedder.open(env["WORLDSTATE_MODEL_DIR"]?.takeIf { it.isNotBlank() }?.let { Path.of(it) }).use { embedder ->
                 runner.run("embed", STEP_TIMEOUT, EmbedJob(embedder))
+                embedder != null
             }
+            runner.run("cluster", STEP_TIMEOUT, ClusterJob(vectors))
             IngestSummary.lines(store).forEach { out.println(it) }
+            ClusterSummary.lines(store).forEach { out.println(it) }
         }
         return 0
     }

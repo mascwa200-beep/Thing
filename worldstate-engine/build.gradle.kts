@@ -43,3 +43,11 @@ dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
     testImplementation(libs.junit)
 }
+
+tasks.test {
+    // A skipped test is printed, so the run's log shows whether the model tests really ran: they skip
+    // without WORLDSTATE_MODEL_DIR, and a green run proves nothing until that line is absent.
+    testLogging {
+        events("skipped", "failed")
+    }
+}
