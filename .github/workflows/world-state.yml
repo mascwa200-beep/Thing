@@ -1,0 +1,125 @@
+name: World State (staging)
+
+# The World State engine's staging run (docs/world-state/PLAN.md). Check the configuration against the
+# specification, test and build the engine, then make one run as the schedule will: read the state file
+# from the `world-state-staging-data` prerelease, collect and group the news, clean up once a day, save
+# the state file back, ask each key's service whether the key works (the Guardian, OpenRouter), and
+# publish `v1.flags.json`, `v1.clusters.json` and `v1.manifest.json` to the `world-state-staging`
+# prerelease.
+#
+# ⚠️ `schedule:` and `workflow_dispatch` only run from the default branch, so until this file is on
+# `main` the only trigger that works is a push to the World State branch. Phase 1's hourly production
+# run needs a one-file scheduler PR to `main`; that is an owner decision and is asked for then.
+#
+# ⚠️ Creating the release creates its tag. That cannot set off another workflow, although two of them
+# (desktop-build, sky-catalogue) have no branch filter: events made with the workflow's own
+# GITHUB_TOKEN never start a new run. It is the same reason the apps' own `*-latest` tags are inert.
+on:
+  push:
+    branches: ["claude/world-state"]
+    paths:
+      - "worldstate-engine/**"
+      - "tools/worldstate/**"
+      - "docs/world-state/spec.txt"
+      - ".github/workflows/world-state.yml"
+      # The shared build files: a change to any of them can stop the engine building.
+      - "settings.gradle.kts"
+      - "build.gradle.kts"
+      - "gradle/libs.versions.toml"
+      - "gradle.properties"
+      - "gradle/wrapper/**"
+  workflow_dispatch:
+
+# One run at a time, and a queued run waits rather than cancelling the one in progress: the state file is
+# carried from run to run, and two runs at once would fork it.
+concurrency:
+  group: world-state-staging
+  cancel-in-progress: false
+
+permissions:
+  # To create the prerelease and upload its assets.
+  contents: write
+
+jobs:
+  staging:
+    # The off switch: set the repository variable WORLD_STATE_ENABLED to false and every run is
+    # skipped before a runner starts, which bills nothing.
+    if: vars.WORLD_STATE_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check the default configuration against Appendix B.3
+        run: python3 tools/worldstate/extract_default_config.py --check
+
+      - name: Check the entity word lists against the keyboard dictionary
+        run: python3 -I tools/worldstate/build_common_words.py --check
+
+      # The embedding model (§9.3 step 3): all-MiniLM-L6-v2 as ONNX, 90 MB, fetched from Hugging Face at a
+      # pinned revision, checked against its hash, and cached under that revision. Its vocabulary is
+      # bundled in the engine; the model itself is not in the repository.
+      - name: Restore the embedding model
+        id: model
+        uses: actions/cache@v4
+        with:
+          path: .cache/minilm
+          key: minilm-l6-v2-1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+
+      - name: Download the embedding model
+        if: steps.model.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .cache/minilm
+          curl -fsSL --retry 4 --retry-delay 5 -o .cache/minilm/model.onnx \
+            https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model.onnx
+
+      - name: Check the embedding model against its hash
+        run: echo "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452  .cache/minilm/model.onnx" | sha256sum -c -
+
+      - name: Test and build the engine
+        env:
+          # The tests that need the model run against it, and fail rather than skip if it is missing.
+          WORLDSTATE_MODEL_DIR: ${{ github.workspace }}/.cache/minilm
+          WORLDSTATE_REQUIRE_MODEL: "1"
+        run: ./gradlew :worldstate-engine:test :worldstate-engine:installDist --configure-on-demand --stacktrace --no-daemon
+
+      - name: Run
+        # A source that fails is a finding, on its job's line and in the manifest, not a failed step. A
+        # state file that cannot be read or saved fails the step, and then nothing is published: the
+        # engine saves the state before it publishes, so the payloads never describe work it did not keep.
+        # `shell: bash` is what adds pipefail. Without it a failing engine would be hidden behind tee,
+        # which succeeds, and the step would pass on a run that wrote nothing.
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Each probe says whether its key is there and whether it works, never the key itself. GitHub
+          # masks a secret's value in the log; the engine also takes each one out of everything it
+          # stores, because the state file is a public release asset and nothing masks those.
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          WORLDSTATE_MODEL_DIR: ${{ github.workspace }}/.cache/minilm
+        run: |
+          # tee opens its file as the pipeline starts, before the engine has made any directory.
+          mkdir -p build
+          worldstate-engine/build/install/worldstate-engine/bin/worldstate-engine \
+            run --env staging --work build/run | tee build/run.txt
+          # Annotations show on every GitHub client, including the phone app, where a job summary does not.
+          echo "::notice title=World State staging::$(grep -m 1 '^World State ' build/run.txt || echo 'no health line')"
+          grep '^State: ' build/run.txt | while IFS= read -r line; do
+            echo "::notice title=World State state::${line#State: }"
+          done || true
+          echo "::notice title=World State ingest::$(grep -m 1 '^ingest_gdelt:' build/run.txt || echo 'no ingest line')"
+          grep '^probe: ' build/run.txt | while IFS= read -r line; do
+            echo "::notice title=World State probe::${line#probe: }"
+          done || true
+
+      - name: Show the manifest
+        if: always()
+        run: cat build/run/v1.manifest.json || echo "No manifest was written."

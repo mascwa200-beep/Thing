@@ -124,6 +124,8 @@ val GROUPS = listOf(
             listOf("permissions", "privacy", "audit", "scan")),
         MenuEntry("Crash Console", "Fault logs, shareable", Routes.CRASH_LOG,
             listOf("faults", "errors", "bugs", "reports")),
+        MenuEntry("World State Console", "The news engine's health, jobs and daily cost", Routes.WORLD_STATE_CONSOLE,
+            listOf("world state", "owner console", "news pipeline", "ingest", "clusters")),
     )),
 )
 

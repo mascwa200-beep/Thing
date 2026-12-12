@@ -1,0 +1,24 @@
+{
+  "_about": "The production profile. Merged last, over owner.json, so it wins.",
+
+  "environment": "production",
+  "release_tag": "world-state",
+
+  "_health": "Production will run hourly. The inference probe spends two of the free tier's daily requests, which hourly would be 48 a day on a health check alone, so production asks only the catalog. That answers whether the service is reachable without spending what the stories need.",
+  "health": { "probe_inference": false },
+
+  "_flags": "G-09: one flag per phase. Each is switched on here when its phase passes its Done-when test.",
+  "flags": {
+    "ingestion": false,
+    "publishing": false,
+    "ticker": false,
+    "story_depth": false,
+    "evidence_board": false,
+    "futures": false,
+    "hindsight": false,
+    "signals": false,
+    "participation": false,
+    "community": false,
+    "operations": false
+  }
+}
