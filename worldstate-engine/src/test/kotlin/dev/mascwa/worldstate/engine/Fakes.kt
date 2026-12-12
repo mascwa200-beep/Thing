@@ -1,5 +1,11 @@
 package dev.mascwa.worldstate.engine
 
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+
 /** A network that records every call and answers from [handler]. No test reaches a real server. */
 class FakeTransport(private val handler: (HttpCall) -> HttpAnswer) : Transport {
     val calls = mutableListOf<HttpCall>()
@@ -20,3 +26,16 @@ fun layers(vararg overrides: Pair<String, String>): (String) -> String? {
     val map = overrides.toMap()
     return { name -> map[name] ?: ConfigLoader.resource(name) }
 }
+
+/** A clock a test can move forward. */
+class MutableClock(var instant: Instant) : Clock() {
+    override fun getZone(): ZoneId = ZoneOffset.UTC
+    override fun withZone(zone: ZoneId?): Clock = this
+    override fun instant(): Instant = instant
+    fun advance(d: Duration) {
+        instant = instant.plus(d)
+    }
+}
+
+/** A fresh in-memory state file at the newest schema. */
+fun migratedStore(): Store = Store.inMemory().also { Migrations.migrate(it) }

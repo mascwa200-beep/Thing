@@ -27,8 +27,15 @@ application {
 }
 
 dependencies {
-    // Deliberately the only runtime dependency. HTTP uses the JDK's own java.net.http client: the
-    // engine talks to two JSON APIs, and a second HTTP stack would be one more thing to keep current.
+    // HTTP uses the JDK's own java.net.http client: a second HTTP stack would be one more thing to keep
+    // current.
     implementation(libs.kotlinx.serialization.json)
+    // The state file (DEV-03): one SQLite database, carried between runs as a release asset.
+    //
+    // ⚠️ Written as a plain coordinate rather than a version-catalog entry on purpose.
+    // `gradle/libs.versions.toml` is never in `android-build.yml`'s paths-ignore, so an entry there would
+    // rebuild and republish LCARS, and the phone downloads every published build in full (about 660 MB)
+    // for a change that cannot reach it. Nothing else in the repository uses this library.
+    implementation("org.xerial:sqlite-jdbc:3.55.0.0")
     testImplementation(libs.junit)
 }
