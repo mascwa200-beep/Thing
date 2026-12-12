@@ -313,6 +313,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **F-02:** the repo is public and stays public. World State stores and publishes only headlines,
     links, short excerpts and its own summaries. Its releases and inbox branch are public.
   - **DEV-01–04:** the LCARS kit, dark only, SQLite + static `v1.` JSON + hourly runs, free tiers.
+  - **U-06:** World State lives **in the News tab**: its own tab after Breaking, and a band atop
+    Breaking. Every later reader surface goes into News, never into a menu. The console opens from the
+    tab.
 - **Engine (`worldstate-engine/`)** — Kotlin/JVM `application`. Its commands are `run` (what the
   workflow calls), `ingest`, `health`, `publish` and `print-config`.
   - Config layers: `default.json` → `owner.json` → `<env>.json`.
@@ -335,9 +338,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
 - **Status.** Phase 0 is done. Phase 1 started on 2026-12-12, with both keys added.
   - Done so far: ingestion from GDELT's 15-minute files (DEV-07), clustering (DEV-06, calibrated on a
-    day of files), the state file carried between runs (S6), and the owner console skeleton (S7: MENU ▸
-    SYSTEM ▸ World State Console, which reads the public `v1.manifest.json`). The Guardian stays off
-    until its terms are read.
+    day of files), the state file carried between runs (S6), the owner console skeleton (S7), and World
+    State in News (S7b: a tab after Breaking, a band atop Breaking, the console opened from the tab; the
+    app reads the public `v1.*.json` with no key). The Guardian stays off until its terms are read.
   - Next: S8, the scheduler PR to `main` (the owner's call), a 48-hour run and a 100-cluster
     spot-check.
 

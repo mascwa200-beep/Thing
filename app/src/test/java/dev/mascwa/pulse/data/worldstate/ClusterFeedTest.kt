@@ -53,10 +53,12 @@ class ClusterFeedTest {
 
     @Test
     fun whatCannotBeShownIsLeftOutRatherThanDrawnHalfEmpty() {
+        // A headline must be text: a number is left out, not drawn as "404".
         val f = ClusterFeed.parse(
             """{"clusters": [
                  {"id": "no-headline", "members": []},
                  {"headline": "No id"},
+                 {"id": "number", "headline": 404},
                  {"id": "k", "headline": "Kept", "members": [
                    {"title": "No link"},
                    {"title": "Not a web link", "url": "javascript:alert(1)"},

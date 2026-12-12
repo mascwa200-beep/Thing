@@ -48,9 +48,10 @@ blocking phase.
                 │ v1.*.json payloads
                 ▼
  release `world-state` (staging: `world-state-staging`)
-                │ read with the owner's token, as UpdateRepository reads releases; cached for offline
+                │ public assets, read with no key; the last good copy is kept for offline use
                 ▼
- LCARS app ▸ MENU ▸ World State: ticker · story · board · futures · hindsight · scorecard · owner console
+ LCARS app ▸ NEWS (U-06): the World State tab, a band atop Breaking, marks on article cards
+                │ ticker · story · board · futures · hindsight · scorecard; the owner console opens from the tab
                 │ owner actions as small JSON files ▸ branch `world-state-inbox` (GitHubRepo.putFile)
                 └ calls, notes, hopes and the "for you" profile never leave the phone (G-10, ARC-10)
 ```
@@ -135,7 +136,7 @@ too: the state file, its snapshots, the payloads and the inbox branch.
 |---|---|---|
 | `worldstate-engine/` | Phase 0+ | The backend: CLI, jobs, configuration, HTTP, publisher, probes. It holds the engine maths and its Chapter 21.1 tests. Packages `dev.mascwa.worldstate.engine` and `dev.mascwa.worldstate.payload`. |
 | `core/worldstate/` | Phase 3+ | Pure Kotlin/JVM, shared by the engine, `:app` and `:desktop`. The `payload` package moves here with `git mv`, so there is one definition at all times. |
-| `app/.../feature/worldstate/`, `app/.../data/worldstate/` | Phase 1 (owner console), Phase 3+ (reader) | The phone's screens and data layer. |
+| `app/.../feature/worldstate/`, `app/.../data/worldstate/` | Phase 1 (the News tab and band, owner console), Phase 3+ (reader) | The phone's screens and data layer. |
 | `.github/workflows/world-state.yml` | Phase 0+ | Staging, run on push. |
 | A scheduler workflow on `main` | Phase 1 | The hourly production run. |
 
@@ -145,17 +146,25 @@ rebuild or republish the APK. `core/worldstate/` is deliberately not ignored, be
 
 ---
 
-## 3. In the app (Phase 3+)
+## 3. In the app (Phase 1+)
 
-**Placement.**
-- A MENU entry, "World State", opens the Live Ticker (TCK-01).
-- Its sub-routes follow `app/.../navigation/Directory.kt`.
-- The owner console is a separate screen, kept out of the reader UI (ARC-08). Its Phase 1 skeleton (S7)
-  is MENU ▸ SYSTEM ▸ World State Console. It shows the health word, daily cost, the state file, each job's
-  last run and each source probe, with STAGING and PRODUCTION chips.
-- The console reads the public release asset `v1.manifest.json` with no key, and sends nothing about the
-  phone (G-01, G-10). It keeps the last copy that read and says when it is showing that copy. That copy
-  is needed: publishing deletes the old manifest before renaming the new one in, so a fetch can 404.
+**Placement (U-06).** World State is part of News, not a screen behind a menu.
+- News has a **World State** tab right after Breaking. Breaking opens with a band of World State's
+  developing stories: up to three, and nothing is drawn when there are none. Both arrived in Phase 1 (S7b).
+- Every later reader surface goes into News too: the Live Ticker (TCK-01), story pages, the board,
+  futures, hindsight and the scorecard. Where a News headline belongs to a World State story, its card
+  carries that story's mark and opens it. Their routes are NEWS sub-screens in
+  `app/.../navigation/Directory.kt` (`SUB_SCREENS`).
+- The owner console is a separate screen, kept out of the reader UI (ARC-08). It opens from the World
+  State tab's CONSOLE button, and settings search finds it (`FeatureCatalog`). Its Phase 1 skeleton (S7)
+  shows the health word, daily cost, the state file, each job's last run and each source probe, with
+  STAGING and PRODUCTION chips.
+- The app reads the public release assets `v1.manifest.json` and `v1.clusters.json` with no key, and
+  sends nothing about the phone (G-01, G-10). It reads production, and falls back to staging until
+  production has published.
+- It keeps the last copy that read and says when it is showing that copy. That copy is needed:
+  publishing deletes the old manifest before renaming the new one in, so a fetch can 404. The cluster
+  list is downloaded again only when the manifest names a newer run.
 
 **Look.** The existing kit throughout (U-01, DSN-02): `LcarsScreenFrame`, `LcarsFrame`, `LcarsChip`,
 `LcarsButton`, `LcarsTabRow` and the app's fonts. The design rules are honoured within the kit:
@@ -210,7 +219,8 @@ Touches:
   budget meter at US$0.
 - **Sources (F-02):** before each source is switched on, its terms are checked for what may be
   republished publicly. Headlines, links and short excerpts are stored; full text is read and dropped.
-- **App:** an owner console skeleton that reads `v1.manifest.json`.
+- **App (U-06):** World State in News, as a tab after Breaking and a band atop Breaking, read from
+  `v1.clusters.json`. The owner console skeleton reads `v1.manifest.json` and opens from the tab.
 - **Owner actions:** the `world-state-inbox` branch (excluded from every workflow trigger).
 - **Production:** the scheduler PR to `main`.
 
