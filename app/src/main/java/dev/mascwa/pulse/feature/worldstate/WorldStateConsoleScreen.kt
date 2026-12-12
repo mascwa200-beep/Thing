@@ -1,0 +1,248 @@
+package dev.mascwa.pulse.feature.worldstate
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.mascwa.pulse.data.worldstate.ConsoleManifest
+import dev.mascwa.pulse.data.worldstate.WorldStateConsoleRepository.Environment
+import dev.mascwa.pulse.data.worldstate.WorldStateConsoleRepository.Load
+import dev.mascwa.pulse.feature.common.LcarsButton
+import dev.mascwa.pulse.feature.common.LcarsChip
+import dev.mascwa.pulse.feature.common.NeonPanel
+import dev.mascwa.pulse.feature.common.PulseScaffold
+import dev.mascwa.pulse.feature.common.SectionBar
+import dev.mascwa.pulse.ui.effects.LocalHaptics
+import dev.mascwa.pulse.ui.effects.LocalSounds
+import dev.mascwa.pulse.ui.theme.Antonio
+import dev.mascwa.pulse.ui.theme.JetBrainsMono
+import dev.mascwa.pulse.ui.theme.Pulse
+import java.time.Duration
+import java.time.Instant
+import java.util.Locale
+
+/**
+ * The World State owner console, Phase 1's skeleton: health, daily cost, the state file, jobs and sources,
+ * as the engine's last run wrote them into `v1.manifest.json` (12.8).
+ *
+ * A separate screen, kept out of the reader (ARC-08). The queues of the mock-up (C.13: held stories,
+ * nodes under review, futures proposals, reports) arrive with the phases that create them.
+ */
+@Composable
+fun WorldStateConsoleScreen(vm: WorldStateConsoleViewModel, onBack: () -> Unit) {
+    val state by vm.state.collectAsState()
+    // DSN-11: World State makes no sounds, and the console has no haptic of its own.
+    CompositionLocalProvider(LocalSounds provides false, LocalHaptics provides false) {
+        PulseScaffold(title = "OWNER CONSOLE", onBack = onBack) { innerPadding ->
+            val load = state.load
+            val manifest = when (load) {
+                is Load.Live -> load.manifest
+                is Load.Cached -> load.manifest
+                else -> null
+            }
+            LazyColumn(
+                Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Environment.entries.forEach { environment ->
+                            LcarsChip(
+                                environment.label,
+                                selected = environment == state.environment,
+                                onClick = { vm.select(environment) },
+                            )
+                        }
+                    }
+                }
+                item { Header(state.environment, state.loading, load, manifest, onRefresh = vm::refresh) }
+                if (manifest != null) {
+                    item { SectionBar("DAILY COST") }
+                    item { Budget(manifest.budget) }
+                    val stateFile = manifest.state
+                    if (stateFile != null) {
+                        item { SectionBar("STATE FILE") }
+                        item { StateFile(stateFile) }
+                    }
+                    item { SectionBar("JOBS · ${manifest.jobs.size}") }
+                    if (manifest.jobs.isEmpty()) {
+                        item { Note("This manifest lists no jobs: the engine that wrote it predates the run command.") }
+                    }
+                    items(manifest.jobs, key = { "job:${it.name}" }) { JobRow(it) }
+                    item { SectionBar("SOURCES · ${manifest.probes.size}") }
+                    items(manifest.probes, key = { "probe:${it.name}" }) { ProbeRow(it) }
+                }
+                item {
+                    Note(
+                        "Read from the engine's public manifest on GitHub. No key is used, and nothing about " +
+                            "this phone is sent.",
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Header(environment: Environment, loading: Boolean, load: Load?, manifest: ConsoleManifest?, onRefresh: () -> Unit) {
+    val c = Pulse.colors
+    val now = Instant.now()
+    NeonPanel(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Mono("WORLD STATE · ${environment.label}", c.muted, Modifier.weight(1f))
+                manifest?.budget?.spentUsdToday?.let { Mono(String.format(Locale.US, "\$%.2f today", it), c.ink) }
+            }
+            Text(
+                manifest?.health ?: if (loading) "READING…" else "NO MANIFEST",
+                fontFamily = Antonio, fontSize = 30.sp, fontWeight = FontWeight.Bold,
+                color = healthColour(manifest?.health),
+            )
+            if (manifest != null) {
+                val parts = listOfNotNull(
+                    manifest.age(now)?.let { "written ${ConsoleManifest.ago(it)}" },
+                    manifest.runNumber?.let { "run #$it" },
+                    manifest.commit?.take(7)?.let { "commit $it" },
+                )
+                if (parts.isNotEmpty()) Mono(parts.joinToString(" · "), c.muted)
+            }
+            when (load) {
+                is Load.Cached -> Mono(
+                    "Showing the copy saved ${ConsoleManifest.ago(Duration.between(load.savedAt, now).coerceAtLeast(Duration.ZERO))}. ${load.why}",
+                    c.amber,
+                )
+                is Load.Failed -> Mono(load.why, c.negative)
+                else -> Unit
+            }
+            LcarsButton(if (loading) "READING…" else "REFRESH", onClick = onRefresh, enabled = !loading)
+        }
+    }
+}
+
+@Composable
+private fun Budget(budget: ConsoleManifest.Budget?) {
+    val c = Pulse.colors
+    NeonPanel(Modifier.fillMaxWidth()) {
+        if (budget == null) {
+            Mono("This manifest carries no budget.", c.muted)
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Mono("Spent today ${usd(budget.spentUsdToday)}", c.ink, Modifier.weight(1f))
+                    Mono(budget.state ?: "?", if (budget.state == "OK") c.positive else c.negative)
+                }
+                Mono("Alert at ${usd(budget.alertUsdPerDay)} · stop at ${usd(budget.stopUsdPerDay)} a day", c.muted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StateFile(state: ConsoleManifest.State) {
+    val c = Pulse.colors
+    NeonPanel(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Mono(
+                listOfNotNull(
+                    state.articles?.let { "$it articles" },
+                    state.clusters?.let { "$it clusters" },
+                    state.savedBytes?.let { ConsoleManifest.size(it) },
+                ).joinToString(" · "),
+                c.ink,
+            )
+            Mono(
+                state.restoredFrom?.let { "Carried on from $it" } ?: "Started a new state file this run",
+                if (state.restoredFrom == null || state.restoredFrom.startsWith("worldstate.db.gz")) c.muted else c.amber,
+            )
+            state.snapshot?.let { Mono("Today's snapshot: $it", c.muted) }
+            state.releaseTag?.let { Mono("Kept on the release $it", c.faint) }
+        }
+    }
+}
+
+@Composable
+private fun JobRow(job: ConsoleManifest.Job) {
+    val c = Pulse.colors
+    val status = job.status?.uppercase(Locale.US) ?: "?"
+    val colour = when {
+        job.alert -> c.negative
+        status == "OK" -> c.positive
+        status == "SKIPPED" -> c.muted
+        else -> c.amber
+    }
+    NeonPanel(Modifier.fillMaxWidth(), borderColor = if (job.alert) c.negative else c.lineSoft) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Mono(job.name, c.ink, Modifier.weight(1f), bold = true)
+                Mono(status, colour)
+            }
+            if (job.counts.isNotEmpty()) Mono(ConsoleManifest.counts(job.counts), c.muted)
+            job.note?.let { Mono(it, c.muted) }
+            if (job.failuresInARow > 0) {
+                Mono(
+                    "${job.failuresInARow} failed runs in a row" + if (job.alert) " — alert" else "",
+                    if (job.alert) c.negative else c.amber,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProbeRow(probe: ConsoleManifest.Probe) {
+    val c = Pulse.colors
+    val colour = when (probe.outcome) {
+        "REACHABLE" -> c.positive
+        "SKIPPED" -> c.muted
+        else -> c.negative
+    }
+    NeonPanel(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Mono(probe.name, c.ink, Modifier.weight(1f), bold = true)
+                Mono(probe.outcome ?: "?", colour)
+            }
+            probe.detail?.let { Mono(it, c.muted) }
+        }
+    }
+}
+
+@Composable
+private fun Note(text: String) {
+    Text(
+        text, fontFamily = JetBrainsMono, fontSize = 9.sp, color = Pulse.colors.muted,
+        modifier = Modifier.padding(vertical = 2.dp),
+    )
+}
+
+@Composable
+private fun Mono(text: String, color: Color, modifier: Modifier = Modifier, bold: Boolean = false) {
+    Text(
+        text, modifier = modifier, fontFamily = JetBrainsMono, fontSize = 11.sp, color = color,
+        fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+    )
+}
+
+@Composable
+private fun healthColour(health: String?): Color = when (health) {
+    "OK" -> Pulse.colors.positive
+    "DEGRADED" -> Pulse.colors.amber
+    else -> Pulse.colors.muted
+}
+
+private fun usd(value: Double?): String = value?.let { String.format(Locale.US, "\$%.2f", it) } ?: "?"

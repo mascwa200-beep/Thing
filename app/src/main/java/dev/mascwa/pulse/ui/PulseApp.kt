@@ -550,6 +550,10 @@ fun PulseApp(
                 val vm: dev.mascwa.pulse.feature.security.SecurityAuditViewModel = viewModel(factory = factory)
                 dev.mascwa.pulse.feature.security.SecurityAuditScreen(vm, onBack = { navController.popBackStack() })
             }
+            composable(Routes.WORLD_STATE_CONSOLE) {
+                val vm: dev.mascwa.pulse.feature.worldstate.WorldStateConsoleViewModel = viewModel(factory = factory)
+                dev.mascwa.pulse.feature.worldstate.WorldStateConsoleScreen(vm, onBack = { navController.popBackStack() })
+            }
         }
         }
         }

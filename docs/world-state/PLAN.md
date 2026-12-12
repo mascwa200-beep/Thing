@@ -150,7 +150,12 @@ rebuild or republish the APK. `core/worldstate/` is deliberately not ignored, be
 **Placement.**
 - A MENU entry, "World State", opens the Live Ticker (TCK-01).
 - Its sub-routes follow `app/.../navigation/Directory.kt`.
-- The owner console is a separate screen, kept out of the reader UI (ARC-08).
+- The owner console is a separate screen, kept out of the reader UI (ARC-08). Its Phase 1 skeleton (S7)
+  is MENU ▸ SYSTEM ▸ World State Console. It shows the health word, daily cost, the state file, each job's
+  last run and each source probe, with STAGING and PRODUCTION chips.
+- The console reads the public release asset `v1.manifest.json` with no key, and sends nothing about the
+  phone (G-01, G-10). It keeps the last copy that read and says when it is showing that copy. That copy
+  is needed: publishing deletes the old manifest before renaming the new one in, so a fetch can 404.
 
 **Look.** The existing kit throughout (U-01, DSN-02): `LcarsScreenFrame`, `LcarsFrame`, `LcarsChip`,
 `LcarsButton`, `LcarsTabRow` and the app's fonts. The design rules are honoured within the kit:

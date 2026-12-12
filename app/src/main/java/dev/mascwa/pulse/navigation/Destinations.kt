@@ -96,6 +96,9 @@ object Routes {
 
     // On-device security auditor (read-only, local-only)
     const val SECURITY_AUDIT = "security_audit"
+
+    // The World State engine's owner console (reads its public v1.manifest.json)
+    const val WORLD_STATE_CONSOLE = "world_state_console"
 }
 
 // selectedIcon/unselectedIcon intentionally carry the SAME LcarsIcons glyph — bottom-nav selection

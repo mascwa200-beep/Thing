@@ -335,10 +335,11 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
 - **Status.** Phase 0 is done. Phase 1 started on 2026-12-12, with both keys added.
   - Done so far: ingestion from GDELT's 15-minute files (DEV-07), clustering (DEV-06, calibrated on a
-    day of files), and the state file carried between runs (S6). The Guardian stays off until its terms
-    are read.
-  - Next: S7, the owner-console skeleton (one app build); then S8, the scheduler PR to `main` (the
-    owner's call), a 48-hour run and a 100-cluster spot-check.
+    day of files), the state file carried between runs (S6), and the owner console skeleton (S7: MENU ▸
+    SYSTEM ▸ World State Console, which reads the public `v1.manifest.json`). The Guardian stays off
+    until its terms are read.
+  - Next: S8, the scheduler PR to `main` (the owner's call), a 48-hour run and a 100-cluster
+    spot-check.
 
 ## Open items
 
