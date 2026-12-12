@@ -165,9 +165,9 @@ class IngestTest {
         // Guards: a segment under four letters is not a part of the name; a longer name is cut only from a
         // label of six letters or more, in at most six words.
         assertEquals("Brussels backs Kyiv | EU", h("Brussels backs Kyiv | EU", "euronews.com"))
-        assertEquals("Housing crisis: the stuff of nightmares", h("Housing crisis: the stuff of nightmares", "stuff.co.nz"))
-        assertEquals("Crash closes road: Kilburn Times readers share photos of the scene",
-            h("Crash closes road: Kilburn Times readers share photos of the scene", "kilburntimes.co.uk"))
+        assertEquals("Housing crisis - the stuff of nightmares", h("Housing crisis - the stuff of nightmares", "stuff.co.nz"))
+        assertEquals("Crash closes road - Kilburn Times readers share photos of the scene",
+            h("Crash closes road - Kilburn Times readers share photos of the scene", "kilburntimes.co.uk"))
         assertEquals("Fed holds rates - ...", ArticleWriter.withoutOutlet("Fed holds rates - ...", ""))
         assertEquals("somersetcountygazette", ArticleWriter.mainLabel("www.somersetcountygazette.co.uk"))
         assertEquals("sky", ArticleWriter.mainLabel("news.sky.com"))
@@ -421,13 +421,31 @@ class IngestTest {
             assertEquals(JobStatus.FAILED, broken.status)
             assertTrue(broken.error!!, broken.error!!.contains("Every GDELT file failed") && broken.error!!.contains("could not be read"))
             assertEquals("2026-12-12T09:15:00Z", cursor(store))
+        }
+    }
 
-            // The newest file is in the list, so its absence is a failure, not a quarter hour GDELT skipped.
+    // The list can name the newest file a moment before it is served: that file is left for the next
+    // run, without a failure, and passed once a later file is listed.
+    @Test
+    fun theNewestFileCanBeListedBeforeItIsServed() {
+        val zip = gkgZip(gkgLine("https://www.geo.tv/latest/polio", "Afghan polio vaccine drive at risk as new ban hits women"))
+        migratedStore().use { store ->
+            val runner = JobRunner(store, config, clock, null)
             Cursors(store, clock).set("gdelt", GdeltIngest.CURSOR, Instant.parse("2026-12-12T09:30:00Z"))
-            val absent = runner.run("ingest_gdelt", Duration.ofMinutes(5), gdeltJob(gdelt("20261212094500", emptyMap(), list = listing("20261212094500", zip))))
-            assertEquals(JobStatus.FAILED, absent.status)
-            assertTrue(absent.error!!, absent.error!!.contains("is the newest file in the list, but it is not there"))
+            val early = runner.run("ingest_gdelt", Duration.ofMinutes(5), gdeltJob(gdelt("20261212094500", emptyMap(), list = listing("20261212094500", zip))))
+            assertEquals(early.error, JobStatus.OK, early.status)
+            assertEquals(mapOf("pending" to 1L), early.counts)
             assertEquals("2026-12-12T09:30:00Z", cursor(store))
+
+            val served = runner.run("ingest_gdelt", Duration.ofMinutes(5), gdeltJob(gdelt("20261212094500", mapOf("20261212094500" to zip))))
+            assertEquals(1L, served.counts["stored"])
+            assertEquals("2026-12-12T09:45:00Z", cursor(store))
+
+            Cursors(store, clock).set("gdelt", GdeltIngest.CURSOR, Instant.parse("2026-12-12T09:30:00Z"))
+            clock.advance(Duration.ofMinutes(15))
+            val never = runner.run("ingest_gdelt", Duration.ofMinutes(5), gdeltJob(gdelt("20261212100000", mapOf("20261212100000" to zip))))
+            assertEquals(mapOf("duplicate" to 1L, "files" to 1L, "matched" to 1L, "missing" to 1L, "rows" to 1L), never.counts)
+            assertEquals("2026-12-12T10:00:00Z", cursor(store))
         }
     }
 

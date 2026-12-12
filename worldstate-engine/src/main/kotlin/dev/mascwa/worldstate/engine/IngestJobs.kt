@@ -50,8 +50,9 @@ private fun window(context: JobContext, cursor: Instant?): Pair<Instant, Instant
  *
  * Each file's articles and the cursor's move are written in one transaction, so a run cut short leaves
  * the cursor at the last file fully written, and a re-run adds nothing (ARC-05). A quarter hour GDELT
- * published no file for is passed; any other failure stops the run at that file, which the next run
- * reads again. The job fails only when nothing it tried worked, which is what "the source returned
+ * published no file for is passed. The newest file can be listed a moment before it is served, so its
+ * absence is left for the next run, which passes it if a later file is listed by then. Any other
+ * failure stops the run at that file, which the next run reads again. The job fails only when nothing it tried worked, which is what "the source returned
  * errors" means for 12.8's six-hour alert.
  */
 class GdeltIngest(
@@ -95,16 +96,22 @@ class GdeltIngest(
             tried++
             val label = "GDELT ${GdeltFeed.stamp(slot)}"
             val read = feed.read(slot, newest.takeIf { it.slot == slot })
-            if (read is GdeltFeed.Read.Missing && slot != newest.slot) {
+            if (read is GdeltFeed.Read.Missing) {
                 worked++
+                if (slot == newest.slot) {
+                    // Measured on a runner: the list named the 12:45 file at 12:44, and the file answered
+                    // 404 at once. The cursor stays, so the next run reads it.
+                    add("pending")
+                    context.log("$label: listed but not served yet; the next run reads it.")
+                    break
+                }
                 add("missing")
                 context.store.transaction { cursors.set("gdelt", CURSOR, slot) }
                 context.log("$label: no file; GDELT published none for this quarter hour.")
                 continue
             }
             if (read !is GdeltFeed.Read.Ok) {
-                val detail = (read as? GdeltFeed.Read.Failed)?.detail
-                    ?: "${GdeltFeed.stamp(slot)}${GdeltFeed.GKG_SUFFIX} is the newest file in the list, but it is not there."
+                val detail = (read as GdeltFeed.Read.Failed).detail
                 lastError = detail
                 add("failed")
                 context.log("$label failed: $detail")

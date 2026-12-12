@@ -22,6 +22,10 @@ class ProbesTest {
         val fresh = probe(FakeTransport { json(200, list) })
         assertEquals(Outcome.REACHABLE, fresh.outcome)
         assertTrue(fresh.detail, fresh.detail.contains("10 minutes old"))
+        // A runner's clock a little behind GDELT's: never a negative age.
+        val early = probe(FakeTransport { json(200, list.replace("20261212103000", "20261212104500")) })
+        assertEquals(Outcome.REACHABLE, early.outcome)
+        assertTrue(early.detail, early.detail.contains("0 minutes old"))
         val stale = probe(FakeTransport { json(200, list.replace("20261212103000", "20261212073000")) })
         assertEquals(Outcome.REFUSED, stale.outcome)
         assertTrue(stale.detail, stale.detail.contains("3 hours old"))

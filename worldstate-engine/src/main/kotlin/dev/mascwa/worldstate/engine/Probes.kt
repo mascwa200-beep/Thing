@@ -39,7 +39,7 @@ class GdeltFeedProbe(private val http: Transport, private val clock: Clock, priv
         val age = Duration.between(file.slot, Instant.now(clock))
         val newest = "${GdeltFeed.stamp(file.slot)} UTC"
         return if (age < MAX_AGE) {
-            ProbeResult("gdelt", Outcome.REACHABLE, answer.status, "The newest file is from $newest, ${age.toMinutes()} minutes old.")
+            ProbeResult("gdelt", Outcome.REACHABLE, answer.status, "The newest file is from $newest, ${maxOf(0L, age.toMinutes())} minutes old.")
         } else {
             ProbeResult("gdelt", Outcome.REFUSED, answer.status, "The newest file is from $newest, ${age.toHours()} hours old: GDELT has stopped publishing.")
         }

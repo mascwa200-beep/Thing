@@ -334,6 +334,10 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   Matching headlines keeps 2.6% of articles, about 1,500 a day (8 files, 4,795 articles, 929 outlets).
 - **Politeness.** Four static files an hour, still with SRC-01's gap and backoff. The newest file is
   checked against its listed size and MD5, and every file against its zip CRC.
+- **First staging run (1d51393).** 11 files, 6,649 rows and 232 articles stored in 67 s, against one or
+  two articles in five to six minutes before. GDELT's list named the newest file a minute before it
+  was served (404 at once), so a 404 on the newest file is now left for the next run, not counted as
+  a failure.
 - **Headlines.** An outlet name appended to a headline ("… | Somerset County Gazette") is cut off when
   the segment names the outlet's domain, so syndicated copies differ by their text alone. A final
   segment of at most six words that holds a domain name of six letters or more is cut as well ("… |
