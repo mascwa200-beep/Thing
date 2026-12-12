@@ -44,7 +44,8 @@ class RunTest {
         val out = ByteArrayOutputStream()
         val errors = ByteArrayOutputStream()
         val code = Cli(environment, net, clock, PrintStream(out), PrintStream(errors), sleep = {})
-            .run(arrayOf("run", "--env", "staging", "--work", Files.createTempDirectory("ws-run").toString()))
+            // A work directory that does not exist yet, as `build/run` does not on a fresh runner.
+            .run(arrayOf("run", "--env", "staging", "--work", Files.createTempDirectory("ws-run").resolve("build/run").toString()))
         err = errors.toString()
         return code to out.toString().lines()
     }

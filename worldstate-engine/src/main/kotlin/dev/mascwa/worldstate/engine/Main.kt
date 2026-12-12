@@ -6,6 +6,7 @@ import dev.mascwa.worldstate.payload.JobSummary
 import dev.mascwa.worldstate.payload.PayloadJson
 import dev.mascwa.worldstate.payload.SCHEMA_VERSION
 import dev.mascwa.worldstate.payload.StateSummary
+import java.io.IOException
 import java.io.PrintStream
 import java.nio.file.Files
 import java.nio.file.Path
@@ -71,6 +72,14 @@ class Cli(
         val config = ConfigLoader.load(options["env"] ?: return usage())
         val work = Path.of(options["work"] ?: return usage()).toAbsolutePath()
         val github = github("run") ?: return 3
+        // ⚠️ Made here, not assumed: the workflow names `build/run`, which no earlier step creates, and SQLite
+        // cannot create a file in a directory that is not there (the first carried-state run, 2026-12-12).
+        try {
+            Files.createDirectories(work)
+        } catch (e: IOException) {
+            err.println("State: the work directory $work could not be made (${e::class.simpleName}). Nothing was run or published.")
+            return 1
+        }
         val db = work.resolve("worldstate.db")
         val carrier = StateCarrier(http, github.token, github.repository, config.stateTag)
         val restored = try {
