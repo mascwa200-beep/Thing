@@ -27,6 +27,7 @@ fun payloadName(stem: String): String {
 
 val MANIFEST_NAME: String = payloadName("manifest")
 val FLAGS_NAME: String = payloadName("flags")
+val CLUSTERS_NAME: String = payloadName("clusters")
 
 /**
  * How every payload is written.
@@ -118,6 +119,88 @@ data class Manifest(
     /** Every other payload this run published, by name. */
     val payloads: List<String>,
     val probes: List<ProbeResult>,
+    /** The newest run of every job, newest first (12.8: job health). Empty from a health-only run. */
+    val jobs: List<JobSummary> = emptyList(),
+    /** The state file the run carried. Null from a health-only run, which carries none. */
+    val state: StateSummary? = null,
+)
+
+/** One job's newest run, as `job_run` recorded it (ARC-13). */
+@Serializable
+data class JobSummary(
+    val name: String,
+    /** "ok", "failed", "skipped", or "running" for a run that is still going. */
+    val status: String,
+    @SerialName("started_at") val startedAt: String,
+    @SerialName("finished_at") val finishedAt: String? = null,
+    val counts: Map<String, Long> = emptyMap(),
+    /** Why it failed or did nothing, in a sentence; null when it simply ran. */
+    val note: String? = null,
+    /** How many of its newest runs failed in a row. 12.8 alerts the owner at three. */
+    @SerialName("failures_in_a_row") val failuresInARow: Int = 0,
+)
+
+/** The state file a run read and saved (DEV-03). */
+@Serializable
+data class StateSummary(
+    /** The data release the file lives on. */
+    @SerialName("release_tag") val releaseTag: String,
+    /** The asset the run started from, or null when there was none and it started a new file. */
+    @SerialName("restored_from") val restoredFrom: String? = null,
+    @SerialName("schema_version") val schemaVersion: Int,
+    val articles: Long,
+    val clusters: Long,
+    /** The size it was saved at, gzipped. */
+    @SerialName("saved_bytes") val savedBytes: Long,
+    /** The day's snapshot, when this run was the day's first save and took it. */
+    val snapshot: String? = null,
+)
+
+/** One article in a cluster: its headline and link, and how it joined. Nothing more is published (F-02). */
+@Serializable
+data class ClusterArticle(
+    val title: String,
+    val url: String,
+    val outlet: String,
+    @SerialName("published_at") val publishedAt: String? = null,
+    /** How it joined (9.3): "seed", "copy", "similar" or "gray_band". */
+    val rule: String,
+    /** Its cosine to the article it joined through, for a join by meaning. */
+    val similarity: Double? = null,
+    /** False for a copy of another member, which does not count as an independent report (PIP-06). */
+    val independent: Boolean,
+)
+
+/** One event cluster (DEV-06): the articles 9.3 judged to report one event. */
+@Serializable
+data class ClusterItem(
+    val id: String,
+    /** The headline most of its articles carry; on a tie, the one that arrived first. */
+    val headline: String,
+    @SerialName("first_seen_at") val firstSeenAt: String,
+    @SerialName("last_seen_at") val lastSeenAt: String,
+    val articles: Int,
+    val independent: Int,
+    val outlets: Int,
+    /** In the order they joined: the seed first. */
+    val members: List<ClusterArticle>,
+)
+
+/**
+ * `v1.clusters.json`: every event cluster active within the window, the largest first, each with all its
+ * articles. It is how Phase 1's grouping is checked ("a spot-check of 100 clusters"), and what Phase 2's
+ * gate will read. Headlines and links only (F-02), with the sources' attribution.
+ */
+@Serializable
+data class Clusters(
+    @SerialName("schema_version") val schemaVersion: Int = SCHEMA_VERSION,
+    val environment: String,
+    @SerialName("generated_at") val generatedAt: String,
+    /** A cluster is listed when its newest article falls within this many hours of [generatedAt]. */
+    @SerialName("window_hours") val windowHours: Long,
+    /** The credit each source asks for, one line per source the listed articles came from. */
+    val attribution: List<String>,
+    val clusters: List<ClusterItem>,
 )
 
 /** `v1.flags.json`: one switch per build phase (G-09), so a phase can be turned off without an app release. */

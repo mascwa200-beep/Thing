@@ -313,8 +313,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **F-02:** the repo is public and stays public. World State stores and publishes only headlines,
     links, short excerpts and its own summaries. Its releases and inbox branch are public.
   - **DEV-01–04:** the LCARS kit, dark only, SQLite + static `v1.` JSON + hourly runs, free tiers.
-- **Engine (`worldstate-engine/`)** — Kotlin/JVM `application` with commands `health`, `publish` and
-  `print-config`.
+- **Engine (`worldstate-engine/`)** — Kotlin/JVM `application`. Its commands are `run` (what the
+  workflow calls), `ingest`, `health`, `publish` and `print-config`.
   - Config layers: `default.json` → `owner.json` → `<env>.json`.
   - ⚠️ `default.json` is generated from Appendix B.3. Never hand-edit it; run
     `tools/worldstate/extract_default_config.py --check`.
@@ -325,15 +325,20 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - Unknown flags are refused.
   - The budget rule is `spent + estimate <= stop`; STOPPED only when spent > 0.
   - Probes never throw.
+  - A run saves the state file (`<release tag>-data`, gzipped, daily snapshots for 14 days) before it
+    publishes anything. A damaged state file stops the run and is never saved.
   - **A 2xx is not an answer.** The retired service answered `200 "OK"` to everything, so a probe
     needs a real completion.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
   - ⚠️ `schedule:` and `workflow_dispatch` run only from `main`. The Phase 1 hourly run therefore needs
     a one-file scheduler PR to `main`, and that is the owner's call.
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
-- **Status.** Phase 0 is done: plan, decisions, staging, F-01–F-03.
-  - **Before Phase 1:** the owner adds the `GUARDIAN_API_KEY` secret and says go.
-  - Phase 1 is ingestion. It must check each source's terms for what may be republished publicly.
+- **Status.** Phase 0 is done. Phase 1 started on 2026-12-12, with both keys added.
+  - Done so far: ingestion from GDELT's 15-minute files (DEV-07), clustering (DEV-06, calibrated on a
+    day of files), and the state file carried between runs (S6). The Guardian stays off until its terms
+    are read.
+  - Next: S7, the owner-console skeleton (one app build); then S8, the scheduler PR to `main` (the
+    owner's call), a 48-hour run and a 100-cluster spot-check.
 
 ## Open items
 

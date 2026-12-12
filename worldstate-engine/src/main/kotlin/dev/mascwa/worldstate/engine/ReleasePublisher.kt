@@ -58,11 +58,25 @@ class ReleasePublisher(
             val staging = "$name.next"
             // A run that died between its upload and its rename leaves the temporary file behind.
             assets.remove(staging)?.let { delete(it, staging) }
-            val fresh = upload(releaseId, staging, bytes)
+            val fresh = upload(releaseId, staging, bytes, contentType(name))
             assets.remove(name)?.let { delete(it, name) }
             rename(fresh, name)
         }
         return PublishReport(releaseId, created, ordered.map { it.first })
+    }
+
+    /**
+     * Deletes the assets called [names] from the release, and returns the names it found and deleted. A
+     * release that does not exist holds nothing to delete.
+     */
+    fun remove(tag: String, names: List<String>): List<String> {
+        if (!isWorldStateTag(tag)) {
+            throw PublishError("Refusing to delete from '$tag': the engine only writes to World State's own releases.")
+        }
+        val found = call("GET", "$api/repos/$repository/releases/tags/${encode(tag)}", expect = setOf(200, 404))
+        if (found.status == 404) return emptyList()
+        val assets = assets(parse(found))
+        return names.filter { name -> assets[name]?.let { delete(it, name) } != null }
     }
 
     private fun headers(json: Boolean = false): Map<String, String> = buildMap {
@@ -115,10 +129,10 @@ class ReleasePublisher(
         )
     }
 
-    private fun upload(releaseId: Long, name: String, bytes: ByteArray): Long {
+    private fun upload(releaseId: Long, name: String, bytes: ByteArray, type: String): Long {
         val url = "$uploads/repos/$repository/releases/$releaseId/assets?name=${encode(name)}"
         val answer = try {
-            http.send(HttpCall("POST", url, headers() + ("Content-Type" to "application/json"), bytes))
+            http.send(HttpCall("POST", url, headers() + ("Content-Type" to type), bytes))
         } catch (e: Exception) {
             throw PublishError("Uploading $name did not answer: ${e.message}")
         }
@@ -170,6 +184,13 @@ class ReleasePublisher(
 
     companion object {
         val REPOSITORY = Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+
+        /** The type GitHub serves an asset with, from its final name (the upload goes up under `.next`). */
+        fun contentType(name: String): String = when {
+            name.endsWith(".json") -> "application/json"
+            name.endsWith(".gz") -> "application/gzip"
+            else -> "application/octet-stream"
+        }
         const val RENAME_RETRY_MS = 3_000L
     }
 }

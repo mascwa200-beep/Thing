@@ -182,4 +182,17 @@ class ConfigTest {
         val read = layers("owner.json" to """{"budget":{"alert_usd_per_day":"free","stop_usd_per_day":0}}""")
         assertTrue(refused(read, env = "production").contains("needs a number at budget.alert_usd_per_day"))
     }
+
+    // DEV-03: the state file has a release of its own, beside each environment's payloads.
+    @Test
+    fun theStateLivesOnItsOwnReleaseBesideThePayloads() {
+        val staging = ConfigLoader.load("staging")
+        val production = ConfigLoader.load("production")
+        assertEquals("world-state-staging-data", staging.stateTag)
+        assertEquals("world-state-data", production.stateTag)
+        for (c in listOf(staging, production)) {
+            assertTrue(isWorldStateTag(c.stateTag))
+            assertTrue(c.stateTag != c.releaseTag)
+        }
+    }
 }

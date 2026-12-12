@@ -202,4 +202,30 @@ class PublishTest {
         assertEquals(0, code)
         assertTrue(Files.readString(dir.resolve(MANIFEST_NAME)).contains("SKIPPED"))
     }
+
+    @Test
+    fun removeDeletesOnlyTheNamedAssetsThatAreThere() {
+        val api = FakeReleases(exists = true, existing = mapOf("worldstate-2026-11-28.db.gz" to 1L, "worldstate.db.gz" to 2L))
+        val removed = ReleasePublisher(api.net, "t0ken", repo).remove("world-state-staging", listOf("worldstate-2026-11-28.db.gz", "gone.db.gz"))
+        assertEquals(listOf("worldstate-2026-11-28.db.gz"), removed)
+        assertEquals(setOf("worldstate.db.gz"), api.assets.keys)
+        try {
+            ReleasePublisher(NoNetwork, "t0ken", repo).remove("latest", listOf("app-release.apk"))
+            fail("an app's release was written to")
+        } catch (expected: PublishError) {
+        }
+    }
+
+    // Each asset is uploaded under `.next` and served as what its final name says it is.
+    @Test
+    fun eachAssetIsServedAsWhatItIs() {
+        val api = FakeReleases(exists = true)
+        ReleasePublisher(api.net, "t0ken", repo).publish("world-state-staging", "t", "n", null, files + ("worldstate.db.gz" to byteArrayOf(31, -117)))
+        val types = api.net.calls.filter { "/assets?name=" in it.url }.associate { it.url.substringAfter("name=") to it.headers["Content-Type"] }
+        assertEquals(
+            mapOf("$FLAGS_NAME.next" to "application/json", "worldstate.db.gz.next" to "application/gzip", "$MANIFEST_NAME.next" to "application/json"),
+            types,
+        )
+        assertEquals("application/octet-stream", ReleasePublisher.contentType("notes.txt"))
+    }
 }

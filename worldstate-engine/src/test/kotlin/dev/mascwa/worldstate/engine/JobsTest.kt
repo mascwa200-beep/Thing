@@ -121,4 +121,25 @@ class JobsTest {
             assertTrue(after)
         }
     }
+
+    // The state file is public (F-02), and a job's error is stored in it: a secret is taken out first,
+    // as written and as URL-encoded, whether the job failed or skipped.
+    @Test
+    fun aSecretNeverReachesTheJobLog() {
+        migratedStore().use { store ->
+            val secret = "k3y with+odd/chars=="
+            val encoded = java.net.URLEncoder.encode(secret, Charsets.UTF_8)
+            val runner = JobRunner(store, config, clock, null, secrets = listOf(secret, "short"))
+            val failed = runner.run("ingest_guardian", Duration.ofMinutes(1)) {
+                error("GET https://content.example/search?api-key=$encoded failed; key $secret")
+            }
+            val skipped = runner.run("ingest_other", Duration.ofMinutes(1)) { JobResult(skipped = "no answer for $secret, a short note") }
+            for (text in listOf(failed.error!!, skipped.error!!) + store.query("SELECT error FROM job_run") { it.getString(1) }) {
+                assertFalse(text, text.contains(secret) || text.contains(encoded))
+                assertTrue(text, text.contains("[redacted]"))
+            }
+            // Too short to be a key, so ordinary words are left alone.
+            assertTrue(skipped.error!!, skipped.error!!.contains("a short note"))
+        }
+    }
 }

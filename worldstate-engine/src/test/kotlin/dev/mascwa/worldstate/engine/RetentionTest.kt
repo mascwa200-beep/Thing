@@ -1,0 +1,100 @@
+package dev.mascwa.worldstate.engine
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Duration
+import java.time.Instant
+
+// 12.4 `retention_cleanup` and 12.7: what is kept, for how long, and how often the job runs.
+class RetentionTest {
+    private val clock = MutableClock(Instant.parse("2026-12-12T10:00:00Z"))
+    private val config = ConfigLoader.load("staging")
+
+    private fun cleanup(store: Store) = JobRunner(store, config, clock, null).run(RetentionCleanup.NAME, RetentionCleanup.TIMEOUT, RetentionCleanup())
+
+    private fun ids(store: Store, table: String) = store.query("SELECT id FROM $table ORDER BY id") { it.getString(1) }
+
+    @Test
+    fun articlesGoAFortnightAfterTheyWereFetchedUnlessAStoryUsesThem() {
+        migratedStore().use { store ->
+            // Fetched 15 days ago: one in a cluster no story uses, one in a story's cluster, one alone.
+            store.insertArticle("old-clustered", "Ceasefire talks resume", "reuters.com", "2026-11-27T09:00:00Z")
+            store.insertArticle("old-story", "Ceasefire signed", "apnews.com", "2026-11-27T09:00:00Z")
+            store.insertArticle("old-alone", "Flood warning issued", "bbc.co.uk", "2026-11-27T09:00:00Z")
+            // Published long ago but fetched 13 days ago: age is counted from the fetch.
+            store.insertArticle("recent", "Ceasefire holds", "cnn.com", "2026-10-01T09:00:00Z", fetched = "2026-11-29T09:00:00Z")
+            store.insertCluster("c-plain", "2026-11-27T09:00:00Z", "2026-11-27T09:00:00Z")
+            store.insertMember("c-plain", "old-clustered", "SEED", "2026-11-27T10:00:00Z")
+            store.insertCluster("c-story", "2026-11-27T09:00:00Z", "2026-11-27T09:00:00Z", story = "story-1")
+            store.insertMember("c-story", "old-story", "SEED", "2026-11-27T10:00:00Z")
+            store.insertCluster("c-story-bare", "2026-11-20T09:00:00Z", "2026-11-20T09:00:00Z", story = "story-2")
+            store.insertCluster("c-recent", "2026-10-01T09:00:00Z", "2026-10-01T09:00:00Z")
+            store.insertMember("c-recent", "recent", "SEED", "2026-11-29T10:00:00Z")
+
+            val record = cleanup(store)
+            assertEquals(JobStatus.OK, record.status)
+            assertEquals(mapOf("articles" to 2L, "clusters" to 1L, "job_runs" to 0L), record.counts)
+            assertEquals(listOf("old-story", "recent"), ids(store, "source_article"))
+            assertEquals(listOf("c-recent", "c-story", "c-story-bare"), ids(store, "event_cluster"))
+            assertEquals(2L, store.long("SELECT COUNT(*) FROM cluster_member"))
+        }
+    }
+
+    @Test
+    fun aClusterKeepsItsNewerArticlesWhenItsOldOnesGo() {
+        migratedStore().use { store ->
+            store.insertArticle("first", "Strike begins", "reuters.com", "2026-11-26T09:00:00Z")
+            store.insertArticle("later", "Strike enters third week", "bbc.co.uk", "2026-12-11T09:00:00Z")
+            store.insertCluster("c", "2026-11-26T09:00:00Z", "2026-12-11T09:00:00Z")
+            store.insertMember("c", "first", "SEED", "2026-11-26T10:00:00Z")
+            store.insertMember("c", "later", "SIMILAR", "2026-12-11T10:00:00Z", similarity = 0.84)
+            cleanup(store)
+            assertEquals(listOf("later"), ids(store, "source_article"))
+            assertEquals(listOf("c"), ids(store, "event_cluster"))
+        }
+    }
+
+    @Test
+    fun jobRunsAreKeptForNinetyDays() {
+        migratedStore().use { store ->
+            for ((id, started) in listOf("j-91" to "2026-09-12T09:00:00Z", "j-89" to "2026-09-14T09:00:00Z")) {
+                store.execute("INSERT INTO job_run (id, job, started_at, finished_at, status) VALUES (?, 'cluster', ?, ?, 'OK')", id, started, started)
+            }
+            val record = cleanup(store)
+            assertEquals(1L, record.counts["job_runs"])
+            assertEquals(listOf("j-89"), store.query("SELECT id FROM job_run WHERE job = 'cluster'") { it.getString(1) })
+        }
+    }
+
+    // The file is carried by every run, so what a cleanup frees is given back rather than kept inside it.
+    @Test
+    fun theFileGivesBackWhatTheCleanupFreed() {
+        migratedStore().use { store ->
+            store.transaction {
+                for (i in 1..300) store.insertArticle("a$i", "Headline $i " + "x".repeat(400), "example.com", "2026-11-01T09:00:00Z")
+            }
+            cleanup(store)
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM source_article"))
+            assertEquals(0L, store.long("PRAGMA freelist_count"))
+        }
+    }
+
+    // Daily, with three retries: each later run of the day is a retry (DEV-03).
+    @Test
+    fun theCleanupRunsOnceADayWithThreeRetries() {
+        migratedStore().use { store ->
+            assertTrue(RetentionCleanup.due(store, clock.instant()))
+            cleanup(store)
+            assertFalse("it ran today", RetentionCleanup.due(store, clock.instant().plus(Duration.ofHours(13))))
+            val tomorrow = Instant.parse("2026-12-13T00:05:00Z")
+            assertTrue(RetentionCleanup.due(store, tomorrow))
+            val runner = JobRunner(store, config, MutableClock(tomorrow), null)
+            repeat(3) { runner.run(RetentionCleanup.NAME, RetentionCleanup.TIMEOUT) { error("disk full") } }
+            assertTrue("a fourth try is the third retry", RetentionCleanup.due(store, tomorrow))
+            runner.run(RetentionCleanup.NAME, RetentionCleanup.TIMEOUT) { error("disk full") }
+            assertFalse("three retries are spent", RetentionCleanup.due(store, tomorrow))
+        }
+    }
+}

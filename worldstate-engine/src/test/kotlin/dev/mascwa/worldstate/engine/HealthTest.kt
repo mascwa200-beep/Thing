@@ -124,4 +124,17 @@ class HealthTest {
         assertTrue(probes[1].detail, probes[1].detail.contains("GUARDIAN_API_KEY"))
         assertTrue(probes[2].detail, probes[2].detail.contains("OPENROUTER_API_KEY"))
     }
+
+    // 12.8: a job that has failed three runs in a row is an alert, so health is DEGRADED.
+    @Test
+    fun aJobFailingThreeRunsInARowDegradesHealth() {
+        fun with(failures: Int) = HealthRun(clock, env) { reachable }.build(
+            ConfigLoader.load("staging"),
+            payloads = listOf(payloadName("clusters")),
+            jobs = listOf(dev.mascwa.worldstate.payload.JobSummary("ingest_gdelt", "failed", "2026-11-29T22:00:00Z", failuresInARow = failures)),
+        ).manifest
+        assertEquals(Health.OK, with(2).health)
+        assertEquals(Health.DEGRADED, with(3).health)
+        assertEquals(listOf(FLAGS_NAME, "v1.clusters.json"), with(0).payloads)
+    }
 }

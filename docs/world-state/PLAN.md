@@ -76,10 +76,29 @@ too: the state file, its snapshots, the payloads and the inbox branch.
 - The workflow's `concurrency` group never cancels, so only one run touches state at a time.
 - Each run uploads a new generation before deleting the old one, so a failed upload cannot lose state.
 - Daily snapshots are kept for 14 days, and a restore is tested once per phase (ARC-20).
+- **Where (S6).** The file lives on its own release: the payload release's tag plus `-data`, so
+  `world-state-data` in production and `world-state-staging-data` in staging (`EffectiveConfig.stateTag`).
+  It is stored gzipped as `worldstate.db.gz`, and the day's first save also uploads
+  `worldstate-YYYY-MM-DD.db.gz`.
+- **Reading.** A run takes the newest whole copy: the file; else the `.next` that a run left between
+  its delete and its rename; else the newest snapshot; else a new file. A copy that fails its gzip check
+  or SQLite's `integrity_check` stops the run, and the next run reads it again. A damaged file is never
+  saved.
+- **Order.** A run saves the state before it publishes any payload, so a payload never describes work
+  that was not kept. When the save fails, nothing is published.
+- **The restore test.** `StateTest.aSavedStateFileIsRestoredWhole` saves a state file and reads it back
+  into a new place, on every staging build. Once per phase, the staging release's live file is also
+  restored by hand, and the result is logged in DECISIONS.md.
+- **Clean-up.** `retention_cleanup` runs once a day (12.4), with three retries. It deletes articles 14
+  days after they were fetched (`pipeline.retention_days`), unless a story uses them. It deletes job runs
+  after 90 days (12.7), then runs `VACUUM`, because every run carries the file.
 
 **Payloads.**
 - Versioned JSON release assets, prefixed `v1.`, because release asset names cannot contain `/`.
-- `v1.manifest.json` reports health, budget and probes.
+- `v1.manifest.json` reports health, budget and probes. From Phase 1 it also reports each job's newest
+  run and the state file the run saved.
+- `v1.clusters.json` (Phase 1) lists the clusters active in the last 24 hours, the largest first. Each
+  is shown under the headline most of its articles carry, with every article's headline and link.
 - `v1.flags.json` gates every phase (G-09), so a phase can be switched off without an app release.
 - `vars.WORLD_STATE_ENABLED = false` on the repository skips every job, which bills nothing.
 

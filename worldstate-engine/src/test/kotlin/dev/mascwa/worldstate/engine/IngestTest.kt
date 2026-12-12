@@ -26,57 +26,6 @@ class IngestTest {
     private fun candidate(url: String, title: String = "Senate passes the national AI safety bill", lead: String? = null) =
         Candidate(url, title, lead, null, "en", "US", Instant.parse("2026-12-12T09:30:00Z"), null, "gdelt")
 
-    // A GKG 2.1 row as GDELT writes it: 27 tab-separated columns, the headline and publish time in the
-    // extras (column 26), the tone first in column 15.
-    private fun gkgLine(
-        url: String,
-        title: String,
-        slot: String = "20261212094500",
-        collection: String = "1",
-        published: String? = null,
-        tone: String = "-2.5,1.2,3.7,4.9,22.1,0,153",
-    ): String {
-        val f = MutableList(27) { "" }
-        f[0] = "$slot-0"
-        f[1] = slot
-        f[2] = collection
-        f[3] = URI(url).host.removePrefix("www.")
-        f[4] = url
-        f[15] = tone
-        f[26] = "<PAGE_TITLE>$title</PAGE_TITLE>" + (published?.let { "<PAGE_PRECISEPUBTIMESTAMP>$it</PAGE_PRECISEPUBTIMESTAMP>" } ?: "")
-        return f.joinToString("\t")
-    }
-
-    private fun gkgZip(vararg lines: String): ByteArray {
-        val bytes = ByteArrayOutputStream()
-        ZipOutputStream(bytes).use { zip ->
-            zip.putNextEntry(ZipEntry("gkg.csv"))
-            zip.write(lines.joinToString("\n", postfix = "\n").toByteArray())
-            zip.closeEntry()
-        }
-        return bytes.toByteArray()
-    }
-
-    private fun md5(bytes: ByteArray) = MessageDigest.getInstance("MD5").digest(bytes).joinToString("") { "%02x".format(it) }
-
-    // `lastupdate.txt` as GDELT writes it, with a translated file listed first: only the English GKG
-    // line names the newest file.
-    private fun listing(slot: String, zip: ByteArray, size: Int = zip.size, md5: String = md5(zip)) =
-        "7110009 24a4663b91a62dc85000687b45f4946b http://data.gdeltproject.org/gdeltv2/$slot.translation.gkg.csv.zip\n" +
-            "39743 4d37f2930ac2d80982a53b4f4fe8c064 http://data.gdeltproject.org/gdeltv2/$slot.export.CSV.zip\n" +
-            "$size $md5 http://data.gdeltproject.org/gdeltv2/$slot.gkg.csv.zip\n"
-
-    /** A GDELT whose newest GKG file is [newest]; it serves [files] by slot, and anything else is a 404. */
-    private fun gdelt(newest: String, files: Map<String, ByteArray>, list: String? = null) = FakeTransport { call ->
-        val name = call.url.removePrefix(GdeltFeed.BASE)
-        when {
-            name == GdeltFeed.LAST_UPDATE -> json(200, list ?: listing(newest, files.getValue(newest)))
-            name.endsWith(GdeltFeed.GKG_SUFFIX) ->
-                files[name.removeSuffix(GdeltFeed.GKG_SUFFIX)]?.let { HttpAnswer(200, body = it) } ?: json(404, "Not Found")
-            else -> json(404, "Not Found")
-        }
-    }
-
     private fun fileCalls(http: FakeTransport) = http.calls.map { it.url.removePrefix(GdeltFeed.BASE) }
         .filter { it.endsWith(GdeltFeed.GKG_SUFFIX) }.map { it.removeSuffix(GdeltFeed.GKG_SUFFIX) }
 

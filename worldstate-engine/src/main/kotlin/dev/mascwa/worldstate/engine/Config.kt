@@ -76,6 +76,14 @@ class EffectiveConfig(val tree: JsonObject) {
 
     val environment: String get() = string("environment")
     val releaseTag: String get() = string("release_tag")
+
+    /**
+     * The release the state file lives on (DEV-03): the payload release's tag plus `-data`, so
+     * `world-state-data` in production and `world-state-staging-data` in staging. Derived rather than
+     * configured, so it can never be the payload release, never another environment's, and never fail
+     * the World State tag rule that [releaseTag] has already passed.
+     */
+    val stateTag: String get() = "$releaseTag-data"
     val configVersion: String get() = string("engine.version")
     val probeInference: Boolean get() = boolean("health", "probe_inference", default = false)
 

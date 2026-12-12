@@ -1,11 +1,19 @@
 package dev.mascwa.worldstate.engine
 
+import dev.mascwa.worldstate.payload.CLUSTERS_NAME
+import dev.mascwa.worldstate.payload.Clusters
+import dev.mascwa.worldstate.payload.JobSummary
+import dev.mascwa.worldstate.payload.PayloadJson
 import dev.mascwa.worldstate.payload.SCHEMA_VERSION
+import dev.mascwa.worldstate.payload.StateSummary
 import java.io.PrintStream
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
@@ -19,8 +27,9 @@ fun main(args: Array<String>) {
  * The command line. Everything the outside world supplies arrives through the constructor, so a test
  * can run any command against a fake network, a fixed clock and a chosen environment.
  *
- * Exit codes: 0 done; 1 a publish failed part-way; 2 bad arguments or configuration; 3 refused because
- * something the command needs is missing, said in a sentence.
+ * Exit codes: 0 done; 1 the state file could not be read or saved, or a publish failed part-way; 2 bad
+ * arguments or configuration; 3 refused because something the command needs is missing, said in a
+ * sentence.
  */
 class Cli(
     private val env: Map<String, String>,
@@ -36,6 +45,7 @@ class Cli(
         return try {
             when (command) {
                 "health" -> health(options)
+                "run" -> runOnce(options)
                 "ingest" -> ingest(options)
                 "publish" -> publish(options)
                 "print-config" -> printConfig(options)
@@ -48,9 +58,124 @@ class Cli(
     }
 
     /**
+     * One run, as the schedule makes it (PLAN.md "State"): read the state file from the data release,
+     * collect and group, clean up once a day, save the state file back, then publish the payloads, the
+     * manifest last.
+     *
+     * The order is the point. The state is saved before anything is published, so a payload never
+     * describes work that was not kept: when the save fails, nothing is published, and the next run redoes
+     * the work from the state it finds (ARC-05). A source that fails is a finding, recorded in `job_run`
+     * and the manifest, not an exit code.
+     */
+    private fun runOnce(options: Map<String, String>): Int {
+        val config = ConfigLoader.load(options["env"] ?: return usage())
+        val work = Path.of(options["work"] ?: return usage()).toAbsolutePath()
+        val github = github("run") ?: return 3
+        val db = work.resolve("worldstate.db")
+        val carrier = StateCarrier(http, github.token, github.repository, config.stateTag)
+        val restored = try {
+            carrier.download(db)
+        } catch (e: StateError) {
+            err.println("State: ${e.message} Nothing was run or published; the next run tries again.")
+            return 1
+        }
+        out.println(
+            when (restored) {
+                is StateCarrier.Restored.Fresh -> "State: ${config.stateTag} holds no state file, so this run starts a new one."
+                is StateCarrier.Restored.From -> "State: read ${restored.asset} (${restored.bytes} bytes) from ${config.stateTag}."
+            },
+        )
+        val collected = try {
+            Store.open(db).use { store ->
+                Migrations.migrate(store)
+                val runner = JobRunner(store, config, clock, env["GITHUB_RUN_ID"], secrets()) { out.println(it) }
+                collect(runner)
+                if (RetentionCleanup.due(store, Instant.now(clock))) {
+                    runner.run(RetentionCleanup.NAME, RetentionCleanup.TIMEOUT, RetentionCleanup())
+                } else {
+                    out.println("${RetentionCleanup.NAME}: not due; it runs once a day.")
+                }
+                IngestSummary.lines(store).forEach { out.println(it) }
+                ClusterSummary.lines(store).forEach { out.println(it) }
+                Collected(
+                    jobs = JobRunner.latest(store).map { record ->
+                        JobSummary(
+                            name = record.job,
+                            status = record.status.name.lowercase(),
+                            startedAt = record.startedAt,
+                            finishedAt = record.finishedAt,
+                            counts = record.counts,
+                            note = record.error,
+                            failuresInARow = JobRunner.consecutiveFailures(store, record.job),
+                        )
+                    },
+                    clusters = ClusterPayload.build(store, config.environment, Instant.now(clock)),
+                    schema = Migrations.version(store),
+                    articles = store.long("SELECT COUNT(*) FROM source_article"),
+                    clusterCount = store.long("SELECT COUNT(*) FROM event_cluster"),
+                )
+            }
+        } catch (e: MigrationError) {
+            err.println("State: ${e.message} Nothing was saved or published.")
+            return 1
+        }
+        val commit = env["GITHUB_SHA"]?.takeIf { it.isNotBlank() }
+        val saved = try {
+            carrier.upload(
+                db, ReleasePublisher(http, github.token, github.repository),
+                LocalDate.ofInstant(Instant.now(clock), ZoneOffset.UTC),
+                "World State data — ${config.environment}", stateNotes(config, commit), commit,
+            )
+        } catch (e: StateError) {
+            err.println("State: ${e.message} Nothing was published; the next run redoes this run's work.")
+            return 1
+        }
+        out.println(
+            "State: saved ${StateCarrier.STATE} (${saved.bytes} bytes) to ${config.stateTag}" +
+                (saved.snapshot?.let { ", with the day's snapshot $it" } ?: "") +
+                (if (saved.pruned.isEmpty()) "" else "; removed the old snapshots ${saved.pruned.joinToString(", ")}") + ".",
+        )
+        val state = StateSummary(
+            releaseTag = config.stateTag,
+            restoredFrom = (restored as? StateCarrier.Restored.From)?.asset,
+            schemaVersion = collected.schema,
+            articles = collected.articles,
+            clusters = collected.clusterCount,
+            savedBytes = saved.bytes,
+            snapshot = saved.snapshot,
+        )
+        val report = HealthRun(clock, env, HealthRun.probes(http, github.token, env, clock))
+            .build(config, payloads = listOf(CLUSTERS_NAME), jobs = collected.jobs, state = state)
+        val m = report.manifest
+        out.println("World State ${m.environment}: ${m.health}, budget ${m.budget.state}, ${m.models.provider} models.")
+        for (p in m.probes) out.println("probe: ${p.outcome.name.lowercase()} ${p.name}: ${p.detail}")
+        val files = listOf(CLUSTERS_NAME to PayloadJson.encodeToString(Clusters.serializer(), collected.clusters) + "\n") + report.files
+        // Kept on disk as well, so the workflow can show the manifest whatever the publish does.
+        for ((name, text) in files) Files.writeString(work.resolve(name), text)
+        return publishFiles(config, github, files.map { it.first to it.second.toByteArray() })
+    }
+
+    private class Collected(
+        val jobs: List<JobSummary>,
+        val clusters: Clusters,
+        val schema: Int,
+        val articles: Long,
+        val clusterCount: Long,
+    )
+
+    private fun stateNotes(config: EffectiveConfig, commit: String?) = buildString {
+        append("The World State engine's state file for the ${config.environment} environment (DEV-03): one SQLite ")
+        append("database, gzipped, saved by every run, with a snapshot from each day's first run kept for ")
+        append("${StateCarrier.KEEP} days. Headlines, links and the engine's own numbers only (F-02). Not an app build.\n\n")
+        append("Last saved from ${commit?.take(12) ?: "an unknown commit"}")
+        env["GITHUB_RUN_NUMBER"]?.let { append(", run $it") }
+        append(".")
+    }
+
+    /**
      * One round of collection into the state file at `--db` (made and migrated if it is new), then what
      * the file holds. A source that fails is a finding, recorded in `job_run` and said here, not an exit
-     * code: the next run is the retry (DEV-03).
+     * code: the next run is the retry (DEV-03). Nothing is downloaded, saved or published; [runOnce] does that.
      */
     private fun ingest(options: Map<String, String>): Int {
         val config = ConfigLoader.load(options["env"] ?: return usage())
@@ -58,20 +183,27 @@ class Cli(
         Files.createDirectories(db.parent)
         Store.open(db).use { store ->
             Migrations.migrate(store)
-            val runner = JobRunner(store, config, clock, env["GITHUB_RUN_ID"]) { out.println(it) }
-            runner.run("ingest_gdelt", INGEST_TIMEOUT, GdeltIngest(http, sleep, USER_AGENT))
-            runner.run("ingest_guardian", INGEST_TIMEOUT, GuardianIngest(http, env, sleep, USER_AGENT))
-            // The model is downloaded by the workflow (WORLDSTATE_MODEL_DIR); without it the job says so.
-            val vectors = Embedder.open(env["WORLDSTATE_MODEL_DIR"]?.takeIf { it.isNotBlank() }?.let { Path.of(it) }).use { embedder ->
-                runner.run("embed", STEP_TIMEOUT, EmbedJob(embedder))
-                embedder != null
-            }
-            runner.run("cluster", STEP_TIMEOUT, ClusterJob(vectors))
+            collect(JobRunner(store, config, clock, env["GITHUB_RUN_ID"], secrets()) { out.println(it) })
             IngestSummary.lines(store).forEach { out.println(it) }
             ClusterSummary.lines(store).forEach { out.println(it) }
         }
         return 0
     }
+
+    /** The collecting half of a run: both sources, then vectors, then clusters. */
+    private fun collect(runner: JobRunner) {
+        runner.run("ingest_gdelt", INGEST_TIMEOUT, GdeltIngest(http, sleep, USER_AGENT))
+        runner.run("ingest_guardian", INGEST_TIMEOUT, GuardianIngest(http, env, sleep, USER_AGENT))
+        // The model is downloaded by the workflow (WORLDSTATE_MODEL_DIR); without it the job says so.
+        val vectors = Embedder.open(env["WORLDSTATE_MODEL_DIR"]?.takeIf { it.isNotBlank() }?.let { Path.of(it) }).use { embedder ->
+            runner.run("embed", STEP_TIMEOUT, EmbedJob(embedder))
+            embedder != null
+        }
+        runner.run("cluster", STEP_TIMEOUT, ClusterJob(vectors))
+    }
+
+    /** The run's secret values, which [JobRunner] keeps out of everything it stores. */
+    private fun secrets(): List<String> = SECRET_NAMES.mapNotNull { env[it]?.takeIf { v -> v.isNotBlank() } }
 
     private fun health(options: Map<String, String>): Int {
         val config = ConfigLoader.load(options["env"] ?: return usage())
@@ -86,25 +218,33 @@ class Cli(
         return 0
     }
 
-    private fun publish(options: Map<String, String>): Int {
-        val config = ConfigLoader.load(options["env"] ?: return usage())
-        val dir = Path.of(options["dir"] ?: return usage())
+    private class GitHub(val token: String, val repository: String)
+
+    /** The workflow's token and repository, or null after saying which is missing. */
+    private fun github(command: String): GitHub? {
         val token = env["GITHUB_TOKEN"]?.takeIf { it.isNotBlank() }
         if (token == null) {
             err.println(
-                "Refusing to publish: there is no GITHUB_TOKEN in the environment, so nothing could be " +
+                "Refusing to $command: there is no GITHUB_TOKEN in the environment, so nothing could be " +
                     "written to the release. In the workflow it comes from secrets.GITHUB_TOKEN.",
             )
-            return 3
+            return null
         }
         val repository = env["GITHUB_REPOSITORY"]?.takeIf { ReleasePublisher.REPOSITORY.matches(it) }
         if (repository == null) {
             err.println(
-                "Refusing to publish: GITHUB_REPOSITORY is not set to owner/name, so there is no " +
+                "Refusing to $command: GITHUB_REPOSITORY is not set to owner/name, so there is no " +
                     "release to write to. The workflow sets it.",
             )
-            return 3
+            return null
         }
+        return GitHub(token, repository)
+    }
+
+    private fun publish(options: Map<String, String>): Int {
+        val config = ConfigLoader.load(options["env"] ?: return usage())
+        val dir = Path.of(options["dir"] ?: return usage())
+        val github = github("publish") ?: return 3
         val prefix = "v$SCHEMA_VERSION."
         val files = if (Files.isDirectory(dir)) {
             dir.listDirectoryEntries()
@@ -118,6 +258,10 @@ class Cli(
             err.println("Refusing to publish: $dir holds no $prefix*.json payloads. Run health first.")
             return 3
         }
+        return publishFiles(config, github, files)
+    }
+
+    private fun publishFiles(config: EffectiveConfig, github: GitHub, files: List<Pair<String, ByteArray>>): Int {
         val commit = env["GITHUB_SHA"]
         val notes = buildString {
             append("World State payloads for the ${config.environment} environment, written by the engine. ")
@@ -128,7 +272,7 @@ class Cli(
         }
         val title = "World State — ${config.environment}"
         return try {
-            val report = ReleasePublisher(http, token, repository).publish(config.releaseTag, title, notes, commit, files)
+            val report = ReleasePublisher(http, github.token, github.repository).publish(config.releaseTag, title, notes, commit, files)
             out.println(
                 "${if (report.created) "Created" else "Updated"} release ${config.releaseTag}: " +
                     report.published.joinToString(", ") + ".",
@@ -161,6 +305,7 @@ class Cli(
         err.println(
             """
             Usage:
+              worldstate-engine run          --env <staging|production> --work <dir>
               worldstate-engine health       --env <staging|production> --out <dir>
               worldstate-engine ingest       --env <staging|production> --db <file>
               worldstate-engine publish      --env <staging|production> --dir <dir>
@@ -171,6 +316,9 @@ class Cli(
     }
 
     companion object {
+        /** The secrets a run may hold. None of them may reach the state file, which is public (F-02). */
+        val SECRET_NAMES = listOf("GITHUB_TOKEN", "GUARDIAN_API_KEY", "OPENROUTER_API_KEY")
+
         /** Sent with every request to a news source. It names no person and no repository. */
         const val USER_AGENT = "world-state-engine/1 (personal, non-commercial)"
 

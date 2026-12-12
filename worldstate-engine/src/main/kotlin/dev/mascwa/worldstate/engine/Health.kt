@@ -4,12 +4,14 @@ import dev.mascwa.worldstate.payload.EngineInfo
 import dev.mascwa.worldstate.payload.FLAGS_NAME
 import dev.mascwa.worldstate.payload.Flags
 import dev.mascwa.worldstate.payload.Health
+import dev.mascwa.worldstate.payload.JobSummary
 import dev.mascwa.worldstate.payload.MANIFEST_NAME
 import dev.mascwa.worldstate.payload.Manifest
 import dev.mascwa.worldstate.payload.ModelSummary
 import dev.mascwa.worldstate.payload.Outcome
 import dev.mascwa.worldstate.payload.PayloadJson
 import dev.mascwa.worldstate.payload.ProbeResult
+import dev.mascwa.worldstate.payload.StateSummary
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Clock
@@ -32,11 +34,24 @@ class HealthRun(
     private val env: Map<String, String>,
     private val probe: (EffectiveConfig) -> List<ProbeResult>,
 ) {
-    fun build(config: EffectiveConfig): HealthReport {
+    /**
+     * The manifest and flags. A full run also hands in the other [payloads] it publishes, its [jobs] and the
+     * [state] it saved; a health-only run has none of them.
+     *
+     * Health is DEGRADED when a probe was refused or got no answer, or when a job has failed
+     * [ALERT_FAILURES] runs in a row, which is when 12.8 alerts the owner.
+     */
+    fun build(
+        config: EffectiveConfig,
+        payloads: List<String> = emptyList(),
+        jobs: List<JobSummary> = emptyList(),
+        state: StateSummary? = null,
+    ): HealthReport {
         // To the second: a millisecond in a published timestamp is precision nothing reads.
         val now = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS).toString()
         val probes = probe(config)
-        val degraded = probes.any { it.outcome == Outcome.REFUSED || it.outcome == Outcome.UNREACHABLE }
+        val degraded = probes.any { it.outcome == Outcome.REFUSED || it.outcome == Outcome.UNREACHABLE } ||
+            jobs.any { it.failuresInARow >= ALERT_FAILURES }
         val models = config.models()
 
         val flags = Flags(
@@ -64,8 +79,10 @@ class HealthRun(
                 strongest = models.getValue("strongest"),
                 escalation = models.getValue("escalation"),
             ),
-            payloads = listOf(FLAGS_NAME),
+            payloads = listOf(FLAGS_NAME) + payloads,
             probes = probes,
+            jobs = jobs,
+            state = state,
         )
         return HealthReport(
             manifest, flags,
@@ -84,7 +101,9 @@ class HealthRun(
     }
 
     companion object {
-        /** The probes Phase 0 runs: GitHub Models, if that is the configured provider. */
+        /** 12.8: the owner is alerted when any job fails three consecutive runs. */
+        const val ALERT_FAILURES = 3
+
         /**
          * Every probe a run asks. Nothing reaches the network for a source whose key is absent: each such
          * probe is SKIPPED with a sentence, so a run without secrets still writes an honest manifest.

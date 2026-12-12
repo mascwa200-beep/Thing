@@ -61,8 +61,17 @@ class JobRunner(
     private val config: EffectiveConfig,
     private val clock: Clock,
     private val runRef: String?,
+    /**
+     * The run's secret values. Whatever a job reports is stored in `job_run` and carried in the state
+     * file, which is public (F-02), so each of these is taken out of it first, raw and URL-encoded.
+     * GitHub masks secrets in the run's log, but nothing masks a release asset.
+     */
+    secrets: Collection<String> = emptyList(),
     private val log: (String) -> Unit = {},
 ) {
+    private val secrets: List<String> = secrets.filter { it.length >= MIN_SECRET }
+        .flatMap { listOf(it, java.net.URLEncoder.encode(it, Charsets.UTF_8)) }.distinct().sortedByDescending { it.length }
+
     init {
         // Only one run touches the state at a time (the workflow's concurrency group), so a row still
         // RUNNING at the start of a run belongs to a run that was killed. Say so rather than leave it
@@ -84,7 +93,7 @@ class JobRunner(
         val context = JobContext(store, config, clock, started.plus(timeout), log)
         val (status, result, error) = try {
             val r = job.run(context)
-            Triple(if (r.skipped != null) JobStatus.SKIPPED else JobStatus.OK, r, r.skipped)
+            Triple(if (r.skipped != null) JobStatus.SKIPPED else JobStatus.OK, r, r.skipped?.let(::scrub))
         } catch (e: Exception) {
             Triple(JobStatus.FAILED, JobResult(), failure(e))
         }
@@ -103,10 +112,15 @@ class JobRunner(
     private fun failure(e: Exception): String {
         val frame = e.stackTrace.firstOrNull { it.className.startsWith("dev.mascwa.") }
         val where = frame?.let { " (${it.fileName}:${it.lineNumber})" }.orEmpty()
-        return excerpt("${e::class.simpleName}: ${e.message ?: "no message"}$where", token = null, limit = 400)
+        return excerpt(scrub("${e::class.simpleName}: ${e.message ?: "no message"}$where"), token = null, limit = 400)
     }
 
+    private fun scrub(text: String): String = secrets.fold(text) { s, secret -> s.replace(secret, "[redacted]") }
+
     companion object {
+        /** Shorter than this is no key, and taking it out would take ordinary text out of every message. */
+        const val MIN_SECRET = 8
+
         fun encodeCounts(counts: Map<String, Long>): String =
             JsonObject(counts.mapValues { JsonPrimitive(it.value) }).toString()
 

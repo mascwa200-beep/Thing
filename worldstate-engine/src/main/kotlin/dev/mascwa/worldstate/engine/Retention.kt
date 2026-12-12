@@ -1,0 +1,80 @@
+package dev.mascwa.worldstate.engine
+
+import java.time.Duration
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+
+/**
+ * `retention_cleanup` (12.4: daily, no model, 15 minutes, 3 retries), keeping what 12.7 keeps.
+ *
+ * - **Articles** are deleted [retention days][EffectiveConfig] after they were fetched
+ *   (`pipeline.retention_days`), unless a story uses them: 12.7 keeps stories, their sources with them,
+ *   and not every candidate. A story uses an article through its event cluster (`event_cluster.story_id`,
+ *   DEV-06). Deleting an article takes its cluster membership with it.
+ * - **Clusters** left with no article and no story are deleted.
+ * - **Job runs** are deleted after 90 days (12.7: "Job logs, 90 days").
+ *
+ * Fetched article text has a 72-hour limit in 12.7; World State never stores it (F-02), so there is
+ * nothing here for it.
+ *
+ * The file is what every run downloads and uploads, and SQLite keeps deleted pages inside it, so the job
+ * ends with `VACUUM` whenever it deleted anything.
+ */
+class RetentionCleanup : Job {
+    override fun run(context: JobContext): JobResult {
+        val store = context.store
+        val now = context.now()
+        val days = context.config.double("pipeline", "retention_days")
+        require(days >= 1) { "pipeline.retention_days must be at least 1, not $days" }
+        val articlesBefore = now.minus(Duration.ofSeconds((days * 86_400).toLong()))
+        val runsBefore = now.minus(JOB_LOG_RETENTION)
+        val counts = store.transaction {
+            sortedMapOf(
+                "articles" to store.execute(
+                    """
+                    DELETE FROM source_article WHERE fetched_at < ? AND id NOT IN (
+                      SELECT m.source_article_id FROM cluster_member m JOIN event_cluster c ON c.id = m.cluster_id
+                      WHERE c.story_id IS NOT NULL
+                    )
+                    """,
+                    articlesBefore,
+                ).toLong(),
+                "clusters" to store.execute(
+                    "DELETE FROM event_cluster WHERE story_id IS NULL AND id NOT IN (SELECT cluster_id FROM cluster_member)",
+                ).toLong(),
+                "job_runs" to store.execute(
+                    "DELETE FROM job_run WHERE started_at < ? AND status <> 'RUNNING'",
+                    runsBefore,
+                ).toLong(),
+            )
+        }
+        if (counts.values.any { it > 0 }) store.execute("VACUUM")
+        return JobResult(counts)
+    }
+
+    companion object {
+        const val NAME = "retention_cleanup"
+
+        /** 12.4. */
+        val TIMEOUT: Duration = Duration.ofMinutes(15)
+
+        /** 12.7: job logs are kept for 90 days. */
+        val JOB_LOG_RETENTION: Duration = Duration.ofDays(90)
+
+        /** 12.4: three retries after the first try. Each later run of the day is one (DEV-03). */
+        const val RETRIES = 3
+
+        /**
+         * Whether the cleanup is still to run today (UTC): it has not succeeded since midnight, and its
+         * failures since midnight have not used up the first try and its [RETRIES].
+         */
+        fun due(store: Store, now: Instant): Boolean {
+            val midnight = now.truncatedTo(ChronoUnit.DAYS)
+            fun runs(status: JobStatus) = store.long(
+                "SELECT COUNT(*) FROM job_run WHERE job = ? AND status = ? AND started_at >= ?",
+                NAME, status.name, midnight,
+            )
+            return runs(JobStatus.OK) == 0L && runs(JobStatus.FAILED) <= RETRIES
+        }
+    }
+}
