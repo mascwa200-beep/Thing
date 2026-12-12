@@ -1,15 +1,17 @@
 name: World State (staging)
 
-# The World State engine's staging run (docs/world-state/PLAN.md). Check the configuration against the
+# The World State engine's run (docs/world-state/PLAN.md): staging on a push, production every hour. Check the configuration against the
 # specification, test and build the engine, then make one run as the schedule will: read the state file
 # from the `world-state-staging-data` prerelease, collect and group the news, clean up once a day, save
 # the state file back, ask each key's service whether the key works (the Guardian, OpenRouter), and
 # publish `v1.flags.json`, `v1.clusters.json` and `v1.manifest.json` to the `world-state-staging`
 # prerelease.
 #
-# ⚠️ `schedule:` and `workflow_dispatch` only run from the default branch, so until this file is on
-# `main` the only trigger that works is a push to the World State branch. Phase 1's hourly production
-# run needs a one-file scheduler PR to `main`; that is an owner decision and is asked for then.
+# Two ways in. A push to the World State branch makes a staging run, as above. Production runs every
+# hour from `.github/workflows/world-state-schedule.yml` on `main`, which calls this file with
+# `environment: production` (S8). GitHub runs `schedule:` only from the default branch, and the engine is
+# not on `main` yet, so a called run checks out the World State branch. Production carries its own state
+# file, `world-state-data`, and publishes to the `world-state` prerelease, which the News tab reads first.
 #
 # ⚠️ Creating the release creates its tag. That cannot set off another workflow, although two of them
 # (desktop-build, sky-catalogue) have no branch filter: events made with the workflow's own
@@ -29,26 +31,38 @@ on:
       - "gradle.properties"
       - "gradle/wrapper/**"
   workflow_dispatch:
-
-# One run at a time, and a queued run waits rather than cancelling the one in progress: the state file is
-# carried from run to run, and two runs at once would fork it.
-concurrency:
-  group: world-state-staging
-  cancel-in-progress: false
+  # The hourly scheduler on `main` calls this with environment: production.
+  workflow_call:
+    inputs:
+      environment:
+        description: "staging or production"
+        type: string
+        default: staging
 
 permissions:
   # To create the prerelease and upload its assets.
   contents: write
 
 jobs:
-  staging:
+  run:
+    name: ${{ inputs.environment || 'staging' }}
+    # One run per environment at a time, and a queued run waits rather than cancelling the one in
+    # progress: the state file is carried from run to run, and two runs at once would fork it. It is set
+    # on the job so that it can read the caller's input; staging and production keep separate state files.
+    concurrency:
+      group: world-state-${{ inputs.environment || 'staging' }}
+      cancel-in-progress: false
     # The off switch: set the repository variable WORLD_STATE_ENABLED to false and every run is
     # skipped before a runner starts, which bills nothing.
     if: vars.WORLD_STATE_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # A push checks out what was pushed. A called run comes from `main`, which has no engine, so it
+      # checks out the World State branch.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'claude/world-state' }}
 
       - uses: actions/setup-java@v4
         with:
@@ -105,13 +119,15 @@ jobs:
           GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           WORLDSTATE_MODEL_DIR: ${{ github.workspace }}/.cache/minilm
+          WS_ENV: ${{ inputs.environment || 'staging' }}
         run: |
+          case "$WS_ENV" in staging|production) ;; *) echo "::error::Unknown environment '$WS_ENV'."; exit 1 ;; esac
           # tee opens its file as the pipeline starts, before the engine has made any directory.
           mkdir -p build
           worldstate-engine/build/install/worldstate-engine/bin/worldstate-engine \
-            run --env staging --work build/run | tee build/run.txt
+            run --env "$WS_ENV" --work build/run | tee build/run.txt
           # Annotations show on every GitHub client, including the phone app, where a job summary does not.
-          echo "::notice title=World State staging::$(grep -m 1 '^World State ' build/run.txt || echo 'no health line')"
+          echo "::notice title=World State $WS_ENV::$(grep -m 1 '^World State ' build/run.txt || echo 'no health line')"
           grep '^State: ' build/run.txt | while IFS= read -r line; do
             echo "::notice title=World State state::${line#State: }"
           done || true
