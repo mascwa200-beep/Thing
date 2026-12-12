@@ -59,13 +59,16 @@ class ClusterTest {
         assertEquals(JoinRule.SEED, everything.decide(item("d", vector = cos(0.74f), entities = setOf("nasa", "artemis")), listOf(h)).rule)
     }
 
-    // An entity half the week's news carries is not evidence of one event.
+    // §9.3: at 0.82 or more a shared name counts however common it is; in the gray band only distinctive
+    // names count (DEV-06).
     @Test
-    fun aCommonEntityIsNotEvidence() {
-        val h = held(item("a", entities = setOf("us", "nasa")))
-        val picky = Clusterer(rules) { it != "us" }
-        assertEquals(JoinRule.SEED, picky.decide(item("b", vector = cos(0.9f), entities = setOf("us")), listOf(h)).rule)
-        assertEquals(JoinRule.SIMILAR, picky.decide(item("c", vector = cos(0.9f), entities = setOf("us", "nasa")), listOf(h)).rule)
+    fun aCommonEntityCountsOnlyAboveTheGrayBand() {
+        val h = held(item("a", entities = setOf("us", "trump", "nasa", "artemis")))
+        val picky = Clusterer(rules) { it == "nasa" || it == "artemis" }
+        assertEquals(JoinRule.SIMILAR, picky.decide(item("b", vector = cos(0.9f), entities = setOf("us")), listOf(h)).rule)
+        assertEquals(JoinRule.SEED, picky.decide(item("c", vector = cos(0.78f), entities = setOf("us", "trump")), listOf(h)).rule)
+        assertEquals(JoinRule.SEED, picky.decide(item("d", vector = cos(0.78f), entities = setOf("us", "nasa")), listOf(h)).rule)
+        assertEquals(JoinRule.GRAY_BAND, picky.decide(item("e", vector = cos(0.78f), entities = setOf("nasa", "artemis")), listOf(h)).rule)
     }
 
     @Test
@@ -103,7 +106,7 @@ class ClusterTest {
     }
 
     @Test
-    fun distinctiveMeansFewOfTheWindowsArticlesCarryIt() {
+    fun distinctiveMeansFewOfTheWindowsTextsCarryIt() {
         val df = mapOf("us" to 40, "nasa" to 3, "artemis" to 10)
         val big = Clusterer.distinctiveIn(df, 1000)
         assertFalse(big("us"))
@@ -149,6 +152,21 @@ class ClusterTest {
             assertEquals(JobStatus.OK, again.status)
             assertEquals(emptyMap<String, Long>(), again.counts)
             assertEquals(3L, store.long("SELECT SUM(version) FROM event_cluster"))
+        }
+    }
+
+    // DEV-06 as calibrated: a wire story copied by many sites is one text, so its names stay distinctive
+    // and a report of the same event in other words can still join in the gray band.
+    @Test
+    fun copiesCountOnceWhenJudgingHowCommonANameIs() {
+        val clock = MutableClock(t0)
+        val config = ConfigLoader.load("staging")
+        migratedStore().use { store ->
+            for (i in 0 until 12) article(store, clock, "https://site$i.example/apexx", "Apexx breach exposes Ryanair passengers", base, i.toLong())
+            article(store, clock, "https://news.example/ryanair", "Ryanair confirms Apexx data breach", cos(0.78f), 12)
+            clock.advance(Duration.ofHours(13))
+            val record = JobRunner(store, config, clock, null).run("cluster", Duration.ofMinutes(5), ClusterJob(vectors = true))
+            assertEquals(record.error, mapOf("copy" to 11L, "gray_band" to 1L, "seeded" to 1L), record.counts)
         }
     }
 

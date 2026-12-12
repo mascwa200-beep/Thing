@@ -306,7 +306,19 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   that is not a plain English word, an acronym, or a code like "G7", and each run of such words. "Plain
   English" comes from the keyboard's own word list (AOSP, Apache-2.0), cut into two lists by
   `tools/worldstate/build_common_words.py`. An entity counts as distinctive only when at most
-  max(10, 3%) of the window's articles carry it, so "US" alone links nothing.
+  max(10, 3%) of the window's texts carry it, each syndicated text once. Distinctiveness decides the
+  gray band only; at 0.82 or more any shared entity will do, as §9.3 says.
+- **Calibrated on a day of GDELT files (95 files, 3,596 articles).** Asking for a distinctive entity at
+  0.82 or more kept 1,701 cluster pairs apart, and fragmented the day's biggest stories most (the
+  holiday ceasefire into about eight clusters, the US shutdown vote into seven): a big story's own names
+  ("putin", "senate", "ryanair") are the common ones, and 155 copies of one wire story made them more
+  so. Of 54 such pairs read, sampled across 0.82–1.0, all 54 were one event. Pairs sharing no entity at
+  all stay apart: at 0.997 they include boilerplate such as "Transaction in Own Shares" from different
+  companies. In the gray band, the 6 pairs that counting each text once lets through were all one
+  event. Re-clustered under these rules, the day's 1,478 clusters became 1,305 and same-event joins rose
+  from 176 to 348. The six largest clusters (348, 303, 116, 105, 94 and 90 articles: the ceasefire, the
+  Ryanair breach, an executive order, a bill signing, the shutdown vote, Maryland's emergency) are each
+  one event, and 40 of 40 joins sampled from the rest are right.
 - **Vectors.** `sentence-transformers/all-MiniLM-L6-v2` (Apache-2.0) through ONNX Runtime on the runner,
   from the title and lead as §9.3 says. The vocabulary is bundled in the engine; the 90 MB model is
   downloaded at a pinned revision and checked against its hash. The tokenizer is checked token for token

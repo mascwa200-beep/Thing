@@ -51,16 +51,17 @@ data class Decision(val clusterOf: Item?, val rule: JoinRule, val similarity: Fl
  * 1. **Copy.** A held article within Hamming distance [ClusterRules.copyDistance] of this one's SimHash:
  *    the same text, so the same story, whatever the vectors say. A copy is never an independent source.
  * 2. **Same event.** The most similar held article within the 72-hour window whose cosine is at least
- *    0.82, sharing at least one distinctive named entity.
+ *    0.82, sharing at least one named entity, however common, as §9.3 says. A day of GDELT files had
+ *    1,597 such pairs that shared only common names ("trump", "putin", "ukraine"); every one of the 54
+ *    read was one event, because a big story's own names are the common ones (DEV-06).
  * 3. **Gray band** (0.75 to 0.82). The spec sends these to the fast model. Phase 1 makes no model calls
  *    (DECISIONS.md F-01), so PLAN.md's deterministic rule applies instead: they join only when they share
  *    at least two distinctive entities. Phase 2 can put the model back without changing anything else.
  * 4. Otherwise the article starts a cluster of its own.
  *
  * A cluster accepts an article only while the article falls within 7 days of the cluster's first one
- * (PIP-07). "Distinctive" is decided by the caller, from how common an entity is in the current window:
- * "us" or "trump" alone links half of any week's news, so an entity carried by many articles does not
- * count as shared.
+ * (PIP-07). "Distinctive", for the gray band, is decided by the caller from how common an entity is in
+ * the current window: below 0.82, "us" and "trump" are no evidence of one event.
  */
 class Clusterer(private val rules: ClusterRules, private val distinctive: (String) -> Boolean) {
 
@@ -82,10 +83,9 @@ class Clusterer(private val rules: ClusterRules, private val distinctive: (Strin
             if (Duration.between(h.at, item.at).abs() > rules.window) continue
             val score = Embedder.cosine(vector, hv)
             if (score < rules.grayLow || score <= bestScore) continue
-            val shared = item.entities.count { it in h.entities && distinctive(it) }
             val rule = when {
-                score >= rules.similar && shared >= 1 -> JoinRule.SIMILAR
-                score < rules.similar && shared >= 2 -> JoinRule.GRAY_BAND
+                score >= rules.similar && item.entities.any { it in h.entities } -> JoinRule.SIMILAR
+                score < rules.similar && item.entities.count { it in h.entities && distinctive(it) } >= 2 -> JoinRule.GRAY_BAND
                 else -> continue
             }
             best = h
@@ -107,9 +107,9 @@ class Clusterer(private val rules: ClusterRules, private val distinctive: (Strin
             return true
         }
 
-        /** An entity is common, so not evidence of one event, when more than max(10, 3%) of the window's articles carry it. */
-        fun distinctiveIn(documentFrequency: Map<String, Int>, articles: Int): (String) -> Boolean {
-            val limit = maxOf(10.0, 0.03 * articles)
+        /** An entity is common, so no evidence in the gray band, when more than max(10, 3%) of the window's [texts] carry it. */
+        fun distinctiveIn(documentFrequency: Map<String, Int>, texts: Int): (String) -> Boolean {
+            val limit = maxOf(10.0, 0.03 * texts)
             return { e -> (documentFrequency[e] ?: 0) <= limit }
         }
 
@@ -172,13 +172,20 @@ class ClusterJob(
         ) { item(it) }
         val ready = if (vectors) pending.filter { it.vector != null } else pending
 
-        // "Distinctive" is measured over the same-event window around now: an entity most of the window's
-        // articles carry ("us", "trump") is not evidence that two of them report one event.
+        // "Distinctive" is measured over the same-event window around now, each text once: a wire story
+        // copied by 150 sites (a day of GDELT files had one) is one text, and must not make its own names
+        // look common.
         val windowStart = now.minus(rules.window)
         val recent = (held + pending).filter { !it.at.isBefore(windowStart) }
         val frequency = HashMap<String, Int>()
-        for (i in recent) for (e in i.entities) frequency[e] = (frequency[e] ?: 0) + 1
-        val clusterer = Clusterer(rules, Clusterer.distinctiveIn(frequency, recent.size))
+        val counted = HashSet<Long>()
+        var texts = 0
+        for (i in recent) {
+            if (i.simhash != null && !counted.add(i.simhash)) continue
+            texts++
+            for (e in i.entities) frequency[e] = (frequency[e] ?: 0) + 1
+        }
+        val clusterer = Clusterer(rules, Clusterer.distinctiveIn(frequency, texts))
 
         val members = held.groupByTo(HashMap()) { it.cluster!! }
         val counts = sortedMapOf<String, Long>()
