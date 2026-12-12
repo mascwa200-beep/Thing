@@ -1,0 +1,31 @@
+name: World State (production)
+
+# World State's hourly production run (docs/world-state/PLAN.md on the World State branch, Phase 1 S8).
+# GitHub runs `schedule:` only from the default branch, so this one file lives on `main`. It does no work
+# itself: it calls `.github/workflows/world-state.yml` on the World State branch with
+# `environment: production`. That run reads and saves the `world-state-data` state file and publishes
+# `v1.manifest.json`, `v1.clusters.json` and `v1.flags.json` to the `world-state` prerelease, which the
+# LCARS News tab reads.
+#
+# The off switch is staging's: set the repository variable WORLD_STATE_ENABLED to false.
+# When the World State branch reaches `main`, `uses:` becomes ./.github/workflows/world-state.yml.
+#
+# ⚠️ android-build.yml on `main` does not ignore this file, and a build of `main` publishes an older LCARS
+# to the phone, so a commit that changes only this file carries [skip ci].
+on:
+  schedule:
+    # Hourly, away from the top of the hour, when GitHub's scheduler is busiest.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  # The called run creates the prerelease and uploads its assets.
+  contents: write
+
+jobs:
+  production:
+    if: vars.WORLD_STATE_ENABLED != 'false'
+    uses: mascwa200-beep/Thing/.github/workflows/world-state.yml@claude/world-state
+    with:
+      environment: production
+    secrets: inherit
