@@ -272,8 +272,10 @@ simulation output.
 
 Touches:
 - **Engine maths:** log-odds updates with caps, decay, pooling, the 20,000-sample simulation, fog.
-- **Weekly proposals:** they work from a chunked storyline digest (DEV-04). The owner approves them through
-  the inbox (D-10).
+- **Weekly proposals:** they work from a chunked storyline digest (DEV-04). A proposal that passes every check
+  goes live on its own (U-08: D-10 off), and the console can retire it.
+- **Seeds (Appendix D):** test fixtures only. They are never activated in a published environment or shown on
+  the phone (U-08, FUT-29).
 
 ### Phase 7 · Hindsight and missed branches
 Review scheduling and re-tags; resolution checks and propagation; the lock sequence; instead links;

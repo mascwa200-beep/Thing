@@ -388,5 +388,8 @@
       "enabled": false,
       "license": "DISPLAY_LINK_ONLY"
     }
-  }
+  },
+
+  "_futures": "U-08 (2026-12-13): the owner chose \"Let the algorithm decide\". From Phase 6, a proposed future that passes every quality, naming, duplicate, balance and cap check (§11.9) goes live without waiting for approval: D-10's toggle, set off, which also overrides O-09's default (approval until 50 futures are reviewed). The console can still retire any future. The Appendix D seed futures are test fixtures only and are never activated in a published environment, because the owner chose \"Only real futures\" (FUT-29).",
+  "futures": { "require_owner_approval": false }
 }
