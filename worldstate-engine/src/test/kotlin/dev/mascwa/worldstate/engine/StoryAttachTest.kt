@@ -20,10 +20,12 @@ class StoryAttachTest {
     private val key = listOf("sk", "or", "v1", "abcdef0123456789".repeat(4)).joinToString("-")
     private val extractor = EntityExtractor.bundled()
 
-    // Unit vectors at known cosines to BASE: 0.98, about 0.70, and about 0.30.
+    // Unit vectors at known cosines to BASE: 0.98, about 0.70, 0.58, 0.45 and about 0.30.
     private val base = floatArrayOf(1f, 0f, 0f, 0f)
     private val near = floatArrayOf(0.98f, 0.2f, 0f, 0f)
     private val gray = floatArrayOf(0.7f, 0.714f, 0f, 0f)
+    private val measured = floatArrayOf(0.58f, 0.8146f, 0f, 0f)
+    private val under = floatArrayOf(0.45f, 0.893f, 0f, 0f)
     private val far = floatArrayOf(0.3f, 0.954f, 0f, 0f)
 
     private fun ago(hours: Long) = now.minus(Duration.ofHours(hours)).toString()
@@ -129,6 +131,22 @@ class StoryAttachTest {
             store.article("n1", "Estonia's parliament approves pay law", "d.example", "TIER_2", near)
             store.passed("close", "n1")
             assertEquals(listOf("st-1"), StoryAttach.candidates(store, config, "close", now, extractor).map { it.storyId })
+        }
+    }
+
+    // Production, 2026-12-13: two clusters on one trade deal stood at 0.58, under the first floor of 0.60, and
+    // became two stories. At the floor of 0.50 such a pair reaches the fast model; one at 0.45 still does not.
+    @Test
+    fun aSameEventPairAtTheMeasuredCosineIsACandidate() {
+        migratedStore().use { store ->
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.article("m1", "Estonia approves rules on pay gaps", "b.example", "TIER_2", measured)
+            store.passed("measured", "m1")
+            store.article("u1", "Estonia approves rules on pay gaps", "c.example", "TIER_2", under)
+            store.passed("under", "u1")
+            assertEquals(listOf("st-1"), StoryAttach.candidates(store, config, "measured", now, extractor).map { it.storyId })
+            assertTrue(StoryAttach.candidates(store, config, "under", now, extractor).isEmpty())
         }
     }
 

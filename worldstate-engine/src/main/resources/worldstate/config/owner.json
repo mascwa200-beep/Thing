@@ -26,8 +26,8 @@
     "gate_requests_per_run": 12,
     "_stories": "The story job (§9.7) writes at most stories_per_run stories a run, one model request each with its one retry (DEV-10), and gives the model at most prompt_words_per_article words of each fetched article; the grounding checks read all of it (up to max_words_per_article).",
     "stories_per_run": 5,
-    "_story_attach_floor": "DEV-11: a passed cluster at this centroid cosine or more to a story of the attach window, sharing a named word, is a candidate to join that story; at cluster_similarity (0.82) it joins outright, and below it the fast model decides. Measured on staging: three clusters about one trade deal stood at 0.70 to 0.80, and a different deal at 0.51 to 0.60.",
-    "story_attach_floor": 0.6,
+    "_story_attach_floor": "DEV-11: a passed cluster at this centroid cosine or more to a story of the attach window, sharing a named word, is a candidate to join that story; at cluster_similarity (0.82) it joins outright, and below it the fast model decides. Measured on staging: three clusters about one trade deal stood at 0.70 to 0.80, and a different deal at 0.51 to 0.60. Then on production two clusters about that same deal, worded differently, stood at 0.58 and became two stories, so the floor moved from 0.60 to 0.50: the same event and a different one overlap there, and the fast model tells them apart.",
+    "story_attach_floor": 0.5,
     "prompt_words_per_article": 2000,
     "_queries": "PIP-02: query sets per world system. Each phrase is matched against the headline of every article in GDELT's 15-minute files (DEV-07): whole words, ignoring case, plurals included, and a space or hyphen inside a phrase matches either. Prefer phrases about structural change over everyday words: the gate (Phase 2) decides what is world-changing, but every phrase here costs storage and model time.",
     "queries": {

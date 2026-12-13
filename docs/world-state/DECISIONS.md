@@ -455,6 +455,14 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Not yet.** Rewriting a story when new articles add material facts (step 4's last sentence) comes with
   re-tagging (Phase 7).
 - **Reversible.** The floor is configuration; setting it to 0.82 restores §9.3's band exactly.
+- **Recalibrated the same day: the floor is now 0.50.**
+  - Production's first Phase 2 run wrote two stories on that same deal, from two clusters worded
+    differently ("seal trade deal, signing in 2027"; "conclude talks to cut tariffs on 95% of trade").
+    Their centroids stood at 0.58, under the floor of 0.60, so the second never became a candidate.
+  - The different deal (US–India) had stood at 0.51 to 0.60, so the same event and a different one overlap
+    there, and no floor can separate them.
+  - At 0.50 such pairs reach the fast model, which is asked exactly that question. The shared-name rule
+    keeps the candidates few.
 
 ### DEV-12 · 2026-12-13 · §21.2, TST-02, TST-03, LLM-10 (Phase 2: golden sets on free models)
 - **The gate set.** `worldstate-engine/src/main/resources/worldstate/golden/gate-v1.json` holds 200
@@ -513,3 +521,6 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-13 | P2.4 wrote its first story on staging: an Unconfirmed FORESHADOWING WAVE on the US–India trade talks. Its first draft was refused (a 249-word summary, and an unsourced "two"), and the retry passed. Four single-Tier-3 clusters were held without a model request. Production's hourly schedule had not fired since #484 merged with `[skip ci]`, so the workflow was disabled and re-enabled to register it again (no push to `main`). |
 | 2026-12-13 | P2.5: the run publishes `v1.ticker.json` (light cards, highest §3.4 score first) and `v1.stories.json` (the window's stories in full, with their sources as headlines and links). That is two files, not one per story as §12.5's API would serve, because a release would otherwise gain hundreds of assets uploaded every run (a DEV-03 mapping). Each story stores its base score, M × (1 + ρ), and the phone applies recency. The manifest gains a `pipeline` summary for the console. In the app, News ▸ World State lists the written stories, and each opens in place to read in full; clusters without a story stay below. The console shows the pipeline and the review queue. |
 | 2026-12-13 | P2.6 starts: the gate's golden set (200 clusters, drafted labels) and its runner, which staging runs once per prompt version and model. DEV-12 recorded. The owner's correction page is private; the reference stays the draft until the owner finishes it. |
+| 2026-12-13 | P2.6's first golden run on staging answered all 200 clusters in one run: precision 0.54, recall 0.67 against the draft. Prompt changes wait for the owner's corrections. |
+| 2026-12-13 | Production's schedule had still not fired by 05:51, missing 04:23 and 05:23 after the re-enable. The owner chose to edit the schedule file on `main` without the skip marker: #485 merged at 05:55, and the LCARS build it started on `main` (#2263) was cancelled six seconds in, while setting up, so `latest` stayed #2262. There was still no scheduled run by 07:17. GitHub reports no incident, but this repository's only other schedule, nutrition's monthly build, has fired 6 to 9 hours late in each of its last three months. So GitHub's scheduler may be holding this repository's runs for hours. |
+| 2026-12-13 | Production's first Phase 2 run, dispatched by hand at 07:18 under U-07, migrated its state to V7. It read 12 files (336 articles), gated 120 clusters (31 passed) and wrote 2 stories. Both were on the Canada–India deal: the two clusters stood at 0.58, under DEV-11's floor of 0.60. The floor moves to 0.50 (DEV-11, recalibrated). |

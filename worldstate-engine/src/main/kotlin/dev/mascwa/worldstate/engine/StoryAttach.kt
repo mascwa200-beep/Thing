@@ -21,7 +21,9 @@ import kotlin.math.sqrt
  * Canada–India trade deal stood at centroid cosines of 0.70 to 0.80, and each became its own story. So before
  * a passed cluster is written, it is compared with the stories of the attach window (B.3: 7 days):
  *
- * - **Candidates** share at least one named word and stand at `pipeline.story_attach_floor` (0.60) or more.
+ * - **Candidates** share at least one named word and stand at `pipeline.story_attach_floor` (0.50) or more.
+ *   Production put two clusters on that one deal at 0.58, under the first floor of 0.60, and a different
+ *   deal had stood at 0.51 to 0.60: the same event and a different one overlap there, so the model decides.
  * - **At §9.3's own 0.82**, with a shared name, the cluster attaches without asking.
  * - **Between the floor and 0.82**, the fast model decides "the same real-world event, not merely the same
  *   topic", as §9.3 sends its gray band to a fast model. Its answer must name one of the candidates or none.
@@ -153,5 +155,5 @@ object StoryAttach {
         }
     }
 
-    const val DEFAULT_FLOOR = 0.60
+    const val DEFAULT_FLOOR = 0.50
 }
