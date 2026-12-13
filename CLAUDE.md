@@ -297,6 +297,8 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
 - A `#` line in a workflow `run:` is still parsed for `${{ }}`.
 - A script in `/tmp` can shadow a stdlib module.
 - `grep -L` exits 1 when a file matched.
+- A job that names a missing environment makes GitHub create it, unprotected, with no wait timer
+  (`world-state-hourly`, 2026-12-13).
 - A python edit script writes at the END, so one failed assertion means nothing was written.
 - A regex rewrite across code it cannot parse silently mangles it.
 
@@ -339,8 +341,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **Production runs hourly as a chain** (U-09, #486). `world-state-schedule.yml` on `main` calls
     `world-state.yml@claude/world-state` with `environment: production`, publishes to `world-state` and
     keeps its state on `world-state-data`.
-    - Its `next` job waits on the `world-state-hourly` environment's 55-minute timer, then dispatches the
-      workflow again. A manual dispatch starts the chain.
+    - Its `next` job waits on the `world-state-hourly2` environment's 55-minute timer, then dispatches the
+      workflow again. A manual dispatch starts the chain. Running since 2026-12-13 21:29 UTC.
     - ⚠️ GitHub's `schedule:` never fired for it, because this repo's scheduled runs start hours late, so
       the cron is only a backstop.
     - A change to that file may carry `[skip ci]`; without the skip, android-build builds `main`.
@@ -351,9 +353,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     day of files), the state file carried between runs (S6), the owner console skeleton (S7), and World
     State in News (S7b: a tab after Breaking, a band atop Breaking, the console opened from the tab; the
     app reads the public `v1.*.json` with no key). The Guardian stays off until its terms are read.
-  - S8: the schedule (#484, #485) never fired; production ran only by hand (12-12 23:28, 12-13 07:18), so the
-    chain replaces it (U-09). Next: the 48-hour run, timed from the chain's first run; a spot-check of 100
-    clusters (at least 90 right); then production's `ingestion` flag (G-09).
+  - S8: GitHub's scheduler fired once in 20 hours, so the chain (U-09) runs production since 2026-12-13
+    21:29 UTC. Its 48-hour run ends 2026-12-15 21:29, then a spot-check of 100 clusters (at least 90
+    right), then production's `ingestion` flag (G-09).
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
     the gate's golden set and its runner). Next: the owner's golden review, the story golden sets, then
     P2.7.
