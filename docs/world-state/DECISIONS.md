@@ -361,6 +361,27 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   Requiring the name to end the segment would miss 17 real ones ("– The Sun Nigeria").
 - **Owner told.** In the Phase 1 summary.
 
+### DEV-08 · 2026-12-13 · §9.5, §14.1, §14.3 (Phase 2: the gate on free models)
+- **Changed.** The gate judges clusters in batches: each request carries up to ten clusters, and the model
+  returns one verdict for each, by id. §14.1 sends one cluster per call. The verdict fields and the
+  include and exclude lists are §14.3's own.
+- **Reason.** The free models' allowance is 1,000 requests a day per account (DEV-05), and production
+  keeps 700 of them. One request per cluster would spend most of that on the gate alone: GDELT's files
+  give about 80 matched articles an hour.
+- **What the gate sees.** Each article's outlet, tier, publication time and title. GDELT's files carry no
+  leads (DEV-07), so §9.5's "headlines, leads, outlets and dates" is headlines, outlets and dates.
+  GDELT's themes are not used yet; they are the first thing to add if the golden set (Chapter 21.2) finds
+  the gate short.
+- **When.** A cluster is judged once it is an hour old (`pipeline.gate_settle_minutes`) and while it is
+  inside the ticker's 72-hour window, newest first, at most twelve requests a run. A cluster that failed
+  is judged once more if it has since doubled in size. One that passed is not judged again, because its
+  story carries it from then on.
+- **Checked in code (§14.13).** Every verdict must name a cluster of its batch, each exactly once, with
+  every field typed and every enum known. A batch refused twice is left for the next run. An opinion
+  piece never passes.
+- **Reversible.** The batch size, settling time and cap are configuration. One cluster per request is a
+  setting of 1.
+
 ---
 
 ## Log (append-only, newest last)

@@ -107,6 +107,7 @@ class Cli(
                 }
                 IngestSummary.lines(store).forEach { out.println(it) }
                 ClusterSummary.lines(store).forEach { out.println(it) }
+                out.println(GateJob.summary(store, config, Instant.now(clock)))
                 // The run's one time, carried by every payload it publishes (see HealthRun.build).
                 val runAt = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS)
                 Collected(
@@ -214,6 +215,8 @@ class Cli(
             embedder != null
         }
         runner.run("cluster", STEP_TIMEOUT, ClusterJob(vectors))
+        // Phase 2: is each settled cluster a world-changing event? Without OPENROUTER_API_KEY it says so.
+        runner.run(GateJob.NAME, GateJob.TIMEOUT, GateJob(http, env["OPENROUTER_API_KEY"], sleep))
     }
 
     /** The run's secret values, which [JobRunner] keeps out of everything it stores. */

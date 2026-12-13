@@ -105,7 +105,9 @@ class RunTest {
         assertEquals("worldstate-2026-12-12.db.gz", state["snapshot"]!!.jsonPrimitive.content)
         assertEquals(github.asset(data, StateCarrier.STATE).bytes.size, state["saved_bytes"]!!.jsonPrimitive.int)
         val jobs = manifest["jobs"]!!.jsonArray.map { it.jsonObject }.associateBy { it["name"]!!.jsonPrimitive.content }
-        assertEquals(setOf("ingest_gdelt", "ingest_guardian", "embed", "cluster", "retention_cleanup"), jobs.keys)
+        assertEquals(setOf("ingest_gdelt", "ingest_guardian", "embed", "cluster", "gate", "retention_cleanup"), jobs.keys)
+        // No OPENROUTER_API_KEY here, so the gate says so and sends nothing (the fake network would fail it).
+        assertEquals("skipped", jobs.getValue("gate")["status"]!!.jsonPrimitive.content)
         assertEquals("ok", jobs.getValue("ingest_gdelt")["status"]!!.jsonPrimitive.content)
         assertEquals(2, jobs.getValue("ingest_gdelt")["counts"]!!.jsonObject["stored"]!!.jsonPrimitive.int)
         assertEquals("skipped", jobs.getValue("embed")["status"]!!.jsonPrimitive.content)

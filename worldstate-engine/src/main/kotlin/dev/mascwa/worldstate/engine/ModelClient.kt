@@ -60,7 +60,9 @@ sealed interface Answer<out T> {
  *   (DEV-05); the chain filters again, so nothing paid is ever called by mistake.
  * - **A busy model hands on.** A free model is often rate-limited upstream (429); one busy model says
  *   nothing about the others, so each attempt walks the tier's chain, pauses once, and walks it again.
- *   A refused key (401 or 403) stops at once, because no other model will take it either.
+ *   A model that answered 429 is asked last for the rest of the job, so a model busy upstream stops
+ *   costing requests; it moves back when it answers. A refused key (401 or 403) stops at once, because no
+ *   other model will take it either.
  * - **A 2xx is not an answer (F-01).** Only non-empty content holding one JSON object is read.
  * - **One retry (§14.13).** An answer the task refuses is asked for again once, with the reasons; a second
  *   refusal is a [Answer.Failed], never a third request.
@@ -81,6 +83,9 @@ class ModelClient(
     /** Requests this client sent, for its job's counts. */
     var requests: Long = 0
         private set
+
+    /** Models that answered 429 during this client's job, asked after the others. */
+    private val busy = LinkedHashSet<String>()
 
     fun <T> ask(prompt: Prompt, input: String, read: (JsonObject) -> Checked<T>): Answer<T> {
         if (key.isNullOrBlank()) return Answer.Failed("OPENROUTER_API_KEY is not set.", 0)
@@ -133,17 +138,23 @@ class ModelClient(
         val tried = ArrayList<String>()
         for (round in 0 until ROUNDS) {
             if (round > 0) sleep(PAUSE_MS)
-            for (model in chain) {
+            for (model in chain.filter { it !in busy } + chain.filter { it in busy }) {
                 val ceiling = ceiling(config)
                 if (usedToday(store, Instant.now(clock)) >= ceiling) {
                     return Completion.None("Today's ceiling of $ceiling model requests is used up.")
                 }
                 val sent = send(model, prompt, user)
                 when {
-                    sent.text != null -> return Completion.Text(sent.text, model, sent.callId)
+                    sent.text != null -> {
+                        busy -= model
+                        return Completion.Text(sent.text, model, sent.callId)
+                    }
                     sent.status == 401 || sent.status == 403 ->
                         return Completion.None("OpenRouter refused the key (${sent.status}).")
-                    else -> tried += "$model ${sent.status ?: "no answer"}"
+                    else -> {
+                        if (sent.status == 429) busy += model
+                        tried += "$model ${sent.status ?: "no answer"}"
+                    }
                 }
             }
         }

@@ -20,6 +20,10 @@
 
   "_pipeline": "Phase 1's ingestion and clustering settings, laid over B.3's pipeline section key by key. B.3 leaves the query sets and wire patterns as placeholders; these are the owner's first versions, to be tuned from the cluster spot-check. A list here replaces B.3's list whole, which is why tracking_params repeats B.3's five.",
   "pipeline": {
+    "_gate": "The gate (§9.5, §14.3) judges clusters in batches, because the free models' daily allowance cannot carry one request per cluster (DEV-08). A cluster waits gate_settle_minutes after it is first seen; each request carries up to gate_clusters_per_request clusters, and a run sends at most gate_requests_per_run, newest clusters first, inside the day's model ceiling.",
+    "gate_settle_minutes": 60,
+    "gate_clusters_per_request": 10,
+    "gate_requests_per_run": 12,
     "_queries": "PIP-02: query sets per world system. Each phrase is matched against the headline of every article in GDELT's 15-minute files (DEV-07): whole words, ignoring case, plurals included, and a space or hyphen inside a phrase matches either. Prefer phrases about structural change over everyday words: the gate (Phase 2) decides what is world-changing, but every phrase here costs storage and model time.",
     "queries": {
       "TECH_AI": [

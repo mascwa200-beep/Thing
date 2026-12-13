@@ -46,6 +46,10 @@ class RetentionCleanup : Job {
                     "DELETE FROM job_run WHERE started_at < ? AND status <> 'RUNNING'",
                     runsBefore,
                 ).toLong(),
+                // A cluster the clean-up removed takes its gate verdicts with it.
+                "gate_verdicts" to store.execute(
+                    "DELETE FROM gate_verdict WHERE cluster_id NOT IN (SELECT id FROM event_cluster)",
+                ).toLong(),
                 "model_calls" to store.execute(
                     "DELETE FROM model_call WHERE at < ?",
                     now.minus(MODEL_LOG_RETENTION),

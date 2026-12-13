@@ -170,8 +170,38 @@ object Migrations {
         down = listOf("DROP INDEX model_call_at", "DROP TABLE model_call"),
     )
 
+    /**
+     * The gate's verdicts (§9.5, §14.3), one row per verdict so a re-gate keeps the first. `members` is the
+     * cluster's size when it was judged, which is how a failed cluster that has doubled is found again.
+     */
+    private val V4 = Migration(
+        version = 4,
+        name = "gate_verdict",
+        up = listOf(
+            """
+            CREATE TABLE gate_verdict (
+              id          INTEGER PRIMARY KEY,
+              cluster_id  TEXT NOT NULL,
+              at          TEXT NOT NULL,
+              members     INTEGER NOT NULL CHECK (members >= 1),
+              passed      INTEGER NOT NULL CHECK (passed IN (0, 1)),
+              confidence  TEXT NOT NULL CHECK (confidence IN ('LOW','MEDIUM','HIGH')),
+              reason      TEXT NOT NULL,
+              system      TEXT NOT NULL,
+              tectonic    INTEGER NOT NULL CHECK (tectonic IN (0, 1)),
+              opinion     INTEGER NOT NULL CHECK (opinion IN (0, 1)),
+              prompt      TEXT NOT NULL,
+              model       TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX gate_verdict_cluster ON gate_verdict (cluster_id, at)",
+            "CREATE INDEX gate_verdict_at ON gate_verdict (at)",
+        ),
+        down = listOf("DROP INDEX gate_verdict_at", "DROP INDEX gate_verdict_cluster", "DROP TABLE gate_verdict"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4)
 
     val LATEST: Int get() = ALL.last().version
 

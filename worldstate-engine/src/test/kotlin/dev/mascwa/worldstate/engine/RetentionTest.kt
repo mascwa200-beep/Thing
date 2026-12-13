@@ -35,7 +35,7 @@ class RetentionTest {
 
             val record = cleanup(store)
             assertEquals(JobStatus.OK, record.status)
-            assertEquals(mapOf("articles" to 2L, "clusters" to 1L, "job_runs" to 0L, "model_calls" to 0L), record.counts)
+            assertEquals(mapOf("articles" to 2L, "clusters" to 1L, "job_runs" to 0L, "gate_verdicts" to 0L, "model_calls" to 0L), record.counts)
             assertEquals(listOf("old-story", "recent"), ids(store, "source_article"))
             assertEquals(listOf("c-recent", "c-story", "c-story-bare"), ids(store, "event_cluster"))
             assertEquals(2L, store.long("SELECT COUNT(*) FROM cluster_member"))
@@ -78,6 +78,29 @@ class RetentionTest {
             cleanup(store)
             assertEquals(0L, store.long("SELECT COUNT(*) FROM source_article"))
             assertEquals(0L, store.long("PRAGMA freelist_count"))
+        }
+    }
+
+    // A cluster the clean-up removes takes its gate verdicts with it; a kept cluster keeps them.
+    @Test
+    fun gateVerdictsGoWithTheirClusters() {
+        migratedStore().use { store ->
+            store.insertArticle("a1", "Ceasefire holds", "cnn.com", "2026-12-11T09:00:00Z")
+            store.insertCluster("kept", "2026-12-11T09:00:00Z", "2026-12-11T09:00:00Z")
+            store.insertMember("kept", "a1", "SEED", "2026-12-11T10:00:00Z")
+            store.insertCluster("empty", "2026-12-11T09:00:00Z", "2026-12-11T09:00:00Z")
+            for (cluster in listOf("kept", "empty")) {
+                store.execute(
+                    """
+                    INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model)
+                    VALUES (?, '2026-12-11T11:00:00Z', 1, 0, 'LOW', 'r', 'TECH_AI', 0, 0, 'prompt.gate.v1', 'm:free')
+                    """,
+                    cluster,
+                )
+            }
+            val record = cleanup(store)
+            assertEquals(1L, record.counts["gate_verdicts"])
+            assertEquals(listOf("kept"), store.query("SELECT cluster_id FROM gate_verdict") { it.getString(1) })
         }
     }
 

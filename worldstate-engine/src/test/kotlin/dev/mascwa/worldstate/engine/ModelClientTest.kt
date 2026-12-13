@@ -88,6 +88,20 @@ class ModelClientTest {
         }
     }
 
+    // A model busy upstream is asked last for the rest of the job, so it stops costing requests.
+    @Test
+    fun aBusyModelIsAskedLastForTheRestOfTheJob() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            val fast = cfg.models().getValue("fast")
+            val net = FakeTransport { call -> if (modelOf(call) == main) json(429, "busy") else completion("{\"greeting\": \"hi\"}") }
+            val c = client(store, net, cfg)
+            repeat(3) { assertTrue(c.ask(prompt, "x", greeting) is Answer.Ok) }
+            assertEquals(listOf(main, fast, fast, fast), net.calls.map { modelOf(it) })
+        }
+    }
+
     // F-01: a 2xx is not an answer; only content is.
     @Test
     fun anEmptyCompletionIsNotAnAnswer() {
