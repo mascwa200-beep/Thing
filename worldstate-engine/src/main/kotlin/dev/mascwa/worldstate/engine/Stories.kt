@@ -62,9 +62,16 @@ class StoryJob(
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
         val extractor = EntityExtractor.bundled()
-        val counts = sortedMapOf("waiting" to waiting.size.toLong(), "written" to 0L, "held" to 0L, "unconfirmed" to 0L, "corroboration_holds" to 0L)
+        val counts = sortedMapOf("waiting" to waiting.size.toLong(), "attached" to 0L, "written" to 0L, "held" to 0L, "unconfirmed" to 0L, "corroboration_holds" to 0L)
         for (cluster in waiting.take(setting(config, "stories_per_run", 5))) {
             if (context.expired()) break
+            // §9.3 step 4 (DEV-11): the same event as a story already written joins that story, unwritten.
+            val decision = StoryAttach.decide(store, config, cluster, now, extractor, client)
+            if (decision is StoryAttach.Decision.Attach) {
+                StoryAttach.attach(store, cluster, decision.storyId, now)
+                counts.merge("attached", 1L) { a, b -> a + b }
+                continue
+            }
             val members = members(store, cluster)
             val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
             if (corroboration == Corroboration.HOLD) {

@@ -433,6 +433,29 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Reversible.** Splitting the prompt in two is a prompt change, and the golden set (Chapter 21.2) decides
   it.
 
+### DEV-11 · 2026-12-13 · §9.3 step 4 (Phase 2: one event, one story)
+- **Found.** Staging wrote three stories about one event, the Canada–India trade deal. The clustering had left
+  its articles in three clusters (150, 3 and 2 articles), because their headlines were worded differently.
+  Their centroids stood at cosines of 0.70, 0.75 and 0.80, under §9.3's 0.82, and one pair was under even
+  the 0.75 floor of its gray band. A different deal, US–India, stood at 0.51 to 0.60 from all three.
+- **Changed.** Before a passed cluster is written, it is compared with the stories of the attach window
+  (`attach_window_days`, 7):
+  - **Candidates** stand at `pipeline.story_attach_floor` (0.60) or more and share a named word.
+  - **At 0.82 or more,** the cluster joins the story outright, by §9.3's own rule.
+  - **Between the floor and 0.82,** the fast model decides "the same real-world event, not merely the same
+    topic", as §9.3 sends its gray band to a fast model (`prompt.attach.v1`). The candidates are capped at
+    five, and an answer must name one of them or none.
+- **When a cluster joins a story:**
+  - its articles become the story's sources, each independent only if its outlet is new to the story;
+  - the story's version increments, as step 4 says;
+  - corroboration is counted again (§9.4), so an Unconfirmed story can become confirmed;
+  - no model writes anything.
+- **When the model cannot be asked,** the cluster is written as its own story, since a duplicate is a
+  smaller harm than a lost event.
+- **Not yet.** Rewriting a story when new articles add material facts (step 4's last sentence) comes with
+  re-tagging (Phase 7).
+- **Reversible.** The floor is configuration; setting it to 0.82 restores §9.3's band exactly.
+
 ---
 
 ## Log (append-only, newest last)
