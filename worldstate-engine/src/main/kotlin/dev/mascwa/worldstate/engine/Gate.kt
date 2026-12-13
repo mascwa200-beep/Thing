@@ -111,7 +111,9 @@ class GateJob(private val http: Transport, private val key: String?, private val
         private const val REASON_MAX = 300
 
         val PROMPT = Prompt(
-            id = "gate", version = 1, tier = Tier.FAST, maxTokens = 3000,
+            // Low reasoning effort: sorting headlines needs little thought, and on staging a 3,000-token budget
+            // was spent thinking on six batches of nine (2026-12-13).
+            id = "gate", version = 1, tier = Tier.FAST, maxTokens = 6000, reasoning = "low",
             task = """
                 TASK
                 For each cluster in CLUSTERS, decide whether its articles describe a world-changing

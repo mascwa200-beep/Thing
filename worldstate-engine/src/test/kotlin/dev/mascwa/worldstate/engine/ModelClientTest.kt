@@ -41,9 +41,12 @@ class ModelClientTest {
     private fun client(store: Store, http: Transport, cfg: EffectiveConfig = config(), sleeps: MutableList<Long> = mutableListOf(), key: String? = this.key) =
         ModelClient(http, key, store, cfg, clock, { sleeps += it }, job = "test-job")
 
-    private fun completion(content: String) = json(200, buildJsonObject {
+    private fun completion(content: String, finish: String = "stop") = json(200, buildJsonObject {
         put("choices", buildJsonArray {
-            add(buildJsonObject { put("message", buildJsonObject { put("role", "assistant"); put("content", content) }) })
+            add(buildJsonObject {
+                put("message", buildJsonObject { put("role", "assistant"); put("content", content) })
+                put("finish_reason", finish)
+            })
         })
         put("usage", buildJsonObject { put("prompt_tokens", 120); put("completion_tokens", 9); put("cost", 0) })
     }.toString())
@@ -99,6 +102,42 @@ class ModelClientTest {
             val c = client(store, net, cfg)
             repeat(3) { assertTrue(c.ask(prompt, "x", greeting) is Answer.Ok) }
             assertEquals(listOf(main, fast, fast, fast), net.calls.map { modelOf(it) })
+        }
+    }
+
+    // A reasoning model that spent its budget thinking cannot fix that by being told: the retry gets room.
+    @Test
+    fun aCutOffAnswerIsRetriedWithTwiceTheBudget() {
+        migratedStore().use { store ->
+            var n = 0
+            val net = FakeTransport { n++; if (n == 1) completion("{\"greeting\": \"hel", finish = "length") else completion("{\"greeting\": \"hello\"}") }
+            val answer = client(store, net).ask(prompt, "x", greeting) as Answer.Ok
+            assertEquals(2, answer.attempts)
+            assertEquals(listOf(100, 200), net.calls.map { body(it)["max_tokens"]!!.jsonPrimitive.content.toInt() })
+            assertTrue(userOf(net.calls[1]).contains("cut off at the token limit"))
+        }
+    }
+
+    @Test
+    fun aRetrysBudgetNeverPassesTheCap() {
+        migratedStore().use { store ->
+            val big = Prompt("big", 1, Tier.MAIN, "Return {\"greeting\": text}.", 12_000)
+            var n = 0
+            val net = FakeTransport { n++; if (n == 1) completion("{", finish = "length") else completion("{\"greeting\": \"hi\"}") }
+            client(store, net).ask(big, "x", greeting) as Answer.Ok
+            assertEquals(listOf(12_000, ModelClient.MAX_BUDGET), net.calls.map { body(it)["max_tokens"]!!.jsonPrimitive.content.toInt() })
+        }
+    }
+
+    @Test
+    fun theReasoningEffortIsSentOnlyWhenThePromptSetsIt() {
+        migratedStore().use { store ->
+            val net = FakeTransport { completion("{\"greeting\": \"hi\"}") }
+            val c = client(store, net)
+            c.ask(Prompt("low", 1, Tier.MAIN, "t", 100, reasoning = "low"), "x", greeting)
+            c.ask(prompt, "x", greeting)
+            assertEquals("low", body(net.calls[0])["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
+            assertNull(body(net.calls[1])["reasoning"])
         }
     }
 

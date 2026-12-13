@@ -25,7 +25,11 @@ enum class Tier(val key: String) { FAST("fast"), MAIN("main"), STRONGEST("strong
  * One prompt of Chapter 14. [name] (`prompt.gate.v1`) is what DAT-03 asks every output to carry, and
  * what each `model_call` row records, so a change of wording can be traced to the results it gave.
  */
-class Prompt(val id: String, val version: Int, val tier: Tier, val task: String, val maxTokens: Int) {
+/**
+ * [reasoning] is OpenRouter's reasoning effort ("low", "medium" or "high"), or null to leave it to the model.
+ * Every free model is a reasoning model, and its thinking is billed against [maxTokens] with the answer.
+ */
+class Prompt(val id: String, val version: Int, val tier: Tier, val task: String, val maxTokens: Int, val reasoning: String? = null) {
     val name: String get() = "prompt.$id.v$version"
 }
 
@@ -64,6 +68,9 @@ sealed interface Answer<out T> {
  *   costing requests; it moves back when it answers. A refused key (401 or 403) stops at once, because no
  *   other model will take it either.
  * - **A 2xx is not an answer (F-01).** Only non-empty content holding one JSON object is read.
+ * - **A cut-off answer gets room.** A completion that stopped at the token limit (`finish_reason` length) is
+ *   noted as cut off, and the one retry gets twice the budget, up to [MAX_BUDGET]: a reasoning model that
+ *   spent its budget thinking cannot fix that by being told.
  * - **One retry (§14.13).** An answer the task refuses is asked for again once, with the reasons; a second
  *   refusal is a [Answer.Failed], never a third request.
  * - **The day's ceiling.** Every request is a `model_call` row, and none is sent once today's rows (UTC)
@@ -92,14 +99,16 @@ class ModelClient(
         val chain = chain(prompt.tier)
         if (chain.isEmpty()) return Answer.Failed("No free model is configured, and the daily stop is US\$0.", 0)
         var errors: List<String> = emptyList()
+        var budget = prompt.maxTokens
         for (attempt in 1..2) {
             val user = if (attempt == 1) firstText(prompt, input) else retryText(prompt, input, errors)
-            when (val got = complete(prompt, chain, user)) {
+            when (val got = complete(prompt, chain, user, budget)) {
                 is Completion.None -> return Answer.Failed(got.reason, attempt)
                 is Completion.Text -> {
                     val obj = jsonObjectIn(got.text)
+                    if (got.cutOff) budget = minOf(budget * 2, MAX_BUDGET)
                     val checked: Checked<T> = if (obj == null) {
-                        Checked.fail("The answer was not one JSON object.")
+                        Checked.fail(if (got.cutOff) "The answer was cut off at the token limit." else "The answer was not one JSON object.")
                     } else {
                         try {
                             read(obj)
@@ -130,11 +139,11 @@ class ModelClient(
     }
 
     private sealed interface Completion {
-        class Text(val text: String, val model: String, val callId: Long) : Completion
+        class Text(val text: String, val model: String, val callId: Long, val cutOff: Boolean) : Completion
         class None(val reason: String) : Completion
     }
 
-    private fun complete(prompt: Prompt, chain: List<String>, user: String): Completion {
+    private fun complete(prompt: Prompt, chain: List<String>, user: String, budget: Int): Completion {
         val tried = ArrayList<String>()
         for (round in 0 until ROUNDS) {
             if (round > 0) sleep(PAUSE_MS)
@@ -143,11 +152,11 @@ class ModelClient(
                 if (usedToday(store, Instant.now(clock)) >= ceiling) {
                     return Completion.None("Today's ceiling of $ceiling model requests is used up.")
                 }
-                val sent = send(model, prompt, user)
+                val sent = send(model, prompt, user, budget)
                 when {
                     sent.text != null -> {
                         busy -= model
-                        return Completion.Text(sent.text, model, sent.callId)
+                        return Completion.Text(sent.text, model, sent.callId, sent.cutOff)
                     }
                     sent.status == 401 || sent.status == 403 ->
                         return Completion.None("OpenRouter refused the key (${sent.status}).")
@@ -161,13 +170,14 @@ class ModelClient(
         return Completion.None("No model answered: ${tried.joinToString(", ")}.")
     }
 
-    private class Sent(val status: Int?, val text: String?, val callId: Long)
+    private class Sent(val status: Int?, val text: String?, val callId: Long, val cutOff: Boolean)
 
-    private fun send(model: String, prompt: Prompt, user: String): Sent {
+    private fun send(model: String, prompt: Prompt, user: String, budget: Int): Sent {
         val body = buildJsonObject {
             put("model", model)
             put("temperature", 0)
-            put("max_tokens", prompt.maxTokens)
+            put("max_tokens", budget)
+            prompt.reasoning?.let { effort -> putJsonObject("reasoning") { put("effort", effort) } }
             putJsonObject("response_format") { put("type", "json_object") }
             put("messages", buildJsonArray {
                 add(buildJsonObject { put("role", "system"); put("content", Prompts.HOUSE_RULES) })
@@ -191,6 +201,9 @@ class ModelClient(
             ((choice["message"] as JsonObject)["content"] as? JsonPrimitive)?.contentOrNull
         }.getOrNull()?.trim()
         val text = content.takeIf { answer != null && answer.ok && !it.isNullOrEmpty() }
+        val cutOff = runCatching {
+            (((root!!["choices"] as JsonArray)[0] as JsonObject)["finish_reason"] as? JsonPrimitive)?.contentOrNull == "length"
+        }.getOrDefault(false)
         val usage = root?.get("usage") as? JsonObject
         val outcome = when {
             answer == null -> "NO_ANSWER"
@@ -201,7 +214,7 @@ class ModelClient(
             else -> "ERROR"
         }
         val note = when {
-            text != null -> null
+            text != null -> if (cutOff) "Cut off at $budget tokens." else null
             answer == null -> "OpenRouter did not answer."
             else -> excerpt(answer.text(), key, NOTE_LIMIT)
         }
@@ -219,7 +232,7 @@ class ModelClient(
             )
             store.long("SELECT last_insert_rowid()")
         }
-        return Sent(answer?.status, text, id)
+        return Sent(answer?.status, text, id, cutOff)
     }
 
     private fun firstText(prompt: Prompt, input: String): String =
@@ -236,6 +249,9 @@ class ModelClient(
         const val ROUNDS = 2
         const val PAUSE_MS = 10_000L
         const val NOTE_LIMIT = 300
+
+        /** The most a retry may raise a prompt's budget to. */
+        const val MAX_BUDGET = 16_000
 
         /**
          * Used when `models.daily_request_ceiling` is unset: OpenRouter's free allowance for an account that

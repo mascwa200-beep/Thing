@@ -97,7 +97,7 @@ class ConfigTest {
         val c = ConfigLoader.load("staging")
         assertEquals(72, c.at("ticker", "window_hours")!!.jsonPrimitive.int)
         // owner.json names its own models (DEV-05), and they win inside the merged `models` object.
-        assertEquals("google/gemma-4-26b-a4b-it:free", c.string("models", "fast"))
+        assertEquals("meta/muse-ember-1.1:free", c.string("models", "fast"))
     }
 
     @Test
