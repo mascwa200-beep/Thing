@@ -36,7 +36,7 @@ jobs:
       environment: production
     secrets: inherit
 
-  # The hourly chain (DECISIONS.md U-09). This job waits on the `world-state-hourly` environment's
+  # The hourly chain (DECISIONS.md U-09). This job waits on the `world-state-hourly2` environment's
   # 55-minute wait timer, which holds no machine while it waits, then starts this workflow again.
   # - It runs whether production passed or failed, so one bad hour does not end the chain.
   # - It starts nothing while a newer run of this workflow is active: the newest run carries the chain, so
@@ -44,11 +44,14 @@ jobs:
   # - It starts nothing if this run is under 40 minutes old. Then the wait timer did not hold it (the
   #   environment lacks it), and chaining would start runs back to back.
   # Setting WORLD_STATE_ENABLED to false ends the chain; dispatching this workflow by hand starts it.
+  # ⚠️ GitHub creates a missing environment, with no protection rules, the first time a job names it.
+  # `world-state-hourly` was made that way on 2026-12-13 (no timer, so the guard below stopped the
+  # chain), and is unused; `world-state-hourly2` is the one the owner made with the 55-minute timer.
   next:
     needs: production
     if: always() && vars.WORLD_STATE_ENABLED != 'false'
     runs-on: ubuntu-latest
-    environment: world-state-hourly
+    environment: world-state-hourly2
     permissions:
       actions: write
     steps:
@@ -61,7 +64,7 @@ jobs:
           started=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_started_at)
           age=$(( $(date +%s) - $(date -d "$started" +%s) ))
           if [ "$age" -lt 2400 ]; then
-            echo "::error title=World State chain::This run is only $((age / 60)) minutes old, so the world-state-hourly environment's wait timer did not hold it. No next run was started. Give that environment a 55-minute wait timer, then run this workflow by hand."
+            echo "::error title=World State chain::This run is only $((age / 60)) minutes old, so the world-state-hourly2 environment's wait timer did not hold it. No next run was started. Give that environment a 55-minute wait timer, then run this workflow by hand."
             exit 1
           fi
           newer=$(gh api "repos/$REPO/actions/workflows/world-state-schedule.yml/runs?per_page=30" \
