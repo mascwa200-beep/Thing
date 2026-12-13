@@ -24,6 +24,9 @@
     "gate_settle_minutes": 60,
     "gate_clusters_per_request": 10,
     "gate_requests_per_run": 12,
+    "_stories": "The story job (§9.7) writes at most stories_per_run stories a run, one model request each with its one retry (DEV-10), and gives the model at most prompt_words_per_article words of each fetched article; the grounding checks read all of it (up to max_words_per_article).",
+    "stories_per_run": 5,
+    "prompt_words_per_article": 2000,
     "_queries": "PIP-02: query sets per world system. Each phrase is matched against the headline of every article in GDELT's 15-minute files (DEV-07): whole words, ignoring case, plurals included, and a space or hyphen inside a phrase matches either. Prefer phrases about structural change over everyday words: the gate (Phase 2) decides what is world-changing, but every phrase here costs storage and model time.",
     "queries": {
       "TECH_AI": [

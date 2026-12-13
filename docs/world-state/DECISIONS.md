@@ -401,6 +401,38 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
     story to be written from titles and flagged `limited_source_text`.
 - **Reversible** only if the repository becomes private (F-02).
 
+### DEV-10 · 2026-12-13 · §9.7, §14.4, §14.5 (Phase 2: one call writes a story)
+- **Changed.** §9.7 makes two calls per story, classify then write. Here one call returns both in one JSON
+  object (`prompt.story.v1`), on the main tier with medium reasoning effort.
+- **Reason.** The free allowance (DEV-05): production keeps 700 requests a day, the gate uses about a quarter
+  of them, and Phase 6's evidence linking will need its share. Two calls per story, with retries, would leave
+  no room.
+- **How the two halves stay consistent.** The text follows the classification in the same answer: the crawl
+  must begin with the label of the role the model chose, and the code rewrites that label when corroboration
+  lowers the role.
+- **Checked as §9.8 says:**
+  - lengths from B.3's `limits`;
+  - the §17.1 and §17.3 word lists outside quotes, with "crisis" allowed only beside a formal declaration;
+  - every number grounded in the fetched text or the titles, after normalisation, with dates exempt;
+  - every named word of the summary found in the sources;
+  - quotes found word for word in the source they cite;
+  - sensitive stories carrying no cover line or quote.
+
+  One retry carries the reasons. After that the draft is held for the owner (`review_task`), and no story row
+  is written, so nothing unverified can be published.
+- **Corroboration comes before the model (§9.4):**
+  - a cluster on a single Tier 3 source is held without a request;
+  - thin sources publish Unconfirmed;
+  - a turning point or a tectonic magnitude without two independent sources, one Tier 1 or primary,
+    publishes with the secondary role or ESCALATION, and as WAVE.
+- **Words.** The model sees at most 2,000 words of each article (`pipeline.prompt_words_per_article`); the
+  checks read all of the fetched text.
+- **Sector slugs.** The specification names the work fields (§8.6) but gives them no slugs, so the story
+  sectors are the names in kebab case (`Vocabulary.SECTORS`). The twentieth field, "student or not currently
+  working", describes a reader rather than a story and is left out.
+- **Reversible.** Splitting the prompt in two is a prompt change, and the golden set (Chapter 21.2) decides
+  it.
+
 ---
 
 ## Log (append-only, newest last)

@@ -1,0 +1,468 @@
+package dev.mascwa.worldstate.engine
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import java.time.Duration
+import java.time.Instant
+import java.util.Locale
+
+/** One article a story is written from, as the prompt's SOURCES list numbers it. */
+class StorySource(val index: Int, val articleId: String, val outlet: String, val tier: String, val date: String?, val title: String, val text: String?)
+
+/** A draft that passed every check (§9.8), ready to store. */
+class StoryDraft(
+    val role: PlotRole, val secondaryRole: PlotRole?, val followsFrom: String?,
+    val system: WorldSystem, val secondarySystems: List<WorldSystem>,
+    val breadth: Int, val depth: Int, val durability: Int, val velocity: Velocity,
+    val storylineId: String?, val newStorylineTitle: String?, val newStorylineDefinition: String?,
+    val places: JsonArray, val sectors: List<String>, val groups: List<Triple<String, String, Int?>>,
+    val players: List<Triple<String, PlayerKind, String>>, val sensitiveFlags: List<String>,
+    val headline: String, val deck: String, val summary: String, val coverLine: String?, val script: String,
+    val crawl: String, val keyFigures: JsonArray, val quote: JsonObject?, val worldLine: String,
+)
+
+/**
+ * Classify, write, verify and hold (§9.7, §9.8), for each cluster the gate passed (Phase 2, P2.4).
+ *
+ * - **Corroboration first (§9.4).** A cluster resting on a single Tier 3 source is held for the owner before
+ *   any model is asked, because the free daily allowance is better spent on stories that can publish.
+ * - **Fetched text lives for this run only (DEV-09).** Up to three articles; titles alone when none gives
+ *   text, flagged `limited_source_text`.
+ * - **One call writes the story (DEV-10).** Classification and text come back together, because the free
+ *   allowance (DEV-05) cannot carry two calls per story beside the gate; the golden sets measure the result.
+ * - **Every check of §9.8** runs in code, with §14.13's one retry carrying the reasons. A second failure
+ *   holds the draft, with its reasons, in `review_task`.
+ * - **The sources' strength is kept.** A story without corroboration for a turning point or a tectonic
+ *   magnitude publishes with a lower role or magnitude, and one with thin sources publishes Unconfirmed.
+ */
+class StoryJob(
+    private val http: Transport,
+    private val key: String?,
+    private val sleep: (Long) -> Unit,
+    private val fetcher: (EffectiveConfig) -> Fetcher,
+) : Job {
+
+    override fun run(context: JobContext): JobResult {
+        if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
+        val store = context.store
+        val config = context.config
+        val now = context.now()
+        val waiting = waiting(store, config, now)
+        if (waiting.isEmpty()) return JobResult(skipped = "No passed cluster is waiting for its story.")
+        val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
+        val fetch = fetcher(config)
+        val extractor = EntityExtractor.bundled()
+        val counts = sortedMapOf("waiting" to waiting.size.toLong(), "written" to 0L, "held" to 0L, "unconfirmed" to 0L, "corroboration_holds" to 0L)
+        for (cluster in waiting.take(setting(config, "stories_per_run", 5))) {
+            if (context.expired()) break
+            val members = members(store, cluster)
+            val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
+            if (corroboration == Corroboration.HOLD) {
+                hold(store, cluster, members.size, "CORROBORATION", "A single Tier 3 source (§9.4): held until it is corroborated.", null, now)
+                counts.merge("corroboration_holds", 1L, { a, b -> a + b })
+                continue
+            }
+            val sources = Fetcher.choose(store, cluster, MAX_ARTICLES).mapIndexed { i, c ->
+                val got = fetch.fetch(c.id, c.url, c.outlet, c.tier, c.publishedAt, c.title)
+                Fetcher.record(store, got, now)
+                StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text)
+            }
+            val limited = sources.none { it.text != null }
+            val storylines = storylines(store)
+            val candidates = candidates(store)
+            val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000))
+            val sourceTexts = sources.flatMap { listOfNotNull(it.title, it.text) }
+            val answer = client.ask(PROMPT, input) { o ->
+                read(o, Context(sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor))
+            }
+            when (answer) {
+                is Answer.Ok -> {
+                    val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
+                    save(store, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, limited, answer.model, now)
+                    counts.merge("written", 1L, { a, b -> a + b })
+                    if (corroboration == Corroboration.UNCONFIRMED) counts.merge("unconfirmed", 1L, { a, b -> a + b })
+                }
+                is Answer.Failed -> {
+                    // Nothing was wrong with the draft: no request could be sent, or no model answered. The
+                    // cluster waits for the next run, and so does every other, rather than spend requests.
+                    if (answer.attempts == 0 || answer.reason.startsWith("Today's ceiling") || answer.reason.startsWith("No model answered") ||
+                        answer.reason.startsWith("OpenRouter refused the key")) {
+                        context.log("story: $cluster waits for the next run: ${answer.reason}")
+                        break
+                    }
+                    hold(store, cluster, members.size, "HOLD", answer.reason, null, now)
+                    counts.merge("held", 1L, { a, b -> a + b })
+                }
+            }
+        }
+        counts["requests"] = client.requests
+        return JobResult(counts)
+    }
+
+    class Member(val articleId: String, val tier: String, val independent: Boolean, val opinion: Boolean)
+
+    /** What the reader of a draft checks against. */
+    class Context(
+        val sources: List<StorySource>, val storylines: Set<String>, val candidates: Set<String>, val limited: Boolean,
+        val config: EffectiveConfig, val sourceTexts: List<String>, val extractor: EntityExtractor,
+    )
+
+    companion object {
+        const val NAME = "story"
+        val TIMEOUT: Duration = Duration.ofMinutes(12)
+        const val MAX_ARTICLES = 3
+
+        val PROMPT = Prompt(
+            id = "story", version = 1, tier = Tier.MAIN, maxTokens = 8000, reasoning = "medium",
+            task = """
+                TASK
+                Classify this story using the TAXONOMY, then write its reader-facing text in plain news
+                voice (the house rules). Use only facts in SOURCES.
+
+                CLASSIFY
+                Choose exactly one primary plot role and at most one secondary role. For FALLOUT or REVERSAL,
+                name the earlier story from CANDIDATE_STORIES it follows from or undoes. Choose one primary
+                world system and at most two secondary systems. Score breadth, depth and durability with the
+                rubric; do not inflate. Match an existing storyline from STORYLINES when one fits; otherwise
+                propose a new storyline with a plain descriptive title (no invented words) and a one-sentence
+                definition. List only places, sectors, groups and players that the SOURCES support.
+
+                TAXONOMY
+                Plot roles:
+                - FORESHADOWING: a small, early sign of a larger change that has not arrived.
+                - INCITING_INCIDENT: the event that starts a new storyline; no existing storyline captures it.
+                - ESCALATION: raises the stakes in a storyline already underway, in the same direction.
+                - TURNING_POINT: changes a storyline's direction, or opens or closes branches.
+                - FALLOUT: a consequence of an earlier story; must name it.
+                - REVERSAL: undoes or rolls back an earlier change; must name it.
+                - WORLD_DETAIL: shows how the changed world now works day to day.
+                World systems: TECH_AI (computing, AI, robotics, technology); LABOR_ECONOMY (jobs, wages,
+                prices, markets, trade); POWER_GOVERNANCE (governments, legislatures, courts, regulation);
+                RIGHTS_SOCIETY (civil rights, norms, demographics, culture); CLIMATE_ENVIRONMENT (climate,
+                energy transition, ecosystems, disasters as structural change); HEALTH_BIOLOGY (medicine,
+                public health, biotechnology, aging); INFRASTRUCTURE_CITIES (transport, housing, utilities,
+                logistics); INFORMATION_MEDIA (news, platforms, misinformation, privacy, speech);
+                CONFLICT_SECURITY (war, defense, alliances, cybersecurity); SCIENCE_FRONTIERS (space, oceans,
+                fundamental science, new materials).
+                Magnitude, each 0 to 3. breadth: 0 fewer than about 10,000 people or one organization; 1 a
+                city, a region or one sector; 2 a country or a major industry; 3 several countries or the
+                world. depth: 0 marginal; 1 noticeable; 2 substantial; 3 transformative. durability: 0 easily
+                reversed; 1 reversible with effort; 2 hard to reverse; 3 effectively permanent.
+                Velocity: NOW, MONTHS, YEARS, DECADES.
+                Sectors: ${Vocabulary.SECTORS.joinToString(", ")}.
+                Affected groups: ${Vocabulary.GROUPS.joinToString(", ")}.
+                Player kinds: ${PlayerKind.entries.joinToString(", ")}. A PUBLIC_FIGURE acts in a public
+                role; never list a private individual.
+
+                WRITE
+                headline: at most 90 characters. deck: one sentence, at most 30 words. summary: 120-220
+                words, inverted pyramid. cover_line: at most 6 words, literally true, or null if the story is
+                sensitive. broadcast_script: 2-4 short sentences, at most 70 words, written to be read aloud.
+                crawl: at most 90 characters, beginning with the label of the primary role: FORESHADOWING,
+                INCITING INCIDENT, ESCALATION, POSSIBLE TURNING POINT, FALLOUT, REVERSAL or WORLD DETAIL.
+                key_figures: 2-4 figures that appear in SOURCES, each attributed (none when SOURCES give
+                titles only). quote: at most one, under 15 words, copied exactly from a SOURCE, attributed,
+                or null; always null for sensitive stories. world_line: one factual sentence on what this
+                changes at world scale, or "Too early to say."
+
+                OUTPUT
+                {"classification": {"primary_role": role, "secondary_role": role | null, "role_reason": one
+                  sentence, "follows_from_story_id": id from CANDIDATE_STORIES | null, "primary_system":
+                  system, "secondary_systems": [system], "breadth": 0-3, "depth": 0-3, "durability": 0-3,
+                  "velocity": velocity, "magnitude_reason": one sentence,
+                  "storyline": {"existing_id": id from STORYLINES | null, "new_title": string | null,
+                  "new_definition": string | null},
+                  "places": [{"country": ISO 3166-1 alpha-2, "subdivision": string | null, "city": string | null}],
+                  "sectors": [sector], "affected_groups": [{"group": group, "effect_summary": string,
+                  "source_index": number}], "players": [{"name": string, "kind": kind, "role_in_story": string}],
+                  "sensitive": {"death_or_violence": boolean, "disaster_casualties": boolean,
+                  "health_of_individuals": boolean, "minors_involved": boolean, "election_candidates": boolean},
+                  "confidence": "LOW" | "MEDIUM" | "HIGH"},
+                 "text": {"headline": string, "deck": string, "summary": string, "cover_line": string | null,
+                  "broadcast_script": string, "crawl": string, "key_figures": [{"figure": string, "label":
+                  string, "attribution": string, "source_index": number}], "quote": {"text": string, "speaker":
+                  string, "outlet": string, "source_index": number} | null, "world_line": string}}
+            """.trimIndent(),
+        )
+
+        private fun setting(config: EffectiveConfig, name: String, fallback: Int): Int =
+            config.at("pipeline", name)?.jsonPrimitive?.intOrNull?.takeIf { it > 0 } ?: fallback
+
+        private fun limit(config: EffectiveConfig, name: String): JsonElement =
+            config.at("limits", name) ?: throw ConfigError("limits.$name is missing")
+
+        private fun limitInt(config: EffectiveConfig, name: String) = limit(config, name).jsonPrimitive.content.toDouble().toInt()
+
+        private fun limitRange(config: EffectiveConfig, name: String): IntRange {
+            val a = limit(config, name) as JsonArray
+            return a[0].jsonPrimitive.content.toDouble().toInt()..a[1].jsonPrimitive.content.toDouble().toInt()
+        }
+
+        /**
+         * Clusters the gate passed that have no story and no open review task, newest first, inside the
+         * ticker's window. A held cluster is tried again only when it has grown since it was held.
+         */
+        fun waiting(store: Store, config: EffectiveConfig, now: Instant): List<String> {
+            val window = now.minus(Duration.ofHours(config.double("ticker", "window_hours").toLong()))
+            return store.query(
+                """
+                SELECT c.id,
+                       (SELECT COUNT(*) FROM cluster_member m WHERE m.cluster_id = c.id) AS members,
+                       (SELECT MAX(t.members) FROM review_task t WHERE t.cluster_id = c.id AND t.status = 'OPEN') AS held_at
+                FROM event_cluster c
+                WHERE c.story_id IS NULL AND c.last_seen_at >= ?
+                  AND (SELECT g.passed FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) = 1
+                ORDER BY c.last_seen_at DESC, c.id
+                """,
+                window,
+            ) { r ->
+                val heldAt = r.getInt("held_at").takeUnless { r.wasNull() }
+                if (heldAt == null || r.getInt("members") > heldAt) r.getString("id") else null
+            }.filterNotNull()
+        }
+
+        fun members(store: Store, cluster: String): List<Member> = store.query(
+            """
+            SELECT a.id, a.tier, m.is_independent, a.is_opinion
+            FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id WHERE m.cluster_id = ?
+            """,
+            cluster,
+        ) { Member(it.getString(1), it.getString(2), it.getInt(3) == 1, it.getInt(4) == 1) }
+
+        /** The active storylines the classifier may match, newest first: (id, title, definition). */
+        fun storylines(store: Store, max: Int = 40): List<Triple<String, String, String>> = store.query(
+            "SELECT id, title, definition FROM storyline WHERE status = 'ACTIVE' ORDER BY created_at DESC, id LIMIT ?",
+            max,
+        ) { Triple(it.getString(1), it.getString(2), it.getString(3)) }
+
+        /** Recent stories a FALLOUT or REVERSAL may name: (id, date, headline, role). */
+        fun candidates(store: Store, max: Int = 12): List<List<String>> = store.query(
+            "SELECT id, first_reported_at, headline, primary_role FROM story WHERE status = 'LIVE' ORDER BY first_reported_at DESC, id LIMIT ?",
+            max,
+        ) { listOf(it.getString(1), it.getString(2), it.getString(3), it.getString(4)) }
+
+        fun input(sources: List<StorySource>, storylines: List<Triple<String, String, String>>, candidates: List<List<String>>, wordsPerArticle: Int): String =
+            buildJsonObject {
+                put("STORYLINES", buildJsonArray {
+                    storylines.forEach { (id, title, definition) -> add(buildJsonObject { put("id", id); put("title", title); put("definition", definition) }) }
+                })
+                put("CANDIDATE_STORIES", buildJsonArray {
+                    candidates.forEach { c -> add(buildJsonObject { put("id", c[0]); put("date", c[1]); put("headline", c[2]); put("role", c[3]) }) }
+                })
+                put("SOURCES", buildJsonArray {
+                    sources.forEach { s ->
+                        add(buildJsonObject {
+                            put("index", s.index); put("outlet", s.outlet); put("tier", s.tier); put("date", s.date)
+                            put("title", s.title); put("text", s.text?.let { Fetcher.capWords(it, wordsPerArticle) })
+                        })
+                    }
+                })
+            }.toString()
+
+        // ── Reading and verifying a draft (§9.8, §14.13) ──────────────────────────────────────────────
+
+        private fun str(o: JsonObject?, k: String): String? = (o?.get(k) as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
+        private fun bool(o: JsonObject?, k: String): Boolean? = (o?.get(k) as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+        private fun int(o: JsonObject?, k: String): Int? = (o?.get(k) as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
+        private fun isNull(o: JsonObject?, k: String): Boolean { val v = o?.get(k); return v == null || v is JsonNull }
+        private inline fun <reified E : Enum<E>> enumOf(s: String?): E? = s?.let { v -> enumValues<E>().firstOrNull { it.name == v } }
+
+        fun read(o: JsonObject, c: Context): Checked<StoryDraft> {
+            val e = ArrayList<String>()
+            val cl = o["classification"] as? JsonObject ?: return Checked.fail("classification must be an object.")
+            val tx = o["text"] as? JsonObject ?: return Checked.fail("text must be an object.")
+
+            val role = enumOf<PlotRole>(str(cl, "primary_role")) ?: run { e += "primary_role is missing or not a plot role."; null }
+            val secondary = if (isNull(cl, "secondary_role")) null else enumOf<PlotRole>(str(cl, "secondary_role")) ?: run { e += "secondary_role is not a plot role."; null }
+            val follows = if (isNull(cl, "follows_from_story_id")) null else str(cl, "follows_from_story_id")
+            if (follows != null && follows !in c.candidates) e += "follows_from_story_id $follows is not in CANDIDATE_STORIES."
+            if (role != null && role.needsEarlierStory && follows == null) e += "A $role must name the earlier story in follows_from_story_id."
+            val system = enumOf<WorldSystem>(str(cl, "primary_system")) ?: run { e += "primary_system is missing or not a world system."; null }
+            val secondaries = (cl["secondary_systems"] as? JsonArray)?.map { enumOf<WorldSystem>((it as? JsonPrimitive)?.content) } ?: run { e += "secondary_systems must be an array."; emptyList() }
+            if (secondaries.any { it == null }) e += "secondary_systems has an unknown system."
+            val secondarySystems = secondaries.filterNotNull().distinct().filter { it != system }
+            if (secondarySystems.size > 2) e += "secondary_systems has more than two systems."
+            val levels = listOf("breadth", "depth", "durability").map { k -> int(cl, k)?.takeIf { it in 0..3 } ?: run { e += "$k must be a whole number from 0 to 3."; 0 } }
+            val velocity = enumOf<Velocity>(str(cl, "velocity")) ?: run { e += "velocity is missing or unknown."; Velocity.NOW }
+            val line = cl["storyline"] as? JsonObject
+            val existing = if (isNull(line, "existing_id")) null else str(line, "existing_id")
+            val newTitle = str(line, "new_title")?.takeIf { it.isNotEmpty() }
+            val newDefinition = str(line, "new_definition")?.takeIf { it.isNotEmpty() }
+            when {
+                line == null -> e += "storyline must be an object."
+                existing != null && existing !in c.storylines -> e += "storyline.existing_id $existing is not in STORYLINES."
+                existing == null && (newTitle == null || newDefinition == null) -> e += "storyline needs an existing_id, or a new_title and new_definition."
+            }
+            val places = (cl["places"] as? JsonArray) ?: run { e += "places must be an array."; JsonArray(emptyList()) }
+            places.forEachIndexed { i, p ->
+                val country = str(p as? JsonObject, "country")
+                if (country == null || !Regex("^[A-Z]{2}$").matches(country)) e += "places[$i].country must be an ISO 3166-1 alpha-2 code."
+            }
+            val sectors = (cl["sectors"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content } ?: run { e += "sectors must be an array."; emptyList() }
+            sectors.filter { it !in Vocabulary.SECTORS }.forEach { e += "sector $it is not in the list." }
+            val groups = (cl["affected_groups"] as? JsonArray)?.mapNotNull { g ->
+                val go = g as? JsonObject
+                val slug = str(go, "group"); val effect = str(go, "effect_summary"); val index = int(go, "source_index")
+                when {
+                    slug == null || slug !in Vocabulary.GROUPS -> { e += "affected group ${slug ?: "?"} is not in the list."; null }
+                    effect.isNullOrEmpty() -> { e += "affected group $slug has no effect_summary."; null }
+                    index != null && c.sources.none { it.index == index } -> { e += "affected group $slug cites source $index, which is not in SOURCES."; null }
+                    else -> Triple(slug, effect, index)
+                }
+            } ?: run { e += "affected_groups must be an array."; emptyList() }
+            val players = (cl["players"] as? JsonArray)?.mapNotNull { p ->
+                val po = p as? JsonObject
+                val name = str(po, "name"); val kind = enumOf<PlayerKind>(str(po, "kind")); val roleIn = str(po, "role_in_story")
+                if (name.isNullOrEmpty() || kind == null || roleIn.isNullOrEmpty()) { e += "players needs a name, a known kind and a role_in_story."; null } else Triple(name, kind, roleIn)
+            } ?: run { e += "players must be an array."; emptyList() }
+            val sensitive = cl["sensitive"] as? JsonObject
+            val flags = listOf("death_or_violence", "disaster_casualties", "health_of_individuals", "minors_involved", "election_candidates")
+            val sensitiveFlags = flags.filter { k -> bool(sensitive, k) ?: run { e += "sensitive.$k must be true or false."; false } }
+            if (enumOf<Confidence>(str(cl, "confidence")) == null) e += "confidence must be LOW, MEDIUM or HIGH."
+
+            // The text, against §9.8's lengths (B.3 limits) and voice rules.
+            val headline = str(tx, "headline") ?: run { e += "headline is missing."; "" }
+            val deck = str(tx, "deck") ?: run { e += "deck is missing."; "" }
+            val summary = str(tx, "summary") ?: run { e += "summary is missing."; "" }
+            val cover = if (isNull(tx, "cover_line")) null else str(tx, "cover_line")
+            val script = str(tx, "broadcast_script") ?: run { e += "broadcast_script is missing."; "" }
+            val crawl = str(tx, "crawl") ?: run { e += "crawl is missing."; "" }
+            val worldLine = str(tx, "world_line") ?: run { e += "world_line is missing."; "" }
+            val cfg = c.config
+            if (headline.length > limitInt(cfg, "headline_chars")) e += "headline is ${headline.length} characters; the limit is ${limitInt(cfg, "headline_chars")}."
+            if (Voice.wordCount(deck) > limitInt(cfg, "deck_words")) e += "deck is ${Voice.wordCount(deck)} words; the limit is ${limitInt(cfg, "deck_words")}."
+            val summaryWords = limitRange(cfg, "summary_words")
+            if (Voice.wordCount(summary) !in summaryWords) e += "summary is ${Voice.wordCount(summary)} words; it must be ${summaryWords.first} to ${summaryWords.last}."
+            if (cover != null && Voice.wordCount(cover) > limitInt(cfg, "cover_line_words")) e += "cover_line is over ${limitInt(cfg, "cover_line_words")} words."
+            val scriptSentences = limitRange(cfg, "script_sentences")
+            if (Voice.sentences(script).size !in scriptSentences) e += "broadcast_script must be ${scriptSentences.first} to ${scriptSentences.last} sentences."
+            if (Voice.wordCount(script) > limitInt(cfg, "script_words")) e += "broadcast_script is over ${limitInt(cfg, "script_words")} words."
+            if (crawl.length > limitInt(cfg, "crawl_chars")) e += "crawl is ${crawl.length} characters; the limit is ${limitInt(cfg, "crawl_chars")}."
+            if (role != null && !crawl.uppercase(Locale.ROOT).startsWith(role.label)) e += "crawl must begin with ${role.label}."
+            if (sensitiveFlags.isNotEmpty() && cover != null) e += "A sensitive story has no cover_line (§18.1)."
+
+            val figures = tx["key_figures"] as? JsonArray ?: run { e += "key_figures must be an array."; JsonArray(emptyList()) }
+            val figureRange = if (c.limited) 0..limitRange(cfg, "key_figures").last else limitRange(cfg, "key_figures")
+            if (figures.size !in figureRange) e += "key_figures must hold ${figureRange.first} to ${figureRange.last} figures."
+            figures.forEachIndexed { i, f ->
+                val fo = f as? JsonObject
+                if (str(fo, "figure").isNullOrEmpty() || str(fo, "attribution").isNullOrEmpty()) e += "key_figures[$i] needs a figure and an attribution."
+                val index = int(fo, "source_index")
+                if (index == null || c.sources.none { it.index == index }) e += "key_figures[$i] must cite a source in SOURCES."
+            }
+            val quote = if (isNull(tx, "quote")) null else tx["quote"] as? JsonObject ?: run { e += "quote must be an object or null."; null }
+            if (quote != null) {
+                if (sensitiveFlags.isNotEmpty()) e += "A sensitive story has no quote (§18.1)."
+                val text = str(quote, "text").orEmpty()
+                if (Voice.wordCount(text) > limitInt(cfg, "quote_words_max")) e += "quote is over ${limitInt(cfg, "quote_words_max")} words."
+                val source = c.sources.firstOrNull { it.index == int(quote, "source_index") }
+                fun norm(s: String) = s.lowercase(Locale.ROOT).replace(Regex("[\"“”’']"), "").replace(Regex("\\s+"), " ").trim()
+                if (source == null || text.isEmpty() || !norm(listOfNotNull(source.title, source.text).joinToString(" ")).contains(norm(text))) {
+                    e += "quote is not found word for word in the source it cites."
+                }
+                if (str(quote, "speaker").isNullOrEmpty()) e += "quote needs a speaker."
+            }
+
+            val fields = listOf("headline" to headline, "deck" to deck, "summary" to summary, "cover_line" to cover,
+                "broadcast_script" to script, "crawl" to crawl, "world_line" to worldLine)
+            fields.forEach { (name, value) -> e += Voice.words(name, value) }
+            val values = Voice.sourceValues(c.sourceTexts)
+            val figureText = figures.mapNotNull { (it as? JsonObject)?.let { fo -> listOfNotNull(str(fo, "figure"), str(fo, "label")).joinToString(" ") } }
+            val ungrounded = (fields.mapNotNull { it.second } + figureText).flatMap { Voice.ungroundedNumbers(it, values) }.distinct()
+            if (ungrounded.isNotEmpty()) e += "These numbers are not in SOURCES: ${ungrounded.joinToString(", ")} (§9.8)."
+            val names = Voice.ungroundedEntities(summary, c.sourceTexts, c.extractor)
+            if (names.isNotEmpty()) e += "The summary names what SOURCES do not: ${names.joinToString(", ")} (§9.8)."
+
+            if (e.isNotEmpty() || role == null || system == null) return Checked.fail(e.ifEmpty { listOf("The draft is incomplete.") })
+            return Checked.ok(
+                StoryDraft(
+                    role, secondary, follows, system, secondarySystems, levels[0], levels[1], levels[2], velocity,
+                    existing, newTitle, newDefinition, places, sectors.distinct(), groups, players, sensitiveFlags,
+                    headline, deck, summary, cover, script, crawl, figures, quote, worldLine,
+                ),
+            )
+        }
+
+        // ── Storing ───────────────────────────────────────────────────────────────────────────────────
+
+        fun storyId(cluster: String): String = "st-" + sha256(cluster).take(16)
+
+        fun slug(title: String): String =
+            title.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), "-").trim('-').take(60).ifEmpty { "storyline" }
+
+        fun save(store: Store, cluster: String, members: List<Member>, d: StoryDraft, unconfirmed: Boolean, big: Boolean, limited: Boolean, model: String, now: Instant) {
+            store.transaction {
+                val storyline = d.storylineId ?: run {
+                    var s = slug(d.newStorylineTitle!!)
+                    var n = 2
+                    while (store.long("SELECT COUNT(*) FROM storyline WHERE slug = ?", s) > 0) s = "${slug(d.newStorylineTitle)}-${n++}"
+                    val id = "sl-$s"
+                    store.execute(
+                        "INSERT INTO storyline (id, slug, title, definition, status, created_at) VALUES (?, ?, ?, ?, 'ACTIVE', ?)",
+                        id, s, d.newStorylineTitle, d.newStorylineDefinition, now,
+                    )
+                    id
+                }
+                val role = if (big) d.role else Corroborate.lowerRole(d.role, d.secondaryRole)
+                val raw = Magnitude.of(d.breadth, d.depth, d.durability)
+                val magnitude = if (big) raw else Corroborate.lowerMagnitude(raw)
+                // The crawl begins with the role the story publishes with.
+                val crawl = if (role == d.role) d.crawl else role.label + d.crawl.substring(minOf(d.crawl.length, d.role.label.length))
+                val first = store.string(
+                    "SELECT MIN(COALESCE(a.published_at, a.fetched_at)) FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id WHERE m.cluster_id = ?",
+                    cluster,
+                ) ?: Utc.format(now)
+                val id = storyId(cluster)
+                store.execute(
+                    """
+                    INSERT INTO story (id, cluster_id, storyline_id, status, headline, deck, summary, cover_line, broadcast_script, crawl,
+                                       world_line, key_figures, quote, primary_role, secondary_role, follows_from_id, primary_system,
+                                       secondary_systems, breadth, depth, durability, magnitude, velocity, places, sectors,
+                                       sensitive_flags, limited_source_text, unconfirmed, first_reported_at, published_at, updated_at,
+                                       model, prompt)
+                    VALUES (?, ?, ?, 'LIVE', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    id, cluster, storyline, d.headline, d.deck, d.summary, d.coverLine, d.script, crawl, d.worldLine,
+                    d.keyFigures.toString(), d.quote?.toString(), role.name, d.secondaryRole?.name, d.followsFrom, d.system.name,
+                    JsonArray(d.secondarySystems.map { JsonPrimitive(it.name) }).toString(), d.breadth, d.depth, d.durability,
+                    magnitude.name, d.velocity.name, d.places.toString(), JsonArray(d.sectors.map { JsonPrimitive(it) }).toString(),
+                    JsonArray(d.sensitiveFlags.map { JsonPrimitive(it) }).toString(), limited, unconfirmed, first, now, now,
+                    model, PROMPT.name,
+                )
+                for (m in members) {
+                    store.execute("INSERT INTO story_source (story_id, source_article_id, is_independent) VALUES (?, ?, ?)", id, m.articleId, m.independent)
+                }
+                for ((name, kind, roleIn) in d.players) {
+                    val pid = "pl-" + sha256("${kind.name}:${name.lowercase(Locale.ROOT)}").take(16)
+                    store.execute("INSERT OR IGNORE INTO player (id, name, kind) VALUES (?, ?, ?)", pid, name, kind.name)
+                    store.execute("INSERT OR IGNORE INTO story_player (story_id, player_id, role_in_story) VALUES (?, ?, ?)", id, pid, roleIn)
+                }
+                for ((slug, effect, index) in d.groups) {
+                    store.execute("INSERT OR IGNORE INTO story_group (story_id, group_slug, effect_summary, source_index) VALUES (?, ?, ?, ?)", id, slug, effect, index)
+                }
+                store.execute("UPDATE event_cluster SET story_id = ? WHERE id = ?", id, cluster)
+                store.execute("UPDATE review_task SET status = 'RESOLVED' WHERE cluster_id = ? AND status = 'OPEN'", cluster)
+            }
+        }
+
+        fun hold(store: Store, cluster: String, members: Int, kind: String, reason: String, draft: String?, now: Instant) {
+            store.transaction {
+                store.execute("UPDATE review_task SET status = 'RESOLVED' WHERE cluster_id = ? AND status = 'OPEN'", cluster)
+                store.execute(
+                    "INSERT INTO review_task (kind, cluster_id, members, created_at, reason, draft, status) VALUES (?, ?, ?, ?, ?, ?, 'OPEN')",
+                    kind, cluster, members, now, reason.take(1000), draft,
+                )
+            }
+        }
+    }
+}

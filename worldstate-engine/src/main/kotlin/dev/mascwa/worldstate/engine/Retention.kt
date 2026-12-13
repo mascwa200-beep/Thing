@@ -50,6 +50,10 @@ class RetentionCleanup : Job {
                 "source_fetches" to store.execute(
                     "DELETE FROM source_fetch WHERE article_id NOT IN (SELECT id FROM source_article)",
                 ).toLong(),
+                // A cluster the clean-up removed takes its review tasks with it.
+                "review_tasks" to store.execute(
+                    "DELETE FROM review_task WHERE cluster_id NOT IN (SELECT id FROM event_cluster)",
+                ).toLong(),
                 // A cluster the clean-up removed takes its gate verdicts with it.
                 "gate_verdicts" to store.execute(
                     "DELETE FROM gate_verdict WHERE cluster_id NOT IN (SELECT id FROM event_cluster)",

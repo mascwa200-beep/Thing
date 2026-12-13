@@ -223,8 +223,99 @@ object Migrations {
         down = listOf("DROP TABLE source_fetch"),
     )
 
+    /**
+     * Stories, storylines and the owner's review queue (§13.2, the subset Phase 2 writes). Lists are JSON
+     * text; `model` and `prompt` record what wrote each story (DAT-03). A held draft is a `review_task`, not a
+     * story, so nothing unverified can be published from this table.
+     */
+    private val V6 = Migration(
+        version = 6,
+        name = "stories",
+        up = listOf(
+            """
+            CREATE TABLE storyline (
+              id          TEXT PRIMARY KEY,
+              slug        TEXT NOT NULL UNIQUE,
+              title       TEXT NOT NULL,
+              definition  TEXT NOT NULL,
+              status      TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','QUIET')),
+              created_at  TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE story (
+              id                  TEXT PRIMARY KEY,
+              cluster_id          TEXT NOT NULL UNIQUE,
+              storyline_id        TEXT,
+              status              TEXT NOT NULL CHECK (status IN ('LIVE','CORRECTED','RETRACTED')),
+              headline            TEXT NOT NULL,
+              deck                TEXT NOT NULL,
+              summary             TEXT NOT NULL,
+              cover_line          TEXT,
+              broadcast_script    TEXT NOT NULL,
+              crawl               TEXT NOT NULL,
+              world_line          TEXT NOT NULL,
+              key_figures         TEXT NOT NULL DEFAULT '[]',
+              quote               TEXT,
+              primary_role        TEXT NOT NULL,
+              secondary_role      TEXT,
+              role_status         TEXT NOT NULL DEFAULT 'PROVISIONAL',
+              follows_from_id     TEXT,
+              primary_system      TEXT NOT NULL,
+              secondary_systems   TEXT NOT NULL DEFAULT '[]',
+              breadth             INTEGER NOT NULL CHECK (breadth BETWEEN 0 AND 3),
+              depth               INTEGER NOT NULL CHECK (depth BETWEEN 0 AND 3),
+              durability          INTEGER NOT NULL CHECK (durability BETWEEN 0 AND 3),
+              magnitude           TEXT NOT NULL CHECK (magnitude IN ('RIPPLE','WAVE','TECTONIC')),
+              velocity            TEXT NOT NULL CHECK (velocity IN ('NOW','MONTHS','YEARS','DECADES')),
+              places              TEXT NOT NULL DEFAULT '[]',
+              sectors             TEXT NOT NULL DEFAULT '[]',
+              sensitive_flags     TEXT NOT NULL DEFAULT '[]',
+              limited_source_text INTEGER NOT NULL DEFAULT 0 CHECK (limited_source_text IN (0,1)),
+              unconfirmed         INTEGER NOT NULL DEFAULT 0 CHECK (unconfirmed IN (0,1)),
+              first_reported_at   TEXT NOT NULL,
+              published_at        TEXT,
+              updated_at          TEXT NOT NULL,
+              version             INTEGER NOT NULL DEFAULT 1,
+              base_score          REAL,
+              model               TEXT NOT NULL,
+              prompt              TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX story_first_reported ON story (first_reported_at)",
+            """
+            CREATE TABLE story_source (
+              story_id          TEXT NOT NULL,
+              source_article_id TEXT NOT NULL,
+              is_independent    INTEGER NOT NULL CHECK (is_independent IN (0,1)),
+              PRIMARY KEY (story_id, source_article_id)
+            )
+            """,
+            "CREATE TABLE player (id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL)",
+            "CREATE TABLE story_player (story_id TEXT NOT NULL, player_id TEXT NOT NULL, role_in_story TEXT NOT NULL, PRIMARY KEY (story_id, player_id))",
+            "CREATE TABLE story_group (story_id TEXT NOT NULL, group_slug TEXT NOT NULL, effect_summary TEXT NOT NULL, source_index INTEGER, PRIMARY KEY (story_id, group_slug))",
+            """
+            CREATE TABLE review_task (
+              id          INTEGER PRIMARY KEY,
+              kind        TEXT NOT NULL CHECK (kind IN ('HOLD','CORROBORATION')),
+              cluster_id  TEXT NOT NULL,
+              members     INTEGER NOT NULL,
+              created_at  TEXT NOT NULL,
+              reason      TEXT NOT NULL,
+              draft       TEXT,
+              status      TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','RESOLVED'))
+            )
+            """,
+            "CREATE INDEX review_task_cluster ON review_task (cluster_id, status)",
+        ),
+        down = listOf(
+            "DROP INDEX review_task_cluster", "DROP TABLE review_task", "DROP TABLE story_group", "DROP TABLE story_player",
+            "DROP TABLE player", "DROP TABLE story_source", "DROP INDEX story_first_reported", "DROP TABLE story", "DROP TABLE storyline",
+        ),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6)
 
     val LATEST: Int get() = ALL.last().version
 

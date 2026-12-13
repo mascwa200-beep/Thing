@@ -217,6 +217,10 @@ class Cli(
         runner.run("cluster", STEP_TIMEOUT, ClusterJob(vectors))
         // Phase 2: is each settled cluster a world-changing event? Without OPENROUTER_API_KEY it says so.
         runner.run(GateJob.NAME, GateJob.TIMEOUT, GateJob(http, env["OPENROUTER_API_KEY"], sleep))
+        // Then each passed cluster's story: fetched, written and verified in this run (DEV-09, DEV-10).
+        runner.run(StoryJob.NAME, StoryJob.TIMEOUT, StoryJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
+            Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
+        })
     }
 
     /** The run's secret values, which [JobRunner] keeps out of everything it stores. */

@@ -56,7 +56,8 @@ jobs:
     # skipped before a runner starts, which bills nothing.
     if: vars.WORLD_STATE_ENABLED != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Ingest and clustering take a few minutes, the gate about two, and the story job up to twelve.
+    timeout-minutes: 45
     steps:
       # A push checks out what was pushed. A called run comes from `main`, which has no engine, so it
       # checks out the World State branch.
@@ -133,6 +134,7 @@ jobs:
           done || true
           echo "::notice title=World State ingest::$(grep -m 1 '^ingest_gdelt:' build/run.txt || echo 'no ingest line')"
           echo "::notice title=World State gate::$(grep -m 1 '^gate: ' build/run.txt || echo 'no gate line')"
+          echo "::notice title=World State stories::$(grep -m 1 '^story: ' build/run.txt || echo 'no story line')"
           grep '^probe: ' build/run.txt | while IFS= read -r line; do
             echo "::notice title=World State probe::${line#probe: }"
           done || true
