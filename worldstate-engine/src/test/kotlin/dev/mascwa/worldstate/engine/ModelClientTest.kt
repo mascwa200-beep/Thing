@@ -1,0 +1,218 @@
+package dev.mascwa.worldstate.engine
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+
+class ModelClientTest {
+
+    private val clock = MutableClock(Instant.parse("2026-12-13T09:30:00Z"))
+
+    // Shaped like an OpenRouter key, built from parts so no scanner mistakes it for one.
+    private val key = listOf("sk", "or", "v1", "0123456789abcdef".repeat(4)).joinToString("-")
+
+    private val prompt = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", 100)
+
+    private val greeting: (JsonObject) -> Checked<String> = { o ->
+        val g = (o["greeting"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        if (g.isNullOrBlank()) Checked.fail("greeting is missing") else Checked.ok(g)
+    }
+
+    private fun config(ceiling: Int? = null): EffectiveConfig {
+        if (ceiling == null) return ConfigLoader.load("staging")
+        val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
+        val models = JsonObject((staging["models"] as? JsonObject).orEmpty() + ("daily_request_ceiling" to JsonPrimitive(ceiling)))
+        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("models" to models)).toString()))
+    }
+
+    private fun client(store: Store, http: Transport, cfg: EffectiveConfig = config(), sleeps: MutableList<Long> = mutableListOf(), key: String? = this.key) =
+        ModelClient(http, key, store, cfg, clock, { sleeps += it }, job = "test-job")
+
+    private fun completion(content: String) = json(200, buildJsonObject {
+        put("choices", buildJsonArray {
+            add(buildJsonObject { put("message", buildJsonObject { put("role", "assistant"); put("content", content) }) })
+        })
+        put("usage", buildJsonObject { put("prompt_tokens", 120); put("completion_tokens", 9); put("cost", 0) })
+    }.toString())
+
+    private fun body(call: HttpCall) = Json.parseToJsonElement(call.body!!.toString(Charsets.UTF_8)).jsonObject
+    private fun modelOf(call: HttpCall) = body(call)["model"]!!.jsonPrimitive.content
+    private fun userOf(call: HttpCall) = body(call)["messages"]!!.jsonArray[1].jsonObject["content"]!!.jsonPrimitive.content
+    private fun outcomes(store: Store) = store.query("SELECT outcome FROM model_call ORDER BY id") { it.getString(1) }
+
+    @Test
+    fun theTiersModelAnswersAndTheRequestIsRecorded() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            val net = FakeTransport { completion("{\"greeting\": \"hello\"}") }
+            val answer = client(store, net, cfg).ask(prompt, "INPUT TEXT", greeting) as Answer.Ok
+            assertEquals(listOf("hello", main, 1), listOf(answer.value, answer.model, answer.attempts))
+            assertEquals(listOf(main), net.calls.map { modelOf(it) })
+            val row = store.query(
+                "SELECT job, prompt, model, http_status, outcome, valid, prompt_tokens, completion_tokens, cost_usd, note FROM model_call",
+            ) { r -> listOf(r.getString(1), r.getString(2), r.getString(3), r.getInt(4), r.getString(5), r.getInt(6), r.getLong(7), r.getLong(8), r.getDouble(9), r.getString(10)) }
+            assertEquals(listOf(listOf("test-job", "prompt.test.v1", main, 200, "ANSWERED", 1, 120L, 9L, 0.0, null)), row)
+            // The house rules go first, the task and input after them, and JSON is asked for.
+            val sent = body(net.calls[0])
+            assertEquals(Prompts.HOUSE_RULES, sent["messages"]!!.jsonArray[0].jsonObject["content"]!!.jsonPrimitive.content)
+            assertEquals("json_object", sent["response_format"]!!.jsonObject["type"]!!.jsonPrimitive.content)
+            assertTrue(userOf(net.calls[0]).startsWith(prompt.task) && userOf(net.calls[0]).contains("INPUT TEXT"))
+        }
+    }
+
+    @Test
+    fun aBusyModelHandsOnToTheNextOne() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            val net = FakeTransport { call ->
+                if (modelOf(call) == main) json(429, "{\"error\":{\"message\":\"rate-limited upstream\"}}") else completion("{\"greeting\": \"hi\"}")
+            }
+            val answer = client(store, net, cfg).ask(prompt, "x", greeting) as Answer.Ok
+            assertEquals(cfg.models().getValue("fast"), answer.model)
+            assertEquals(listOf("BUSY", "ANSWERED"), outcomes(store))
+        }
+    }
+
+    // F-01: a 2xx is not an answer; only content is.
+    @Test
+    fun anEmptyCompletionIsNotAnAnswer() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            val net = FakeTransport { call -> if (modelOf(call) == main) completion("") else completion("{\"greeting\": \"hi\"}") }
+            val answer = client(store, net, cfg).ask(prompt, "x", greeting) as Answer.Ok
+            assertEquals(listOf(cfg.models().getValue("fast"), 1), listOf(answer.model, answer.attempts))
+            assertEquals(listOf("EMPTY", "ANSWERED"), outcomes(store))
+        }
+    }
+
+    // §14.13: one retry, with the validation errors appended.
+    @Test
+    fun aRefusedAnswerIsAskedForOnceMoreWithTheReasons() {
+        migratedStore().use { store ->
+            var n = 0
+            val net = FakeTransport { n++; completion(if (n == 1) "{\"greet\": \"x\"}" else "{\"greeting\": \"hello\"}") }
+            val answer = client(store, net).ask(prompt, "x", greeting) as Answer.Ok
+            assertEquals(listOf("hello", 2), listOf(answer.value, answer.attempts))
+            assertFalse(userOf(net.calls[0]).contains("REFUSED"))
+            assertTrue(userOf(net.calls[1]).contains("YOUR PREVIOUS ANSWER WAS REFUSED") && userOf(net.calls[1]).contains("- greeting is missing"))
+            assertEquals(listOf(0, 1), store.query("SELECT valid FROM model_call ORDER BY id") { it.getInt(1) })
+            assertEquals("greeting is missing", store.string("SELECT note FROM model_call WHERE valid = 0"))
+        }
+    }
+
+    @Test
+    fun aSecondRefusalIsAFailureNotAThirdRequest() {
+        migratedStore().use { store ->
+            val net = FakeTransport { completion("{\"greet\": \"x\"}") }
+            val answer = client(store, net).ask(prompt, "x", greeting) as Answer.Failed
+            assertEquals(2, answer.attempts)
+            assertEquals(2, net.calls.size)
+            assertTrue(answer.reason, answer.reason.contains("greeting is missing"))
+        }
+    }
+
+    @Test
+    fun whenNoModelAnswersItPausesOnceThenGivesUp() {
+        migratedStore().use { store ->
+            val net = FakeTransport { json(429, "busy") }
+            val sleeps = mutableListOf<Long>()
+            val answer = client(store, net, sleeps = sleeps).ask(prompt, "x", greeting) as Answer.Failed
+            assertTrue(answer.reason, answer.reason.startsWith("No model answered"))
+            // Three distinct free models (escalation repeats strongest), walked twice.
+            assertEquals(3 * ModelClient.ROUNDS, net.calls.size)
+            assertEquals(listOf(ModelClient.PAUSE_MS), sleeps)
+        }
+    }
+
+    @Test
+    fun aRefusedKeyStopsAtOnce() {
+        migratedStore().use { store ->
+            val net = FakeTransport { json(401, "{\"error\":{\"message\":\"No auth credentials found\"}}") }
+            val answer = client(store, net).ask(prompt, "x", greeting) as Answer.Failed
+            assertEquals(1, net.calls.size)
+            assertTrue(answer.reason, answer.reason.contains("refused the key"))
+        }
+    }
+
+    // Counted per UTC day: yesterday's requests do not count against today's ceiling.
+    @Test
+    fun theDaysCeilingIsKept() {
+        migratedStore().use { store ->
+            val insert = "INSERT INTO model_call (at, job, prompt, model, outcome) VALUES (?, 'earlier', 'prompt.test.v1', 'm:free', 'ANSWERED')"
+            repeat(3) { store.execute(insert, "2026-12-12T23:59:59Z") }
+            store.execute(insert, "2026-12-13T00:00:00Z")
+            val net = FakeTransport { completion("{\"greeting\": \"hello\"}") }
+            val client = client(store, net, config(ceiling = 2))
+            assertTrue(client.ask(prompt, "x", greeting) is Answer.Ok)
+            val refused = client.ask(prompt, "x", greeting) as Answer.Failed
+            assertTrue(refused.reason, refused.reason.contains("ceiling of 2"))
+            assertEquals(1, net.calls.size)
+            assertEquals(2L, ModelClient.usedToday(store, clock.instant()))
+        }
+    }
+
+    // The state file is a public release asset, so nothing stored may carry the key.
+    @Test
+    fun theKeyNeverReachesTheRecord() {
+        migratedStore().use { store ->
+            val net = FakeTransport { json(500, "upstream said: Bearer $key was rejected") }
+            val answer = client(store, net).ask(prompt, "x", greeting) as Answer.Failed
+            val notes = store.query("SELECT note FROM model_call") { it.getString(1) }
+            assertEquals(6, notes.size)
+            assertTrue(notes.all { it.contains("upstream said") && !it.contains(key) })
+            assertFalse(answer.reason.contains(key))
+        }
+    }
+
+    @Test
+    fun withoutAKeyNothingIsSent() {
+        migratedStore().use { store ->
+            for (missing in listOf(null, "  ")) {
+                val answer = client(store, NoNetwork, key = missing).ask(prompt, "x", greeting) as Answer.Failed
+                assertEquals("OPENROUTER_API_KEY is not set.", answer.reason)
+            }
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM model_call"))
+        }
+    }
+
+    // Free models often wrap the object in a code fence or a sentence.
+    @Test
+    fun aFencedOrWrappedObjectIsStillRead() {
+        migratedStore().use { store ->
+            val net = FakeTransport { completion("Here is the record:\n```json\n{\"greeting\": \"hello\"}\n```") }
+            assertEquals("hello", (client(store, net).ask(prompt, "x", greeting) as Answer.Ok).value)
+        }
+        assertNull(ModelClient.jsonObjectIn("no object here"))
+        assertNull(ModelClient.jsonObjectIn("[1, 2]"))
+        assertNull(ModelClient.jsonObjectIn("{\"a\": }"))
+    }
+
+    // Every tier's chain is its own model first, then the others once each.
+    @Test
+    fun eachTierAsksItsOwnModelFirst() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val m = cfg.models()
+            val c = client(store, NoNetwork, cfg)
+            assertEquals(listOf(m["fast"], m["main"], m["strongest"]), c.chain(Tier.FAST))
+            assertEquals(listOf(m["main"], m["fast"], m["strongest"]), c.chain(Tier.MAIN))
+            assertEquals(listOf(m["strongest"], m["fast"], m["main"]), c.chain(Tier.STRONGEST))
+        }
+    }
+}

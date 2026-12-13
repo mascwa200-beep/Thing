@@ -82,7 +82,7 @@ class ReleasePublisher(
     private fun headers(json: Boolean = false): Map<String, String> = buildMap {
         put("Authorization", "Bearer $token")
         put("Accept", "application/vnd.github+json")
-        put("X-GitHub-Api-Version", GitHubModelsProbe.API_VERSION)
+        put("X-GitHub-Api-Version", GITHUB_API_VERSION)
         if (json) put("Content-Type", "application/json")
     }
 

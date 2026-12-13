@@ -4,6 +4,8 @@
   "_models": "DEV-05 (O-11 'Free'): OpenRouter's free models, under the owner's key in the repository secret OPENROUTER_API_KEY, which only the workflow reads; no key ships in the app (G-01). A free model's ID ends in ':free' and its paid twin has the same name without it, so while the daily stop is US$0 the engine refuses any model without that suffix. These four are provisional, picked on 2026-11-30 from the 10 free models in OpenRouter's public catalogue. Free models come and go and carry their own rate limits, so Phase 2 measures each one against the golden set, and adds a probe that checks they still exist, before anything relies on them. Only public news text is ever sent to them (G-10).",
   "models": {
     "provider": "openrouter",
+    "_daily_request_ceiling": "Requests a day production may send (ModelClient counts them in model_call, UTC). OpenRouter allows 1,000 free requests a day per account once credits are bought, and staging shares the key, so production takes 700 and staging 150, leaving room for probes.",
+    "daily_request_ceiling": 700,
     "fast": "google/gemma-4-26b-a4b-it:free",
     "main": "google/gemma-4-31b-it:free",
     "strongest": "nvidia/nemotron-3-ultra-550b-a55b:free",

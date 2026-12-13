@@ -121,10 +121,6 @@ class HealthRun(
         ): (EffectiveConfig) -> List<ProbeResult> = { config ->
             val models = config.models()
             val modelProbes = when (models["provider"]) {
-                "github-models" -> GitHubModelsProbe(http, token).run(
-                    models = listOf(models.getValue("fast"), models.getValue("main")),
-                    inference = config.probeInference,
-                )
                 "openrouter" -> OpenRouterProbe(http, env["OPENROUTER_API_KEY"]).run(
                     models = listOf("fast", "main", "strongest", "escalation").map { models.getValue(it) },
                     inference = config.probeInference,

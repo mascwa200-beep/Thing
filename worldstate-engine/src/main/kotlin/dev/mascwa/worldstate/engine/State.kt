@@ -135,7 +135,7 @@ class StateCarrier(
     private fun headers() = mapOf(
         "Authorization" to "Bearer $token",
         "Accept" to "application/vnd.github+json",
-        "X-GitHub-Api-Version" to GitHubModelsProbe.API_VERSION,
+        "X-GitHub-Api-Version" to GITHUB_API_VERSION,
     )
 
     companion object {

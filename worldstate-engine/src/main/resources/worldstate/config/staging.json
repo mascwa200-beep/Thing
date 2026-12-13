@@ -10,6 +10,9 @@
   "_health": "Staging runs on a push, a few times a day at most, so it can afford the inference probe: two of the free tier's daily requests, which is what measures the real limits.",
   "health": { "probe_inference": true },
 
+  "_models": "Staging's share of the account's 1,000 free requests a day; production takes 700 (owner.json).",
+  "models": { "daily_request_ceiling": 150 },
+
   "_flags": "G-09: one flag per phase. Phase 0 ships nothing to readers, so every phase is off.",
   "flags": {
     "ingestion": false,

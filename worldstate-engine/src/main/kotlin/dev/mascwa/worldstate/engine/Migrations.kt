@@ -141,8 +141,37 @@ object Migrations {
         down = listOf("ALTER TABLE source_article DROP COLUMN tone"),
     )
 
+    /**
+     * Every model request (Phase 2): which prompt asked which model, what came back, the tokens and the
+     * cost, which is US$0 for the free models. [ModelClient] counts today's rows against the day's ceiling.
+     */
+    private val V3 = Migration(
+        version = 3,
+        name = "model_call",
+        up = listOf(
+            """
+            CREATE TABLE model_call (
+              id                INTEGER PRIMARY KEY,
+              at                TEXT NOT NULL,
+              job               TEXT NOT NULL,
+              prompt            TEXT NOT NULL,
+              model             TEXT NOT NULL,
+              http_status       INTEGER,
+              outcome           TEXT NOT NULL CHECK (outcome IN ('ANSWERED','EMPTY','BUSY','REFUSED','ERROR','NO_ANSWER')),
+              valid             INTEGER CHECK (valid IN (0, 1)),
+              prompt_tokens     INTEGER,
+              completion_tokens INTEGER,
+              cost_usd          REAL NOT NULL DEFAULT 0 CHECK (cost_usd >= 0),
+              note              TEXT
+            )
+            """,
+            "CREATE INDEX model_call_at ON model_call(at)",
+        ),
+        down = listOf("DROP INDEX model_call_at", "DROP TABLE model_call"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2)
+    val ALL: List<Migration> = listOf(V1, V2, V3)
 
     val LATEST: Int get() = ALL.last().version
 

@@ -6,6 +6,9 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 
+/** GitHub's REST API version, sent with every request to GitHub. */
+internal const val GITHUB_API_VERSION = "2022-11-28"
+
 /** One HTTP request, as the engine describes it. Bodies are bytes because release assets are uploaded raw. */
 class HttpCall(
     val method: String,

@@ -35,7 +35,7 @@ class RetentionTest {
 
             val record = cleanup(store)
             assertEquals(JobStatus.OK, record.status)
-            assertEquals(mapOf("articles" to 2L, "clusters" to 1L, "job_runs" to 0L), record.counts)
+            assertEquals(mapOf("articles" to 2L, "clusters" to 1L, "job_runs" to 0L, "model_calls" to 0L), record.counts)
             assertEquals(listOf("old-story", "recent"), ids(store, "source_article"))
             assertEquals(listOf("c-recent", "c-story", "c-story-bare"), ids(store, "event_cluster"))
             assertEquals(2L, store.long("SELECT COUNT(*) FROM cluster_member"))
@@ -78,6 +78,22 @@ class RetentionTest {
             cleanup(store)
             assertEquals(0L, store.long("SELECT COUNT(*) FROM source_article"))
             assertEquals(0L, store.long("PRAGMA freelist_count"))
+        }
+    }
+
+    // Model requests are kept five weeks (35 days to the second), so a month of free-tier use can be read back.
+    @Test
+    fun modelRequestsGoAfterFiveWeeks() {
+        migratedStore().use { store ->
+            for ((id, at) in listOf(1L to "2026-11-07T09:59:59Z", 2L to "2026-11-07T10:00:00Z", 3L to "2026-12-12T09:00:00Z")) {
+                store.execute(
+                    "INSERT INTO model_call (id, at, job, prompt, model, outcome) VALUES (?, ?, 'gate', 'prompt.gate.v1', 'm:free', 'ANSWERED')",
+                    id, at,
+                )
+            }
+            val record = cleanup(store)
+            assertEquals(1L, record.counts["model_calls"])
+            assertEquals(listOf(2L, 3L), store.query("SELECT id FROM model_call ORDER BY id") { it.getLong(1) })
         }
     }
 

@@ -46,6 +46,10 @@ class RetentionCleanup : Job {
                     "DELETE FROM job_run WHERE started_at < ? AND status <> 'RUNNING'",
                     runsBefore,
                 ).toLong(),
+                "model_calls" to store.execute(
+                    "DELETE FROM model_call WHERE at < ?",
+                    now.minus(MODEL_LOG_RETENTION),
+                ).toLong(),
             )
         }
         if (counts.values.any { it > 0 }) store.execute("VACUUM")
@@ -54,6 +58,9 @@ class RetentionCleanup : Job {
 
     companion object {
         const val NAME = "retention_cleanup"
+
+        /** Model requests are kept five weeks: long enough to read a month of free-tier use back. */
+        val MODEL_LOG_RETENTION: Duration = Duration.ofDays(35)
 
         /** 12.4. */
         val TIMEOUT: Duration = Duration.ofMinutes(15)

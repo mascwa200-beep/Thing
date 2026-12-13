@@ -1,0 +1,255 @@
+package dev.mascwa.worldstate.engine
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+
+/** The model tiers of §14.1, by their keys in `models` (DEV-05: OpenRouter's free models). */
+enum class Tier(val key: String) { FAST("fast"), MAIN("main"), STRONGEST("strongest") }
+
+/**
+ * One prompt of Chapter 14. [name] (`prompt.gate.v1`) is what DAT-03 asks every output to carry, and
+ * what each `model_call` row records, so a change of wording can be traced to the results it gave.
+ */
+class Prompt(val id: String, val version: Int, val tier: Tier, val task: String, val maxTokens: Int) {
+    val name: String get() = "prompt.$id.v$version"
+}
+
+/** What a task made of a model's JSON: the value, or every reason it was refused (§14.13). */
+class Checked<out T> private constructor(private val held: T?, val errors: List<String>) {
+    val passed: Boolean get() = errors.isEmpty()
+
+    @Suppress("UNCHECKED_CAST")
+    val value: T get() = if (passed) held as T else throw IllegalStateException("refused: $errors")
+
+    companion object {
+        fun <T> ok(value: T): Checked<T> = Checked(value, emptyList())
+        fun fail(errors: List<String>): Checked<Nothing> = Checked(null, errors.ifEmpty { listOf("The answer was refused.") })
+        fun fail(error: String): Checked<Nothing> = fail(listOf(error))
+    }
+}
+
+/** The end of one [ModelClient.ask]. */
+sealed interface Answer<out T> {
+    /** [model] gave [value]; [attempts] is 1, or 2 after the one retry. */
+    class Ok<T>(val value: T, val model: String, val attempts: Int) : Answer<T>
+
+    /** Nothing usable. The caller sends the item to its fallback: HOLD, skip, AMBIGUOUS or discard (§14.13). */
+    class Failed(val reason: String, val attempts: Int) : Answer<Nothing>
+}
+
+/**
+ * The engine's one way to ask a model (Phase 2).
+ *
+ * Rules it keeps, each held by a test:
+ * - **Free only while the stop is US\$0.** Config validation already refuses a model without `:free`
+ *   (DEV-05); the chain filters again, so nothing paid is ever called by mistake.
+ * - **A busy model hands on.** A free model is often rate-limited upstream (429); one busy model says
+ *   nothing about the others, so each attempt walks the tier's chain, pauses once, and walks it again.
+ *   A refused key (401 or 403) stops at once, because no other model will take it either.
+ * - **A 2xx is not an answer (F-01).** Only non-empty content holding one JSON object is read.
+ * - **One retry (§14.13).** An answer the task refuses is asked for again once, with the reasons; a second
+ *   refusal is a [Answer.Failed], never a third request.
+ * - **The day's ceiling.** Every request is a `model_call` row, and none is sent once today's rows (UTC)
+ *   reach `models.daily_request_ceiling`. OpenRouter allows 1,000 free requests a day per account once
+ *   credits are bought; staging and production share the key, so each has its own ceiling under that.
+ * - **No secret in the record.** Notes are excerpts with the key taken out (the state file is public).
+ */
+class ModelClient(
+    private val http: Transport,
+    private val key: String?,
+    private val store: Store,
+    private val config: EffectiveConfig,
+    private val clock: Clock,
+    private val sleep: (Long) -> Unit,
+    private val job: String,
+) {
+    /** Requests this client sent, for its job's counts. */
+    var requests: Long = 0
+        private set
+
+    fun <T> ask(prompt: Prompt, input: String, read: (JsonObject) -> Checked<T>): Answer<T> {
+        if (key.isNullOrBlank()) return Answer.Failed("OPENROUTER_API_KEY is not set.", 0)
+        val chain = chain(prompt.tier)
+        if (chain.isEmpty()) return Answer.Failed("No free model is configured, and the daily stop is US\$0.", 0)
+        var errors: List<String> = emptyList()
+        for (attempt in 1..2) {
+            val user = if (attempt == 1) firstText(prompt, input) else retryText(prompt, input, errors)
+            when (val got = complete(prompt, chain, user)) {
+                is Completion.None -> return Answer.Failed(got.reason, attempt)
+                is Completion.Text -> {
+                    val obj = jsonObjectIn(got.text)
+                    val checked: Checked<T> = if (obj == null) {
+                        Checked.fail("The answer was not one JSON object.")
+                    } else {
+                        try {
+                            read(obj)
+                        } catch (e: Exception) {
+                            Checked.fail("The answer could not be read (${e::class.simpleName}).")
+                        }
+                    }
+                    store.execute(
+                        "UPDATE model_call SET valid = ?, note = ? WHERE id = ?",
+                        if (checked.passed) 1 else 0,
+                        if (checked.passed) null else excerpt(checked.errors.joinToString("; "), key, NOTE_LIMIT),
+                        got.callId,
+                    )
+                    if (checked.passed) return Answer.Ok(checked.value, got.model, attempt)
+                    errors = checked.errors
+                }
+            }
+        }
+        return Answer.Failed("Refused twice: ${excerpt(errors.joinToString("; "), key, NOTE_LIMIT)}", 2)
+    }
+
+    /** The tier's model first, then the other configured ones, free only while the stop is US$0. */
+    internal fun chain(tier: Tier): List<String> {
+        val models = config.models()
+        val stop = config.double("budget", "stop_usd_per_day")
+        val ordered = listOfNotNull(models[tier.key]) + Tier.entries.mapNotNull { models[it.key] }
+        return ordered.distinct().filter { stop > 0.0 || it.endsWith(":free") }
+    }
+
+    private sealed interface Completion {
+        class Text(val text: String, val model: String, val callId: Long) : Completion
+        class None(val reason: String) : Completion
+    }
+
+    private fun complete(prompt: Prompt, chain: List<String>, user: String): Completion {
+        val tried = ArrayList<String>()
+        for (round in 0 until ROUNDS) {
+            if (round > 0) sleep(PAUSE_MS)
+            for (model in chain) {
+                val ceiling = ceiling(config)
+                if (usedToday(store, Instant.now(clock)) >= ceiling) {
+                    return Completion.None("Today's ceiling of $ceiling model requests is used up.")
+                }
+                val sent = send(model, prompt, user)
+                when {
+                    sent.text != null -> return Completion.Text(sent.text, model, sent.callId)
+                    sent.status == 401 || sent.status == 403 ->
+                        return Completion.None("OpenRouter refused the key (${sent.status}).")
+                    else -> tried += "$model ${sent.status ?: "no answer"}"
+                }
+            }
+        }
+        return Completion.None("No model answered: ${tried.joinToString(", ")}.")
+    }
+
+    private class Sent(val status: Int?, val text: String?, val callId: Long)
+
+    private fun send(model: String, prompt: Prompt, user: String): Sent {
+        val body = buildJsonObject {
+            put("model", model)
+            put("temperature", 0)
+            put("max_tokens", prompt.maxTokens)
+            putJsonObject("response_format") { put("type", "json_object") }
+            put("messages", buildJsonArray {
+                add(buildJsonObject { put("role", "system"); put("content", Prompts.HOUSE_RULES) })
+                add(buildJsonObject { put("role", "user"); put("content", user) })
+            })
+        }
+        val call = HttpCall(
+            "POST", CHAT_URL,
+            mapOf("Authorization" to "Bearer $key", "Accept" to "application/json", "Content-Type" to "application/json"),
+            body.toString().toByteArray(),
+        )
+        requests++
+        val answer = try {
+            http.send(call)
+        } catch (e: Exception) {
+            null
+        }
+        val root = answer?.let { runCatching { Json.parseToJsonElement(it.text()) as? JsonObject }.getOrNull() }
+        val content = runCatching {
+            val choice = (root!!["choices"] as JsonArray)[0] as JsonObject
+            ((choice["message"] as JsonObject)["content"] as? JsonPrimitive)?.contentOrNull
+        }.getOrNull()?.trim()
+        val text = content.takeIf { answer != null && answer.ok && !it.isNullOrEmpty() }
+        val usage = root?.get("usage") as? JsonObject
+        val outcome = when {
+            answer == null -> "NO_ANSWER"
+            text != null -> "ANSWERED"
+            answer.ok -> "EMPTY"
+            answer.status == 429 -> "BUSY"
+            answer.status in 400..499 -> "REFUSED"
+            else -> "ERROR"
+        }
+        val note = when {
+            text != null -> null
+            answer == null -> "OpenRouter did not answer."
+            else -> excerpt(answer.text(), key, NOTE_LIMIT)
+        }
+        val id = store.transaction {
+            store.execute(
+                """
+                INSERT INTO model_call (at, job, prompt, model, http_status, outcome, prompt_tokens, completion_tokens, cost_usd, note)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                Instant.now(clock), job, prompt.name, model, answer?.status, outcome,
+                usage?.get("prompt_tokens")?.jsonPrimitive?.longOrNull,
+                usage?.get("completion_tokens")?.jsonPrimitive?.longOrNull,
+                (usage?.get("cost") as? JsonPrimitive)?.doubleOrNull?.coerceAtLeast(0.0) ?: 0.0,
+                note,
+            )
+            store.long("SELECT last_insert_rowid()")
+        }
+        return Sent(answer?.status, text, id)
+    }
+
+    private fun firstText(prompt: Prompt, input: String): String =
+        "${prompt.task}\n\nINPUT\n$input\n\nReturn only the JSON object the task describes."
+
+    private fun retryText(prompt: Prompt, input: String, errors: List<String>): String =
+        firstText(prompt, input) + "\n\nYOUR PREVIOUS ANSWER WAS REFUSED, FOR THESE REASONS:\n" +
+            errors.joinToString("\n") { "- $it" } + "\nReturn a corrected JSON object only."
+
+    companion object {
+        const val CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
+
+        /** Walks of the chain per attempt, with [PAUSE_MS] between them. */
+        const val ROUNDS = 2
+        const val PAUSE_MS = 10_000L
+        const val NOTE_LIMIT = 300
+
+        /**
+         * Used when `models.daily_request_ceiling` is unset: OpenRouter's free allowance for an account that
+         * has never bought credits, the smallest it could be.
+         */
+        const val DEFAULT_CEILING = 50
+
+        fun ceiling(config: EffectiveConfig): Int =
+            config.at("models", "daily_request_ceiling")?.jsonPrimitive?.intOrNull?.takeIf { it >= 0 } ?: DEFAULT_CEILING
+
+        /** Requests recorded since the start of today, UTC. */
+        fun usedToday(store: Store, now: Instant): Long {
+            val midnight = now.atZone(ZoneOffset.UTC).toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant()
+            return store.long("SELECT COUNT(*) FROM model_call WHERE at >= ?", midnight)
+        }
+
+        /**
+         * The one JSON object in a completion. Free models often wrap it in a code fence or a sentence, so
+         * this takes the text from the first `{` to the last `}` and parses only that.
+         */
+        internal fun jsonObjectIn(text: String): JsonObject? {
+            val start = text.indexOf('{')
+            val end = text.lastIndexOf('}')
+            if (start < 0 || end <= start) return null
+            return runCatching { Json.parseToJsonElement(text.substring(start, end + 1)) as? JsonObject }.getOrNull()
+        }
+    }
+}
