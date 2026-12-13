@@ -21,6 +21,9 @@ enum class WorldSystem {
 
 enum class Confidence { LOW, MEDIUM, HIGH }
 
+/** One article as the gate sees it (§14.3): outlet, tier, time and title, never a lead or text (DEV-07). */
+class GateArticle(val outlet: String?, val tier: String?, val publishedAt: String?, val title: String?)
+
 /** One gate verdict, as §14.3's output type defines it. */
 class GateVerdict(
     val clusterId: String,
@@ -60,7 +63,7 @@ class GateJob(private val http: Transport, private val key: String?, private val
         val due = due(store, config, now)
         if (due.isEmpty()) return JobResult(skipped = "No cluster is waiting for the gate.")
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
-        val perRequest = setting(config, "gate_clusters_per_request", 10)
+        val perRequest = perRequest(config)
         val maxRequests = setting(config, "gate_requests_per_run", 12)
         var gated = 0L
         var passed = 0L
@@ -87,7 +90,7 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 is Answer.Failed -> {
                     refused++
                     context.log("gate: a batch of ${batch.size} was left for the next run: ${answer.reason}")
-                    if (answer.reason.startsWith("Today's ceiling") || answer.reason.startsWith("OpenRouter refused the key")) break
+                    if (endsTheRun(answer.reason)) break
                 }
             }
         }
@@ -143,6 +146,13 @@ class GateJob(private val http: Transport, private val key: String?, private val
         private fun setting(config: EffectiveConfig, name: String, fallback: Int): Int =
             config.at("pipeline", name)?.jsonPrimitive?.intOrNull?.takeIf { it > 0 } ?: fallback
 
+        /** Clusters in one request (`pipeline.gate_clusters_per_request`). */
+        fun perRequest(config: EffectiveConfig): Int = setting(config, "gate_clusters_per_request", 10)
+
+        /** A failure no later batch of this run can avoid: the day's ceiling is reached, or the key was refused. */
+        fun endsTheRun(reason: String): Boolean =
+            reason.startsWith("Today's ceiling") || reason.startsWith("OpenRouter refused the key")
+
         /** Clusters waiting for a verdict, newest first. */
         fun due(store: Store, config: EffectiveConfig, now: Instant): List<Due> {
             val settled = now.minus(Duration.ofMinutes(setting(config, "gate_settle_minutes", 60).toLong()))
@@ -172,25 +182,32 @@ class GateJob(private val http: Transport, private val key: String?, private val
         }
 
         /** The batch as the prompt's CLUSTERS: each cluster's newest titles, with outlet, tier and date. */
-        fun input(store: Store, batch: List<Due>): String = buildJsonObject {
+        fun input(store: Store, batch: List<Due>): String = inputOf(batch.map { it.id to articles(store, it.id) })
+
+        /** A cluster's newest articles, at most [TITLES_PER_CLUSTER], as the gate sees them. */
+        fun articles(store: Store, clusterId: String): List<GateArticle> = store.query(
+            """
+            SELECT a.outlet_domain, a.tier, a.published_at, a.title
+            FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
+            WHERE m.cluster_id = ?
+            ORDER BY a.published_at DESC, a.id LIMIT ?
+            """,
+            clusterId, TITLES_PER_CLUSTER,
+        ) { r -> GateArticle(r.getString(1), r.getString(2), r.getString(3), r.getString(4)) }
+
+        /**
+         * CLUSTERS as the prompt reads it. The live gate and its golden set ([GoldenGateJob]) both build their
+         * requests here, so the set measures the prompt exactly as it is deployed (LLM-10).
+         */
+        fun inputOf(clusters: List<Pair<String, List<GateArticle>>>): String = buildJsonObject {
             put("CLUSTERS", buildJsonArray {
-                for (c in batch) add(buildJsonObject {
-                    put("id", c.id)
+                for ((id, articles) in clusters) add(buildJsonObject {
+                    put("id", id)
                     put("articles", buildJsonArray {
-                        store.query(
-                            """
-                            SELECT a.outlet_domain, a.tier, a.published_at, a.title
-                            FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
-                            WHERE m.cluster_id = ?
-                            ORDER BY a.published_at DESC, a.id LIMIT ?
-                            """,
-                            c.id, TITLES_PER_CLUSTER,
-                        ) { r ->
-                            buildJsonObject {
-                                put("outlet", r.getString(1)); put("tier", r.getString(2))
-                                put("published_at", r.getString(3)); put("title", r.getString(4))
-                            }
-                        }.forEach { add(it) }
+                        for (a in articles) add(buildJsonObject {
+                            put("outlet", a.outlet); put("tier", a.tier)
+                            put("published_at", a.publishedAt); put("title", a.title)
+                        })
                     })
                 })
             })

@@ -1,0 +1,236 @@
+package dev.mascwa.worldstate.engine
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+
+class GoldenTest {
+
+    private val now = Instant.parse("2026-12-13T12:00:00Z")
+    private val clock = MutableClock(now)
+    private val key = listOf("sk", "or", "v1", "0123456789abcdef".repeat(4)).joinToString("-")
+
+    /** Staging, with [golden] laid over its golden section and [models] over its models. */
+    private fun config(golden: Map<String, JsonElement> = emptyMap(), models: Map<String, JsonElement> = emptyMap()): EffectiveConfig {
+        val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
+        val g = JsonObject((staging["golden"] as? JsonObject).orEmpty() + golden)
+        val m = JsonObject((staging["models"] as? JsonObject).orEmpty() + models)
+        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("golden" to g) + ("models" to m)).toString()))
+    }
+
+    /** [n] one-article cases; case i is world-changing when [positive] says so. */
+    private fun set(n: Int, reviewed: Boolean = false, positive: (Int) -> Boolean = { it % 4 == 0 }) = GateSet(
+        "test-set", reviewed,
+        (1..n).map { i -> GateCase("c$i", listOf(GateArticle("outlet$i.example", "TIER_2", "2026-12-13T08:00:00Z", "Title of c$i")), positive(i)) },
+    )
+
+    /** A model that gives every cluster in the request a verdict; those [passing] names pass. */
+    private fun answering(passing: Set<String>) = FakeTransport { call ->
+        val user = Json.parseToJsonElement(call.body!!.toString(Charsets.UTF_8)).jsonObject["messages"]!!.jsonArray[1]
+            .jsonObject["content"]!!.jsonPrimitive.content
+        val clusters = Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject["CLUSTERS"]!!.jsonArray
+        val verdicts = buildJsonArray {
+            for (c in clusters) {
+                val id = c.jsonObject["id"]!!.jsonPrimitive.content
+                add(buildJsonObject {
+                    put("cluster_id", id); put("is_world_changing", id in passing); put("confidence", "MEDIUM")
+                    put("reason", "One sentence."); put("suggested_system", "POWER_GOVERNANCE")
+                    put("looks_tectonic", false); put("is_opinion", false)
+                })
+            }
+        }
+        json(200, buildJsonObject {
+            put("choices", buildJsonArray {
+                add(buildJsonObject { put("message", buildJsonObject { put("content", buildJsonObject { put("verdicts", verdicts) }.toString()) }) })
+            })
+        }.toString())
+    }
+
+    private fun golden(store: Store, net: Transport, set: GateSet?, cfg: EffectiveConfig = config(), k: String? = key) {
+        JobRunner(store, cfg, clock, null).run(GoldenGateJob.NAME, GoldenGateJob.TIMEOUT, GoldenGateJob(net, k, {}) { set })
+    }
+
+    private fun counts(s: dev.mascwa.worldstate.payload.GoldenSummary) =
+        listOf(s.truePositives, s.falsePositives, s.falseNegatives, s.trueNegatives)
+
+    @Test
+    fun theBundledSetHoldsTwoHundredClustersAsTheGateReadsThem() {
+        val set = GoldenGateJob.load()!!
+        assertEquals("gate-v1", set.name)
+        assertEquals(200, set.cases.size)
+        assertEquals(200, set.cases.map { it.id }.toSet().size)
+        assertTrue(set.cases.all { it.articles.size in 1..8 })
+        // F-02: headlines only, never article text.
+        assertTrue(set.cases.flatMap { it.articles }.all { it.title!!.length < 300 && '\n' !in it.title!! })
+        // A real sample of the stream holds both kinds.
+        assertTrue(set.cases.count { it.worldChanging } in 1 until 200)
+    }
+
+    @Test
+    fun aMalformedSetIsRefusedRatherThanTrimmed() {
+        fun doc(cases: String, reviewed: String = "false") = """{"set":"s","reviewed":$reviewed,"cases":[$cases]}"""
+        val article = """{"outlet":"o.example","tier":"TIER_1","published_at":"2026-12-13T08:00:00Z","title":"A title"}"""
+        val ok = """{"id":"a","world_changing":true,"articles":[$article]}"""
+        assertEquals(1, GateSet.parse(doc(ok)).cases.size)
+        val bad = listOf(
+            doc(""),
+            doc("$ok,$ok"),
+            doc(ok.replace("true", "\"yes\"")),
+            doc(ok.replace(",\"title\":\"A title\"", "")),
+            doc(ok.replace("[$article]", "[" + List(9) { article }.joinToString(",") + "]")),
+            doc(ok, reviewed = "\"no\""),
+        )
+        for (text in bad) assertThrows(text, IllegalArgumentException::class.java) { GateSet.parse(text) }
+    }
+
+    @Test
+    fun precisionAndRecallCountOnlyTheAnsweredCases() {
+        val reference = mapOf("a" to true, "b" to true, "c" to false, "d" to false, "e" to true)
+        val s = BinaryScore.of(reference, mapOf("a" to true, "b" to false, "c" to true, "d" to false, "x" to true))
+        assertEquals(listOf(1, 1, 1, 1), listOf(s.truePositives, s.falsePositives, s.falseNegatives, s.trueNegatives))
+        // "e" has no answer and "x" is not in the reference: neither counts.
+        assertEquals(4, s.answered)
+        assertEquals(0.5, s.precision!!, 1e-9)
+        assertEquals(0.5, s.recall!!, 1e-9)
+        // Nothing called yes leaves no precision, rather than a division by zero.
+        assertNull(BinaryScore.of(reference, mapOf("a" to false)).precision)
+    }
+
+    @Test
+    fun aSetFileOfTheseFieldsReproducesTheLiveGatesRequest() {
+        migratedStore().use { store ->
+            store.insertCluster("k1", "2026-12-13T09:00:00Z", "2026-12-13T10:00:00Z")
+            store.insertArticle("k1-a", "Older title", "older.example", "2026-12-13T09:00:00Z")
+            store.insertArticle("k1-b", "Newer title", "newer.example", "2026-12-13T10:00:00Z")
+            store.insertMember("k1", "k1-a", "SEED", "2026-12-13T09:00:00Z")
+            store.insertMember("k1", "k1-b", "SIMILAR", "2026-12-13T10:00:00Z")
+            val live = GateJob.input(store, listOf(GateJob.Due("k1", 2)))
+            val fromFile = GateJob.inputOf(
+                listOf(
+                    "k1" to listOf(
+                        GateArticle("newer.example", "TIER_3", "2026-12-13T10:00:00Z", "Newer title"),
+                        GateArticle("older.example", "TIER_3", "2026-12-13T09:00:00Z", "Older title"),
+                    ),
+                ),
+            )
+            assertEquals(live, fromFile)
+        }
+    }
+
+    @Test
+    fun goldenSetsRunOnlyWhereGoldenRunIsOn() {
+        migratedStore().use { store ->
+            val net = answering(emptySet())
+            val production = ConfigLoader.load("production")
+            golden(store, net, set(12), production)
+            assertEquals(0, net.calls.size)
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM golden_run"))
+            assertNull(GoldenGateJob.summary(store, production, set(12)))
+            // And without a key, staging sends nothing either.
+            golden(store, net, set(12), k = null)
+            assertEquals(0, net.calls.size)
+        }
+    }
+
+    @Test
+    fun everyCaseIsAnsweredOnceAndTheAnswersAreKept() {
+        migratedStore().use { store ->
+            val net = answering(setOf("c1", "c4", "c8", "c12"))
+            golden(store, net, set(12))
+            assertEquals(2, net.calls.size)
+            assertEquals(12L, store.long("SELECT COUNT(*) FROM golden_prediction"))
+            golden(store, net, set(12))
+            assertEquals("a complete run asks nothing again", 2, net.calls.size)
+            val s = GoldenGateJob.summary(store, config(), set(12))!!
+            assertEquals(listOf(3, 1, 0, 8), counts(s))
+            assertEquals(0.75, s.precision!!, 1e-9)
+            assertEquals(1.0, s.recall!!, 1e-9)
+            assertFalse("precision is under its target", s.meets)
+            assertTrue(GoldenGateJob.line(s).endsWith("precision 0.75 (target 0.80), recall 1.00 (target 0.70), BELOW target (§21.2)."))
+        }
+    }
+
+    @Test
+    fun aRunIsBoundedAndTheNextRunCarriesOn() {
+        migratedStore().use { store ->
+            val net = answering(setOf("c4", "c8", "c12"))
+            val cfg = config(golden = mapOf("requests_per_run" to JsonPrimitive(1)))
+            golden(store, net, set(12), cfg)
+            assertEquals(1, net.calls.size)
+            val partial = GoldenGateJob.summary(store, cfg, set(12))!!
+            assertEquals(10, partial.answered)
+            // Every answer so far is right, but a score on part of the set meets nothing.
+            assertEquals(listOf(2, 0, 0, 8), counts(partial))
+            assertFalse(partial.meets)
+            assertTrue(GoldenGateJob.line(partial).endsWith("10 of 12 answered, so the score waits for the rest."))
+            golden(store, net, set(12), cfg)
+            assertEquals(2, net.calls.size)
+            val whole = GoldenGateJob.summary(store, cfg, set(12))!!
+            assertEquals(12, whole.answered)
+            assertTrue(whole.meets)
+        }
+    }
+
+    @Test
+    fun theDaysCeilingEndsTheRun() {
+        migratedStore().use { store ->
+            val net = answering(emptySet())
+            golden(store, net, set(25), config(models = mapOf("daily_request_ceiling" to JsonPrimitive(1))))
+            assertEquals(1, net.calls.size)
+            // Three batches: the second meets the ceiling, and the third is not tried.
+            assertEquals(1L, JobRunner.latest(store).single { it.job == GoldenGateJob.NAME }.counts["refused_batches"])
+        }
+    }
+
+    @Test
+    fun aNewModelIsANewRun() {
+        migratedStore().use { store ->
+            val net = answering(emptySet())
+            golden(store, net, set(12))
+            golden(store, net, set(12), config(models = mapOf("fast" to JsonPrimitive("other/model-x:free"))))
+            assertEquals(4, net.calls.size)
+            assertEquals(2L, store.long("SELECT COUNT(*) FROM golden_run"))
+        }
+    }
+
+    @Test
+    fun theOwnersCorrectionsAreRescoredWithoutARequest() {
+        migratedStore().use { store ->
+            val net = answering(setOf("c4", "c8", "c12"))
+            golden(store, net, set(12))
+            val corrected = set(12, reviewed = true) { it % 4 == 0 || it == 1 }
+            assertEquals("verdicts are not inputs", set(12).inputs, corrected.inputs)
+            val s = GoldenGateJob.summary(store, config(), corrected)!!
+            assertEquals(2, net.calls.size)
+            assertEquals(listOf(3, 0, 1, 8), counts(s))
+            assertTrue(s.meets)
+            assertEquals(
+                "golden test-set (owner-reviewed reference): prompt.gate.v1 on ${s.model}, 12 of 12 answered: " +
+                    "precision 1.00 (target 0.80), recall 0.75 (target 0.70), meets both targets.",
+                GoldenGateJob.line(s),
+            )
+            // A changed headline is a changed input: those answers do not carry over.
+            val retitled = GateSet("test-set", true, corrected.cases.map { c ->
+                if (c.id != "c1") c else GateCase(c.id, listOf(GateArticle("outlet1.example", "TIER_2", "2026-12-13T08:00:00Z", "Another title")), c.worldChanging)
+            })
+            assertNotEquals(corrected.inputs, retitled.inputs)
+            assertEquals(0, GoldenGateJob.summary(store, config(), retitled)!!.answered)
+        }
+    }
+}

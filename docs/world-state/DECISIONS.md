@@ -456,6 +456,37 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   re-tagging (Phase 7).
 - **Reversible.** The floor is configuration; setting it to 0.82 restores §9.3's band exactly.
 
+### DEV-12 · 2026-12-13 · §21.2, TST-02, TST-03, LLM-10 (Phase 2: golden sets on free models)
+- **The gate set.** `worldstate-engine/src/main/resources/worldstate/golden/gate-v1.json` holds 200
+  clusters with the reference verdict on each. They are a seeded random sample (seed 20261213) of the 505
+  clusters staging's gate had judged by 13 December.
+  - Each cluster carries exactly what the gate reads: outlet, tier, time and title of its newest eight
+    articles. These are headlines only (F-02).
+  - Claude Code drafted the verdicts without seeing the gate's, and wrote its reasoning on the close calls.
+  - The owner corrects them on a private review page. The file says `"reviewed": false` until then, and
+    every score names the reference it used.
+- **Where and when it runs.** Staging only (`golden.run`). It runs once for each pair of prompt version and
+  the tier's configured model, so a new pair runs again (TST-03).
+  - A run sends at most `golden.requests_per_run` requests (20), inside staging's daily ceiling, and the
+    next run carries on.
+  - Each answer is kept (`golden_prediction`, migration V7), and is scored against the current reference
+    at every run. A corrected reference is therefore rescored without a request.
+  - The request is built by the live gate's own function (`GateJob.inputOf`), so the set measures the
+    prompt as deployed.
+- **Reported.** The run prints a `golden` line, shown as a workflow annotation, and the manifest's
+  `pipeline.golden` carries the counts, precision, recall and §21.2's targets (80% and 70%).
+- **First reading, before the owner's review.** These were the verdicts staging had already stored for
+  the 200 clusters (`prompt.gate.v1`; 442 of its verdicts that day from Muse Ember, 70 from Nemotron
+  Ultra). Against the draft they scored precision 0.71 and recall 0.67, both under target.
+  - The gate is stricter than the draft on run-ups to a concluded deal, and on the US state cyberattacks.
+  - It passes local energy projects and funding pledges that the draft does not.
+- **Not yet.**
+  - Production does not wait for a golden score before it uses a new prompt version: it calls the branch's
+    workflow, so a prompt change reaches it at its next hourly run. The gate only decides which clusters
+    are written, and every story still passes §9.8's checks.
+  - The story sets (role, system, magnitude, grounding and voice; 100 stories each) follow once
+    production has written 100 stories.
+
 ---
 
 ## Log (append-only, newest last)
@@ -481,3 +512,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-13 | P2.2, the gate, ran on staging for the first time. 421 clusters were waiting; it judged 30, and 4 passed (the Canada–India trade deal three times, and a single-source ceasefire report at LOW confidence). Both Gemma models answered 429 at once, and every later request went straight to Nemotron Ultra. But Nemotron took about 50 seconds a request and stopped at the 3,000-token limit on six batches of nine, spending it on reasoning, so the JSON was cut off. Fixes (P2.2b): requests carry a reasoning effort (the gate asks for low); a cut-off answer is noted and its one retry gets twice the budget; the gate's budget is 6,000 tokens; the fast tier moves to `meta/muse-ember-1.1:free`, the newest free model with JSON output (all 11 free models are reasoning models). DEV-08 and DEV-09 recorded. |
 | 2026-12-13 | P2.4 wrote its first story on staging: an Unconfirmed FORESHADOWING WAVE on the US–India trade talks. Its first draft was refused (a 249-word summary, and an unsourced "two"), and the retry passed. Four single-Tier-3 clusters were held without a model request. Production's hourly schedule had not fired since #484 merged with `[skip ci]`, so the workflow was disabled and re-enabled to register it again (no push to `main`). |
 | 2026-12-13 | P2.5: the run publishes `v1.ticker.json` (light cards, highest §3.4 score first) and `v1.stories.json` (the window's stories in full, with their sources as headlines and links). That is two files, not one per story as §12.5's API would serve, because a release would otherwise gain hundreds of assets uploaded every run (a DEV-03 mapping). Each story stores its base score, M × (1 + ρ), and the phone applies recency. The manifest gains a `pipeline` summary for the console. In the app, News ▸ World State lists the written stories, and each opens in place to read in full; clusters without a story stay below. The console shows the pipeline and the review queue. |
+| 2026-12-13 | P2.6 starts: the gate's golden set (200 clusters, drafted labels) and its runner, which staging runs once per prompt version and model. DEV-12 recorded. The owner's correction page is private; the reference stays the draft until the owner finishes it. |

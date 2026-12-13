@@ -113,6 +113,8 @@ class Cli(
                 IngestSummary.lines(store).forEach { out.println(it) }
                 ClusterSummary.lines(store).forEach { out.println(it) }
                 out.println(GateJob.summary(store, config, Instant.now(clock)))
+                val golden = listOfNotNull(GoldenGateJob.summary(store, config, GoldenGateJob.load()))
+                golden.forEach { out.println(GoldenGateJob.line(it)) }
                 // The run's one time, carried by every payload it publishes (see HealthRun.build).
                 val runAt = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS)
                 val stories = StoryPayload.stories(store, config, runAt)
@@ -132,7 +134,7 @@ class Cli(
                     clusters = ClusterPayload.build(store, config.environment, runAt),
                     stories = stories,
                     ticker = StoryPayload.ticker(stories, config, runAt),
-                    pipeline = StoryPayload.pipeline(store, config, runAt),
+                    pipeline = StoryPayload.pipeline(store, config, runAt).copy(golden = golden),
                     schema = Migrations.version(store),
                     articles = store.long("SELECT COUNT(*) FROM source_article"),
                     clusterCount = store.long("SELECT COUNT(*) FROM event_cluster"),
@@ -238,6 +240,8 @@ class Cli(
         runner.run(StoryJob.NAME, StoryJob.TIMEOUT, StoryJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
             Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
         })
+        // P2.6: the gate's golden set, re-run for each new prompt version or configured model (TST-03), staging only.
+        runner.run(GoldenGateJob.NAME, GoldenGateJob.TIMEOUT, GoldenGateJob(http, env["OPENROUTER_API_KEY"], sleep, GoldenGateJob::load))
     }
 
     /** The run's secret values, which [JobRunner] keeps out of everything it stores. */

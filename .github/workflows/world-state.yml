@@ -135,6 +135,10 @@ jobs:
           echo "::notice title=World State ingest::$(grep -m 1 '^ingest_gdelt:' build/run.txt || echo 'no ingest line')"
           echo "::notice title=World State gate::$(grep -m 1 '^gate: ' build/run.txt || echo 'no gate line')"
           echo "::notice title=World State stories::$(grep -m 1 '^story: ' build/run.txt || echo 'no story line')"
+          # Only staging runs the golden sets (P2.6), so production prints no golden line.
+          grep '^golden ' build/run.txt | while IFS= read -r line; do
+            echo "::notice title=World State golden::${line#golden }"
+          done || true
           grep '^probe: ' build/run.txt | while IFS= read -r line; do
             echo "::notice title=World State probe::${line#probe: }"
           done || true

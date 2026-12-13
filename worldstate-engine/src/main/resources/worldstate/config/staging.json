@@ -13,6 +13,9 @@
   "_models": "Staging's share of the account's 1,000 free requests a day; production takes 700 (owner.json).",
   "models": { "daily_request_ceiling": 150 },
 
+  "_golden": "P2.6 (§21.2, TST-03): staging runs the golden sets, once for each prompt version and configured model, at most requests_per_run requests a run inside its own ceiling, carrying on in the next run. Production's requests are for stories, so production leaves golden off.",
+  "golden": { "run": true, "requests_per_run": 20 },
+
   "_flags": "G-09: one flag per phase. Phase 0 ships nothing to readers, so every phase is off.",
   "flags": {
     "ingestion": false,

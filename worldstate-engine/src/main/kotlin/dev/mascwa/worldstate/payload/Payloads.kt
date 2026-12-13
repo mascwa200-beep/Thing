@@ -366,6 +366,30 @@ data class ReviewItem(
     @SerialName("created_at") val createdAt: String,
 )
 
+/**
+ * A golden set's score for the prompt as deployed and the tier's configured model (§21.2, TST-03): the counts
+ * against the reference, and the targets. [reviewed] is false while the reference is Claude Code's draft.
+ */
+@Serializable
+data class GoldenSummary(
+    val set: String,
+    val reviewed: Boolean,
+    val prompt: String,
+    val model: String,
+    val cases: Int,
+    val answered: Int,
+    @SerialName("true_positives") val truePositives: Int,
+    @SerialName("false_positives") val falsePositives: Int,
+    @SerialName("false_negatives") val falseNegatives: Int,
+    @SerialName("true_negatives") val trueNegatives: Int,
+    val precision: Double? = null,
+    val recall: Double? = null,
+    @SerialName("precision_target") val precisionTarget: Double,
+    @SerialName("recall_target") val recallTarget: Double,
+    /** Every case answered, and both targets met. */
+    val meets: Boolean,
+)
+
 @Serializable
 data class PipelineSummary(
     val gate: GateSummary,
@@ -374,4 +398,6 @@ data class PipelineSummary(
     @SerialName("review_open") val reviewOpen: Long,
     /** The newest open tasks, at most twenty; [reviewOpen] counts them all. */
     val review: List<ReviewItem>,
+    /** Where golden sets run (staging): each set's score for the deployed prompt. */
+    val golden: List<GoldenSummary> = emptyList(),
 )

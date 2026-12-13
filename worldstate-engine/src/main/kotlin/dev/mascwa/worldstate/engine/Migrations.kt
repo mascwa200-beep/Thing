@@ -314,8 +314,41 @@ object Migrations {
         ),
     )
 
+    /**
+     * Phase 2 · P2.6: golden-set runs (§21.2, TST-03). A run is one prompt version and one configured model on
+     * one set's inputs; its answers are kept per case, so a corrected reference is rescored without a request.
+     */
+    private val V7 = Migration(
+        version = 7,
+        name = "golden_runs",
+        up = listOf(
+            """
+            CREATE TABLE golden_run (
+              id          INTEGER PRIMARY KEY,
+              set_name    TEXT NOT NULL,
+              inputs      TEXT NOT NULL,
+              prompt      TEXT NOT NULL,
+              model       TEXT NOT NULL,
+              started_at  TEXT NOT NULL,
+              UNIQUE (set_name, inputs, prompt, model)
+            )
+            """,
+            """
+            CREATE TABLE golden_prediction (
+              run_id   INTEGER NOT NULL REFERENCES golden_run(id),
+              case_id  TEXT NOT NULL,
+              passed   INTEGER NOT NULL,
+              model    TEXT NOT NULL,
+              at       TEXT NOT NULL,
+              PRIMARY KEY (run_id, case_id)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE golden_prediction", "DROP TABLE golden_run"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7)
 
     val LATEST: Int get() = ALL.last().version
 

@@ -130,13 +130,7 @@ class ModelClient(
         return Answer.Failed("Refused twice: ${excerpt(errors.joinToString("; "), key, NOTE_LIMIT)}", 2)
     }
 
-    /** The tier's model first, then the other configured ones, free only while the stop is US$0. */
-    internal fun chain(tier: Tier): List<String> {
-        val models = config.models()
-        val stop = config.double("budget", "stop_usd_per_day")
-        val ordered = listOfNotNull(models[tier.key]) + Tier.entries.mapNotNull { models[it.key] }
-        return ordered.distinct().filter { stop > 0.0 || it.endsWith(":free") }
-    }
+    internal fun chain(tier: Tier): List<String> = chain(config, tier)
 
     private sealed interface Completion {
         class Text(val text: String, val model: String, val callId: Long, val cutOff: Boolean) : Completion
@@ -258,6 +252,14 @@ class ModelClient(
          * has never bought credits, the smallest it could be.
          */
         const val DEFAULT_CEILING = 50
+
+        /** The tier's model first, then the other configured ones, free only while the stop is US$0. */
+        fun chain(config: EffectiveConfig, tier: Tier): List<String> {
+            val models = config.models()
+            val stop = config.double("budget", "stop_usd_per_day")
+            val ordered = listOfNotNull(models[tier.key]) + Tier.entries.mapNotNull { models[it.key] }
+            return ordered.distinct().filter { stop > 0.0 || it.endsWith(":free") }
+        }
 
         fun ceiling(config: EffectiveConfig): Int =
             config.at("models", "daily_request_ceiling")?.jsonPrimitive?.intOrNull?.takeIf { it >= 0 } ?: DEFAULT_CEILING

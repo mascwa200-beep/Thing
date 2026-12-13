@@ -1,0 +1,238 @@
+package dev.mascwa.worldstate.engine
+
+import dev.mascwa.worldstate.payload.GoldenSummary
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import java.security.MessageDigest
+import java.time.Duration
+import java.util.Locale
+
+/** One case of the gate's golden set: a cluster's articles as the gate saw them, and the reference verdict. */
+class GateCase(val id: String, val articles: List<GateArticle>, val worldChanging: Boolean)
+
+/**
+ * The gate's golden set (§21.2: 200 clusters, scored on precision and recall for "world-changing").
+ *
+ * - **Who answers.** Claude Code drafts the labels, the owner corrects them, and the corrected file is the
+ *   reference (TST-02). [reviewed] says which one this is, and every score says so too.
+ * - **What it holds.** Headlines, outlets, tiers and times only (F-02), exactly as the gate receives them.
+ * - **[inputs]** fingerprints the ids and articles, not the verdicts. A corrected reference keeps the answers
+ *   already given; a changed input is a new run.
+ */
+class GateSet(val name: String, val reviewed: Boolean, val cases: List<GateCase>) {
+
+    val reference: Map<String, Boolean> get() = cases.associate { it.id to it.worldChanging }
+
+    val inputs: String get() = sha256(GateJob.inputOf(cases.map { it.id to it.articles })).take(16)
+
+    companion object {
+        /** The gate set drawn on 2026-12-13 (`resources/worldstate/golden/gate-v1.json`). */
+        const val GATE_V1 = "gate-v1"
+
+        /** At most as many articles as the gate reads per cluster. */
+        private const val MAX_ARTICLES = 8
+
+        /** Reads a set strictly: a malformed case is an error, never a case quietly left out. */
+        fun parse(text: String): GateSet {
+            val root = Json.parseToJsonElement(text) as? JsonObject ?: throw IllegalArgumentException("A golden set is a JSON object.")
+            val name = root.string("set") ?: throw IllegalArgumentException("The set has no name.")
+            val reviewed = (root["reviewed"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+                ?: throw IllegalArgumentException("$name: reviewed must be true or false.")
+            val list = root["cases"] as? JsonArray ?: throw IllegalArgumentException("$name: cases must be an array.")
+            require(list.isNotEmpty()) { "$name has no cases." }
+            val seen = HashSet<String>()
+            val cases = list.mapIndexed { i, e ->
+                val o = e as? JsonObject ?: throw IllegalArgumentException("$name: case $i is not an object.")
+                val id = o.string("id") ?: throw IllegalArgumentException("$name: case $i has no id.")
+                require(seen.add(id)) { "$name: $id appears twice." }
+                val verdict = (o["world_changing"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+                    ?: throw IllegalArgumentException("$name: $id has no world_changing verdict.")
+                val articles = (o["articles"] as? JsonArray ?: throw IllegalArgumentException("$name: $id has no articles.")).map { a ->
+                    val ao = a as? JsonObject ?: throw IllegalArgumentException("$name: $id has an article that is not an object.")
+                    GateArticle(
+                        ao.string("outlet") ?: throw IllegalArgumentException("$name: $id has an article with no outlet."),
+                        ao.string("tier") ?: throw IllegalArgumentException("$name: $id has an article with no tier."),
+                        ao.string("published_at") ?: throw IllegalArgumentException("$name: $id has an article with no time."),
+                        ao.string("title") ?: throw IllegalArgumentException("$name: $id has an article with no title."),
+                    )
+                }
+                require(articles.size in 1..MAX_ARTICLES) { "$name: $id has ${articles.size} articles; the gate reads 1 to $MAX_ARTICLES." }
+                GateCase(id, articles, verdict)
+            }
+            return GateSet(name, reviewed, cases)
+        }
+
+        /** A set bundled with the engine, or null when there is none of that name. */
+        fun bundled(name: String): GateSet? =
+            GateSet::class.java.getResourceAsStream("/worldstate/golden/$name.json")?.use { parse(it.readBytes().toString(Charsets.UTF_8)) }
+
+        private fun JsonObject.string(key: String): String? =
+            (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+
+        private fun sha256(s: String): String =
+            MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+    }
+}
+
+/** Agreement on one yes-or-no question against a reference: §21.2's precision and recall. */
+class BinaryScore(val truePositives: Int, val falsePositives: Int, val falseNegatives: Int, val trueNegatives: Int) {
+
+    val answered: Int get() = truePositives + falsePositives + falseNegatives + trueNegatives
+
+    /** Of the cases called yes, the share that are yes; null when none was called yes. */
+    val precision: Double? get() = (truePositives + falsePositives).takeIf { it > 0 }?.let { truePositives.toDouble() / it }
+
+    /** Of the cases that are yes, the share called yes; null when the reference holds none. */
+    val recall: Double? get() = (truePositives + falseNegatives).takeIf { it > 0 }?.let { truePositives.toDouble() / it }
+
+    companion object {
+        /** Counts only the cases both sides answer: a case with no answer is neither right nor wrong. */
+        fun of(reference: Map<String, Boolean>, predicted: Map<String, Boolean>): BinaryScore {
+            var tp = 0
+            var fp = 0
+            var fn = 0
+            var tn = 0
+            for ((id, truth) in reference) {
+                val call = predicted[id] ?: continue
+                when {
+                    call && truth -> tp++
+                    call -> fp++
+                    truth -> fn++
+                    else -> tn++
+                }
+            }
+            return BinaryScore(tp, fp, fn, tn)
+        }
+    }
+}
+
+/**
+ * Runs the gate's golden set through the gate prompt as deployed, and keeps every answer (TST-03, LLM-10).
+ *
+ * - **Where.** Only where `golden.run` is on, which is staging. Production's daily requests are for
+ *   stories.
+ * - **When.** Once for each pair of prompt version and the tier's configured model. A new prompt version
+ *   or a new model is a new pair, so the set runs again.
+ * - **Bounded.** A run sends at most `golden.requests_per_run` requests, inside the day's ceiling, and
+ *   the next run carries on from the cases still unanswered.
+ * - **Scored every run.** The kept answers are scored against the current reference, so the owner's
+ *   corrections are rescored without a request.
+ */
+class GoldenGateJob(
+    private val http: Transport,
+    private val key: String?,
+    private val sleep: (Long) -> Unit,
+    private val load: () -> GateSet?,
+) : Job {
+
+    override fun run(context: JobContext): JobResult {
+        val config = context.config
+        if (!enabled(config)) return JobResult(skipped = "Golden sets run only where golden.run is on (staging).")
+        val set = load() ?: return JobResult(skipped = "No gate golden set is bundled.")
+        if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
+        val model = ModelClient.chain(config, GateJob.PROMPT.tier).firstOrNull()
+            ?: return JobResult(skipped = "No free model is configured, and the daily stop is US\$0.")
+        val store = context.store
+        val run = open(store, set, model, context)
+        val answered = answers(store, run).keys
+        val waiting = set.cases.filter { it.id !in answered }
+        val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
+        var predicted = 0L
+        var refused = 0L
+        for (batch in waiting.chunked(GateJob.perRequest(config)).take(requestsPerRun(config))) {
+            if (context.expired()) break
+            val ids = batch.map { it.id }.toSet()
+            when (val answer = client.ask(GateJob.PROMPT, GateJob.inputOf(batch.map { it.id to it.articles }), { GateJob.read(it, ids) })) {
+                is Answer.Ok -> store.transaction {
+                    for (v in answer.value) {
+                        store.execute(
+                            "INSERT OR IGNORE INTO golden_prediction (run_id, case_id, passed, model, at) VALUES (?, ?, ?, ?, ?)",
+                            run, v.clusterId, v.passed, answer.model, context.now(),
+                        )
+                        predicted++
+                    }
+                }
+                is Answer.Failed -> {
+                    refused++
+                    context.log("golden: a batch of ${batch.size} was left for the next run: ${answer.reason}")
+                    if (GateJob.endsTheRun(answer.reason)) break
+                }
+            }
+        }
+        return JobResult(
+            sortedMapOf(
+                "cases" to set.cases.size.toLong(), "answered" to answered.size + predicted, "predicted" to predicted,
+                "refused_batches" to refused, "requests" to client.requests,
+            ),
+        )
+    }
+
+    companion object {
+        const val NAME = "golden_gate"
+
+        /** Twenty batches of ten on a slow free model, with room for the retries. */
+        val TIMEOUT: Duration = Duration.ofMinutes(10)
+
+        /** §21.2's targets for the gate set. */
+        const val PRECISION_TARGET = 0.80
+        const val RECALL_TARGET = 0.70
+
+        private const val REQUESTS_PER_RUN = 20
+
+        fun load(): GateSet? = GateSet.bundled(GateSet.GATE_V1)
+
+        fun enabled(config: EffectiveConfig): Boolean = config.boolean("golden", "run", default = false)
+
+        fun requestsPerRun(config: EffectiveConfig): Int =
+            config.at("golden", "requests_per_run")?.jsonPrimitive?.intOrNull?.takeIf { it > 0 } ?: REQUESTS_PER_RUN
+
+        private fun open(store: Store, set: GateSet, model: String, context: JobContext): Long {
+            store.execute(
+                "INSERT OR IGNORE INTO golden_run (set_name, inputs, prompt, model, started_at) VALUES (?, ?, ?, ?, ?)",
+                set.name, set.inputs, GateJob.PROMPT.name, model, context.now(),
+            )
+            return find(store, set, model)!!
+        }
+
+        private fun find(store: Store, set: GateSet, model: String): Long? = store.query(
+            "SELECT id FROM golden_run WHERE set_name = ? AND inputs = ? AND prompt = ? AND model = ?",
+            set.name, set.inputs, GateJob.PROMPT.name, model,
+        ) { it.getLong(1) }.firstOrNull()
+
+        private fun answers(store: Store, run: Long): Map<String, Boolean> =
+            store.query("SELECT case_id, passed FROM golden_prediction WHERE run_id = ?", run) { it.getString(1) to (it.getInt(2) == 1) }.toMap()
+
+        /** The set's score for the deployed prompt and the tier's model, or null where golden sets do not run. */
+        fun summary(store: Store, config: EffectiveConfig, set: GateSet?): GoldenSummary? {
+            if (set == null || !enabled(config)) return null
+            val model = ModelClient.chain(config, GateJob.PROMPT.tier).firstOrNull() ?: return null
+            val score = BinaryScore.of(set.reference, find(store, set, model)?.let { answers(store, it) }.orEmpty())
+            val complete = score.answered == set.cases.size
+            return GoldenSummary(
+                set = set.name, reviewed = set.reviewed, prompt = GateJob.PROMPT.name, model = model,
+                cases = set.cases.size, answered = score.answered,
+                truePositives = score.truePositives, falsePositives = score.falsePositives,
+                falseNegatives = score.falseNegatives, trueNegatives = score.trueNegatives,
+                precision = score.precision, recall = score.recall,
+                precisionTarget = PRECISION_TARGET, recallTarget = RECALL_TARGET,
+                meets = complete && (score.precision ?: 0.0) >= PRECISION_TARGET && (score.recall ?: 0.0) >= RECALL_TARGET,
+            )
+        }
+
+        /** The run's golden line, which the workflow shows as an annotation. */
+        fun line(s: GoldenSummary): String {
+            val head = "golden ${s.set} (${if (s.reviewed) "owner-reviewed" else "draft"} reference): ${s.prompt} on ${s.model}, " +
+                "${s.answered} of ${s.cases} answered"
+            if (s.answered < s.cases) return "$head, so the score waits for the rest."
+            fun pct(d: Double?) = d?.let { String.format(Locale.ROOT, "%.2f", it) } ?: "none"
+            val verdict = if (s.meets) "meets both targets" else "BELOW target (§21.2)"
+            return "$head: precision ${pct(s.precision)} (target ${pct(s.precisionTarget)}), " +
+                "recall ${pct(s.recall)} (target ${pct(s.recallTarget)}), $verdict."
+        }
+    }
+}
