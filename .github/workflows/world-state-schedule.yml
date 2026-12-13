@@ -10,8 +10,11 @@ name: World State (production)
 # The off switch is staging's: set the repository variable WORLD_STATE_ENABLED to false.
 # When the World State branch reaches `main`, `uses:` becomes ./.github/workflows/world-state.yml.
 #
-# ⚠️ android-build.yml on `main` does not ignore this file, and a build of `main` publishes an older LCARS
-# to the phone, so a commit that changes only this file carries [skip ci].
+# ⚠️ A commit that changes this file must NOT carry [skip ci]. GitHub then never registers the schedule:
+# #484 merged with it, and the hourly run never fired, not even after the workflow was disabled and
+# enabled again. But android-build.yml on `main` does not ignore this file, and a build of `main`
+# publishes an older LCARS to the phone. So cancel the android-build run such a commit starts on `main`,
+# at once: it publishes only after its slow steps, which take tens of minutes.
 on:
   schedule:
     # Hourly, away from the top of the hour, when GitHub's scheduler is busiest.
