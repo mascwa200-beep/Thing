@@ -336,18 +336,27 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **A 2xx is not an answer.** The retired service answered `200 "OK"` to everything, so a probe
     needs a real completion.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
-  - **Production runs hourly** (minute 23) from `world-state-schedule.yml` on `main` (#484, U-07). It
-    calls `world-state.yml@claude/world-state` with `environment: production`, publishes to `world-state`
-    and keeps its state on `world-state-data`. `schedule:` and `workflow_dispatch` run only from `main`.
+  - **Production runs hourly as a chain** (U-09, #486). `world-state-schedule.yml` on `main` calls
+    `world-state.yml@claude/world-state` with `environment: production`, publishes to `world-state` and
+    keeps its state on `world-state-data`.
+    - Its `next` job waits on the `world-state-hourly` environment's 55-minute timer, then dispatches the
+      workflow again. A manual dispatch starts the chain.
+    - ⚠️ GitHub's `schedule:` never fired for it, because this repo's scheduled runs start hours late, so
+      the cron is only a backstop.
+    - A change to that file may carry `[skip ci]`; without the skip, android-build builds `main`.
+    - This session's proxy refuses the environments API.
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
 - **Status.** Phase 0 is done. Phase 1 started on 2026-12-12, with both keys added.
   - Done so far: ingestion from GDELT's 15-minute files (DEV-07), clustering (DEV-06, calibrated on a
     day of files), the state file carried between runs (S6), the owner console skeleton (S7), and World
     State in News (S7b: a tab after Breaking, a band atop Breaking, the console opened from the tab; the
     app reads the public `v1.*.json` with no key). The Guardian stays off until its terms are read.
-  - S8: hourly production started 2026-12-12 23:28 UTC (#484). Next: the 48-hour run (to about
-    2026-12-14 23:30 UTC), a spot-check of 100 clusters (at least 90 right), then production's
-    `ingestion` flag (G-09).
+  - S8: the schedule (#484, #485) never fired; production ran only by hand (12-12 23:28, 12-13 07:18), so the
+    chain replaces it (U-09). Next: the 48-hour run, timed from the chain's first run; a spot-check of 100
+    clusters (at least 90 right); then production's `ingestion` flag (G-09).
+  - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
+    the gate's golden set and its runner). Next: the owner's golden review, the story golden sets, then
+    P2.7.
 
 ## Open items
 
