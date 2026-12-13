@@ -2,6 +2,7 @@ package dev.mascwa.pulse.feature.worldstate
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.mascwa.pulse.data.worldstate.StoriesFeed
 import dev.mascwa.pulse.data.worldstate.WorldStateRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +25,12 @@ class WorldStateNewsViewModel(private val repository: WorldStateRepository) : Vi
         val expanded: Set<String> = emptySet(),
         /** Whether the clusters only one outlet reported are listed too. */
         val showSingles: Boolean = false,
+        /** The written story opened in place, by id; one at a time. */
+        val opened: String? = null,
+        /** The stories in full, read the first time one is opened. */
+        val stories: StoriesFeed? = null,
+        val storiesNote: String? = null,
+        val storiesLoading: Boolean = false,
     )
 
     private val _state = MutableStateFlow(UiState())
@@ -48,4 +55,25 @@ class WorldStateNewsViewModel(private val repository: WorldStateRepository) : Vi
     fun expand(id: String) = _state.update { it.copy(expanded = it.expanded + id) }
 
     fun toggleSingles() = _state.update { it.copy(showSingles = !it.showSingles) }
+
+    /**
+     * Opens a written story in place, or closes it when it is already open. Its full text comes from
+     * `v1.stories.json`, which is read the first time and again only when a newer run has published.
+     */
+    fun open(id: String) {
+        if (_state.value.opened == id) {
+            _state.update { it.copy(opened = null) }
+            return
+        }
+        _state.update { it.copy(opened = id) }
+        val feed = _state.value.feed ?: return
+        val have = _state.value.stories
+        val run = WorldStateRepository.manifestOf(feed.manifest)?.generatedAt
+        if (have != null && have.generatedAt != null && have.generatedAt == run) return
+        _state.update { it.copy(storiesLoading = true) }
+        viewModelScope.launch {
+            val (stories, note) = repository.stories(feed)
+            _state.update { it.copy(storiesLoading = false, stories = stories ?: it.stories, storiesNote = note) }
+        }
+    }
 }

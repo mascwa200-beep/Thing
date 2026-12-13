@@ -123,6 +123,8 @@ data class Manifest(
     val jobs: List<JobSummary> = emptyList(),
     /** The state file the run carried. Null from a health-only run, which carries none. */
     val state: StateSummary? = null,
+    /** Phase 2's pipeline, for the console: the gate's day, model use, live stories and the review queue. */
+    val pipeline: PipelineSummary? = null,
 )
 
 /** One job's newest run, as `job_run` recorded it (ARC-13). */
@@ -211,4 +213,165 @@ data class Flags(
     @SerialName("generated_at") val generatedAt: String,
     /** In build order, every phase present: a phase missing from the configuration is reported as off. */
     val phases: Map<String, Boolean>,
+)
+
+const val STORIES_NAME = "v1.stories.json"
+const val TICKER_NAME = "v1.ticker.json"
+
+/** One article a story was written from: its headline and link, never its text (F-02). */
+@Serializable
+data class StorySourceItem(
+    val title: String,
+    val url: String,
+    val outlet: String,
+    val tier: String,
+    @SerialName("published_at") val publishedAt: String? = null,
+    /** False for a copy of another member (PIP-06). */
+    val independent: Boolean,
+)
+
+@Serializable
+data class KeyFigureItem(val figure: String, val label: String, val attribution: String)
+
+@Serializable
+data class QuoteItem(val text: String, val speaker: String, val outlet: String)
+
+@Serializable
+data class StorylineItem(val id: String, val title: String, val definition: String)
+
+@Serializable
+data class PlaceItem(val country: String, val subdivision: String? = null, val city: String? = null)
+
+@Serializable
+data class GroupItem(val group: String, @SerialName("effect_summary") val effectSummary: String)
+
+@Serializable
+data class PlayerItem(val name: String, val kind: String, @SerialName("role_in_story") val roleInStory: String)
+
+/** One written story (§9.7), as verified and stored (§9.8). Labels are §17.2's, stored values beside them. */
+@Serializable
+data class StoryItem(
+    val id: String,
+    /** The event cluster it was written from, so a reader shows the cluster as its story and not twice. */
+    @SerialName("cluster_id") val clusterId: String,
+    val headline: String,
+    val deck: String,
+    val summary: String,
+    @SerialName("cover_line") val coverLine: String? = null,
+    @SerialName("broadcast_script") val broadcastScript: String,
+    val crawl: String,
+    @SerialName("world_line") val worldLine: String,
+    @SerialName("key_figures") val keyFigures: List<KeyFigureItem>,
+    val quote: QuoteItem? = null,
+    val role: String,
+    @SerialName("role_label") val roleLabel: String,
+    @SerialName("secondary_role") val secondaryRole: String? = null,
+    val system: String,
+    @SerialName("system_label") val systemLabel: String,
+    @SerialName("secondary_systems") val secondarySystems: List<String>,
+    val magnitude: String,
+    val breadth: Int,
+    val depth: Int,
+    val durability: Int,
+    val velocity: String,
+    @SerialName("velocity_label") val velocityLabel: String,
+    val places: List<PlaceItem>,
+    val sectors: List<String>,
+    val groups: List<GroupItem>,
+    val players: List<PlayerItem>,
+    /** §18.1: shown restrained, with no cover line or quote. */
+    val sensitive: Boolean,
+    /** §9.4: thin sources, shown as UNCONFIRMED. */
+    val unconfirmed: Boolean,
+    /** §9.6: written from titles alone. */
+    @SerialName("limited_source_text") val limitedSourceText: Boolean,
+    @SerialName("first_reported_at") val firstReportedAt: String,
+    @SerialName("updated_at") val updatedAt: String,
+    /** §3.4's server-side score; the phone multiplies in recency and personal relevance. */
+    @SerialName("base_score") val baseScore: Double,
+    val storyline: StorylineItem? = null,
+    @SerialName("follows_from") val followsFrom: String? = null,
+    val sources: List<StorySourceItem>,
+    /** What wrote it (DAT-03). */
+    val model: String,
+    val prompt: String,
+)
+
+/** `v1.stories.json`: every live story first reported within the window, newest first. */
+@Serializable
+data class Stories(
+    @SerialName("schema_version") val schemaVersion: Int = SCHEMA_VERSION,
+    val environment: String,
+    @SerialName("generated_at") val generatedAt: String,
+    @SerialName("window_hours") val windowHours: Long,
+    val attribution: List<String>,
+    val stories: List<StoryItem>,
+)
+
+/** One card of the Live Ticker (Chapter 3): enough to draw it; the story itself is in `v1.stories.json`. */
+@Serializable
+data class TickerItem(
+    val id: String,
+    @SerialName("cluster_id") val clusterId: String,
+    val headline: String,
+    val deck: String,
+    val crawl: String,
+    val role: String,
+    @SerialName("role_label") val roleLabel: String,
+    val system: String,
+    @SerialName("system_label") val systemLabel: String,
+    val magnitude: String,
+    @SerialName("velocity_label") val velocityLabel: String,
+    val sensitive: Boolean,
+    val unconfirmed: Boolean,
+    @SerialName("first_reported_at") val firstReportedAt: String,
+    @SerialName("base_score") val baseScore: Double,
+    /** The storyline's title. */
+    val storyline: String? = null,
+    /** How many articles the story rests on. */
+    val sources: Int,
+)
+
+/** `v1.ticker.json`: the window's cards, highest score at [generatedAt] first (§3.4). */
+@Serializable
+data class Ticker(
+    @SerialName("schema_version") val schemaVersion: Int = SCHEMA_VERSION,
+    val environment: String,
+    @SerialName("generated_at") val generatedAt: String,
+    @SerialName("window_hours") val windowHours: Long,
+    @SerialName("half_life_hours") val halfLifeHours: Double,
+    val items: List<TickerItem>,
+)
+
+/** The gate's last 24 hours against §9.5's band; [inBand] is null below 50 verdicts. */
+@Serializable
+data class GateSummary(
+    @SerialName("verdicts_24h") val verdicts: Long,
+    @SerialName("passed_24h") val passed: Long,
+    @SerialName("in_band") val inBand: Boolean? = null,
+    val band: List<Double> = emptyList(),
+)
+
+/** Model requests sent today (UTC) against this environment's ceiling (DEV-05). */
+@Serializable
+data class ModelUseSummary(@SerialName("requests_today") val requestsToday: Long, val ceiling: Int)
+
+/** One open task in the owner's review queue (§9.8, §9.4). */
+@Serializable
+data class ReviewItem(
+    val kind: String,
+    @SerialName("cluster_id") val clusterId: String,
+    val headline: String,
+    val reason: String,
+    @SerialName("created_at") val createdAt: String,
+)
+
+@Serializable
+data class PipelineSummary(
+    val gate: GateSummary,
+    val models: ModelUseSummary,
+    @SerialName("stories_live") val storiesLive: Long,
+    @SerialName("review_open") val reviewOpen: Long,
+    /** The newest open tasks, at most twenty; [reviewOpen] counts them all. */
+    val review: List<ReviewItem>,
 )

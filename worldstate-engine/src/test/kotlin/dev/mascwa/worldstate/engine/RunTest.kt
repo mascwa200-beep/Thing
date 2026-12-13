@@ -1,6 +1,8 @@
 package dev.mascwa.worldstate.engine
 
 import dev.mascwa.worldstate.payload.CLUSTERS_NAME
+import dev.mascwa.worldstate.payload.STORIES_NAME
+import dev.mascwa.worldstate.payload.TICKER_NAME
 import dev.mascwa.worldstate.payload.FLAGS_NAME
 import dev.mascwa.worldstate.payload.MANIFEST_NAME
 import kotlinx.serialization.json.Json
@@ -87,7 +89,7 @@ class RunTest {
         val lines = firstRun()
         assertTrue(lines.toString(), "State: $data holds no state file, so this run starts a new one." in lines)
         assertEquals(listOf("worldstate-2026-12-12.db.gz", StateCarrier.STATE), github.names(data))
-        assertEquals(listOf(CLUSTERS_NAME, FLAGS_NAME, MANIFEST_NAME), github.names(payloads))
+        assertEquals(listOf(CLUSTERS_NAME, FLAGS_NAME, MANIFEST_NAME, STORIES_NAME, TICKER_NAME), github.names(payloads))
         // Saved first, published after: no payload goes up until the state file is whole on its release.
         val lastState = github.log.indexOfLast { it.startsWith("rename $data/") }
         val firstPayload = github.log.indexOfFirst { it.startsWith("upload $payloads/") }
@@ -95,7 +97,9 @@ class RunTest {
         assertTrue(github.log.last(), github.log.last().endsWith("-> $MANIFEST_NAME"))
 
         val manifest = payload(MANIFEST_NAME)
-        assertEquals(listOf(FLAGS_NAME, CLUSTERS_NAME), manifest["payloads"]!!.jsonArray.map { it.jsonPrimitive.content })
+        // The console's view of the pipeline rides in the manifest; staging's ceiling is 150 requests a day.
+        assertEquals(150, manifest["pipeline"]!!.jsonObject["models"]!!.jsonObject["ceiling"]!!.jsonPrimitive.int)
+        assertEquals(listOf(FLAGS_NAME, CLUSTERS_NAME, STORIES_NAME, TICKER_NAME), manifest["payloads"]!!.jsonArray.map { it.jsonPrimitive.content })
         val state = manifest["state"]!!.jsonObject
         assertEquals(data, state["release_tag"]!!.jsonPrimitive.content)
         assertEquals(JsonNull, state["restored_from"])

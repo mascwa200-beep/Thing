@@ -79,6 +79,15 @@ fun WorldStateConsoleScreen(vm: WorldStateConsoleViewModel, onBack: () -> Unit) 
                         item { SectionBar("STATE FILE") }
                         item { StateFile(stateFile) }
                     }
+                    val pipeline = manifest.pipeline
+                    if (pipeline != null) {
+                        item { SectionBar("PIPELINE") }
+                        item { Pipeline(pipeline) }
+                        if (pipeline.review.isNotEmpty()) {
+                            item { SectionBar("REVIEW QUEUE · ${pipeline.reviewOpen ?: pipeline.review.size}") }
+                            items(pipeline.review, key = { "review:${it.key}" }) { ReviewRow(it) }
+                        }
+                    }
                     item { SectionBar("JOBS · ${manifest.jobs.size}") }
                     if (manifest.jobs.isEmpty()) {
                         item { Note("This manifest lists no jobs: the engine that wrote it predates the run command.") }
@@ -171,6 +180,42 @@ private fun StateFile(state: ConsoleManifest.State) {
             )
             state.snapshot?.let { Mono("Today's snapshot: $it", c.muted) }
             state.releaseTag?.let { Mono("Kept on the release $it", c.faint) }
+        }
+    }
+}
+
+/** Phase 2's pipeline at a glance: the gate's day against its band, today's model requests, live stories. */
+@Composable
+private fun Pipeline(p: ConsoleManifest.Pipeline) {
+    val c = Pulse.colors
+    NeonPanel(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val verdicts = p.gateVerdicts ?: 0
+            val passed = p.gatePassed ?: 0
+            val band = if (p.band.size == 2) "${Math.round(p.band[0] * 100)}–${Math.round(p.band[1] * 100)}%" else "the band"
+            val rate = if (verdicts > 0) " (${Math.round(passed * 100.0 / verdicts)}%)" else ""
+            Mono(
+                "Gate: $passed of $verdicts passed in 24 h$rate · " + when (p.gateInBand) {
+                    true -> "inside $band"
+                    false -> "OUTSIDE $band"
+                    null -> "too few to judge"
+                },
+                if (p.gateInBand == false) c.amber else c.ink,
+            )
+            Mono("Model requests today: ${p.requestsToday ?: 0} of ${p.ceiling ?: "?"} · free models, US\$0", c.ink)
+            Mono("Live stories: ${p.storiesLive ?: 0} · review queue: ${p.reviewOpen ?: 0} open", c.ink)
+        }
+    }
+}
+
+@Composable
+private fun ReviewRow(r: ConsoleManifest.Review) {
+    val c = Pulse.colors
+    NeonPanel(Modifier.fillMaxWidth(), borderColor = c.lineSoft) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Mono(if (r.kind == "CORROBORATION") "WAITING FOR A SECOND SOURCE" else "HELD DRAFT", c.amber, bold = true)
+            Text(r.headline, fontSize = 13.sp, color = c.ink)
+            r.reason?.let { Mono(it, c.muted) }
         }
     }
 }

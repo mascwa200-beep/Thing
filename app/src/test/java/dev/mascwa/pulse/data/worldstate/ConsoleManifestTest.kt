@@ -95,4 +95,22 @@ class ConsoleManifestTest {
         assertEquals(listOf("3.5 MB", "12 kB", "999 B"), listOf(3452683L, 12_400L, 999L).map(ConsoleManifest::size))
         assertEquals("copy 12 · seeded 40", ConsoleManifest.counts(m.jobs.first().counts))
     }
+
+    @Test
+    fun thePipelineSummaryIsReadAndARepeatedTaskShownOnce() {
+        val m = ConsoleManifest.parse(
+            """{"generated_at": "2026-12-13T12:00:00Z", "pipeline": {
+                 "gate": {"verdicts_24h": 190, "passed_24h": 26, "in_band": true, "band": [0.05, 0.2]},
+                 "models": {"requests_today": 41, "ceiling": 700}, "stories_live": 3, "review_open": 2,
+                 "review": [{"kind": "HOLD", "cluster_id": "c1", "headline": "Pay law", "reason": "Refused twice."},
+                            {"kind": "HOLD", "cluster_id": "c1", "headline": "Again"},
+                            {"kind": "CORROBORATION", "cluster_id": "c2"}]}}""",
+        )!!
+        val p = m.pipeline!!
+        assertEquals(listOf(190L, 26L, 41L, 700L, 3L, 2L), listOf(p.gateVerdicts, p.gatePassed, p.requestsToday, p.ceiling, p.storiesLive, p.reviewOpen))
+        assertEquals(true, p.gateInBand)
+        assertEquals(listOf(0.05, 0.2), p.band)
+        assertEquals(listOf("Pay law", "(no headline)"), p.review.map { it.headline })
+        assertEquals(null, ConsoleManifest.parse("""{"generated_at": "2026-12-13T12:00:00Z"}""")!!.pipeline)
+    }
 }

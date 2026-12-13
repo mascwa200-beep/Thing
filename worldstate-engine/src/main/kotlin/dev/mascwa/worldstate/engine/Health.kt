@@ -10,6 +10,7 @@ import dev.mascwa.worldstate.payload.Manifest
 import dev.mascwa.worldstate.payload.ModelSummary
 import dev.mascwa.worldstate.payload.Outcome
 import dev.mascwa.worldstate.payload.PayloadJson
+import dev.mascwa.worldstate.payload.PipelineSummary
 import dev.mascwa.worldstate.payload.ProbeResult
 import dev.mascwa.worldstate.payload.StateSummary
 import java.nio.file.Files
@@ -51,6 +52,7 @@ class HealthRun(
         jobs: List<JobSummary> = emptyList(),
         state: StateSummary? = null,
         generatedAt: Instant? = null,
+        pipeline: PipelineSummary? = null,
     ): HealthReport {
         // To the second: a millisecond in a published timestamp is precision nothing reads.
         val now = (generatedAt ?: Instant.now(clock)).truncatedTo(ChronoUnit.SECONDS).toString()
@@ -88,6 +90,7 @@ class HealthRun(
             probes = probes,
             jobs = jobs,
             state = state,
+            pipeline = pipeline,
         )
         return HealthReport(
             manifest, flags,

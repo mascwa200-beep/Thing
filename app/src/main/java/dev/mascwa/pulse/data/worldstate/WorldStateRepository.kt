@@ -8,8 +8,9 @@ import java.time.Instant
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Fetches what the World State engine publishes: `v1.manifest.json` for the owner console, and
- * `v1.clusters.json` for the News tab. Keeps the last copy of each that read.
+ * Fetches what the World State engine publishes: `v1.manifest.json` for the owner console, and for the News
+ * tab `v1.clusters.json`, `v1.ticker.json` (the written stories' cards) and, when a story is opened,
+ * `v1.stories.json`. Keeps the last copy of each that read.
  *
  * ⚠️ **No key, no account, nothing personal (G-01, G-10).** Both are public release assets of this
  * public repository, fetched the way a browser would fetch them. Nothing about the phone or its owner
@@ -56,6 +57,9 @@ class WorldStateRepository(
         val manifest: Load,
         val clusters: ClusterFeed?,
         val clustersNote: String?,
+        /** The written stories' cards (Phase 2), when the run published them; [tickerNote] says why not. */
+        val ticker: TickerFeed? = null,
+        val tickerNote: String? = null,
     )
 
     private val dir = File(cacheDir, "worldstate")
@@ -89,24 +93,44 @@ class WorldStateRepository(
             load = load(environment)
             val manifest = manifestOf(load) ?: continue
             val (clusters, note) = clusters(environment, manifest)
-            return Feed(environment, load, clusters, note)
+            val (ticker, tickerNote) = cached(environment, manifest, TICKER, TickerFeed::parse) { it.generatedAt }
+            return Feed(environment, load, clusters, note, ticker, tickerNote)
         }
         return Feed(Environment.STAGING, load, null, null)
     }
 
-    private suspend fun clusters(environment: Environment, manifest: ConsoleManifest): Pair<ClusterFeed?, String?> {
-        val f = file(environment, CLUSTERS)
-        val saved = read(f, ClusterFeed::parse)
-        if (saved != null && saved.generatedAt != null && saved.generatedAt == manifest.generatedAt) return saved to null
-        if (CLUSTERS !in manifest.payloads) return saved to "This run published no clusters."
-        val why = when (val got = get(environment, CLUSTERS)) {
+    private suspend fun clusters(environment: Environment, manifest: ConsoleManifest): Pair<ClusterFeed?, String?> =
+        cached(environment, manifest, CLUSTERS, ClusterFeed::parse) { it.generatedAt }
+
+    /**
+     * The stories in full, read when one is opened rather than with every refresh: the saved copy while it
+     * matches the manifest's run, otherwise a fresh download, otherwise the saved copy and why.
+     */
+    suspend fun stories(feed: Feed): Pair<StoriesFeed?, String?> {
+        val manifest = manifestOf(feed.manifest) ?: return null to "No manifest has been read."
+        return cached(feed.environment, manifest, STORIES, StoriesFeed::parse) { it.generatedAt }
+    }
+
+    /** One payload of [manifest]'s run: the saved copy while it is that run's, else a download, else the copy and why. */
+    private suspend fun <T> cached(
+        environment: Environment,
+        manifest: ConsoleManifest,
+        payload: String,
+        parse: (String) -> T?,
+        generatedAt: (T) -> Instant?,
+    ): Pair<T?, String?> {
+        val f = file(environment, payload)
+        val saved = read(f, parse)
+        if (saved != null && generatedAt(saved) != null && generatedAt(saved) == manifest.generatedAt) return saved to null
+        if (payload !in manifest.payloads) return saved to "This run published no ${PLURAL.getValue(payload)}."
+        val why = when (val got = get(environment, payload)) {
             is Got.Text -> {
-                val feed = ClusterFeed.parse(got.text)
-                if (feed != null) {
+                val parsed = parse(got.text)
+                if (parsed != null) {
                     save(f, got.text)
-                    return feed to null
+                    return parsed to null
                 }
-                "GitHub's answer was not a cluster list."
+                "GitHub's answer was not a ${NOUN.getValue(payload)}."
             }
             is Got.Refused -> got.why
         }
@@ -125,7 +149,7 @@ class WorldStateRepository(
         throw e
     } catch (e: HttpException) {
         Got.Refused(
-            if (e.code == 404) "No ${if (payload == MANIFEST) "manifest" else "cluster list"} is published for " +
+            if (e.code == 404) "No ${NOUN[payload] ?: "manifest"} is published for " +
                 "${environment.label} right now." else "GitHub answered HTTP ${e.code}.",
         )
     } catch (e: Exception) {
@@ -155,6 +179,12 @@ class WorldStateRepository(
         const val DOWNLOADS = "https://github.com/mascwa200-beep/Thing/releases/download"
         const val MANIFEST = "v1.manifest.json"
         const val CLUSTERS = "v1.clusters.json"
+        const val TICKER = "v1.ticker.json"
+        const val STORIES = "v1.stories.json"
+
+        /** What each payload is called in a message: "not a cluster list", "no clusters". */
+        private val NOUN = mapOf(MANIFEST to "manifest", CLUSTERS to "cluster list", TICKER to "ticker", STORIES to "story list")
+        private val PLURAL = mapOf(CLUSTERS to "clusters", TICKER to "stories", STORIES to "stories")
         private const val MAX_REASON = 120
 
         fun manifestOf(load: Load): ConsoleManifest? = when (load) {

@@ -1,8 +1,10 @@
 package dev.mascwa.pulse.data.worldstate
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.longOrNull
 import java.time.Duration
 import java.time.Instant
@@ -33,7 +35,27 @@ data class ConsoleManifest(
     val probes: List<Probe>,
     val jobs: List<Job>,
     val state: State?,
+    /** Phase 2's pipeline: the gate's day, model use, live stories and the review queue. Null from older engines. */
+    val pipeline: Pipeline? = null,
 ) {
+    data class Pipeline(
+        val gateVerdicts: Long?,
+        val gatePassed: Long?,
+        /** Null below 50 verdicts, when the engine does not judge the rate. */
+        val gateInBand: Boolean?,
+        val band: List<Double>,
+        val requestsToday: Long?,
+        val ceiling: Long?,
+        val storiesLive: Long?,
+        val reviewOpen: Long?,
+        val review: List<Review>,
+    )
+
+    /** One open task in the owner's review queue: a held draft, or a story waiting for corroboration. */
+    data class Review(val kind: String?, val clusterId: String, val headline: String, val reason: String?, val createdAt: Instant?) {
+        val key: String get() = "$kind:$clusterId"
+    }
+
     data class Budget(val state: String?, val spentUsdToday: Double?, val alertUsdPerDay: Double?, val stopUsdPerDay: Double?)
 
     data class Probe(val name: String, val outcome: String?, val detail: String?)
@@ -97,6 +119,21 @@ data class ConsoleManifest(
                 state = root.obj("state")?.let {
                     State(it.str("release_tag"), it.str("restored_from"), it.long("articles"), it.long("clusters"),
                         it.long("saved_bytes"), it.str("snapshot"))
+                },
+                pipeline = root.obj("pipeline")?.let { p ->
+                    val gate = p.obj("gate")
+                    val models = p.obj("models")
+                    Pipeline(
+                        gateVerdicts = gate?.long("verdicts_24h"), gatePassed = gate?.long("passed_24h"), gateInBand = gate?.bool("in_band"),
+                        band = (gate?.get("band") as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }.orEmpty(),
+                        requestsToday = models?.long("requests_today"), ceiling = models?.long("ceiling"),
+                        storiesLive = p.long("stories_live"), reviewOpen = p.long("review_open"),
+                        // Keyed by kind and cluster in the console's list: a task named twice is shown once.
+                        review = p.objects("review").mapNotNull { r ->
+                            val cluster = r.str("cluster_id") ?: return@mapNotNull null
+                            Review(r.str("kind"), cluster, r.str("headline") ?: "(no headline)", r.str("reason"), r.instant("created_at"))
+                        }.distinctBy { it.key },
+                    )
                 },
             )
         }

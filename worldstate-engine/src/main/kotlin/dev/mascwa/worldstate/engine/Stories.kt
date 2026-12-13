@@ -88,7 +88,7 @@ class StoryJob(
             when (answer) {
                 is Answer.Ok -> {
                     val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
-                    save(store, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, limited, answer.model, now)
+                    save(store, config, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, limited, answer.model, now)
                     counts.merge("written", 1L, { a, b -> a + b })
                     if (corroboration == Corroboration.UNCONFIRMED) counts.merge("unconfirmed", 1L, { a, b -> a + b })
                 }
@@ -400,7 +400,7 @@ class StoryJob(
         fun slug(title: String): String =
             title.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), "-").trim('-').take(60).ifEmpty { "storyline" }
 
-        fun save(store: Store, cluster: String, members: List<Member>, d: StoryDraft, unconfirmed: Boolean, big: Boolean, limited: Boolean, model: String, now: Instant) {
+        fun save(store: Store, config: EffectiveConfig, cluster: String, members: List<Member>, d: StoryDraft, unconfirmed: Boolean, big: Boolean, limited: Boolean, model: String, now: Instant) {
             store.transaction {
                 val storyline = d.storylineId ?: run {
                     var s = slug(d.newStorylineTitle!!)
@@ -429,15 +429,15 @@ class StoryJob(
                                        world_line, key_figures, quote, primary_role, secondary_role, follows_from_id, primary_system,
                                        secondary_systems, breadth, depth, durability, magnitude, velocity, places, sectors,
                                        sensitive_flags, limited_source_text, unconfirmed, first_reported_at, published_at, updated_at,
-                                       model, prompt)
-                    VALUES (?, ?, ?, 'LIVE', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                       base_score, model, prompt)
+                    VALUES (?, ?, ?, 'LIVE', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     id, cluster, storyline, d.headline, d.deck, d.summary, d.coverLine, d.script, crawl, d.worldLine,
                     d.keyFigures.toString(), d.quote?.toString(), role.name, d.secondaryRole?.name, d.followsFrom, d.system.name,
                     JsonArray(d.secondarySystems.map { JsonPrimitive(it.name) }).toString(), d.breadth, d.depth, d.durability,
                     magnitude.name, d.velocity.name, d.places.toString(), JsonArray(d.sectors.map { JsonPrimitive(it) }).toString(),
                     JsonArray(d.sensitiveFlags.map { JsonPrimitive(it) }).toString(), limited, unconfirmed, first, now, now,
-                    model, PROMPT.name,
+                    StoryPayload.baseScore(config, role, magnitude), model, PROMPT.name,
                 )
                 for (m in members) {
                     store.execute("INSERT INTO story_source (story_id, source_article_id, is_independent) VALUES (?, ?, ?)", id, m.articleId, m.independent)

@@ -136,6 +136,8 @@ class StoriesTest {
             assertEquals(listOf(listOf("LIVE", "ESCALATION", "WAVE", 0, "ESCALATION: Estonia approves pay transparency law, 68 votes to 21",
                 "sl-pay-transparency-laws", "Estonia passes pay transparency law for large employers")), storyRow(store))
             assertEquals(StoryJob.storyId("c1"), store.string("SELECT story_id FROM event_cluster WHERE id = 'c1'"))
+            // §3.4: WAVE (2) × (1 + ESCALATION's 0.3).
+            assertEquals(2.6, store.query("SELECT base_score FROM story") { it.getDouble(1) }.single(), 1e-9)
             assertEquals(2L, store.long("SELECT COUNT(*) FROM story_source"))
             assertEquals(1L, store.long("SELECT COUNT(*) FROM story_player"))
             assertEquals("TEXT", store.string("SELECT outcome FROM source_fetch WHERE article_id = 'c1-a0'"))

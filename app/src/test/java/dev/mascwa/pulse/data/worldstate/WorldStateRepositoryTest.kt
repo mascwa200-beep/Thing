@@ -147,4 +147,36 @@ class WorldStateRepositoryTest {
         assertEquals(Load.Failed("No manifest is published for STAGING right now."), feed.manifest)
         assertNull(feed.clusters)
     }
+
+    private fun ticker(at: String) = """{"generated_at": "$at", "half_life_hours": 24, "items": [{"id": "st-1", "cluster_id": "c1", "headline": "Pay law passes", "base_score": 2.6, "first_reported_at": "$at"}]}"""
+    private fun stories(at: String) = """{"generated_at": "$at", "stories": [{"id": "st-1", "headline": "Pay law passes", "summary": "s"}]}"""
+    private val withStories = """["v1.flags.json", "v1.clusters.json", "v1.stories.json", "v1.ticker.json"]"""
+
+    // The ticker comes with every refresh; the full stories only when one is opened, once per run.
+    @Test
+    fun theTickerComesWithTheFeedAndTheStoriesOnlyWhenAskedOncePerRun() = runBlocking {
+        serve("world-state", "v1.manifest.json", manifest("2026-12-13T12:00:00Z", withStories))
+        serve("world-state", "v1.clusters.json", clusters("2026-12-13T12:00:00Z"))
+        serve("world-state", "v1.ticker.json", ticker("2026-12-13T12:00:00Z"))
+        serve("world-state", "v1.stories.json", stories("2026-12-13T12:00:00Z"))
+        val repo = repository()
+        val feed = repo.news()
+        assertEquals("st-1", feed.ticker!!.cards.single().id)
+        assertTrue("stories are not read with the feed", asked.none { it.first.endsWith("v1.stories.json") })
+        val (first, note) = repo.stories(feed)
+        assertEquals("Pay law passes", first!!.byId("st-1")!!.headline)
+        assertNull(note)
+        repo.stories(feed)
+        assertEquals("a second open reuses the saved copy", 1, asked.count { it.first.endsWith("v1.stories.json") })
+    }
+
+    @Test
+    fun aRunThatWroteNoStoriesSaysSo() = runBlocking {
+        serve("world-state", "v1.manifest.json", manifest("2026-12-13T12:00:00Z"))
+        serve("world-state", "v1.clusters.json", clusters("2026-12-13T12:00:00Z"))
+        val feed = repository().news()
+        assertNull(feed.ticker)
+        assertEquals("This run published no stories.", feed.tickerNote)
+        assertTrue(asked.none { it.first.endsWith("v1.ticker.json") })
+    }
 }

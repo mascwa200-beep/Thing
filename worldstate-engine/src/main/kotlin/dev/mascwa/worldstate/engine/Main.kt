@@ -1,6 +1,11 @@
 package dev.mascwa.worldstate.engine
 
 import dev.mascwa.worldstate.payload.CLUSTERS_NAME
+import dev.mascwa.worldstate.payload.PipelineSummary
+import dev.mascwa.worldstate.payload.STORIES_NAME
+import dev.mascwa.worldstate.payload.Stories
+import dev.mascwa.worldstate.payload.TICKER_NAME
+import dev.mascwa.worldstate.payload.Ticker
 import dev.mascwa.worldstate.payload.Clusters
 import dev.mascwa.worldstate.payload.JobSummary
 import dev.mascwa.worldstate.payload.PayloadJson
@@ -110,6 +115,7 @@ class Cli(
                 out.println(GateJob.summary(store, config, Instant.now(clock)))
                 // The run's one time, carried by every payload it publishes (see HealthRun.build).
                 val runAt = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS)
+                val stories = StoryPayload.stories(store, config, runAt)
                 Collected(
                     runAt = runAt,
                     jobs = JobRunner.latest(store).map { record ->
@@ -124,6 +130,9 @@ class Cli(
                         )
                     },
                     clusters = ClusterPayload.build(store, config.environment, runAt),
+                    stories = stories,
+                    ticker = StoryPayload.ticker(stories, config, runAt),
+                    pipeline = StoryPayload.pipeline(store, config, runAt),
                     schema = Migrations.version(store),
                     articles = store.long("SELECT COUNT(*) FROM source_article"),
                     clusterCount = store.long("SELECT COUNT(*) FROM event_cluster"),
@@ -159,11 +168,16 @@ class Cli(
             snapshot = saved.snapshot,
         )
         val report = HealthRun(clock, env, HealthRun.probes(http, github.token, env, clock))
-            .build(config, payloads = listOf(CLUSTERS_NAME), jobs = collected.jobs, state = state, generatedAt = collected.runAt)
+            .build(config, payloads = listOf(CLUSTERS_NAME, STORIES_NAME, TICKER_NAME), jobs = collected.jobs, state = state,
+                generatedAt = collected.runAt, pipeline = collected.pipeline)
         val m = report.manifest
         out.println("World State ${m.environment}: ${m.health}, budget ${m.budget.state}, ${m.models.provider} models.")
         for (p in m.probes) out.println("probe: ${p.outcome.name.lowercase()} ${p.name}: ${p.detail}")
-        val files = listOf(CLUSTERS_NAME to PayloadJson.encodeToString(Clusters.serializer(), collected.clusters) + "\n") + report.files
+        val files = listOf(
+            CLUSTERS_NAME to PayloadJson.encodeToString(Clusters.serializer(), collected.clusters) + "\n",
+            STORIES_NAME to PayloadJson.encodeToString(Stories.serializer(), collected.stories) + "\n",
+            TICKER_NAME to PayloadJson.encodeToString(Ticker.serializer(), collected.ticker) + "\n",
+        ) + report.files
         // Kept on disk as well, so the workflow can show the manifest whatever the publish does.
         for ((name, text) in files) Files.writeString(work.resolve(name), text)
         return publishFiles(config, github, files.map { it.first to it.second.toByteArray() })
@@ -173,6 +187,9 @@ class Cli(
         val runAt: Instant,
         val jobs: List<JobSummary>,
         val clusters: Clusters,
+        val stories: Stories,
+        val ticker: Ticker,
+        val pipeline: PipelineSummary,
         val schema: Int,
         val articles: Long,
         val clusterCount: Long,
