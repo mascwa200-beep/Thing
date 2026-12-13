@@ -10,15 +10,18 @@ name: World State (production)
 # The off switch is staging's: set the repository variable WORLD_STATE_ENABLED to false.
 # When the World State branch reaches `main`, `uses:` becomes ./.github/workflows/world-state.yml.
 #
-# ⚠️ A commit that changes this file must NOT carry [skip ci]. GitHub then never registers the schedule:
-# #484 merged with it, and the hourly run never fired, not even after the workflow was disabled and
-# enabled again. But android-build.yml on `main` does not ignore this file, and a build of `main`
-# publishes an older LCARS to the phone. So cancel the android-build run such a commit starts on `main`,
-# at once: it publishes only after its slow steps, which take tens of minutes.
+# ⚠️ The hourly `schedule:` below has never fired. GitHub's scheduler holds this repository's scheduled
+# runs for hours (Nutrition's monthly build starts 6 to 9 hours late), and an hourly one never got
+# through: not after #484, not after the workflow was disabled and enabled again, not after #485 merged
+# without [skip ci]. So the `next` job chains the runs (DECISIONS.md U-09), and the schedule is only a
+# backstop. A change to this file may carry [skip ci]: the chain does not depend on the schedule, and the
+# skip keeps android-build.yml, which does not ignore this file, from building `main` and publishing an
+# older LCARS to the phone.
 on:
   schedule:
-    # Hourly, away from the top of the hour, when GitHub's scheduler is busiest.
+    # Hourly, away from the top of the hour. A backstop only: see above.
     - cron: "23 * * * *"
+  # Starts the chain by hand, and is how each run starts the next.
   workflow_dispatch:
 
 permissions:
@@ -32,3 +35,40 @@ jobs:
     with:
       environment: production
     secrets: inherit
+
+  # The hourly chain (DECISIONS.md U-09). This job waits on the `world-state-hourly` environment's
+  # 55-minute wait timer, which holds no machine while it waits, then starts this workflow again.
+  # - It runs whether production passed or failed, so one bad hour does not end the chain.
+  # - It starts nothing while a newer run of this workflow is active: the newest run carries the chain, so
+  #   a late scheduled run or a manual one never leaves two chains running.
+  # - It starts nothing if this run is under 40 minutes old. Then the wait timer did not hold it (the
+  #   environment lacks it), and chaining would start runs back to back.
+  # Setting WORLD_STATE_ENABLED to false ends the chain; dispatching this workflow by hand starts it.
+  next:
+    needs: production
+    if: always() && vars.WORLD_STATE_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    environment: world-state-hourly
+    permissions:
+      actions: write
+    steps:
+      - name: Start the next hour's run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          started=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_started_at)
+          age=$(( $(date +%s) - $(date -d "$started" +%s) ))
+          if [ "$age" -lt 2400 ]; then
+            echo "::error title=World State chain::This run is only $((age / 60)) minutes old, so the world-state-hourly environment's wait timer did not hold it. No next run was started. Give that environment a 55-minute wait timer, then run this workflow by hand."
+            exit 1
+          fi
+          newer=$(gh api "repos/$REPO/actions/workflows/world-state-schedule.yml/runs?per_page=30" \
+            --jq '[.workflow_runs[] | select(.status != "completed" and .id > ($ENV.RUN_ID | tonumber))] | length')
+          if [ "$newer" -gt 0 ]; then
+            echo "::notice title=World State chain::A newer run of this workflow is active and carries the chain, so this one starts none."
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/actions/workflows/world-state-schedule.yml/dispatches" -f ref=main
+          echo "::notice title=World State chain::The next hour's run was started."
