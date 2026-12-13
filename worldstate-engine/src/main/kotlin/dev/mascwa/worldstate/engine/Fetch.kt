@@ -1,0 +1,218 @@
+package dev.mascwa.worldstate.engine
+
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
+import java.net.URI
+import java.security.MessageDigest
+
+/**
+ * One article's text, held in memory for the run that fetched it and never stored (F-02: full text is
+ * read and dropped). What is kept is [hash], [words] and [outcome], in `source_fetch`.
+ */
+class SourceText(
+    val articleId: String,
+    val outlet: String,
+    val tier: String,
+    val publishedAt: String?,
+    val title: String,
+    val text: String?,
+    val outcome: FetchOutcome,
+) {
+    val words: Int get() = text?.let { wordCount(it) } ?: 0
+    val hash: String? get() = text?.let { sha256(it) }
+}
+
+enum class FetchOutcome { TEXT, ROBOTS_DISALLOW, HTTP_ERROR, NO_ANSWER, NOT_HTML, NO_TEXT }
+
+/**
+ * Fetch and ground (§9.6): the text a story is written from.
+ *
+ * - **robots.txt first**, per RFC 9309: the rules of the group naming this engine's product token, or
+ *   else of `*`; the longest matching path wins and Allow wins a tie; a robots.txt that answers 4xx allows
+ *   everything, and one that cannot be read (5xx or no answer) disallows everything. Read once per host per
+ *   run.
+ * - **The main text** is the `article` element when the page has one, otherwise the block with the most
+ *   paragraph text; navigation, scripts, forms and asides are dropped. It is capped at
+ *   `pipeline.max_words_per_article` (B.3: 6,000).
+ * - **When no text is had** (refused, paywalled, not HTML), the story is written from titles and flagged
+ *   `limited_source_text`, and figures are left out unless a title carries them (§9.6).
+ */
+class Fetcher(private val http: Transport, private val userAgent: String, private val maxWords: Int) {
+
+    private val robots = HashMap<String, Robots>()
+
+    fun fetch(articleId: String, url: String, outlet: String, tier: String, publishedAt: String?, title: String): SourceText {
+        fun result(text: String?, outcome: FetchOutcome) = SourceText(articleId, outlet, tier, publishedAt, title, text, outcome)
+        val uri = runCatching { URI(url) }.getOrNull() ?: return result(null, FetchOutcome.NO_ANSWER)
+        val host = uri.host ?: return result(null, FetchOutcome.NO_ANSWER)
+        val rules = robots.getOrPut("${uri.scheme}://$host") { readRobots("${uri.scheme}://$host") }
+        if (!rules.allows(uri.rawPath.ifEmpty { "/" } + (uri.rawQuery?.let { "?$it" } ?: ""))) return result(null, FetchOutcome.ROBOTS_DISALLOW)
+        val answer = try {
+            http.send(HttpCall("GET", url, mapOf("User-Agent" to userAgent, "Accept" to "text/html,application/xhtml+xml")))
+        } catch (e: Exception) {
+            return result(null, FetchOutcome.NO_ANSWER)
+        }
+        if (!answer.ok) return result(null, FetchOutcome.HTTP_ERROR)
+        val type = answer.header("Content-Type").orEmpty().lowercase()
+        if (type.isNotEmpty() && "html" !in type) return result(null, FetchOutcome.NOT_HTML)
+        val text = mainText(Jsoup.parse(answer.text(), url), maxWords)
+        return if (text == null) result(null, FetchOutcome.NO_TEXT) else result(text, FetchOutcome.TEXT)
+    }
+
+    private fun readRobots(origin: String): Robots {
+        val answer = try {
+            http.send(HttpCall("GET", "$origin/robots.txt", mapOf("User-Agent" to userAgent)))
+        } catch (e: Exception) {
+            return Robots.DISALLOW_ALL
+        }
+        return when (answer.status) {
+            in 200..299 -> Robots.parse(answer.text(), PRODUCT_TOKEN)
+            in 400..499 -> Robots.ALLOW_ALL
+            else -> Robots.DISALLOW_ALL
+        }
+    }
+
+    companion object {
+        /** The product token robots.txt groups may name (RFC 9309 §2.2.1). */
+        const val PRODUCT_TOKEN = "world-state-engine"
+
+        /** A page whose main text is shorter than this is a stub, a paywall or a list, not an article. */
+        const val MIN_WORDS = 80
+
+        private val DROP = listOf("script", "style", "noscript", "nav", "header", "footer", "aside", "form", "figure", "iframe", "svg", "button")
+
+        fun mainText(doc: Document, maxWords: Int): String? {
+            doc.select(DROP.joinToString(",")).remove()
+            val root: Element = doc.selectFirst("article") ?: bestBlock(doc) ?: return null
+            val paragraphs = root.select("p").map { it.text().trim() }.filter { it.isNotEmpty() }
+            val text = (if (paragraphs.isNotEmpty()) paragraphs.joinToString("\n\n") else root.text()).trim()
+            if (wordCount(text) < MIN_WORDS) return null
+            return capWords(text, maxWords)
+        }
+
+        /** The element whose direct paragraphs hold the most text: the usual shape of an article body. */
+        private fun bestBlock(doc: Document): Element? =
+            doc.select("p").mapNotNull { it.parent() }.distinct()
+                .maxByOrNull { block -> block.children().filter { it.tagName() == "p" }.sumOf { it.text().length } }
+
+        fun capWords(text: String, maxWords: Int): String {
+            var count = 0
+            val out = StringBuilder()
+            for (paragraph in text.split("\n\n")) {
+                val words = paragraph.split(Regex("\\s+")).filter { it.isNotEmpty() }
+                if (count + words.size > maxWords) {
+                    out.append(words.take(maxWords - count).joinToString(" "))
+                    return out.toString().trim()
+                }
+                out.append(paragraph).append("\n\n")
+                count += words.size
+            }
+            return out.toString().trim()
+        }
+
+        /**
+         * At most [max] articles to fetch for a story (§9.6): highest tier first, one per outlet, wire copies
+         * (`wire_attribution` set) after originals, newest first among equals.
+         */
+        fun choose(store: Store, clusterId: String, max: Int): List<Candidate> {
+            val rows = store.query(
+                """
+                SELECT a.id, a.url, a.outlet_domain, a.tier, a.published_at, a.title, a.wire_attribution, a.is_opinion
+                FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
+                WHERE m.cluster_id = ?
+                """,
+                clusterId,
+            ) { r ->
+                Candidate(r.getString(1), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6),
+                    wire = r.getString(7) != null, opinion = r.getInt(8) == 1)
+            }
+            return rows.filter { !it.opinion }
+                .sortedWith(compareBy<Candidate>({ TIER_ORDER.indexOf(it.tier).let { i -> if (i < 0) TIER_ORDER.size else i } }, { it.wire })
+                    .thenByDescending { it.publishedAt.orEmpty() }.thenBy { it.id })
+                .distinctBy { it.outlet }
+                .take(max)
+        }
+
+        val TIER_ORDER = listOf("PRIMARY", "TIER_1", "TIER_2", "TIER_3")
+
+        /** Keeps what F-02 allows of a fetch: its outcome, word count and hash. The text stays in memory. */
+        fun record(store: Store, got: SourceText, at: java.time.Instant) {
+            store.execute(
+                "INSERT OR REPLACE INTO source_fetch (article_id, fetched_at, outcome, words, sha256) VALUES (?, ?, ?, ?, ?)",
+                got.articleId, at, got.outcome.name, got.words, got.hash,
+            )
+        }
+    }
+
+    class Candidate(val id: String, val url: String, val outlet: String, val tier: String, val publishedAt: String?, val title: String, val wire: Boolean, val opinion: Boolean)
+}
+
+/** A parsed robots.txt, reduced to the rules that apply to this engine (RFC 9309). */
+class Robots private constructor(private val rules: List<Pair<Boolean, String>>, private val everything: Boolean?) {
+
+    fun allows(path: String): Boolean {
+        everything?.let { return it }
+        var best: Pair<Boolean, String>? = null
+        for (rule in rules) {
+            if (!matches(rule.second, path)) continue
+            val b = best
+            if (b == null || rule.second.length > b.second.length || (rule.second.length == b.second.length && rule.first && !b.first)) best = rule
+        }
+        return best?.first ?: true
+    }
+
+    companion object {
+        val ALLOW_ALL = Robots(emptyList(), true)
+        val DISALLOW_ALL = Robots(emptyList(), false)
+
+        /**
+         * The rules of every group naming [token] (case-insensitive), or else of every `*` group. A group is
+         * one or more `user-agent` lines followed by its rules; an empty Disallow allows everything.
+         */
+        fun parse(text: String, token: String): Robots {
+            class Group(val agents: MutableList<String> = ArrayList(), val rules: MutableList<Pair<Boolean, String>> = ArrayList())
+            val groups = ArrayList<Group>()
+            var current: Group? = null
+            var lastWasAgent = false
+            for (raw in text.lines()) {
+                val line = raw.substringBefore('#').trim()
+                if (line.isEmpty()) continue
+                val colon = line.indexOf(':')
+                if (colon < 0) continue
+                val field = line.substring(0, colon).trim().lowercase()
+                val value = line.substring(colon + 1).trim()
+                when (field) {
+                    "user-agent" -> {
+                        if (!lastWasAgent) current = Group().also { groups += it }
+                        current!!.agents += value.lowercase()
+                        lastWasAgent = true
+                    }
+                    "allow", "disallow" -> {
+                        lastWasAgent = false
+                        val g = current ?: continue
+                        if (value.isEmpty()) continue
+                        g.rules += (field == "allow") to value
+                    }
+                    else -> lastWasAgent = false
+                }
+            }
+            val mine = groups.filter { g -> g.agents.any { it == token.lowercase() } }
+            val chosen = mine.ifEmpty { groups.filter { g -> "*" in g.agents } }
+            return Robots(chosen.flatMap { it.rules }, null)
+        }
+
+        /** RFC 9309 §2.2.3: `*` matches any run of characters, and a final `$` anchors the end. */
+        fun matches(pattern: String, path: String): Boolean {
+            val anchored = pattern.endsWith("$")
+            val body = if (anchored) pattern.dropLast(1) else pattern
+            val regex = body.split("*").joinToString(".*") { Regex.escape(it) }
+            return Regex("^$regex" + if (anchored) "$" else ".*").matches(path)
+        }
+    }
+}
+
+fun wordCount(text: String): Int = text.split(Regex("\\s+")).count { it.isNotEmpty() }
+
+fun sha256(text: String): String =
+    MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }

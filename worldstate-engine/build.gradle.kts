@@ -41,6 +41,9 @@ dependencies {
     // A plain coordinate for the same reason as above. The model itself is not in the repository: the
     // workflow downloads it at a pinned revision and checks its hash.
     implementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
+    // Main-text extraction for fetch and ground (§9.6). Already in the version catalog for :core:telemetry,
+    // so the catalog itself is unchanged and no app build is set off.
+    implementation(libs.jsoup)
     testImplementation(libs.junit)
 }
 

@@ -46,6 +46,10 @@ class RetentionCleanup : Job {
                     "DELETE FROM job_run WHERE started_at < ? AND status <> 'RUNNING'",
                     runsBefore,
                 ).toLong(),
+                // An article the clean-up removed takes its fetch records with it.
+                "source_fetches" to store.execute(
+                    "DELETE FROM source_fetch WHERE article_id NOT IN (SELECT id FROM source_article)",
+                ).toLong(),
                 // A cluster the clean-up removed takes its gate verdicts with it.
                 "gate_verdicts" to store.execute(
                     "DELETE FROM gate_verdict WHERE cluster_id NOT IN (SELECT id FROM event_cluster)",

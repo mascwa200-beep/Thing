@@ -382,6 +382,25 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Reversible.** The batch size, settling time and cap are configuration. One cluster per request is a
   setting of 1.
 
+### DEV-09 · 2026-12-13 · §9.6 fetch and ground (fetched text is never stored)
+- **Changed.** §9.6 keeps fetched article text for 72 hours (`pipeline.source_text_ttl_hours`). Here it
+  lives only in the memory of the run that fetched it. The state file is a public release asset, and full
+  text is never stored or published (F-02).
+- **What is kept.** Each fetch's outcome, word count and SHA-256, in `source_fetch`. That table has no
+  column that could hold text, so the rule is held by the schema itself.
+- **Consequence.** A story is fetched, written and verified in one run (P2.4). Checking it again later
+  means fetching again.
+- **As §9.6 says:**
+  - **robots.txt** is read per RFC 9309, once per host per run. Its own group wins over `*`, and the
+    longest match decides, with Allow winning a tie. A robots.txt that answers 4xx allows everything; one
+    that cannot be read disallows everything.
+  - **Choice.** Up to three articles per story (`max_articles_per_story`): highest tier first, one per
+    outlet, originals before wire copies, never opinion.
+  - **Cap.** Each article is capped at 6,000 words (`max_words_per_article`).
+  - **No text.** A page that gives none (refused, not HTML, or under 80 words of main text) leaves the
+    story to be written from titles and flagged `limited_source_text`.
+- **Reversible** only if the repository becomes private (F-02).
+
 ---
 
 ## Log (append-only, newest last)

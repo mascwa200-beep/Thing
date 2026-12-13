@@ -35,7 +35,7 @@ class RetentionTest {
 
             val record = cleanup(store)
             assertEquals(JobStatus.OK, record.status)
-            assertEquals(mapOf("articles" to 2L, "clusters" to 1L, "job_runs" to 0L, "gate_verdicts" to 0L, "model_calls" to 0L), record.counts)
+            assertEquals(mapOf("articles" to 2L, "clusters" to 1L, "job_runs" to 0L, "source_fetches" to 0L, "gate_verdicts" to 0L, "model_calls" to 0L), record.counts)
             assertEquals(listOf("old-story", "recent"), ids(store, "source_article"))
             assertEquals(listOf("c-recent", "c-story", "c-story-bare"), ids(store, "event_cluster"))
             assertEquals(2L, store.long("SELECT COUNT(*) FROM cluster_member"))
@@ -78,6 +78,19 @@ class RetentionTest {
             cleanup(store)
             assertEquals(0L, store.long("SELECT COUNT(*) FROM source_article"))
             assertEquals(0L, store.long("PRAGMA freelist_count"))
+        }
+    }
+
+    @Test
+    fun fetchRecordsGoWithTheirArticles() {
+        migratedStore().use { store ->
+            store.insertArticle("kept", "Ceasefire holds", "cnn.com", "2026-12-11T09:00:00Z")
+            for (id in listOf("kept", "gone")) {
+                store.execute("INSERT INTO source_fetch (article_id, fetched_at, outcome, words) VALUES (?, '2026-12-11T10:00:00Z', 'NO_TEXT', 0)", id)
+            }
+            val record = cleanup(store)
+            assertEquals(1L, record.counts["source_fetches"])
+            assertEquals(listOf("kept"), store.query("SELECT article_id FROM source_fetch") { it.getString(1) })
         }
     }
 

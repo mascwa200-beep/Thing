@@ -200,8 +200,31 @@ object Migrations {
         down = listOf("DROP INDEX gate_verdict_at", "DROP INDEX gate_verdict_cluster", "DROP TABLE gate_verdict"),
     )
 
+    /**
+     * What fetch and ground (§9.6) read: the outcome, the word count and a hash, and nothing that could hold
+     * the text. F-02: full text is read and dropped, and the state file is a public release asset, so this
+     * table has no column for it at all.
+     */
+    private val V5 = Migration(
+        version = 5,
+        name = "source_fetch",
+        up = listOf(
+            """
+            CREATE TABLE source_fetch (
+              article_id  TEXT NOT NULL,
+              fetched_at  TEXT NOT NULL,
+              outcome     TEXT NOT NULL CHECK (outcome IN ('TEXT','ROBOTS_DISALLOW','HTTP_ERROR','NO_ANSWER','NOT_HTML','NO_TEXT')),
+              words       INTEGER NOT NULL DEFAULT 0 CHECK (words >= 0),
+              sha256      TEXT CHECK (sha256 IS NULL OR length(sha256) = 64),
+              PRIMARY KEY (article_id, fetched_at)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE source_fetch"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5)
 
     val LATEST: Int get() = ALL.last().version
 
