@@ -259,7 +259,7 @@ private fun StoryCard(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     card.roleLabel, fontFamily = JetBrainsMono, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                    color = if (card.sensitive) c.muted else c.background,
+                    color = if (card.sensitive) c.muted else c.void,
                     modifier = Modifier
                         .background(if (card.sensitive) c.lineSoft else c.accent, RoundedCornerShape(4.dp))
                         .padding(horizontal = 6.dp, vertical = 2.dp),
