@@ -169,15 +169,18 @@ of clusters would still be fragments, most of them clusters that already have a 
 **A fault found by that trace, fixed.** A cluster whose question was dropped, because its partner had gained a
 story, never asked about its next-closest partner. Now it is searched again.
 
-**Production** got no answer from Nemotron Ultra in its run of 12:27 UTC, gated nothing and wrote nothing.
-The gate stopped after one batch, as it is now built to, so the run took seven minutes.
+**Production lost its only model.** Nemotron Ultra gave no answer in the runs of 12:27 and 13:29 UTC, so
+nothing was gated and nothing written after 11:32, and both runs still read OK. The fast tier now names Super
+VL, which answered on staging all day, and the main tier names Nemotron Ultra, so each has the other behind
+it. A model that gives no answer is asked last for the rest of its job, and the record names the kind of
+failure. Gemma, busy since 12-13, is named nowhere.
 
 ## Numbers
 
-- Engine tests: 263 after gate v3, 310 at the end of the day.
-- Rule breaks seen to fail this arc: 103 (32 for gate v3, 4 for the withdrawn-model rule, 38 for the merge
+- Engine tests: 263 after gate v3, 313 at the end of the day.
+- Rule breaks seen to fail this arc: 108 (32 for gate v3, 4 for the withdrawn-model rule, 38 for the merge
   push, 7 for the not-yet story, 5 for the added tests, 7 for the room rules, 3 for the gate's stop and the
-  hold, 4 for the earlier definitions, 3 for the dropped question).
+  hold, 4 for the earlier definitions, 3 for the dropped question, 5 for the model rules).
 - On a copy of production's real state, the new code migrates to schema 10 and gives the same gate and story
   queues as the code before it.
 - Three workflows ran, seven agents in all, about 1.84 million tokens: two blind labelers and a reviewer for
@@ -195,6 +198,6 @@ The gate stopped after one batch, as it is now built to, so the run took seven m
 
 ## Owner check
 
-Nothing on the Pixel: no app was built. News → World State keeps updating every hour on the first gate.
-Since about 08:30 UTC on 12-16 it gets fewer new stories an hour, because the one free model that answered
-production is slow and strict.
+Nothing on the Pixel: no app was built. News → World State keeps updating on the first gate. Since about
+08:30 UTC on 12-16 it gets fewer new stories, because the free models that still answer are slow and strict,
+and between 11:32 and about 14:40 UTC it got none: production's one model did not answer.

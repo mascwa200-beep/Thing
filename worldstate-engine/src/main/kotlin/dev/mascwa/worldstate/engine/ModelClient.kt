@@ -64,9 +64,9 @@ sealed interface Answer<out T> {
  *   (DEV-05); the chain filters again, so nothing paid is ever called by mistake.
  * - **A busy model hands on.** A free model is often rate-limited upstream (429); one busy model says
  *   nothing about the others, so each attempt walks the tier's chain, pauses once, and walks it again.
- *   A model that answered 429 is asked last for the rest of the job, so a model busy upstream stops
- *   costing requests; it moves back when it answers. A refused key (401 or 403) stops at once, because no
- *   other model will take it either.
+ *   A model that answered 429, or gave no answer at all, is asked last for the rest of the job, so a model
+ *   busy or down upstream stops costing requests and time; it moves back when it answers. A refused key (401
+ *   or 403) stops at once, because no other model will take it either.
  * - **A withdrawn model is dropped.** Free models come and go: OpenRouter answers 404 for one it no longer
  *   serves. That says nothing about the others either, so the chain carries on, and the withdrawn model is
  *   not asked again in that job: it would cost a request every time and never answer. The next job asks it
@@ -100,7 +100,7 @@ class ModelClient(
     var requests: Long = 0
         private set
 
-    /** Models that answered 429 during this client's job, asked after the others. */
+    /** Models that answered 429, or gave no answer, during this client's job: asked after the others. */
     private val busy = LinkedHashSet<String>()
 
     /** Models that answered 404 during this client's job: OpenRouter no longer serves them, so they are not asked again in it. */
@@ -179,9 +179,11 @@ class ModelClient(
                     sent.status == 401 || sent.status == 403 ->
                         return Completion.None("OpenRouter refused the key (${sent.status}).")
                     else -> {
-                        if (sent.status == 429) busy += model
+                        // No answer at all is a model down upstream: on 2026-12-16 production's one model was,
+                        // for two runs, and each try cost a minute or more before the chain moved on (DEV-16).
+                        if (sent.status == 429 || sent.status == null) busy += model
                         if (sent.status == 404) gone += model
-                        tried += "$model ${sent.status ?: "no answer"}"
+                        tried += "$model ${sent.status ?: "no answer (${sent.failure})"}"
                     }
                 }
             }
@@ -190,7 +192,8 @@ class ModelClient(
         return Completion.None("No model answered: ${tried.joinToString(", ")}.")
     }
 
-    private class Sent(val status: Int?, val text: String?, val callId: Long, val cutOff: Boolean)
+    /** [failure] is the kind of failure when nothing came back at all, and null otherwise. */
+    private class Sent(val status: Int?, val text: String?, val callId: Long, val cutOff: Boolean, val failure: String? = null)
 
     private fun send(model: String, prompt: Prompt, user: String, budget: Int): Sent {
         val body = buildJsonObject {
@@ -210,9 +213,12 @@ class ModelClient(
             body.toString().toByteArray(),
         )
         requests++
+        var failure: String? = null
         val answer = try {
             http.send(call)
         } catch (e: Exception) {
+            // Only the kind of failure is kept: an exception's message may quote the request.
+            failure = e.javaClass.simpleName.ifEmpty { "Exception" }
             null
         }
         val root = answer?.let { runCatching { Json.parseToJsonElement(it.text()) as? JsonObject }.getOrNull() }
@@ -238,7 +244,7 @@ class ModelClient(
         }
         val note = when {
             text != null -> if (cutOff) "Cut off at $budget tokens." else null
-            answer == null -> "OpenRouter did not answer."
+            answer == null -> "OpenRouter did not answer ($failure)."
             outOfRoom -> "Nothing but thinking in $budget tokens."
             else -> excerpt(answer.text(), key, NOTE_LIMIT)
         }
@@ -257,7 +263,7 @@ class ModelClient(
             store.long("SELECT last_insert_rowid()")
         }
         // An answer that ran out of room goes back as a cut-off one, empty, so the retry gets twice the room.
-        return Sent(answer?.status, if (outOfRoom) "" else text, id, cutOff || outOfRoom)
+        return Sent(answer?.status, if (outOfRoom) "" else text, id, cutOff || outOfRoom, failure)
     }
 
     private fun firstText(prompt: Prompt, input: String): String =

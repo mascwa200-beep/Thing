@@ -99,8 +99,22 @@ class ConfigTest {
     fun aKeyTheOwnerDoesNotMentionKeepsItsDefault() {
         val c = ConfigLoader.load("staging")
         assertEquals(72, c.at("ticker", "window_hours")!!.jsonPrimitive.int)
-        // owner.json names its own models (DEV-05), and they win inside the merged `models` object.
-        assertEquals("google/gemma-4-31b-it:free", c.string("models", "main"))
+        // owner.json names its own models (DEV-05), and they win inside the merged `models` object. Which
+        // free model it names changes as they come and go (DEV-16), so this reads the suffix, not the name.
+        assertTrue(c.string("models", "main"), c.string("models", "main").endsWith(":free"))
+    }
+
+    // A free model that is down takes its tier with it unless another stands behind it: on 2026-12-16 production
+    // named one model that answered, and for two runs it did not (DEV-16).
+    @Test
+    fun everyTierHasASecondModelBehindIt() {
+        for (environment in listOf("production", "staging")) {
+            val config = ConfigLoader.load(environment)
+            for (tier in Tier.entries) {
+                val chain = ModelClient.chain(config, tier)
+                assertTrue("$environment, $tier: $chain", chain.size >= 2)
+            }
+        }
     }
 
     @Test

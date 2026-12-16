@@ -129,6 +129,48 @@ class ModelClientTest {
         }
     }
 
+    // A model that gives no answer at all is down upstream. It is asked last for the rest of the job, and the
+    // record says what kind of failure it was, without the failure's own words.
+    @Test
+    fun aModelThatGaveNoAnswerIsAskedLastForTheRestOfTheJob() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            val fast = cfg.models().getValue("fast")
+            val net = FakeTransport { call ->
+                if (modelOf(call) == main) throw java.net.http.HttpTimeoutException("request to $key timed out") else completion("{\"greeting\": \"hello\"}")
+            }
+            val c = client(store, net, cfg)
+            assertEquals(fast, (c.ask(prompt, "x", greeting) as Answer.Ok).model)
+            assertEquals(fast, (c.ask(prompt, "x", greeting) as Answer.Ok).model)
+            assertEquals("the second question goes straight to a model that answers", listOf(main, fast, fast), net.calls.map { modelOf(it) })
+            assertEquals(listOf("NO_ANSWER", "ANSWERED", "ANSWERED"), outcomes(store))
+            assertEquals(
+                "OpenRouter did not answer (HttpTimeoutException).",
+                store.query("SELECT note FROM model_call ORDER BY id LIMIT 1") { it.getString(1) }.single(),
+            )
+            // When it answers again it is the tier's first choice again.
+            val back = FakeTransport { completion("{\"greeting\": \"hi\"}") }
+            val d = client(store, back, cfg)
+            assertEquals(main, (d.ask(prompt, "x", greeting) as Answer.Ok).model)
+        }
+    }
+
+    // When nothing answers, the reason names each model and the kind of failure, so a run's notice says which it was.
+    @Test
+    fun whenNoModelAnswersTheReasonNamesTheKindOfFailure() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            val net = FakeTransport { throw java.io.IOException("connection reset while sending $key") }
+            val failed = client(store, net, cfg).ask(prompt, "x", greeting) as Answer.Failed
+            assertTrue(failed.reason, failed.reason.startsWith("No model answered: $main no answer (IOException), "))
+            assertTrue("the failure's own words are not kept: ${failed.reason}", !failed.reason.contains(key))
+            assertEquals(3 * ModelClient.ROUNDS, net.calls.size)
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM model_call WHERE note LIKE '%' || ? || '%'", key))
+        }
+    }
+
     // A golden set is scored for one model, so only that model may answer it: a busy one is not stood in for.
     @Test
     fun askingOneModelNeverFallsBackToAnother() {
