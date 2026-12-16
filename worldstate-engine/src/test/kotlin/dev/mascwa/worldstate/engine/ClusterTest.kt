@@ -1,5 +1,13 @@
 package dev.mascwa.worldstate.engine
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -7,6 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
 import java.time.Instant
+import java.util.Base64
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -184,6 +193,116 @@ class ClusterTest {
             assertEquals(0L, store.long("SELECT COUNT(*) FROM cluster_member"))
             assertEquals(mapOf("seeded" to 1L, "without_vectors" to 1L), runner.run("cluster", Duration.ofMinutes(5), ClusterJob(vectors = false)).counts)
         }
+    }
+
+    // U-11 point 6, the split check. The owner found one event spread over several clusters: the shutdown bill in
+    // four, the India–Canada deal in four, the holiday ceasefire in two. The fixture holds those clusters' real
+    // headlines with their real vectors, and near-misses that share their words but are other events. The clusterer
+    // alone splits each named event, which is the fault. With the merge and a judge that answers from the fixture's
+    // own labels, each ends as exactly one cluster.
+    //
+    // What this shows: the search reaches every split the owner named, and the job joins exactly what its judge
+    // calls one event, nothing more. What it cannot show: whether prompt.merge.v1 on a real model answers rightly.
+    // That is the judge's golden set (GoldenMergeJob), which staging runs.
+    @Test
+    fun theEventsTheOwnerNamedEndAsOneClusterEach() {
+        val fixture = Json.parseToJsonElement(javaClass.getResource("/worldstate/cluster-split-fixture.json")!!.readText()).jsonObject
+        val articles = fixture["articles"]!!.jsonArray.map { it.jsonObject }
+        fun text(a: kotlinx.serialization.json.JsonObject, key: String) = a[key]!!.jsonPrimitive.content
+        val eventOf = articles.associate { text(it, "title") to text(it, "event") }
+        // For each event, the clusters the owner named, as they stood on staging.
+        val namedClusters = fixture["named"]!!.jsonObject.mapValues { (_, v) -> v.jsonArray.map { it.jsonPrimitive.content }.toSet() }
+        val named = namedClusters.keys.toList()
+        assertEquals(listOf(4, 4, 2), named.map { namedClusters.getValue(it).size })
+        val wasIn = articles.associate { text(it, "id") to text(it, "was_cluster") }
+        val config = ConfigLoader.load("staging")
+        val rules = ClusterRules.from(config)
+        val key = listOf("sk", "or", "v1", "76543210fedcba98".repeat(4)).joinToString("-")
+        // A judge that answers each pair with what [same] makes of the events of the headlines it was shown.
+        fun judge(same: (Set<String>) -> Boolean) = FakeTransport { call ->
+            val user = Json.parseToJsonElement(call.body!!.toString(Charsets.UTF_8)).jsonObject["messages"]!!.jsonArray[1]
+                .jsonObject["content"]!!.jsonPrimitive.content
+            val pairs = Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject["PAIRS"]!!.jsonArray
+            val answers = buildJsonArray {
+                for (p in pairs) {
+                    val titles = listOf("a", "b").flatMap { side -> p.jsonObject[side]!!.jsonObject["headlines"]!!.jsonArray.map { it.jsonObject["title"]!!.jsonPrimitive.content } }
+                    add(buildJsonObject {
+                        put("pair_id", p.jsonObject["pair_id"]!!.jsonPrimitive.content)
+                        put("same_event", same(titles.map { eventOf.getValue(it) }.toSet()))
+                        put("reason", "One sentence.")
+                    })
+                }
+            }
+            json(200, buildJsonObject {
+                put("choices", buildJsonArray {
+                    add(buildJsonObject { put("message", buildJsonObject { put("content", buildJsonObject { put("pairs", answers) }.toString()) }) })
+                })
+            }.toString())
+        }
+
+        class Outcome(val clusters: Map<String, Int>, val mixed: List<Set<String>>, val waiting: Long, val merges: Long, val longest: Duration)
+
+        /**
+         * The fixture's articles in the order they were published, six hours of them at a time, as the hourly runs
+         * met them: the cluster job, then the merge with [net] when [merging]. A cluster is only searched while it
+         * is inside the 72-hour window, so the replay has to move through time as the runs did.
+         */
+        fun replay(merging: Boolean, net: Transport = NoNetwork, k: String? = null): Outcome = migratedStore().use { store ->
+            val waiting = articles.sortedBy { text(it, "at") }.toMutableList()
+            val clock = MutableClock(Instant.parse(text(waiting.first(), "at")))
+            val runner = JobRunner(store, config, clock, null)
+            val end = Instant.parse(text(waiting.last(), "at")).plus(Duration.ofHours(12))
+            while (clock.instant.isBefore(end)) {
+                clock.advance(Duration.ofHours(6))
+                while (waiting.isNotEmpty() && !Instant.parse(text(waiting.first(), "at")).isAfter(clock.instant)) {
+                    val a = waiting.removeAt(0)
+                    store.insertArticle(text(a, "id"), text(a, "title"), text(a, "outlet"), text(a, "at"))
+                    store.execute("UPDATE source_article SET embedding = ? WHERE id = ?", Base64.getDecoder().decode(text(a, "vector")), text(a, "id"))
+                }
+                assertEquals(JobStatus.OK, runner.run("cluster", Duration.ofMinutes(5), ClusterJob(vectors = true)).status)
+                if (merging) repeat(3) { assertEquals(JobStatus.OK, runner.run(ClusterMergeJob.NAME, ClusterMergeJob.TIMEOUT, ClusterMergeJob(net, k, {})).status) }
+            }
+            val rows = store.query("SELECT m.cluster_id, a.title, a.id FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id") {
+                Triple(it.getString(1), eventOf.getValue(it.getString(2)), wasIn.getValue(it.getString(3)))
+            }
+            assertEquals("every article is in a cluster", articles.size, rows.size)
+            val held = rows.map { it.first to it.second }
+            Outcome(
+                // How many clusters now hold the articles of the clusters the owner named for this event.
+                clusters = named.associateWith { event -> rows.filter { it.third in namedClusters.getValue(event) }.map { it.first }.toSet().size },
+                mixed = held.groupBy({ it.first }, { it.second }).values.map { it.toSet() }.filter { it.size > 1 },
+                waiting = store.long("SELECT COUNT(*) FROM cluster_pair WHERE state = 'PENDING'"),
+                merges = store.long("SELECT COUNT(*) FROM cluster_merge"),
+                longest = store.query("SELECT first_seen_at, last_seen_at FROM event_cluster") { Duration.between(Utc.parse(it.getString(1)), Utc.parse(it.getString(2))) }.max(),
+            )
+        }
+
+        // The clusterer alone: nothing mixed, and every event the owner named in pieces, as the owner found it.
+        val alone = replay(merging = false)
+        assertEquals(emptyList<Set<String>>(), alone.mixed)
+        for (event in named) assertTrue("$event is split by the clusterer alone: ${alone.clusters}", alone.clusters.getValue(event) > 1)
+
+        // The merge with no model to ask: the pairs are found and wait, and nothing at all is joined.
+        val unasked = replay(merging = true)
+        assertEquals("nothing merges without an answer", 0L, unasked.merges)
+        assertEquals(alone.clusters, unasked.clusters)
+        assertTrue("the pairs wait to be asked", unasked.waiting > 0)
+
+        // A judge that calls every pair different: asked, and still nothing is joined.
+        val never = judge { false }
+        val refused = replay(merging = true, net = never, k = key)
+        assertTrue(never.calls.isNotEmpty())
+        assertEquals(0L, refused.merges)
+        assertEquals(alone.clusters, refused.clusters)
+
+        // A judge that answers from the fixture's labels: one event when every headline shown is of one event.
+        val truthful = judge { it.size == 1 }
+        val whole = replay(merging = true, net = truthful, k = key)
+        assertEquals("the job joined only what its judge called one event", emptyList<Set<String>>(), whole.mixed)
+        assertEquals("the clusters the owner named are one cluster (alone ${alone.clusters})", named.associateWith { 1 }, whole.clusters)
+        assertEquals("nothing is left to ask", 0L, whole.waiting)
+        assertTrue("the judge was asked, and its yes merged clusters: ${whole.merges}", truthful.calls.isNotEmpty() && whole.merges > 0)
+        assertTrue("no merged cluster outlives the attach window: ${whole.longest}", whole.longest <= rules.attach)
     }
 
     private fun article(store: Store, clock: MutableClock, url: String, title: String, vector: FloatArray?, hour: Long) {

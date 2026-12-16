@@ -259,7 +259,8 @@ class StoryJob(
 
         /**
          * Clusters the gate passed that have no story and no open review task, newest first, inside the
-         * ticker's window. A held cluster is tried again only when it has grown since it was held.
+         * ticker's window. A held cluster is tried again only when it has grown since it was held. A cluster
+         * that has taken in another since the gate read it waits for the gate to read it again (DEV-15).
          */
         fun waiting(store: Store, config: EffectiveConfig, now: Instant): List<String> {
             val window = now.minus(Duration.ofHours(config.double("ticker", "window_hours").toLong()))
@@ -271,6 +272,8 @@ class StoryJob(
                 FROM event_cluster c
                 WHERE c.story_id IS NULL AND c.last_seen_at >= ?
                   AND (SELECT g.passed FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) = 1
+                  AND NOT EXISTS (SELECT 1 FROM cluster_merge x WHERE x.survivor_id = c.id AND x.at >
+                        (SELECT g.at FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1))
                 ORDER BY c.last_seen_at DESC, c.id
                 """,
                 window,

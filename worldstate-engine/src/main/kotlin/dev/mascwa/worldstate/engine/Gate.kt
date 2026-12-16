@@ -360,7 +360,8 @@ class GateJob(private val http: Transport, private val key: String?, private val
         /**
          * Clusters waiting for a verdict, newest first.
          * - A cluster with no verdict waits.
-         * - A cluster that passed never waits again.
+         * - A cluster that has taken in another since its last verdict waits, whatever that verdict was (DEV-15).
+         * - A cluster that passed never waits again otherwise.
          * - A cluster that failed is read once more when it has doubled.
          * - Under U-11, a cluster that failed as "not yet" is read again whenever it has gained [NOT_YET_FRESH]
          *   articles that are not copies since its last verdict, and that verdict is [NOT_YET_HOURS] hours old.
@@ -384,6 +385,7 @@ class GateJob(private val http: Transport, private val key: String?, private val
                        (SELECT EXISTS (SELECT 1 FROM gate_not_yet n WHERE n.verdict_id = g.id)
                         FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) AS last_not_yet,
                        (SELECT g.at FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) AS last_at,
+                       (SELECT MAX(x.at) FROM cluster_merge x WHERE x.survivor_id = c.id) AS merged_at,
                        (SELECT COUNT(*) FROM cluster_member m WHERE m.cluster_id = c.id AND m.rule <> 'COPY' AND m.joined_at >
                           (SELECT g.at FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1)) AS fresh
                 FROM event_cluster c
@@ -395,8 +397,13 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 val members = r.getInt("members")
                 val verdicts = r.getInt("verdicts")
                 val last = r.getInt("last_members")
+                val mergedAt = r.getString("merged_at")
                 val waiting = members > 0 && when {
                     verdicts == 0 -> true
+                    // A cluster that has taken in another since it was read is a different cluster (DEV-15): no
+                    // verdict given to a part, a pass included, stands for the whole. A story is written from a
+                    // cluster only after this reading (StoryJob.waiting), and a cluster with a story never merges.
+                    mergedAt != null && mergedAt > r.getString("last_at") -> true
                     r.getInt("last_passed") == 1 -> false
                     verdicts == 1 && members >= 2 * last -> true
                     else -> rereadNotYet && r.getInt("last_not_yet") == 1 && r.getInt("fresh") >= NOT_YET_FRESH && r.getString("last_at") <= spaced

@@ -217,6 +217,27 @@ class GoldenTest {
         }
     }
 
+    // The run is named for one model, so only that model's answers go into it. When it is busy the set waits:
+    // whatever other model is free does not answer in its name.
+    @Test
+    fun theSetIsAnsweredOnlyByTheModelItIsScoredFor() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val fast = cfg.models().getValue("fast")
+            val others = answering(emptySet())
+            val net = FakeTransport { call ->
+                val model = Json.parseToJsonElement(call.body!!.toString(Charsets.UTF_8)).jsonObject["model"]!!.jsonPrimitive.content
+                if (model == fast) json(429, "{\"error\":{\"message\":\"rate-limited upstream\"}}") else others.send(call)
+            }
+            golden(store, net, set(25), cfg)
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM golden_prediction"))
+            assertEquals("no other model was asked", 0, others.calls.size)
+            val counts = JobRunner.latest(store).single { it.job == GoldenGateJob.NAME }.counts
+            // The first batch walks its one model twice; the other two batches are not tried.
+            assertEquals(listOf(1L, ModelClient.ROUNDS.toLong(), 0L), listOf(counts["refused_batches"], counts["requests"], counts["predicted"]))
+        }
+    }
+
     @Test
     fun aNewModelIsANewRun() {
         migratedStore().use { store ->

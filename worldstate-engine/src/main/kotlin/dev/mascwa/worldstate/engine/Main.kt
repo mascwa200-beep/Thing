@@ -112,9 +112,14 @@ class Cli(
                 }
                 IngestSummary.lines(store).forEach { out.println(it) }
                 ClusterSummary.lines(store).forEach { out.println(it) }
+                if (MergeRules.enabled(config)) out.println(ClusterMerge.summary(store, Instant.now(clock)))
                 out.println(GateJob.summary(store, config, Instant.now(clock)))
-                // The bundled set is read only where golden sets run: a fault in that file must never stop a run elsewhere.
-                val golden = listOfNotNull(GoldenGateJob.summary(store, config, if (GoldenGateJob.enabled(config)) GoldenGateJob.load() else null))
+                // The bundled sets are read only where golden sets run: a fault in such a file must never stop a run elsewhere.
+                val sets = GoldenGateJob.enabled(config)
+                val golden = listOfNotNull(
+                    GoldenGateJob.summary(store, config, if (sets) GoldenGateJob.load() else null),
+                    GoldenMergeJob.summary(store, config, if (sets) GoldenMergeJob.load() else null),
+                )
                 golden.forEach { out.println(GoldenGateJob.line(it)) }
                 // The run's one time, carried by every payload it publishes (see HealthRun.build).
                 val runAt = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS)
@@ -235,6 +240,9 @@ class Cli(
             embedder != null
         }
         runner.run("cluster", STEP_TIMEOUT, ClusterJob(vectors))
+        // One event, one cluster (U-11 point 6): before the gate, so the gate reads an event once. Only where
+        // pipeline.cluster_merge is on; elsewhere it says so and touches nothing.
+        runner.run(ClusterMergeJob.NAME, ClusterMergeJob.TIMEOUT, ClusterMergeJob(http, env["OPENROUTER_API_KEY"], sleep))
         // Phase 2: is each settled cluster a world-changing event? Without OPENROUTER_API_KEY it says so.
         runner.run(GateJob.NAME, GateJob.TIMEOUT, GateJob(http, env["OPENROUTER_API_KEY"], sleep))
         // Then each passed cluster's story: fetched, written and verified in this run (DEV-09, DEV-10).
@@ -243,6 +251,8 @@ class Cli(
         })
         // P2.6: the gate's golden set, re-run for each new prompt version or configured model (TST-03), staging only.
         runner.run(GoldenGateJob.NAME, GoldenGateJob.TIMEOUT, GoldenGateJob(http, env["OPENROUTER_API_KEY"], sleep, GoldenGateJob::load))
+        // And the merge judge's set, under the same rule and in the same place.
+        runner.run(GoldenMergeJob.NAME, GoldenMergeJob.TIMEOUT, GoldenMergeJob(http, env["OPENROUTER_API_KEY"], sleep, GoldenMergeJob::load))
     }
 
     /** The run's secret values, which [JobRunner] keeps out of everything it stores. */

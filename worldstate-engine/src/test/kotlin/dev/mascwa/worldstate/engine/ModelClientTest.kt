@@ -131,6 +131,26 @@ class ModelClientTest {
         }
     }
 
+    // A golden set is scored for one model, so only that model may answer it: a busy one is not stood in for.
+    @Test
+    fun askingOneModelNeverFallsBackToAnother() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            val fast = cfg.models().getValue("fast")
+            val net = FakeTransport { call -> if (modelOf(call) == fast) json(429, "busy") else completion("{\"greeting\": \"hi\"}") }
+            val c = client(store, net, cfg)
+            val refused = c.askOnly(fast, prompt, "x", greeting) as Answer.Failed
+            assertTrue(refused.reason, refused.reason.startsWith("No model answered"))
+            assertEquals("the one model, asked again after the pause, and no other", listOf(fast, fast), net.calls.map { modelOf(it) })
+            assertEquals(main, (c.askOnly(main, prompt, "x", greeting) as Answer.Ok).model)
+            // A model that is not one of the tier's is not asked at all: the free-only rule is the chain's.
+            val before = net.calls.size
+            assertEquals(0, (c.askOnly("someone/paid-model", prompt, "x", greeting) as Answer.Failed).attempts)
+            assertEquals(before, net.calls.size)
+        }
+    }
+
     // When every configured model has been withdrawn there is nothing to wait for: no pause, and no request.
     @Test
     fun whenEveryModelIsWithdrawnNothingMoreIsSent() {

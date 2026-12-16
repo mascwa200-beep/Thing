@@ -35,7 +35,13 @@ class RetentionTest {
 
             val record = cleanup(store)
             assertEquals(JobStatus.OK, record.status)
-            assertEquals(mapOf("articles" to 2L, "clusters" to 1L, "job_runs" to 0L, "source_fetches" to 0L, "review_tasks" to 0L, "gate_verdicts" to 0L, "model_calls" to 0L), record.counts)
+            assertEquals(
+                mapOf(
+                    "articles" to 2L, "clusters" to 1L, "job_runs" to 0L, "source_fetches" to 0L, "review_tasks" to 0L,
+                    "gate_verdicts" to 0L, "model_calls" to 0L, "cluster_pairs" to 0L, "cluster_merges" to 0L,
+                ),
+                record.counts,
+            )
             assertEquals(listOf("old-story", "recent"), ids(store, "source_article"))
             assertEquals(listOf("c-recent", "c-story", "c-story-bare"), ids(store, "event_cluster"))
             assertEquals(2L, store.long("SELECT COUNT(*) FROM cluster_member"))
@@ -144,6 +150,42 @@ class RetentionTest {
                 store.query("SELECT g.cluster_id FROM gate_not_yet n JOIN gate_verdict g ON g.id = n.verdict_id") { it.getString(1) },
             )
             assertEquals(1L, store.long("SELECT COUNT(*) FROM gate_not_yet"))
+        }
+    }
+
+    // DEV-15: a pair of clusters is worth keeping only while both exist, and the log of merges as long as job logs.
+    @Test
+    fun mergePairsGoWithTheirClustersAndTheMergeLogAfterNinetyDays() {
+        migratedStore().use { store ->
+            store.insertArticle("a1", "t", "a.example", "2026-12-11T10:00:00Z")
+            store.insertCluster("kept", "2026-12-11T10:00:00Z", "2026-12-11T10:00:00Z")
+            store.insertMember("kept", "a1", "SEED", "2026-12-11T10:00:00Z")
+            store.insertCluster("also", "2026-12-11T10:00:00Z", "2026-12-11T10:00:00Z")
+            store.insertArticle("a2", "t2", "b.example", "2026-12-11T10:00:00Z")
+            store.insertMember("also", "a2", "SEED", "2026-12-11T10:00:00Z")
+            store.insertCluster("empty", "2026-12-11T09:00:00Z", "2026-12-11T09:00:00Z")
+            fun pair(a: String, b: String) = store.execute(
+                "INSERT INTO cluster_pair (a_id, b_id, proposer, similarity, a_article, b_article, found_at) VALUES (?, ?, ?, 0.7, 'x', 'y', '2026-12-11T10:00:00Z')", a, b, a,
+            )
+            pair("also", "kept"); pair("empty", "kept")
+            store.execute("INSERT INTO cluster_search (cluster_id, version) VALUES ('empty', 1), ('kept', 1)")
+            for (at in listOf("2026-09-13T09:59:59Z", "2026-09-13T10:00:00Z", "2026-12-11T10:00:00Z")) {
+                store.execute(
+                    """
+                    INSERT INTO cluster_merge (absorbed_id, survivor_id, at, similarity, members, absorbed_first_seen_at, absorbed_last_seen_at, prompt, model, reason)
+                    VALUES ('gone', 'kept', ?, 0.9, 2, ?, ?, 'prompt.merge.v1', 'm:free', 'One event.')
+                    """,
+                    at, at, at,
+                )
+                store.execute("INSERT INTO cluster_merge_member (merge_id, source_article_id, moved, was_independent) VALUES (last_insert_rowid(), 'a1', 1, 1)")
+            }
+            val record = cleanup(store)
+            assertEquals(1L, record.counts["cluster_pairs"])
+            assertEquals(listOf("also" to "kept"), store.query("SELECT a_id, b_id FROM cluster_pair") { it.getString(1) to it.getString(2) })
+            assertEquals("a search row goes with its cluster", listOf("kept"), store.query("SELECT cluster_id FROM cluster_search") { it.getString(1) })
+            assertEquals(1L, record.counts["cluster_merges"])
+            assertEquals(2L, store.long("SELECT COUNT(*) FROM cluster_merge"))
+            assertEquals("each merge's list of articles goes with it", 2L, store.long("SELECT COUNT(*) FROM cluster_merge_member"))
         }
     }
 

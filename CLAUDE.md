@@ -71,6 +71,9 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
 - **Push protection.** Build realistic secret-shaped test fixtures from parts. Never click "allow secret".
 - **Staging.** Stage paths individually, then read `git status`. A `git add` naming a path that no
   longer exists aborts the WHOLE add; this has bitten four times.
+  - To commit part of a file that holds two slices, stage a blob (`git hash-object -w`, then
+    `git update-index --cacheinfo`), export the index (`git checkout-index -a --prefix=<dir>/`) and run the
+    suite on the export. Production runs the branch head, so what is committed must be what was tested.
 - **Commit and push each verified slice at once.** Verified-but-local work has been lost twice, when
   the container was reclaimed during a wait. A wait includes plan mode, a question or an approval
   prompt.
@@ -342,6 +345,12 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **Golden labels are fixed before the prompt they score is run.** Whoever writes a prompt never labels
     its set alone: two blind labelers work from the owner's words, and a row the owner reviewed changes only
     on the owner's word.
+  - **A withdrawn model is dropped.** OpenRouter answers 404 for a free model it no longer serves. The model
+    client does not ask it again in that job, and the health line names it. Try a replacement on staging
+    (`staging.json`) before `owner.json` moves production onto it.
+  - **Merging clusters (DEV-15, staging only).** Nothing merges without the fast model's answer, and a
+    "different" stands. A cluster with a story never merges. The gate reads a merged cluster again before a
+    story is written from it, and every merge logs the articles it moved.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
   - **Production runs hourly as a chain** (U-09, #486). `world-state-schedule.yml` on `main` calls
     `world-state.yml@claude/world-state` with `environment: production`, publishes to `world-state` and
@@ -369,8 +378,19 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Labels: the owner's five changes, plus seven flips that U-11's rules force on rows the owner had not
       seen. 25 of 200 pass. `reviewed` stays false until the owner has seen the flips and ruled on 056, 069
       and 074.
-    - Waiting on the owner: those rows, then the pass band, the story job's cap and order, and production's
-      move.
+    - **Gate v3 has no score yet** (DEV-16). OpenRouter withdrew the fast model on 12-16. Production's fast
+      tier is Nemotron Ultra, the one free model that answers, at about two minutes a request. Staging
+      tries faster ones in `staging.json` (GLM-5.3 answered 429 throughout; Nemotron 3.5 Super VL is next).
+      When one answers: score it with `tools/worldstate/score_gate_golden.py <state.db>`, move it into
+      `owner.json`, and remove staging's override. A golden set is answered only by the model it is named
+      for, so a busy trial model leaves the set waiting.
+    - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** After staging's
+      runs, read: the merges, the judge's golden score, the split rate
+      (`tools/worldstate/split_check.py`; 41 of 100 before) and a 100-cluster purity spot-check.
+    - ⚠️ Open before production moves to v3 (DEV-14): a story written after a "not yet" must be built from
+      the articles that joined after that verdict (dating, fetch and corroboration).
+    - Waiting on the owner: those rows, the lead-up sentence in `prompt.merge.v1`, then the pass band, the
+      story job's cap and order, and production's move.
     - After that: the story golden sets and P2.7.
 
 ## Open items

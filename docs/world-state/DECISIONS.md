@@ -31,7 +31,7 @@ Entries are append-only. A decision that is reversed gets a new entry saying so,
 | U-08 | 2026-12-13 | "It doesn't do the whole futures thing yet or the prediction thing yet and just exists as another way of reporting the news. As far as I'm concerned it isn't even done or close to done." Then, asked how to go on: the build order, **"Keep the spec's order"**; approving proposed futures, **"Let the algorithm decide"**; the development seeds, **"Only real futures"**. | The phases are built in the specification's order, each one completely, with Phase 2 next. From Phase 6, a proposed future that passes every check goes live on its own (D-10 set off in `owner.json`), and the console can retire it. The Appendix D seed futures are test fixtures only: never activated in a published environment and never shown on the phone (FUT-29). |
 | U-09 | 2026-12-13 | Production's hourly schedule had never fired, so the owner was asked how production should run hourly: **"GitHub-only chain"**. (Earlier the same day, asked how to fix the schedule, the owner had chosen **"Edit the schedule file"**: #485, merged without the skip marker, made no difference.) | Each production run starts the next. `world-state-schedule.yml` on `main` gains a `next` job (#486) that waits on the `world-state-hourly` environment's 55-minute wait timer, which holds no machine, then dispatches the workflow again. It runs whether production passed or failed. It starts nothing while a newer run is active, so there is never a second chain. It starts nothing if its run is under 40 minutes old, so a missing timer stops the chain instead of running it back to back. The `schedule:` stays as a backstop. `WORLD_STATE_ENABLED=false` ends the chain, and a manual dispatch starts it. The owner adds the environment in Settings, because this session's proxy refuses GitHub's environments API. |
 | U-10 | 2026-12-16 | Asked how to tune the gate (21% pass rate, above §9.5's band), the owner refused to cut local projects, funding pledges, trend pieces and statements, "some of those are what I want in the feed", because the owner's idea of world-changing is broader than §9.5. "Rewrite the gate to judge consequence instead of category. A cluster passes if it plausibly changes how people live, work, are governed or relate to each other, either now or as an early sign of something bigger." The owner's list: firsts and pilots pass, a local project included, if it is the first or an early instance of a change that would be large if it spread (role FORESHADOWING); new normals pass, an everyday or local change showing a bigger shift becoming routine (role WORLD DETAIL); commitments pass only if they bind an institution (money appropriated, a policy adopted, a date set), and goals, opinions and PR do not; trends pass only on measured data showing the shift, not anecdotes; national acts, which the gate misses today, pass. Gossip, sports, routine crime, routine market moves and rumours stay out. "Don't loosen TURNING_POINT or the corroboration rules. Hindsight re-tagging can promote small stories later." The owner's steps: gate v2; the 200 labels re-drafted under it, and the set re-run in staging; a correction page of the disagreements (at most 30) plus 10 random agreements; the new pass rate and its daily cost before any new band; this record, and §9.5 updated. | `prompt.gate.v2` judges consequence and names each pass's kind (DEV-13). `docs/world-state/spec.txt` §9.5 is amended to this definition; the PDF keeps version 1.0. §9.5 as it stood: "Include events that change, or plausibly begin to change, a structural part of how people live, work, are governed or relate: laws and regulations; court rulings with broad effect; technologies deployed or adopted at scale; institutional changes (new agencies, bans, dominant mergers); labor-market shifts; infrastructure changes; scientific results with credible validation and plausible broad consequences; measurable social shifts in official statistics; changes in alliances, treaties or borders; structural climate and environment changes (policy, insurance markets, migration); public-health system changes. Exclude celebrity and entertainment gossip; sports results; routine crime; weather without structural consequences; routine market moves; product launches without adoption evidence; opinion; lifestyle; single incidents without systemic implications; rumors." The band (5 to 20%) stays until the owner sets a new one. |
-| U-11 | 2026-12-16 | After reviewing gate v2's golden set, the owner asked for six changes "as gate v3". "1. Something has to have happened. v2 passes clusters about big subjects where nothing has happened yet: deals nearing, proposals, intentions, threats, warnings, analysis, explainers and press releases. None of these pass until the act itself happens. 2. Don't throw them away. When a rejected cluster bears on an active forecast node (a deal nearing, a ceasefire proposed, a rule announced), send it to the evidence step as evidence for that node without making it a story. Prefilter by similarity to node statements so this stays cheap, and tell me what it costs per day. 3. National acts pass only when they change something. Stopgaps and extensions that keep the status quo don't. My earlier 'national acts should pass' was too blunt. 4. New normal needs a concrete, observable change (a plant running, lanes painted, a rule in use). 'More people are doing X' is a trend and needs measured data. 5. Add a sixth kind, Validated finding: a peer-reviewed or replicated result with broad consequences. Modelled estimates and single unreviewed studies don't pass. 6. Clustering splits single events. The shutdown bill is in four clusters (026, 027, 039, 160), the India-Canada deal in four (046, 048, 055, 184) and the holiday ceasefire proposal in two (110, 167). Check how often one event gets split, fix the merge rule, and add a split check to the Phase 1 clustering test." Then: "re-score v3 against my corrected labels and show me precision, recall and the pass rate." The corrections came in the same message, because the review page had saved no answers. 026, 027, 039 and 160 go to Not: "All four are the stopgap bill that avoided the government shutdown." 174 goes to World-changing, as a change now: "Five states' payment systems going offline is the same kind of event as 049". "I'd leave the rest as labeled, including the close calls. 071 and 083 meet your rules: a solar plant that's now running, and an unemployment figure backed by data. 101 and 153 don't: one is a threat and the other is construction just starting." The review's reading of gate v2: "It passes 52 of 200 clusters, which is 26% and above your 5–20% target. Only 56% of what it passes is correct (the target is 80%). Of its 23 wrong passes, 15 have the same flaw: nothing has actually happened yet." And its yardstick for v3: "After those five changes, the labels pass 32 clusters (16%), so a gate that agreed with them would land inside your target. In this sample, a gate that also rejected those 15 'nothing happened yet' clusters and the signed stopgap would pass 36 clusters (18%) and be right 81% of the time. That meets both targets." Asked the same day how to handle point 2 while forecast nodes do not exist (they are Phase 6, and U-08 keeps the spec's order), the owner chose **"Hold now, route later"**: v3 marks these clusters, the state keeps them for 14 days, the prefilter is built and costed now, and routing switches on when Phase 6 builds forecast nodes. | `prompt.gate.v3`, behind `"u11"`, carries points 1, 3, 4 and 5, and marks each rejection that was "not yet" (DEV-14). Point 2: a rejected cluster stays in the state for 14 days like any other, and one marked "not yet" is read again as it grows. The similarity prefilter and its daily cost follow in the same arc and are recorded under DEV-14. Routing starts when Phase 6 builds forecast nodes. Point 6 is built next, as DEV-15. `docs/world-state/spec.txt` §9.5 and §9.10 are amended; the PDF keeps version 1.0. §9.5 as U-10 left it, where U-11 changes it: "A change now: national acts (laws, executive orders, broad rulings, adopted policies, deals concluded, sanctions imposed, governments formed or falling), even when one is also a first; deployments at scale; institutional changes; agreed ceasefires; structural crises; validated science with broad consequences." and "A new normal: an everyday or local change that shows a bigger shift becoming routine. Its story's plot role is WORLD DETAIL." It had no paragraph on something having to have happened, and no sixth kind. Production stays on specification 1.0's gate until the owner moves it. The band (5 to 20%) stays until the owner sets a new one. |
+| U-11 | 2026-12-16 | After reviewing gate v2's golden set, the owner asked for six changes "as gate v3". "1. Something has to have happened. v2 passes clusters about big subjects where nothing has happened yet: deals nearing, proposals, intentions, threats, warnings, analysis, explainers and press releases. None of these pass until the act itself happens. 2. Don't throw them away. When a rejected cluster bears on an active forecast node (a deal nearing, a ceasefire proposed, a rule announced), send it to the evidence step as evidence for that node without making it a story. Prefilter by similarity to node statements so this stays cheap, and tell me what it costs per day. 3. National acts pass only when they change something. Stopgaps and extensions that keep the status quo don't. My earlier 'national acts should pass' was too blunt. 4. New normal needs a concrete, observable change (a plant running, lanes painted, a rule in use). 'More people are doing X' is a trend and needs measured data. 5. Add a sixth kind, Validated finding: a peer-reviewed or replicated result with broad consequences. Modelled estimates and single unreviewed studies don't pass. 6. Clustering splits single events. The shutdown bill is in four clusters (026, 027, 039, 160), the India-Canada deal in four (046, 048, 055, 184) and the holiday ceasefire proposal in two (110, 167). Check how often one event gets split, fix the merge rule, and add a split check to the Phase 1 clustering test." Then: "re-score v3 against my corrected labels and show me precision, recall and the pass rate." The corrections came in the same message, because the review page had saved no answers. 026, 027, 039 and 160 go to Not: "All four are the stopgap bill that avoided the government shutdown." 174 goes to World-changing, as a change now: "Five states' payment systems going offline is the same kind of event as 049". "I'd leave the rest as labeled, including the close calls. 071 and 083 meet your rules: a solar plant that's now running, and an unemployment figure backed by data. 101 and 153 don't: one is a threat and the other is construction just starting." The review's reading of gate v2: "It passes 52 of 200 clusters, which is 26% and above your 5–20% target. Only 56% of what it passes is correct (the target is 80%). Of its 23 wrong passes, 15 have the same flaw: nothing has actually happened yet." And its yardstick for v3: "After those five changes, the labels pass 32 clusters (16%), so a gate that agreed with them would land inside your target. In this sample, a gate that also rejected those 15 'nothing happened yet' clusters and the signed stopgap would pass 36 clusters (18%) and be right 81% of the time. That meets both targets." Asked the same day how to handle point 2 while forecast nodes do not exist (they are Phase 6, and U-08 keeps the spec's order), the owner chose **"Hold now, route later"**: v3 marks these clusters, the state keeps them for 14 days, the prefilter is built and costed now, and routing switches on when Phase 6 builds forecast nodes. | `prompt.gate.v3`, behind `"u11"`, carries points 1, 3, 4 and 5, and marks each rejection that was "not yet" (DEV-14). Point 2: a rejected cluster stays in the state for 14 days like any other, and one marked "not yet" is read again as it grows. The similarity prefilter and its daily cost follow in the same arc and are recorded under DEV-14. Routing starts when Phase 6 builds forecast nodes. Point 6: clusters that report one event are merged before the gate reads them, each merge on the fast model's answer, on staging first, with a split check in the clustering test (DEV-15). `docs/world-state/spec.txt` §9.5 and §9.10 are amended; the PDF keeps version 1.0. §9.5 as U-10 left it, where U-11 changes it: "A change now: national acts (laws, executive orders, broad rulings, adopted policies, deals concluded, sanctions imposed, governments formed or falling), even when one is also a first; deployments at scale; institutional changes; agreed ceasefires; structural crises; validated science with broad consequences." and "A new normal: an everyday or local change that shows a bigger shift becoming routine. Its story's plot role is WORLD DETAIL." It had no paragraph on something having to have happened, and no sixth kind. Production stays on specification 1.0's gate until the owner moves it. The band (5 to 20%) stays until the owner sets a new one. |
 
 ---
 
@@ -618,7 +618,24 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
     its verdict.
   - Nothing is routed yet: forecast nodes and the evidence step are Phase 6 (U-08). The spec's `evidence`
     table already allows a row with no story. It has no column that names a cluster, which Phase 6 will add.
-  - The similarity prefilter and its measured daily cost follow in this arc, and are recorded here.
+  - **The prefilter** (`EvidencePrefilter`) is built and tested, and nothing calls it until Phase 6. For a
+    cluster it gives at most three nodes, the nearest first: those whose statement stands at 0.55 or more to
+    one of the cluster's headlines. It takes the best headline and not the cluster's centre, because one
+    headline that states a node's subject is enough.
+  - **Where 0.55 comes from.** Production's gate rejected 1,223 clusters on 2026-12-15. They were compared
+    with twelve trial statements about that week's storylines, such as "The United States and India sign a
+    trade deal" and "Russia and Ukraine observe a ceasefire". 125 clusters (10%) stood at 0.55 or more, 208 at
+    0.50 and 79 at 0.60. At 0.55 and above a match was on the statement's subject or next to it; between 0.50
+    and 0.55 about half were; below that, few. Against Appendix D's thirteen seed statements none reached
+    0.55, which is right: that day's news was not about them. The seeds and the trial statements are test
+    fixtures only (U-08).
+  - **What it costs a day.** Nothing now. With twelve nodes as close to the news as the trial statements,
+    about 125 clusters a day would go to the evidence step. At ten clusters a request that is about 13
+    requests a day. Phase 6 is to cap it at one request a run, which is 24 a day. The count grows with the
+    number of active nodes and with how near the news they are, so Phase 6 measures it again on real nodes.
+  - **What the prefilter cannot do.** It says a cluster is near a node's subject, not that it bears on the
+    node: "a landing zone for a Canada-U.S. trade deal" clears 0.55 for a Canada–India node. Whether a
+    cluster is evidence is the evidence step's question.
 - **The golden file is read more strictly, and only where it is used.** A case's `kind` must be one of the
   gate's and belongs to a world-changing case only, and `not_yet` is true or false and never true of a
   world-changing case. The set's score is still on the verdict alone (§21.2). The run's summary reads the
@@ -669,8 +686,176 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **What the set cannot show.** It holds no cluster of the sixth kind: its science headlines are all
   rejected. So this re-score does not measure point 5. And science that is not a published result (a
   demonstration, a mission) no longer has a named place in `CHANGE_NOW`.
-- **Not yet:** the prefilter and its cost (this arc); point 6 (DEV-15); the owner's ruling on the open rows
-  and on the commitment sentence; a pass band; production's move.
+- ⚠️ **Open, and to be closed before production moves to v3.** The review of DEV-15 found it here. A cluster
+  rejected as "not yet" may pass days later, when the act's own reports join it. Its story is then built from
+  the whole cluster: it is dated from the oldest article, so it can rank as old news or fall outside the
+  ticker's 72 hours; the story job fetches by tier before recency, so it may read a lead-up report ahead of
+  the act's own; and the outlets that reported only the lead-up count towards §9.4's corroboration of the act.
+  The fix is to build such a story from the articles that joined after the "not yet" verdict. It changes
+  nothing where no verdict carries that mark, which is production today.
+- **Not yet:** the fix above; routing (Phase 6); the owner's ruling on the open rows and on the commitment
+  sentence; a pass band; production's move.
+
+### DEV-15 · 2026-12-16 · §9.3, PIP-06, PIP-07, LLM-10 (Phase 2: one event, one cluster, U-11 point 6)
+- **How often one event is split.**
+  - Of the 200 golden clusters, about 61 (30%) are a fragment of an event that has another cluster in the same
+    sample.
+  - Of 100 seeded-random clusters from staging's state of 2026-12-16 (1,147 clusters), 41 are a fragment: one
+    of their three nearest clusters reports the same event, by reading the headlines. About ten of those
+    calls were close. 68 of the 100 have a neighbour at 0.55 or more, 20 at 0.75 and 6 at 0.82.
+  - One event, the India–US trade deal, was a large part of that week's stream, so the figure is high for an
+    ordinary week.
+- **Why it happens.** Three things.
+  - Every article is a headline only (DEV-07), so two reports of one event often stand at 0.4 to 0.75, under
+    §9.3's 0.82 and 0.75. Those numbers were written for a title and a lead.
+  - The clusterer joins an article to a cluster and never joins two clusters.
+  - §9.3 sends its gray band to a fast model, and Phase 1 had none (DEV-06).
+- **`ClusterMergeJob`** runs after the cluster job and before the gate, only where `pipeline.cluster_merge` is
+  true. That is staging. Production sets nothing, its job says so and touches nothing, and its clusters are
+  exactly what the clusterer left.
+  1. **Who takes part.** A cluster with no story, seen inside the 72-hour window, that the clusterer still
+     holds open (first seen inside PIP-07's seven days). So a merged cluster never outlives those seven days.
+  2. **Search.** Each such cluster that is new or has changed is compared, by its newest 32 headlines, with
+     every other. Each text is read once: a copy has its original's vector. A link is another cluster holding
+     a headline at 0.60 or more to one of its own, within 72 hours.
+  3. **Asked.** The cluster's closest link that has no answer goes to the fast model (`prompt.merge.v1`), 20
+     pairs a request and at most 3 batches a run (staging: 10, because it runs only on a push). Pairs with a
+     cluster the gate has not read go first, then the closest. This is §9.3's own tie-break, asked below 0.75
+     as well. For each cluster the model sees how many articles it holds and up to four headlines, each with
+     the time it first appeared.
+  4. **Nothing merges without an answer.** Two clusters become one only when the model says they report the
+     same event. Similarity alone never merges them, however close they stand.
+  5. **A "different" stands.** The pair is never asked again and never merged. When two clusters become one, a
+     "different" that either held about a third cluster is the survivor's. Within one request, every
+     "different" is recorded before any "same" is applied. The cluster that asked may ask about its
+     next-closest link, and stops after two such answers until it changes.
+- **What "same event" means to the judge.** The owner's three examples: a bill's passage, its signing and an
+  analysis of it; several reports that one deal is near; two reports of one ceasefire proposal. A deal between
+  two countries is not the deal one of them makes with a third, and a round-up of several stories is not any
+  one of them.
+  - ⚠️ **One sentence is this engine's reading, not the owner's words:** reports that something is still to
+    come are not the same event as the thing once it has happened. So "deal nears" and "deal signed" stay two
+    clusters. Gate v3 treats them differently (U-11 points 1 and 2): the first is held as evidence, and the
+    second is the act. Kept apart, the act's story is dated from the act, and counts only the outlets that
+    reported the act. The owner can rule otherwise, and that would be `prompt.merge.v2`.
+- **What a merge does**, in one transaction.
+  - The older cluster survives, so an event keeps the identity it was first seen under.
+  - The articles move. Independence (§9.3 step 5) is counted again over the whole merged cluster, in the order
+    its articles joined, so one outlet or one wire is never two sources. An article keeps the time it joined.
+  - The merge is logged: the answer and its reason, and every article that moved or whose independence
+    changed, with what it was. So a merge can be taken apart. No tool does that yet.
+  - Open review tasks of the absorbed cluster are resolved, and pairs that named it name the survivor. Its
+    verdicts, its search row and its own row are deleted.
+- **The gate reads a merged cluster again**, whatever its last verdict was, a pass included (`GateJob.due`).
+  The story job writes nothing from it before that reading (`StoryJob.waiting`). No verdict given to a part
+  stands for the whole.
+- **Stories are left alone.** A cluster that has a story never merges. Its later fragments reach the story as
+  before: each passes the gate, and DEV-11's attach step joins it and counts its sources. Those fragments can
+  still merge with each other first.
+- **The numbers, and what they rest on.** 160 real cluster pairs from staging were labelled "same event" or
+  "different" by two blind labelers and by Claude Code, to the owner's three examples. The labelers agreed on
+  159, and all three on 155.
+  - By band of the closest pair's cosine: 0.82 and over with no shared name, 11 same and 0 different; 0.75 to
+    0.82, 29 and 1; 0.65 to 0.75, 14 and 15; 0.55 to 0.65, 7 and 24. Under 0.60 it was 3 same in 15, so the
+    floor is 0.60. The plan said 0.55.
+  - The clusters the owner named stand at 0.65 to 0.81 to their nearest sibling.
+  - ⚠️ These rest on one state file from one week, in which one story, the India deals, makes 67 of the 113
+    "same" pairs. An ordinary week has fewer fragments of one large story, and more events that recur or
+    share a template.
+- **What the review changed.** Two reviewers read the first version before any push: one for lost or doubled
+  rows, one trying to make it join two different events. They found no lost row, and two faults that would
+  have joined different events. What is described above is the version after their findings.
+  - **No merge without asking.** The first version merged two clusters outright when two of their article
+    pairs passed §9.3 step 3 (0.82 and a shared name). The count took every copy of a headline as another
+    pair: of the 34 such pairs that had all read as one event, 11 rested on a single pair of headlines. A pair
+    the model had called "different" could still be merged that way, and the merge deleted the answer. And
+    with the real embedding model, two different events told in one template stand as close as two reports
+    of one: "Israel and Hamas agree to ceasefire deal" against "Israel and Hezbollah agree to ceasefire deal"
+    at 0.845, and two nights' attacks on Kyiv at 0.92 to 0.96. So that rule is gone. Those pairs are asked
+    like any other, which is about three requests a day more at production's volume.
+  - **The gate reads the merged cluster.** A cluster merged into a passed one had inherited the pass unread,
+    and an unread cluster could end inside a rejected one that the gate would not read again.
+  - **Stories are left alone.** A merge into a story's cluster had added sources without a model being asked,
+    and could turn a story from unconfirmed to confirmed.
+  - **The seven days.** A cluster that kept absorbing never closed. In the reviewers' replay, twelve nights of
+    one recurring headline became one cluster spanning 265 hours.
+  - **The log** held a count of articles, not which. Migration V10 had not shipped, so it now holds them.
+  - **The judge's input** was headlines with no dates, so two nights' attacks could not be told from one
+    night's revised toll.
+  - **The lead-up sentence.** The first prompt said "a deal's last talks and its conclusion are one event".
+    That was this engine's sentence too, and it is now the opposite (above).
+  - **A count that never restarted.** A cluster's count of "different" answers was read from the wrong column,
+    so a cluster that changed got one more question, not two.
+  - **When no model answers,** the job now stops asking, as the story job does. Before, each further batch
+    spent a full walk of the model chain ahead of the gate.
+- **The split check** (`ClusterTest.theEventsTheOwnerNamedEndAsOneClusterEach`). A fixture of 96 real
+  headlines with their real vectors is replayed six hours at a time, as the hourly runs met them.
+  - The clusterer alone leaves the owner's named clusters as the owner found them: four, four and two.
+  - With no model, or with a model that calls every pair different, nothing merges.
+  - With a judge that answers from the fixture's own labels, each named event ends as one cluster.
+  - **What it shows:** the search reaches every split the owner named, and the job joins exactly what its
+    judge calls one event. **What it cannot show:** whether `prompt.merge.v1` on a real model answers
+    rightly. That is the golden set's job.
+  - One limit it shows: the Delaware senators' cluster (096) stands at 0.598 to the shutdown bill, just
+    under the floor, and stays apart.
+- **The judge's golden set** (`golden/merge-v1.json`): 153 pairs, 111 of them one event. Staging runs it like
+  the gate's set. Each case holds what the judge reads: each cluster's size, its headlines and their times.
+  - It is the 160 pairs less seven. Five are the pairs the three labellers split on. Two are pairs whose
+    label the prompt's own rules contradict: p033, a deal's lead-up against its conclusion, which the
+    labelers' brief called one event; and p007, a deal against a round-up that mentions it.
+  - The targets are this engine's, not the specification's: precision 0.95 on "same", because a wrong merge
+    puts two events in one cluster until someone takes it apart; recall 0.70.
+  - ⚠️ **What it cannot show.** It holds 42 "different" pairs, only 3 of them at 0.75 or more, and none of
+    two events told in one template. A judge can meet 0.95 here and still join such pairs. Before production
+    merges, a second week's pairs should be labelled blind, with more "different" pairs at high similarity.
+- **Migration V10:** `cluster_pair`, `cluster_search`, `cluster_merge` and `cluster_merge_member`. Retention
+  removes pairs whose clusters are gone, and merge-log rows with their articles after 90 days.
+- **Cost, in requests a day at production's volume.** Production's state of 2026-12-16 (4,090 clusters) holds
+  about 0.52 askable pairs a cluster at the 0.60 floor. At about 1,500 new clusters a day that is about 780
+  pairs, so about 40 requests, and about 50 with the follow-up questions. The cap is 72 batches (3 a run).
+  Each merge also costs the gate one more reading of the merged cluster, a tenth of a request, and the gate
+  reads correspondingly fewer clusters.
+- **Limits.**
+  - Two reports more than 72 hours apart are never joined here, and a closest pair under 0.60 is not asked
+    about.
+  - A cluster with a story is not merged. So an event that already has its story still reaches the gate as
+    several clusters.
+  - The clusterer itself still joins a recurring headline inside its seven days: in the reviewers' replay, the
+    nightly attacks went into one cluster at 0.92 to 0.96. That is §9.3 step 3 as written, unchanged here.
+  - Nothing takes a merge apart yet. The log holds what a tool would need.
+- **Not yet:** staging's first merges, the judge's score on the model that answers, the split rate read
+  again, and the 100-cluster spot-check after merging.
+
+### DEV-16 · 2026-12-16 · G-08, §14.1, LLM-10 (the free models: one withdrawn, two busy, and who answers a golden set)
+- **What happened.** On 2026-12-16, between 07:50 and 08:28 UTC, OpenRouter withdrew the fast model,
+  `meta/muse-ember-1.1:free`, from its free catalogue. It answers 404: "This model is unavailable for free."
+  Every request still went to it first. It then fell through, past Gemma (429 on every try since
+  2026-12-13), to Nemotron Ultra, which answers at about two minutes a request.
+- **What it cost.** Production's gate spent 13 requests on 5 batches, and its health read DEGRADED. Staging's
+  golden run under `prompt.gate.v3` stopped at 60 of 200 answers.
+- **The engine now.**
+  - A model that answers 404 is not asked again in that job. The next job asks it once more, so a model that
+    comes back is used again.
+  - A golden set is answered only by the model its run is named for (`ModelClient.askOnly`). Before, when the
+    configured model was busy, the fallback's answers were filed under the configured model's name. Staging
+    holds two such runs of `prompt.gate.v3`, named for Muse Ember and for GLM-5.3: every answer in them (60
+    and 70) is Nemotron Ultra's. They stay in staging's state under those names and score neither model.
+- **The models now.**
+  - Production (`owner.json`): the fast tier names `nvidia/nemotron-3-ultra-550b-a55b:free`, the one free
+    model that answers this account today. It had been answering every request as the fallback anyway. It is
+    slow: about five gate batches an hour, and fewer stories written each run.
+  - Staging tries a replacement first (`staging.json`). `z-ai/glm-5.3:free` answered 429 ("temporarily
+    rate-limited upstream") on every try of a whole run. `nvidia/nemotron-3.5-super-vl:free` is tried next:
+    it has JSON output, the same provider serves it as serves the model that answers, and it is smaller.
+  - Production moves to a trial model only after staging has measured it on the gate's golden set.
+- **Staging's ceiling** moves from 150 to 250 requests a day, inside the account's 1,000 with production's
+  700. A run that also merges clusters and runs the merge judge's set needs about 60.
+- **The workflow's limit** moves from 45 to 90 minutes. On the slow model each model job runs to its own
+  limit and a little past it, and a run killed by the workflow saves no state.
+- **Whose decision.** Every model here is free (O-11), and the tiers have been this engine's choice since
+  DEV-05. The owner is told, not asked.
+- **Not yet:** a fast model that answers; and gate v3's score, which waits for one. If the second trial is busy
+  too, staging's fast tier names Nemotron Ultra, and the set takes about three runs.
 
 ---
 
@@ -708,3 +893,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-16 | U-10 recorded: the owner redefined world-changing by consequence, not category, and set five steps. Step 1 is built behind `pipeline.gate_definition` (DEV-13): `prompt.gate.v2` with five kinds, `prompt.story.v2` with the role rule, and migration V8. Staging runs it, and production stays on the first prompt. Step 2's labels: the 200 clusters were re-drafted by two labelers per batch, blind to every gate verdict and to each other. They agreed on 198 of 200 verdicts and on 34 of 35 kinds, and the three splits were ruled and noted. 35 pass (30 passed in the first draft, under §9.5). Two reviewers then read the change, one for fidelity to the owner's words and one for correctness. They raised 12 points, all fixed before the first push, because a shipped prompt version and a shipped migration never change. The engine suite is 261 tests, and 26 rule-break cases were each seen to fail. Read from production while this was built: the gate passes about 240 to 370 clusters a day, but the story job takes 5 clusters a run, 125 a day, and nearly half of those are single Tier 3 clusters it holds without writing. So 60% of the passed clusters older than a day were never reached. That goes to the owner with the new pass rate (step 4). |
 | 2026-12-16 | Steps 2 to 4 of U-10. Staging ran gate v2 (`2db91ad`): the schema moved to 8, and the golden set answered 200 of 200 under `prompt.gate.v2` on Muse Ember. Against the U-10 draft labels it scores precision 0.56 and recall 0.83, and it passes 52 of the 200 (26%; 95% range 20 to 33%). The first prompt's stored answers, scored against the same labels at no cost, give 0.54 and 0.57, with 37 passes (18.5%). So v2 finds what the first prompt missed, and passes about 1.4 times as much. The two disagree with the labels on 29 verdicts: 23 passes the labels reject (mostly talks, proposals and statements filed as a change now, plus a few regional projects) and 6 misses. No kind mismatch changes a story's role. The owner's correction page shows those 29 and 10 seeded-random agreements, on the same private link, with answers kept in its `answers_u10` collection. Numbers given to the owner before any band: at 26% of about 1,790 gated clusters a day, about 465 would pass (240 to 370 pass now). The cost stays US$0, and requests stay near 350 a day (gate about 200; stories about 150), because the story job's cap of 5 clusters a run decides what is written, not the gate. Handling every pass would take about 550 story requests a day, which with the gate's 200 is over production's 700. The band, the cap and its order, and production's move to v2 are the owner's to decide. |
 | 2026-12-16 | U-11 recorded: after reviewing gate v2's golden set the owner asked for six changes "as gate v3", gave five label corrections in the same message (the review page had saved none), and chose "Hold now, route later" for point 2. Built first (DEV-14): `prompt.gate.v3` behind `"u11"`, on staging only, with a sixth kind, a "not yet" mark on each rejection (migration V9), and a re-read of a not-yet cluster as it gains new articles. The labels: the owner's five changes; then every row that could pass (92) was labelled again from the owner's words by two blind labelers and by Claude Code, who agreed on 90 of 92 verdicts between the two labelers. Seven rows the owner had not seen flipped where all three agreed (019, 033, 059, 061, 096, 120, 157), four stay open (056, 069, 074, 114), and 25 of 200 pass. The labels were fixed before any v3 answer existed. Against them gate v2's stored answers score precision 0.42 and recall 0.88 with 52 passes; against the owner's five changes alone, 0.56 and 0.91, the review's own figure. One reviewer read the change before the push and raised 13 points; eight changed the prompt, the re-read rule, the counts or this record, and the rest are noted in DEV-14. The engine suite is 263 tests, and 32 rule-break cases were each seen to fail. Measured while planning: about 30% of the 200 golden clusters are a fragment of an event that has another cluster in the sample, and in a seeded sample of 100 of staging's clusters, 41 are. That is point 6, built next. |
+| 2026-12-16 | U-11's points 6 and 2, and the free models. **Models (DEV-16):** OpenRouter withdrew the fast model between 07:50 and 08:28 UTC. Every request fell through to Nemotron Ultra at about two minutes each, and staging's gate v3 set stopped at 60 of 200. Now a withdrawn model is not asked again in a job (`8fbcdc6`), a golden set is answered only by the model it is scored for, production's fast tier names Nemotron Ultra, and staging tries replacements first: GLM-5.3 answered 429 throughout, and Nemotron 3.5 Super VL is next. **So gate v3 has no score yet.** What exists is Nemotron Ultra's answers to the first 70 cases, given as the fallback: 6 passes, none of them wrong by the labels, and 3 misses. **Point 6 (DEV-15):** the cluster merge was built, and then reworked before any push after two reviewers read it. They found no lost row, and two faults that would have joined different events. What ships merges only on the fast model's answer, leaves stories alone, has the gate read a merged cluster again, and logs every article moved. On a copy of staging's state the search took three seconds and found 581 pairs to ask among 1,716 clusters. **Point 2 (DEV-14):** the evidence prefilter is built and tested, and nothing calls it until Phase 6. On a real day 125 of 1,223 rejected clusters (10%) cleared its floor against twelve trial statements, which is about 13 requests a day, to be capped at 24. The engine suite is 298 tests, and 42 rule-break cases were each seen to fail. On a copy of production's state the new code migrates to schema 10 and gives the same gate and story queues as the code before it. One gap stays open (DEV-14): a story written after a "not yet" is dated and sourced from the whole cluster. |

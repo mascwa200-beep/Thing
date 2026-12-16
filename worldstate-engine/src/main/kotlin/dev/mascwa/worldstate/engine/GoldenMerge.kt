@@ -1,0 +1,175 @@
+package dev.mascwa.worldstate.engine
+
+import dev.mascwa.worldstate.payload.GoldenSummary
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
+import java.time.Duration
+
+/** One case of the merge judge's golden set: two clusters as the judge reads them, and whether they are one event. */
+class MergeCase(val id: String, val a: ClusterMerge.Side, val b: ClusterMerge.Side, val same: Boolean) {
+    val question: ClusterMerge.Question get() = ClusterMerge.Question(id, a, b)
+}
+
+/**
+ * The merge judge's golden set (DEV-15, LLM-10): real pairs of clusters from staging's state of 2026-12-16, each
+ * labelled "same event" or not from the headlines alone.
+ *
+ * - **Who answers.** Two blind labelers and Claude Code labelled every pair; a pair they split on is left out,
+ *   and so is a pair whose label the prompt's own rules contradict. [reviewed] turns true when the owner has
+ *   corrected it.
+ * - **What it holds.** Headlines, their times and each cluster's size (F-02: no article text), exactly as
+ *   [ClusterMerge.inputOf] sends them.
+ * - **[inputs]** fingerprints what the judge reads, not the answers, as the gate's set does.
+ */
+class MergeSet(val name: String, val reviewed: Boolean, val cases: List<MergeCase>) {
+
+    val reference: Map<String, Boolean> get() = cases.associate { it.id to it.same }
+
+    val inputs: String get() = GoldenRuns.fingerprint(ClusterMerge.inputOf(cases.map { it.question }))
+
+    companion object {
+        /** The pairs drawn on 2026-12-16 (`resources/worldstate/golden/merge-v1.json`). */
+        const val MERGE_V1 = "merge-v1"
+
+        /** A headline's time as [ClusterMerge.stamp] writes it. */
+        private val STAMP = Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2}""")
+
+        /** Reads a set strictly: a malformed case is an error, never a case quietly left out. */
+        fun parse(text: String): MergeSet {
+            val root = Json.parseToJsonElement(text) as? JsonObject ?: throw IllegalArgumentException("A golden set is a JSON object.")
+            val name = root.string("set") ?: throw IllegalArgumentException("The set has no name.")
+            val reviewed = (root["reviewed"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+                ?: throw IllegalArgumentException("$name: reviewed must be true or false.")
+            val list = root["cases"] as? JsonArray ?: throw IllegalArgumentException("$name: cases must be an array.")
+            require(list.isNotEmpty()) { "$name has no cases." }
+            val seen = HashSet<String>()
+            val cases = list.mapIndexed { i, e ->
+                val o = e as? JsonObject ?: throw IllegalArgumentException("$name: case $i is not an object.")
+                val id = o.string("id") ?: throw IllegalArgumentException("$name: case $i has no id.")
+                require(seen.add(id)) { "$name: $id appears twice." }
+                val same = (o["same_event"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+                    ?: throw IllegalArgumentException("$name: $id has no same_event answer.")
+                fun side(key: String): ClusterMerge.Side {
+                    val s = o[key] as? JsonObject ?: throw IllegalArgumentException("$name: $id has no cluster $key.")
+                    val headlines = (s["headlines"] as? JsonArray ?: throw IllegalArgumentException("$name: $id has no headlines for $key.")).map { h ->
+                        val ho = h as? JsonObject ?: throw IllegalArgumentException("$name: $id has a headline in $key that is not an object.")
+                        val title = ho.string("title") ?: throw IllegalArgumentException("$name: $id has a headline in $key with no title.")
+                        val published = ho.string("published")?.takeIf { STAMP.matches(it) }
+                            ?: throw IllegalArgumentException("$name: $id has a headline in $key with no time (yyyy-MM-dd HH:mm).")
+                        ClusterMerge.Headline(published, title)
+                    }
+                    require(headlines.size in 1..ClusterMerge.TITLES) {
+                        "$name: $id has ${headlines.size} headlines in $key; the judge reads 1 to ${ClusterMerge.TITLES}."
+                    }
+                    val articles = (s["articles"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it >= headlines.size }
+                        ?: throw IllegalArgumentException("$name: $id must say how many articles $key holds, and it cannot be fewer than its headlines.")
+                    return ClusterMerge.Side(articles, headlines)
+                }
+                MergeCase(id, side("a"), side("b"), same)
+            }
+            return MergeSet(name, reviewed, cases)
+        }
+
+        /** A set bundled with the engine, or null when there is none of that name. */
+        fun bundled(name: String): MergeSet? =
+            MergeSet::class.java.getResourceAsStream("/worldstate/golden/$name.json")?.use { parse(it.readBytes().toString(Charsets.UTF_8)) }
+
+        private fun JsonObject.string(key: String): String? =
+            (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+    }
+}
+
+/**
+ * Runs the merge judge's golden set through [ClusterMerge.PROMPT] as deployed, and keeps every answer, as
+ * [GoldenGateJob] does for the gate: only where `golden.run` is on, once for each pair of prompt version and
+ * configured model, bounded each run, and scored every run against the current reference.
+ */
+class GoldenMergeJob(
+    private val http: Transport,
+    private val key: String?,
+    private val sleep: (Long) -> Unit,
+    private val load: () -> MergeSet?,
+) : Job {
+
+    override fun run(context: JobContext): JobResult {
+        val config = context.config
+        if (!GoldenGateJob.enabled(config)) return JobResult(skipped = "Golden sets run only where golden.run is on (staging).")
+        val set = load() ?: return JobResult(skipped = "No merge golden set is bundled.")
+        if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
+        val prompt = ClusterMerge.PROMPT
+        val model = ModelClient.chain(config, prompt.tier).firstOrNull()
+            ?: return JobResult(skipped = "No free model is configured, and the daily stop is US\$0.")
+        val store = context.store
+        val run = GoldenRuns.open(store, set.name, set.inputs, prompt, model, context)
+        val answered = GoldenRuns.answers(store, run).keys
+        val waiting = set.cases.filter { it.id !in answered }
+        val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
+        var predicted = 0L
+        var refused = 0L
+        for (batch in waiting.chunked(MergeRules.from(config).pairsPerRequest).take(GoldenGateJob.requestsPerRun(config))) {
+            if (context.expired()) break
+            val ids = batch.map { it.id }.toSet()
+            when (val answer = client.askOnly(model, prompt, ClusterMerge.inputOf(batch.map { it.question }), { ClusterMerge.read(it, ids) })) {
+                is Answer.Ok -> store.transaction {
+                    for (v in answer.value) {
+                        store.execute(
+                            "INSERT OR IGNORE INTO golden_prediction (run_id, case_id, passed, model, at) VALUES (?, ?, ?, ?, ?)",
+                            run, v.pairId, v.same, answer.model, context.now(),
+                        )
+                        store.execute("INSERT OR IGNORE INTO golden_detail (run_id, case_id, kind, reason) VALUES (?, ?, NULL, ?)", run, v.pairId, v.reason)
+                        predicted++
+                    }
+                }
+                is Answer.Failed -> {
+                    refused++
+                    context.log("golden: a batch of ${batch.size} pairs was left for the next run: ${answer.reason}")
+                    if (GateJob.endsTheRun(answer.reason) || answer.reason.startsWith("No model answered") || answer.reason.startsWith("OpenRouter no longer serves")) break
+                }
+            }
+        }
+        return JobResult(
+            sortedMapOf(
+                "cases" to set.cases.size.toLong(), "answered" to answered.size + predicted, "predicted" to predicted,
+                "refused_batches" to refused, "requests" to client.requests,
+            ),
+        )
+    }
+
+    companion object {
+        const val NAME = "golden_merge"
+
+        val TIMEOUT: Duration = Duration.ofMinutes(10)
+
+        /**
+         * A wrong "same" puts two events in one cluster, where they stay until someone takes the merge apart from
+         * its log; a wrong "different" only leaves an event split, as it is today. So precision is held high
+         * (DEV-15), and recall to the gate's own floor.
+         */
+        const val PRECISION_TARGET = 0.95
+        const val RECALL_TARGET = 0.70
+
+        fun load(): MergeSet? = MergeSet.bundled(MergeSet.MERGE_V1)
+
+        /** The set's score for the deployed prompt and the tier's model, or null where golden sets do not run. */
+        fun summary(store: Store, config: EffectiveConfig, set: MergeSet?): GoldenSummary? {
+            if (set == null || !GoldenGateJob.enabled(config)) return null
+            val prompt = ClusterMerge.PROMPT
+            val model = ModelClient.chain(config, prompt.tier).firstOrNull() ?: return null
+            val score = BinaryScore.of(set.reference, GoldenRuns.find(store, set.name, set.inputs, prompt, model)?.let { GoldenRuns.answers(store, it) }.orEmpty())
+            val complete = score.answered == set.cases.size
+            return GoldenSummary(
+                set = set.name, reviewed = set.reviewed, prompt = prompt.name, model = model,
+                cases = set.cases.size, answered = score.answered,
+                truePositives = score.truePositives, falsePositives = score.falsePositives,
+                falseNegatives = score.falseNegatives, trueNegatives = score.trueNegatives,
+                precision = score.precision, recall = score.recall,
+                precisionTarget = PRECISION_TARGET, recallTarget = RECALL_TARGET,
+                meets = complete && (score.precision ?: 0.0) >= PRECISION_TARGET && (score.recall ?: 0.0) >= RECALL_TARGET,
+            )
+        }
+    }
+}

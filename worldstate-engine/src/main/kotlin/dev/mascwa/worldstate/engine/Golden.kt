@@ -40,7 +40,7 @@ class GateSet(val name: String, val reviewed: Boolean, val cases: List<GateCase>
 
     val reference: Map<String, Boolean> get() = cases.associate { it.id to it.worldChanging }
 
-    val inputs: String get() = sha256(GateJob.inputOf(cases.map { it.id to it.articles })).take(16)
+    val inputs: String get() = GoldenRuns.fingerprint(GateJob.inputOf(cases.map { it.id to it.articles }))
 
     companion object {
         /** The gate set drawn on 2026-12-13 (`resources/worldstate/golden/gate-v1.json`). */
@@ -96,10 +96,34 @@ class GateSet(val name: String, val reviewed: Boolean, val cases: List<GateCase>
 
         private fun JsonObject.string(key: String): String? =
             (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
-
-        private fun sha256(s: String): String =
-            MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
     }
+}
+
+/**
+ * The bookkeeping every golden set shares (V7): a run is one set's inputs under one prompt version and one model,
+ * and its answers are kept per case, so a corrected reference is rescored without a request.
+ */
+object GoldenRuns {
+
+    /** What identifies a set's inputs: the first 16 hex digits of the SHA-256 of the requests' own text. */
+    fun fingerprint(inputs: String): String =
+        MessageDigest.getInstance("SHA-256").digest(inputs.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }.take(16)
+
+    fun open(store: Store, set: String, inputs: String, prompt: Prompt, model: String, context: JobContext): Long {
+        store.execute(
+            "INSERT OR IGNORE INTO golden_run (set_name, inputs, prompt, model, started_at) VALUES (?, ?, ?, ?, ?)",
+            set, inputs, prompt.name, model, context.now(),
+        )
+        return find(store, set, inputs, prompt, model)!!
+    }
+
+    fun find(store: Store, set: String, inputs: String, prompt: Prompt, model: String): Long? = store.query(
+        "SELECT id FROM golden_run WHERE set_name = ? AND inputs = ? AND prompt = ? AND model = ?",
+        set, inputs, prompt.name, model,
+    ) { it.getLong(1) }.firstOrNull()
+
+    fun answers(store: Store, run: Long): Map<String, Boolean> =
+        store.query("SELECT case_id, passed FROM golden_prediction WHERE run_id = ?", run) { it.getString(1) to (it.getInt(2) == 1) }.toMap()
 }
 
 /** Agreement on one yes-or-no question against a reference: §21.2's precision and recall. */
@@ -164,8 +188,8 @@ class GoldenGateJob(
         val model = ModelClient.chain(config, prompt.tier).firstOrNull()
             ?: return JobResult(skipped = "No free model is configured, and the daily stop is US\$0.")
         val store = context.store
-        val run = open(store, set, prompt, model, context)
-        val answered = answers(store, run).keys
+        val run = GoldenRuns.open(store, set.name, set.inputs, prompt, model, context)
+        val answered = GoldenRuns.answers(store, run).keys
         val waiting = set.cases.filter { it.id !in answered }
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         var predicted = 0L
@@ -173,7 +197,8 @@ class GoldenGateJob(
         for (batch in waiting.chunked(GateJob.perRequest(config)).take(requestsPerRun(config))) {
             if (context.expired()) break
             val ids = batch.map { it.id }.toSet()
-            when (val answer = client.ask(prompt, GateJob.inputOf(batch.map { it.id to it.articles }), { GateJob.read(it, ids, definition) })) {
+            // Only the model the run is named for may answer: a fallback's answers would be scored as this model's.
+            when (val answer = client.askOnly(model, prompt, GateJob.inputOf(batch.map { it.id to it.articles }), { GateJob.read(it, ids, definition) })) {
                 is Answer.Ok -> store.transaction {
                     for (v in answer.value) {
                         store.execute(
@@ -193,7 +218,7 @@ class GoldenGateJob(
                 is Answer.Failed -> {
                     refused++
                     context.log("golden: a batch of ${batch.size} was left for the next run: ${answer.reason}")
-                    if (GateJob.endsTheRun(answer.reason)) break
+                    if (GateJob.endsTheRun(answer.reason) || answer.reason.startsWith("No model answered") || answer.reason.startsWith("OpenRouter no longer serves")) break
                 }
             }
         }
@@ -224,29 +249,13 @@ class GoldenGateJob(
         fun requestsPerRun(config: EffectiveConfig): Int =
             config.at("golden", "requests_per_run")?.jsonPrimitive?.intOrNull?.takeIf { it > 0 } ?: REQUESTS_PER_RUN
 
-        private fun open(store: Store, set: GateSet, prompt: Prompt, model: String, context: JobContext): Long {
-            store.execute(
-                "INSERT OR IGNORE INTO golden_run (set_name, inputs, prompt, model, started_at) VALUES (?, ?, ?, ?, ?)",
-                set.name, set.inputs, prompt.name, model, context.now(),
-            )
-            return find(store, set, prompt, model)!!
-        }
-
-        private fun find(store: Store, set: GateSet, prompt: Prompt, model: String): Long? = store.query(
-            "SELECT id FROM golden_run WHERE set_name = ? AND inputs = ? AND prompt = ? AND model = ?",
-            set.name, set.inputs, prompt.name, model,
-        ) { it.getLong(1) }.firstOrNull()
-
-        private fun answers(store: Store, run: Long): Map<String, Boolean> =
-            store.query("SELECT case_id, passed FROM golden_prediction WHERE run_id = ?", run) { it.getString(1) to (it.getInt(2) == 1) }.toMap()
-
         /** The set's score for the deployed prompt and the tier's model, or null where golden sets do not run. */
         fun summary(store: Store, config: EffectiveConfig, set: GateSet?): GoldenSummary? {
             if (set == null || !enabled(config)) return null
             // A refused gate_definition fails the gate job loudly; here it only leaves the line out.
             val prompt = runCatching { GateJob.prompt(config) }.getOrNull() ?: return null
             val model = ModelClient.chain(config, prompt.tier).firstOrNull() ?: return null
-            val score = BinaryScore.of(set.reference, find(store, set, prompt, model)?.let { answers(store, it) }.orEmpty())
+            val score = BinaryScore.of(set.reference, GoldenRuns.find(store, set.name, set.inputs, prompt, model)?.let { GoldenRuns.answers(store, it) }.orEmpty())
             val complete = score.answered == set.cases.size
             return GoldenSummary(
                 set = set.name, reviewed = set.reviewed, prompt = prompt.name, model = model,

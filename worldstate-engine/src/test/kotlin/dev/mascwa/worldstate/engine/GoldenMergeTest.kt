@@ -1,0 +1,137 @@
+package dev.mascwa.worldstate.engine
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+
+/** The merge judge's golden set (DEV-15, LLM-10): real pairs, read strictly, run through the prompt as deployed. */
+class GoldenMergeTest {
+
+    private val now = Instant.parse("2026-12-16T12:00:00Z")
+    private val clock = MutableClock(now)
+    private val key = listOf("sk", "or", "v1", "13579bdf02468ace".repeat(4)).joinToString("-")
+    private val staging = ConfigLoader.load("staging")
+
+    /** [n] pairs; pair i is one event when [same] says so, and its headlines say which, for the fake judge. */
+    private fun set(n: Int, reviewed: Boolean = false, same: (Int) -> Boolean = { it % 3 != 0 }) = MergeSet(
+        "test-pairs", reviewed,
+        (1..n).map { i ->
+            fun side(title: String) = ClusterMerge.Side(1, listOf(ClusterMerge.Headline("2026-12-16 09:00", title)))
+            MergeCase("p$i", side("Event $i, first report"), side(if (same(i)) "Event $i, second report" else "Another event"), same(i))
+        },
+    )
+
+    /** A judge that says "same" exactly when both sides name the same event, except for the pairs in [wrong]. */
+    private fun judge(wrong: Set<String> = emptySet()) = FakeTransport { call ->
+        val user = Json.parseToJsonElement(call.body!!.toString(Charsets.UTF_8)).jsonObject["messages"]!!.jsonArray[1]
+            .jsonObject["content"]!!.jsonPrimitive.content
+        val pairs = Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject["PAIRS"]!!.jsonArray
+        val answers = buildJsonArray {
+            for (p in pairs) {
+                val id = p.jsonObject["pair_id"]!!.jsonPrimitive.content
+                val truth = "Another" !in p.jsonObject["b"]!!.jsonObject["headlines"]!!.jsonArray.single().jsonObject["title"]!!.jsonPrimitive.content
+                add(buildJsonObject { put("pair_id", id); put("same_event", if (id in wrong) !truth else truth); put("reason", "One sentence.") })
+            }
+        }
+        json(200, buildJsonObject {
+            put("choices", buildJsonArray {
+                add(buildJsonObject { put("message", buildJsonObject { put("content", buildJsonObject { put("pairs", answers) }.toString()) }) })
+            })
+        }.toString())
+    }
+
+    private fun golden(store: Store, net: Transport, set: MergeSet?, cfg: EffectiveConfig = staging, k: String? = key) =
+        JobRunner(store, cfg, clock, null).run(GoldenMergeJob.NAME, GoldenMergeJob.TIMEOUT, GoldenMergeJob(net, k, {}) { set })
+
+    @Test
+    fun theBundledSetHoldsRealPairsOfBothAnswers() {
+        val set = GoldenMergeJob.load()!!
+        assertEquals("merge-v1", set.name)
+        assertEquals(153, set.cases.size)
+        assertEquals(153, set.cases.map { it.id }.toSet().size)
+        val sides = set.cases.flatMap { listOf(it.a, it.b) }
+        assertTrue(sides.all { it.headlines.size in 1..4 && it.articles >= it.headlines.size })
+        // F-02: headlines and their times only, never article text.
+        assertTrue(sides.flatMap { it.headlines }.all { it.title.length < 300 && '\n' !in it.title && it.published.startsWith("2026-12-1") })
+        assertEquals(111, set.cases.count { it.same })
+        // The two pairs whose label the prompt's own rules contradict are left out (the set's note says why).
+        assertTrue(set.cases.none { it.id == "p007" || it.id == "p033" })
+        assertFalse(set.reviewed)
+    }
+
+    @Test
+    fun aMalformedSetIsRefusedRatherThanTrimmed() {
+        fun doc(cases: String) = """{"set":"s","reviewed":false,"cases":[$cases]}"""
+        fun h(title: String, at: String = "2026-12-16 09:00") = """{"published":"$at","title":"$title"}"""
+        val one = h("One")
+        val two = """{"articles":3,"headlines":[${h("Two")}]}"""
+        val ok = """{"id":"p1","same_event":true,"a":{"articles":1,"headlines":[$one]},"b":$two}"""
+        val read = MergeSet.parse(doc(ok)).cases.single()
+        assertEquals(listOf(1, "One", "2026-12-16 09:00", 3), listOf(read.a.articles, read.a.headlines.single().title, read.a.headlines.single().published, read.b.articles))
+        val bad = listOf(
+            doc(""),
+            doc("$ok,$ok"),
+            doc(ok.replace("true", "\"yes\"")),
+            doc(ok.replace(",\"b\":$two", "")),
+            doc(ok.replace("[$one]", "[]")),
+            doc(ok.replace("\"articles\":1,\"headlines\":[$one]", "\"articles\":5,\"headlines\":[${(1..5).joinToString(",") { h("T$it") }}]")),
+            doc(ok.replace("\"title\":\"Two\"", "\"title\":7")),
+            doc(ok.replace(one, "\"One\"")),
+            doc(ok.replace(one, h("One", at = "2026-12-16T09:00:00Z"))),
+            doc(ok.replace(one, """{"title":"One"}""")),
+            doc(ok.replace("\"articles\":1,", "")),
+            doc(ok.replace("\"articles\":3", "\"articles\":0")),
+        )
+        for (text in bad) assertThrows(text, IllegalArgumentException::class.java) { MergeSet.parse(text) }
+    }
+
+    @Test
+    fun theSetRunsThroughTheMergePromptAsDeployedAndIsScored() {
+        migratedStore().use { store ->
+            // Of 30 pairs, 20 are one event. The judge misses one of those and wrongly joins one of the others.
+            val net = judge(wrong = setOf("p1", "p3"))
+            val record = golden(store, net, set(30))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals("30 pairs at 20 a request", 2, net.calls.size)
+            assertTrue(net.calls.all { it.body!!.toString(Charsets.UTF_8).contains("are not the same event as the thing itself once it has happened") })
+            assertEquals(listOf("prompt.merge.v1"), store.query("SELECT DISTINCT prompt FROM golden_run") { it.getString(1) })
+            assertEquals(30L, store.long("SELECT COUNT(*) FROM golden_detail WHERE reason = 'One sentence.' AND kind IS NULL"))
+            val s = GoldenMergeJob.summary(store, staging, set(30))!!
+            assertEquals(listOf(19, 1, 1, 9), listOf(s.truePositives, s.falsePositives, s.falseNegatives, s.trueNegatives))
+            assertEquals(
+                "golden test-pairs (draft reference): prompt.merge.v1 on ${s.model}, 30 of 30 answered: " +
+                    "precision 0.95 (target 0.95), recall 0.95 (target 0.70), meets both targets.",
+                GoldenGateJob.line(s),
+            )
+            // A second run finds every pair answered and asks nothing.
+            golden(store, net, set(30))
+            assertEquals(2, net.calls.size)
+            // One more wrong "same" and the set is below its precision target.
+            store.execute("UPDATE golden_prediction SET passed = 1 WHERE case_id = 'p6'")
+            assertFalse(GoldenMergeJob.summary(store, staging, set(30))!!.meets)
+        }
+    }
+
+    @Test
+    fun theSetRunsOnlyWhereGoldenRunIsOn() {
+        migratedStore().use { store ->
+            val production = ConfigLoader.load("production")
+            assertEquals(JobStatus.SKIPPED, golden(store, NoNetwork, set(6), production).status)
+            assertNull(GoldenMergeJob.summary(store, production, set(6)))
+            assertEquals(JobStatus.SKIPPED, golden(store, NoNetwork, set(6), k = null).status)
+            assertEquals(JobStatus.SKIPPED, golden(store, NoNetwork, null).status)
+        }
+    }
+}

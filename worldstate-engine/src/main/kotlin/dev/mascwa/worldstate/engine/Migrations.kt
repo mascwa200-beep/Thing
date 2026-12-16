@@ -402,8 +402,84 @@ object Migrations {
         down = listOf("DROP TABLE golden_not_yet", "DROP TABLE gate_not_yet"),
     )
 
+    /**
+     * U-11 point 6 (DEV-15): one event, one cluster.
+     * - `cluster_pair`: two clusters that may be one event, waiting to be asked about, or kept because the answer
+     *   was "different". The smaller id is always `a_id`, so a pair has one row whichever cluster proposed it. A
+     *   pair answered "same" has no row: its clusters are one, and the merge log holds the answer.
+     * - `cluster_search`: the version at which a cluster was last searched for such pairs, how many times it has
+     *   since heard "different", and whether it may ask once more.
+     * - `cluster_merge`: the log of every merge, with the answer that made it, and what is left of the absorbed
+     *   cluster. The gate reads a cluster again when it has a row here newer than its last verdict.
+     * - `cluster_merge_member`: every article a merge moved, or whose independence it counted differently, with
+     *   what it was before. A merge cannot be taken apart from a count, so the articles are kept by name.
+     */
+    private val V10 = Migration(
+        version = 10,
+        name = "cluster_merge",
+        up = listOf(
+            """
+            CREATE TABLE cluster_pair (
+              id          INTEGER PRIMARY KEY,
+              a_id        TEXT NOT NULL,
+              b_id        TEXT NOT NULL,
+              proposer    TEXT NOT NULL,
+              similarity  REAL NOT NULL,
+              a_article   TEXT NOT NULL,
+              b_article   TEXT NOT NULL,
+              found_at    TEXT NOT NULL,
+              state       TEXT NOT NULL DEFAULT 'PENDING' CHECK (state IN ('PENDING','DIFFERENT')),
+              judged_at   TEXT,
+              prompt      TEXT,
+              model       TEXT,
+              reason      TEXT,
+              UNIQUE (a_id, b_id),
+              CHECK (a_id < b_id)
+            )
+            """,
+            "CREATE INDEX cluster_pair_state ON cluster_pair (state, similarity)",
+            """
+            CREATE TABLE cluster_search (
+              cluster_id  TEXT PRIMARY KEY REFERENCES event_cluster(id) ON DELETE CASCADE,
+              version     INTEGER NOT NULL,
+              tries       INTEGER NOT NULL DEFAULT 0,
+              retry       INTEGER NOT NULL DEFAULT 0 CHECK (retry IN (0,1))
+            )
+            """,
+            """
+            CREATE TABLE cluster_merge (
+              id                      INTEGER PRIMARY KEY,
+              absorbed_id             TEXT NOT NULL,
+              survivor_id             TEXT NOT NULL,
+              at                      TEXT NOT NULL,
+              similarity              REAL NOT NULL,
+              members                 INTEGER NOT NULL,
+              absorbed_first_seen_at  TEXT NOT NULL,
+              absorbed_last_seen_at   TEXT NOT NULL,
+              prompt                  TEXT NOT NULL,
+              model                   TEXT NOT NULL,
+              reason                  TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX cluster_merge_survivor ON cluster_merge (survivor_id, at)",
+            """
+            CREATE TABLE cluster_merge_member (
+              merge_id           INTEGER NOT NULL REFERENCES cluster_merge(id) ON DELETE CASCADE,
+              source_article_id  TEXT NOT NULL,
+              moved              INTEGER NOT NULL CHECK (moved IN (0,1)),
+              was_independent    INTEGER NOT NULL CHECK (was_independent IN (0,1)),
+              PRIMARY KEY (merge_id, source_article_id)
+            )
+            """,
+        ),
+        down = listOf(
+            "DROP TABLE cluster_merge_member", "DROP INDEX cluster_merge_survivor", "DROP TABLE cluster_merge",
+            "DROP TABLE cluster_search", "DROP INDEX cluster_pair_state", "DROP TABLE cluster_pair",
+        ),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10)
 
     val LATEST: Int get() = ALL.last().version
 

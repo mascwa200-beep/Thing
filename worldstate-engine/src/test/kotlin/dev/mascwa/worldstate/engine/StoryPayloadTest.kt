@@ -111,7 +111,7 @@ class StoryPayloadTest {
             assertEquals(true, p.gate.inBand)
             assertEquals(listOf(0.05, 0.2), p.gate.band)
             assertEquals(3L, p.models.requestsToday)
-            assertEquals(150, p.models.ceiling)
+            assertEquals(250, p.models.ceiling)
             assertEquals(2L, p.reviewOpen)
             assertEquals(listOf("Estonia passes pay law", "(no headline)"), p.review.map { it.headline })
             assertEquals(listOf("CORROBORATION", "HOLD"), p.review.map { it.kind })

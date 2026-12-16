@@ -212,6 +212,17 @@ owner console skeleton with health and cost; budget meter. **Done when:** 48 hou
 run without repeated job failures; a spot-check of 100 clusters finds at least 90 grouped correctly;
 re-running any job creates no duplicates.
 
+**The split check (added by U-11, 2026-12-16).** The spot-check asks whether each cluster holds one event. It
+cannot show one event spread over several clusters, which the owner found in the golden set. So the clustering
+test also has a split check, in two parts (DEV-15):
+- **In the test suite:** `ClusterTest.theEventsTheOwnerNamedEndAsOneClusterEach` replays real headlines with
+  their real vectors. With a judge that answers from the fixture's own labels, the clusters the owner named
+  must end as one cluster each; with no answer, nothing may merge. It tests the search and the merge job, not
+  the judge. The judge has its own golden set (`golden/merge-v1.json`), which staging runs.
+- **By reading:** `tools/worldstate/split_check.py` prints 100 seeded-random clusters with their nearest
+  neighbours, and a reader counts the fragments. On staging it was 41 of 100 before merging. The number to
+  hold it to is set with the owner once staging has merged.
+
 Touches:
 - **Engine:** the schema and migrations (versioned, reversible, ARC-18); the job runner; GDELT's 15-minute
   GKG files (polite, SRC-01; DEV-07); Guardian (`GUARDIAN_API_KEY`); canonicalization; SimHash; ONNX MiniLM embeddings;

@@ -56,8 +56,11 @@ jobs:
     # skipped before a runner starts, which bills nothing.
     if: vars.WORLD_STATE_ENABLED != 'false'
     runs-on: ubuntu-latest
-    # Ingest and clustering take a few minutes, the gate about two, and the story job up to twelve.
-    timeout-minutes: 45
+    # Ingest and clustering take a few minutes. Each model job stops starting requests at its own limit
+    # (merge 10 minutes, gate 8, stories 12, each golden set 10), and a request in flight can add a few
+    # minutes to each: the one free model that answers takes about two minutes a request (DEV-16). A run
+    # that is killed here saves no state and loses its requests, so the limit leaves room.
+    timeout-minutes: 90
     steps:
       # A push checks out what was pushed. A called run comes from `main`, which has no engine, so it
       # checks out the World State branch.
@@ -133,6 +136,10 @@ jobs:
             echo "::notice title=World State state::${line#State: }"
           done || true
           echo "::notice title=World State ingest::$(grep -m 1 '^ingest_gdelt:' build/run.txt || echo 'no ingest line')"
+          # Only staging merges clusters (DEV-15); production's line says the job was skipped, and is not shown.
+          grep -m 1 '^merge: ' build/run.txt | grep -v '^merge: skipped' | while IFS= read -r line; do
+            echo "::notice title=World State merge::${line#merge: }"
+          done || true
           echo "::notice title=World State gate::$(grep -m 1 '^gate: ' build/run.txt || echo 'no gate line')"
           echo "::notice title=World State stories::$(grep -m 1 '^story: ' build/run.txt || echo 'no story line')"
           # Only staging runs the golden sets (P2.6), so production prints no golden line.

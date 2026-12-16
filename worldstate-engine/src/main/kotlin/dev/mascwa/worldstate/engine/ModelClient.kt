@@ -101,9 +101,18 @@ class ModelClient(
     /** Models that answered 404 during this client's job: OpenRouter no longer serves them, so they are not asked again in it. */
     private val gone = LinkedHashSet<String>()
 
-    fun <T> ask(prompt: Prompt, input: String, read: (JsonObject) -> Checked<T>): Answer<T> {
+    fun <T> ask(prompt: Prompt, input: String, read: (JsonObject) -> Checked<T>): Answer<T> = ask(prompt, chain(prompt.tier), input, read)
+
+    /**
+     * Asks [model] and no other. A golden set is scored for one model, so an answer from whichever model
+     * happened to be free would be filed under the wrong name: when [model] is busy or gone, this fails, and
+     * the set waits. [model] must be one of the tier's chain, which keeps the free-only rule.
+     */
+    fun <T> askOnly(model: String, prompt: Prompt, input: String, read: (JsonObject) -> Checked<T>): Answer<T> =
+        ask(prompt, chain(prompt.tier).filter { it == model }, input, read)
+
+    private fun <T> ask(prompt: Prompt, chain: List<String>, input: String, read: (JsonObject) -> Checked<T>): Answer<T> {
         if (key.isNullOrBlank()) return Answer.Failed("OPENROUTER_API_KEY is not set.", 0)
-        val chain = chain(prompt.tier)
         if (chain.isEmpty()) return Answer.Failed("No free model is configured, and the daily stop is US\$0.", 0)
         var errors: List<String> = emptyList()
         var budget = prompt.maxTokens

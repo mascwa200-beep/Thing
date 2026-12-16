@@ -67,6 +67,13 @@ class RetentionCleanup : Job {
                     "DELETE FROM model_call WHERE at < ?",
                     now.minus(MODEL_LOG_RETENTION),
                 ).toLong(),
+                // A cluster the clean-up removed takes the merge's pairs with it (V10); its search row goes by
+                // itself, with the cluster. The log of merges is kept as long as the job logs are, and each
+                // merge's list of articles goes with it.
+                "cluster_pairs" to store.execute(
+                    "DELETE FROM cluster_pair WHERE a_id NOT IN (SELECT id FROM event_cluster) OR b_id NOT IN (SELECT id FROM event_cluster)",
+                ).toLong(),
+                "cluster_merges" to store.execute("DELETE FROM cluster_merge WHERE at < ?", runsBefore).toLong(),
             )
         }
         if (counts.values.any { it > 0 }) store.execute("VACUUM")

@@ -97,8 +97,8 @@ class RunTest {
         assertTrue(github.log.last(), github.log.last().endsWith("-> $MANIFEST_NAME"))
 
         val manifest = payload(MANIFEST_NAME)
-        // The console's view of the pipeline rides in the manifest; staging's ceiling is 150 requests a day.
-        assertEquals(150, manifest["pipeline"]!!.jsonObject["models"]!!.jsonObject["ceiling"]!!.jsonPrimitive.int)
+        // The console's view of the pipeline rides in the manifest; staging's ceiling is 250 requests a day.
+        assertEquals(250, manifest["pipeline"]!!.jsonObject["models"]!!.jsonObject["ceiling"]!!.jsonPrimitive.int)
         assertEquals(listOf(FLAGS_NAME, CLUSTERS_NAME, STORIES_NAME, TICKER_NAME), manifest["payloads"]!!.jsonArray.map { it.jsonPrimitive.content })
         val state = manifest["state"]!!.jsonObject
         assertEquals(data, state["release_tag"]!!.jsonPrimitive.content)
@@ -109,7 +109,10 @@ class RunTest {
         assertEquals("worldstate-2026-12-12.db.gz", state["snapshot"]!!.jsonPrimitive.content)
         assertEquals(github.asset(data, StateCarrier.STATE).bytes.size, state["saved_bytes"]!!.jsonPrimitive.int)
         val jobs = manifest["jobs"]!!.jsonArray.map { it.jsonObject }.associateBy { it["name"]!!.jsonPrimitive.content }
-        assertEquals(setOf("ingest_gdelt", "ingest_guardian", "embed", "cluster", "gate", "story", "golden_gate", "retention_cleanup"), jobs.keys)
+        assertEquals(
+            setOf("ingest_gdelt", "ingest_guardian", "embed", "cluster", "merge", "gate", "story", "golden_gate", "golden_merge", "retention_cleanup"),
+            jobs.keys,
+        )
         // No OPENROUTER_API_KEY here, so the gate says so and sends nothing (the fake network would fail it).
         assertEquals("skipped", jobs.getValue("gate")["status"]!!.jsonPrimitive.content)
         assertEquals("skipped", jobs.getValue("story")["status"]!!.jsonPrimitive.content)
