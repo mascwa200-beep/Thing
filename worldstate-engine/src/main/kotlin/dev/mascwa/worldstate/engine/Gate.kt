@@ -1,6 +1,7 @@
 package dev.mascwa.worldstate.engine
 
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
@@ -21,6 +22,30 @@ enum class WorldSystem {
 
 enum class Confidence { LOW, MEDIUM, HIGH }
 
+/**
+ * Why a cluster passes the gate under the owner's definition (U-10, 2026-12-16), which judges consequence rather
+ * than category. Two kinds set the story's plot role ([role]); the others leave the role to the classifier.
+ */
+enum class ConsequenceKind(val role: PlotRole?) {
+    /** A change with real consequence now. National acts belong here: laws, orders, rulings, deals concluded. */
+    CHANGE_NOW(null),
+
+    /**
+     * A local or small-scale project or pilot that is the first, or an early, instance of a change that would be
+     * large if it spread. A national act is [CHANGE_NOW] even when it is also a first.
+     */
+    FIRST_OR_PILOT(PlotRole.FORESHADOWING),
+
+    /** An everyday or local change that shows a bigger shift becoming routine. */
+    NEW_NORMAL(PlotRole.WORLD_DETAIL),
+
+    /** A pledge or statement that binds an institution, such as money appropriated, a policy adopted or a date set. */
+    BINDING_COMMITMENT(null),
+
+    /** A trend reported with measured data that shows the shift; anecdotes do not count. */
+    MEASURED_TREND(null),
+}
+
 /** One article as the gate sees it (§14.3): outlet, tier, time and title, never a lead or text (DEV-07). */
 class GateArticle(val outlet: String?, val tier: String?, val publishedAt: String?, val title: String?)
 
@@ -33,6 +58,8 @@ class GateVerdict(
     val system: WorldSystem,
     val tectonic: Boolean,
     val opinion: Boolean,
+    /** Under U-10, the kind of a world-changing cluster ([GateJob.PROMPT_V2]); null otherwise. */
+    val kind: ConsequenceKind? = null,
 ) {
     /** An opinion piece never passes, whatever it argues (§9.5 excludes opinion). */
     val passed: Boolean get() = worldChanging && !opinion
@@ -52,6 +79,10 @@ class GateVerdict(
  * - **Bounded.** At most `pipeline.gate_requests_per_run` requests a run, newest clusters first, inside the
  *   model client's daily ceiling. A batch refused twice is left for the next run (§14.13's fallback for
  *   the gate is to try again later; nothing is published from an ungated cluster).
+ * - **Which definition.** `pipeline.gate_definition` set to `"u10"` runs [PROMPT_V2], which uses the owner's
+ *   consequence definition (U-10) and stores each pass's [ConsequenceKind]. Set to `"spec-1.0"`, or absent, the
+ *   run uses [PROMPT], the definition of specification 1.0's §9.5 as it stood before U-10 amended it. Staging runs
+ *   U-10 first, and production moves when the owner decides (DEV-13).
  */
 class GateJob(private val http: Transport, private val key: String?, private val sleep: (Long) -> Unit) : Job {
 
@@ -62,6 +93,7 @@ class GateJob(private val http: Transport, private val key: String?, private val
         val now = context.now()
         val due = due(store, config, now)
         if (due.isEmpty()) return JobResult(skipped = "No cluster is waiting for the gate.")
+        val prompt = prompt(config)
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val perRequest = perRequest(config)
         val maxRequests = setting(config, "gate_requests_per_run", 12)
@@ -71,7 +103,7 @@ class GateJob(private val http: Transport, private val key: String?, private val
         for (batch in due.chunked(perRequest).take(maxRequests)) {
             if (context.expired()) break
             val ids = batch.map { it.id }.toSet()
-            when (val answer = client.ask(PROMPT, input(store, batch), { read(it, ids) })) {
+            when (val answer = client.ask(prompt, input(store, batch), { read(it, ids, withKind = prompt === PROMPT_V2) })) {
                 is Answer.Ok -> store.transaction {
                     for (v in answer.value) {
                         val members = batch.first { it.id == v.clusterId }.members
@@ -81,8 +113,10 @@ class GateJob(private val http: Transport, private val key: String?, private val
                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                             """,
                             v.clusterId, now, members, v.passed, v.confidence.name, v.reason, v.system.name,
-                            v.tectonic, v.opinion, PROMPT.name, answer.model,
+                            v.tectonic, v.opinion, prompt.name, answer.model,
                         )
+                        // The kind sits beside its verdict (migration V8), on the row the insert above just made.
+                        if (v.kind != null) store.execute("INSERT INTO gate_kind (verdict_id, kind) VALUES (last_insert_rowid(), ?)", v.kind.name)
                         gated++
                         if (v.passed) passed++
                     }
@@ -142,6 +176,62 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 Give exactly one verdict for every cluster id in CLUSTERS, and none for any other id.
             """.trimIndent(),
         )
+
+        /**
+         * The owner's definition of world-changing (U-10, 2026-12-16), which judges consequence, not category. It
+         * stays close to the owner's words: firsts and pilots, new normals, binding commitments, measured trends
+         * and national acts pass. Gossip, sports, routine crime, routine market moves and rumours do not, and
+         * those five are the only categories it excludes: everything else is settled by the kinds.
+         *
+         * ⚠️ A shipped prompt version never changes, like a shipped migration: its golden answers are kept under
+         * its name (LLM-10). A change to this text is a new version.
+         */
+        val PROMPT_V2 = Prompt(
+            id = "gate", version = 2, tier = Tier.FAST, maxTokens = 6000, reasoning = "low",
+            task = """
+                TASK
+                For each cluster in CLUSTERS, decide whether its articles describe a world-changing event.
+                Judge consequence, not category: a cluster is world-changing when what it reports plausibly
+                changes how people live, work, are governed or relate to each other, either now or as an
+                early sign of something bigger. You see each article's outlet, source tier, publication time
+                and title only. Judge each cluster by its main news: what most of its titles report.
+                A world-changing cluster is exactly one of these kinds:
+                - CHANGE_NOW: a change with real consequence happening now. National acts are this kind and
+                  are world-changing, even when one is also a first: laws passed, executive orders, court
+                  rulings with broad effect, national policies adopted, treaties or trade deals concluded or
+                  signed, sanctions imposed, a government formed or a head of government resigning, national
+                  bans. So are technology deployed at scale, institutional changes, ceasefires or peace terms
+                  agreed, crises or disasters with structural consequences, and validated science with broad
+                  consequences.
+                - FIRST_OR_PILOT: a local or small-scale project or pilot that is the first, or an early,
+                  instance of a change that would be large if it spread.
+                - NEW_NORMAL: an everyday or local change that shows a bigger shift becoming routine.
+                - BINDING_COMMITMENT: a pledge or statement that binds an institution, such as money
+                  appropriated, a policy adopted or a date set. Goals, opinions and PR are not world-changing.
+                - MEASURED_TREND: a trend reported with measured data that shows the shift. Anecdotes are not
+                  world-changing.
+                A cluster whose main news is none of these kinds is not world-changing. Never world-changing:
+                celebrity and entertainment gossip; sports; routine crime; routine market moves; rumors.
+                Mark opinion pieces is_opinion; they never pass.
+                OUTPUT
+                {"verdicts": [{"cluster_id": string, "is_world_changing": boolean,
+                  "consequence_kind": "CHANGE_NOW" | "FIRST_OR_PILOT" | "NEW_NORMAL" | "BINDING_COMMITMENT"
+                    | "MEASURED_TREND" | null,
+                  "confidence": "LOW" | "MEDIUM" | "HIGH", "reason": one sentence,
+                  "suggested_system": "TECH_AI" | "LABOR_ECONOMY" | "POWER_GOVERNANCE" | "RIGHTS_SOCIETY"
+                    | "CLIMATE_ENVIRONMENT" | "HEALTH_BIOLOGY" | "INFRASTRUCTURE_CITIES"
+                    | "INFORMATION_MEDIA" | "CONFLICT_SECURITY" | "SCIENCE_FRONTIERS",
+                  "looks_tectonic": boolean, "is_opinion": boolean}]}
+                consequence_kind names the kind when is_world_changing is true, and is null when it is false.
+                Give exactly one verdict for every cluster id in CLUSTERS, and none for any other id.
+            """.trimIndent(),
+        )
+
+        /**
+         * The prompt `pipeline.gate_definition` selects: [PROMPT_V2] under U-10, and specification 1.0's [PROMPT]
+         * otherwise ([gateUsesU10], which refuses every value it does not know).
+         */
+        fun prompt(config: EffectiveConfig): Prompt = if (config.gateUsesU10()) PROMPT_V2 else PROMPT
 
         private fun setting(config: EffectiveConfig, name: String, fallback: Int): Int =
             config.at("pipeline", name)?.jsonPrimitive?.intOrNull?.takeIf { it > 0 } ?: fallback
@@ -213,8 +303,12 @@ class GateJob(private val http: Transport, private val key: String?, private val
             })
         }.toString()
 
-        /** §14.13 in code: every field typed, every enum known, every id from the batch, each exactly once. */
-        fun read(o: JsonObject, ids: Set<String>): Checked<List<GateVerdict>> {
+        /**
+         * §14.13 in code: every field typed, every enum known, every id from the batch, each exactly once. With
+         * [withKind] ([PROMPT_V2]), a world-changing verdict must name its [ConsequenceKind], and any other verdict
+         * must name none.
+         */
+        fun read(o: JsonObject, ids: Set<String>, withKind: Boolean = false): Checked<List<GateVerdict>> {
             val list = o["verdicts"] as? JsonArray ?: return Checked.fail("verdicts must be an array.")
             val errors = ArrayList<String>()
             val out = ArrayList<GateVerdict>()
@@ -234,6 +328,8 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 val system = enumOrNull<WorldSystem>(v["suggested_system"])
                 val tectonic = (v["looks_tectonic"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
                 val opinion = (v["is_opinion"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+                val rawKind = v["consequence_kind"]?.takeUnless { it is JsonNull }
+                val kind = if (withKind && rawKind != null) enumOrNull<ConsequenceKind>(rawKind) else null
                 val bad = buildList {
                     if (world == null) add("is_world_changing")
                     if (confidence == null) add("confidence")
@@ -241,9 +337,11 @@ class GateJob(private val http: Transport, private val key: String?, private val
                     if (system == null) add("suggested_system")
                     if (tectonic == null) add("looks_tectonic")
                     if (opinion == null) add("is_opinion")
+                    if (withKind && world == true && kind == null) add("consequence_kind (a world-changing verdict names its kind)")
+                    if (withKind && world == false && rawKind != null) add("consequence_kind (null unless world-changing)")
                 }
                 if (bad.isNotEmpty()) { errors += "$id: ${bad.joinToString(", ")} missing or invalid."; continue }
-                out += GateVerdict(id!!, world!!, confidence!!, reason!!, system!!, tectonic!!, opinion!!)
+                out += GateVerdict(id!!, world!!, confidence!!, reason!!, system!!, tectonic!!, opinion!!, kind)
             }
             val missing = ids - seen
             if (missing.isNotEmpty()) errors += "No verdict for ${missing.sorted().joinToString(", ")}."
@@ -261,11 +359,16 @@ class GateJob(private val http: Transport, private val key: String?, private val
             return if (b == null || b.size != 2 || b[0] > b[1]) null else b[0]..b[1]
         }
 
-        /** Verdicts of the last day: how many, how many passed, and whether the rate sits in §9.5's band. */
+        /**
+         * Verdicts of the last day under the definition now running: how many, how many passed, and whether the
+         * rate sits in the band. The other definition's verdicts are left out, so the day after a switch never
+         * shows a blend of two gates as the new gate's rate.
+         */
         fun passRate(store: Store, config: EffectiveConfig, now: Instant): Triple<Long, Long, Boolean?> {
             val since = now.minus(Duration.ofHours(24))
-            val total = store.long("SELECT COUNT(*) FROM gate_verdict WHERE at >= ?", since)
-            val passed = store.long("SELECT COUNT(*) FROM gate_verdict WHERE at >= ? AND passed = 1", since)
+            val prompt = prompt(config).name
+            val total = store.long("SELECT COUNT(*) FROM gate_verdict WHERE at >= ? AND prompt = ?", since, prompt)
+            val passed = store.long("SELECT COUNT(*) FROM gate_verdict WHERE at >= ? AND prompt = ? AND passed = 1", since, prompt)
             val band = band(config)
             val inBand = if (total < MIN_FOR_RATE || band == null) null else (passed.toDouble() / total) in band
             return Triple(total, passed, inBand)
@@ -274,7 +377,8 @@ class GateJob(private val http: Transport, private val key: String?, private val
         /** The run's gate line, which the workflow shows as an annotation. */
         fun summary(store: Store, config: EffectiveConfig, now: Instant): String {
             val (total, passed, inBand) = passRate(store, config, now)
-            if (total == 0L) return "gate: no verdicts in the last 24 hours."
+            val under = prompt(config).name
+            if (total == 0L) return "gate: no verdicts under $under in the last 24 hours."
             val b = band(config)
             val range = if (b == null) "the band" else "the ${Math.round(b.start * 100)}–${Math.round(b.endInclusive * 100)}% band"
             val judged = when (inBand) {
@@ -282,7 +386,7 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 true -> "inside $range"
                 false -> "OUTSIDE $range, so the gate prompt needs a review (§9.5)"
             }
-            return "gate: $total verdicts in the last 24 hours, $passed passed (${Math.round(passed * 100.0 / total)}%), $judged."
+            return "gate: $total verdicts under $under in the last 24 hours, $passed passed (${Math.round(passed * 100.0 / total)}%), $judged."
         }
 
         /** A rate is judged only once a day holds this many verdicts; fewer say little. */

@@ -3055,19 +3055,27 @@ Version 1.0 · November 28, 2026                                                
 
 
  9.5 The gate
+ [Amended 2026-12-16 by the owner's decision U-10 (DECISIONS.md), which keeps the text this replaces.]
  The gate decides whether a cluster describes a world-changing event. It runs on the fast model (Chapter 14.3)
  over headlines, leads, outlets and dates only.
 
- Include events that change, or plausibly begin to change, a structural part of how people live, work, are
- governed or relate: laws and regulations; court rulings with broad effect; technologies deployed or adopted at
- scale; institutional changes (new agencies, bans, dominant mergers); labor-market shifts; infrastructure
- changes; scientific results with credible validation and plausible broad consequences; measurable social
- shifts in official statistics; changes in alliances, treaties or borders; structural climate and environment
- changes (policy, insurance markets, migration); public-health system changes.
+ It judges consequence, not category. A cluster passes if it plausibly changes how people live, work, are
+ governed or relate to each other, either now or as an early sign of something bigger. A passing cluster is
+ one of these kinds:
+   • A change now: national acts (laws, executive orders, broad rulings, adopted policies, deals concluded,
+     sanctions imposed, governments formed or falling), even when one is also a first; deployments at scale;
+     institutional changes; agreed ceasefires; structural crises; validated science with broad consequences.
+   • A first or pilot: a local or small-scale project or pilot that is the first or an early instance of a
+     change that would be large if it spread. Its story's plot role is FORESHADOWING.
+   • A new normal: an everyday or local change that shows a bigger shift becoming routine. Its story's plot
+     role is WORLD DETAIL.
+   • A binding commitment: a pledge or statement that binds an institution, such as money appropriated, a
+     policy adopted or a date set. Goals, opinions and PR do not pass.
+   • A measured trend: a trend reported with measured data that shows the shift. Anecdotes do not pass.
 
- Exclude celebrity and entertainment gossip; sports results; routine crime; weather without structural
- consequences; routine market moves; product launches without adoption evidence; opinion; lifestyle; single
- incidents without systemic implications; rumors.
+ A cluster whose main news is none of these kinds does not pass. Exclude celebrity and entertainment gossip;
+ sports; routine crime; routine market moves; rumors; opinion. TURNING_POINT's rules and the corroboration
+ rules (9.4) are unchanged; hindsight re-tagging (Chapter 7) can promote small stories later.
 
  Target pass rate: 5 to 20 percent of clusters. The owner console charts the rate; sustained values outside the
  band trigger a review of the gate prompt.

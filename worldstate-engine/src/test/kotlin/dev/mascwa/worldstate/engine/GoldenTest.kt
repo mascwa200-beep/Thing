@@ -26,12 +26,16 @@ class GoldenTest {
     private val clock = MutableClock(now)
     private val key = listOf("sk", "or", "v1", "0123456789abcdef".repeat(4)).joinToString("-")
 
-    /** Staging, with [golden] laid over its golden section and [models] over its models. */
-    private fun config(golden: Map<String, JsonElement> = emptyMap(), models: Map<String, JsonElement> = emptyMap()): EffectiveConfig {
+    /**
+     * Staging, with [golden] laid over its golden section and [models] over its models. With [specOne], staging's
+     * pipeline layer names specification 1.0's definition, so the gate runs its first prompt.
+     */
+    private fun config(golden: Map<String, JsonElement> = emptyMap(), models: Map<String, JsonElement> = emptyMap(), specOne: Boolean = false): EffectiveConfig {
         val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
         val g = JsonObject((staging["golden"] as? JsonObject).orEmpty() + golden)
         val m = JsonObject((staging["models"] as? JsonObject).orEmpty() + models)
-        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("golden" to g) + ("models" to m)).toString()))
+        val p = if (specOne) JsonObject(mapOf("gate_definition" to JsonPrimitive("spec-1.0"))) else (staging["pipeline"] as? JsonObject).orEmpty().let { JsonObject(it) }
+        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("golden" to g) + ("models" to m) + ("pipeline" to p)).toString()))
     }
 
     /** [n] one-article cases; case i is world-changing when [positive] says so. */
@@ -50,6 +54,7 @@ class GoldenTest {
                 val id = c.jsonObject["id"]!!.jsonPrimitive.content
                 add(buildJsonObject {
                     put("cluster_id", id); put("is_world_changing", id in passing); put("confidence", "MEDIUM")
+                    put("consequence_kind", if (id in passing) "CHANGE_NOW" else null)
                     put("reason", "One sentence."); put("suggested_system", "POWER_GOVERNANCE")
                     put("looks_tectonic", false); put("is_opinion", false)
                 })
@@ -221,7 +226,7 @@ class GoldenTest {
             assertEquals(listOf(3, 0, 1, 8), counts(s))
             assertTrue(s.meets)
             assertEquals(
-                "golden test-set (owner-reviewed reference): prompt.gate.v1 on ${s.model}, 12 of 12 answered: " +
+                "golden test-set (owner-reviewed reference): prompt.gate.v2 on ${s.model}, 12 of 12 answered: " +
                     "precision 1.00 (target 0.80), recall 0.75 (target 0.70), meets both targets.",
                 GoldenGateJob.line(s),
             )
@@ -231,6 +236,33 @@ class GoldenTest {
             })
             assertNotEquals(corrected.inputs, retitled.inputs)
             assertEquals(0, GoldenGateJob.summary(store, config(), retitled)!!.answered)
+        }
+    }
+
+    // U-10: the set measures the definition the gate runs, each definition is a run of its own, and each answer's kind
+    // and reason are kept for the reviewer.
+    @Test
+    fun theSetRunsTheGatesOwnDefinitionAndKeepsEachKindAndReason() {
+        migratedStore().use { store ->
+            val net = answering(setOf("c4", "c8", "c12"))
+            golden(store, net, set(12))
+            assertEquals("prompt.gate.v2", GoldenGateJob.summary(store, config(), set(12))!!.prompt)
+            assertEquals(
+                listOf("c12", "c4", "c8"),
+                store.query("SELECT case_id FROM golden_detail WHERE kind = 'CHANGE_NOW' ORDER BY case_id") { it.getString(1) },
+            )
+            assertEquals("every answer keeps its reason", 12L, store.long("SELECT COUNT(*) FROM golden_detail WHERE reason = 'One sentence.'"))
+            // What was asked, and not only what was recorded: both requests carry U-10's task.
+            assertTrue(net.calls.all { it.body!!.toString(Charsets.UTF_8).contains("consequence_kind") })
+            val specOne = config(specOne = true)
+            assertEquals("prompt.gate.v1", GoldenGateJob.summary(store, specOne, set(12))!!.prompt)
+            assertEquals("the first prompt is a run of its own", 0, GoldenGateJob.summary(store, specOne, set(12))!!.answered)
+            golden(store, net, set(12), specOne)
+            assertEquals(4, net.calls.size)
+            assertTrue("the first prompt's requests carry its own task", net.calls.drop(2).none { it.body!!.toString(Charsets.UTF_8).contains("consequence_kind") })
+            assertEquals(listOf("prompt.gate.v1", "prompt.gate.v2"), store.query("SELECT DISTINCT prompt FROM model_call ORDER BY prompt") { it.getString(1) })
+            assertEquals("the first prompt keeps its reasons too", 24L, store.long("SELECT COUNT(*) FROM golden_detail WHERE reason = 'One sentence.'"))
+            assertEquals("the first prompt names no kind", 3L, store.long("SELECT COUNT(*) FROM golden_detail WHERE kind IS NOT NULL"))
         }
     }
 }

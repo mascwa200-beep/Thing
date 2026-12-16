@@ -347,8 +347,37 @@ object Migrations {
         down = listOf("DROP TABLE golden_prediction", "DROP TABLE golden_run"),
     )
 
+    /**
+     * U-10 (DEV-13): the consequence kind of each world-changing verdict under the owner's definition, and what
+     * each golden answer said beyond pass or fail: its kind, when it named one, and its reason, which is what a
+     * reviewer reads to see why a prompt erred. Side tables rather than new columns: SQLite's DROP COLUMN does not
+     * give back the table's exact CREATE text, and ARC-18 asks every step's down to restore the schema exactly.
+     */
+    private val V8 = Migration(
+        version = 8,
+        name = "gate_kind",
+        up = listOf(
+            """
+            CREATE TABLE gate_kind (
+              verdict_id  INTEGER PRIMARY KEY REFERENCES gate_verdict(id),
+              kind        TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE golden_detail (
+              run_id   INTEGER NOT NULL REFERENCES golden_run(id),
+              case_id  TEXT NOT NULL,
+              kind     TEXT,
+              reason   TEXT NOT NULL,
+              PRIMARY KEY (run_id, case_id)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE golden_detail", "DROP TABLE gate_kind"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8)
 
     val LATEST: Int get() = ALL.last().version
 

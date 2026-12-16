@@ -1,12 +1,14 @@
 {
- "_about": "The gate's golden set (§21.2, TST-02): 200 clusters, each with the articles the gate reads (outlet, tier, time and title of the newest eight; headlines only, F-02) and the reference verdict on whether it describes a world-changing event. Drawn on 2026-12-13 from staging's state file: a seeded random sample (seed 20261213) of the 505 clusters the gate had judged by then. Claude Code drafted the verdicts without seeing the gate's, against the gate prompt's own INCLUDE and EXCLUDE lists: a cluster counts when its main news is a concrete act (signed, passed, ruled, concluded, agreed) or a change at structural scale; talk of a possible deal, reactions, statements, features and opinion do not. 'note' gives the reasoning on the close calls. 'reviewed' turns true once the owner has corrected the verdicts, and every score says which reference it used.",
+ "_about": "The gate's golden set (§21.2, TST-02): 200 clusters, each with the articles the gate reads (outlet, tier, time and title of the newest eight; headlines only, F-02) and the reference verdict. Drawn on 2026-12-13 from staging's state file: a seeded random sample (seed 20261213) of the 505 clusters the gate had judged by then. Re-labelled on 2026-12-16 under the owner's consequence definition (U-10, DECISIONS.md): for each batch of 50, two labelers working independently (Claude Code subagents, blind to every gate verdict and to each other) gave a verdict and a kind. They agreed on 198 of 200 verdicts and on 34 of 35 kinds, and Claude Code ruled the three splits, each noted. The labelers' brief was wider than the prompt that shipped: it described a first or pilot as 'the first, or an early, instance of a change that would be large if it spread, a local project or pilot included', and it listed speculation, lifestyle and advice, weather without structural consequence, single incidents and promotional press releases as never passing. The owner's own rules (a commitment must bind, a trend must be measured, a cluster must report a change) exclude those cases too, so the labels stand as a draft. 'kind' names why a world-changing cluster passes. 'note' gives the reasoning on close calls. 'reviewed' turns true once the owner has corrected the clusters where gate v2 and these labels disagree, plus ten random agreements.",
  "set": "gate-v1",
+ "definition": "U-10",
  "reviewed": false,
  "cases": [
   {
    "id": "00d21fbc-6486-427d-a00e-ccf6c7dcf28a",
    "world_changing": true,
-   "note": "Record outbreak: 13,000 cases, near 50% fatality. A public-health emergency.",
+   "kind": "CHANGE_NOW",
+   "note": "This is a count milestone, but its scale (DRC's worst Ebola epidemic, near 50% fatality) makes it a crisis with structural consequences.",
    "articles": [
     {
      "outlet": "kenya-today.com",
@@ -43,6 +45,7 @@
   {
    "id": "0270b2a9-e853-441c-80a2-7533a756dfce",
    "world_changing": false,
+   "note": "Written before the vote; the shutdown was not yet averted.",
    "articles": [
     {
      "outlet": "wbur.org",
@@ -55,6 +58,7 @@
   {
    "id": "0273fcbe-717f-496b-b48f-514b3a8341a8",
    "world_changing": false,
+   "note": "An MoU is a non-binding statement of intent, not appropriated money or an adopted policy.",
    "articles": [
     {
      "outlet": "trend.az",
@@ -193,6 +197,7 @@
   {
    "id": "0bac8366-18ed-4561-a2e6-0f6928cfff7a",
    "world_changing": false,
+   "note": "A hedged 'may' estimate, probably from a modelling study, is neither a validated result nor a measured shift.",
    "articles": [
     {
      "outlet": "nypost.com",
@@ -205,7 +210,7 @@
   {
    "id": "0cc0162d-8736-4607-ab7b-c70d6cb0dd81",
    "world_changing": true,
-   "note": "An executive order changing who is tried as an adult.",
+   "kind": "CHANGE_NOW",
    "articles": [
     {
      "outlet": "blackenterprise.com",
@@ -218,6 +223,7 @@
   {
    "id": "0d1c07d5-876c-4c80-8b52-f05d8874b4a7",
    "world_changing": false,
+   "note": "It reads as a routine deportation batch, and no new policy is reported.",
    "articles": [
     {
      "outlet": "en.shafaqna.com",
@@ -230,6 +236,7 @@
   {
    "id": "0d5ea7e1-9e30-4c8d-acf7-3be215e14a06",
    "world_changing": false,
+   "note": "A refused offer; nothing changes on the ground.",
    "articles": [
     {
      "outlet": "timesofindia.indiatimes.com",
@@ -253,7 +260,9 @@
   },
   {
    "id": "109ee4b3-b74e-46dd-ab50-26c7fe89a2c4",
-   "world_changing": false,
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "note": "Close call: inflation data from several economies show a war-driven rise in living costs, but monthly price figures can read as routine economic reporting.",
    "articles": [
     {
      "outlet": "garoweonline.com",
@@ -266,7 +275,7 @@
   {
    "id": "124ef094-cf5b-4d0e-963a-035cf874ce34",
    "world_changing": true,
-   "note": "A first commercial deployment in Japan, though only eight turbines.",
+   "kind": "FIRST_OR_PILOT",
    "articles": [
     {
      "outlet": "ecoportal.net",
@@ -290,8 +299,9 @@
   },
   {
    "id": "144ca78b-759e-47fd-afa9-32206b6f2ed0",
-   "world_changing": false,
-   "note": "Renews an existing sanctions regime, so not a change.",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Close call: this renews sanctions rather than imposing new ones, but it is a binding Security Council act that keeps the regime in force.",
    "articles": [
     {
      "outlet": "africanews.com",
@@ -316,7 +326,8 @@
   {
    "id": "159c15e5-49f7-4066-a3c5-f41bcf4fa9d1",
    "world_changing": true,
-   "note": "Part of the multi-state AI-driven cyberattack campaign; the Social Security Administration cut state links.",
+   "kind": "CHANGE_NOW",
+   "note": "Close call: a federal agency cutting state data links during a wave of attacks is an institutional consequence, not a single breach.",
    "articles": [
     {
      "outlet": "cnbc.com",
@@ -359,6 +370,7 @@
   {
    "id": "176df68e-c872-46ab-bd55-24d455554d21",
    "world_changing": false,
+   "note": "Sanctions are only signalled as possible.",
    "articles": [
     {
      "outlet": "article.wn.com",
@@ -400,7 +412,9 @@
   },
   {
    "id": "18c688bc-ca30-4b0e-adef-5f8b9dc75172",
-   "world_changing": false,
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Close call: an analysis piece on a funding law that probably only keeps the status quo, but a law passed counts as a national act.",
    "articles": [
     {
      "outlet": "morningstar.com",
@@ -412,8 +426,9 @@
   },
   {
    "id": "1908e7d4-b0f9-4d48-8489-ccaf4b559136",
-   "world_changing": false,
-   "note": "A stopgap bill keeps the status quo.",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Close call: the funding law probably only keeps the status quo, but a law passed counts as a national act.",
    "articles": [
     {
      "outlet": "wcvb.com",
@@ -468,6 +483,7 @@
   {
    "id": "1926a036-2e69-42b8-bede-c26542bb0c76",
    "world_changing": false,
+   "note": "An opinion blog, and one company dropping one type of wood is weak evidence of a wider shift.",
    "articles": [
     {
      "outlet": "thepiratescove.us",
@@ -522,7 +538,8 @@
   {
    "id": "1b49e66c-48aa-45c4-826f-c38680ff0665",
    "world_changing": true,
-   "note": "The same Social Security event as 21.",
+   "kind": "CHANGE_NOW",
+   "note": "Close call: a federal agency cutting connections during a wave of attacks is an institutional consequence, not a single breach.",
    "articles": [
     {
      "outlet": "nbcphiladelphia.com",
@@ -535,7 +552,8 @@
   {
    "id": "1cf84d15-5eac-4db1-8abc-1bdbd8635e22",
    "world_changing": true,
-   "note": "A trade deal to be signed at the G20, per the White House.",
+   "kind": "BINDING_COMMITMENT",
+   "note": "A concluded deal with its signing date set by the White House: 'a date set' is U-10's own example (labelers agreed it passes; kind ruled by Claude Code).",
    "articles": [
     {
      "outlet": "business-standard.com",
@@ -602,6 +620,7 @@
   {
    "id": "2008029a-a993-4c80-9d39-98f077dd338d",
    "world_changing": false,
+   "note": "A basic-science finding whose broad consequence is only speculated ('could').",
    "articles": [
     {
      "outlet": "timesofindia.indiatimes.com",
@@ -638,6 +657,7 @@
   {
    "id": "287a83b1-2bc6-4f60-bbed-1fd045ad1971",
    "world_changing": false,
+   "note": "One state's cyberattack, and the headline shows no consequence or wider change.",
    "articles": [
     {
      "outlet": "thepeninsulaqatar.com",
@@ -649,7 +669,9 @@
   },
   {
    "id": "2a729185-1c6d-4b0d-904a-c272fbec95b6",
-   "world_changing": false,
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Close call: a winners-and-losers analysis of a funding law that keeps the status quo, but a law passed counts as a national act.",
    "articles": [
     {
      "outlet": "aol.com",
@@ -680,6 +702,7 @@
   {
    "id": "2ba08dec-3986-4981-a8d5-806c10ef0616",
    "world_changing": false,
+   "note": "An exchange of rhetoric; the blackouts are background, not the news.",
    "articles": [
     {
      "outlet": "aljazeera.com",
@@ -692,6 +715,7 @@
   {
    "id": "30aefb0d-0c45-4172-8a3e-797fb56c1443",
    "world_changing": false,
+   "note": "Committees to assess relief; no relief money or policy adopted yet.",
    "articles": [
     {
      "outlet": "timesofindia.indiatimes.com",
@@ -763,8 +787,7 @@
   },
   {
    "id": "34222277-ff5f-4c9d-a882-9aac2aec4531",
-   "world_changing": true,
-   "note": "The run-up to the Canada–India deal, which was concluded the same day.",
+   "world_changing": false,
    "articles": [
     {
      "outlet": "wdbo.com",
@@ -830,8 +853,8 @@
   },
   {
    "id": "397cb708-6ce2-476e-b228-ae5755c9a2e7",
-   "world_changing": true,
-   "note": "The summit held to seal the Canada–India deal.",
+   "world_changing": false,
+   "note": "The visit aims to seal a deal that is not yet concluded ('eyes').",
    "articles": [
     {
      "outlet": "channelnewsasia.com",
@@ -850,7 +873,8 @@
   {
    "id": "42bd4b57-9d45-48e6-a6d7-d6c16c34af48",
    "world_changing": true,
-   "note": "Unemployment systems offline in 17 states.",
+   "kind": "CHANGE_NOW",
+   "note": "'Suspected' qualifies only the AI attribution; the outages in 17 states are reported as fact.",
    "articles": [
     {
      "outlet": "cbc.bb",
@@ -863,6 +887,7 @@
   {
    "id": "442aae3c-e0ab-4f26-bc77-39998379d566",
    "world_changing": false,
+   "note": "An added death count with no scale or structural consequence shown.",
    "articles": [
     {
      "outlet": "bdnews24.com",
@@ -941,6 +966,7 @@
   {
    "id": "4769367c-1e41-4996-a74b-ea9015740a53",
    "world_changing": false,
+   "note": "Private business deals, not a state trade agreement.",
    "articles": [
     {
      "outlet": "centralasiatimes.com",
@@ -971,6 +997,7 @@
   {
    "id": "4918fc16-db5f-4959-af30-1d4f8339eeb8",
    "world_changing": false,
+   "note": "Retaliation is only being drawn up, not adopted.",
    "articles": [
     {
      "outlet": "en.mercopress.com",
@@ -982,8 +1009,8 @@
   },
   {
    "id": "4a379d49-6a87-4dc8-ae99-a0c27add7f91",
-   "world_changing": true,
-   "note": "Analysis of the concluded Canada–India deal's terms.",
+   "world_changing": false,
+   "note": "An analyst's projection; no deal signing is reported.",
    "articles": [
     {
      "outlet": "economictimes.indiatimes.com",
@@ -996,7 +1023,8 @@
   {
    "id": "4d7a4810-e434-41dd-9f13-eed93776ccbb",
    "world_changing": true,
-   "note": "New export controls on quantum technology.",
+   "kind": "CHANGE_NOW",
+   "note": "An announced export-licence rule counts as national policy adopted.",
    "articles": [
     {
      "outlet": "taipeitimes.com",
@@ -1045,7 +1073,8 @@
   {
    "id": "530c12f0-d410-4979-9c7e-b8108ea92d34",
    "world_changing": true,
-   "note": "Ukraine accepts the holiday ceasefire agreed by the US and Russia.",
+   "kind": "CHANGE_NOW",
+   "note": "Temporary holiday truce, but Ukraine's backing means a ceasefire agreed.",
    "articles": [
     {
      "outlet": "dailytimes.com.pk",
@@ -1058,6 +1087,7 @@
   {
    "id": "53104e4f-4a99-4061-8829-4989fd015c43",
    "world_changing": false,
+   "note": "Ongoing-crisis feature with no measured data or new change in the headline.",
    "articles": [
     {
      "outlet": "southeastasiapost.com",
@@ -1099,8 +1129,9 @@
   },
   {
    "id": "54dc4c15-b5d6-440f-a44c-23d5235f3169",
-   "world_changing": false,
-   "note": "A stopgap bill keeps the status quo.",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "A stopgap that keeps funding as is, but a national law signed with a March deadline.",
    "articles": [
     {
      "outlet": "ibtimes.com",
@@ -1227,6 +1258,7 @@
   {
    "id": "6062d29d-65ff-4401-8764-b146c19bd596",
    "world_changing": false,
+   "note": "Fears and impressions; no measured data in the headline.",
    "articles": [
     {
      "outlet": "araratadvertiser.com.au",
@@ -1245,7 +1277,8 @@
   {
    "id": "60e8d8f9-361e-4d85-ae2d-494378acd0b3",
    "world_changing": true,
-   "note": "Ceasefire agreement reached.",
+   "kind": "CHANGE_NOW",
+   "note": "Single tier-3 source, but it reports a ceasefire agreement reached.",
    "articles": [
     {
      "outlet": "almontasaf.net",
@@ -1258,7 +1291,6 @@
   {
    "id": "62634dd2-e75a-4045-a925-32aa1f81067d",
    "world_changing": false,
-   "note": "Talk of a deal, not a deal.",
    "articles": [
     {
      "outlet": "ianslive.in",
@@ -1312,7 +1344,9 @@
   },
   {
    "id": "632830ee-cb76-4aa7-b5c4-8d763054702f",
-   "world_changing": false,
+   "world_changing": true,
+   "kind": "NEW_NORMAL",
+   "note": "One regional solar plant going live; passes as clean power becoming routine.",
    "articles": [
     {
      "outlet": "thehindu.com",
@@ -1325,7 +1359,7 @@
   {
    "id": "63d5abfd-d664-42f1-8c7e-23bed1c427f3",
    "world_changing": false,
-   "note": "One state's incident by its headline, though it may belong to the multi-state campaign.",
+   "note": "One state's response to an attack; a single incident.",
    "articles": [
     {
      "outlet": "arkansasonline.com",
@@ -1350,7 +1384,8 @@
   {
    "id": "652d113c-c9e8-4393-bb3e-4b9ddef27caf",
    "world_changing": true,
-   "note": "US and Russia agree holiday ceasefires and a prisoner swap.",
+   "kind": "CHANGE_NOW",
+   "note": "Temporary holiday truces, but a ceasefire and prisoner swap agreed.",
    "articles": [
     {
      "outlet": "manilatimes.net",
@@ -1405,7 +1440,7 @@
   {
    "id": "7173471a-63f6-4caa-b96b-05c1eeed75b8",
    "world_changing": false,
-   "note": "One deadly airstrike in an ongoing war. If Saudi strikes on Yemen had stopped until now, this would be an escalation.",
+   "note": "Mass-casualty strike, but a single incident with no wider shift shown.",
    "articles": [
     {
      "outlet": "business-standard.com",
@@ -1436,6 +1471,7 @@
   {
    "id": "72d56214-f88e-4bf7-ae9a-bc63a1bbea8a",
    "world_changing": false,
+   "note": "Warnings and a vague deadline claim; no adopted policy or set date.",
    "articles": [
     {
      "outlet": "thestar.com.my",
@@ -1448,6 +1484,7 @@
   {
    "id": "72e50a2c-e0f9-404f-b8cd-6621f251f8fb",
    "world_changing": false,
+   "note": "A procedural step on a proposal, not an approval.",
    "articles": [
     {
      "outlet": "wyomingnews.com",
@@ -1459,8 +1496,9 @@
   },
   {
    "id": "7654a05d-a412-4ed3-b8c6-c622e0d3a1ad",
-   "world_changing": false,
-   "note": "A feature on the reaction to Israel's new government.",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Feature angle, but it reports a new Israeli government sworn in.",
    "articles": [
     {
      "outlet": "cyprusnews.eu",
@@ -1490,7 +1528,9 @@
   },
   {
    "id": "769fc498-ce0f-44cf-b327-b316c4f4d8b5",
-   "world_changing": false,
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "note": "Measured figure; 'reaches' implies a rise, though no baseline is given.",
    "articles": [
     {
      "outlet": "bkreader.com",
@@ -1527,7 +1567,6 @@
   {
    "id": "78f502d8-4cdf-449b-a4f1-7b1df11f1c5e",
    "world_changing": false,
-   "note": "Talk of a deal, not a deal.",
    "articles": [
     {
      "outlet": "newindianexpress.com",
@@ -1552,6 +1591,7 @@
   {
    "id": "7be95b18-b946-49ed-89c6-9a1092cade6a",
    "world_changing": false,
+   "note": "A CM's praise and forecast; no deployment or commitment shown.",
    "articles": [
     {
      "outlet": "oneindia.com",
@@ -1594,6 +1634,7 @@
   {
    "id": "7fb63178-10f0-430a-846d-e92582d7e487",
    "world_changing": false,
+   "note": "A revised count after a dispute; no shift shown in the headline.",
    "articles": [
     {
      "outlet": "komu.com",
@@ -1606,6 +1647,7 @@
   {
    "id": "8019e339-cc62-4ecc-af0d-9def1fc71a28",
    "world_changing": false,
+   "note": "Local weather feature with no structural consequence shown.",
    "articles": [
     {
      "outlet": "muskokaregion.com",
@@ -1618,6 +1660,7 @@
   {
    "id": "8212dff4-4fd8-4b96-9d60-5290fa563e7d",
    "world_changing": false,
+   "note": "Another breach in a series; no structural change shown.",
    "articles": [
     {
      "outlet": "manchestereveningnews.co.uk",
@@ -1642,7 +1685,8 @@
   {
    "id": "89d72e7d-affd-4429-89cd-1f915195ea18",
    "world_changing": true,
-   "note": "The multi-state cyberattack campaign.",
+   "kind": "CHANGE_NOW",
+   "note": "Single tier-3 source, but it reports multi-state disruption of public services.",
    "articles": [
     {
      "outlet": "sana.sy",
@@ -1654,7 +1698,9 @@
   },
   {
    "id": "89dd1ae9-528b-4de2-b5b5-a65d68f4cd4e",
-   "world_changing": false,
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Local angle on the same stopgap law the Senate passed.",
    "articles": [
     {
      "outlet": "wgmd.com",
@@ -1679,6 +1725,7 @@
   {
    "id": "8b4f6805-6f12-486c-8dba-40c8ee2e943f",
    "world_changing": false,
+   "note": "One farmer's loss; anecdote without measured data.",
    "articles": [
     {
      "outlet": "thehindu.com",
@@ -1721,6 +1768,7 @@
   {
    "id": "8cba05b1-d56c-40c7-9a3b-6f077d817c02",
    "world_changing": false,
+   "note": "A trend feature with no measured data in its headline: U-10's trend rule asks for measured data (labelers split; ruled by Claude Code).",
    "articles": [
     {
      "outlet": "inquirer.com",
@@ -1733,7 +1781,7 @@
   {
    "id": "8d6a655e-6c31-4555-a3cc-28e79838af47",
    "world_changing": false,
-   "note": "A tabloid headline reporting a threat, not an act.",
+   "note": "An ultimatum is a threat, not an act; the tabloid headline reports no move made.",
    "articles": [
     {
      "outlet": "express.co.uk",
@@ -1746,6 +1794,7 @@
   {
    "id": "8fb22f96-599d-4b45-bc47-ec3a675cbd6d",
    "world_changing": false,
+   "note": "A routine approval poll measures opinion of a leader, not a shift in how people live.",
    "articles": [
     {
      "outlet": "econotimes.com",
@@ -1800,6 +1849,7 @@
   {
    "id": "965fd9dc-7ea0-4cdf-a3ac-a702bb542517",
    "world_changing": false,
+   "note": "Local outbreaks in two counties; the headline shows no wider shift.",
    "articles": [
     {
      "outlet": "wsbt.com",
@@ -1811,8 +1861,8 @@
   },
   {
    "id": "97dbaee8-6d3f-4c15-8492-f982372b4655",
-   "world_changing": true,
-   "note": "The same Justice Department step as 157, under a partisan headline.",
+   "world_changing": false,
+   "note": "'Aims to' states an intention; no adopted rule or order is reported.",
    "articles": [
     {
      "outlet": "pjmedia.com",
@@ -1825,6 +1875,7 @@
   {
    "id": "97e856d3-7d06-4e9e-bc93-a542777636b5",
    "world_changing": false,
+   "note": "A routine approval poll measures opinion of a leader, not a shift in how people live.",
    "articles": [
     {
      "outlet": "politicalwire.com",
@@ -1843,6 +1894,7 @@
   {
    "id": "97f74aae-6ff6-4f09-a7b3-da4b1d447275",
    "world_changing": false,
+   "note": "Breach incidents; the count is of victims, not a trend.",
    "articles": [
     {
      "outlet": "winnipegfreepress.com",
@@ -1866,8 +1918,8 @@
   },
   {
    "id": "996e4da3-4255-4ceb-ad68-00b603eceda5",
-   "world_changing": true,
-   "note": "Ukraine backs the holiday ceasefire.",
+   "world_changing": false,
+   "note": "One side backing a proposed holiday truce is not a ceasefire agreed.",
    "articles": [
     {
      "outlet": "athens-times.com",
@@ -1897,7 +1949,9 @@
   },
   {
    "id": "9cd82b47-d3e0-4227-bdba-bfca492085e1",
-   "world_changing": false,
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "note": "'Record low' implies a measured press-freedom index, though the syndicated headline names none.",
    "articles": [
     {
      "outlet": "chinanationalnews.com",
@@ -1946,6 +2000,7 @@
   {
    "id": "9e18274b-9d9f-4e33-b9b6-53d3416840ec",
    "world_changing": false,
+   "note": "Warnings and impressions about AI content, with no measured data.",
    "articles": [
     {
      "outlet": "bangaloremirror.indiatimes.com",
@@ -1957,7 +2012,9 @@
   },
   {
    "id": "9ed0f410-75cc-418c-b3ff-a20e3b47d07a",
-   "world_changing": false,
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "note": "A measured share of speculative data-center projects; the hit to power bills is still a risk.",
    "articles": [
     {
      "outlet": "tomshardware.com",
@@ -1981,8 +2038,8 @@
   },
   {
    "id": "a16cc38e-9dbb-4ff8-8ed7-a485fe2b175a",
-   "world_changing": true,
-   "note": "The run-up to the Canada–India deal.",
+   "world_changing": false,
+   "note": "'Eye a trade deal' is a prospect, not a concluded deal.",
    "articles": [
     {
      "outlet": "arabnews.com",
@@ -2055,6 +2112,7 @@
   {
    "id": "a5a454f7-2ba9-4b4b-beb2-79d50a93913b",
    "world_changing": false,
+   "note": "A bill someone will push, not one that has passed.",
    "articles": [
     {
      "outlet": "herald-dispatch.com",
@@ -2078,7 +2136,9 @@
   },
   {
    "id": "a7466042-8ae2-4139-abaa-5cc3f76a0b1f",
-   "world_changing": false,
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "An executive order passes as a national act, though an extra holiday is of modest consequence.",
    "articles": [
     {
      "outlet": "thenews.com.pk",
@@ -2097,6 +2157,7 @@
   {
    "id": "a75bcd7f-0b50-487c-9966-01d238b152f1",
    "world_changing": false,
+   "note": "A tally of abuses in an ongoing conflict, with no measured shift shown.",
    "articles": [
     {
      "outlet": "khabaragency.net",
@@ -2157,6 +2218,7 @@
   {
    "id": "b10cfa5f-58f2-4f0e-905d-c09828f170ec",
    "world_changing": false,
+   "note": "A press-release outlet promoting a company's project.",
    "articles": [
     {
      "outlet": "briefingwire.com",
@@ -2169,7 +2231,7 @@
   {
    "id": "b2f3b9b9-7f37-48fa-9559-6949077c7ff6",
    "world_changing": false,
-   "note": "A model launch with no evidence of adoption.",
+   "note": "An incremental model release plus a prediction; no structural change shown.",
    "articles": [
     {
      "outlet": "bravenewcoin.com",
@@ -2182,7 +2244,8 @@
   {
    "id": "b42392e1-6856-45e1-a90d-4a9c77c35ea2",
    "world_changing": true,
-   "note": "Canada and India agree to cut most tariffs.",
+   "kind": "CHANGE_NOW",
+   "note": "Carney announced the agreement; it may be in principle rather than signed.",
    "articles": [
     {
      "outlet": "torontosun.com",
@@ -2207,6 +2270,7 @@
   {
    "id": "b4fbf020-b863-412c-852d-835d61acfd9d",
    "world_changing": false,
+   "note": "Local drought damage and fears for future seasons, with no measured shift.",
    "articles": [
     {
      "outlet": "cbc.ca",
@@ -2219,6 +2283,7 @@
   {
    "id": "b577acab-72e7-4892-a2ff-f6dd7771adbb",
    "world_changing": false,
+   "note": "An assurance that prices stay unchanged; no new act is reported.",
    "articles": [
     {
      "outlet": "english.republika.mk",
@@ -2243,6 +2308,7 @@
   {
    "id": "b662551e-9fea-43fc-beea-618203976a8b",
    "world_changing": false,
+   "note": "A state legal-aid authority's scheme of minor, routine scope.",
    "articles": [
     {
      "outlet": "livelaw.in",
@@ -2279,6 +2345,7 @@
   {
    "id": "bb2fe57d-e281-46bf-bcec-b9d2b454b483",
    "world_changing": false,
+   "note": "An analysis of risks, not an act or a measured shift.",
    "articles": [
     {
      "outlet": "chinanationalnews.com",
@@ -2333,6 +2400,7 @@
   {
    "id": "bba0013b-6b07-4a2e-9768-89dacfb69cf0",
    "world_changing": false,
+   "note": "A local devolution dispute; no change in governance is adopted.",
    "articles": [
     {
      "outlet": "salisburyjournal.co.uk",
@@ -2356,7 +2424,9 @@
   },
   {
    "id": "bc449984-e293-4a15-ad5d-092074708820",
-   "world_changing": false,
+   "world_changing": true,
+   "kind": "BINDING_COMMITMENT",
+   "note": "A government funding pledge, treated as money committed.",
    "articles": [
     {
      "outlet": "digitaljournal.com",
@@ -2369,7 +2439,8 @@
   {
    "id": "bd9804aa-0203-4437-8d2e-3a4e4fe8f057",
    "world_changing": true,
-   "note": "The concluded Canada–India free trade deal.",
+   "kind": "CHANGE_NOW",
+   "note": "Reported as an agreed free trade deal; the formal signing may still be pending.",
    "articles": [
     {
      "outlet": "aol.com",
@@ -2400,6 +2471,7 @@
   {
    "id": "c1e19b59-f637-44f4-badb-86587441ee50",
    "world_changing": false,
+   "note": "Controversy over a single alert, with no lasting change reported.",
    "articles": [
     {
      "outlet": "watfordobserver.co.uk",
@@ -2412,6 +2484,7 @@
   {
    "id": "c253ca5b-bfe6-4d4d-898a-7e5ea8947180",
    "world_changing": false,
+   "note": "A routine interim appointment; the review is only planned.",
    "articles": [
     {
      "outlet": "mywestnipissingnow.com",
@@ -2436,6 +2509,7 @@
   {
    "id": "c59c9d6a-13cb-4755-9c12-338d2f905485",
    "world_changing": false,
+   "note": "A state election whose results are not yet reported.",
    "articles": [
     {
      "outlet": "thestar.com.my",
@@ -2460,6 +2534,7 @@
   {
    "id": "c76e8449-b2d1-4964-b67b-68d8aa64db90",
    "world_changing": false,
+   "note": "A syndicated opinion column, though it describes a new response plan.",
    "articles": [
     {
      "outlet": "cedarnews.net",
@@ -2496,6 +2571,7 @@
   {
    "id": "c901f909-e92a-485a-923f-6cafb4df2457",
    "world_changing": false,
+   "note": "Concluding a round of talks is not concluding a trade deal.",
    "articles": [
     {
      "outlet": "livemint.com",
@@ -2514,6 +2590,7 @@
   {
    "id": "c9eb27fd-aee3-48c5-a741-6b04fa4594b1",
    "world_changing": false,
+   "note": "A reported row on a phone call, with no agreement or act.",
    "articles": [
     {
      "outlet": "hindustantimes.com",
@@ -2538,6 +2615,7 @@
   {
    "id": "cb2c47a3-2001-4f91-a8d6-16ff1b9a53d1",
    "world_changing": false,
+   "note": "A wave of attacks, but no measured trend or structural consequence is reported.",
    "articles": [
     {
      "outlet": "smh.com.au",
@@ -2562,6 +2640,7 @@
   {
    "id": "cb6ee7da-dc3e-4d9f-90fe-3975897636c5",
    "world_changing": false,
+   "note": "Investment-site commentary with no measured data.",
    "articles": [
     {
      "outlet": "fool.com",
@@ -2592,6 +2671,7 @@
   {
    "id": "cc82c562-0704-4df7-850e-ec4e5436edde",
    "world_changing": false,
+   "note": "An update that an outbreak is easing reports no new change, though the record hints at a trend.",
    "articles": [
     {
      "outlet": "cbs12.com",
@@ -2610,7 +2690,7 @@
   {
    "id": "ccd4c5c9-cc5d-4117-b049-1f07a818a8f3",
    "world_changing": false,
-   "note": "A large project begins, but its effects are regional.",
+   "note": "A large project in an established buildout, so not a first or early instance, U-10's rule for local projects (labelers split; ruled by Claude Code).",
    "articles": [
     {
      "outlet": "timesofindia.indiatimes.com",
@@ -2635,6 +2715,7 @@
   {
    "id": "cdf143a1-0fa0-4dca-8af1-4b5a0261776d",
    "world_changing": false,
+   "note": "A planetary-science finding with no broad consequence for how people live.",
    "articles": [
     {
      "outlet": "dailygalaxy.com",
@@ -2647,7 +2728,7 @@
   {
    "id": "cf0f6692-9281-4898-9343-d06ca4de44e8",
    "world_changing": true,
-   "note": "A head of government resigns.",
+   "kind": "CHANGE_NOW",
    "articles": [
     {
      "outlet": "dailymirror.lk",
@@ -2702,7 +2783,8 @@
   {
    "id": "d110859b-8b1b-472d-aba5-5fcd3ed555ea",
    "world_changing": true,
-   "note": "The Justice Department clears the way to change who the census counts.",
+   "kind": "CHANGE_NOW",
+   "note": "A national DOJ act that enables census exclusion, though the exclusion itself is still to come.",
    "articles": [
     {
      "outlet": "westhawaiitoday.com",
@@ -2715,7 +2797,7 @@
   {
    "id": "d151d52b-bef7-40ff-ade0-d2cba1e6514c",
    "world_changing": true,
-   "note": "A constitutional amendment enlarging India's lower house to 850 seats.",
+   "kind": "CHANGE_NOW",
    "articles": [
     {
      "outlet": "barandbench.com",
@@ -2739,8 +2821,9 @@
   },
   {
    "id": "d3606a6b-f9c9-4513-af98-e161e1d44469",
-   "world_changing": false,
-   "note": "A stopgap bill keeps the status quo.",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "A stopgap funding law mostly keeps the status quo, but a signed national law passes by rule.",
    "articles": [
     {
      "outlet": "gdnonline.com",
@@ -2795,6 +2878,7 @@
   {
    "id": "d44d4d1d-eea7-4970-8b12-5f0bc9b34daa",
    "world_changing": false,
+   "note": "One airline data breach is an incident with no lasting change reported.",
    "articles": [
     {
      "outlet": "wlrfm.com",
@@ -2807,6 +2891,7 @@
   {
    "id": "d731a3d5-de90-4308-a56b-e7cfc7366c6d",
    "world_changing": false,
+   "note": "An optional small-town fee is too minor, and too familiar, to show a shift.",
    "articles": [
     {
      "outlet": "stgeorgeutah.com",
@@ -2843,6 +2928,7 @@
   {
    "id": "db7c7b3c-0ead-4e26-96b5-141fdd0e1a7d",
    "world_changing": false,
+   "note": "A lawsuit filed, not a ruling.",
    "articles": [
     {
      "outlet": "readwrite.com",
@@ -2866,8 +2952,8 @@
   },
   {
    "id": "dedeae97-f5a2-4687-be00-b7cc14d54991",
-   "world_changing": true,
-   "note": "The US–Russia talks produce the holiday ceasefire.",
+   "world_changing": false,
+   "note": "A ceasefire proposal, not an agreed ceasefire.",
    "articles": [
     {
      "outlet": "newstodaynet.com",
@@ -2898,7 +2984,8 @@
   {
    "id": "e4c16345-c9ea-4248-aa98-78966bedc582",
    "world_changing": true,
-   "note": "The Social Security event, as 21.",
+   "kind": "CHANGE_NOW",
+   "note": "A federal agency cutting state data links changes how services run, though it may prove temporary.",
    "articles": [
     {
      "outlet": "fox29.com",
@@ -2922,8 +3009,8 @@
   },
   {
    "id": "e66bcad8-75bf-4461-bc5f-629e2aad7c69",
-   "world_changing": true,
-   "note": "The Canada–India summit.",
+   "world_changing": false,
+   "note": "Talks ahead of a deal, not the deal itself.",
    "articles": [
     {
      "outlet": "thehindu.com",
@@ -2948,6 +3035,7 @@
   {
    "id": "e7c129e5-0d50-4ac0-8d30-cc7d97e866c8",
    "world_changing": false,
+   "note": "Analysis of an unresolved problem; the new trifecta is context.",
    "articles": [
     {
      "outlet": "timesleader.com",
@@ -2965,8 +3053,8 @@
   },
   {
    "id": "e80818cd-8968-4906-a839-a62fd2b977ae",
-   "world_changing": true,
-   "note": "Payment systems offline in five states through one contractor: the same campaign.",
+   "world_changing": false,
+   "note": "One attack's outage across five states, with no lasting change reported.",
    "articles": [
     {
      "outlet": "redstate.com",
@@ -2979,6 +3067,7 @@
   {
    "id": "e8f480a4-8551-45a4-8529-f8c3b6dcb0a8",
    "world_changing": false,
+   "note": "A warning about an ongoing crisis, not a new change.",
    "articles": [
     {
      "outlet": "arabnews.com",
@@ -2991,7 +3080,7 @@
   {
    "id": "eae8f7e7-8446-40f8-bf73-df1908078acc",
    "world_changing": false,
-   "note": "An explainer about an existing state law, not news of a change.",
+   "note": "An advice explainer about an existing state law, not a report of a new act.",
    "articles": [
     {
      "outlet": "apnewscorner.com",
@@ -3004,6 +3093,7 @@
   {
    "id": "ed0fe833-3d9c-4d0d-af8e-9c0fbbd54240",
    "world_changing": false,
+   "note": "Urging talks, no agreement reached.",
    "articles": [
     {
      "outlet": "gdnonline.com",
@@ -3082,7 +3172,7 @@
   {
    "id": "f1862592-370d-49f7-907c-ec2734a5ba6d",
    "world_changing": false,
-   "note": "A reaction to the ceasefire.",
+   "note": "An official's comment; the headline does not show a ceasefire agreed.",
    "articles": [
     {
      "outlet": "kyivpost.com",
@@ -3136,8 +3226,8 @@
   },
   {
    "id": "f594bf4f-c127-4679-85e8-7f243c1bf15c",
-   "world_changing": true,
-   "note": "The concluded Canada–India deal, with its first trade target.",
+   "world_changing": false,
+   "note": "A minister's target for the deal is an aspiration, not new terms.",
    "articles": [
     {
      "outlet": "economictimes.indiatimes.com",
@@ -3150,6 +3240,7 @@
   {
    "id": "f89b051f-6c5c-4952-b7eb-1393783c3ee5",
    "world_changing": false,
+   "note": "Arrests in one fraud case are routine enforcement despite the AI angle.",
    "articles": [
     {
      "outlet": "nyoooz.com",
@@ -3180,7 +3271,7 @@
   {
    "id": "f9026bd0-4a7e-4997-a88d-60be978d3afb",
    "world_changing": false,
-   "note": "A statement reacting to the new Israeli government.",
+   "note": "The news is Egypt's appeal; the Israeli election appears only as context.",
    "articles": [
     {
      "outlet": "middleeaststar.com",
@@ -3241,6 +3332,7 @@
   {
    "id": "f9c497d4-9290-4e49-8a92-b6a23098fcc9",
    "world_changing": false,
+   "note": "A damages order in one case, without broad legal effect.",
    "articles": [
     {
      "outlet": "cinaradio.com",
@@ -3271,6 +3363,7 @@
   {
    "id": "fba7d583-8aec-4f85-b66b-474a2beaf731",
    "world_changing": false,
+   "note": "A court challenge filed, not a ruling.",
    "articles": [
     {
      "outlet": "timeslive.co.za",
@@ -3295,7 +3388,7 @@
   {
    "id": "fd4e4904-98f2-41f0-9d6b-bd096d080470",
    "world_changing": true,
-   "note": "Canada and India conclude a deal cutting tariffs on 95% of trade.",
+   "kind": "CHANGE_NOW",
    "articles": [
     {
      "outlet": "gulfnews.com",
@@ -3350,6 +3443,7 @@
   {
    "id": "fd66611f-2559-45b7-a23c-8dbe3815da1a",
    "world_changing": false,
+   "note": "Airline data breaches are incidents with no lasting change reported.",
    "articles": [
     {
      "outlet": "azernews.az",
@@ -3362,6 +3456,7 @@
   {
    "id": "fd8bcbb5-5dd0-4e8a-806a-a64fa5a3596b",
    "world_changing": false,
+   "note": "Analysis of one stalled project is interpretation, not a measured shift.",
    "articles": [
     {
      "outlet": "fortune.com",
@@ -3386,7 +3481,8 @@
   {
    "id": "fe76dd41-36e9-4c0b-8dcb-c5acfde8c8ef",
    "world_changing": true,
-   "note": "The Social Security event, as 21.",
+   "kind": "CHANGE_NOW",
+   "note": "A federal agency cutting state data links changes how services run, though it may prove temporary.",
    "articles": [
     {
      "outlet": "nypost.com",
@@ -3399,6 +3495,7 @@
   {
    "id": "ff444274-7e81-41b5-b14f-a78480463313",
    "world_changing": false,
+   "note": "A local celebration; the new Florida law is only mentioned in passing.",
    "articles": [
     {
      "outlet": "news.wfsu.org",
@@ -3441,6 +3538,7 @@
   {
    "id": "fffb1e82-3cda-4f85-bde5-136fda13c6cd",
    "world_changing": false,
+   "note": "One company's share slide is a market move, not a structural change.",
    "articles": [
     {
      "outlet": "inforum.com",

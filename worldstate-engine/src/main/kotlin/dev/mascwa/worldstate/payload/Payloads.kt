@@ -343,7 +343,10 @@ data class Ticker(
     val items: List<TickerItem>,
 )
 
-/** The gate's last 24 hours against §9.5's band; [inBand] is null below 50 verdicts. */
+/**
+ * The last 24 hours of verdicts under the definition now running, against §9.5's band; [inBand] is null below 50
+ * verdicts. The other definition's verdicts are not counted (DEV-13).
+ */
 @Serializable
 data class GateSummary(
     @SerialName("verdicts_24h") val verdicts: Long,

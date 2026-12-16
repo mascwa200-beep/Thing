@@ -62,6 +62,7 @@ class StoryJob(
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
         val extractor = EntityExtractor.bundled()
+        val prompt = prompt(config)
         val counts = sortedMapOf("waiting" to waiting.size.toLong(), "attached" to 0L, "written" to 0L, "held" to 0L, "unconfirmed" to 0L, "corroboration_holds" to 0L)
         for (cluster in waiting.take(setting(config, "stories_per_run", 5))) {
             if (context.expired()) break
@@ -87,15 +88,17 @@ class StoryJob(
             val limited = sources.none { it.text != null }
             val storylines = storylines(store)
             val candidates = candidates(store)
-            val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000))
+            // U-10: under the owner's definition the gate's kind travels with the cluster and can fix its role.
+            val gateKind = if (prompt === PROMPT_V2) gateKind(store, cluster) else null
+            val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000), gateKind)
             val sourceTexts = sources.flatMap { listOfNotNull(it.title, it.text) }
-            val answer = client.ask(PROMPT, input) { o ->
-                read(o, Context(sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor))
+            val answer = client.ask(prompt, input) { o ->
+                read(o, Context(sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind))
             }
             when (answer) {
                 is Answer.Ok -> {
                     val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
-                    save(store, config, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, limited, answer.model, now)
+                    save(store, config, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, limited, answer.model, now, prompt.name)
                     counts.merge("written", 1L, { a, b -> a + b })
                     if (corroboration == Corroboration.UNCONFIRMED) counts.merge("unconfirmed", 1L, { a, b -> a + b })
                 }
@@ -118,11 +121,13 @@ class StoryJob(
 
     class Member(val articleId: String, val tier: String, val independent: Boolean, val opinion: Boolean)
 
-    /** What the reader of a draft checks against. */
+    /** What the reader of a draft checks against. [gateKind] is the gate's U-10 kind, when it gave one. */
     class Context(
         val sources: List<StorySource>, val storylines: Set<String>, val candidates: Set<String>, val limited: Boolean,
         val config: EffectiveConfig, val sourceTexts: List<String>, val extractor: EntityExtractor,
+        val gateKind: ConsequenceKind? = null,
     )
+
 
     companion object {
         const val NAME = "story"
@@ -202,6 +207,39 @@ class StoryJob(
             """.trimIndent(),
         )
 
+        private const val ROLE_ANCHOR = "- WORLD_DETAIL: shows how the changed world now works day to day."
+
+        /** U-10's role rule, placed under the taxonomy's roles in `prompt.story.v2`. */
+        const val GATE_RULE = "GATE, when the input has it, gives the kind the gate found in this cluster. When GATE.kind is " +
+            "FIRST_OR_PILOT, the primary role is FORESHADOWING; when it is NEW_NORMAL, the primary role is WORLD_DETAIL. " +
+            "Otherwise choose the primary role from the taxonomy. GATE is not a source: take no fact from it."
+
+        /**
+         * The story prompt under the owner's definition (U-10). It is [PROMPT] with the gate's reading added to the
+         * input and its role rule added to the taxonomy. Everything else, TURNING_POINT's rules included, is unchanged.
+         */
+        val PROMPT_V2 = Prompt(
+            id = "story", version = 2, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = PROMPT.task.also { require(it.split(ROLE_ANCHOR).size == 2) { "The story prompt's role anchor must occur once." } }
+                .replace(ROLE_ANCHOR, "$ROLE_ANCHOR\n$GATE_RULE"),
+        )
+
+        /** The story prompt that goes with the gate's definition: v2 under U-10, otherwise v1. */
+        fun prompt(config: EffectiveConfig): Prompt = if (GateJob.prompt(config) === GateJob.PROMPT_V2) PROMPT_V2 else PROMPT
+
+        /**
+         * The kind the gate gave the cluster's newest passing verdict (U-10), or null when that verdict names none,
+         * as every verdict of specification 1.0's prompt does. Only the kind is passed on: the gate's reason was
+         * written from headlines alone, and the writer must take its facts from SOURCES.
+         */
+        fun gateKind(store: Store, cluster: String): ConsequenceKind? = store.query(
+            """
+            SELECT k.kind FROM gate_verdict g LEFT JOIN gate_kind k ON k.verdict_id = g.id
+            WHERE g.cluster_id = ? AND g.passed = 1 ORDER BY g.at DESC, g.id DESC LIMIT 1
+            """,
+            cluster,
+        ) { r -> r.getString(1)?.let { k -> ConsequenceKind.entries.firstOrNull { it.name == k } } }.firstOrNull()
+
         private fun setting(config: EffectiveConfig, name: String, fallback: Int): Int =
             config.at("pipeline", name)?.jsonPrimitive?.intOrNull?.takeIf { it > 0 } ?: fallback
 
@@ -258,8 +296,12 @@ class StoryJob(
             max,
         ) { listOf(it.getString(1), it.getString(2), it.getString(3), it.getString(4)) }
 
-        fun input(sources: List<StorySource>, storylines: List<Triple<String, String, String>>, candidates: List<List<String>>, wordsPerArticle: Int): String =
+        fun input(
+            sources: List<StorySource>, storylines: List<Triple<String, String, String>>, candidates: List<List<String>>, wordsPerArticle: Int,
+            gateKind: ConsequenceKind? = null,
+        ): String =
             buildJsonObject {
+                if (gateKind != null) put("GATE", buildJsonObject { put("kind", gateKind.name) })
                 put("STORYLINES", buildJsonArray {
                     storylines.forEach { (id, title, definition) -> add(buildJsonObject { put("id", id); put("title", title); put("definition", definition) }) }
                 })
@@ -294,6 +336,9 @@ class StoryJob(
             val follows = if (isNull(cl, "follows_from_story_id")) null else str(cl, "follows_from_story_id")
             if (follows != null && follows !in c.candidates) e += "follows_from_story_id $follows is not in CANDIDATE_STORIES."
             if (role != null && role.needsEarlierStory && follows == null) e += "A $role must name the earlier story in follows_from_story_id."
+            // U-10: a first or pilot foreshadows, and a new normal is world detail; the gate's kind fixes the role.
+            val required = c.gateKind?.role
+            if (role != null && required != null && role != required) e += "The gate classed this cluster as ${c.gateKind}, so its primary role must be $required."
             val system = enumOf<WorldSystem>(str(cl, "primary_system")) ?: run { e += "primary_system is missing or not a world system."; null }
             val secondaries = (cl["secondary_systems"] as? JsonArray)?.map { enumOf<WorldSystem>((it as? JsonPrimitive)?.content) } ?: run { e += "secondary_systems must be an array."; emptyList() }
             if (secondaries.any { it == null }) e += "secondary_systems has an unknown system."
@@ -407,7 +452,10 @@ class StoryJob(
         fun slug(title: String): String =
             title.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), "-").trim('-').take(60).ifEmpty { "storyline" }
 
-        fun save(store: Store, config: EffectiveConfig, cluster: String, members: List<Member>, d: StoryDraft, unconfirmed: Boolean, big: Boolean, limited: Boolean, model: String, now: Instant) {
+        fun save(
+            store: Store, config: EffectiveConfig, cluster: String, members: List<Member>, d: StoryDraft, unconfirmed: Boolean, big: Boolean,
+            limited: Boolean, model: String, now: Instant, promptName: String = PROMPT.name,
+        ) {
             store.transaction {
                 val storyline = d.storylineId ?: run {
                     var s = slug(d.newStorylineTitle!!)
@@ -421,6 +469,9 @@ class StoryJob(
                     id
                 }
                 val role = if (big) d.role else Corroborate.lowerRole(d.role, d.secondaryRole)
+                // §9.4 covers a proposed TURNING_POINT wherever it is proposed: sources that cannot carry it as the
+                // primary role cannot carry it as the secondary one either.
+                val secondaryRole = d.secondaryRole?.takeIf { big || it != PlotRole.TURNING_POINT }
                 val raw = Magnitude.of(d.breadth, d.depth, d.durability)
                 val magnitude = if (big) raw else Corroborate.lowerMagnitude(raw)
                 // The crawl begins with the role the story publishes with.
@@ -440,11 +491,11 @@ class StoryJob(
                     VALUES (?, ?, ?, 'LIVE', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     id, cluster, storyline, d.headline, d.deck, d.summary, d.coverLine, d.script, crawl, d.worldLine,
-                    d.keyFigures.toString(), d.quote?.toString(), role.name, d.secondaryRole?.name, d.followsFrom, d.system.name,
+                    d.keyFigures.toString(), d.quote?.toString(), role.name, secondaryRole?.name, d.followsFrom, d.system.name,
                     JsonArray(d.secondarySystems.map { JsonPrimitive(it.name) }).toString(), d.breadth, d.depth, d.durability,
                     magnitude.name, d.velocity.name, d.places.toString(), JsonArray(d.sectors.map { JsonPrimitive(it) }).toString(),
                     JsonArray(d.sensitiveFlags.map { JsonPrimitive(it) }).toString(), limited, unconfirmed, first, now, now,
-                    StoryPayload.baseScore(config, role, magnitude), model, PROMPT.name,
+                    StoryPayload.baseScore(config, role, magnitude), model, promptName,
                 )
                 for (m in members) {
                     store.execute("INSERT INTO story_source (story_id, source_article_id, is_independent) VALUES (?, ?, ?)", id, m.articleId, m.independent)

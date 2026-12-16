@@ -5,7 +5,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -288,5 +290,87 @@ class StoriesTest {
         assertEquals(StoryJob.storyId("c1"), StoryJob.storyId("c1"))
         assertFalse(StoryJob.storyId("c1") == StoryJob.storyId("c2"))
         assertNull(null)
+    }
+
+    // U-10: a first or pilot foreshadows, and a new normal is world detail; the gate's kind fixes the role.
+    @Test
+    fun underU10AFirstOrPilotIsForeshadowingAndANewNormalIsWorldDetail() {
+        fun ctx(kind: ConsequenceKind?) = context().let { c ->
+            StoryJob.Context(c.sources, c.storylines, c.candidates, c.limited, c.config, c.sourceTexts, c.extractor, kind)
+        }
+        val escalation = draft()
+        assertTrue(errors(escalation, ctx(ConsequenceKind.FIRST_OR_PILOT)).any { it.endsWith("must be FORESHADOWING.") })
+        assertTrue(errors(escalation, ctx(ConsequenceKind.NEW_NORMAL)).any { it.endsWith("must be WORLD_DETAIL.") })
+        val foreshadowing = draft(role = "FORESHADOWING", crawl = "FORESHADOWING: Estonia approves pay transparency law, 68 votes to 21")
+        assertEquals(emptyList<String>(), errors(foreshadowing, ctx(ConsequenceKind.FIRST_OR_PILOT)))
+        val detail = draft(role = "WORLD_DETAIL", crawl = "WORLD DETAIL: Estonia approves pay transparency law, 68 votes to 21")
+        assertEquals(emptyList<String>(), errors(detail, ctx(ConsequenceKind.NEW_NORMAL)))
+        // The other kinds, and the first prompt's verdicts, leave the role to the classifier.
+        assertEquals(emptyList<String>(), errors(escalation, ctx(ConsequenceKind.CHANGE_NOW)))
+        assertEquals(emptyList<String>(), errors(escalation, ctx(null)))
+    }
+
+    @Test
+    fun underU10TheStoryIsGivenTheGatesReadingAndHeldToIt() {
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            store.execute("INSERT INTO gate_kind (verdict_id, kind) SELECT id, 'FIRST_OR_PILOT' FROM gate_verdict WHERE cluster_id = 'c1'")
+            val net = network(draft(), draft(role = "FORESHADOWING", crawl = "FORESHADOWING: Estonia approves pay transparency law, 68 votes to 21"))
+            val record = run(store, net)
+            assertEquals("the escalation draft is refused once, and the retry passes", listOf(1L, 2L), listOf(record.counts["written"], record.counts["requests"]))
+            assertEquals(
+                listOf("FORESHADOWING", "prompt.story.v2"),
+                store.query("SELECT primary_role, prompt FROM story") { listOf(it.getString(1), it.getString(2)) }.single(),
+            )
+            val user = userText(net)
+            // What was asked, and not only what was recorded: the request carries the role rule, and the gate's kind
+            // alone. The gate's reason is no source, so it is not passed on.
+            assertTrue(user.contains(StoryJob.GATE_RULE))
+            val gate = Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject["GATE"]!!.jsonObject
+            assertEquals(mapOf("kind" to "FIRST_OR_PILOT"), gate.mapValues { it.value.jsonPrimitive.content })
+            assertEquals(listOf("prompt.story.v2"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
+        }
+    }
+
+    /** The first story request's user message. */
+    private fun userText(net: FakeTransport): String =
+        Json.parseToJsonElement(net.calls.first { it.url == ModelClient.CHAT_URL }.body!!.toString(Charsets.UTF_8))
+            .jsonObject["messages"]!!.jsonArray[1].jsonObject["content"]!!.jsonPrimitive.content
+
+    // DEV-13: production stays on specification 1.0's definition until the owner moves it. Its story job is given no
+    // GATE and holds no draft to a kind, even where a verdict carries one.
+    @Test
+    fun withoutU10TheStoryJobIgnoresTheGatesKind() {
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            store.execute("INSERT INTO gate_kind (verdict_id, kind) SELECT id, 'FIRST_OR_PILOT' FROM gate_verdict WHERE cluster_id = 'c1'")
+            val net = network(draft())
+            val record = JobRunner(store, ConfigLoader.load("production"), clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net))
+            assertEquals("the escalation draft is written at the first request", listOf(1L, 1L), listOf(record.counts["written"], record.counts["requests"]))
+            assertEquals(
+                listOf("ESCALATION", "prompt.story.v1"),
+                store.query("SELECT primary_role, prompt FROM story") { listOf(it.getString(1), it.getString(2)) }.single(),
+            )
+            val user = userText(net)
+            assertFalse(user.contains(StoryJob.GATE_RULE))
+            assertFalse(Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject.containsKey("GATE"))
+            assertEquals(listOf("prompt.story.v1"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
+        }
+    }
+
+    // §9.4 covers a turning point wherever it is proposed: the secondary role needs the same sources as the primary.
+    @Test
+    fun aSecondaryTurningPointNeedsTheSameSources() {
+        fun roles(store: Store) = store.query("SELECT primary_role, secondary_role FROM story") { listOf(it.getString(1), it.getString(2)) }.single()
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_2", "TIER_2")
+            run(store, network(draft(secondaryRole = "TURNING_POINT")))
+            assertEquals(listOf("ESCALATION", null), roles(store))
+        }
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            run(store, network(draft(secondaryRole = "TURNING_POINT")))
+            assertEquals(listOf("ESCALATION", "TURNING_POINT"), roles(store))
+        }
     }
 }

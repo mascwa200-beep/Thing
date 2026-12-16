@@ -30,6 +30,7 @@ Entries are append-only. A decision that is reversed gets a new entry saying so,
 | U-07 | 2026-12-12 | World State's hourly production runs: **"Start hourly runs"**. | A one-file scheduler goes to `main` (PR #484). Production runs from it every hour, calling `world-state.yml` on the World State branch, and Phase 1's 48-hour run starts with it. |
 | U-08 | 2026-12-13 | "It doesn't do the whole futures thing yet or the prediction thing yet and just exists as another way of reporting the news. As far as I'm concerned it isn't even done or close to done." Then, asked how to go on: the build order, **"Keep the spec's order"**; approving proposed futures, **"Let the algorithm decide"**; the development seeds, **"Only real futures"**. | The phases are built in the specification's order, each one completely, with Phase 2 next. From Phase 6, a proposed future that passes every check goes live on its own (D-10 set off in `owner.json`), and the console can retire it. The Appendix D seed futures are test fixtures only: never activated in a published environment and never shown on the phone (FUT-29). |
 | U-09 | 2026-12-13 | Production's hourly schedule had never fired, so the owner was asked how production should run hourly: **"GitHub-only chain"**. (Earlier the same day, asked how to fix the schedule, the owner had chosen **"Edit the schedule file"**: #485, merged without the skip marker, made no difference.) | Each production run starts the next. `world-state-schedule.yml` on `main` gains a `next` job (#486) that waits on the `world-state-hourly` environment's 55-minute wait timer, which holds no machine, then dispatches the workflow again. It runs whether production passed or failed. It starts nothing while a newer run is active, so there is never a second chain. It starts nothing if its run is under 40 minutes old, so a missing timer stops the chain instead of running it back to back. The `schedule:` stays as a backstop. `WORLD_STATE_ENABLED=false` ends the chain, and a manual dispatch starts it. The owner adds the environment in Settings, because this session's proxy refuses GitHub's environments API. |
+| U-10 | 2026-12-16 | Asked how to tune the gate (21% pass rate, above §9.5's band), the owner refused to cut local projects, funding pledges, trend pieces and statements, "some of those are what I want in the feed", because the owner's idea of world-changing is broader than §9.5. "Rewrite the gate to judge consequence instead of category. A cluster passes if it plausibly changes how people live, work, are governed or relate to each other, either now or as an early sign of something bigger." The owner's list: firsts and pilots pass, a local project included, if it is the first or an early instance of a change that would be large if it spread (role FORESHADOWING); new normals pass, an everyday or local change showing a bigger shift becoming routine (role WORLD DETAIL); commitments pass only if they bind an institution (money appropriated, a policy adopted, a date set), and goals, opinions and PR do not; trends pass only on measured data showing the shift, not anecdotes; national acts, which the gate misses today, pass. Gossip, sports, routine crime, routine market moves and rumours stay out. "Don't loosen TURNING_POINT or the corroboration rules. Hindsight re-tagging can promote small stories later." The owner's steps: gate v2; the 200 labels re-drafted under it, and the set re-run in staging; a correction page of the disagreements (at most 30) plus 10 random agreements; the new pass rate and its daily cost before any new band; this record, and §9.5 updated. | `prompt.gate.v2` judges consequence and names each pass's kind (DEV-13). `docs/world-state/spec.txt` §9.5 is amended to this definition; the PDF keeps version 1.0. §9.5 as it stood: "Include events that change, or plausibly begin to change, a structural part of how people live, work, are governed or relate: laws and regulations; court rulings with broad effect; technologies deployed or adopted at scale; institutional changes (new agencies, bans, dominant mergers); labor-market shifts; infrastructure changes; scientific results with credible validation and plausible broad consequences; measurable social shifts in official statistics; changes in alliances, treaties or borders; structural climate and environment changes (policy, insurance markets, migration); public-health system changes. Exclude celebrity and entertainment gossip; sports results; routine crime; weather without structural consequences; routine market moves; product launches without adoption evidence; opinion; lifestyle; single incidents without systemic implications; rumors." The band (5 to 20%) stays until the owner sets a new one. |
 
 ---
 
@@ -496,6 +497,67 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   - The story sets (role, system, magnitude, grounding and voice; 100 stories each) follow once
     production has written 100 stories.
 
+### DEV-13 · 2026-12-16 · §9.5, §14.3, §14.4, LLM-10 (Phase 2: the gate judges consequence, U-10)
+- **One switch, staging first.** `pipeline.gate_definition`:
+  - `"u10"` (in `staging.json`) runs the owner's definition;
+  - `"spec-1.0"`, or absent (production), runs the definition of specification 1.0's §9.5, as it stood
+    before U-10 amended it;
+  - any other value, of any type, is refused as the configuration is read, so a mistyped value can never
+    quietly run the wrong definition. A mistyped key is caught by the test that reads both real profiles.
+  - The switch selects both the gate prompt and the story prompt. Production moves only when the owner has
+    seen the new pass rate and its daily cost, so a prompt change reaches production only after its golden set
+    has run (LLM-10).
+- **`prompt.gate.v2`** carries the owner's definition, close to the owner's words.
+  - Each world-changing verdict names one of five kinds:
+    - `CHANGE_NOW`: national acts are here, even when one is also a first;
+    - `FIRST_OR_PILOT`: a local or small-scale project or pilot that is the first or an early instance of a
+      change that would be large if it spread;
+    - `NEW_NORMAL`;
+    - `BINDING_COMMITMENT`;
+    - `MEASURED_TREND`.
+  - A cluster whose main news is none of the five does not pass. The only categories it names as excluded are
+    the owner's five (celebrity and entertainment gossip, sports, routine crime, routine market moves,
+    rumours), plus opinion. Everything else is left to the consequence test.
+  - The answer is refused if a pass names no kind, if a fail names one, or if the kind is unknown.
+  - A shipped prompt version never changes, like a shipped migration: its golden answers are kept under its
+    name. A change to its text is a new version.
+- **Where the kinds are kept.** Migration V8 adds two side tables: `gate_kind` beside each verdict, and
+  `golden_detail` beside each golden answer. `golden_detail` holds the answer's kind, when it named one, and
+  its reason, which is what a reviewer reads to see why a prompt erred.
+  - Side tables, because SQLite's DROP COLUMN does not give back a table's exact CREATE text, and ARC-18
+    tests that every step's down restores it.
+  - Retention removes a kind with its verdict.
+- **`prompt.story.v2`** is v1 plus the gate's kind. The input carries `GATE {kind}` when the verdict named
+  one, and the taxonomy gains one rule:
+  - `FIRST_OR_PILOT` must be FORESHADOWING, and `NEW_NORMAL` must be WORLD_DETAIL;
+  - a draft that breaks the rule is refused, and its one retry is told why;
+  - every other kind, and every verdict of the first prompt, leaves the role to the classifier.
+  - The gate's reason is not passed on. It was written from headlines alone, and the writer takes its facts
+    from the sources.
+- **TURNING_POINT and corroboration are not loosened, as the owner asked, and one gap is closed.** §9.4
+  held only a primary TURNING_POINT to its sources. A TURNING_POINT proposed as the secondary role is now
+  dropped when the sources cannot carry it. This applies under both definitions.
+- **Golden sets follow the definition.** The golden runner asks `GateJob.prompt(config)`. In staging it runs
+  v2 as a new identity, and keeps each answer's kind and reason. v1's stored answers stay, and can be scored
+  against the new labels at no cost.
+- **The pass rate is one definition's.** The run's gate line and the console's rate count only the verdicts
+  of the definition now running, so the day after a switch never shows a blend of two gates.
+- **How it was checked.**
+  - The 200 labels were re-drafted by two labelers per batch, who agreed on 198 verdicts.
+  - The labelers' brief was wider than the prompt that ships. It called a first or pilot "the first, or an
+    early, instance ... a local project or pilot included". It also listed speculation, lifestyle and advice,
+    weather, single incidents and press releases as never passing. The owner's own rules exclude those cases
+    too, so the labels stand as a draft for the owner to correct.
+  - Two reviewers then read the change, one for fidelity to the owner's words and one for correctness.
+    Their findings were all fixed before the first push:
+    - the first-or-pilot kind narrowed to the owner's scope, with national acts taking precedence;
+    - the exclusion list cut back to the owner's five;
+    - the switch made strict;
+    - tests added that read the request itself, so a job that asks one prompt and records another fails;
+    - an end-to-end test of production's story path.
+- **Not yet:** a new pass band, the story job's per-run cap, and production's move to v2. The owner decides
+  all three, with the numbers in front of them.
+
 ---
 
 ## Log (append-only, newest last)
@@ -529,3 +591,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-13 | GitHub's scheduler fired the workflow once, at 19:17 UTC, hours late. Its production job passed. Its `next` job named `world-state-hourly`, and GitHub created that environment there and then, unprotected, because a job had named it. The guard saw a run 12 minutes old and started nothing. The owner made `world-state-hourly2` with the 55-minute timer, and #487 (skip-marked, so no build) points the chain at it. Chain run 1 was dispatched by hand at 21:29: production passed, and `next` waited on the timer. Run 2 started itself at 22:27:59 (`github-actions[bot]`) and passed, so the chain works. Phase 1's 48-hour run is timed from run 1, to 2026-12-15 21:29 UTC. Check-ins are set for the night, +24 hours (the cluster spot-check) and +48 hours. |
 | 2026-12-14 | Phase 1's 48-hour run, at 24 hours. The chain made 26 runs since run 1: 25 passed and 1 was waiting on its timer. GitHub's scheduler fired once more, and the newer-run guard absorbed it, so the chain stayed single. The longest gap between runs was 65 minutes. Production's manifest (21:35) read OK, with no job failing in a row and 26 live stories. The gate passed 257 of 1,862 verdicts in 24 hours (13.8%, inside §9.5's band), and 280 of 700 model requests were used. The S8 cluster spot-check passed 100 of 100. The sample was 100 drawn at random (seed 20261214) from the 256 multi-article clusters first seen since run 1, out of 1,237 clusters in all. Every distinct headline was read, including all 10, 16 and 20 headlines of the three largest, and each cluster groups one real event. 46 were copies of a single syndicated headline. What the sample cannot show is that one event can still be split across clusters: the holiday ceasefires in three, the EU's information-manipulation sanctions in two, the India–US trade talks in four. Joining those is DEV-11's story-level attach. |
 | 2026-12-15 | Phase 1's done-when is met, and production's `ingestion` flag goes on (G-09). The 48 hours from 21:29 UTC on 12-13 held 50 runs, all passed: 48 from the chain and 2 late scheduled runs that the newer-run guard absorbed. The longest gap was 66 minutes and the median 59. Inside those runs, each job ran OK every hour, with 0 failed job runs (Guardian and the golden runner are skipped in production by design). The spot-check found 100 of 100 clusters grouped right. After 50 runs, production's state holds no duplicate articles, cluster memberships, stories, story sources or gate verdicts. The tests behind that include `IngestTest.aRerunReadsOnlyNewFilesAndStoresNothingTwice` and `StoreTest.migratingTwiceDoesNothingTheSecondTime`. The detail is in `docs/history/2026-12-15-world-state-phase-1.md`. The same day the gate passed 21.2% (372 of 1,755), above §9.5's band, which is Phase 2's work. |
+| 2026-12-16 | U-10 recorded: the owner redefined world-changing by consequence, not category, and set five steps. Step 1 is built behind `pipeline.gate_definition` (DEV-13): `prompt.gate.v2` with five kinds, `prompt.story.v2` with the role rule, and migration V8. Staging runs it, and production stays on the first prompt. Step 2's labels: the 200 clusters were re-drafted by two labelers per batch, blind to every gate verdict and to each other. They agreed on 198 of 200 verdicts and on 34 of 35 kinds, and the three splits were ruled and noted. 35 pass (30 passed in the first draft, under §9.5). Two reviewers then read the change, one for fidelity to the owner's words and one for correctness. They raised 12 points, all fixed before the first push, because a shipped prompt version and a shipped migration never change. The engine suite is 261 tests, and 26 rule-break cases were each seen to fail. Read from production while this was built: the gate passes about 240 to 370 clusters a day, but the story job takes 5 clusters a run, 125 a day, and nearly half of those are single Tier 3 clusters it holds without writing. So 60% of the passed clusters older than a day were never reached. That goes to the owner with the new pass rate (step 4). |

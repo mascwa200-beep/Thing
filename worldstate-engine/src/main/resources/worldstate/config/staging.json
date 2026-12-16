@@ -16,6 +16,9 @@
   "_golden": "P2.6 (§21.2, TST-03): staging runs the golden sets, once for each prompt version and configured model, at most requests_per_run requests a run inside its own ceiling, carrying on in the next run. Production's requests are for stories, so production leaves golden off.",
   "golden": { "run": true, "requests_per_run": 20 },
 
+  "_pipeline": "U-10 (2026-12-16): staging gates by the owner's consequence definition (prompt.gate.v2, with prompt.story.v2's role rule) and runs its golden set, while production stays on specification 1.0's definition (\"spec-1.0\", which is also what an absent value means) until the owner has seen the new pass rate and its daily cost (DEV-13). Any other value is refused when the configuration is read.",
+  "pipeline": { "gate_definition": "u10" },
+
   "_flags": "G-09: one flag per phase. Phase 0 ships nothing to readers, so every phase is off.",
   "flags": {
     "ingestion": false,

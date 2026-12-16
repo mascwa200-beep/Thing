@@ -13,6 +13,7 @@ import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
@@ -43,17 +44,21 @@ class GateTest {
         }
     }
 
-    private fun Store.verdict(cluster: String, members: Int, passed: Boolean, at: Instant = now.minus(Duration.ofHours(1))) =
+    /** A verdict under [prompt]: by default staging's own definition, which is the one its pass rate counts. */
+    private fun Store.verdict(
+        cluster: String, members: Int, passed: Boolean, at: Instant = now.minus(Duration.ofHours(1)), prompt: String = "prompt.gate.v2",
+    ) =
         execute(
             """
             INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model)
-            VALUES (?, ?, ?, ?, 'HIGH', 'r', 'TECH_AI', 0, 0, 'prompt.gate.v1', 'm:free')
+            VALUES (?, ?, ?, ?, 'HIGH', 'r', 'TECH_AI', 0, 0, ?, 'm:free')
             """,
-            cluster, at, members, passed,
+            cluster, at, members, passed, prompt,
         )
 
     private fun verdictJson(id: String, world: Boolean = false, opinion: Boolean = false) = buildJsonObject {
         put("cluster_id", id); put("is_world_changing", world); put("confidence", "MEDIUM")
+        put("consequence_kind", if (world) "CHANGE_NOW" else null)
         put("reason", "One sentence."); put("suggested_system", "LABOR_ECONOMY")
         put("looks_tectonic", false); put("is_opinion", opinion)
     }
@@ -96,8 +101,9 @@ class GateTest {
             val rows = store.query("SELECT cluster_id, members, passed, prompt FROM gate_verdict ORDER BY cluster_id") {
                 listOf(it.getString(1), it.getInt(2), it.getInt(3), it.getString(4))
             }
-            assertEquals(listOf(listOf("c1", 1, 0, "prompt.gate.v1"), listOf("c2", 2, 1, "prompt.gate.v1"),
-                listOf("c3", 3, 0, "prompt.gate.v1"), listOf("c4", 4, 0, "prompt.gate.v1")), rows)
+            // Staging gates by the owner's definition (U-10).
+            assertEquals(listOf(listOf("c1", 1, 0, "prompt.gate.v2"), listOf("c2", 2, 1, "prompt.gate.v2"),
+                listOf("c3", 3, 0, "prompt.gate.v2"), listOf("c4", 4, 0, "prompt.gate.v2")), rows)
             assertTrue("gated clusters wait no more", GateJob.due(store, config(), now).isEmpty())
         }
     }
@@ -199,12 +205,12 @@ class GateTest {
     @Test
     fun theRunsGateLineSaysHowManyPassedAndWhetherTheRateIsInTheBand() {
         migratedStore().use { store ->
-            assertEquals("gate: no verdicts in the last 24 hours.", GateJob.summary(store, config(), now))
+            assertEquals("gate: no verdicts under prompt.gate.v2 in the last 24 hours.", GateJob.summary(store, config(), now))
             for (i in 1..60) { store.cluster("c$i", firstMinutesAgo = 200); store.verdict("c$i", 1, passed = i <= 6) }
-            assertEquals("gate: 60 verdicts in the last 24 hours, 6 passed (10%), inside the 5–20% band.", GateJob.summary(store, config(), now))
+            assertEquals("gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 6 passed (10%), inside the 5–20% band.", GateJob.summary(store, config(), now))
             store.execute("UPDATE gate_verdict SET passed = 1")
             assertEquals(
-                "gate: 60 verdicts in the last 24 hours, 60 passed (100%), OUTSIDE the 5–20% band, so the gate prompt needs a review (§9.5).",
+                "gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 60 passed (100%), OUTSIDE the 5–20% band, so the gate prompt needs a review (§9.5).",
                 GateJob.summary(store, config(), now),
             )
         }
@@ -218,10 +224,76 @@ class GateTest {
             assertEquals(Triple(50L, 5L, true), GateJob.passRate(store, config(), now))
             store.execute("UPDATE gate_verdict SET passed = 0")
             assertEquals(Triple(50L, 0L, false), GateJob.passRate(store, config(), now))
+            // Only the running definition's verdicts count, so the day after a switch is never a blend of two gates.
+            for (i in 51..60) { store.cluster("c$i", firstMinutesAgo = 200); store.verdict("c$i", 1, passed = true, prompt = "prompt.gate.v1") }
+            assertEquals(Triple(50L, 0L, false), GateJob.passRate(store, config(), now))
+            assertEquals(Triple(10L, 10L, null), GateJob.passRate(store, ConfigLoader.load("production"), now))
         }
         migratedStore().use { store ->
             for (i in 1..10) { store.cluster("c$i", firstMinutesAgo = 200); store.verdict("c$i", 1, passed = true) }
             assertNull(GateJob.passRate(store, config(), now).third)
+        }
+    }
+
+    // U-10 (DEV-13): staging gates by the owner's consequence definition, and production by specification 1.0's until
+    // the owner moves it. Both real profiles are read here, so a mistyped key in either one fails this test.
+    @Test
+    fun theDefinitionSwitchPicksTheGateAndStoryPrompts() {
+        val staging = ConfigLoader.load("staging")
+        val production = ConfigLoader.load("production")
+        assertEquals(listOf("prompt.gate.v2", "prompt.story.v2"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
+        assertEquals(listOf("prompt.gate.v1", "prompt.story.v1"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
+        fun profile(definition: String) =
+            layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{"gate_definition":$definition}}""")
+        assertEquals("prompt.gate.v1", GateJob.prompt(ConfigLoader.load("staging", profile("\"spec-1.0\""))).name)
+        // A value the engine does not know is refused as the configuration is read, whatever its type.
+        for (bad in listOf("\"u11\"", "[\"u10\"]", "10", "true", "null")) {
+            assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(bad)) }
+        }
+    }
+
+    @Test
+    fun underU10AWorldChangingVerdictNamesItsKindAndNoOtherDoes() {
+        fun of(vararg v: JsonObject) = buildJsonObject { put("verdicts", buildJsonArray { v.forEach { add(it) } }) }
+        fun verdict(id: String, world: Boolean, kind: String?) = buildJsonObject {
+            put("cluster_id", id); put("is_world_changing", world); put("consequence_kind", kind); put("confidence", "MEDIUM")
+            put("reason", "One sentence."); put("suggested_system", "LABOR_ECONOMY"); put("looks_tectonic", false); put("is_opinion", false)
+        }
+        val ok = GateJob.read(of(verdict("a", true, "FIRST_OR_PILOT"), verdict("b", false, null)), setOf("a", "b"), withKind = true)
+        assertTrue(ok.errors.toString(), ok.passed)
+        assertEquals(listOf(ConsequenceKind.FIRST_OR_PILOT, null), ok.value.map { it.kind })
+        assertFalse("a pass names its kind", GateJob.read(of(verdict("a", true, null)), setOf("a"), withKind = true).passed)
+        assertFalse("a fail names none", GateJob.read(of(verdict("a", false, "NEW_NORMAL")), setOf("a"), withKind = true).passed)
+        assertFalse("the kind is one of five", GateJob.read(of(verdict("a", true, "VIBES")), setOf("a"), withKind = true).passed)
+        // Specification 1.0's prompt asks for no kind, and keeps none it is given.
+        val specOne = GateJob.read(of(verdict("a", true, "NEW_NORMAL")), setOf("a"))
+        assertTrue(specOne.passed)
+        assertNull(specOne.value.single().kind)
+    }
+
+    @Test
+    fun underU10TheKindIsStoredBesideItsVerdict() {
+        migratedStore().use { store ->
+            store.cluster("c1", firstMinutesAgo = 120); store.cluster("c2", firstMinutesAgo = 120)
+            val net = answering(passing = setOf("c1"))
+            gate(store, net)
+            // What was asked, and not only what was recorded: the request carries U-10's task, under its own name.
+            assertTrue(net.calls.single().body!!.toString(Charsets.UTF_8).contains("consequence_kind"))
+            assertEquals(listOf("prompt.gate.v2"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
+            assertEquals(listOf("prompt.gate.v2"), store.query("SELECT DISTINCT prompt FROM gate_verdict") { it.getString(1) })
+            assertEquals(
+                listOf("c1" to "CHANGE_NOW"),
+                store.query("SELECT g.cluster_id, k.kind FROM gate_kind k JOIN gate_verdict g ON g.id = k.verdict_id") { it.getString(1) to it.getString(2) },
+            )
+        }
+        migratedStore().use { store ->
+            store.cluster("c1", firstMinutesAgo = 120)
+            val net = answering(passing = setOf("c1"))
+            gate(store, net, ConfigLoader.load("production"))
+            assertFalse(net.calls.single().body!!.toString(Charsets.UTF_8).contains("consequence_kind"))
+            assertEquals(listOf("prompt.gate.v1"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
+            assertEquals(listOf("prompt.gate.v1"), store.query("SELECT DISTINCT prompt FROM gate_verdict") { it.getString(1) })
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM gate_kind"))
         }
     }
 }

@@ -92,8 +92,9 @@ class StoryPayloadTest {
                 store.insertCluster("g$i", ago(3), ago(2))
                 store.execute(
                     "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
-                        "VALUES (?, ?, 1, ?, 'HIGH', 'r', 'TECH_AI', 0, 0, 'prompt.gate.v1', 'm:free')",
-                    "g$i", ago(1), i <= 5,
+                        "VALUES (?, ?, 1, ?, 'HIGH', 'r', 'TECH_AI', 0, 0, ?, 'm:free')",
+                    // The pass rate counts the verdicts of the definition this environment runs.
+                    "g$i", ago(1), i <= 5, GateJob.prompt(config).name,
                 )
             }
             val call = "INSERT INTO model_call (at, job, prompt, model, outcome) VALUES (?, 'gate', 'prompt.gate.v1', 'm:free', 'ANSWERED')"
