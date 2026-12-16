@@ -201,16 +201,27 @@ object ConfigLoader {
  * - `"u10"`: the owner's consequence definition (U-10, DEV-13);
  * - `"u11"`: that definition as the owner tightened it after reviewing its golden set (U-11, DEV-14). Something
  *   has to have happened, a national act has to change something, a new normal has to be observable, and a
- *   validated finding is a kind of its own.
+ *   validated finding is a kind of its own;
+ * - `"u12"`: U-11's definition with three rulings written in, each one the owner gave while reviewing the first
+ *   golden set (U-12, DEV-18). It is a candidate: staging scores it, and no environment gates by it until the
+ *   owner says so.
  */
 enum class GateDefinition(val key: String) {
     SPEC_1_0("spec-1.0"),
     U10("u10"),
     U11("u11"),
+    U12("u12"),
     ;
 
     /** The owner's definitions give every world-changing verdict a [ConsequenceKind]; specification 1.0's gives none. */
     val namesKinds: Boolean get() = this != SPEC_1_0
+
+    /**
+     * From U-11 on, the prompt also asks of each rejection whether it was "not yet": the cluster would be
+     * world-changing once the act it reports had happened. Such a cluster is read again as it grows, and its day's
+     * pass rate counts clusters and not verdicts ([GateJob]).
+     */
+    val marksNotYet: Boolean get() = this == U11 || this == U12
 }
 
 /**

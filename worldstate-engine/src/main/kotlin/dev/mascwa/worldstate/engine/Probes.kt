@@ -221,7 +221,12 @@ class OpenRouterProbe(private val http: Transport, private val key: String?) {
  * listed through two runs in which it answered nothing, and both runs read OK. A model job that gets no answer
  * leaves its work for the next run and does not fail, so nothing else showed it. This reads the run's own
  * `model_call` rows. Requests sent and none answered is UNREACHABLE; answers that all failed their checks, and a
- * day's ceiling that was used up before the run could ask, are REFUSED. Each makes the run's health DEGRADED.
+ * day's ceiling that is used up, are REFUSED. Each makes the run's health DEGRADED.
+ *
+ * The ceiling counts whether it was used up before the run or during it. Staging's first run with this finding
+ * (2026-12-16, 20:23 UTC) sent six requests for the merge and reached its ceiling with them; the gate then gated
+ * nothing, and the run read "5 of 6 usable" and OK. From that moment nothing more is asked until 00:00 UTC, and
+ * the run that reaches the ceiling has to say so, not only the runs after it (DEV-18).
  */
 object ModelAnswers {
     const val NAME = "model answers"
@@ -229,11 +234,11 @@ object ModelAnswers {
     /** Null when the run had no reason to ask: no key, or nothing due. */
     fun probe(store: Store, config: EffectiveConfig, since: Instant, now: Instant): ProbeResult? {
         val sent = store.long("SELECT COUNT(*) FROM model_call WHERE at >= ?", since)
+        // The model client refuses before it sends once the day's requests are used up, and writes no row.
+        val ceiling = ModelClient.ceiling(config)
+        val usedUp = ModelClient.usedToday(store, now).let { it > 0 && it >= ceiling }
         if (sent == 0L) {
-            // The model client refuses before it sends once the day's requests are used up, and writes no row.
-            val ceiling = ModelClient.ceiling(config)
-            val used = ModelClient.usedToday(store, now)
-            return if (used > 0 && used >= ceiling) {
+            return if (usedUp) {
                 ProbeResult(NAME, Outcome.REFUSED, detail = "Today's ceiling of $ceiling model requests was used up before this run, so it sent none.")
             } else {
                 null
@@ -246,6 +251,12 @@ object ModelAnswers {
                 ProbeResult(NAME, Outcome.UNREACHABLE, detail = "This run sent $sent model requests and none was answered, so it gated nothing and wrote nothing.")
             usable == 0L ->
                 ProbeResult(NAME, Outcome.REFUSED, detail = "This run sent $sent model requests; $answered were answered and none of the answers could be used.")
+            // Reached during the run: the jobs after that point were refused, and so is every run until 00:00 UTC.
+            usedUp ->
+                ProbeResult(
+                    NAME, Outcome.REFUSED,
+                    detail = "$usable of this run's $sent model requests gave an answer that could be used, and they used up today's ceiling of $ceiling: nothing more is asked until 00:00 UTC.",
+                )
             else ->
                 ProbeResult(NAME, Outcome.REACHABLE, detail = "$usable of this run's $sent model requests gave an answer that could be used.")
         }

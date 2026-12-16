@@ -46,6 +46,19 @@ class GateSet(val name: String, val reviewed: Boolean, val cases: List<GateCase>
         /** The gate set drawn on 2026-12-13 (`resources/worldstate/golden/gate-v1.json`). */
         const val GATE_V1 = "gate-v1"
 
+        /**
+         * The set drawn on 2026-12-16 from production's state (`gate-fresh-v1.json`, U-12): 96 clusters labelled
+         * blind before `prompt.gate.v4` was in the engine, so no gate prompt was written after them.
+         */
+        const val GATE_FRESH_V1 = "gate-fresh-v1"
+
+        /**
+         * The sets staging runs, in this order, inside one allowance of requests a run. The fresh set comes first:
+         * the first set's rows are where the later prompts' examples come from, so a prompt's score there is partly
+         * its own echo, and the fresh set is the evidence (DEV-18).
+         */
+        val BUNDLED = listOf(GATE_FRESH_V1, GATE_V1)
+
         /** At most as many articles as the gate reads per cluster. */
         private const val MAX_ARTICLES = 8
 
@@ -159,14 +172,17 @@ class BinaryScore(val truePositives: Int, val falsePositives: Int, val falseNega
 }
 
 /**
- * Runs the gate's golden set through the gate prompt as deployed, and keeps every answer (TST-03, LLM-10).
+ * Runs the gate's golden sets through the gate prompt as deployed, and keeps every answer (TST-03, LLM-10).
  *
  * - **Where.** Only where `golden.run` is on, which is staging. Production's daily requests are for
  *   stories.
- * - **When.** Once for each pair of prompt version and the tier's configured model. A new prompt version
- *   or a new model is a new pair, so the set runs again.
+ * - **When.** Once for each set, prompt version and the tier's configured model. A new prompt version
+ *   or a new model is a new run of every set.
+ * - **Which prompts.** The deployed definition's, then those of any other definition `golden.also_definitions`
+ *   names ([definitions]): an earlier one, or a candidate that no environment gates by yet.
  * - **Bounded.** A run sends at most `golden.requests_per_run` requests, inside the day's ceiling, and
- *   the next run carries on from the cases still unanswered.
+ *   the next run carries on from the cases still unanswered. The sets share that allowance, in the order they
+ *   are bundled, and each set is finished under every definition before the next begins.
  * - **Scored every run.** The kept answers are scored against the current reference, so the owner's
  *   corrections are rescored without a request.
  */
@@ -174,17 +190,18 @@ class GoldenGateJob(
     private val http: Transport,
     private val key: String?,
     private val sleep: (Long) -> Unit,
-    private val load: () -> GateSet?,
+    private val load: () -> List<GateSet>,
 ) : Job {
 
     override fun run(context: JobContext): JobResult {
         val config = context.config
         if (!enabled(config)) return JobResult(skipped = "Golden sets run only where golden.run is on (staging).")
-        val set = load() ?: return JobResult(skipped = "No gate golden set is bundled.")
+        val sets = load()
+        if (sets.isEmpty()) return JobResult(skipped = "No gate golden set is bundled.")
         if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
-        // The definition the gate runs here is the one this set measures first (LLM-10): U-11's prompt under "u11".
-        // Then any earlier definition golden.also_definitions names, so a prompt that is no longer deployed still
-        // has a score on the model that answers today.
+        // The definition the gate runs here is the one each set measures first (LLM-10): U-11's prompt under "u11".
+        // Then any other definition golden.also_definitions names: an earlier one, so that a prompt no longer
+        // deployed still has a score on the model that answers today, or a candidate the owner has not moved to.
         val definitions = definitions(config)
         val model = ModelClient.chain(config, GateJob.prompt(definitions.first()).tier).firstOrNull()
             ?: return JobResult(skipped = "No free model is configured, and the daily stop is US\$0.")
@@ -194,16 +211,11 @@ class GoldenGateJob(
         var refused = 0L
         var left = requestsPerRun(config)
         var stopped = false
-        val answeredUnder = LinkedHashMap<GateDefinition, Long>()
-        for (definition in definitions) {
+        for (set in sets) for (definition in definitions) {
+            if (stopped || left <= 0) break
             val prompt = GateJob.prompt(definition)
-            if (stopped || left <= 0) {
-                answeredUnder[definition] = GoldenRuns.find(store, set.name, set.inputs, prompt, model)?.let { GoldenRuns.answers(store, it).size.toLong() } ?: 0L
-                continue
-            }
             val run = GoldenRuns.open(store, set.name, set.inputs, prompt, model, context)
             val answered = GoldenRuns.answers(store, run).keys
-            var got = answered.size.toLong()
             for (batch in set.cases.filter { it.id !in answered }.chunked(GateJob.perRequest(config)).take(left)) {
                 if (context.expired()) { stopped = true; break }
                 left--
@@ -224,25 +236,28 @@ class GoldenGateJob(
                             // And whether the answer called the cluster "not yet" (V9), which only U-11's prompt asks.
                             if (v.notYet) store.execute("INSERT OR IGNORE INTO golden_not_yet (run_id, case_id) VALUES (?, ?)", run, v.clusterId)
                             predicted++
-                            got++
                         }
                     }
                     is Answer.Failed -> {
                         refused++
-                        context.log("golden: a batch of ${batch.size} was left for the next run: ${answer.reason}")
+                        context.log("golden: a batch of ${batch.size} of ${set.name} was left for the next run: ${answer.reason}")
                         if (GateJob.endsTheRun(answer.reason)) stopped = true
                     }
                 }
                 if (stopped) break
             }
-            answeredUnder[definition] = got
+        }
+        // Read back from the store, so a set or a definition this run never reached still shows what it holds.
+        fun answeredUnder(definition: GateDefinition): Long = sets.sumOf { set ->
+            GoldenRuns.find(store, set.name, set.inputs, GateJob.prompt(definition), model)?.let { GoldenRuns.answers(store, it).size.toLong() } ?: 0L
         }
         val counts = sortedMapOf(
-            "cases" to set.cases.size.toLong(), "answered" to answeredUnder.getValue(definitions.first()), "predicted" to predicted,
+            "cases" to sets.sumOf { it.cases.size }.toLong(), "answered" to answeredUnder(definitions.first()), "predicted" to predicted,
             "refused_batches" to refused, "requests" to client.requests,
         )
-        // Where earlier definitions are run too, how far each has got: the first count stays the deployed prompt's.
-        for (definition in definitions.drop(1)) counts["answered_${definition.key.replace('-', '_').replace('.', '_')}"] = answeredUnder.getValue(definition)
+        // Where other definitions are run too, how far each has got: the first count stays the deployed prompt's.
+        // Every count is over all the sets; the run's golden lines give each set's own.
+        for (definition in definitions.drop(1)) counts["answered_${definition.key.replace('-', '_').replace('.', '_')}"] = answeredUnder(definition)
         return JobResult(counts)
     }
 
@@ -258,7 +273,7 @@ class GoldenGateJob(
 
         private const val REQUESTS_PER_RUN = 20
 
-        fun load(): GateSet? = GateSet.bundled(GateSet.GATE_V1)
+        fun load(): List<GateSet> = GateSet.BUNDLED.mapNotNull { GateSet.bundled(it) }
 
         fun enabled(config: EffectiveConfig): Boolean = config.boolean("golden", "run", default = false)
 
@@ -266,10 +281,11 @@ class GoldenGateJob(
             config.at("golden", "requests_per_run")?.jsonPrimitive?.intOrNull?.takeIf { it > 0 } ?: REQUESTS_PER_RUN
 
         /**
-         * The definitions the set is run under: the one this environment gates by, then any others that
-         * `golden.also_definitions` names, each once. When a model is withdrawn, the prompts that are not
-         * deployed lose their only score with it. Naming their definitions here scores them again on the model
-         * that answers, without moving the live gate (DEV-16).
+         * The definitions each set is run under: the one this environment gates by, then any others that
+         * `golden.also_definitions` names, each once. Two uses, and neither moves the live gate:
+         * - when a model is withdrawn, the prompts that are not deployed lose their only score with it, and naming
+         *   their definitions here scores them again on the model that answers (DEV-16);
+         * - a candidate definition is scored beside the deployed one before any environment gates by it (DEV-18).
          */
         fun definitions(config: EffectiveConfig): List<GateDefinition> {
             val live = config.gateDefinition()
@@ -284,12 +300,15 @@ class GoldenGateJob(
             return (listOf(live) + named).distinct()
         }
 
-        /** The set's score under each of [definitions], the deployed prompt's first; empty where golden sets do not run. */
-        fun summaries(store: Store, config: EffectiveConfig, set: GateSet?): List<GoldenSummary> {
-            if (set == null || !enabled(config)) return emptyList()
+        /**
+         * Each set's score under each of [definitions], set by set in the order given and the deployed prompt's
+         * first; empty where golden sets do not run.
+         */
+        fun summaries(store: Store, config: EffectiveConfig, sets: List<GateSet>): List<GoldenSummary> {
+            if (sets.isEmpty() || !enabled(config)) return emptyList()
             // A refused definition fails the gate job loudly; here it only leaves the lines out.
             val definitions = runCatching { definitions(config) }.getOrNull() ?: return emptyList()
-            return definitions.mapNotNull { summary(store, config, set, it) }
+            return sets.flatMap { set -> definitions.mapNotNull { summary(store, config, set, it) } }
         }
 
         /** The set's score for the deployed prompt and the tier's model, or null where golden sets do not run. */

@@ -13,6 +13,11 @@ precision and recall against three readings of the labels in golden/gate-v1.json
 
 Then the wrong passes and the misses by headline, each with the model's reason. It asks no model and changes
 nothing. A run counts as a score only when all 200 are answered by the model it is named for.
+
+After that it does the same for the second set, golden/gate-fresh-v1.json (U-12, DEV-18): 96 clusters labelled
+before gate v4's text was in the engine, so no prompt was written after them. Every prompt run on that set is
+printed, because the point of the set is to compare them: the whole set, its random half (which gives the pass
+rate) and the half drawn from what the first gate had passed.
 """
 import json, math, pathlib, sqlite3, sys
 from collections import Counter
@@ -31,11 +36,66 @@ def score(reference, pred):
     tn = sum(1 for c, t in reference.items() if not t and pred.get(c) is False)
     return tp, fp, fn, tn
 
+def fresh(db, root):
+    """The second set: every prompt that has answered it, side by side."""
+    cases = json.load(open(root / 'worldstate-engine/src/main/resources/worldstate/golden/gate-fresh-v1.json'))['cases']
+    ref = {c['id']: c['world_changing'] for c in cases}
+    title = {c['id']: c['articles'][0]['title'] for c in cases}
+    n_of = {c['id']: i + 1 for i, c in enumerate(cases)}
+    halves = (('the whole set', set(ref)),
+              ('its random half', {c['id'] for c in cases if c['stratum'] == 'random'}),
+              ('the half the first gate had passed', {c['id'] for c in cases if c['stratum'] != 'random'}))
+    labelled_not_yet = {c['id'] for c in cases if c.get('not_yet') is True}
+    runs = db.execute("select id, prompt, model, started_at from golden_run where set_name = 'gate-fresh-v1' order by prompt, id").fetchall()
+    print(f"\n\n######## gate-fresh-v1: {len(cases)} clusters, {sum(ref.values())} pass by the labels "
+          f"({sum(1 for c in halves[1][1] if ref[c])} of the {len(halves[1][1])} in the random half)")
+    if not runs: print('   no prompt has answered it yet.')
+    preds = {}
+    for rid, prompt, model, started in runs:
+        rows = db.execute("select case_id, passed, model from golden_prediction where run_id = ?", (rid,)).fetchall()
+        pred = {c: bool(p) for c, p, _ in rows}; by = Counter(m for _, _, m in rows)
+        print(f'\n== {prompt}, run named for {model} (started {started}): {len(pred)} of {len(cases)} answered')
+        if len(pred) < len(cases) or set(by) != {model}:
+            print('   NOT A SCORE: the set is incomplete, or another model answered in this one\'s name.')
+        if not pred: continue
+        preds[prompt] = pred
+        for name, ids in halves:
+            part = {c: v for c, v in pred.items() if c in ids}
+            if not part: continue
+            tp, fp, fn, tn = score({c: ref[c] for c in ids}, part)
+            passes = sum(part.values()); lo, hi = wilson(passes, len(part))
+            p = tp / (tp + fp) if tp + fp else float('nan'); r = tp / (tp + fn) if tp + fn else float('nan')
+            print(f'   {name:36}: passes {passes} of {len(part)} = {100 * passes / len(part):4.1f}% ({100 * lo:.0f} to {100 * hi:.0f}%)'
+                  f'  TP {tp} FP {fp} FN {fn} TN {tn}  precision {p:.2f}  recall {r:.2f}')
+        detail = {c: (k, r) for c, k, r in db.execute("select case_id, kind, reason from golden_detail where run_id = ?", (rid,))}
+        ny = {c for (c,) in db.execute("select case_id from golden_not_yet where run_id = ?", (rid,))}
+        print('   kinds of its passes:', dict(Counter(detail.get(c, (None, ''))[0] for c in pred if pred[c])))
+        print(f'   "not yet": it marks {len(ny)}; of the {len(labelled_not_yet)} rows both labelers marked, it marks {len(ny & labelled_not_yet)}')
+        print('   WRONG PASSES (the gate passes, the labels reject):')
+        for c in sorted((c for c in pred if pred[c] and not ref[c]), key=lambda c: n_of[c]):
+            kind, reason = detail.get(c, (None, ''))
+            print(f'     F{n_of[c]:03d} {str(kind):<18} {title[c][:80]}\n            {reason[:160]}')
+        print('   MISSES (the labels pass, the gate rejects):')
+        for c in sorted((c for c in pred if not pred[c] and ref[c]), key=lambda c: n_of[c]):
+            kind, reason = detail.get(c, (None, ''))
+            mark = 'not yet' if c in ny else '       '
+            print(f'     F{n_of[c]:03d} {mark} label {str(cases[n_of[c] - 1].get("kind")):<18} {title[c][:70]}\n            {reason[:160]}')
+    names = sorted(preds)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            both = [c for c in preds[a] if c in preds[b]]
+            moved = [c for c in both if preds[a][c] != preds[b][c]]
+            print(f'\n== {a} against {b}, on the {len(both)} clusters both answered: {len(moved)} verdicts differ')
+            for c in sorted(moved, key=lambda c: n_of[c]):
+                print(f'     F{n_of[c]:03d} label {"pass" if ref[c] else "not "}  {a.split(".")[-1]} {"pass" if preds[a][c] else "not "}  '
+                      f'{b.split(".")[-1]} {"pass" if preds[b][c] else "not "}  {title[c][:80]}')
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     if len(args) != 1:
         sys.exit(__doc__)
-    gold = pathlib.Path(__file__).resolve().parents[2] / 'worldstate-engine/src/main/resources/worldstate/golden/gate-v1.json'
+    root = pathlib.Path(__file__).resolve().parents[2]
+    gold = root / 'worldstate-engine/src/main/resources/worldstate/golden/gate-v1.json'
     cases = json.load(open(gold))['cases']
     n_of = {c['id']: i + 1 for i, c in enumerate(cases)}
     title = {c['id']: c['articles'][0]['title'] for c in cases}
@@ -82,6 +142,7 @@ def main():
             kind, reason = detail.get(c, (None, ''))
             mark = 'not yet' if c in ny else '       '
             print(f'     #{n_of[c]:03d} {mark} label {str(cases[n_of[c] - 1].get("kind")):<18} {title[c][:70]}\n            {reason[:160]}')
+    fresh(db, root)
     print('\nlive gate by prompt (verdicts, passes):', db.execute("select prompt, count(*), sum(passed) from gate_verdict group by prompt").fetchall())
     print('live "not yet" marks:', db.execute("select count(*) from gate_not_yet").fetchone()[0])
 

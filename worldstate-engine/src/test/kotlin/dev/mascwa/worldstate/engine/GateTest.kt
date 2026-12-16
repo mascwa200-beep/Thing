@@ -338,10 +338,46 @@ class GateTest {
         // Both of the owner's definitions name a kind for every pass, so both go with the story prompt that reads it.
         assertEquals(listOf("prompt.gate.v2", "prompt.story.v2"), prompts("\"u10\""))
         assertEquals(listOf("prompt.gate.v3", "prompt.story.v2"), prompts("\"u11\""))
+        // The candidate (U-12's gate v4, DEV-18) can be named, and it goes with the same story prompt. No real
+        // profile gates by it: staging only scores it, until the owner says otherwise.
+        assertEquals(listOf("prompt.gate.v4", "prompt.story.v2"), prompts("\"u12\""))
+        assertTrue(listOf(staging, production).none { it.gateDefinition() == GateDefinition.U12 })
         // A value the engine does not know is refused as the configuration is read, whatever its type.
-        for (bad in listOf("\"u12\"", "\"U11\"", "[\"u11\"]", "11", "true", "null")) {
+        for (bad in listOf("\"u13\"", "\"U11\"", "[\"u11\"]", "11", "true", "null")) {
             assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(bad)) }
         }
+    }
+
+    // A shipped prompt version never changes (LLM-10): every verdict and every golden answer kept under its name is
+    // an answer to this text. A change to a prompt's text is a new version, with a digest of its own here.
+    @Test
+    fun theShippedGatePromptsKeepTheirText() {
+        fun digest(p: Prompt) = java.security.MessageDigest.getInstance("SHA-256").digest(p.task.toByteArray()).joinToString("") { "%02x".format(it) }
+        assertEquals(
+            listOf(
+                "prompt.gate.v1" to "8e811082484880179c5583fe3a4434f21248666915bb13845255df67f5b70cf2",
+                "prompt.gate.v2" to "2ae7cc11c192209f4472e018db3b508db3079b4576dae72ba636a61f0742bb18",
+                "prompt.gate.v3" to "fc511ee1bebf43dd34e88cf08fcb70235d2de3fccc69a6df2cf49a8647528d01",
+                "prompt.gate.v4" to "2866819d7fa8072fa4618cf2c5aa788bdb8601ee57022882a6115e703ac8100f",
+            ),
+            listOf(GateJob.PROMPT, GateJob.PROMPT_V2, GateJob.PROMPT_V3, GateJob.PROMPT_V4).map { it.name to digest(it) },
+        )
+        // Gate v4 is v3 with three passages added and nothing else changed (DEV-18). Each passage is a ruling the
+        // owner gave while reviewing the first golden set. Taken out again, what is left is v3, word for word.
+        fun flat(text: String) = text.split(Regex("\\s+")).joinToString(" ")
+        val added = listOf(
+            " Several states' public systems going offline at once, such as payment systems in five states or " +
+                "unemployment sites in seventeen, is such a crisis.",
+            " A solar plant that is now running is such a change, even when it is one local plant; construction that " +
+                "is just starting is not.",
+            " A figure backed by data is measured data, such as an unemployment rate that a report finds. The figure " +
+                "must itself show the shift. A warning or a modelled estimate is not measured data, and a routine " +
+                "market move does not pass because it has a figure.",
+        )
+        val v4 = flat(GateJob.PROMPT_V4.task)
+        for (passage in added) assertEquals(passage, 1, v4.split(passage).size - 1)
+        assertEquals(flat(GateJob.PROMPT_V3.task), added.fold(v4) { text, passage -> text.replace(passage, "") })
+        assertEquals(GateJob.PROMPT_V3.maxTokens to GateJob.PROMPT_V3.tier, GateJob.PROMPT_V4.maxTokens to GateJob.PROMPT_V4.tier)
     }
 
     private fun of(vararg v: JsonObject) = buildJsonObject { put("verdicts", buildJsonArray { v.forEach { add(it) } }) }
@@ -356,7 +392,7 @@ class GateTest {
 
     @Test
     fun underTheOwnersDefinitionsAWorldChangingVerdictNamesItsKindAndNoOtherDoes() {
-        for (d in listOf(GateDefinition.U10, GateDefinition.U11)) {
+        for (d in listOf(GateDefinition.U10, GateDefinition.U11, GateDefinition.U12)) {
             val ok = GateJob.read(of(answer("a", true, "FIRST_OR_PILOT"), answer("b", false, null)), setOf("a", "b"), d)
             assertTrue(ok.errors.toString(), ok.passed)
             assertEquals(listOf(ConsequenceKind.FIRST_OR_PILOT, null), ok.value.map { it.kind })
@@ -372,6 +408,7 @@ class GateTest {
         )
         assertEquals(5, GateJob.kinds(GateDefinition.U10).size)
         assertEquals(6, GateJob.kinds(GateDefinition.U11).size)
+        assertEquals(GateJob.kinds(GateDefinition.U11), GateJob.kinds(GateDefinition.U12))
         // Specification 1.0's prompt asks for no kind, and keeps none it is given.
         val specOne = GateJob.read(of(answer("a", true, "NEW_NORMAL")), setOf("a"))
         assertTrue(specOne.passed)
@@ -381,16 +418,19 @@ class GateTest {
     // U-11: every verdict says whether it failed because nothing has happened yet, and a world-changing one says no.
     @Test
     fun underU11EveryVerdictSaysWhetherItIsNotYet() {
-        val u11 = GateDefinition.U11
-        val ok = GateJob.read(
-            of(answer("a", false, null, JsonPrimitive(true)), answer("b", false, null), answer("c", true, "CHANGE_NOW")),
-            setOf("a", "b", "c"), u11,
-        )
-        assertTrue(ok.errors.toString(), ok.passed)
-        assertEquals(listOf(true, false, false), ok.value.map { it.notYet })
-        assertFalse("not_yet is required", GateJob.read(of(answer("a", false, null, notYet = null)), setOf("a"), u11).passed)
-        assertFalse("not_yet is true or false", GateJob.read(of(answer("a", false, null, JsonPrimitive("true"))), setOf("a"), u11).passed)
-        assertFalse("a pass is never not yet", GateJob.read(of(answer("a", true, "CHANGE_NOW", JsonPrimitive(true))), setOf("a"), u11).passed)
+        // U-11's prompt asks it, and so does every later one: the candidate of U-12 keeps the question.
+        assertEquals(listOf(GateDefinition.U11, GateDefinition.U12), GateDefinition.entries.filter { it.marksNotYet })
+        for (u11 in listOf(GateDefinition.U11, GateDefinition.U12)) {
+            val ok = GateJob.read(
+                of(answer("a", false, null, JsonPrimitive(true)), answer("b", false, null), answer("c", true, "CHANGE_NOW")),
+                setOf("a", "b", "c"), u11,
+            )
+            assertTrue(ok.errors.toString(), ok.passed)
+            assertEquals(listOf(true, false, false), ok.value.map { it.notYet })
+            assertFalse("not_yet is required", GateJob.read(of(answer("a", false, null, notYet = null)), setOf("a"), u11).passed)
+            assertFalse("not_yet is true or false", GateJob.read(of(answer("a", false, null, JsonPrimitive("true"))), setOf("a"), u11).passed)
+            assertFalse("a pass is never not yet", GateJob.read(of(answer("a", true, "CHANGE_NOW", JsonPrimitive(true))), setOf("a"), u11).passed)
+        }
         // The earlier prompts never ask, so they keep no mark, whatever the answer carries, and need none.
         for (d in listOf(GateDefinition.U10, GateDefinition.SPEC_1_0)) {
             val earlier = GateJob.read(of(answer("a", false, null, JsonPrimitive(true)), answer("b", false, null, notYet = null)), setOf("a", "b"), d)

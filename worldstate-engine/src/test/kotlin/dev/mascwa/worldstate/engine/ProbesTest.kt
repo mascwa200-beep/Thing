@@ -179,5 +179,26 @@ class ProbesTest {
             assertEquals(Outcome.REFUSED, stopped.outcome)
             assertEquals("Today's ceiling of 2 model requests was used up before this run, so it sent none.", stopped.detail)
         }
+        // The ceiling reached during the run: its own requests were answered, and whatever job came next was refused.
+        // Staging's run of 2026-12-16 20:23 UTC did this (the merge's six requests, then a gate that gated nothing)
+        // and read OK. The run that reaches the ceiling says so, and so does every run after it.
+        migratedStore().use { store ->
+            fun ceiling(n: Int) = stagingWithTestModels(models = mapOf("daily_request_ceiling" to kotlinx.serialization.json.JsonPrimitive(n)))
+            store.call("2026-12-16T03:00:00Z", "ANSWERED", 1)
+            store.call("2026-12-16T12:28:00Z", "ANSWERED", 1)
+            store.call("2026-12-16T12:29:00Z", "ANSWERED", 0)
+            store.call("2026-12-16T12:30:00Z", "ANSWERED", 1)
+            val room = ModelAnswers.probe(store, ceiling(5), began, end)!!
+            assertEquals(Outcome.REACHABLE to "2 of this run's 3 model requests gave an answer that could be used.", room.outcome to room.detail)
+            val reached = ModelAnswers.probe(store, ceiling(4), began, end)!!
+            assertEquals(Outcome.REFUSED, reached.outcome)
+            assertEquals(
+                "2 of this run's 3 model requests gave an answer that could be used, and they used up today's ceiling of 4: nothing more is asked until 00:00 UTC.",
+                reached.detail,
+            )
+            // Yesterday's requests do not count against today.
+            store.execute("UPDATE model_call SET at = '2026-12-15T23:00:00Z' WHERE at = '2026-12-16T03:00:00Z'")
+            assertEquals(Outcome.REACHABLE, ModelAnswers.probe(store, ceiling(4), began, end)!!.outcome)
+        }
     }
 }
