@@ -193,6 +193,19 @@ VL scores 0.79 and 0.69, but that reading counts stopgaps and "to sign" as right
 The same run merged 56 more clusters (153 in all, every one read, none plainly wrong, eight arguable) and the
 queue grew to 936 pairs. Gate v1 on Super VL stands at 50 of 200.
 
+## The evening: the judge checked blind, and U-12
+
+My reading of the judge's merges was mine alone, and I wrote its prompt. So two blind labelers labelled the
+178 pairs it had answered, rebuilt as they stood when it was asked, with 61 golden pairs mixed in as
+controls. Each called all 153 merges one event. Of the 25 pairs the judge kept apart they agree on 11
+(among them one kind of story about two places, three times), split on 2, and call 12 one event. Both read a
+lead-up and its outcome as one event, as the owner's India–Canada example does, which is the opposite of the
+sentence in `prompt.merge.v1`.
+
+The owner then chose (U-12): review the merge code and then merge in production; a lead-up and its outcome
+in one cluster; production to gate v3 now; a gate v4 drafted and judged on fresh clusters. The plan is in
+`DECISIONS.md` under U-12, and each part is recorded as it ships.
+
 ## Numbers
 
 - Engine tests: 263 after gate v3, 313 at the end of the day.
@@ -201,8 +214,9 @@ queue grew to 936 pairs. Gate v1 on Super VL stands at 50 of 200.
   hold, 4 for the earlier definitions, 3 for the dropped question, 5 for the model rules).
 - On a copy of production's real state, the new code migrates to schema 10 and gives the same gate and story
   queues as the code before it.
-- Three workflows ran, seven agents in all, about 1.84 million tokens: two blind labelers and a reviewer for
-  gate v3, two blind labelers for the merge pairs, two reviewers for the merge. The plan had said 1.2 million.
+- Four workflows ran, nine agents in all, about 2.13 million tokens: two blind labelers and a reviewer for
+  gate v3, two blind labelers for the merge pairs, two reviewers for the merge, and two blind labelers for
+  the judge's live answers. The first plan had said 1.2 million.
 
 ## Open with the owner
 

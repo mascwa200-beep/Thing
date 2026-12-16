@@ -405,14 +405,17 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Production starts about every 70 to 80 minutes: the chain's 55-minute timer starts when a run ends.
       The timer is the owner's setting.
     - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** The judge's golden
-      score is precision 0.99 and recall 0.91 on 153 pairs. All 153 merges so far were read: none plainly
-      wrong, eight arguable.
+      score is precision 0.99 and recall 0.91 on 153 pairs. Two blind labelers each called all 153 live
+      merges one event, and 12 of the 25 pairs the judge kept apart as well: it errs on the safe side.
     - ⚠️ **Staging cannot show the split rate after merging** (41 of 100 before;
       `tools/worldstate/split_check.py`). A staging run takes in three hours of news and about 150 new pairs,
       and the judge answers about 60 in its ten minutes, so the queue only grows (936 waiting). Do not wait
       for it to empty: only an environment that runs every hour keeps pace.
-    - Waiting on the owner: those rows, the lead-up sentence in `prompt.merge.v1`, then the pass band, the
-      story job's cap and order, and production's move.
+    - **U-12 (2026-12-16), the owner's choices, in build order:** one reviewer reads the merge code, then
+      production merges; a lead-up and its outcome are one cluster (`prompt.merge.v2`); production moves to
+      gate v3 now; a gate v4 is drafted and judged on 100 fresh clusters as well as the 200. The plan is
+      `DECISIONS.md` U-12.
+    - Waiting on the owner: the eleven label rows, the pass band, and the story job's cap and order.
     - After that: the story golden sets and P2.7.
 
 ## Open items
