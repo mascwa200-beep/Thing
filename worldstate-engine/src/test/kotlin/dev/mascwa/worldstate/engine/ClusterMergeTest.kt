@@ -644,6 +644,34 @@ class ClusterMergeTest {
         }
     }
 
+    // The cluster that asked a dropped question heard no answer. It asks about its next-closest partner, and its
+    // count of "different" answers is as it was.
+    @Test
+    fun aClusterWhoseQuestionWasDroppedAsksAboutItsNextClosest() {
+        migratedStore().use { store ->
+            // A stands near B (0.80) and near C (0.70). B and C stand at 0.56, under the floor. C has stopped asking.
+            store.article("a1", "Alpha", base); store.article("b1", "Bravo", at(0.80f, axis = 1)); store.article("c1", "Charlie", at(0.70f, axis = 2))
+            store.cluster("A", "a1", firstHoursAgo = 9); store.cluster("B", "b1"); store.cluster("C", "c1")
+            store.searched("A"); store.searched("B"); store.searched("C", tries = 2)
+            store.pair("A", "B", "PENDING", "a1", "b1", "A", similarity = 0.8)
+            store.execute("PRAGMA foreign_keys = OFF")
+            store.execute("UPDATE event_cluster SET story_id = 'st-1' WHERE id = 'B'")
+            val net = judge { _, _ -> false }
+            val first = run(store, net)
+            assertEquals(first.error, JobStatus.OK, first.status)
+            assertEquals(1L, first.counts["pairs_dropped"])
+            assertEquals("nothing is asked about a cluster that has a story", 0, net.calls.size)
+            assertEquals(listOf(0L, 1L), store.query("SELECT tries, retry FROM cluster_search WHERE cluster_id = 'A'") { r -> (1..2).map { r.getLong(it) } }.single())
+            val second = run(store, net)
+            assertEquals(second.error, JobStatus.OK, second.status)
+            assertEquals(
+                "A asks about C, its closest partner that can still merge",
+                listOf(listOf("Alpha") to listOf("Charlie")), net.calls.flatMap { call -> pairsOf(call).map { it.second to it.third } },
+            )
+            assertEquals(listOf(listOf("A", "C", "DIFFERENT", "a1", "c1", "A")), store.pairs())
+        }
+    }
+
     // Only where the switch is on. Production's profile has none, so its clusters are exactly what the clusterer left.
     @Test
     fun whereTheSwitchIsOffTheJobTouchesNothing() {

@@ -143,11 +143,41 @@ merges were read: 51 are plainly one event, two are arguable (a report of two de
 one deal's cluster), none is plainly wrong. The six kept apart include two template pairs about different
 cities, which is the case the review had feared. 802 pairs were still waiting, about 80 a run.
 
+## The afternoon's run (12:17 to 13:19 UTC)
+
+**The merge judge's score.** All 153 pairs of its golden set are answered: precision 0.99 on "same" (101 of
+102) and recall 0.91 (101 of 111), against targets of 0.95 and 0.70. Its one wrong "same" joins a round-up to
+the shutdown bill's cluster. The set still holds only three "different" pairs at 0.75 or more.
+
+**Gate v2 on v3's model, 90 cases so far.** Staging now also runs the gate's set under the earlier prompts on
+Super VL. Nine batches fit in the golden job's 20 minutes. On the first 90 cases v2 passes 22 on Muse Ember
+and 12 on Super VL, and v3 passes 7 on Super VL. So about two thirds of the fall in passes came with the
+model, not the prompt, and most of the lost recall too (10, 8 and 7 of 13 found). What v3 itself removed on
+one model is four clusters U-11 asked it to remove and two the labels pass (049, 056).
+
+**The merges.** 44 more clusters joined and 10 pairs were kept apart. All 97 merges so far were read: 91
+plainly one event, six arguable, none plainly wrong. The India–United States deal's cluster reached 101
+articles through ten merges, and the gate passed it at its third reading.
+
+**What staging cannot show.** The split rate after merging. Each staging run takes in three hours of news and
+about 150 new pairs, the judge answers about 55 in its ten minutes, and the queue went from 733 to 802 to 875.
+Every answer so far is about a pair at 0.75 or more; the owner's own examples stand at 0.50 to 0.74. Of the 41
+split clusters in the sample read before merging, 3 are merged, 15 wait, 13 were too old when merging began,
+7 have a story and 3 have no question waiting. An estimate from those: once the judge keeps pace, about 22%
+of clusters would still be fragments, most of them clusters that already have a story.
+
+**A fault found by that trace, fixed.** A cluster whose question was dropped, because its partner had gained a
+story, never asked about its next-closest partner. Now it is searched again.
+
+**Production** got no answer from Nemotron Ultra in its run of 12:27 UTC, gated nothing and wrote nothing.
+The gate stopped after one batch, as it is now built to, so the run took seven minutes.
+
 ## Numbers
 
-- Engine tests: 263 after gate v3, 306 at the end of the day.
-- Rule breaks seen to fail this arc: 93 (32 for gate v3, 4 for the withdrawn-model rule, 38 for the merge
-  push, 7 for the not-yet story, 5 for the added tests, 7 for the room rules).
+- Engine tests: 263 after gate v3, 310 at the end of the day.
+- Rule breaks seen to fail this arc: 103 (32 for gate v3, 4 for the withdrawn-model rule, 38 for the merge
+  push, 7 for the not-yet story, 5 for the added tests, 7 for the room rules, 3 for the gate's stop and the
+  hold, 4 for the earlier definitions, 3 for the dropped question).
 - On a copy of production's real state, the new code migrates to schema 10 and gives the same gate and story
   queues as the code before it.
 - Three workflows ran, seven agents in all, about 1.84 million tokens: two blind labelers and a reviewer for

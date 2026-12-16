@@ -401,9 +401,9 @@ object ClusterMerge {
  * cluster per event where it can.
  *
  * - **Where.** Only where `pipeline.cluster_merge` is true. Elsewhere the job says so and touches nothing.
- * - **Search.** Every cluster that may take part ([ClusterMerge.TAKES_PART]) and is new, has changed, or was
- *   told "different" and may try once more, newest first, until the job's time is up. The rest wait for the
- *   next run. Each proposes its closest partner that has not been answered.
+ * - **Search.** Every cluster that may take part ([ClusterMerge.TAKES_PART]) and is new, has changed, was told
+ *   "different" and may try once more, or had its question dropped unanswered, newest first, until the job's
+ *   time is up. The rest wait for the next run. Each proposes its closest partner that has not been answered.
  * - **Asking.** Up to [MergeRules.requestsPerRun] batches of [MergeRules.pairsPerRequest] pairs: pairs with a
  *   cluster the gate has not read first, then the closest. A "same" merges the two at once; a "different" is
  *   kept, so no pair is asked twice. Without the key, or when no model answers, the pairs wait.
@@ -509,6 +509,13 @@ class ClusterMergeJob(
             """,
             merge.requestsPerRun * merge.pairsPerRequest,
         ) { it.getLong(1) }
+        // A question dropped unanswered leaves the cluster that asked it with nothing waiting. It heard no
+        // "different", so its count stays, and it is searched again: it may ask about its next-closest partner.
+        fun drop(p: PairRow) = store.transaction {
+            store.execute("DELETE FROM cluster_pair WHERE id = ? AND state = 'PENDING'", p.id)
+            store.execute("UPDATE cluster_search SET retry = 1 WHERE cluster_id = ?", p.proposer)
+            add("pairs_dropped")
+        }
         var largest = 0L
         for (batch in waiting.chunked(merge.pairsPerRequest)) {
             if (context.expired()) break
@@ -516,10 +523,7 @@ class ClusterMergeJob(
             // gained a story since the pair was found: each pair is read as it stands, and dropped if it cannot merge.
             val live = batch.mapNotNull { pair(store, it) }.filter { p ->
                 val both = ClusterMerge.mergeable(store, p.a, now, rules) && ClusterMerge.mergeable(store, p.b, now, rules)
-                if (!both) {
-                    store.execute("DELETE FROM cluster_pair WHERE id = ? AND state = 'PENDING'", p.id)
-                    add("pairs_dropped")
-                }
+                if (!both) drop(p)
                 both
             }
             if (live.isEmpty()) continue
@@ -552,8 +556,7 @@ class ClusterMergeJob(
                         store.transaction {
                             val done = ClusterMerge.merge(store, row.a, row.b, row.similarity, now, rules, ClusterMerge.PROMPT.name, answer.model, v.reason)
                             if (done == null) {
-                                store.execute("DELETE FROM cluster_pair WHERE id = ? AND state = 'PENDING'", row.id)
-                                add("pairs_dropped")
+                                drop(row)
                             } else {
                                 largest = maxOf(largest, done.size.toLong())
                                 add("merged")

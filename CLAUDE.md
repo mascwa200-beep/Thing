@@ -386,8 +386,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       and 074.
     - **Gate v3's score (12-16, on Nemotron 3.5 Super VL):** 15 of 200 pass (7.5%), precision 0.93, recall
       0.56 against the committed labels; 1.00 and 0.47 against the owner's five alone. Precision meets its
-      target, recall does not (0.70). The model changed with the prompt, so the fall from v2's 52 passes is
-      not all the prompt's (DEV-14). Re-score with `tools/worldstate/score_gate_golden.py <state.db>`.
+      target, recall does not (0.70). Re-score with `tools/worldstate/score_gate_golden.py <state.db>`.
+    - **The model matters as much as the prompt.** On the set's first 90 cases, v2 passes 22 on Muse Ember
+      and 12 on Super VL, and v3 passes 7 on Super VL (DEV-14). v2 on Super VL stands at 90 of 200 and v1 at
+      0; a staging run adds about nine batches of ten.
     - **Models (DEV-16).** OpenRouter withdrew the fast model on 12-16. Production runs on Nemotron Ultra
       (steady, about 75 s a gate batch). Staging's trial model is Nemotron 3.5 Super VL (`staging.json`):
       quicker, but it sometimes thinks through 16,000 tokens and returns nothing. A golden set is answered
@@ -395,10 +397,13 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       (`golden.also_definitions`); production's model is chosen when v1 has its score.
     - Production now starts about every 75 to 80 minutes: the chain's 55-minute timer starts when a run
       ends, and a run takes 20 to 25 minutes on the slower model. The timer is the owner's setting.
-    - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** After staging's
-      runs, read: the merges, the judge's golden score, the split rate
-      (`tools/worldstate/split_check.py`; 41 of 100 before) and a 100-cluster purity spot-check. The first
-      53 merges were read: none plainly wrong. 802 pairs were waiting at 12:06 UTC on 12-16.
+    - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** The judge's golden
+      score is precision 0.99 and recall 0.91 on 153 pairs. All 97 merges so far were read: none plainly
+      wrong, six arguable.
+    - ⚠️ **Staging cannot show the split rate after merging** (41 of 100 before;
+      `tools/worldstate/split_check.py`). A staging run takes in three hours of news and about 150 new pairs,
+      and the judge answers about 55 in its ten minutes, so the queue only grows (875 waiting). Do not wait
+      for it to empty: only an environment that runs every hour keeps pace.
     - Waiting on the owner: those rows, the lead-up sentence in `prompt.merge.v1`, then the pass band, the
       story job's cap and order, and production's move.
     - After that: the story golden sets and P2.7.

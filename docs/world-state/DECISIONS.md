@@ -718,7 +718,27 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   - ⚠️ **Two things changed at once.** v2 was scored on Muse Ember, which is gone, and v3 on Nemotron 3.5 Super
     VL. So this does not say how much of the fall from 52 passes to 15 is the prompt and how much the model.
     Nemotron Ultra agrees with Super VL on 69 of the 70 cases both answered, so the strictness is at least
-    partly these models'. Gate v1 and v2 have no score on a model that still answers.
+    partly these models'.
+  - **v2 on v3's model, so far** (staging, 2026-12-16 13:15 UTC). Super VL has answered the set's first 90
+    cases under `prompt.gate.v2`; the other 110 follow in later runs (DEV-16). On those 90 cases, against the
+    labels as committed, which pass 13 of them:
+
+    | Prompt and model | Passes of 90 | Precision | Recall |
+    |---|---|---|---|
+    | v2 on Muse Ember | 22 | 0.45 (10 of 22) | 0.77 (10 of 13) |
+    | v2 on Super VL | 12 | 0.67 (8 of 12) | 0.62 (8 of 13) |
+    | v3 on Super VL | 7 | 1.00 (7 of 7) | 0.54 (7 of 13) |
+
+    - **About two thirds of the fall in passes is the model's.** The model alone took v2 from 22 passes to 12,
+      and Super VL passes nothing that Muse Ember rejected. The prompt took it from 12 to 7.
+    - **What v3 changed on one model.** It rejects six clusters that v2 passes. Four are what U-11 asked for:
+      the sanctions extension (019), "Trump to sign" (033), the stopgap bill (061) and a fragment of the
+      India–Canada deal (055). Two are passes by the labels: the unemployment sites offline in seventeen
+      states (049) and the export-licence rule (056, an open row). It passes one that v2 rejects (021).
+    - **Most of the lost recall is the model's too.** Of the 13, v2 found 10 on Muse Ember and 8 on Super VL,
+      and v3 found 7.
+    - These are the first 90 cases in the set's order, not a sample of it, and no score until all 200 are
+      answered. Gate v1 has no answers on a model that still answers.
   - A shipped prompt never changes, so v3 stays as it is. Raising recall would be a v4, and its text is the
     owner's to steer.
 - **Not yet:** routing (Phase 6); the owner's ruling on the open rows and on the commitment sentence; a pass
@@ -862,10 +882,65 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
     cities ("Chicago minimum wage workers unable to make rent" against the same headline for Milwaukee, at
     0.843; and the Twin Cities against Detroit, at 0.817).
   - The largest merged cluster holds 123 articles: Ohio's first measles death in decades, most of them copies.
-- **The judge's golden set so far:** 120 of 153 answered. No pair labelled "different" was called "same" (0 of
-  16), and 96 of 104 labelled "same" were found. It is not a score until all 153 are answered.
-- **Not yet:** the rest of the judge's set; the split rate read again, which needs the 802 waiting pairs worked
-  through, about 80 a run; and the 100-cluster spot-check after that.
+- **The judge's score** (staging, 2026-12-16 13:18 UTC; all 153 pairs answered by Nemotron 3.5 Super VL):
+  precision 0.99 on "same" (101 of 102) and recall 0.91 (101 of 111). Both targets are met (0.95 and 0.70).
+  The 95% ranges are 0.947 to 0.998 and 0.84 to 0.95, so on this many pairs precision could sit just under its
+  target.
+  - **Its one wrong "same"** is p141: a round-up ("Lawmakers race to avert government shutdown, 2028
+    presidential race starts to take shape") joined to the cluster of the shutdown averted. The prompt calls
+    that pair different twice over, as a lead-up and as a round-up.
+  - **Its ten misses** are pairs it kept apart: four about the airlines' data breaches, where one cluster of
+    156 articles holds several airlines, and six single pairs. A miss leaves a split as it was.
+  - It agrees with the labels on 86 of the 93 pairs at 0.75 or more, and on 56 of the 60 below that.
+  - In the set, the labels call 97% of the pairs at 0.75 or more one event, 48% of those from 0.65 to 0.75
+    and 29% of those from 0.60 to 0.65. The set was drawn by level, so these are not rates of all pairs.
+  - The limit above stands: 42 "different" pairs, 3 of them at 0.75 or more.
+- **The merges so far** (two staging runs, to 12:30 UTC). The judge has answered 113 pairs: "same" to 97 and
+  "different" to 16.
+  - All 97 merges were read. 91 join reports of one event, or an event with its reactions and explanations.
+    Six are arguable. The four new ones: a forecast joined to the storm damage before it, a day's war digest
+    joined to the story its headline leads with, a headline about two things joined to one of them, and the
+    second day of the attacks on states' unemployment systems joined to the first. None joins two plainly
+    different events.
+  - Of the ten new "different" answers, one looks wrong (two headlines of one Central Florida forecast) and
+    two are arguable. A wrong "different" leaves a split as it was.
+  - The gate's re-read works on real clusters. The India–United States deal's cluster holds 101 articles
+    after ten merges, and the gate passed it at its third reading. The largest merged cluster holds 114: the
+    G20's argument over AI rules, most of it one wire report on local radio sites.
+- ⚠️ **The split rate after merging is not measured, and staging as it runs cannot measure it.**
+  - Staging runs only when something is pushed, and each run takes in three hours of news. That brought 146
+    and 150 new pairs in the two runs counted. The judge answered 59 and 54 in its ten minutes, at about eight
+    seconds a pair. So the queue grows: 733 pairs waiting, then 802, then 875.
+  - The judge is asked about the closest pairs first, so every answer so far is about a pair at 0.75 or
+    more. 690 of the 875 waiting pairs stand below that, which is where the owner's shutdown-bill clusters
+    stand (0.50 to 0.74). The judge has met such pairs only in its golden set.
+  - **The 41 split clusters of the sample read before merging,** traced through the merge log: 3 have been
+    merged; 15 wait for the judge; 13 were already too old when merging began (last seen more than 72 hours
+    before); 7 have a story, which the rule never merges; 3 have no question waiting.
+  - Of those last three, one stands under the floor (0.59), one has a partner that is too old, and one showed
+    a fault, below.
+  - **An estimate, not a measurement.** Of the 55 sampled clusters young enough to take part, 28 were
+    fragments. If the judge reached every waiting pair and found nine in ten, about 12 would stay fragments
+    (22%): the 7 with a story, 3 with no question and about 2 misses. Four of the 7 already share their
+    story with other clusters through DEV-11, so a reader sees one story for them.
+  - **The real number needs runs that keep pace with the news,** which is production's chain. Turning the
+    merge on there is the owner's decision, with production's move.
+- **A fault the trace found, fixed.** A sampled cluster of the India–United States deal had three neighbours
+  at 0.77 to 0.81 and no question waiting. Its question about the closest was dropped when that cluster got a
+  story, and a cluster is searched again only when it changes or hears "different". So it never asked about
+  its next-closest, which can still merge. Now a question dropped unanswered sends the cluster that asked it
+  back to the search, and its count of "different" answers stays as it was
+  (`ClusterMergeTest.aClusterWhoseQuestionWasDroppedAsksAboutItsNextClosest`). Staging's last run dropped 4
+  questions of 58.
+  - One rarer case of the same kind is left. When two clusters merge and both had a question with one third
+    cluster, one question is kept. If the third cluster had asked the one that goes, and the one kept is then
+    answered "different", it does not ask again.
+- **Cost, measured.** About 50 new pairs for each hour of news at today's volume: about 1,200 a day and about
+  120 requests, a little over the estimate above. In time, on the free model that answers, that is about eight
+  minutes of each production run. A production run would bring 60 to 85 new pairs against a cap of 60, so the
+  furthest pairs would wait longest and some would never be asked. Those are the pairs least often one event.
+- **Not yet:** the split rate after merging and the 100-cluster spot-check, for the reason above; a second
+  week's pairs labelled blind before production merges.
 
 ### DEV-16 · 2026-12-16 · G-08, §14.1, LLM-10 (the free models: one withdrawn, two busy, and who answers a golden set)
 - **What happened.** On 2026-12-16, between 07:50 and 08:28 UTC, OpenRouter withdrew the fast model,
