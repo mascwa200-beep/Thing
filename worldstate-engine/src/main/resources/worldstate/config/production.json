@@ -7,9 +7,9 @@
   "_health": "Production will run hourly. The inference probe spends two of the free tier's daily requests, which hourly would be 48 a day on a health check alone, so production asks only the catalog. That answers whether the service is reachable without spending what the stories need.",
   "health": { "probe_inference": false },
 
-  "_flags": "G-09: one flag per phase. Each is switched on here when its phase passes its Done-when test.",
+  "_flags": "G-09: one flag per phase. Each is switched on here when its phase passes its Done-when test. Phase 1 (ingestion) passed on 2026-12-15: 48 hours of hourly runs, 50 in all with no failed job; a spot-check of 100 clusters, all 100 grouped right; and no duplicates in the state after 50 runs (DECISIONS.md log).",
   "flags": {
-    "ingestion": false,
+    "ingestion": true,
     "publishing": false,
     "ticker": false,
     "story_depth": false,

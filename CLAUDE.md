@@ -348,17 +348,14 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - A change to that file may carry `[skip ci]`; without the skip, android-build builds `main`.
     - This session's proxy refuses the environments API.
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
-- **Status.** Phase 0 is done. Phase 1 started on 2026-12-12, with both keys added.
-  - Done so far: ingestion from GDELT's 15-minute files (DEV-07), clustering (DEV-06, calibrated on a
-    day of files), the state file carried between runs (S6), the owner console skeleton (S7), and World
-    State in News (S7b: a tab after Breaking, a band atop Breaking, the console opened from the tab; the
-    app reads the public `v1.*.json` with no key). The Guardian stays off until its terms are read.
-  - S8: GitHub's scheduler fired once in 20 hours, so the chain (U-09) runs production since 2026-12-13
-    21:29 UTC. At 24 hours: 26 runs, none failed; the cluster spot-check passed 100 of 100. The 48-hour
-    verdict is at 21:40 UTC on 2026-12-15, then production's `ingestion` flag (G-09).
+- **Status.** Phases 0 and 1 are done. Phase 1 finished on 2026-12-15, and production's `ingestion` flag is
+  on. The detail is in `docs/history/2026-12-15-world-state-phase-1.md`.
+  - Phase 1 built: GDELT's 15-minute files (DEV-07), clustering (DEV-06), the state file carried between
+    runs, the owner console, World State in News (U-06), and the hourly chain (U-09). The Guardian stays off
+    until its terms are read.
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
-    the gate's golden set and its runner). Next: the owner's golden review, the story golden sets, then
-    P2.7.
+    the gate's golden set and its runner). Now: gate v2 under the owner's consequence definition (U-10),
+    behind `pipeline.gate_definition` (staging first); then the story golden sets and P2.7.
 
 ## Open items
 
@@ -399,6 +396,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
+- **2026-12-15** — World State Phase 1 done: the 48-hour run (50 runs, 0 failed jobs), the cluster
+  spot-check (100/100) and no duplicates. Production's hourly run is a chain (U-09), and its `ingestion`
+  flag is on. Detail in `docs/history/2026-12-15-world-state-phase-1.md`.
 - **2026-11-30** — World State Phase 0 finished: draft PR #483, with the detail in
   `docs/history/2026-11-30-world-state-phase-0.md`.
   - GitHub Models retired, so Phase 2 uses OpenRouter `:free`.
