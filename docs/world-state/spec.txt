@@ -3055,23 +3055,35 @@ Version 1.0 · November 28, 2026                                                
 
 
  9.5 The gate
- [Amended 2026-12-16 by the owner's decision U-10 (DECISIONS.md), which keeps the text this replaces.]
+ [Amended 2026-12-16 by the owner's decisions U-10 and U-11 (DECISIONS.md), which keep the text each replaced.]
  The gate decides whether a cluster describes a world-changing event. It runs on the fast model (Chapter 14.3)
  over headlines, leads, outlets and dates only.
 
  It judges consequence, not category. A cluster passes if it plausibly changes how people live, work, are
- governed or relate to each other, either now or as an early sign of something bigger. A passing cluster is
- one of these kinds:
+ governed or relate to each other, either now or as an early sign of something bigger.
+
+ Something has to have happened. A cluster about a big subject does not pass while nothing has happened yet:
+ a deal nearing, a proposal, an intention, a threat, a warning, analysis, an explainer or a press release.
+ None of these passes until the act itself happens. They are not thrown away. When a rejected cluster bears on
+ an active forecast node (a deal nearing, a ceasefire proposed, a rule announced), it goes to the evidence step
+ (9.10) as evidence for that node, without becoming a story.
+
+ A passing cluster is one of these kinds:
    • A change now: national acts (laws, executive orders, broad rulings, adopted policies, deals concluded,
      sanctions imposed, governments formed or falling), even when one is also a first; deployments at scale;
-     institutional changes; agreed ceasefires; structural crises; validated science with broad consequences.
+     institutional changes; agreed ceasefires; structural crises. A national act passes only when it changes
+     something. Stopgaps and extensions that keep the status quo do not pass.
    • A first or pilot: a local or small-scale project or pilot that is the first or an early instance of a
      change that would be large if it spread. Its story's plot role is FORESHADOWING.
-   • A new normal: an everyday or local change that shows a bigger shift becoming routine. Its story's plot
-     role is WORLD DETAIL.
+   • A new normal: an everyday or local change that shows a bigger shift becoming routine. It needs a
+     concrete, observable change (a plant running, lanes painted, a rule in use). "More people are doing X" is
+     a trend and needs measured data. Its story's plot role is WORLD DETAIL.
    • A binding commitment: a pledge or statement that binds an institution, such as money appropriated, a
-     policy adopted or a date set. Goals, opinions and PR do not pass.
+     policy adopted or a date set. The binding act must itself have happened: an announcement that it will
+     happen is an intention. Goals, opinions and PR do not pass.
    • A measured trend: a trend reported with measured data that shows the shift. Anecdotes do not pass.
+   • A validated finding: a peer-reviewed or replicated result with broad consequences. Modelled estimates
+     and single unreviewed studies do not pass as one.
 
  A cluster whose main news is none of these kinds does not pass. Exclude celebrity and entertainment gossip;
  sports; routine crime; routine market moves; rumors; opinion. TURNING_POINT's rules and the corroboration
@@ -3155,6 +3167,10 @@ Version 1.0 · November 28, 2026                                                
  between the story summary and node statements, and keyword overlap (top 12). The main model returns
  relevance, direction and a likelihood ratio for each, plus a flag when the story may resolve a node (Chapter
  14.6). The engine applies the update (Chapter 11.4).
+
+ [Added 2026-12-16 by the owner's decision U-11.] A cluster the gate rejects (9.5) is a candidate too, with
+ no story. Its candidate nodes are prefiltered by embedding similarity between its headlines and node
+ statements, so that this stays cheap. The evidence it yields names the node and no story.
 
 
 Version 1.0 · November 28, 2026                                                                                  Page 58 of 135

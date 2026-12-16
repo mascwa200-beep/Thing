@@ -172,7 +172,7 @@ object ConfigLoader {
         // Read every flag now, so a flag that is not true or false fails here and not halfway through a run.
         check(config.flags.size == Phase.entries.size)
         // And the gate's definition, so a value the engine does not know is refused before anything runs.
-        config.gateUsesU10()
+        config.gateDefinition()
         config.configVersion
         config.double("budget", "alert_usd_per_day")
         val stop = config.double("budget", "stop_usd_per_day")
@@ -194,29 +194,36 @@ object ConfigLoader {
 }
 
 /**
- * Whether the gate runs the owner's consequence definition (U-10, DEV-13). `pipeline.gate_definition` says which
- * definition the gate and the story writer use:
- * - `"u10"`: the owner's definition;
- * - `"spec-1.0"`, or absent: the definition of specification 1.0's §9.5, as it stood before U-10 amended it.
- *
- * Any other value, of any type, is refused, so a mistyped value can never quietly run the wrong definition. A
- * mistyped key is caught by the test that reads both real profiles (`GateTest`).
+ * Which definition of "world-changing" the gate and the story writer use (`pipeline.gate_definition`):
+ * - `"spec-1.0"`, or absent: specification 1.0's §9.5, as it stood before the owner amended it;
+ * - `"u10"`: the owner's consequence definition (U-10, DEV-13);
+ * - `"u11"`: that definition as the owner tightened it after reviewing its golden set (U-11, DEV-14). Something
+ *   has to have happened, a national act has to change something, a new normal has to be observable, and a
+ *   validated finding is a kind of its own.
  */
-fun EffectiveConfig.gateUsesU10(): Boolean {
-    val d = at("pipeline", "gate_definition") ?: return false
-    val name = (d as? JsonPrimitive)?.takeIf { it.isString }?.content
-    return when (name) {
-        GATE_DEFINITION_U10 -> true
-        GATE_DEFINITION_SPEC -> false
-        else -> throw ConfigError(
-            "pipeline.gate_definition must be \"$GATE_DEFINITION_U10\" or \"$GATE_DEFINITION_SPEC\", not $d. " +
-                "A value the engine does not know would otherwise run the wrong gate without saying so.",
-        )
-    }
+enum class GateDefinition(val key: String) {
+    SPEC_1_0("spec-1.0"),
+    U10("u10"),
+    U11("u11"),
+    ;
+
+    /** The owner's definitions give every world-changing verdict a [ConsequenceKind]; specification 1.0's gives none. */
+    val namesKinds: Boolean get() = this != SPEC_1_0
 }
 
-const val GATE_DEFINITION_U10 = "u10"
-const val GATE_DEFINITION_SPEC = "spec-1.0"
+/**
+ * The gate's definition in this configuration. Any value the engine does not know, of any type, is refused, so a
+ * mistyped value can never quietly run the wrong definition. A mistyped key is caught by the test that reads both
+ * real profiles (`GateTest`).
+ */
+fun EffectiveConfig.gateDefinition(): GateDefinition {
+    val d = at("pipeline", "gate_definition") ?: return GateDefinition.SPEC_1_0
+    val name = (d as? JsonPrimitive)?.takeIf { it.isString }?.content
+    return GateDefinition.entries.firstOrNull { it.key == name } ?: throw ConfigError(
+        "pipeline.gate_definition must be one of ${GateDefinition.entries.joinToString(", ") { "\"${it.key}\"" }}, not $d. " +
+            "A value the engine does not know would otherwise run the wrong gate without saying so.",
+    )
+}
 
 /** The model names, as the provider knows them (DEV-04, DEV-05). */
 fun EffectiveConfig.models(): Map<String, String> = linkedMapOf(

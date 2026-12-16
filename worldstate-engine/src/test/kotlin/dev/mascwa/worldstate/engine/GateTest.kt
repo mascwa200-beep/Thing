@@ -1,6 +1,7 @@
 package dev.mascwa.worldstate.engine
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
@@ -32,6 +33,13 @@ class GateTest {
         return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
     }
 
+    /** Staging with its gate definition set to [name], for the definitions staging itself no longer runs. */
+    private fun definition(name: String): EffectiveConfig {
+        val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
+        val p = JsonObject((staging["pipeline"] as? JsonObject).orEmpty() + ("gate_definition" to JsonPrimitive(name)))
+        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
+    }
+
     private fun ago(minutes: Long) = now.minus(Duration.ofMinutes(minutes)).toString()
 
     /** A cluster first seen [firstMinutesAgo] and last seen [lastMinutesAgo], with [members] articles. */
@@ -44,10 +52,14 @@ class GateTest {
         }
     }
 
-    /** A verdict under [prompt]: by default staging's own definition, which is the one its pass rate counts. */
+    /**
+     * A verdict under [prompt]: by default staging's own definition, which is the one its pass rate counts. With
+     * [notYet], it is marked as a rejection made because nothing had happened yet (U-11).
+     */
     private fun Store.verdict(
-        cluster: String, members: Int, passed: Boolean, at: Instant = now.minus(Duration.ofHours(1)), prompt: String = "prompt.gate.v2",
-    ) =
+        cluster: String, members: Int, passed: Boolean, at: Instant = now.minus(Duration.ofHours(1)), prompt: String = "prompt.gate.v3",
+        notYet: Boolean = false,
+    ) {
         execute(
             """
             INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model)
@@ -55,10 +67,13 @@ class GateTest {
             """,
             cluster, at, members, passed, prompt,
         )
+        if (notYet) execute("INSERT INTO gate_not_yet (verdict_id) VALUES (last_insert_rowid())")
+    }
 
-    private fun verdictJson(id: String, world: Boolean = false, opinion: Boolean = false) = buildJsonObject {
+    private fun verdictJson(id: String, world: Boolean = false, opinion: Boolean = false, notYet: Boolean = false) = buildJsonObject {
         put("cluster_id", id); put("is_world_changing", world); put("confidence", "MEDIUM")
         put("consequence_kind", if (world) "CHANGE_NOW" else null)
+        put("not_yet", notYet)
         put("reason", "One sentence."); put("suggested_system", "LABOR_ECONOMY")
         put("looks_tectonic", false); put("is_opinion", opinion)
     }
@@ -67,13 +82,13 @@ class GateTest {
         put("choices", buildJsonArray { add(buildJsonObject { put("message", buildJsonObject { put("content", content) }) }) })
     }.toString())
 
-    /** A model that gives every cluster in the request a verdict; ids listed in [passing] pass. */
-    private fun answering(passing: Set<String> = emptySet()) = FakeTransport { call ->
+    /** A model that gives every cluster in the request a verdict; ids in [passing] pass, and ids in [notYet] fail as "not yet". */
+    private fun answering(passing: Set<String> = emptySet(), notYet: Set<String> = emptySet()) = FakeTransport { call ->
         val user = Json.parseToJsonElement(call.body!!.toString(Charsets.UTF_8)).jsonObject["messages"]!!.jsonArray[1]
             .jsonObject["content"]!!.jsonPrimitive.content
         val clusters = Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject["CLUSTERS"]!!.jsonArray
         val ids = clusters.map { it.jsonObject["id"]!!.jsonPrimitive.content }
-        completion(buildJsonObject { put("verdicts", buildJsonArray { ids.forEach { add(verdictJson(it, world = it in passing)) } }) }.toString())
+        completion(buildJsonObject { put("verdicts", buildJsonArray { ids.forEach { add(verdictJson(it, world = it in passing, notYet = it in notYet)) } }) }.toString())
     }
 
     private fun gate(store: Store, net: Transport, cfg: EffectiveConfig = config(), k: String? = key) =
@@ -101,9 +116,9 @@ class GateTest {
             val rows = store.query("SELECT cluster_id, members, passed, prompt FROM gate_verdict ORDER BY cluster_id") {
                 listOf(it.getString(1), it.getInt(2), it.getInt(3), it.getString(4))
             }
-            // Staging gates by the owner's definition (U-10).
-            assertEquals(listOf(listOf("c1", 1, 0, "prompt.gate.v2"), listOf("c2", 2, 1, "prompt.gate.v2"),
-                listOf("c3", 3, 0, "prompt.gate.v2"), listOf("c4", 4, 0, "prompt.gate.v2")), rows)
+            // Staging gates by the owner's definition as tightened (U-11).
+            assertEquals(listOf(listOf("c1", 1, 0, "prompt.gate.v3"), listOf("c2", 2, 1, "prompt.gate.v3"),
+                listOf("c3", 3, 0, "prompt.gate.v3"), listOf("c4", 4, 0, "prompt.gate.v3")), rows)
             assertTrue("gated clusters wait no more", GateJob.due(store, config(), now).isEmpty())
         }
     }
@@ -205,13 +220,38 @@ class GateTest {
     @Test
     fun theRunsGateLineSaysHowManyPassedAndWhetherTheRateIsInTheBand() {
         migratedStore().use { store ->
-            assertEquals("gate: no verdicts under prompt.gate.v2 in the last 24 hours.", GateJob.summary(store, config(), now))
-            for (i in 1..60) { store.cluster("c$i", firstMinutesAgo = 200); store.verdict("c$i", 1, passed = i <= 6) }
-            assertEquals("gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 6 passed (10%), inside the 5–20% band.", GateJob.summary(store, config(), now))
+            assertEquals("gate: no verdicts under prompt.gate.v3 in the last 24 hours.", GateJob.summary(store, config(), now))
+            for (i in 1..60) { store.cluster("c$i", firstMinutesAgo = 200); store.verdict("c$i", 1, passed = i <= 6, notYet = i in 7..15) }
+            // U-11 reads a not-yet cluster again as it grows, so its line counts clusters, each by its newest verdict.
+            store.verdict("c7", 3, passed = false, at = now, notYet = true)    // read again, and still not yet
+            store.verdict("c8", 3, passed = true, at = now)                    // read again, and the act had happened
+            assertEquals(62L, store.long("SELECT COUNT(*) FROM gate_verdict"))
+            assertEquals(
+                "gate: 60 clusters judged under prompt.gate.v3 in the last 24 hours, 7 passed (12%), inside the 5–20% band. " +
+                    "Rejected as not yet, and read again as they grow: 8.",
+                GateJob.summary(store, config(), now),
+            )
+            // The earlier definitions never asked and never re-read on a mark, so their line is as it was: verdicts,
+            // their own only, and no word of "not yet".
+            assertEquals("gate: no verdicts under prompt.gate.v2 in the last 24 hours.", GateJob.summary(store, definition("u10"), now))
+            store.execute("DELETE FROM gate_not_yet WHERE verdict_id IN (SELECT id FROM gate_verdict WHERE at = ?)", now)
+            store.execute("DELETE FROM gate_verdict WHERE at = ?", now)
+            store.execute("UPDATE gate_verdict SET prompt = 'prompt.gate.v2'")
+            assertEquals(
+                "gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 6 passed (10%), inside the 5–20% band.",
+                GateJob.summary(store, definition("u10"), now),
+            )
             store.execute("UPDATE gate_verdict SET passed = 1")
             assertEquals(
                 "gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 60 passed (100%), OUTSIDE the 5–20% band, so the gate prompt needs a review (§9.5).",
-                GateJob.summary(store, config(), now),
+                GateJob.summary(store, definition("u10"), now),
+            )
+            // Production, on specification 1.0's prompt, says nothing of "not yet" either, even over rows that carry marks.
+            store.execute("UPDATE gate_verdict SET prompt = 'prompt.gate.v1'")
+            assertTrue(store.long("SELECT COUNT(*) FROM gate_not_yet") > 0)
+            assertEquals(
+                "gate: 60 verdicts under prompt.gate.v1 in the last 24 hours, 60 passed (100%), OUTSIDE the 5–20% band, so the gate prompt needs a review (§9.5).",
+                GateJob.summary(store, ConfigLoader.load("production"), now),
             )
         }
     }
@@ -228,6 +268,12 @@ class GateTest {
             for (i in 51..60) { store.cluster("c$i", firstMinutesAgo = 200); store.verdict("c$i", 1, passed = true, prompt = "prompt.gate.v1") }
             assertEquals(Triple(50L, 0L, false), GateJob.passRate(store, config(), now))
             assertEquals(Triple(10L, 10L, null), GateJob.passRate(store, ConfigLoader.load("production"), now))
+            // Under U-11 a cluster read twice is still one cluster, counted by its newest verdict. Under the
+            // earlier definitions each verdict counts, as it always did.
+            store.verdict("c1", 4, passed = true, at = now)
+            store.verdict("c51", 4, passed = false, at = now, prompt = "prompt.gate.v1")
+            assertEquals(Triple(50L, 1L, false), GateJob.passRate(store, config(), now))
+            assertEquals(Triple(11L, 10L, null), GateJob.passRate(store, ConfigLoader.load("production"), now))
         }
         migratedStore().use { store ->
             for (i in 1..10) { store.cluster("c$i", firstMinutesAgo = 200); store.verdict("c$i", 1, passed = true) }
@@ -235,65 +281,196 @@ class GateTest {
         }
     }
 
-    // U-10 (DEV-13): staging gates by the owner's consequence definition, and production by specification 1.0's until
-    // the owner moves it. Both real profiles are read here, so a mistyped key in either one fails this test.
+    // U-10 and U-11 (DEV-13, DEV-14): staging gates by the owner's newest definition, and production by specification
+    // 1.0's until the owner moves it. Both real profiles are read here, so a mistyped key in either one fails this test.
     @Test
     fun theDefinitionSwitchPicksTheGateAndStoryPrompts() {
         val staging = ConfigLoader.load("staging")
         val production = ConfigLoader.load("production")
-        assertEquals(listOf("prompt.gate.v2", "prompt.story.v2"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
+        assertEquals(listOf("prompt.gate.v3", "prompt.story.v2"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
         assertEquals(listOf("prompt.gate.v1", "prompt.story.v1"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
         fun profile(definition: String) =
             layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{"gate_definition":$definition}}""")
-        assertEquals("prompt.gate.v1", GateJob.prompt(ConfigLoader.load("staging", profile("\"spec-1.0\""))).name)
+        fun prompts(definition: String) =
+            ConfigLoader.load("staging", profile(definition)).let { listOf(GateJob.prompt(it).name, StoryJob.prompt(it).name) }
+        assertEquals(listOf("prompt.gate.v1", "prompt.story.v1"), prompts("\"spec-1.0\""))
+        // Both of the owner's definitions name a kind for every pass, so both go with the story prompt that reads it.
+        assertEquals(listOf("prompt.gate.v2", "prompt.story.v2"), prompts("\"u10\""))
+        assertEquals(listOf("prompt.gate.v3", "prompt.story.v2"), prompts("\"u11\""))
         // A value the engine does not know is refused as the configuration is read, whatever its type.
-        for (bad in listOf("\"u11\"", "[\"u10\"]", "10", "true", "null")) {
+        for (bad in listOf("\"u12\"", "\"U11\"", "[\"u11\"]", "11", "true", "null")) {
             assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(bad)) }
         }
     }
 
+    private fun of(vararg v: JsonObject) = buildJsonObject { put("verdicts", buildJsonArray { v.forEach { add(it) } }) }
+
+    /** One verdict as a model writes it; [notYet] null leaves the field out. */
+    private fun answer(id: String, world: Boolean, kind: String?, notYet: JsonElement? = JsonPrimitive(false)) = buildJsonObject {
+        put("cluster_id", id); put("is_world_changing", world); put("consequence_kind", kind)
+        if (notYet != null) put("not_yet", notYet)
+        put("confidence", "MEDIUM"); put("reason", "One sentence."); put("suggested_system", "LABOR_ECONOMY")
+        put("looks_tectonic", false); put("is_opinion", false)
+    }
+
     @Test
-    fun underU10AWorldChangingVerdictNamesItsKindAndNoOtherDoes() {
-        fun of(vararg v: JsonObject) = buildJsonObject { put("verdicts", buildJsonArray { v.forEach { add(it) } }) }
-        fun verdict(id: String, world: Boolean, kind: String?) = buildJsonObject {
-            put("cluster_id", id); put("is_world_changing", world); put("consequence_kind", kind); put("confidence", "MEDIUM")
-            put("reason", "One sentence."); put("suggested_system", "LABOR_ECONOMY"); put("looks_tectonic", false); put("is_opinion", false)
+    fun underTheOwnersDefinitionsAWorldChangingVerdictNamesItsKindAndNoOtherDoes() {
+        for (d in listOf(GateDefinition.U10, GateDefinition.U11)) {
+            val ok = GateJob.read(of(answer("a", true, "FIRST_OR_PILOT"), answer("b", false, null)), setOf("a", "b"), d)
+            assertTrue(ok.errors.toString(), ok.passed)
+            assertEquals(listOf(ConsequenceKind.FIRST_OR_PILOT, null), ok.value.map { it.kind })
+            assertFalse("$d: a pass names its kind", GateJob.read(of(answer("a", true, null)), setOf("a"), d).passed)
+            assertFalse("$d: a fail names none", GateJob.read(of(answer("a", false, "NEW_NORMAL")), setOf("a"), d).passed)
+            assertFalse("$d: the kind is one its prompt lists", GateJob.read(of(answer("a", true, "VIBES")), setOf("a"), d).passed)
         }
-        val ok = GateJob.read(of(verdict("a", true, "FIRST_OR_PILOT"), verdict("b", false, null)), setOf("a", "b"), withKind = true)
-        assertTrue(ok.errors.toString(), ok.passed)
-        assertEquals(listOf(ConsequenceKind.FIRST_OR_PILOT, null), ok.value.map { it.kind })
-        assertFalse("a pass names its kind", GateJob.read(of(verdict("a", true, null)), setOf("a"), withKind = true).passed)
-        assertFalse("a fail names none", GateJob.read(of(verdict("a", false, "NEW_NORMAL")), setOf("a"), withKind = true).passed)
-        assertFalse("the kind is one of five", GateJob.read(of(verdict("a", true, "VIBES")), setOf("a"), withKind = true).passed)
+        // The sixth kind is U-11's. U-10's prompt never lists it, so an answer that names it there is refused.
+        assertFalse(GateJob.read(of(answer("a", true, "VALIDATED_FINDING")), setOf("a"), GateDefinition.U10).passed)
+        assertEquals(
+            ConsequenceKind.VALIDATED_FINDING,
+            GateJob.read(of(answer("a", true, "VALIDATED_FINDING")), setOf("a"), GateDefinition.U11).value.single().kind,
+        )
+        assertEquals(5, GateJob.kinds(GateDefinition.U10).size)
+        assertEquals(6, GateJob.kinds(GateDefinition.U11).size)
         // Specification 1.0's prompt asks for no kind, and keeps none it is given.
-        val specOne = GateJob.read(of(verdict("a", true, "NEW_NORMAL")), setOf("a"))
+        val specOne = GateJob.read(of(answer("a", true, "NEW_NORMAL")), setOf("a"))
         assertTrue(specOne.passed)
         assertNull(specOne.value.single().kind)
     }
 
+    // U-11: every verdict says whether it failed because nothing has happened yet, and a world-changing one says no.
     @Test
-    fun underU10TheKindIsStoredBesideItsVerdict() {
-        migratedStore().use { store ->
-            store.cluster("c1", firstMinutesAgo = 120); store.cluster("c2", firstMinutesAgo = 120)
-            val net = answering(passing = setOf("c1"))
-            gate(store, net)
-            // What was asked, and not only what was recorded: the request carries U-10's task, under its own name.
-            assertTrue(net.calls.single().body!!.toString(Charsets.UTF_8).contains("consequence_kind"))
-            assertEquals(listOf("prompt.gate.v2"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
-            assertEquals(listOf("prompt.gate.v2"), store.query("SELECT DISTINCT prompt FROM gate_verdict") { it.getString(1) })
-            assertEquals(
-                listOf("c1" to "CHANGE_NOW"),
-                store.query("SELECT g.cluster_id, k.kind FROM gate_kind k JOIN gate_verdict g ON g.id = k.verdict_id") { it.getString(1) to it.getString(2) },
-            )
+    fun underU11EveryVerdictSaysWhetherItIsNotYet() {
+        val u11 = GateDefinition.U11
+        val ok = GateJob.read(
+            of(answer("a", false, null, JsonPrimitive(true)), answer("b", false, null), answer("c", true, "CHANGE_NOW")),
+            setOf("a", "b", "c"), u11,
+        )
+        assertTrue(ok.errors.toString(), ok.passed)
+        assertEquals(listOf(true, false, false), ok.value.map { it.notYet })
+        assertFalse("not_yet is required", GateJob.read(of(answer("a", false, null, notYet = null)), setOf("a"), u11).passed)
+        assertFalse("not_yet is true or false", GateJob.read(of(answer("a", false, null, JsonPrimitive("true"))), setOf("a"), u11).passed)
+        assertFalse("a pass is never not yet", GateJob.read(of(answer("a", true, "CHANGE_NOW", JsonPrimitive(true))), setOf("a"), u11).passed)
+        // The earlier prompts never ask, so they keep no mark, whatever the answer carries, and need none.
+        for (d in listOf(GateDefinition.U10, GateDefinition.SPEC_1_0)) {
+            val earlier = GateJob.read(of(answer("a", false, null, JsonPrimitive(true)), answer("b", false, null, notYet = null)), setOf("a", "b"), d)
+            assertTrue("$d: ${earlier.errors}", earlier.passed)
+            assertEquals(listOf(false, false), earlier.value.map { it.notYet })
         }
+    }
+
+    @Test
+    fun theKindAndTheNotYetMarkAreStoredBesideTheirVerdict() {
+        fun Store.kinds() = query("SELECT g.cluster_id, k.kind FROM gate_kind k JOIN gate_verdict g ON g.id = k.verdict_id") { it.getString(1) to it.getString(2) }
+        fun Store.notYet() = query("SELECT g.cluster_id FROM gate_not_yet n JOIN gate_verdict g ON g.id = n.verdict_id ORDER BY 1") { it.getString(1) }
+        // U-11, which staging runs.
         migratedStore().use { store ->
-            store.cluster("c1", firstMinutesAgo = 120)
-            val net = answering(passing = setOf("c1"))
-            gate(store, net, ConfigLoader.load("production"))
+            for (c in listOf("c1", "c2", "c3")) store.cluster(c, firstMinutesAgo = 120)
+            val net = answering(passing = setOf("c1"), notYet = setOf("c2"))
+            val record = gate(store, net)
+            // What was asked, and not only what was recorded: the request carries U-11's task, under its own name.
+            val body = net.calls.single().body!!.toString(Charsets.UTF_8)
+            for (asked in listOf("Something has to have happened", "a stopgap or an extension", "VALIDATED_FINDING", "not_yet")) {
+                assertTrue(asked, body.contains(asked))
+            }
+            assertEquals(listOf("prompt.gate.v3"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
+            assertEquals(listOf("prompt.gate.v3"), store.query("SELECT DISTINCT prompt FROM gate_verdict") { it.getString(1) })
+            assertEquals(listOf("c1" to "CHANGE_NOW"), store.kinds())
+            assertEquals(listOf("c2"), store.notYet())
+            assertEquals(1L, record.counts["not_yet"])
+        }
+        // U-10: the kind, and no mark, even when the model volunteers one.
+        migratedStore().use { store ->
+            for (c in listOf("c1", "c2")) store.cluster(c, firstMinutesAgo = 120)
+            val net = answering(passing = setOf("c1"), notYet = setOf("c2"))
+            val record = gate(store, net, definition("u10"))
+            val body = net.calls.single().body!!.toString(Charsets.UTF_8)
+            assertTrue(body.contains("consequence_kind"))
+            for (notAsked in listOf("Something has to have happened", "VALIDATED_FINDING", "not_yet")) assertFalse(notAsked, body.contains(notAsked))
+            assertEquals(listOf("prompt.gate.v2"), store.query("SELECT DISTINCT prompt FROM gate_verdict") { it.getString(1) })
+            assertEquals(listOf("c1" to "CHANGE_NOW"), store.kinds())
+            assertEquals(emptyList<String>(), store.notYet())
+            assertFalse(record.counts.containsKey("not_yet"))
+        }
+        // Specification 1.0, which production runs: neither.
+        migratedStore().use { store ->
+            for (c in listOf("c1", "c2")) store.cluster(c, firstMinutesAgo = 120)
+            val net = answering(passing = setOf("c1"), notYet = setOf("c2"))
+            val record = gate(store, net, ConfigLoader.load("production"))
             assertFalse(net.calls.single().body!!.toString(Charsets.UTF_8).contains("consequence_kind"))
             assertEquals(listOf("prompt.gate.v1"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
             assertEquals(listOf("prompt.gate.v1"), store.query("SELECT DISTINCT prompt FROM gate_verdict") { it.getString(1) })
             assertEquals(0L, store.long("SELECT COUNT(*) FROM gate_kind"))
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM gate_not_yet"))
+            assertFalse(record.counts.containsKey("not_yet"))
+        }
+    }
+
+    // U-11: "None of these pass until the act itself happens." So a cluster rejected as not yet is read again when it
+    // gains new articles, because the act's own reports may be what joined it, even days later.
+    @Test
+    fun underU11AClusterRejectedAsNotYetIsReadAgainWhenItGainsNewArticles() {
+        var n = 0
+        fun Store.grow(cluster: String, by: Int, rule: String = "SIMILAR") = repeat(by) {
+            val a = "$cluster-more-${n++}"
+            insertArticle(a, "More on $cluster", "more$n.example", ago(10))
+            insertMember(cluster, a, rule, ago(10))
+        }
+        fun Store.due(cfg: EffectiveConfig = config()) = GateJob.due(this, cfg, now).map { it.id }.sorted()
+        fun hoursAgo(h: Long) = now.minus(Duration.ofHours(h))
+        val none = emptyList<String>()
+        migratedStore().use { store ->
+            store.cluster("deal", firstMinutesAgo = 600, members = 8)
+            store.verdict("deal", members = 8, passed = false, at = hoursAgo(7), notYet = true)
+            assertEquals("nothing new", none, store.due())
+            store.grow("deal", 1)
+            assertEquals("one new article is not two", none, store.due())
+            store.grow("deal", 3, rule = "COPY")
+            assertEquals("more stations carrying one headline say nothing new", none, store.due())
+            store.grow("deal", 1)
+            assertEquals("two new articles, well short of double", listOf("deal"), store.due())
+            // Only U-11 keeps looking: under U-10 the same cluster waits until it has doubled.
+            assertEquals(none, store.due(definition("u10")))
+            store.grow("deal", 3, rule = "COPY")
+            assertEquals("16 members are double 8, copies and all, as that rule always counted", listOf("deal"), store.due(definition("u10")))
+        }
+        migratedStore().use { store ->
+            // Readings are spaced: a verdict an hour old waits, however much has arrived.
+            store.cluster("soon", firstMinutesAgo = 600, members = 8)
+            store.verdict("soon", members = 8, passed = false, at = hoursAgo(1), notYet = true)
+            store.grow("soon", 4)
+            assertEquals(none, store.due())
+            assertEquals("pipeline.gate_not_yet_hours sets the spacing", listOf("soon"), store.due(config("gate_not_yet_hours" to 1)))
+            // There is no count to run out: the act may come days after the first reading.
+            store.cluster("long", firstMinutesAgo = 3000, lastMinutesAgo = 10, members = 30)
+            for (h in listOf(40L, 30L, 20L, 7L)) store.verdict("long", members = 30, passed = false, at = hoursAgo(h), notYet = true)
+            store.grow("long", 2)
+            assertEquals(listOf("long"), store.due())
+        }
+        migratedStore().use { store ->
+            // It is the newest verdict's mark that counts: a cluster last rejected for another reason is not read on.
+            store.cluster("cooled", firstMinutesAgo = 3000, lastMinutesAgo = 10, members = 6)
+            store.verdict("cooled", members = 3, passed = false, at = hoursAgo(20), notYet = true)
+            store.verdict("cooled", members = 6, passed = false, at = hoursAgo(7))
+            store.grow("cooled", 2)
+            assertEquals(none, store.due())
+            // A rejection for any other reason keeps the old rule under U-11 too: once more, and only when doubled.
+            store.cluster("plain", firstMinutesAgo = 600, members = 3)
+            store.verdict("plain", members = 3, passed = false, at = hoursAgo(7))
+            store.grow("plain", 2)
+            assertEquals(none, store.due())
+            store.grow("plain", 1)
+            assertEquals(listOf("plain"), store.due())
+            // A single article that becomes two has doubled, which the old rule already read again.
+            store.cluster("one", firstMinutesAgo = 600, members = 1)
+            store.verdict("one", members = 1, passed = false, at = hoursAgo(7), notYet = true)
+            store.grow("one", 1)
+            assertEquals(listOf("one", "plain"), store.due())
+            // And once the act is reported and the cluster passes, it is never read again.
+            store.cluster("done", firstMinutesAgo = 600, members = 8)
+            store.verdict("done", members = 8, passed = false, at = hoursAgo(20), notYet = true)
+            store.verdict("done", members = 10, passed = true, at = hoursAgo(7))
+            store.grow("done", 5)
+            assertEquals(listOf("one", "plain"), store.due())
         }
     }
 }

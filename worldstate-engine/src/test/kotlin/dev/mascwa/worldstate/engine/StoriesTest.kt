@@ -294,7 +294,7 @@ class StoriesTest {
 
     // U-10: a first or pilot foreshadows, and a new normal is world detail; the gate's kind fixes the role.
     @Test
-    fun underU10AFirstOrPilotIsForeshadowingAndANewNormalIsWorldDetail() {
+    fun underTheOwnersDefinitionAFirstOrPilotIsForeshadowingAndANewNormalIsWorldDetail() {
         fun ctx(kind: ConsequenceKind?) = context().let { c ->
             StoryJob.Context(c.sources, c.storylines, c.candidates, c.limited, c.config, c.sourceTexts, c.extractor, kind)
         }
@@ -311,7 +311,7 @@ class StoriesTest {
     }
 
     @Test
-    fun underU10TheStoryIsGivenTheGatesReadingAndHeldToIt() {
+    fun underTheOwnersDefinitionTheStoryIsGivenTheGatesReadingAndHeldToIt() {
         migratedStore().use { store ->
             store.passed("c1", "TIER_1", "TIER_2")
             store.execute("INSERT INTO gate_kind (verdict_id, kind) SELECT id, 'FIRST_OR_PILOT' FROM gate_verdict WHERE cluster_id = 'c1'")
@@ -340,7 +340,7 @@ class StoriesTest {
     // DEV-13: production stays on specification 1.0's definition until the owner moves it. Its story job is given no
     // GATE and holds no draft to a kind, even where a verdict carries one.
     @Test
-    fun withoutU10TheStoryJobIgnoresTheGatesKind() {
+    fun withoutTheOwnersDefinitionTheStoryJobIgnoresTheGatesKind() {
         migratedStore().use { store ->
             store.passed("c1", "TIER_1", "TIER_2")
             store.execute("INSERT INTO gate_kind (verdict_id, kind) SELECT id, 'FIRST_OR_PILOT' FROM gate_verdict WHERE cluster_id = 'c1'")

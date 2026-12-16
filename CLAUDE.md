@@ -339,6 +339,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     needs a real completion.
   - **A shipped prompt version never changes** (like a shipped migration): its golden answers are kept
     under its name (LLM-10). A change to a prompt's text is a new version.
+  - **Golden labels are fixed before the prompt they score is run.** Whoever writes a prompt never labels
+    its set alone: two blind labelers work from the owner's words, and a row the owner reviewed changes only
+    on the owner's word.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
   - **Production runs hourly as a chain** (U-09, #486). `world-state-schedule.yml` on `main` calls
     `world-state.yml@claude/world-state` with `environment: production`, publishes to `world-state` and
@@ -357,11 +360,17 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     until its terms are read.
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
     the gate's golden set and its runner).
-  - **U-10 (2026-12-16): the gate judges consequence, not category** (DEV-13). `pipeline.gate_definition`
-    is `"u10"` on staging (`prompt.gate.v2`, `prompt.story.v2`); production stays on `"spec-1.0"` until the
-    owner moves it. On the draft labels v2 scores recall 0.83 and precision 0.56, and passes 26%.
-    - Waiting on the owner: the correction page (29 disagreements plus 10 agreements), then the pass band,
-      the story job's cap and order, and production's move.
+  - **U-10 and U-11 (2026-12-16): the gate judges consequence, and something has to have happened**
+    (DEV-13, DEV-14). `pipeline.gate_definition` is `"u11"` on staging (`prompt.gate.v3`, with
+    `prompt.story.v2`), and `"u10"` is v2. Production stays on `"spec-1.0"` until the owner moves it.
+    - v3 also marks each rejection that was "not yet". Those clusters are kept as possible evidence, and
+      such a cluster is read again as it grows. Routing them to forecast nodes is Phase 6 (the owner chose
+      "hold now, route later").
+    - Labels: the owner's five changes, plus seven flips that U-11's rules force on rows the owner had not
+      seen. 25 of 200 pass. `reviewed` stays false until the owner has seen the flips and ruled on 056, 069
+      and 074.
+    - Waiting on the owner: those rows, then the pass band, the story job's cap and order, and production's
+      move.
     - After that: the story golden sets and P2.7.
 
 ## Open items

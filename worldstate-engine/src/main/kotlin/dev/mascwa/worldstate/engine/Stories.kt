@@ -89,7 +89,7 @@ class StoryJob(
             val storylines = storylines(store)
             val candidates = candidates(store)
             // U-10: under the owner's definition the gate's kind travels with the cluster and can fix its role.
-            val gateKind = if (prompt === PROMPT_V2) gateKind(store, cluster) else null
+            val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
             val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000), gateKind)
             val sourceTexts = sources.flatMap { listOfNotNull(it.title, it.text) }
             val answer = client.ask(prompt, input) { o ->
@@ -224,8 +224,12 @@ class StoryJob(
                 .replace(ROLE_ANCHOR, "$ROLE_ANCHOR\n$GATE_RULE"),
         )
 
-        /** The story prompt that goes with the gate's definition: v2 under U-10, otherwise v1. */
-        fun prompt(config: EffectiveConfig): Prompt = if (GateJob.prompt(config) === GateJob.PROMPT_V2) PROMPT_V2 else PROMPT
+        /**
+         * The story prompt that goes with the gate's definition: v2 under the owner's definitions (U-10 and U-11),
+         * whose gate names a kind for every pass, and v1 under specification 1.0's. U-11's sixth kind needs no new
+         * story prompt: [GATE_RULE] sets a role for two kinds and leaves every other to the taxonomy.
+         */
+        fun prompt(config: EffectiveConfig): Prompt = if (config.gateDefinition().namesKinds) PROMPT_V2 else PROMPT
 
         /**
          * The kind the gate gave the cluster's newest passing verdict (U-10), or null when that verdict names none,

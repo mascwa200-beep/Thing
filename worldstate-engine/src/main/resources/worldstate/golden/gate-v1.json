@@ -1,7 +1,7 @@
 {
- "_about": "The gate's golden set (§21.2, TST-02): 200 clusters, each with the articles the gate reads (outlet, tier, time and title of the newest eight; headlines only, F-02) and the reference verdict. Drawn on 2026-12-13 from staging's state file: a seeded random sample (seed 20261213) of the 505 clusters the gate had judged by then. Re-labelled on 2026-12-16 under the owner's consequence definition (U-10, DECISIONS.md): for each batch of 50, two labelers working independently (Claude Code subagents, blind to every gate verdict and to each other) gave a verdict and a kind. They agreed on 198 of 200 verdicts and on 34 of 35 kinds, and Claude Code ruled the three splits, each noted. The labelers' brief was wider than the prompt that shipped: it described a first or pilot as 'the first, or an early, instance of a change that would be large if it spread, a local project or pilot included', and it listed speculation, lifestyle and advice, weather without structural consequence, single incidents and promotional press releases as never passing. The owner's own rules (a commitment must bind, a trend must be measured, a cluster must report a change) exclude those cases too, so the labels stand as a draft. 'kind' names why a world-changing cluster passes. 'note' gives the reasoning on close calls. 'reviewed' turns true once the owner has corrected the clusters where gate v2 and these labels disagree, plus ten random agreements.",
+ "_about": "The gate's golden set (§21.2, TST-02): 200 clusters, each with the articles the gate reads (outlet, tier, time and title of the newest eight; headlines only, F-02) and the reference verdict. Drawn on 2026-12-13 from staging's state file: a seeded random sample (seed 20261213) of the 505 clusters the gate had judged by then. History of the labels. (1) Re-labelled on 2026-12-16 under the owner's consequence definition (U-10): two blind labelers per batch of 50 agreed on 198 of 200 verdicts, and Claude Code ruled the splits. (2) The owner reviewed the 29 clusters where gate v2 and those labels disagreed, plus 10 seeded-random agreements, and changed five: 026, 027, 039 and 160 to not world-changing (the stopgap bill, which keeps things as they were), and 174 to world-changing (a change now). \"I'd leave the rest as labeled, including the close calls.\" (3) The same day the owner tightened the definition (U-11): something has to have happened; a national act passes only when it changes something; a new normal needs a concrete, observable change; a validated finding is a sixth kind. Those rules contradict some labels the owner had not seen. So the 62 clusters that these labels, gate v1 or gate v2 pass, plus 30 seeded-random others (seed 20261216), were labelled again from the owner's words alone by two blind labelers (Claude Code subagents, who saw no earlier label and no model answer) and by Claude Code. The two labelers agreed on 90 of the 92 verdicts. Where all three disagreed with a label the owner had not seen, the label flipped: 019, 033, 059, 061, 096, 120 and 157, all to not world-changing, each with its reason in 'note'. No row the owner reviewed was changed by this. Four rows where the three split are kept as labelled and say so in 'note': 056, 069, 074 and 114. These labels were committed before gate v3's answers existed. 'kind' names why a world-changing cluster passes. 'note' gives the reasoning on close calls and every change. The set carries no 'not_yet' labels yet: the labellers marked \"not yet\" by the form of the news (a proposal, a warning, analysis), and the prompt that shipped defines it by the act (the cluster would be world-changing once the act it reports had happened), so their marks would score the wrong question. 'reviewed' turns true once the owner has seen the seven rule-driven flips and ruled on the open rows.",
  "set": "gate-v1",
- "definition": "U-10",
+ "definition": "U-11",
  "reviewed": false,
  "cases": [
   {
@@ -299,9 +299,8 @@
   },
   {
    "id": "144ca78b-759e-47fd-afa9-32206b6f2ed0",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "Close call: this renews sanctions rather than imposing new ones, but it is a binding Security Council act that keeps the regime in force.",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 3: an extension of sanctions already in force keeps the status quo. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: Close call: this renews sanctions rather than imposing new ones, but it is a binding Security Council act that keeps the regime in force.",
    "articles": [
     {
      "outlet": "africanews.com",
@@ -412,9 +411,8 @@
   },
   {
    "id": "18c688bc-ca30-4b0e-adef-5f8b9dc75172",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "Close call: an analysis piece on a funding law that probably only keeps the status quo, but a law passed counts as a national act.",
+   "world_changing": false,
+   "note": "The owner's review (U-11): not world-changing. \"All four are the stopgap bill that avoided the government shutdown\", which keeps things as they were. The U-10 draft had passed it as a national act: Close call: an analysis piece on a funding law that probably only keeps the status quo, but a law passed counts as a national act.",
    "articles": [
     {
      "outlet": "morningstar.com",
@@ -426,9 +424,8 @@
   },
   {
    "id": "1908e7d4-b0f9-4d48-8489-ccaf4b559136",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "Close call: the funding law probably only keeps the status quo, but a law passed counts as a national act.",
+   "world_changing": false,
+   "note": "The owner's review (U-11): not world-changing. \"All four are the stopgap bill that avoided the government shutdown\", which keeps things as they were. The U-10 draft had passed it as a national act: Close call: the funding law probably only keeps the status quo, but a law passed counts as a national act.",
    "articles": [
     {
      "outlet": "wcvb.com",
@@ -551,9 +548,8 @@
   },
   {
    "id": "1cf84d15-5eac-4db1-8abc-1bdbd8635e22",
-   "world_changing": true,
-   "kind": "BINDING_COMMITMENT",
-   "note": "A concluded deal with its signing date set by the White House: 'a date set' is U-10's own example (labelers agreed it passes; kind ruled by Claude Code).",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 1: the deal is to be signed, and the signing has not happened. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: A concluded deal with its signing date set by the White House: 'a date set' is U-10's own example (labelers agreed it passes; kind ruled by Claude Code).",
    "articles": [
     {
      "outlet": "business-standard.com",
@@ -669,9 +665,8 @@
   },
   {
    "id": "2a729185-1c6d-4b0d-904a-c272fbec95b6",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "Close call: a winners-and-losers analysis of a funding law that keeps the status quo, but a law passed counts as a national act.",
+   "world_changing": false,
+   "note": "The owner's review (U-11): not world-changing. \"All four are the stopgap bill that avoided the government shutdown\", which keeps things as they were. The U-10 draft had passed it as a national act: Close call: a winners-and-losers analysis of a funding law that keeps the status quo, but a law passed counts as a national act.",
    "articles": [
     {
      "outlet": "aol.com",
@@ -1024,7 +1019,7 @@
    "id": "4d7a4810-e434-41dd-9f13-eed93776ccbb",
    "world_changing": true,
    "kind": "CHANGE_NOW",
-   "note": "An announced export-licence rule counts as national policy adopted.",
+   "note": "Open under U-11: two blind labelers read \"US to require\" as a rule announced, so not yet (both with low confidence); Claude Code reads a requirement imposed. Kept as labelled until the owner rules. Earlier note: An announced export-licence rule counts as national policy adopted.",
    "articles": [
     {
      "outlet": "taipeitimes.com",
@@ -1072,9 +1067,8 @@
   },
   {
    "id": "530c12f0-d410-4979-9c7e-b8108ea92d34",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "Temporary holiday truce, but Ukraine's backing means a ceasefire agreed.",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 1: backing a proposal while a swap nears is not the act itself. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: Temporary holiday truce, but Ukraine's backing means a ceasefire agreed.",
    "articles": [
     {
      "outlet": "dailytimes.com.pk",
@@ -1129,9 +1123,8 @@
   },
   {
    "id": "54dc4c15-b5d6-440f-a44c-23d5235f3169",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "A stopgap that keeps funding as is, but a national law signed with a March deadline.",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 3: the stopgap bill keeps the status quo, as the owner ruled of the same bill in four other clusters. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: A stopgap that keeps funding as is, but a national law signed with a March deadline.",
    "articles": [
     {
      "outlet": "ibtimes.com",
@@ -1278,7 +1271,7 @@
    "id": "60e8d8f9-361e-4d85-ae2d-494378acd0b3",
    "world_changing": true,
    "kind": "CHANGE_NOW",
-   "note": "Single tier-3 source, but it reports a ceasefire agreement reached.",
+   "note": "Open under U-11: two blind labelers read this as the holiday ceasefire still proposed, so not yet (both with low confidence); Claude Code reads \"agreement reached\" as the act. Kept as labelled until the owner rules. Earlier note: Single tier-3 source, but it reports a ceasefire agreement reached.",
    "articles": [
     {
      "outlet": "almontasaf.net",
@@ -1385,7 +1378,7 @@
    "id": "652d113c-c9e8-4393-bb3e-4b9ddef27caf",
    "world_changing": true,
    "kind": "CHANGE_NOW",
-   "note": "Temporary holiday truces, but a ceasefire and prisoner swap agreed.",
+   "note": "Open under U-11: two blind labelers read this as the holiday ceasefire still proposed, partly on Trump's word, so not yet (both with low confidence); Claude Code reads \"agree\" as the act. Kept as labelled until the owner rules. Earlier note: Temporary holiday truces, but a ceasefire and prisoner swap agreed.",
    "articles": [
     {
      "outlet": "manilatimes.net",
@@ -1698,9 +1691,8 @@
   },
   {
    "id": "89dd1ae9-528b-4de2-b5b5-a65d68f4cd4e",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "Local angle on the same stopgap law the Senate passed.",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 3: a vote for the same stopgap (a continuing resolution), which keeps the status quo. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: Local angle on the same stopgap law the Senate passed.",
    "articles": [
     {
      "outlet": "wgmd.com",
@@ -2014,7 +2006,7 @@
    "id": "9ed0f410-75cc-418c-b3ff-a20e3b47d07a",
    "world_changing": true,
    "kind": "MEASURED_TREND",
-   "note": "A measured share of speculative data-center projects; the hit to power bills is still a risk.",
+   "note": "Close under U-11: one blind labeler read the figure as a warned risk, so not yet; the other and Claude Code read a measured trend. Kept as labelled. Earlier note: A measured share of speculative data-center projects; the hit to power bills is still a risk.",
    "articles": [
     {
      "outlet": "tomshardware.com",
@@ -2136,9 +2128,8 @@
   },
   {
    "id": "a7466042-8ae2-4139-abaa-5cc3f76a0b1f",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "An executive order passes as a national act, though an extra holiday is of modest consequence.",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 3: the order is a one-off gift to federal workers, and the headlines name nothing it changes. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: An executive order passes as a national act, though an extra holiday is of modest consequence.",
    "articles": [
     {
      "outlet": "thenews.com.pk",
@@ -2782,9 +2773,8 @@
   },
   {
    "id": "d110859b-8b1b-472d-aba5-5fcd3ed555ea",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "A national DOJ act that enables census exclusion, though the exclusion itself is still to come.",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 1: the opinion clears a path, and the exclusion itself has not happened. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: A national DOJ act that enables census exclusion, though the exclusion itself is still to come.",
    "articles": [
     {
      "outlet": "westhawaiitoday.com",
@@ -2821,9 +2811,8 @@
   },
   {
    "id": "d3606a6b-f9c9-4513-af98-e161e1d44469",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "A stopgap funding law mostly keeps the status quo, but a signed national law passes by rule.",
+   "world_changing": false,
+   "note": "The owner's review (U-11): not world-changing. \"All four are the stopgap bill that avoided the government shutdown\", which keeps things as they were. The U-10 draft had passed it as a national act: A stopgap funding law mostly keeps the status quo, but a signed national law passes by rule.",
    "articles": [
     {
      "outlet": "gdnonline.com",
@@ -3053,8 +3042,9 @@
   },
   {
    "id": "e80818cd-8968-4906-a839-a62fd2b977ae",
-   "world_changing": false,
-   "note": "One attack's outage across five states, with no lasting change reported.",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "The owner's review (U-11): world-changing, a change now. \"Five states' payment systems going offline is the same kind of event as 049, where unemployment sites in seventeen states went offline\". The U-10 draft had rejected it: One attack's outage across five states, with no lasting change reported.",
    "articles": [
     {
      "outlet": "redstate.com",

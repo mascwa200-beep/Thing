@@ -55,10 +55,12 @@ class RetentionCleanup : Job {
                     "DELETE FROM review_task WHERE cluster_id NOT IN (SELECT id FROM event_cluster)",
                 ).toLong(),
                 // A cluster the clean-up removed takes its gate verdicts with it, and each verdict its consequence
-                // kind (V8). The kinds go first, because each one references its verdict and foreign keys are on.
-                "gate_verdicts" to store.execute(
-                    "DELETE FROM gate_kind WHERE verdict_id IN (SELECT id FROM gate_verdict WHERE cluster_id NOT IN (SELECT id FROM event_cluster))",
-                ).let {
+                // kind (V8) and its not-yet mark (V9). Those go first, because each one references its verdict and
+                // foreign keys are on.
+                "gate_verdicts" to run {
+                    val gone = "SELECT id FROM gate_verdict WHERE cluster_id NOT IN (SELECT id FROM event_cluster)"
+                    store.execute("DELETE FROM gate_kind WHERE verdict_id IN ($gone)")
+                    store.execute("DELETE FROM gate_not_yet WHERE verdict_id IN ($gone)")
                     store.execute("DELETE FROM gate_verdict WHERE cluster_id NOT IN (SELECT id FROM event_cluster)").toLong()
                 },
                 "model_calls" to store.execute(

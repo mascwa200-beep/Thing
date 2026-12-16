@@ -128,6 +128,8 @@ class RetentionTest {
             }
             // U-10's kinds (V8) sit beside their verdicts, and go with them.
             store.execute("INSERT INTO gate_kind (verdict_id, kind) SELECT id, 'NEW_NORMAL' FROM gate_verdict")
+            // So do U-11's not-yet marks (V9).
+            store.execute("INSERT INTO gate_not_yet (verdict_id) SELECT id FROM gate_verdict")
             val record = cleanup(store)
             assertEquals(1L, record.counts["gate_verdicts"])
             assertEquals(listOf("kept"), store.query("SELECT cluster_id FROM gate_verdict") { it.getString(1) })
@@ -136,6 +138,12 @@ class RetentionTest {
                 store.query("SELECT g.cluster_id FROM gate_kind k JOIN gate_verdict g ON g.id = k.verdict_id") { it.getString(1) },
             )
             assertEquals("no kind outlives its verdict", 1L, store.long("SELECT COUNT(*) FROM gate_kind"))
+            assertEquals(
+                "no mark outlives its verdict",
+                listOf("kept"),
+                store.query("SELECT g.cluster_id FROM gate_not_yet n JOIN gate_verdict g ON g.id = n.verdict_id") { it.getString(1) },
+            )
+            assertEquals(1L, store.long("SELECT COUNT(*) FROM gate_not_yet"))
         }
     }
 

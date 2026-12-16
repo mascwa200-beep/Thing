@@ -376,8 +376,34 @@ object Migrations {
         down = listOf("DROP TABLE golden_detail", "DROP TABLE gate_kind"),
     )
 
+    /**
+     * U-11 (DEV-14): which rejections were "nothing has happened yet". The owner keeps those clusters as possible
+     * evidence for a forecast node, and the gate reads such a cluster again as it grows. One row marks a verdict, or
+     * a golden answer, that said so; no row means it did not, or that its prompt never asked. Side tables, for V8's
+     * reason.
+     */
+    private val V9 = Migration(
+        version = 9,
+        name = "gate_not_yet",
+        up = listOf(
+            """
+            CREATE TABLE gate_not_yet (
+              verdict_id  INTEGER PRIMARY KEY REFERENCES gate_verdict(id)
+            )
+            """,
+            """
+            CREATE TABLE golden_not_yet (
+              run_id   INTEGER NOT NULL REFERENCES golden_run(id),
+              case_id  TEXT NOT NULL,
+              PRIMARY KEY (run_id, case_id)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE golden_not_yet", "DROP TABLE gate_not_yet"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9)
 
     val LATEST: Int get() = ALL.last().version
 

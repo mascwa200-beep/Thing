@@ -113,7 +113,8 @@ class Cli(
                 IngestSummary.lines(store).forEach { out.println(it) }
                 ClusterSummary.lines(store).forEach { out.println(it) }
                 out.println(GateJob.summary(store, config, Instant.now(clock)))
-                val golden = listOfNotNull(GoldenGateJob.summary(store, config, GoldenGateJob.load()))
+                // The bundled set is read only where golden sets run: a fault in that file must never stop a run elsewhere.
+                val golden = listOfNotNull(GoldenGateJob.summary(store, config, if (GoldenGateJob.enabled(config)) GoldenGateJob.load() else null))
                 golden.forEach { out.println(GoldenGateJob.line(it)) }
                 // The run's one time, carried by every payload it publishes (see HealthRun.build).
                 val runAt = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS)

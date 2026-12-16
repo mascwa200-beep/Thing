@@ -44,8 +44,8 @@ class GoldenTest {
         (1..n).map { i -> GateCase("c$i", listOf(GateArticle("outlet$i.example", "TIER_2", "2026-12-13T08:00:00Z", "Title of c$i")), positive(i)) },
     )
 
-    /** A model that gives every cluster in the request a verdict; those [passing] names pass. */
-    private fun answering(passing: Set<String>) = FakeTransport { call ->
+    /** A model that gives every cluster in the request a verdict; those [passing] names pass, and those [notYet] names fail as "not yet". */
+    private fun answering(passing: Set<String>, notYet: Set<String> = emptySet()) = FakeTransport { call ->
         val user = Json.parseToJsonElement(call.body!!.toString(Charsets.UTF_8)).jsonObject["messages"]!!.jsonArray[1]
             .jsonObject["content"]!!.jsonPrimitive.content
         val clusters = Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject["CLUSTERS"]!!.jsonArray
@@ -55,6 +55,7 @@ class GoldenTest {
                 add(buildJsonObject {
                     put("cluster_id", id); put("is_world_changing", id in passing); put("confidence", "MEDIUM")
                     put("consequence_kind", if (id in passing) "CHANGE_NOW" else null)
+                    put("not_yet", id in notYet)
                     put("reason", "One sentence."); put("suggested_system", "POWER_GOVERNANCE")
                     put("looks_tectonic", false); put("is_opinion", false)
                 })
@@ -85,6 +86,8 @@ class GoldenTest {
         assertTrue(set.cases.flatMap { it.articles }.all { it.title!!.length < 300 && '\n' !in it.title!! })
         // A real sample of the stream holds both kinds.
         assertTrue(set.cases.count { it.worldChanging } in 1 until 200)
+        // Under the owner's definition every world-changing case says why it passes.
+        assertTrue(set.cases.filter { it.worldChanging }.all { it.kind != null })
     }
 
     @Test
@@ -100,7 +103,18 @@ class GoldenTest {
             doc(ok.replace(",\"title\":\"A title\"", "")),
             doc(ok.replace("[$article]", "[" + List(9) { article }.joinToString(",") + "]")),
             doc(ok, reviewed = "\"no\""),
+            // A kind is one of the gate's, and belongs to a world-changing case only. "Not yet" is true or false,
+            // and never true of a world-changing case.
+            doc(ok.replace("true,", "true,\"kind\":\"VIBES\",")),
+            doc(ok.replace("true,", "true,\"kind\":7,")),
+            doc(ok.replace("true,", "false,\"kind\":\"NEW_NORMAL\",")),
+            doc(ok.replace("true,", "true,\"not_yet\":true,")),
+            doc(ok.replace("true,", "false,\"not_yet\":\"true\",")),
         )
+        val labelled = GateSet.parse(doc(ok.replace("true,", "true,\"kind\":\"VALIDATED_FINDING\",") + "," +
+            ok.replace("\"a\"", "\"b\"").replace("true,", "false,\"not_yet\":true,")))
+        assertEquals(listOf(ConsequenceKind.VALIDATED_FINDING, null), labelled.cases.map { it.kind })
+        assertEquals(listOf(null, true), labelled.cases.map { it.notYet })
         for (text in bad) assertThrows(text, IllegalArgumentException::class.java) { GateSet.parse(text) }
     }
 
@@ -226,7 +240,7 @@ class GoldenTest {
             assertEquals(listOf(3, 0, 1, 8), counts(s))
             assertTrue(s.meets)
             assertEquals(
-                "golden test-set (owner-reviewed reference): prompt.gate.v2 on ${s.model}, 12 of 12 answered: " +
+                "golden test-set (owner-reviewed reference): prompt.gate.v3 on ${s.model}, 12 of 12 answered: " +
                     "precision 1.00 (target 0.80), recall 0.75 (target 0.70), meets both targets.",
                 GoldenGateJob.line(s),
             )
@@ -239,28 +253,30 @@ class GoldenTest {
         }
     }
 
-    // U-10: the set measures the definition the gate runs, each definition is a run of its own, and each answer's kind
-    // and reason are kept for the reviewer.
+    // U-10, U-11: the set measures the definition the gate runs, each definition is a run of its own, and each answer's
+    // kind, reason and not-yet mark are kept for the reviewer.
     @Test
     fun theSetRunsTheGatesOwnDefinitionAndKeepsEachKindAndReason() {
         migratedStore().use { store ->
-            val net = answering(setOf("c4", "c8", "c12"))
+            val net = answering(setOf("c4", "c8", "c12"), notYet = setOf("c1", "c2"))
             golden(store, net, set(12))
-            assertEquals("prompt.gate.v2", GoldenGateJob.summary(store, config(), set(12))!!.prompt)
+            assertEquals("prompt.gate.v3", GoldenGateJob.summary(store, config(), set(12))!!.prompt)
+            assertEquals(listOf("c1", "c2"), store.query("SELECT case_id FROM golden_not_yet ORDER BY case_id") { it.getString(1) })
             assertEquals(
                 listOf("c12", "c4", "c8"),
                 store.query("SELECT case_id FROM golden_detail WHERE kind = 'CHANGE_NOW' ORDER BY case_id") { it.getString(1) },
             )
             assertEquals("every answer keeps its reason", 12L, store.long("SELECT COUNT(*) FROM golden_detail WHERE reason = 'One sentence.'"))
-            // What was asked, and not only what was recorded: both requests carry U-10's task.
-            assertTrue(net.calls.all { it.body!!.toString(Charsets.UTF_8).contains("consequence_kind") })
+            // What was asked, and not only what was recorded: both requests carry U-11's task.
+            assertTrue(net.calls.all { it.body!!.toString(Charsets.UTF_8).contains("Something has to have happened") })
             val specOne = config(specOne = true)
             assertEquals("prompt.gate.v1", GoldenGateJob.summary(store, specOne, set(12))!!.prompt)
             assertEquals("the first prompt is a run of its own", 0, GoldenGateJob.summary(store, specOne, set(12))!!.answered)
             golden(store, net, set(12), specOne)
             assertEquals(4, net.calls.size)
             assertTrue("the first prompt's requests carry its own task", net.calls.drop(2).none { it.body!!.toString(Charsets.UTF_8).contains("consequence_kind") })
-            assertEquals(listOf("prompt.gate.v1", "prompt.gate.v2"), store.query("SELECT DISTINCT prompt FROM model_call ORDER BY prompt") { it.getString(1) })
+            assertEquals(listOf("prompt.gate.v1", "prompt.gate.v3"), store.query("SELECT DISTINCT prompt FROM model_call ORDER BY prompt") { it.getString(1) })
+            assertEquals("the first prompt never asks about not yet", 2L, store.long("SELECT COUNT(*) FROM golden_not_yet"))
             assertEquals("the first prompt keeps its reasons too", 24L, store.long("SELECT COUNT(*) FROM golden_detail WHERE reason = 'One sentence.'"))
             assertEquals("the first prompt names no kind", 3L, store.long("SELECT COUNT(*) FROM golden_detail WHERE kind IS NOT NULL"))
         }

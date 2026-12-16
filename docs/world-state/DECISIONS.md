@@ -31,6 +31,7 @@ Entries are append-only. A decision that is reversed gets a new entry saying so,
 | U-08 | 2026-12-13 | "It doesn't do the whole futures thing yet or the prediction thing yet and just exists as another way of reporting the news. As far as I'm concerned it isn't even done or close to done." Then, asked how to go on: the build order, **"Keep the spec's order"**; approving proposed futures, **"Let the algorithm decide"**; the development seeds, **"Only real futures"**. | The phases are built in the specification's order, each one completely, with Phase 2 next. From Phase 6, a proposed future that passes every check goes live on its own (D-10 set off in `owner.json`), and the console can retire it. The Appendix D seed futures are test fixtures only: never activated in a published environment and never shown on the phone (FUT-29). |
 | U-09 | 2026-12-13 | Production's hourly schedule had never fired, so the owner was asked how production should run hourly: **"GitHub-only chain"**. (Earlier the same day, asked how to fix the schedule, the owner had chosen **"Edit the schedule file"**: #485, merged without the skip marker, made no difference.) | Each production run starts the next. `world-state-schedule.yml` on `main` gains a `next` job (#486) that waits on the `world-state-hourly` environment's 55-minute wait timer, which holds no machine, then dispatches the workflow again. It runs whether production passed or failed. It starts nothing while a newer run is active, so there is never a second chain. It starts nothing if its run is under 40 minutes old, so a missing timer stops the chain instead of running it back to back. The `schedule:` stays as a backstop. `WORLD_STATE_ENABLED=false` ends the chain, and a manual dispatch starts it. The owner adds the environment in Settings, because this session's proxy refuses GitHub's environments API. |
 | U-10 | 2026-12-16 | Asked how to tune the gate (21% pass rate, above §9.5's band), the owner refused to cut local projects, funding pledges, trend pieces and statements, "some of those are what I want in the feed", because the owner's idea of world-changing is broader than §9.5. "Rewrite the gate to judge consequence instead of category. A cluster passes if it plausibly changes how people live, work, are governed or relate to each other, either now or as an early sign of something bigger." The owner's list: firsts and pilots pass, a local project included, if it is the first or an early instance of a change that would be large if it spread (role FORESHADOWING); new normals pass, an everyday or local change showing a bigger shift becoming routine (role WORLD DETAIL); commitments pass only if they bind an institution (money appropriated, a policy adopted, a date set), and goals, opinions and PR do not; trends pass only on measured data showing the shift, not anecdotes; national acts, which the gate misses today, pass. Gossip, sports, routine crime, routine market moves and rumours stay out. "Don't loosen TURNING_POINT or the corroboration rules. Hindsight re-tagging can promote small stories later." The owner's steps: gate v2; the 200 labels re-drafted under it, and the set re-run in staging; a correction page of the disagreements (at most 30) plus 10 random agreements; the new pass rate and its daily cost before any new band; this record, and §9.5 updated. | `prompt.gate.v2` judges consequence and names each pass's kind (DEV-13). `docs/world-state/spec.txt` §9.5 is amended to this definition; the PDF keeps version 1.0. §9.5 as it stood: "Include events that change, or plausibly begin to change, a structural part of how people live, work, are governed or relate: laws and regulations; court rulings with broad effect; technologies deployed or adopted at scale; institutional changes (new agencies, bans, dominant mergers); labor-market shifts; infrastructure changes; scientific results with credible validation and plausible broad consequences; measurable social shifts in official statistics; changes in alliances, treaties or borders; structural climate and environment changes (policy, insurance markets, migration); public-health system changes. Exclude celebrity and entertainment gossip; sports results; routine crime; weather without structural consequences; routine market moves; product launches without adoption evidence; opinion; lifestyle; single incidents without systemic implications; rumors." The band (5 to 20%) stays until the owner sets a new one. |
+| U-11 | 2026-12-16 | After reviewing gate v2's golden set, the owner asked for six changes "as gate v3". "1. Something has to have happened. v2 passes clusters about big subjects where nothing has happened yet: deals nearing, proposals, intentions, threats, warnings, analysis, explainers and press releases. None of these pass until the act itself happens. 2. Don't throw them away. When a rejected cluster bears on an active forecast node (a deal nearing, a ceasefire proposed, a rule announced), send it to the evidence step as evidence for that node without making it a story. Prefilter by similarity to node statements so this stays cheap, and tell me what it costs per day. 3. National acts pass only when they change something. Stopgaps and extensions that keep the status quo don't. My earlier 'national acts should pass' was too blunt. 4. New normal needs a concrete, observable change (a plant running, lanes painted, a rule in use). 'More people are doing X' is a trend and needs measured data. 5. Add a sixth kind, Validated finding: a peer-reviewed or replicated result with broad consequences. Modelled estimates and single unreviewed studies don't pass. 6. Clustering splits single events. The shutdown bill is in four clusters (026, 027, 039, 160), the India-Canada deal in four (046, 048, 055, 184) and the holiday ceasefire proposal in two (110, 167). Check how often one event gets split, fix the merge rule, and add a split check to the Phase 1 clustering test." Then: "re-score v3 against my corrected labels and show me precision, recall and the pass rate." The corrections came in the same message, because the review page had saved no answers. 026, 027, 039 and 160 go to Not: "All four are the stopgap bill that avoided the government shutdown." 174 goes to World-changing, as a change now: "Five states' payment systems going offline is the same kind of event as 049". "I'd leave the rest as labeled, including the close calls. 071 and 083 meet your rules: a solar plant that's now running, and an unemployment figure backed by data. 101 and 153 don't: one is a threat and the other is construction just starting." The review's reading of gate v2: "It passes 52 of 200 clusters, which is 26% and above your 5–20% target. Only 56% of what it passes is correct (the target is 80%). Of its 23 wrong passes, 15 have the same flaw: nothing has actually happened yet." And its yardstick for v3: "After those five changes, the labels pass 32 clusters (16%), so a gate that agreed with them would land inside your target. In this sample, a gate that also rejected those 15 'nothing happened yet' clusters and the signed stopgap would pass 36 clusters (18%) and be right 81% of the time. That meets both targets." Asked the same day how to handle point 2 while forecast nodes do not exist (they are Phase 6, and U-08 keeps the spec's order), the owner chose **"Hold now, route later"**: v3 marks these clusters, the state keeps them for 14 days, the prefilter is built and costed now, and routing switches on when Phase 6 builds forecast nodes. | `prompt.gate.v3`, behind `"u11"`, carries points 1, 3, 4 and 5, and marks each rejection that was "not yet" (DEV-14). Point 2: a rejected cluster stays in the state for 14 days like any other, and one marked "not yet" is read again as it grows. The similarity prefilter and its daily cost follow in the same arc and are recorded under DEV-14. Routing starts when Phase 6 builds forecast nodes. Point 6 is built next, as DEV-15. `docs/world-state/spec.txt` §9.5 and §9.10 are amended; the PDF keeps version 1.0. §9.5 as U-10 left it, where U-11 changes it: "A change now: national acts (laws, executive orders, broad rulings, adopted policies, deals concluded, sanctions imposed, governments formed or falling), even when one is also a first; deployments at scale; institutional changes; agreed ceasefires; structural crises; validated science with broad consequences." and "A new normal: an everyday or local change that shows a bigger shift becoming routine. Its story's plot role is WORLD DETAIL." It had no paragraph on something having to have happened, and no sixth kind. Production stays on specification 1.0's gate until the owner moves it. The band (5 to 20%) stays until the owner sets a new one. |
 
 ---
 
@@ -558,6 +559,119 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Not yet:** a new pass band, the story job's per-run cap, and production's move to v2. The owner decides
   all three, with the numbers in front of them.
 
+### DEV-14 · 2026-12-16 · §9.5, §9.10, §14.3, LLM-10 (Phase 2: gate v3, U-11 points 1 and 3 to 5, and point 2's hold)
+- **A third value of the same switch.** `pipeline.gate_definition`:
+  - `"u11"` (in `staging.json`) runs the owner's definition as U-11 tightened it;
+  - `"u10"` still runs U-10's, and `"spec-1.0"`, or absent (production), runs specification 1.0's;
+  - any other value, of any type, is still refused as the configuration is read.
+- **`prompt.gate.v3`** is v2 with four changes, each in the owner's words. v1 and v2 are not edited.
+  - Something has to have happened. However big its subject, a cluster is not world-changing while nothing
+    has happened yet: for example a deal that is nearing, a proposal, an intention, a threat, a warning,
+    analysis, an explainer or a press release. None of these passes until the act itself happens.
+  - A national act is world-changing only when it changes something. One that keeps the status quo, such as a
+    stopgap or an extension, is not.
+  - A new normal needs a concrete, observable change (a plant running, lanes painted, a rule in use). "More
+    people are doing X" is a trend, and needs measured data.
+  - `VALIDATED_FINDING` is a sixth kind: a peer-reviewed or replicated result with broad consequences.
+    Modelled estimates and single unreviewed studies are not validated findings. Validated science leaves
+    `CHANGE_NOW`.
+- **One sentence is the engine's, not the owner's.** U-10 lets a commitment pass on "a date set", and U-11
+  rejects "an intention". A signing announced for next week is both. The prompt says: "The binding act must
+  itself have happened: an announcement that it will happen is an intention."
+  - U-11 is the later word, and it lists "a rule announced" among the clusters it rejects.
+  - Two blind labelers, given both sets of the owner's words, read row 033 ("Trump to sign trade deal with
+    Vietnam during G20 summit") the same way.
+  - It is the owner's to overrule. A prompt cannot be edited once shipped, so that would be v4.
+- **What the answer must hold.** Under `u11` every verdict says `not_yet`: true when the cluster would be
+  world-changing once the act it reports had happened, and is rejected only because it has not (a deal
+  nearing, a ceasefire proposed, a rule announced).
+  - Analysis of an act that has happened, a weather warning and a press release are rejected, but they are
+    not "not yet".
+  - The answer is refused if `not_yet` is missing, or true on a pass. v2's reader refuses the sixth kind,
+    which its prompt never lists.
+- **The story prompt stays v2.** Its role rule sets a role for a first or pilot and for a new normal, and
+  leaves every other kind to the taxonomy, so the sixth kind needs no new text. The story job now picks its
+  prompt, and whether it reads the gate's kind, from the definition. Before, it compared prompt objects,
+  and would have fallen back to `prompt.story.v1` under any gate prompt but v2.
+- **Looking again.** "None of these pass until the act itself happens", and the act's own reports can join
+  the cluster that was waiting for it, days later. Until now a rejected cluster was read once more, and only
+  if it doubled.
+  - Under `u11`, a cluster whose newest verdict is "not yet" is read again when it has gained two articles
+    that are not copies since that verdict, and the verdict is six hours old
+    (`pipeline.gate_not_yet_hours`).
+  - There is no count to run out. The spacing bounds the cost to four readings a day for a cluster that
+    keeps growing, and the ticker's 72-hour window ends it.
+  - Copies do not count: one headline carried by more stations says nothing new. In the golden set, 26 of
+    the 54 clusters with two or more articles hold only copies of one headline.
+  - Any other rejection keeps the old rule, under every definition.
+- **Counting under `u11`.** Because a cluster can now be read several times, `u11`'s pass rate and its gate
+  line count clusters, each by its newest verdict of the day. §9.5's band is a share of clusters. The earlier
+  definitions count verdicts, as they always did, so production's numbers are unchanged.
+- **Kept, not thrown away (point 2; the owner chose "Hold now, route later").**
+  - The owner's rule is said of "a rejected cluster", so every rejected cluster is a candidate, not only
+    those marked "not yet". The signed stopgap bill is rejected under point 3, and it bears on any node about
+    a shutdown.
+  - Every cluster, rejected or not, stays in the state for `pipeline.retention_days` (14). That is what the
+    owner was told when choosing.
+  - Migration V9 adds `gate_not_yet` beside each verdict and `golden_not_yet` beside each golden answer. A row
+    marks an answer that said "not yet". They are side tables, for V8's reason. Retention removes a mark with
+    its verdict.
+  - Nothing is routed yet: forecast nodes and the evidence step are Phase 6 (U-08). The spec's `evidence`
+    table already allows a row with no story. It has no column that names a cluster, which Phase 6 will add.
+  - The similarity prefilter and its measured daily cost follow in this arc, and are recorded here.
+- **The golden file is read more strictly, and only where it is used.** A case's `kind` must be one of the
+  gate's and belongs to a world-changing case only, and `not_yet` is true or false and never true of a
+  world-changing case. The set's score is still on the verdict alone (§21.2). The run's summary reads the
+  bundled file only where golden sets run, so a fault in it can never stop a production run.
+- **The labels the set is scored on** (`golden/gate-v1.json`, now `definition: "U-11"`).
+  - The owner's five changes stand as given: 026, 027, 039 and 160 are not world-changing, and 174 is. So
+    does every other row the owner saw on the review page (39 rows).
+  - U-11's rules contradict some labels the owner had not seen. So every row that could pass was labelled
+    again: the 62 clusters that the labels, gate v1 or gate v2 pass, plus 30 seeded-random others. Two blind
+    labelers worked from the owner's words alone, with no earlier label and no model answer, and Claude Code
+    labelled the same rows before reading theirs. The two labelers agreed on 90 of the 92 verdicts.
+  - Where all three disagreed with a label the owner had not seen, the label flipped. Seven did, all to not
+    world-changing: 019 (a sanctions extension), 061 and 096 (the same stopgap bill), 120 (an order that
+    changes nothing lasting), and 033, 059 and 157 (the act has not happened).
+  - Four rows where the three split are kept as labelled and listed for the owner: 056 ("US to require"
+    export licences), 069 and 074 (the holiday ceasefire "agreed"), and 114. On the first three, both
+    labelers said "not yet" with low confidence and Claude Code said the act had happened.
+  - 25 of the 200 pass (12.5%).
+  - The set carries no "not yet" labels. The labelers marked "not yet" by the form of the news, and the
+    prompt that shipped defines it by the act, so their marks would score the wrong question.
+  - The labels were committed with the prompt, before any v3 answer existed. `reviewed` stays false until
+    the owner has seen the seven flips and ruled on the open rows.
+  - Against these labels the stored answers score: gate v1 precision 0.43 and recall 0.64 (37 passes); gate
+    v2 precision 0.42 and recall 0.88 (52 passes). Against the owner's five changes alone, v2 scores 0.56
+    and 0.91, which is the review's own figure (29 right of 52).
+- **How it was checked.**
+  - The engine suite is 263 tests. 32 rule-break cases were each seen to fail: 21 before the review and 11 for
+    what changed after it.
+  - One reviewer read the uncommitted change against the owner's words and for correctness, before the push,
+    because a shipped prompt cannot be edited. It raised 13 points and verified 17 things as right, among
+    them that v1 and v2 are byte for byte untouched and that production's behaviour is unchanged. What
+    changed because of it:
+    - the national-acts sentence could be read as "a law passed is a change", which would have passed the
+      stopgap bill again; the condition now has a sentence of its own;
+    - "not yet" was defined by the form of the news and is now defined by the act;
+    - the sixth kind's exclusion read as a rule for every kind, which would have failed the unemployment
+      figure the owner passed (083); it now speaks of validated findings only;
+    - the commitment sentence above;
+    - "about a big subject" and a closed list of eight forms became "however big its subject" and "for
+      example";
+    - the re-read rule had three readings to spend, counted copies, and could be used up within hours; it is
+      now the rule above;
+    - the rate and the line counted verdicts, so each re-reading would have added a rejection;
+    - this record said the prefilter was built, and it was not yet.
+  - Two things have no test that fails without them, and are noted here instead: the story job reading the
+    gate's kind by definition (today both of the owner's definitions use the same story prompt), and the
+    guard around reading the bundled file.
+- **What the set cannot show.** It holds no cluster of the sixth kind: its science headlines are all
+  rejected. So this re-score does not measure point 5. And science that is not a published result (a
+  demonstration, a mission) no longer has a named place in `CHANGE_NOW`.
+- **Not yet:** the prefilter and its cost (this arc); point 6 (DEV-15); the owner's ruling on the open rows
+  and on the commitment sentence; a pass band; production's move.
+
 ---
 
 ## Log (append-only, newest last)
@@ -593,3 +707,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-15 | Phase 1's done-when is met, and production's `ingestion` flag goes on (G-09). The 48 hours from 21:29 UTC on 12-13 held 50 runs, all passed: 48 from the chain and 2 late scheduled runs that the newer-run guard absorbed. The longest gap was 66 minutes and the median 59. Inside those runs, each job ran OK every hour, with 0 failed job runs (Guardian and the golden runner are skipped in production by design). The spot-check found 100 of 100 clusters grouped right. After 50 runs, production's state holds no duplicate articles, cluster memberships, stories, story sources or gate verdicts. The tests behind that include `IngestTest.aRerunReadsOnlyNewFilesAndStoresNothingTwice` and `StoreTest.migratingTwiceDoesNothingTheSecondTime`. The detail is in `docs/history/2026-12-15-world-state-phase-1.md`. The same day the gate passed 21.2% (372 of 1,755), above §9.5's band, which is Phase 2's work. |
 | 2026-12-16 | U-10 recorded: the owner redefined world-changing by consequence, not category, and set five steps. Step 1 is built behind `pipeline.gate_definition` (DEV-13): `prompt.gate.v2` with five kinds, `prompt.story.v2` with the role rule, and migration V8. Staging runs it, and production stays on the first prompt. Step 2's labels: the 200 clusters were re-drafted by two labelers per batch, blind to every gate verdict and to each other. They agreed on 198 of 200 verdicts and on 34 of 35 kinds, and the three splits were ruled and noted. 35 pass (30 passed in the first draft, under §9.5). Two reviewers then read the change, one for fidelity to the owner's words and one for correctness. They raised 12 points, all fixed before the first push, because a shipped prompt version and a shipped migration never change. The engine suite is 261 tests, and 26 rule-break cases were each seen to fail. Read from production while this was built: the gate passes about 240 to 370 clusters a day, but the story job takes 5 clusters a run, 125 a day, and nearly half of those are single Tier 3 clusters it holds without writing. So 60% of the passed clusters older than a day were never reached. That goes to the owner with the new pass rate (step 4). |
 | 2026-12-16 | Steps 2 to 4 of U-10. Staging ran gate v2 (`2db91ad`): the schema moved to 8, and the golden set answered 200 of 200 under `prompt.gate.v2` on Muse Ember. Against the U-10 draft labels it scores precision 0.56 and recall 0.83, and it passes 52 of the 200 (26%; 95% range 20 to 33%). The first prompt's stored answers, scored against the same labels at no cost, give 0.54 and 0.57, with 37 passes (18.5%). So v2 finds what the first prompt missed, and passes about 1.4 times as much. The two disagree with the labels on 29 verdicts: 23 passes the labels reject (mostly talks, proposals and statements filed as a change now, plus a few regional projects) and 6 misses. No kind mismatch changes a story's role. The owner's correction page shows those 29 and 10 seeded-random agreements, on the same private link, with answers kept in its `answers_u10` collection. Numbers given to the owner before any band: at 26% of about 1,790 gated clusters a day, about 465 would pass (240 to 370 pass now). The cost stays US$0, and requests stay near 350 a day (gate about 200; stories about 150), because the story job's cap of 5 clusters a run decides what is written, not the gate. Handling every pass would take about 550 story requests a day, which with the gate's 200 is over production's 700. The band, the cap and its order, and production's move to v2 are the owner's to decide. |
+| 2026-12-16 | U-11 recorded: after reviewing gate v2's golden set the owner asked for six changes "as gate v3", gave five label corrections in the same message (the review page had saved none), and chose "Hold now, route later" for point 2. Built first (DEV-14): `prompt.gate.v3` behind `"u11"`, on staging only, with a sixth kind, a "not yet" mark on each rejection (migration V9), and a re-read of a not-yet cluster as it gains new articles. The labels: the owner's five changes; then every row that could pass (92) was labelled again from the owner's words by two blind labelers and by Claude Code, who agreed on 90 of 92 verdicts between the two labelers. Seven rows the owner had not seen flipped where all three agreed (019, 033, 059, 061, 096, 120, 157), four stay open (056, 069, 074, 114), and 25 of 200 pass. The labels were fixed before any v3 answer existed. Against them gate v2's stored answers score precision 0.42 and recall 0.88 with 52 passes; against the owner's five changes alone, 0.56 and 0.91, the review's own figure. One reviewer read the change before the push and raised 13 points; eight changed the prompt, the re-read rule, the counts or this record, and the rest are noted in DEV-14. The engine suite is 263 tests, and 32 rule-break cases were each seen to fail. Measured while planning: about 30% of the 200 golden clusters are a fragment of an event that has another cluster in the sample, and in a seeded sample of 100 of staging's clusters, 41 are. That is point 6, built next. |

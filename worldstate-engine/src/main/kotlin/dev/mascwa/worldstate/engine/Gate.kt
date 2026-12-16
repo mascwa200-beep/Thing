@@ -24,7 +24,9 @@ enum class Confidence { LOW, MEDIUM, HIGH }
 
 /**
  * Why a cluster passes the gate under the owner's definition (U-10, 2026-12-16), which judges consequence rather
- * than category. Two kinds set the story's plot role ([role]); the others leave the role to the classifier.
+ * than category. Two kinds set the story's plot role ([role]); the others leave the role to the classifier. U-11
+ * added the sixth kind, [VALIDATED_FINDING], tightened CHANGE_NOW and NEW_NORMAL, and added the rule that
+ * something has to have happened ([GateJob.PROMPT_V3]).
  */
 enum class ConsequenceKind(val role: PlotRole?) {
     /** A change with real consequence now. National acts belong here: laws, orders, rulings, deals concluded. */
@@ -44,6 +46,12 @@ enum class ConsequenceKind(val role: PlotRole?) {
 
     /** A trend reported with measured data that shows the shift; anecdotes do not count. */
     MEASURED_TREND(null),
+
+    /**
+     * A peer-reviewed or replicated result with broad consequences (U-11). Modelled estimates and single unreviewed
+     * studies do not count. Only [GateJob.PROMPT_V3] names this kind.
+     */
+    VALIDATED_FINDING(null),
 }
 
 /** One article as the gate sees it (§14.3): outlet, tier, time and title, never a lead or text (DEV-07). */
@@ -58,8 +66,13 @@ class GateVerdict(
     val system: WorldSystem,
     val tectonic: Boolean,
     val opinion: Boolean,
-    /** Under U-10, the kind of a world-changing cluster ([GateJob.PROMPT_V2]); null otherwise. */
+    /** Under the owner's definitions (U-10, U-11), the kind of a world-changing cluster; null otherwise. */
     val kind: ConsequenceKind? = null,
+    /**
+     * Under U-11 ([GateJob.PROMPT_V3]): the cluster would be world-changing once the act it reports had happened,
+     * and is rejected only because it has not. Such a cluster is read again as it grows ([GateJob.due]).
+     */
+    val notYet: Boolean = false,
 ) {
     /** An opinion piece never passes, whatever it argues (§9.5 excludes opinion). */
     val passed: Boolean get() = worldChanging && !opinion
@@ -75,14 +88,16 @@ class GateVerdict(
  *   batch, and every cluster of the batch must get exactly one (§14.13: IDs drawn from the candidates).
  * - **When.** A cluster is gated once it has settled (`pipeline.gate_settle_minutes` after it was first
  *   seen) and while it is in the ticker's window. A cluster that failed is gated once more if it has since
- *   doubled; one that passed is not gated again, because its story carries it from then on.
+ *   doubled; one that passed is not gated again, because its story carries it from then on. Under U-11, a
+ *   cluster that failed as "not yet" is read again as it gains new articles ([due]).
  * - **Bounded.** At most `pipeline.gate_requests_per_run` requests a run, newest clusters first, inside the
  *   model client's daily ceiling. A batch refused twice is left for the next run (§14.13's fallback for
  *   the gate is to try again later; nothing is published from an ungated cluster).
- * - **Which definition.** `pipeline.gate_definition` set to `"u10"` runs [PROMPT_V2], which uses the owner's
- *   consequence definition (U-10) and stores each pass's [ConsequenceKind]. Set to `"spec-1.0"`, or absent, the
- *   run uses [PROMPT], the definition of specification 1.0's §9.5 as it stood before U-10 amended it. Staging runs
- *   U-10 first, and production moves when the owner decides (DEV-13).
+ * - **Which definition.** `pipeline.gate_definition` picks it ([GateDefinition]). `"u10"` runs [PROMPT_V2], the
+ *   owner's consequence definition (U-10), and stores each pass's [ConsequenceKind]. `"u11"` runs [PROMPT_V3],
+ *   that definition as the owner tightened it (U-11), and also marks each rejection that was "not yet".
+ *   `"spec-1.0"`, or absent, runs [PROMPT], specification 1.0's §9.5 as it stood before U-10 amended it. Staging
+ *   runs the owner's newest definition first, and production moves when the owner decides (DEV-13, DEV-14).
  */
 class GateJob(private val http: Transport, private val key: String?, private val sleep: (Long) -> Unit) : Job {
 
@@ -93,17 +108,19 @@ class GateJob(private val http: Transport, private val key: String?, private val
         val now = context.now()
         val due = due(store, config, now)
         if (due.isEmpty()) return JobResult(skipped = "No cluster is waiting for the gate.")
-        val prompt = prompt(config)
+        val definition = config.gateDefinition()
+        val prompt = prompt(definition)
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val perRequest = perRequest(config)
         val maxRequests = setting(config, "gate_requests_per_run", 12)
         var gated = 0L
         var passed = 0L
+        var notYet = 0L
         var refused = 0L
         for (batch in due.chunked(perRequest).take(maxRequests)) {
             if (context.expired()) break
             val ids = batch.map { it.id }.toSet()
-            when (val answer = client.ask(prompt, input(store, batch), { read(it, ids, withKind = prompt === PROMPT_V2) })) {
+            when (val answer = client.ask(prompt, input(store, batch), { read(it, ids, definition) })) {
                 is Answer.Ok -> store.transaction {
                     for (v in answer.value) {
                         val members = batch.first { it.id == v.clusterId }.members
@@ -115,10 +132,13 @@ class GateJob(private val http: Transport, private val key: String?, private val
                             v.clusterId, now, members, v.passed, v.confidence.name, v.reason, v.system.name,
                             v.tectonic, v.opinion, prompt.name, answer.model,
                         )
-                        // The kind sits beside its verdict (migration V8), on the row the insert above just made.
-                        if (v.kind != null) store.execute("INSERT INTO gate_kind (verdict_id, kind) VALUES (last_insert_rowid(), ?)", v.kind.name)
+                        // The kind (V8) and the not-yet mark (V9) sit beside the verdict the insert above just made.
+                        val verdict = store.long("SELECT last_insert_rowid()")
+                        if (v.kind != null) store.execute("INSERT INTO gate_kind (verdict_id, kind) VALUES (?, ?)", verdict, v.kind.name)
+                        if (v.notYet) store.execute("INSERT INTO gate_not_yet (verdict_id) VALUES (?)", verdict)
                         gated++
                         if (v.passed) passed++
+                        if (v.notYet) notYet++
                     }
                 }
                 is Answer.Failed -> {
@@ -128,12 +148,13 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 }
             }
         }
-        return JobResult(
-            sortedMapOf(
-                "due" to due.size.toLong(), "gated" to gated, "passed" to passed,
-                "refused_batches" to refused, "requests" to client.requests,
-            ),
+        val counts = sortedMapOf(
+            "due" to due.size.toLong(), "gated" to gated, "passed" to passed,
+            "refused_batches" to refused, "requests" to client.requests,
         )
+        // Only U-11's prompt asks whether a rejection was "not yet", so only its runs count them.
+        if (definition == GateDefinition.U11) counts["not_yet"] = notYet
+        return JobResult(counts)
     }
 
     class Due(val id: String, val members: Int)
@@ -228,10 +249,103 @@ class GateJob(private val http: Transport, private val key: String?, private val
         )
 
         /**
-         * The prompt `pipeline.gate_definition` selects: [PROMPT_V2] under U-10, and specification 1.0's [PROMPT]
-         * otherwise ([gateUsesU10], which refuses every value it does not know).
+         * The owner's definition as tightened after the review of its golden set (U-11, 2026-12-16). It is
+         * [PROMPT_V2] with four changes, each in the owner's words:
+         * - something has to have happened, so a deal nearing, a proposal, an intention, a threat, a warning,
+         *   analysis, an explainer and a press release do not pass until the act itself happens;
+         * - a national act passes only when it changes something, so a stopgap or an extension does not;
+         * - a new normal needs a concrete, observable change;
+         * - a validated finding is a sixth kind, which takes validated science out of CHANGE_NOW.
+         *
+         * One sentence is this engine's, not the owner's: a binding commitment's act must itself have happened.
+         * U-10 lets "a date set" pass and U-11 rejects "an intention", and a signing announced for next week is
+         * both. U-11 is the later word, and two blind labelers read it the same way (DEV-14).
+         *
+         * It also asks one thing more of each rejection, `not_yet`: whether the cluster would be world-changing
+         * once the act it reports had happened. Such a cluster is read again as it grows ([due]).
+         *
+         * ⚠️ A shipped prompt version never changes: a change to this text is a new version.
          */
-        fun prompt(config: EffectiveConfig): Prompt = if (config.gateUsesU10()) PROMPT_V2 else PROMPT
+        val PROMPT_V3 = Prompt(
+            id = "gate", version = 3, tier = Tier.FAST, maxTokens = 6000, reasoning = "low",
+            task = """
+                TASK
+                For each cluster in CLUSTERS, decide whether its articles describe a world-changing event.
+                Judge consequence, not category: a cluster is world-changing when what it reports plausibly
+                changes how people live, work, are governed or relate to each other, either now or as an
+                early sign of something bigger. You see each article's outlet, source tier, publication time
+                and title only. Judge each cluster by its main news: what most of its titles report.
+                Something has to have happened. However big its subject, a cluster is not world-changing
+                while nothing has happened yet: for example when its main news is a deal that is nearing, a
+                proposal, an intention, a threat, a warning, analysis, an explainer or a press release. None
+                of these is world-changing until the act itself happens.
+                A world-changing cluster is exactly one of these kinds:
+                - CHANGE_NOW: a change with real consequence happening now. National acts are this kind,
+                  even when one is also a first: laws passed, executive orders, court rulings with broad
+                  effect, national policies adopted, treaties or trade deals concluded or signed, sanctions
+                  imposed, a government formed or a head of government resigning, national bans. A national
+                  act is world-changing only when it changes something. One that keeps the status quo, such
+                  as a stopgap or an extension, is not. Technology deployed at scale, institutional changes,
+                  ceasefires or peace terms agreed, and crises or disasters with structural consequences are
+                  this kind too.
+                - FIRST_OR_PILOT: a local or small-scale project or pilot that is the first, or an early,
+                  instance of a change that would be large if it spread.
+                - NEW_NORMAL: an everyday or local change that shows a bigger shift becoming routine. It
+                  needs a concrete, observable change: a plant running, lanes painted, a rule in use. "More
+                  people are doing X" is a trend, and needs measured data.
+                - BINDING_COMMITMENT: a pledge or statement that binds an institution, such as money
+                  appropriated, a policy adopted or a date set. The binding act must itself have happened: an
+                  announcement that it will happen is an intention. Goals, opinions and PR are not
+                  world-changing.
+                - MEASURED_TREND: a trend reported with measured data that shows the shift. Anecdotes are not
+                  world-changing.
+                - VALIDATED_FINDING: a peer-reviewed or replicated result with broad consequences. Modelled
+                  estimates and single unreviewed studies are not validated findings.
+                A cluster whose main news is none of these kinds is not world-changing. Never world-changing:
+                celebrity and entertainment gossip; sports; routine crime; routine market moves; rumors.
+                Mark opinion pieces is_opinion; they never pass.
+                OUTPUT
+                {"verdicts": [{"cluster_id": string, "is_world_changing": boolean,
+                  "consequence_kind": "CHANGE_NOW" | "FIRST_OR_PILOT" | "NEW_NORMAL" | "BINDING_COMMITMENT"
+                    | "MEASURED_TREND" | "VALIDATED_FINDING" | null,
+                  "not_yet": boolean,
+                  "confidence": "LOW" | "MEDIUM" | "HIGH", "reason": one sentence,
+                  "suggested_system": "TECH_AI" | "LABOR_ECONOMY" | "POWER_GOVERNANCE" | "RIGHTS_SOCIETY"
+                    | "CLIMATE_ENVIRONMENT" | "HEALTH_BIOLOGY" | "INFRASTRUCTURE_CITIES"
+                    | "INFORMATION_MEDIA" | "CONFLICT_SECURITY" | "SCIENCE_FRONTIERS",
+                  "looks_tectonic": boolean, "is_opinion": boolean}]}
+                consequence_kind names the kind when is_world_changing is true, and is null when it is false.
+                not_yet is true when the cluster would be world-changing once the act it reports had happened,
+                and is not world-changing only because it has not: a deal nearing, a ceasefire proposed, a
+                rule announced. It is false in every other case, and always false when is_world_changing is
+                true.
+                Give exactly one verdict for every cluster id in CLUSTERS, and none for any other id.
+            """.trimIndent(),
+        )
+
+        /** The prompt of a definition: specification 1.0's [PROMPT], U-10's [PROMPT_V2] or U-11's [PROMPT_V3]. */
+        fun prompt(definition: GateDefinition): Prompt = when (definition) {
+            GateDefinition.SPEC_1_0 -> PROMPT
+            GateDefinition.U10 -> PROMPT_V2
+            GateDefinition.U11 -> PROMPT_V3
+        }
+
+        /** The prompt `pipeline.gate_definition` selects ([gateDefinition], which refuses every value it does not know). */
+        fun prompt(config: EffectiveConfig): Prompt = prompt(config.gateDefinition())
+
+        /** The kinds a definition's prompt may name: none under specification 1.0, five under U-10, six under U-11. */
+        fun kinds(definition: GateDefinition): Set<ConsequenceKind> = when (definition) {
+            GateDefinition.SPEC_1_0 -> emptySet()
+            GateDefinition.U10 -> ConsequenceKind.entries.toSet() - ConsequenceKind.VALIDATED_FINDING
+            GateDefinition.U11 -> ConsequenceKind.entries.toSet()
+        }
+
+        /**
+         * How a cluster rejected as "not yet" earns another reading (U-11): this many new articles that are not
+         * copies, and this many hours since its last verdict (`pipeline.gate_not_yet_hours`).
+         */
+        const val NOT_YET_FRESH = 2
+        const val NOT_YET_HOURS = 6
 
         private fun setting(config: EffectiveConfig, name: String, fallback: Int): Int =
             config.at("pipeline", name)?.jsonPrimitive?.intOrNull?.takeIf { it > 0 } ?: fallback
@@ -243,17 +357,35 @@ class GateJob(private val http: Transport, private val key: String?, private val
         fun endsTheRun(reason: String): Boolean =
             reason.startsWith("Today's ceiling") || reason.startsWith("OpenRouter refused the key")
 
-        /** Clusters waiting for a verdict, newest first. */
+        /**
+         * Clusters waiting for a verdict, newest first.
+         * - A cluster with no verdict waits.
+         * - A cluster that passed never waits again.
+         * - A cluster that failed is read once more when it has doubled.
+         * - Under U-11, a cluster that failed as "not yet" is read again whenever it has gained [NOT_YET_FRESH]
+         *   articles that are not copies since its last verdict, and that verdict is [NOT_YET_HOURS] hours old.
+         *   "None of these pass until the act itself happens", and the act's own reports may join the cluster
+         *   that was waiting for it, days later. So there is no count to run out: the spacing bounds the cost to
+         *   four readings a day for a cluster that keeps growing, and the ticker's window ends it. Copies do not
+         *   count, because one headline carried by more stations says nothing new.
+         */
         fun due(store: Store, config: EffectiveConfig, now: Instant): List<Due> {
             val settled = now.minus(Duration.ofMinutes(setting(config, "gate_settle_minutes", 60).toLong()))
             val window = now.minus(Duration.ofHours(config.double("ticker", "window_hours").toLong()))
+            val rereadNotYet = config.gateDefinition() == GateDefinition.U11
+            val spaced = Utc.format(now.minus(Duration.ofHours(setting(config, "gate_not_yet_hours", NOT_YET_HOURS).toLong())))
             return store.query(
                 """
                 SELECT c.id,
                        (SELECT COUNT(*) FROM cluster_member m WHERE m.cluster_id = c.id) AS members,
                        (SELECT COUNT(*) FROM gate_verdict g WHERE g.cluster_id = c.id) AS verdicts,
                        (SELECT g.passed FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) AS last_passed,
-                       (SELECT g.members FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) AS last_members
+                       (SELECT g.members FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) AS last_members,
+                       (SELECT EXISTS (SELECT 1 FROM gate_not_yet n WHERE n.verdict_id = g.id)
+                        FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) AS last_not_yet,
+                       (SELECT g.at FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) AS last_at,
+                       (SELECT COUNT(*) FROM cluster_member m WHERE m.cluster_id = c.id AND m.rule <> 'COPY' AND m.joined_at >
+                          (SELECT g.at FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1)) AS fresh
                 FROM event_cluster c
                 WHERE c.first_seen_at <= ? AND c.last_seen_at >= ?
                 ORDER BY c.last_seen_at DESC, c.id
@@ -262,10 +394,12 @@ class GateJob(private val http: Transport, private val key: String?, private val
             ) { r ->
                 val members = r.getInt("members")
                 val verdicts = r.getInt("verdicts")
-                val waiting = members > 0 && when (verdicts) {
-                    0 -> true
-                    1 -> r.getInt("last_passed") == 0 && members >= 2 * r.getInt("last_members")
-                    else -> false
+                val last = r.getInt("last_members")
+                val waiting = members > 0 && when {
+                    verdicts == 0 -> true
+                    r.getInt("last_passed") == 1 -> false
+                    verdicts == 1 && members >= 2 * last -> true
+                    else -> rereadNotYet && r.getInt("last_not_yet") == 1 && r.getInt("fresh") >= NOT_YET_FRESH && r.getString("last_at") <= spaced
                 }
                 if (waiting) Due(r.getString("id"), members) else null
             }.filterNotNull()
@@ -304,11 +438,16 @@ class GateJob(private val http: Transport, private val key: String?, private val
         }.toString()
 
         /**
-         * §14.13 in code: every field typed, every enum known, every id from the batch, each exactly once. With
-         * [withKind] ([PROMPT_V2]), a world-changing verdict must name its [ConsequenceKind], and any other verdict
-         * must name none.
+         * §14.13 in code: every field typed, every enum known, every id from the batch, each exactly once.
+         * - Under the owner's definitions, a world-changing verdict must name one of the [kinds] its prompt lists,
+         *   and any other verdict must name none. U-10's prompt never lists the sixth kind, so it is refused there.
+         * - Under U-11, every verdict must say whether it is `not_yet`, and a world-changing one must say no.
+         * - Specification 1.0's prompt asks for neither, and keeps neither if it is given one.
          */
-        fun read(o: JsonObject, ids: Set<String>, withKind: Boolean = false): Checked<List<GateVerdict>> {
+        fun read(o: JsonObject, ids: Set<String>, definition: GateDefinition = GateDefinition.SPEC_1_0): Checked<List<GateVerdict>> {
+            val kinds = kinds(definition)
+            val withKind = definition.namesKinds
+            val withNotYet = definition == GateDefinition.U11
             val list = o["verdicts"] as? JsonArray ?: return Checked.fail("verdicts must be an array.")
             val errors = ArrayList<String>()
             val out = ArrayList<GateVerdict>()
@@ -329,7 +468,8 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 val tectonic = (v["looks_tectonic"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
                 val opinion = (v["is_opinion"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
                 val rawKind = v["consequence_kind"]?.takeUnless { it is JsonNull }
-                val kind = if (withKind && rawKind != null) enumOrNull<ConsequenceKind>(rawKind) else null
+                val kind = if (withKind && rawKind != null) enumOrNull<ConsequenceKind>(rawKind)?.takeIf { it in kinds } else null
+                val notYet = if (withNotYet) (v["not_yet"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull else false
                 val bad = buildList {
                     if (world == null) add("is_world_changing")
                     if (confidence == null) add("confidence")
@@ -339,9 +479,11 @@ class GateJob(private val http: Transport, private val key: String?, private val
                     if (opinion == null) add("is_opinion")
                     if (withKind && world == true && kind == null) add("consequence_kind (a world-changing verdict names its kind)")
                     if (withKind && world == false && rawKind != null) add("consequence_kind (null unless world-changing)")
+                    if (notYet == null) add("not_yet")
+                    if (notYet == true && world == true) add("not_yet (false when world-changing)")
                 }
                 if (bad.isNotEmpty()) { errors += "$id: ${bad.joinToString(", ")} missing or invalid."; continue }
-                out += GateVerdict(id!!, world!!, confidence!!, reason!!, system!!, tectonic!!, opinion!!, kind)
+                out += GateVerdict(id!!, world!!, confidence!!, reason!!, system!!, tectonic!!, opinion!!, kind, notYet!!)
             }
             val missing = ids - seen
             if (missing.isNotEmpty()) errors += "No verdict for ${missing.sorted().joinToString(", ")}."
@@ -367,8 +509,13 @@ class GateJob(private val http: Transport, private val key: String?, private val
         fun passRate(store: Store, config: EffectiveConfig, now: Instant): Triple<Long, Long, Boolean?> {
             val since = now.minus(Duration.ofHours(24))
             val prompt = prompt(config).name
-            val total = store.long("SELECT COUNT(*) FROM gate_verdict WHERE at >= ? AND prompt = ?", since, prompt)
-            val passed = store.long("SELECT COUNT(*) FROM gate_verdict WHERE at >= ? AND prompt = ? AND passed = 1", since, prompt)
+            // U-11 reads a not-yet cluster again as it grows. So its day counts clusters, each by its newest verdict,
+            // or every re-reading would add a rejection to a rate that §9.5 defines as a share of clusters.
+            val byCluster = config.gateDefinition() == GateDefinition.U11
+            val total = if (byCluster) store.long("SELECT COUNT(*) FROM gate_verdict g WHERE $NEWEST_OF_THE_DAY", since, prompt, since, prompt)
+                else store.long("SELECT COUNT(*) FROM gate_verdict WHERE at >= ? AND prompt = ?", since, prompt)
+            val passed = if (byCluster) store.long("SELECT COUNT(*) FROM gate_verdict g WHERE $NEWEST_OF_THE_DAY AND g.passed = 1", since, prompt, since, prompt)
+                else store.long("SELECT COUNT(*) FROM gate_verdict WHERE at >= ? AND prompt = ? AND passed = 1", since, prompt)
             val band = band(config)
             val inBand = if (total < MIN_FOR_RATE || band == null) null else (passed.toDouble() / total) in band
             return Triple(total, passed, inBand)
@@ -386,8 +533,23 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 true -> "inside $range"
                 false -> "OUTSIDE $range, so the gate prompt needs a review (§9.5)"
             }
-            return "gate: $total verdicts under $under in the last 24 hours, $passed passed (${Math.round(passed * 100.0 / total)}%), $judged."
+            // Under U-11 the day counts clusters, each once ([passRate]), and the line says so.
+            val u11 = config.gateDefinition() == GateDefinition.U11
+            val line = "gate: $total ${if (u11) "clusters judged" else "verdicts"} under $under in the last 24 hours, " +
+                "$passed passed (${Math.round(passed * 100.0 / total)}%), $judged."
+            if (!u11) return line
+            // And how many of them stand rejected as "not yet", by their newest verdict: each is read again as it grows.
+            val since = now.minus(Duration.ofHours(24))
+            val notYet = store.long(
+                "SELECT COUNT(*) FROM gate_verdict g WHERE $NEWEST_OF_THE_DAY AND EXISTS (SELECT 1 FROM gate_not_yet n WHERE n.verdict_id = g.id)",
+                since, under, since, under,
+            )
+            return "$line Rejected as not yet, and read again as they grow: $notYet."
         }
+
+        /** A verdict that is its cluster's newest of the day under the prompt: binds since, prompt, since, prompt. */
+        private const val NEWEST_OF_THE_DAY = "g.at >= ? AND g.prompt = ? AND g.id = (SELECT g2.id FROM gate_verdict g2 " +
+            "WHERE g2.cluster_id = g.cluster_id AND g2.at >= ? AND g2.prompt = ? ORDER BY g2.at DESC, g2.id DESC LIMIT 1)"
 
         /** A rate is judged only once a day holds this many verdicts; fewer say little. */
         const val MIN_FOR_RATE = 50L

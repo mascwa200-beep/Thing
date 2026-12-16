@@ -3,6 +3,7 @@ package dev.mascwa.worldstate.engine
 import dev.mascwa.worldstate.payload.GoldenSummary
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -12,8 +13,19 @@ import java.security.MessageDigest
 import java.time.Duration
 import java.util.Locale
 
-/** One case of the gate's golden set: a cluster's articles as the gate saw them, and the reference verdict. */
-class GateCase(val id: String, val articles: List<GateArticle>, val worldChanging: Boolean)
+/**
+ * One case of the gate's golden set: a cluster's articles as the gate saw them, and the reference verdict.
+ * A world-changing case may name its [kind], and any other case may say whether it is [notYet] (U-11): nothing has
+ * happened yet. The set's score is on [worldChanging] alone (§21.2); the other two are read here so that a mistyped
+ * one is refused, and they are scored from the state file.
+ */
+class GateCase(
+    val id: String,
+    val articles: List<GateArticle>,
+    val worldChanging: Boolean,
+    val kind: ConsequenceKind? = null,
+    val notYet: Boolean? = null,
+)
 
 /**
  * The gate's golden set (§21.2: 200 clusters, scored on precision and recall for "world-changing").
@@ -62,7 +74,18 @@ class GateSet(val name: String, val reviewed: Boolean, val cases: List<GateCase>
                     )
                 }
                 require(articles.size in 1..MAX_ARTICLES) { "$name: $id has ${articles.size} articles; the gate reads 1 to $MAX_ARTICLES." }
-                GateCase(id, articles, verdict)
+                val kind = o["kind"]?.takeUnless { it is JsonNull }?.let { e ->
+                    val k = (e as? JsonPrimitive)?.takeIf { it.isString }?.content
+                    ConsequenceKind.entries.firstOrNull { it.name == k }
+                        ?: throw IllegalArgumentException("$name: $id names the kind $e, which is not one of the gate's.")
+                }
+                require(kind == null || verdict) { "$name: $id names a kind, but only a world-changing case has one." }
+                val notYet = o["not_yet"]?.takeUnless { it is JsonNull }?.let { e ->
+                    (e as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+                        ?: throw IllegalArgumentException("$name: $id: not_yet must be true or false.")
+                }
+                require(notYet != true || !verdict) { "$name: $id is world-changing, so it cannot be \"not yet\"." }
+                GateCase(id, articles, verdict, kind, notYet)
             }
             return GateSet(name, reviewed, cases)
         }
@@ -135,8 +158,9 @@ class GoldenGateJob(
         if (!enabled(config)) return JobResult(skipped = "Golden sets run only where golden.run is on (staging).")
         val set = load() ?: return JobResult(skipped = "No gate golden set is bundled.")
         if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
-        // The definition the gate runs here is the one this set measures (LLM-10): U-10's prompt under "u10".
-        val prompt = GateJob.prompt(config)
+        // The definition the gate runs here is the one this set measures (LLM-10): U-11's prompt under "u11".
+        val definition = config.gateDefinition()
+        val prompt = GateJob.prompt(definition)
         val model = ModelClient.chain(config, prompt.tier).firstOrNull()
             ?: return JobResult(skipped = "No free model is configured, and the daily stop is US\$0.")
         val store = context.store
@@ -149,8 +173,7 @@ class GoldenGateJob(
         for (batch in waiting.chunked(GateJob.perRequest(config)).take(requestsPerRun(config))) {
             if (context.expired()) break
             val ids = batch.map { it.id }.toSet()
-            val withKind = prompt === GateJob.PROMPT_V2
-            when (val answer = client.ask(prompt, GateJob.inputOf(batch.map { it.id to it.articles }), { GateJob.read(it, ids, withKind) })) {
+            when (val answer = client.ask(prompt, GateJob.inputOf(batch.map { it.id to it.articles }), { GateJob.read(it, ids, definition) })) {
                 is Answer.Ok -> store.transaction {
                     for (v in answer.value) {
                         store.execute(
@@ -162,6 +185,8 @@ class GoldenGateJob(
                             "INSERT OR IGNORE INTO golden_detail (run_id, case_id, kind, reason) VALUES (?, ?, ?, ?)",
                             run, v.clusterId, v.kind?.name, v.reason,
                         )
+                        // And whether the answer called the cluster "not yet" (V9), which only U-11's prompt asks.
+                        if (v.notYet) store.execute("INSERT OR IGNORE INTO golden_not_yet (run_id, case_id) VALUES (?, ?)", run, v.clusterId)
                         predicted++
                     }
                 }
