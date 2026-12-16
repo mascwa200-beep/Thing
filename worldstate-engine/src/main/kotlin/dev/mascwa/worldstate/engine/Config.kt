@@ -173,6 +173,7 @@ object ConfigLoader {
         check(config.flags.size == Phase.entries.size)
         // And the gate's definition, so a value the engine does not know is refused before anything runs.
         config.gateDefinition()
+        ModelClient.budgetFactor(config)
         config.configVersion
         config.double("budget", "alert_usd_per_day")
         val stop = config.double("budget", "stop_usd_per_day")

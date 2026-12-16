@@ -6,6 +6,8 @@
     "provider": "openrouter",
     "_daily_request_ceiling": "Requests a day production may send (ModelClient counts them in model_call, UTC). OpenRouter allows 1,000 free requests a day per account once credits are bought, and staging shares the key, so production takes 700 and staging 250 (staging.json), leaving 50 for probes.",
     "daily_request_ceiling": 700,
+    "_token_budget_factor": "DEV-16: every request gets twice the tokens its prompt asks for, up to 16,000. A reasoning model's thinking is billed against the budget with its answer. The prompts' budgets were set on Muse Ember, which thought little. The Nemotron models that answer now use about twice as much: at a prompt's own budget they often returned nothing at all, having spent every token thinking. Free requests are counted, not their tokens, so the room costs nothing.",
+    "token_budget_factor": 2,
     "fast": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "main": "google/gemma-4-31b-it:free",
     "strongest": "nvidia/nemotron-3-ultra-550b-a55b:free",

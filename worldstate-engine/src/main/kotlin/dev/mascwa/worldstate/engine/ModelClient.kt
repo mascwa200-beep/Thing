@@ -74,7 +74,12 @@ sealed interface Answer<out T> {
  * - **A 2xx is not an answer (F-01).** Only non-empty content holding one JSON object is read.
  * - **A cut-off answer gets room.** A completion that stopped at the token limit (`finish_reason` length) is
  *   noted as cut off, and the one retry gets twice the budget, up to [MAX_BUDGET]: a reasoning model that
- *   spent its budget thinking cannot fix that by being told.
+ *   spent its budget thinking cannot fix that by being told. A 2xx with nothing in it, from a model that
+ *   used every token it was given, is the same thing: it ran out of room before it wrote a word. It is not
+ *   a silent model, and no other model is asked to do better in the same room.
+ * - **The room follows the model.** How much a model thinks is the model's, not the prompt's, so each
+ *   request gets the prompt's budget times `models.token_budget_factor` ([budgetFactor]), and a prompt
+ *   version stays as it shipped.
  * - **One retry (§14.13).** An answer the task refuses is asked for again once, with the reasons; a second
  *   refusal is a [Answer.Failed], never a third request.
  * - **The day's ceiling.** Every request is a `model_call` row, and none is sent once today's rows (UTC)
@@ -115,7 +120,7 @@ class ModelClient(
         if (key.isNullOrBlank()) return Answer.Failed("OPENROUTER_API_KEY is not set.", 0)
         if (chain.isEmpty()) return Answer.Failed("No free model is configured, and the daily stop is US\$0.", 0)
         var errors: List<String> = emptyList()
-        var budget = prompt.maxTokens
+        var budget = minOf((prompt.maxTokens * budgetFactor(config)).toInt(), MAX_BUDGET)
         for (attempt in 1..2) {
             val user = if (attempt == 1) firstText(prompt, input) else retryText(prompt, input, errors)
             when (val got = complete(prompt, chain, user, budget)) {
@@ -220,6 +225,9 @@ class ModelClient(
             (((root!!["choices"] as JsonArray)[0] as JsonObject)["finish_reason"] as? JsonPrimitive)?.contentOrNull == "length"
         }.getOrDefault(false)
         val usage = root?.get("usage") as? JsonObject
+        // Nothing in a 2xx, and every token of the budget used: the model ran out of room while thinking.
+        val spent = usage?.get("completion_tokens")?.jsonPrimitive?.longOrNull
+        val outOfRoom = text == null && answer != null && answer.ok && (cutOff || (spent != null && spent >= budget))
         val outcome = when {
             answer == null -> "NO_ANSWER"
             text != null -> "ANSWERED"
@@ -231,6 +239,7 @@ class ModelClient(
         val note = when {
             text != null -> if (cutOff) "Cut off at $budget tokens." else null
             answer == null -> "OpenRouter did not answer."
+            outOfRoom -> "Nothing but thinking in $budget tokens."
             else -> excerpt(answer.text(), key, NOTE_LIMIT)
         }
         val id = store.transaction {
@@ -247,7 +256,8 @@ class ModelClient(
             )
             store.long("SELECT last_insert_rowid()")
         }
-        return Sent(answer?.status, text, id, cutOff)
+        // An answer that ran out of room goes back as a cut-off one, empty, so the retry gets twice the room.
+        return Sent(answer?.status, if (outOfRoom) "" else text, id, cutOff || outOfRoom)
     }
 
     private fun firstText(prompt: Prompt, input: String): String =
@@ -280,6 +290,18 @@ class ModelClient(
             val stop = config.double("budget", "stop_usd_per_day")
             val ordered = listOfNotNull(models[tier.key]) + Tier.entries.mapNotNull { models[it.key] }
             return ordered.distinct().filter { stop > 0.0 || it.endsWith(":free") }
+        }
+
+        /**
+         * `models.token_budget_factor`: how much more room than a prompt asks for each request is given, from 1
+         * to 4; absent means 1. A reasoning model's thinking is billed against the budget with its answer. The
+         * prompts' budgets were set on a model that thought little; the ones that answer now use about twice
+         * as much, and returned nothing at all where the budget ran out (DEV-16).
+         */
+        fun budgetFactor(config: EffectiveConfig): Double {
+            val e = config.at("models", "token_budget_factor") ?: return 1.0
+            return (e as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull?.takeIf { it in 1.0..4.0 }
+                ?: throw ConfigError("models.token_budget_factor must be a number from 1 to 4, not $e.")
         }
 
         fun ceiling(config: EffectiveConfig): Int =

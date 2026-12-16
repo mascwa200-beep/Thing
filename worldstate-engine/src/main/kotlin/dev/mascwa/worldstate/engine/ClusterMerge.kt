@@ -23,9 +23,13 @@ import java.time.Instant
 data class MergeRules(
     /** The lowest cosine of two clusters' best article pair that is worth asking the model about. */
     val floor: Float = 0.60f,
-    val pairsPerRequest: Int = 20,
+    /**
+     * Ten, as the gate reads ten clusters a request: at twenty, both models that answer today spent their
+     * whole budget thinking and returned nothing (DEV-16).
+     */
+    val pairsPerRequest: Int = 10,
     /** Batches a run may send. A batch is one question, and at most two requests when the first answer is refused. */
-    val requestsPerRun: Int = 3,
+    val requestsPerRun: Int = 6,
     /** How many times a cluster hears "different" before it stops asking until it changes. */
     val tries: Int = 2,
     /** The newest headlines of a cluster that the search compares; a bound for the largest clusters. */

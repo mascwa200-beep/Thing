@@ -142,7 +142,7 @@ class GoldenMergeJob(
     companion object {
         const val NAME = "golden_merge"
 
-        val TIMEOUT: Duration = Duration.ofMinutes(10)
+        val TIMEOUT: Duration = Duration.ofMinutes(20)
 
         /**
          * A wrong "same" puts two events in one cluster, where they stay until someone takes the merge apart from

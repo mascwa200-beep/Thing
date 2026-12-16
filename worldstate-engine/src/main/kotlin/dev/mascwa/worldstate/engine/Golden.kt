@@ -234,7 +234,8 @@ class GoldenGateJob(
         const val NAME = "golden_gate"
 
         /** Twenty batches of ten on a slow free model, with room for the retries. */
-        val TIMEOUT: Duration = Duration.ofMinutes(10)
+        /** Twenty batches at about a minute each on the free models that answer today (DEV-16). Staging only. */
+        val TIMEOUT: Duration = Duration.ofMinutes(20)
 
         /** §21.2's targets for the gate set. */
         const val PRECISION_TARGET = 0.80

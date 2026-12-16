@@ -347,6 +347,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     on the owner's word.
   - **After a "not yet", a story is built from what joined its cluster after that verdict** (U-11, DEV-14):
     its date, the articles fetched and §9.4's count. Lead-up reports never corroborate the act.
+  - **An empty 2xx is not always silence.** A reasoning model thinks against `max_tokens`. One that used its
+    whole budget and returned nothing ran out of room: the model client retries it with twice the room, and
+    every request gets its prompt's budget times `models.token_budget_factor` (DEV-16). A prompt version's
+    own budget never changes.
   - **A withdrawn model is dropped.** OpenRouter answers 404 for a free model it no longer serves. The model
     client does not ask it again in that job, and the health line names it. Try a replacement on staging
     (`staging.json`) before `owner.json` moves production onto it.
@@ -382,10 +386,11 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       and 074.
     - **Gate v3 has no score yet** (DEV-16). OpenRouter withdrew the fast model on 12-16. Production's fast
       tier is Nemotron Ultra, the one free model that answers, at about two minutes a request. Staging
-      tries faster ones in `staging.json` (GLM-5.3 answered 429 throughout; Nemotron 3.5 Super VL is next).
-      When one answers: score it with `tools/worldstate/score_gate_golden.py <state.db>`, move it into
-      `owner.json`, and remove staging's override. A golden set is answered only by the model it is named
-      for, so a busy trial model leaves the set waiting.
+      tries faster ones in `staging.json`: GLM-5.3 answered 429 throughout; Nemotron 3.5 Super VL answers,
+      at about a minute a request, and had answered 80 of the 200 golden cases by 10:51 UTC on 12-16.
+      When the set is whole: score it with `tools/worldstate/score_gate_golden.py <state.db>`, then move
+      the model into `owner.json` and remove staging's override. A golden set is answered only by the
+      model it is named for, so a busy trial model leaves the set waiting.
     - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** After staging's
       runs, read: the merges, the judge's golden score, the split rate
       (`tools/worldstate/split_check.py`; 41 of 100 before) and a 100-cluster purity spot-check.

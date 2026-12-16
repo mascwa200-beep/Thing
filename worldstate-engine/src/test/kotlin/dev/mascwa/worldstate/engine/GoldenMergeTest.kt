@@ -104,7 +104,7 @@ class GoldenMergeTest {
             val net = judge(wrong = setOf("p1", "p3"))
             val record = golden(store, net, set(30))
             assertEquals(record.error, JobStatus.OK, record.status)
-            assertEquals("30 pairs at 20 a request", 2, net.calls.size)
+            assertEquals("30 pairs at 10 a request", 3, net.calls.size)
             assertTrue(net.calls.all { it.body!!.toString(Charsets.UTF_8).contains("are not the same event as the thing itself once it has happened") })
             assertEquals(listOf("prompt.merge.v1"), store.query("SELECT DISTINCT prompt FROM golden_run") { it.getString(1) })
             assertEquals(30L, store.long("SELECT COUNT(*) FROM golden_detail WHERE reason = 'One sentence.' AND kind IS NULL"))
@@ -117,7 +117,7 @@ class GoldenMergeTest {
             )
             // A second run finds every pair answered and asks nothing.
             golden(store, net, set(30))
-            assertEquals(2, net.calls.size)
+            assertEquals(3, net.calls.size)
             // One more wrong "same" and the set is below its precision target.
             store.execute("UPDATE golden_prediction SET passed = 1 WHERE case_id = 'p6'")
             assertFalse(GoldenMergeJob.summary(store, staging, set(30))!!.meets)

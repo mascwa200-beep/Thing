@@ -721,8 +721,8 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   2. **Search.** Each such cluster that is new or has changed is compared, by its newest 32 headlines, with
      every other. Each text is read once: a copy has its original's vector. A link is another cluster holding
      a headline at 0.60 or more to one of its own, within 72 hours.
-  3. **Asked.** The cluster's closest link that has no answer goes to the fast model (`prompt.merge.v1`), 20
-     pairs a request and at most 3 batches a run (staging: 10, because it runs only on a push). Pairs with a
+  3. **Asked.** The cluster's closest link that has no answer goes to the fast model (`prompt.merge.v1`), 10
+     pairs a request and at most 6 batches a run (staging: 10, because it runs only on a push). Pairs with a
      cluster the gate has not read go first, then the closest. This is §9.3's own tie-break, asked below 0.75
      as well. For each cluster the model sees how many articles it holds and up to four headlines, each with
      the time it first appeared.
@@ -815,7 +815,9 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   removes pairs whose clusters are gone, and merge-log rows with their articles after 90 days.
 - **Cost, in requests a day at production's volume.** Production's state of 2026-12-16 (4,090 clusters) holds
   about 0.52 askable pairs a cluster at the 0.60 floor. At about 1,500 new clusters a day that is about 780
-  pairs, so about 40 requests, and about 50 with the follow-up questions. The cap is 72 batches (3 a run).
+  pairs, so about 80 requests at ten pairs each, and about 100 with the follow-up questions. The cap is 144
+  batches (6 a run). A batch was first 20 pairs. Staging's first run asked one such batch, and both models
+  that answer spent their whole budget thinking and returned nothing (DEV-16), so a batch is 10.
   Each merge also costs the gate one more reading of the merged cluster, a tenth of a request, and the gate
   reads correspondingly fewer clusters.
 - **Limits.**
@@ -827,7 +829,8 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
     nightly attacks went into one cluster at 0.92 to 0.96. That is §9.3 step 3 as written, unchanged here.
   - Nothing takes a merge apart yet. The log holds what a tool would need.
 - **Not yet:** staging's first merges, the judge's score on the model that answers, the split rate read
-  again, and the 100-cluster spot-check after merging.
+  again, and the 100-cluster spot-check after merging. Staging's first run found 733 pairs to ask and merged
+  none, for the reason above.
 
 ### DEV-16 · 2026-12-16 · G-08, §14.1, LLM-10 (the free models: one withdrawn, two busy, and who answers a golden set)
 - **What happened.** On 2026-12-16, between 07:50 and 08:28 UTC, OpenRouter withdrew the fast model,
@@ -857,8 +860,24 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   limit and a little past it, and a run killed by the workflow saves no state.
 - **Whose decision.** Every model here is free (O-11), and the tiers have been this engine's choice since
   DEV-05. The owner is told, not asked.
-- **Not yet:** a fast model that answers; and gate v3's score, which waits for one. If the second trial is busy
-  too, staging's fast tier names Nemotron Ultra, and the set takes about three runs.
+- **The second trial answers** (staging's run of 10:10 UTC on `7a8ca23`). `nvidia/nemotron-3.5-super-vl:free`
+  answered every one of its 25 requests, in about a minute each against about two for Nemotron Ultra. On
+  the 70 golden cases both have answered under `prompt.gate.v3`, the two agree on 69.
+- **But these models think a great deal, and the budgets were not theirs.** A gate batch of ten clusters took
+  Super VL about 5,300 tokens of its 6,000, and Nemotron Ultra about 3,900. Where the thinking alone reached
+  the budget, the answer came back as a 200 with nothing in it. The engine read that as "no answer" and
+  moved to the next model, which did the same. The merge judge's first batch (20 pairs in 4,000 tokens)
+  failed that way on both models, so nothing merged, and the judge's golden set has no answers yet.
+- **So, in the engine:**
+  - An empty answer from a model that used its whole budget is a cut-off answer. The same model is asked
+    once more with twice the room, as it already was for an answer cut off part-way.
+  - Every request gets its prompt's budget times `models.token_budget_factor`, up to 16,000 tokens.
+    `owner.json` sets 2. How much a model thinks belongs to the model, so the room is configuration, and no
+    prompt version changes. Free requests are counted, not their tokens, so the room costs nothing.
+  - The merge asks about 10 pairs a request, as the gate reads 10 clusters (DEV-15).
+  - Each golden set may run 20 minutes, not 10, and the workflow's limit is 120 minutes.
+- **Not yet:** gate v3's score, which stands at 80 of 200 cases answered by Super VL; the merge judge's; and
+  production's move to Super VL, which waits for both.
 
 ---
 
@@ -898,3 +917,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-16 | U-11 recorded: after reviewing gate v2's golden set the owner asked for six changes "as gate v3", gave five label corrections in the same message (the review page had saved none), and chose "Hold now, route later" for point 2. Built first (DEV-14): `prompt.gate.v3` behind `"u11"`, on staging only, with a sixth kind, a "not yet" mark on each rejection (migration V9), and a re-read of a not-yet cluster as it gains new articles. The labels: the owner's five changes; then every row that could pass (92) was labelled again from the owner's words by two blind labelers and by Claude Code, who agreed on 90 of 92 verdicts between the two labelers. Seven rows the owner had not seen flipped where all three agreed (019, 033, 059, 061, 096, 120, 157), four stay open (056, 069, 074, 114), and 25 of 200 pass. The labels were fixed before any v3 answer existed. Against them gate v2's stored answers score precision 0.42 and recall 0.88 with 52 passes; against the owner's five changes alone, 0.56 and 0.91, the review's own figure. One reviewer read the change before the push and raised 13 points; eight changed the prompt, the re-read rule, the counts or this record, and the rest are noted in DEV-14. The engine suite is 263 tests, and 32 rule-break cases were each seen to fail. Measured while planning: about 30% of the 200 golden clusters are a fragment of an event that has another cluster in the sample, and in a seeded sample of 100 of staging's clusters, 41 are. That is point 6, built next. |
 | 2026-12-16 | U-11's points 6 and 2, and the free models. **Models (DEV-16):** OpenRouter withdrew the fast model between 07:50 and 08:28 UTC. Every request fell through to Nemotron Ultra at about two minutes each, and staging's gate v3 set stopped at 60 of 200. Now a withdrawn model is not asked again in a job (`8fbcdc6`), a golden set is answered only by the model it is scored for, production's fast tier names Nemotron Ultra, and staging tries replacements first: GLM-5.3 answered 429 throughout, and Nemotron 3.5 Super VL is next. **So gate v3 has no score yet.** What exists is Nemotron Ultra's answers to the first 70 cases, given as the fallback: 6 passes, none of them wrong by the labels, and 3 misses. **Point 6 (DEV-15):** the cluster merge was built, and then reworked before any push after two reviewers read it. They found no lost row, and two faults that would have joined different events. What ships merges only on the fast model's answer, leaves stories alone, has the gate read a merged cluster again, and logs every article moved. On a copy of staging's state the search took three seconds and found 581 pairs to ask among 1,716 clusters. **Point 2 (DEV-14):** the evidence prefilter is built and tested, and nothing calls it until Phase 6. On a real day 125 of 1,223 rejected clusters (10%) cleared its floor against twelve trial statements, which is about 13 requests a day, to be capped at 24. The engine suite is 298 tests, and 42 rule-break cases were each seen to fail. On a copy of production's state the new code migrates to schema 10 and gives the same gate and story queues as the code before it. One gap stays open (DEV-14): a story written after a "not yet" is dated and sourced from the whole cluster. |
 | 2026-12-16 | The gap the DEV-15 review found in DEV-14 is closed. After a "not yet", a story is built from the articles that joined its cluster after that verdict: it is dated from them, fetched from them, and §9.4 counts them alone (`StoryJob.actSince`). Three tests and seven rule-break cases, each seen to fail; the engine suite is 301 tests. Nothing changes where no verdict carries the mark, which is production today. |
+| 2026-12-16 | Staging's first run with the merge (`7a8ca23`, 10:10 to 10:51 UTC). The second trial model, Nemotron 3.5 Super VL, answered all 25 of its requests at about a minute each, and the gate's set reached 80 of 200 under `prompt.gate.v3`: 6 passes, none of them wrong by the labels, and 5 misses. It agrees with Nemotron Ultra on 69 of the 70 cases both have answered. The merge found 733 pairs and merged none: its one batch of 20 pairs came back empty from both models, which had spent their whole 4,000 tokens thinking. An empty answer that used its whole budget is now retried with twice the room, every request gets twice its prompt's budget (`models.token_budget_factor`), a merge batch is 10 pairs, and each golden set may run 20 minutes (DEV-16). Two tests and seven rule-break cases, each seen to fail; the engine suite is 306 tests. |

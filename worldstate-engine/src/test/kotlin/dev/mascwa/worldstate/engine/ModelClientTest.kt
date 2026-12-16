@@ -11,6 +11,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -176,6 +177,53 @@ class ModelClientTest {
             assertEquals(listOf(100, 200), net.calls.map { body(it)["max_tokens"]!!.jsonPrimitive.content.toInt() })
             assertTrue(userOf(net.calls[1]).contains("cut off at the token limit"))
         }
+    }
+
+    // A reasoning model that thinks through its whole budget returns a 2xx with nothing in it. That is a cut-off
+    // answer too: the same model is asked once more with twice the room, and no other model is asked instead.
+    @Test
+    fun anEmptyAnswerThatSpentItsWholeBudgetIsRetriedWithTwiceTheRoom() {
+        fun spentEverything(finish: String) = json(200, buildJsonObject {
+            put("choices", buildJsonArray {
+                add(buildJsonObject { put("message", buildJsonObject { put("role", "assistant"); put("content", "") }); put("finish_reason", finish) })
+            })
+            put("usage", buildJsonObject { put("prompt_tokens", 120); put("completion_tokens", 100); put("cost", 0) })
+        }.toString())
+        // Whether the provider says "length" or not: every one of the 100 tokens was used.
+        for (finish in listOf("length", "stop")) migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            var n = 0
+            val net = FakeTransport { n++; if (n == 1) spentEverything(finish) else completion("{\"greeting\": \"hello\"}") }
+            val answer = client(store, net, cfg).ask(prompt, "x", greeting) as Answer.Ok
+            assertEquals(finish, listOf(main, 2), listOf(answer.model, answer.attempts))
+            assertEquals(listOf(main, main), net.calls.map { modelOf(it) })
+            assertEquals(listOf(100, 200), net.calls.map { body(it)["max_tokens"]!!.jsonPrimitive.content.toInt() })
+            assertEquals(
+                listOf(listOf("EMPTY", "0", "The answer was cut off at the token limit."), listOf("ANSWERED", "1", null)),
+                store.query("SELECT outcome, valid, note FROM model_call ORDER BY id") { listOf(it.getString(1), it.getString(2), it.getString(3)) },
+            )
+        }
+    }
+
+    // How much a model thinks is the model's, so the room follows the model's configuration and not the prompt.
+    @Test
+    fun theBudgetFactorGivesEveryRequestMoreRoom() {
+        fun sent(factor: JsonPrimitive?, p: Prompt = prompt): Int = migratedStore().use { store ->
+            val cfg = stagingWithTestModels(models = if (factor == null) emptyMap() else mapOf("token_budget_factor" to factor))
+            val net = FakeTransport { completion("{\"greeting\": \"hi\"}") }
+            client(store, net, cfg).ask(p, "x", greeting)
+            body(net.calls.single())["max_tokens"]!!.jsonPrimitive.content.toInt()
+        }
+        assertEquals(100, sent(null))
+        assertEquals(200, sent(JsonPrimitive(2)))
+        assertEquals(150, sent(JsonPrimitive(1.5)))
+        assertEquals("never past the cap", ModelClient.MAX_BUDGET, sent(JsonPrimitive(4), Prompt("big", 1, Tier.MAIN, "Return {\"greeting\": text}.", 9000)))
+        for (bad in listOf(JsonPrimitive(0.5), JsonPrimitive(5), JsonPrimitive("double"))) {
+            assertThrows(bad.toString(), ConfigError::class.java) { stagingWithTestModels(models = mapOf("token_budget_factor" to bad)) }
+        }
+        // The owner's file gives the models it names twice the room, in both environments.
+        assertEquals(listOf(2.0, 2.0), listOf("staging", "production").map { ModelClient.budgetFactor(ConfigLoader.load(it)) })
     }
 
     @Test

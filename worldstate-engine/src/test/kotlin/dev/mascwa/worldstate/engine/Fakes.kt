@@ -66,7 +66,11 @@ fun stagingWithTestModels(
     val staging = json.parseToJsonElement(ConfigLoader.resource("staging.json")!!) as kotlinx.serialization.json.JsonObject
     fun section(name: String) = (staging[name] as? kotlinx.serialization.json.JsonObject).orEmpty()
     val merged = staging +
-        ("models" to kotlinx.serialization.json.JsonObject(section("models") + TEST_MODELS.mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) } + models)) +
+        // The owner's file may give every request more room for the models it names (DEV-16); a test's budgets are its own.
+        ("models" to kotlinx.serialization.json.JsonObject(
+            section("models") + TEST_MODELS.mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) } +
+                ("token_budget_factor" to kotlinx.serialization.json.JsonPrimitive(1)) + models,
+        )) +
         ("pipeline" to kotlinx.serialization.json.JsonObject(section("pipeline") + pipeline))
     return ConfigLoader.load("staging", layers("staging.json" to kotlinx.serialization.json.JsonObject(merged).toString()))
 }

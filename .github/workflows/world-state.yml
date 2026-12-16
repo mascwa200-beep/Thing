@@ -57,10 +57,10 @@ jobs:
     if: vars.WORLD_STATE_ENABLED != 'false'
     runs-on: ubuntu-latest
     # Ingest and clustering take a few minutes. Each model job stops starting requests at its own limit
-    # (merge 10 minutes, gate 8, stories 12, each golden set 10), and a request in flight can add a few
-    # minutes to each: the one free model that answers takes about two minutes a request (DEV-16). A run
+    # (merge 10 minutes, gate 8, stories 12, each golden set 20), and a request in flight can add a few
+    # minutes to each: the free models that answer take one to two minutes a request (DEV-16). A run
     # that is killed here saves no state and loses its requests, so the limit leaves room.
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       # A push checks out what was pushed. A called run comes from `main`, which has no engine, so it
       # checks out the World State branch.
