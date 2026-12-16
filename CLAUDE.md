@@ -430,8 +430,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
         need two staging runs: `tools/worldstate/score_gate_golden.py <state.db>`.
     - **Production's first v3 run** (12-16, 21:09 UTC): 110 read (news first, no earlier pass ahead of it), 5
       passed, 9 "not yet", one story written, health OK. A run takes about 24 minutes, so runs start about
-      every 80. The first day's passes and "not yet" marks are still to be read and reported
-      (`first_day.py` in the scratchpad, or the queries in DEV-17's log row).
+      every 80. The first day's passes and "not yet" marks are still to be read and reported:
+      `tools/worldstate/gate_verdicts.py <state.db> <since>`.
     - Waiting on the owner: whether production merges under the first prompt meanwhile; whether an outcome
       that went the other way is the same event as its lead-up; the eleven label rows; the pass band (v3's
       first run read 4.5%, under its 5%); the story job's cap and order; and what a passed cluster should do
