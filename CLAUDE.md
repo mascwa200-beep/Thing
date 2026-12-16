@@ -345,6 +345,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **Golden labels are fixed before the prompt they score is run.** Whoever writes a prompt never labels
     its set alone: two blind labelers work from the owner's words, and a row the owner reviewed changes only
     on the owner's word.
+  - **After a "not yet", a story is built from what joined its cluster after that verdict** (U-11, DEV-14):
+    its date, the articles fetched and §9.4's count. Lead-up reports never corroborate the act.
   - **A withdrawn model is dropped.** OpenRouter answers 404 for a free model it no longer serves. The model
     client does not ask it again in that job, and the health line names it. Try a replacement on staging
     (`staging.json`) before `owner.json` moves production onto it.
@@ -387,8 +389,6 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** After staging's
       runs, read: the merges, the judge's golden score, the split rate
       (`tools/worldstate/split_check.py`; 41 of 100 before) and a 100-cluster purity spot-check.
-    - ⚠️ Open before production moves to v3 (DEV-14): a story written after a "not yet" must be built from
-      the articles that joined after that verdict (dating, fetch and corroboration).
     - Waiting on the owner: those rows, the lead-up sentence in `prompt.merge.v1`, then the pass band, the
       story job's cap and order, and production's move.
     - After that: the story golden sets and P2.7.

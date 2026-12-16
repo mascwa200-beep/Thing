@@ -73,14 +73,16 @@ class StoryJob(
                 counts.merge("attached", 1L) { a, b -> a + b }
                 continue
             }
-            val members = members(store, cluster)
+            // U-11: after a "not yet", the story is built from what joined the cluster after that verdict.
+            val since = actSince(store, cluster)
+            val members = members(store, cluster, since)
             val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
             if (corroboration == Corroboration.HOLD) {
                 hold(store, cluster, members.size, "CORROBORATION", "A single Tier 3 source (§9.4): held until it is corroborated.", null, now)
                 counts.merge("corroboration_holds", 1L, { a, b -> a + b })
                 continue
             }
-            val sources = Fetcher.choose(store, cluster, MAX_ARTICLES).mapIndexed { i, c ->
+            val sources = Fetcher.choose(store, cluster, MAX_ARTICLES, since).mapIndexed { i, c ->
                 val got = fetch.fetch(c.id, c.url, c.outlet, c.tier, c.publishedAt, c.title)
                 Fetcher.record(store, got, now)
                 StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text)
@@ -283,13 +285,57 @@ class StoryJob(
             }.filterNotNull()
         }
 
-        fun members(store: Store, cluster: String): List<Member> = store.query(
-            """
-            SELECT a.id, a.tier, m.is_independent, a.is_opinion
-            FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id WHERE m.cluster_id = ?
-            """,
-            cluster,
-        ) { Member(it.getString(1), it.getString(2), it.getInt(3) == 1, it.getInt(4) == 1) }
+        /**
+         * U-11 (DEV-14): when the gate once rejected this cluster as "not yet", the time of the newest such
+         * verdict. What joined the cluster after it is what the gate then passed: the reports of the act itself.
+         * The story is theirs. It is dated from them and fetched from them, and §9.4 counts only them, so an
+         * outlet that reported only the lead-up does not corroborate the act.
+         *
+         * Null when no verdict of the cluster carries the mark, which is always so outside U-11, or when nothing
+         * joined after it. Then the whole cluster stands, as before.
+         */
+        fun actSince(store: Store, cluster: String): String? {
+            val since = store.string(
+                """
+                SELECT g.at FROM gate_verdict g
+                WHERE g.cluster_id = ? AND EXISTS (SELECT 1 FROM gate_not_yet n WHERE n.verdict_id = g.id)
+                ORDER BY g.at DESC, g.id DESC LIMIT 1
+                """,
+                cluster,
+            ) ?: return null
+            return since.takeIf { store.long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ? AND joined_at > ?", cluster, it) > 0 }
+        }
+
+        /**
+         * The articles a cluster's story rests on. With [since] (see [actSince]) they are the ones that joined
+         * after it, and independence (§9.3 step 5) is counted among them alone, in the order they joined: an
+         * outlet whose lead-up report made it a source of the cluster is a source again when it reports the act.
+         */
+        fun members(store: Store, cluster: String, since: String? = actSince(store, cluster)): List<Member> {
+            if (since == null) {
+                return store.query(
+                    """
+                    SELECT a.id, a.tier, m.is_independent, a.is_opinion
+                    FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id WHERE m.cluster_id = ?
+                    """,
+                    cluster,
+                ) { Member(it.getString(1), it.getString(2), it.getInt(3) == 1, it.getInt(4) == 1) }
+            }
+            val held = ArrayList<Item>()
+            return store.query(
+                """
+                SELECT a.id, a.tier, a.is_opinion, m.rule, a.outlet_domain, a.wire_attribution, COALESCE(a.published_at, a.fetched_at) AS at
+                FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
+                WHERE m.cluster_id = ? AND m.joined_at > ? ORDER BY m.joined_at, m.is_independent DESC, at, a.id
+                """,
+                cluster, since,
+            ) { r ->
+                val item = Item(r.getString(1), Utc.parse(r.getString(7)), r.getString(5), r.getString(6), null, null, emptySet())
+                val independent = Clusterer.independent(item, JoinRule.valueOf(r.getString(4)), held)
+                held += item
+                Member(r.getString(1), r.getString(2), independent, r.getInt(3) == 1)
+            }
+        }
 
         /** The active storylines the classifier may match, newest first: (id, title, definition). */
         fun storylines(store: Store, max: Int = 40): List<Triple<String, String, String>> = store.query(
@@ -483,9 +529,15 @@ class StoryJob(
                 val magnitude = if (big) raw else Corroborate.lowerMagnitude(raw)
                 // The crawl begins with the role the story publishes with.
                 val crawl = if (role == d.role) d.crawl else role.label + d.crawl.substring(minOf(d.crawl.length, d.role.label.length))
+                // First reported when the first of its own articles was: after a "not yet", the act's first report,
+                // not the first word that it was coming. A story dated from the lead-up ranks as old news.
+                val since = actSince(store, cluster)
                 val first = store.string(
-                    "SELECT MIN(COALESCE(a.published_at, a.fetched_at)) FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id WHERE m.cluster_id = ?",
-                    cluster,
+                    """
+                    SELECT MIN(COALESCE(a.published_at, a.fetched_at)) FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
+                    WHERE m.cluster_id = ? AND (? IS NULL OR m.joined_at > ?)
+                    """,
+                    cluster, since, since,
                 ) ?: Utc.format(now)
                 val id = storyId(cluster)
                 store.execute(

@@ -120,11 +120,102 @@ class StoriesTest {
         )
     }
 
+    /**
+     * A cluster the gate rejected a day ago, when it held three outlets' reports that a vote was coming, and
+     * passed half an hour ago, after the [act] reports joined it: each an article id, its outlet and its tier.
+     * [mark] says whether that first rejection was "not yet" (U-11).
+     */
+    private fun Store.rejectedThenPassed(id: String, leadTier: String, act: List<Triple<String, String, String>>, mark: Boolean = true) {
+        fun verdict(at: String, members: Int, passed: Boolean) = execute(
+            "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                "VALUES (?, ?, ?, ?, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, 'prompt.gate.v3', 'm:free')",
+            id, at, members, passed,
+        )
+        insertCluster(id, ago(2900), ago(40))
+        for (i in 0..2) {
+            val a = "$id-lead$i"
+            insertArticle(a, "Estonia to vote on pay transparency law", "lead$i.example", ago(2900L - i))
+            execute("UPDATE source_article SET tier = ? WHERE id = ?", leadTier, a)
+            insertMember(id, a, if (i == 0) "SEED" else "SIMILAR", ago(2890))
+        }
+        verdict(ago(1440), 3, passed = false)
+        if (mark) execute("INSERT INTO gate_not_yet (verdict_id) VALUES (last_insert_rowid())")
+        act.forEachIndexed { i, (a, outlet, tier) ->
+            insertArticle(a, "Estonia approves pay transparency law", outlet, ago(60L - i))
+            execute("UPDATE source_article SET tier = ? WHERE id = ?", tier, a)
+            // As the clusterer left it: an article from an outlet the cluster already holds is not a new source.
+            insertMember(id, a, "SIMILAR", ago(55L - i), independent = !outlet.startsWith("lead"))
+        }
+        verdict(ago(30), 3 + act.size, passed = true)
+    }
+
     private fun job(net: Transport, k: String? = key) = StoryJob(net, k, {}) { Fetcher(net, "world-state-engine/1", 6000) }
     private fun run(store: Store, net: Transport, k: String? = key) = JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net, k))
 
     private fun storyRow(store: Store) = store.query("SELECT status, primary_role, magnitude, unconfirmed, crawl, storyline_id, headline FROM story") {
         listOf(it.getString(1), it.getString(2), it.getString(3), it.getInt(4), it.getString(5), it.getString(6), it.getString(7))
+    }
+
+    // U-11 (DEV-14): a cluster the gate once rejected as "not yet" passes when the act's own reports join it. The
+    // story is theirs: dated from them, read from them, and resting on them alone.
+    @Test
+    fun afterANotYetTheStoryIsBuiltFromWhatJoinedAfterIt() {
+        migratedStore().use { store ->
+            store.rejectedThenPassed("c1", leadTier = "TIER_2", act = listOf(Triple("act0", "wire.example", "TIER_1"), Triple("act1", "lead1.example", "TIER_2")))
+            val record = run(store, network(draft()))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(1L, record.counts["written"])
+            // Dated from the act's first report, an hour ago, not from the first word that the vote was coming.
+            assertEquals(ago(60), store.string("SELECT first_reported_at FROM story"))
+            // Its sources are the act's reports. lead1.example had covered the lead-up too, which made its second
+            // article no new source of the cluster; of the act, it is one.
+            assertEquals(
+                listOf("act0" to 1, "act1" to 1),
+                store.query("SELECT source_article_id, is_independent FROM story_source ORDER BY 1") { it.getString(1) to it.getInt(2) },
+            )
+            // And only the act's reports were fetched for it.
+            assertEquals(listOf("act0", "act1"), store.query("SELECT article_id FROM source_fetch ORDER BY 1") { it.getString(1) })
+        }
+    }
+
+    // §9.4 counts the outlets that reported the act. Three that reported only that it was coming do not corroborate it.
+    @Test
+    fun outletsThatReportedOnlyTheLeadUpDoNotCorroborateTheAct() {
+        val act = listOf(Triple("act0", "wire.example", "TIER_3"))
+        migratedStore().use { store ->
+            store.rejectedThenPassed("c1", leadTier = "TIER_3", act = act)
+            val record = run(store, network(draft()))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals("a single Tier 3 report of the act is held", listOf(1L, 0L), listOf(record.counts["corroboration_holds"], record.counts["written"]))
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story"))
+        }
+        // The mark is what decides it. The same cluster after a plain rejection is four Tier 3 outlets' cluster,
+        // as it is wherever U-11 is not the definition, and is written as unconfirmed.
+        migratedStore().use { store ->
+            store.rejectedThenPassed("c1", leadTier = "TIER_3", act = act, mark = false)
+            assertNull(StoryJob.actSince(store, "c1"))
+            val record = run(store, network(draft()))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(listOf(1L, 1L), listOf(record.counts["written"], record.counts["unconfirmed"]))
+            assertEquals(4L, store.long("SELECT COUNT(*) FROM story_source"))
+            assertEquals("dated from its oldest article, as before", ago(2900), store.string("SELECT first_reported_at FROM story"))
+        }
+    }
+
+    // The same when such a cluster joins a story that is already written (DEV-11): only the act's reports become its sources.
+    @Test
+    fun attachedAfterANotYetOnlyTheActsReportsBecomeTheStorysSources() {
+        migratedStore().use { store ->
+            store.passed("c0", "TIER_1")
+            assertEquals(1L, run(store, network(draft())).counts["written"])
+            store.rejectedThenPassed("c1", leadTier = "TIER_2", act = listOf(Triple("act0", "other.example", "TIER_2"), Triple("act1", "lead1.example", "TIER_2")))
+            StoryAttach.attach(store, "c1", StoryJob.storyId("c0"), now)
+            assertEquals(
+                listOf("act0" to 1, "act1" to 1, "c0-a0" to 1),
+                store.query("SELECT source_article_id, is_independent FROM story_source ORDER BY 1") { it.getString(1) to it.getInt(2) },
+            )
+            assertEquals(StoryJob.storyId("c0"), store.string("SELECT story_id FROM event_cluster WHERE id = 'c1'"))
+        }
     }
 
     @Test

@@ -132,19 +132,38 @@ object StoryAttach {
 
     fun attach(store: Store, cluster: String, storyId: String, now: Instant) {
         store.transaction {
+            // U-11: after a "not yet", only what joined the cluster after that verdict reports the act, so only
+            // those articles become the story's sources (StoryJob.actSince). Read before the cluster is tied.
+            val since = StoryJob.actSince(store, cluster)
             store.execute("UPDATE event_cluster SET story_id = ? WHERE id = ?", storyId, cluster)
             // A new outlet is an independent source; another article from an outlet the story has is not.
-            store.execute(
-                """
-                INSERT OR IGNORE INTO story_source (story_id, source_article_id, is_independent)
-                SELECT ?, m.source_article_id,
-                       CASE WHEN m.is_independent = 1 AND a.outlet_domain NOT IN (
-                         SELECT a2.outlet_domain FROM story_source s2 JOIN source_article a2 ON a2.id = s2.source_article_id
-                         WHERE s2.story_id = ?) THEN 1 ELSE 0 END
-                FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id WHERE m.cluster_id = ?
-                """,
-                storyId, storyId, cluster,
-            )
+            if (since == null) {
+                store.execute(
+                    """
+                    INSERT OR IGNORE INTO story_source (story_id, source_article_id, is_independent)
+                    SELECT ?, m.source_article_id,
+                           CASE WHEN m.is_independent = 1 AND a.outlet_domain NOT IN (
+                             SELECT a2.outlet_domain FROM story_source s2 JOIN source_article a2 ON a2.id = s2.source_article_id
+                             WHERE s2.story_id = ?) THEN 1 ELSE 0 END
+                    FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id WHERE m.cluster_id = ?
+                    """,
+                    storyId, storyId, cluster,
+                )
+            } else {
+                for (m in StoryJob.members(store, cluster, since)) {
+                    store.execute(
+                        """
+                        INSERT OR IGNORE INTO story_source (story_id, source_article_id, is_independent)
+                        SELECT ?, a.id,
+                               CASE WHEN ? = 1 AND a.outlet_domain NOT IN (
+                                 SELECT a2.outlet_domain FROM story_source s2 JOIN source_article a2 ON a2.id = s2.source_article_id
+                                 WHERE s2.story_id = ?) THEN 1 ELSE 0 END
+                        FROM source_article a WHERE a.id = ?
+                        """,
+                        storyId, m.independent, storyId, m.articleId,
+                    )
+                }
+            }
             val sources = store.query(
                 "SELECT a.tier, s.is_independent, a.is_opinion FROM story_source s JOIN source_article a ON a.id = s.source_article_id WHERE s.story_id = ?",
                 storyId,
