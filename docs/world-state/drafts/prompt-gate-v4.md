@@ -1,7 +1,9 @@
-# Draft: prompt.gate.v4 (not in the engine yet)
+# prompt.gate.v4: a candidate (in the engine, scored on staging, gating nowhere)
 
-U-12, 2026-12-16: the owner chose "Draft v4", aimed at what gate v3 misses. This file holds the draft so that it
-outlives the session that wrote it. Nothing here runs. `DECISIONS.md` DEV-17 has the record.
+U-12, 2026-12-16: the owner chose "Draft v4", aimed at what gate v3 misses. The text at the end of this file is
+`GateJob.PROMPT_V4` since DEV-18: staging's golden sets score it beside v3, and no environment gates by it. This
+file keeps how it was drafted, what its reader changed and what it leaves to the owner. `DECISIONS.md` DEV-17 and
+DEV-18 have the record.
 
 ## What it is
 `prompt.gate.v3` with three passages added and nothing else changed. Each rests on a ruling of the owner's:
@@ -65,16 +67,18 @@ outlives the session that wrote it. Nothing here runs. `DECISIONS.md` DEV-17 has
 - 071 says "inaugurates", not "running". If v4 still rejects it, the question for the owner is whether an
   inauguration counts as running.
 
-## Before it ships
-- Its definition gets a name of its own in `GateDefinition` (`Config.kt`), on staging only. v1 to v3 are never
-  edited.
-- `golden/gate-fresh-v1.json` is already committed: 96 clusters labelled blind before this text reached the
-  engine. `GoldenGateJob` has to run two sets, as `GoldenMergeJob` does.
-- Report precision, recall and pass rate on the 200 and on the 96, beside v3's on both, and read a batch of its
-  staging passes of each of the three kinds. Each example above comes from a row of the 200, so a better score
-  there is expected and is not the evidence.
+## Before any environment gates by it
+- Done (DEV-18): its definition is named `"u12"` in `GateDefinition` (`Config.kt`); v1 to v3 are not edited,
+  and every shipped gate prompt is pinned by its digest. `golden/gate-fresh-v1.json` was committed first: 96
+  clusters labelled blind before this text reached the engine. `GoldenGateJob` runs both sets, the fresh one
+  first.
+- To do: report precision, recall and pass rate on the 96 and on the 200, beside v3's on both
+  (`tools/worldstate/score_gate_golden.py <state.db>`). Each example above comes from a row of the 200, so a
+  better score there is expected and is not the evidence.
+- Then, if the scores hold: staging gates by it for a day, and a batch of its passes of each of the three kinds
+  is read. Production moves only on the owner's word.
 
-## The full draft text
+## The text, as it is in the engine
 
 ```
 TASK

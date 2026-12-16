@@ -1149,6 +1149,49 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   cases, three of them for the two labelled sets added with it (`gate-fresh-v1.json`, `merge-live-v1.json`),
   which no job runs yet.
 
+### DEV-18 · 2026-12-16 · U-12, §9.5, §21.2, LLM-10 (gate v4 as a candidate: in the engine, scored on staging, gating nowhere)
+- **What it is.** `prompt.gate.v4` is `prompt.gate.v3` with three passages added and nothing else changed. Each
+  is a ruling the owner gave while reviewing the first golden set (U-11):
+  - several states' public systems going offline at once is a crisis (174 and 049);
+  - a solar plant that is now running is a concrete change, and construction just starting is not (071, 153);
+  - a figure backed by data is measured data, and the figure must itself show the shift (083).
+  A test takes the three passages out again and gets v3 back word for word. The draft, its reader's changes and
+  what it leaves to the owner are in `docs/world-state/drafts/prompt-gate-v4.md`.
+- **A candidate, not a deployment.** Its definition is named `"u12"` (`GateDefinition`), and no environment
+  gates by it. Staging's live gate stays `"u11"`, the same as production's, and `golden.also_definitions` names
+  `"u12"`, so staging's golden job scores v4 beside v3. A test reads both real profiles and fails if either
+  gates by the candidate.
+  - Why staging's live gate does not move yet: under DEV-17's rule a move sends every waiting v3 pass back
+    through the gate, and staging is where the merge's lead-up guard has to be tried against the gate
+    production runs. If v4's scores hold, staging gates by it for a day so that its live passes can be read,
+    and then the owner is asked.
+- **Two sets, the fresh one first.** `GoldenGateJob` now runs `gate-fresh-v1` (96 clusters, labelled blind and
+  committed in `16368f8`, before v4's text was in the engine) and then `gate-v1` (200). Each set is finished
+  under the deployed definition and then the candidate before the next set begins, inside one allowance of 20
+  requests a run. So one staging run answers the fresh set under both prompts, and the next takes v4 through
+  the 200.
+- **How to read the scores.** Each of v4's examples comes from a row of the first set, so its score there is
+  partly its own echo. The fresh set is the evidence: 28 of its 96 clusters pass by the labels, and 11 of the 49
+  in its random half. Recall over the whole fresh set is recall among what the first gate liked, because half
+  the set was drawn from that gate's passes; the random half is the check. §21.2's targets stay 0.80 and 0.70.
+- **`golden.also_definitions` no longer names `"u10"` and `"spec-1.0"`.** Gate v2's score on Nemotron 3.5 Super
+  VL is complete and recorded (28 of 200 pass, precision 0.61, recall 0.68). Gate v1 was left at 50 of 200
+  answered when production moved off it. Their answers stay in staging's state.
+- **Every shipped gate prompt is pinned by the digest of its text** (`GateTest`), as the merge prompt is: v1 to
+  v4. A change to any of them now fails a test, which the rule "a shipped prompt version never changes" had
+  rested on review alone.
+- **Production moves to v4 only on the owner's word** (U-12).
+- **The run's finding on its model requests had one more gap, which staging showed within minutes** (DEV-17's
+  `ModelAnswers`). Staging's run on the push of 20:23 UTC sent six requests for the merge and reached its day's
+  ceiling of 300 with them; the gate then gated nothing, and the run read "5 of this run's 6 model requests gave
+  an answer that could be used" and OK. The finding counted a ceiling used up before the run, not one reached
+  during it. Now the run that reaches the ceiling reads REFUSED, and so DEGRADED, and says that nothing more is
+  asked until 00:00 UTC.
+  - So staging answers no golden case until then: its ceiling for 2026-12-16 is used up. Gate v4's scores need
+    two staging runs after 00:00 UTC.
+- **Tests:** the engine suite is 329. 14 rule breaks were each seen to fail: 12 for the candidate and the two
+  sets, 2 for the ceiling.
+
 ---
 
 ## Log (append-only, newest last)
@@ -1195,3 +1238,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-16 | **Gate v2 on v3's model, complete.** Staging's run of 13:50 to 14:41 UTC (`9f95ce8`) took `prompt.gate.v2` on Nemotron 3.5 Super VL to 200 of 200: 28 pass (14%), precision 0.61 and recall 0.68 against the committed labels, where v3 on the same model has 15 passes, 0.93 and 0.56, and v2 on Muse Ember had 52, 0.42 and 0.88. So the model took away most of the passes (52 to 28) and the prompt most of the wrong ones: of the 14 clusters v3 no longer passes, ten are wrong passes by the labels and four are right ones (049, 056, 114, 192). Seven misses are the model's under either prompt (DEV-14). v1 stands at 50 of 200. The same run merged 56 more clusters and kept 9 pairs apart; all 153 merges so far were read, none plainly wrong and eight arguable, and the queue grew again, to 936 pairs (DEV-15). Staging used 294 of its 300 requests for the day. |
 | 2026-12-16 | **The judge checked blind, and U-12.** Two blind labelers labelled the 178 pairs the merge judge had answered on staging, with 61 control pairs (one workflow, 286k tokens). Each called all 153 merges one event; of the 25 pairs kept apart they agree on 11, split on 2 and call 12 one event; and both read a lead-up and its outcome as one event (DEV-15). Production had gated every run since its models were fixed. Asked four questions, the owner chose: review the merge code and then merge in production; a lead-up and its outcome in one cluster; production to gate v3 now; and a gate v4 drafted and judged on fresh clusters (U-12). |
 | 2026-12-16 | **U-12 built, as far as its review allows (DEV-17).** One reviewer read the slice before any push and found twelve things. The blocker: after a lead-up cluster joins its outcome, the lead-up's reports can still corroborate the act in every order of events but one, so `prompt.merge.v2` and production's merging are held until the lead-up's articles are known one by one. Fixed before the push: earlier passes were read in among the news; a hold after a "not yet" never held; a question that aged out stranded its cluster; the doubled reading counted every prompt's verdicts; one request without an answer demoted the tier's own model; the run's finding on its model requests had three gaps. **Shipped:** production runs `prompt.gate.v3`, a pass counts only when the deployed gate gave it, and a run in which no model answers reads DEGRADED. **Gate v4:** 100 fresh clusters labelled blind (96 agreed, 28 pass), and the draft narrowed to the owner's words by its own reader. The engine suite is 327 tests; 29 rule-break cases were each seen to fail. Workflows this arc: 2.89 million tokens. |
+| 2026-12-16 | **Push 1 is out, and gate v4 is a candidate (DEV-18).** `3e2997c` went to `claude/world-state` at 20:23 UTC: staging's Gradle test step passed, and production takes gate v3 from its next run. Staging's own run reached its day's ceiling of 300 requests after six, gated nothing and still read OK, which showed one more gap in the new finding; fixed. `prompt.gate.v4` is in the engine under the definition `"u12"`: v3 with three of the owner's rulings written in. No environment gates by it. Staging's golden job scores it beside v3, on the 96 fresh clusters first and then on the 200. Every shipped gate prompt is now pinned by its digest. The engine suite is 329 tests; 14 rule breaks were each seen to fail. |

@@ -238,12 +238,22 @@ pass; 11 of the 50 drawn at random.
 put the "one cluster" question with a guarantee the code did not keep. The blind labelers confirmed the
 reading; the reviewer broke the guarantee. Both checks cost less than the mistakes would have.
 
+**Push 1 went out at 20:23 UTC** (`3e2997c`). Staging's Gradle test step passed, and production takes gate v3
+from its next run. Staging's own run showed something within minutes: it reached its day's ceiling of 300
+requests after six, gated nothing, and read OK. The new finding counted a ceiling used up before a run and
+not one reached during it. Fixed with the next push.
+
+**Gate v4 went into the engine as a candidate** (`cf6f6f2`, DEV-18): the definition `"u12"`, which no
+environment gates by. Staging's golden job scores it beside v3, on the 96 fresh clusters first and then on the
+200. Every shipped gate prompt is pinned by the digest of its text from here on. Staging had no requests left
+for the day, so the scores wait for its first runs after 00:00 UTC.
+
 ## Numbers
 
-- Engine tests: 263 after gate v3, 327 at the end of the day.
-- Rule breaks seen to fail this arc: 137 (32 for gate v3, 4 for the withdrawn-model rule, 38 for the merge
+- Engine tests: 263 after gate v3, 329 at the end of the day.
+- Rule breaks seen to fail this arc: 151 (32 for gate v3, 4 for the withdrawn-model rule, 38 for the merge
   push, 7 for the not-yet story, 5 for the added tests, 7 for the room rules, 3 for the gate's stop and the
-  hold, 4 for the earlier definitions, 3 for the dropped question, 5 for the model rules, 29 for U-12's slice).
+  hold, 4 for the earlier definitions, 3 for the dropped question, 5 for the model rules, 29 for U-12's slice, 14 for the gate v4 candidate).
 - On a copy of production's real state, each push before U-12 gave the same gate and story queues as the code
   before it. U-12's changes them on purpose: no story waits on the first gate's passes, and the news is read
   ahead of them.

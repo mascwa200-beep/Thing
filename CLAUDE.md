@@ -360,7 +360,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     moves, no story is written on an earlier prompt's pass: such a cluster is read again, after everything else
     that is due. A story already written stands. Moving back is not the reverse.
   - **A run says what its own model requests came to** (the `model answers` finding). None answered, none
-    usable, or the day's ceiling used up before the run reads DEGRADED.
+    usable, or the day's ceiling used up (before the run or during it) reads DEGRADED.
+  - **A candidate definition is scored, not deployed** (DEV-18). `golden.also_definitions` names it on staging,
+    and no profile gates by it until the owner's word. Every shipped gate prompt's text is pinned by its digest.
   - **Merging clusters (DEV-15, staging only).** Nothing merges without the fast model's answer, and a
     "different" stands. A cluster with a story never merges. The gate reads a merged cluster again before a
     story is written from it, and every merge logs the articles it moved.
@@ -403,8 +405,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the other: Nemotron 3.5 Super VL for the fast tier (the gate, the merge judge) and Nemotron Ultra for
       the main tier (stories). Super VL sometimes thinks through its whole budget and returns nothing; the
       engine asks again with more room. Staging names no model of its own unless one is on trial. A golden
-      set is answered only by the model it is named for, and staging also scores gate v2 and v1
-      (`golden.also_definitions`).
+      set is answered only by the model it is named for. Staging scored gate v2 and v1 on this model too
+      (`golden.also_definitions`, which now names the candidate, gate v4).
     - Production starts about every 70 to 80 minutes: the chain's 55-minute timer starts when a run ends.
       The timer is the owner's setting.
     - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** The judge's golden
@@ -422,8 +424,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
         lead-up's articles have to be recorded one by one (from the gate's "not yet" and from the judge
         naming the lead-up side), and the story built from the others. Its text and the guard it needs are
         in `docs/world-state/drafts/prompt-merge-v2.md`.
-      - Gate v4: drafted and read against the owner's words; 100 fresh clusters labelled blind (96 agreed, 28
-        pass). Not yet in the engine. It runs on staging only until the owner's word.
+      - Gate v4 (`prompt.gate.v4`, definition `"u12"`, DEV-18): in the engine as a **candidate**. Staging's
+        golden job scores it beside v3, first on `gate-fresh-v1` (96 clusters labelled blind before v4 existed;
+        28 pass), then on the 200. Nothing gates by it; production moves only on the owner's word. Its scores
+        need two staging runs: `tools/worldstate/score_gate_golden.py <state.db>`.
     - Waiting on the owner: whether production merges under the first prompt meanwhile; whether an outcome
       that went the other way is the same event as its lead-up; the eleven label rows; the pass band; the
       story job's cap and order.
