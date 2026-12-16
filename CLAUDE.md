@@ -337,6 +337,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     publishes anything. A damaged state file stops the run and is never saved.
   - **A 2xx is not an answer.** The retired service answered `200 "OK"` to everything, so a probe
     needs a real completion.
+  - **A shipped prompt version never changes** (like a shipped migration): its golden answers are kept
+    under its name (LLM-10). A change to a prompt's text is a new version.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
   - **Production runs hourly as a chain** (U-09, #486). `world-state-schedule.yml` on `main` calls
     `world-state.yml@claude/world-state` with `environment: production`, publishes to `world-state` and
@@ -354,8 +356,13 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     runs, the owner console, World State in News (U-06), and the hourly chain (U-09). The Guardian stays off
     until its terms are read.
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
-    the gate's golden set and its runner). Now: gate v2 under the owner's consequence definition (U-10),
-    behind `pipeline.gate_definition` (staging first); then the story golden sets and P2.7.
+    the gate's golden set and its runner).
+  - **U-10 (2026-12-16): the gate judges consequence, not category** (DEV-13). `pipeline.gate_definition`
+    is `"u10"` on staging (`prompt.gate.v2`, `prompt.story.v2`); production stays on `"spec-1.0"` until the
+    owner moves it. On the draft labels v2 scores recall 0.83 and precision 0.56, and passes 26%.
+    - Waiting on the owner: the correction page (29 disagreements plus 10 agreements), then the pass band,
+      the story job's cap and order, and production's move.
+    - After that: the story golden sets and P2.7.
 
 ## Open items
 
