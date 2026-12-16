@@ -93,6 +93,27 @@ class GoldenTest {
     }
 
     @Test
+    fun theSecondSetWasLabelledBeforeAnyPromptWasRunOnIt() {
+        // U-12: 96 clusters that no gate prompt was written after, labelled by two blind labelers and committed
+        // before prompt.gate.v4 is in the engine (LLM-10). Nothing answers it yet: the job runs the first set alone.
+        val set = GateSet.bundled("gate-fresh-v1")!!
+        assertEquals("gate-fresh-v1", set.name)
+        assertEquals(96, set.cases.size)
+        assertEquals(28, set.cases.count { it.worldChanging })
+        assertTrue(set.cases.all { it.articles.size in 1..8 })
+        // F-02: headlines only, never article text.
+        assertTrue(set.cases.flatMap { it.articles }.all { it.title!!.length < 300 && '\n' !in it.title!! })
+        // Every pass says why it passes. A rejection says "not yet" only where both labelers did.
+        assertTrue(set.cases.filter { it.worldChanging }.all { it.kind != null })
+        assertEquals(27, set.cases.count { it.notYet == true })
+        assertFalse(set.reviewed)
+        // It shares no cluster with the first set, which is still the one set the job loads.
+        val first = GoldenGateJob.load()!!
+        assertEquals("gate-v1", first.name)
+        assertTrue(first.cases.map { it.id }.intersect(set.cases.map { it.id }.toSet()).isEmpty())
+    }
+
+    @Test
     fun aMalformedSetIsRefusedRatherThanTrimmed() {
         fun doc(cases: String, reviewed: String = "false") = """{"set":"s","reviewed":$reviewed,"cases":[$cases]}"""
         val article = """{"outlet":"o.example","tier":"TIER_1","published_at":"2026-12-13T08:00:00Z","title":"A title"}"""
