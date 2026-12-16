@@ -1,0 +1,146 @@
+# World State: U-11 — gate v3, one event in one cluster, evidence kept (2026-12-16)
+
+The decisions are in `docs/world-state/DECISIONS.md` (U-11, DEV-14, DEV-15, DEV-16). This file is the story of
+the day: what was asked, what was built in what order, what went wrong, and what each number rests on.
+
+## What the owner asked
+
+After reviewing gate v2's golden set, the owner asked for six changes "as gate v3", then a re-score:
+
+1. Something has to have happened. Deals nearing, proposals, intentions, threats, warnings, analysis,
+   explainers and press releases do not pass until the act itself happens.
+2. Don't throw them away. A rejected cluster that bears on an active forecast node goes to the evidence step,
+   prefiltered by similarity to node statements, with its daily cost stated.
+3. National acts pass only when they change something. Stopgaps and extensions do not.
+4. A new normal needs a concrete, observable change. "More people are doing X" is a trend and needs data.
+5. A sixth kind, Validated finding.
+6. Clustering splits single events (the shutdown bill in four clusters, the India–Canada deal in four, the
+   holiday ceasefire proposal in two). Check how often, fix the merge rule, add a split check.
+
+"Then re-score v3 against my corrected labels and show me precision, recall and the pass rate."
+
+The same message gave five label corrections (026, 027, 039 and 160 to Not; 174 to World-changing). For point 2
+the owner chose "Hold now, route later": forecast nodes are Phase 6.
+
+## What was built, in order
+
+| Commit | UTC | What |
+|---|---|---|
+| `4a09cd0` | 08:26 | Gate v3 behind `"u11"`, staging only: the prompt, the "not yet" mark, the sixth kind, the re-read of a not-yet cluster, the labels (25 of 200 pass), migration V9. |
+| `8fbcdc6` | 09:19 | A withdrawn model is not asked again in a job. Staging tries GLM-5.3. |
+| `7a8ca23` | 10:10 | The cluster merge (DEV-15), the evidence prefilter (DEV-14), golden sets answered only by the model they score, production's fast tier on Nemotron Ultra, staging's second trial, migration V10. |
+| `25db9a2` | 10:19 | After a "not yet", a story is built from what joined after it. |
+| `9116802` | 10:37 | Tests that do not lean on which models the config names; four tests the review asked for. |
+| `8cb8846` | 11:00 | An answer that ran out of room is retried with room; `models.token_budget_factor`; merge batches of ten. |
+
+## The free models (DEV-16)
+
+This took most of the day, and it is why the score is late.
+
+- **07:50 to 08:28 UTC.** OpenRouter withdrew `meta/muse-ember-1.1:free`, the fast model, from its free
+  catalogue. It answers 404. Every request still went to it first, then to Gemma (429 since 12-13), then to
+  Nemotron Ultra, which answers at about two minutes a request.
+- **The golden set stopped twice.** Staging's v3 run stopped at 60 of 200, then at 70 of 200 on the next
+  push. Both runs are named for a model that never answered: every answer in them is Nemotron Ultra's. A
+  golden set is now answered only by the model its run is named for.
+- **GLM-5.3** (first trial) answered 429 on every try of a whole run.
+- **Nemotron 3.5 Super VL** (second trial) answers every request, at about a minute each.
+- **Both Nemotron models think a great deal.** The budgets had been set on Muse Ember. Where the thinking
+  alone reached the budget, the answer was a 200 with nothing in it, and the engine read that as silence. The
+  merge judge's first batch failed that way on both models. Now an empty answer that used its whole budget is
+  retried with twice the room, and every request gets twice its prompt's budget.
+- **Production** runs on Nemotron Ultra. Its gate passed 5 of 48 and then 2 of 64 clusters in two runs, against
+  about 20% on Muse Ember. Fewer stories are written each hour, because each request takes two minutes.
+
+The lesson, now a standing rule: free models come and go and differ in kind. Try a replacement on staging
+first, read each request's outcome in `model_call` (who answered, how many tokens, valid or not), and never
+take a run's headline line for the model that answered.
+
+## The cluster merge (DEV-15)
+
+**How often one event is split:** about 61 of the golden 200 (30%); 41 of a seeded 100 on staging.
+
+**The first version** merged two clusters without asking when two of their article pairs passed §9.3 step 3,
+and asked the fast model about the rest. 34 of 34 such pairs had read as one event, and 34 rule breaks were
+awake. It looked finished.
+
+**The review** (two reviewers, before any push) found no lost row, and this:
+
+- The "two pairs" count took every copy of a headline as another pair. 11 of the 34 rested on one pair of
+  headlines. One syndicated copy arriving would have merged a two-deal analysis into a story's cluster.
+- A pair the model had called "different" could still be merged by that rule, and the answer was deleted.
+- With the real embedding model, two different events told in one template stand as close as two reports of
+  one: 0.845 for two ceasefires, 0.92 to 0.96 for two nights' attacks on one city.
+- A cluster merged into a passed one inherited the pass unread. A merge into a story's cluster could turn the
+  story from unconfirmed to confirmed with no model asked.
+- A cluster that kept absorbing never closed: 265 hours in the reviewers' replay.
+- The merge log held a count, not the articles, so no merge could be taken apart.
+- The judge saw no dates. And one sentence of its prompt ("a deal's last talks and its conclusion are one
+  event") was the engine's, not the owner's.
+- A cluster's count of "different" answers never restarted, because two columns of one query shared a name.
+
+**What shipped:** nothing merges without the model's answer; a "different" stands; a cluster with a story
+never merges; only clusters the clusterer still holds open take part; the gate reads a merged cluster again
+before a story is written; every merge logs its articles; the judge sees sizes and dates; and reports that
+something is still to come are a different event from the thing once it has happened.
+
+**The lesson:** 34 of 34 on one week's data, and 34 awake rule breaks, did not show any of this. The tests
+proved the code did what was written. Only someone trying to break the idea, with the real model's vectors,
+showed that what was written was wrong. For anything that changes stored data for good, that kind of review
+comes before the first push.
+
+## The evidence prefilter (DEV-14)
+
+`EvidencePrefilter` gives a rejected cluster at most three forecast nodes whose statement stands at 0.55 or
+more to one of its headlines. Nothing calls it until Phase 6. On production's 1,223 rejected clusters of
+2026-12-15, against twelve trial statements about that week's storylines, 125 (10%) cleared 0.55: about 13
+requests a day at ten clusters a request, to be capped at 24. Against Appendix D's thirteen seed statements
+none did.
+
+## After a "not yet", the story is the act's
+
+The merge review also found a gap in gate v3's own design. A cluster rejected as "not yet" can pass days later,
+when the act's reports join it. Its story was then dated from the first lead-up article, read from the
+highest-tier article whatever it reported, and corroborated by outlets that had reported only the lead-up. Now
+such a story is built from the articles that joined after the "not yet" verdict.
+
+## Gate v3's score
+
+Not complete when this was written. The set has been answered in part three times:
+
+| Run named for | Answered by | Cases | Passes | Wrong passes | Misses |
+|---|---|---|---|---|---|
+| Muse Ember | Nemotron Ultra | 60 | 5 | 0 | 3 |
+| GLM-5.3 | Nemotron Ultra | 70 | 6 | 0 | 3 |
+| Nemotron 3.5 Super VL | itself | 80 | 6 | 0 | 5 |
+
+None of these is a score. They say only that v3 on these models passes about 8% and has not yet passed a
+cluster the labels reject, and that it misses some the labels pass: the inflation trend (016), two
+cyberattack disruptions (032, 049), the export-licence announcement (056, an open row) and the solar plant
+(071). The two Nemotron models agree on 69 of the 70 cases both answered.
+
+## Numbers
+
+- Engine tests: 263 after gate v3, 306 at the end of the day.
+- Rule breaks seen to fail this arc: 93 (32 for gate v3, 4 for the withdrawn-model rule, 38 for the merge
+  push, 7 for the not-yet story, 5 for the added tests, 7 for the room rules).
+- On a copy of production's real state, the new code migrates to schema 10 and gives the same gate and story
+  queues as the code before it.
+- Three workflows ran, seven agents in all, about 1.84 million tokens: two blind labelers and a reviewer for
+  gate v3, two blind labelers for the merge pairs, two reviewers for the merge. The plan had said 1.2 million.
+
+## Open with the owner
+
+- Seven rows U-11's rules flipped that the owner had not seen (019, 033, 059, 061, 096, 120, 157), and four
+  open rows (056, 069, 074, 114).
+- Two sentences that are the engine's reading: in gate v3, a binding commitment counts only once the binding
+  act has happened; in the merge prompt, "deal nears" and "deal signed" are two events.
+- The pass band, the story job's cap and order, and production's move to v3, to merging and to a faster
+  model.
+- Before production merges: a second week of labelled pairs, with more "different" pairs at high similarity.
+
+## Owner check
+
+Nothing on the Pixel: no app was built. News → World State keeps updating every hour on the first gate.
+Since about 08:30 UTC on 12-16 it gets fewer new stories an hour, because the one free model that answered
+production is slow and strict.

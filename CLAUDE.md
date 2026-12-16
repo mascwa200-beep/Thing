@@ -437,6 +437,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
+- **2026-12-16** — World State U-11: gate v3 on staging; the cluster merge (reworked after two reviewers
+  read it), the evidence prefilter and the not-yet story rule. OpenRouter withdrew the fast model that
+  morning, so gate v3's score was still partial at the end of the day. Detail in
+  `docs/history/2026-12-16-world-state-u11.md`.
 - **2026-12-15** — World State Phase 1 done: the 48-hour run (50 runs, 0 failed jobs), the cluster
   spot-check (100/100) and no duplicates. Production's hourly run is a chain (U-09), and its `ingestion`
   flag is on. Detail in `docs/history/2026-12-15-world-state-phase-1.md`.
