@@ -32,7 +32,7 @@ Entries are append-only. A decision that is reversed gets a new entry saying so,
 | U-09 | 2026-12-13 | Production's hourly schedule had never fired, so the owner was asked how production should run hourly: **"GitHub-only chain"**. (Earlier the same day, asked how to fix the schedule, the owner had chosen **"Edit the schedule file"**: #485, merged without the skip marker, made no difference.) | Each production run starts the next. `world-state-schedule.yml` on `main` gains a `next` job (#486) that waits on the `world-state-hourly` environment's 55-minute wait timer, which holds no machine, then dispatches the workflow again. It runs whether production passed or failed. It starts nothing while a newer run is active, so there is never a second chain. It starts nothing if its run is under 40 minutes old, so a missing timer stops the chain instead of running it back to back. The `schedule:` stays as a backstop. `WORLD_STATE_ENABLED=false` ends the chain, and a manual dispatch starts it. The owner adds the environment in Settings, because this session's proxy refuses GitHub's environments API. |
 | U-10 | 2026-12-16 | Asked how to tune the gate (21% pass rate, above §9.5's band), the owner refused to cut local projects, funding pledges, trend pieces and statements, "some of those are what I want in the feed", because the owner's idea of world-changing is broader than §9.5. "Rewrite the gate to judge consequence instead of category. A cluster passes if it plausibly changes how people live, work, are governed or relate to each other, either now or as an early sign of something bigger." The owner's list: firsts and pilots pass, a local project included, if it is the first or an early instance of a change that would be large if it spread (role FORESHADOWING); new normals pass, an everyday or local change showing a bigger shift becoming routine (role WORLD DETAIL); commitments pass only if they bind an institution (money appropriated, a policy adopted, a date set), and goals, opinions and PR do not; trends pass only on measured data showing the shift, not anecdotes; national acts, which the gate misses today, pass. Gossip, sports, routine crime, routine market moves and rumours stay out. "Don't loosen TURNING_POINT or the corroboration rules. Hindsight re-tagging can promote small stories later." The owner's steps: gate v2; the 200 labels re-drafted under it, and the set re-run in staging; a correction page of the disagreements (at most 30) plus 10 random agreements; the new pass rate and its daily cost before any new band; this record, and §9.5 updated. | `prompt.gate.v2` judges consequence and names each pass's kind (DEV-13). `docs/world-state/spec.txt` §9.5 is amended to this definition; the PDF keeps version 1.0. §9.5 as it stood: "Include events that change, or plausibly begin to change, a structural part of how people live, work, are governed or relate: laws and regulations; court rulings with broad effect; technologies deployed or adopted at scale; institutional changes (new agencies, bans, dominant mergers); labor-market shifts; infrastructure changes; scientific results with credible validation and plausible broad consequences; measurable social shifts in official statistics; changes in alliances, treaties or borders; structural climate and environment changes (policy, insurance markets, migration); public-health system changes. Exclude celebrity and entertainment gossip; sports results; routine crime; weather without structural consequences; routine market moves; product launches without adoption evidence; opinion; lifestyle; single incidents without systemic implications; rumors." The band (5 to 20%) stays until the owner sets a new one. |
 | U-11 | 2026-12-16 | After reviewing gate v2's golden set, the owner asked for six changes "as gate v3". "1. Something has to have happened. v2 passes clusters about big subjects where nothing has happened yet: deals nearing, proposals, intentions, threats, warnings, analysis, explainers and press releases. None of these pass until the act itself happens. 2. Don't throw them away. When a rejected cluster bears on an active forecast node (a deal nearing, a ceasefire proposed, a rule announced), send it to the evidence step as evidence for that node without making it a story. Prefilter by similarity to node statements so this stays cheap, and tell me what it costs per day. 3. National acts pass only when they change something. Stopgaps and extensions that keep the status quo don't. My earlier 'national acts should pass' was too blunt. 4. New normal needs a concrete, observable change (a plant running, lanes painted, a rule in use). 'More people are doing X' is a trend and needs measured data. 5. Add a sixth kind, Validated finding: a peer-reviewed or replicated result with broad consequences. Modelled estimates and single unreviewed studies don't pass. 6. Clustering splits single events. The shutdown bill is in four clusters (026, 027, 039, 160), the India-Canada deal in four (046, 048, 055, 184) and the holiday ceasefire proposal in two (110, 167). Check how often one event gets split, fix the merge rule, and add a split check to the Phase 1 clustering test." Then: "re-score v3 against my corrected labels and show me precision, recall and the pass rate." The corrections came in the same message, because the review page had saved no answers. 026, 027, 039 and 160 go to Not: "All four are the stopgap bill that avoided the government shutdown." 174 goes to World-changing, as a change now: "Five states' payment systems going offline is the same kind of event as 049". "I'd leave the rest as labeled, including the close calls. 071 and 083 meet your rules: a solar plant that's now running, and an unemployment figure backed by data. 101 and 153 don't: one is a threat and the other is construction just starting." The review's reading of gate v2: "It passes 52 of 200 clusters, which is 26% and above your 5–20% target. Only 56% of what it passes is correct (the target is 80%). Of its 23 wrong passes, 15 have the same flaw: nothing has actually happened yet." And its yardstick for v3: "After those five changes, the labels pass 32 clusters (16%), so a gate that agreed with them would land inside your target. In this sample, a gate that also rejected those 15 'nothing happened yet' clusters and the signed stopgap would pass 36 clusters (18%) and be right 81% of the time. That meets both targets." Asked the same day how to handle point 2 while forecast nodes do not exist (they are Phase 6, and U-08 keeps the spec's order), the owner chose **"Hold now, route later"**: v3 marks these clusters, the state keeps them for 14 days, the prefilter is built and costed now, and routing switches on when Phase 6 builds forecast nodes. | `prompt.gate.v3`, behind `"u11"`, carries points 1, 3, 4 and 5, and marks each rejection that was "not yet" (DEV-14). Point 2: a rejected cluster stays in the state for 14 days like any other, and one marked "not yet" is read again as it grows. The similarity prefilter and its daily cost follow in the same arc and are recorded under DEV-14. Routing starts when Phase 6 builds forecast nodes. Point 6: clusters that report one event are merged before the gate reads them, each merge on the fast model's answer, on staging first, with a split check in the clustering test (DEV-15). `docs/world-state/spec.txt` §9.5 and §9.10 are amended; the PDF keeps version 1.0. §9.5 as U-10 left it, where U-11 changes it: "A change now: national acts (laws, executive orders, broad rulings, adopted policies, deals concluded, sanctions imposed, governments formed or falling), even when one is also a first; deployments at scale; institutional changes; agreed ceasefires; structural crises; validated science with broad consequences." and "A new normal: an everyday or local change that shows a bigger shift becoming routine. Its story's plot role is WORLD DETAIL." It had no paragraph on something having to have happened, and no sixth kind. Production stays on specification 1.0's gate until the owner moves it. The band (5 to 20%) stays until the owner sets a new one. |
-| U-12 | 2026-12-16 | With gate v3's scores, the merge judge's and the blind labelers' check in hand, the owner was asked four questions and chose, as worded: **Merging in production:** "Review, then turn on" (one independent reviewer reads the merge code first; then production merges, its first day of merges is read, and the split rate is measured in about three days). **A report that something is coming, and the report that it happened:** "One cluster" (a new merge prompt version joins a lead-up with its outcome; under gate v3 the story still counts only the reports of the act itself). **Production's gate:** "Move to v3 now" (fewer, cleaner stories from the next run; every pass and every "not yet" of the first day is read and reported). **A gate v4 aimed at what v3 misses:** "Draft v4" (two blind labelers first label 100 fresh clusters and a reviewer reads the prompt, so v4 is not judged only on the 200 clusters it was written after; production moves to it only on the owner's word). | Built in that order after one review: production runs `"u11"`, and a pass counts for a story only when the current definition's prompt gave it, so the first gate's waiting passes are read again and not written up; `prompt.merge.v2` drops v1's sentence that a lead-up is a different event from the thing itself, and the golden set's p141 and p033 follow the owner's answer; production merges once staging has scored v2; gate v4 runs on staging only. Recorded under DEV-14 to DEV-16 as each part ships. The second point settles the sentence DEV-15 had marked as this engine's reading. |
+| U-12 | 2026-12-16 | With gate v3's scores, the merge judge's and the blind labelers' check in hand, the owner was asked four questions and chose, as worded: **Merging in production:** "Review, then turn on" (one independent reviewer reads the merge code first; then production merges, its first day of merges is read, and the split rate is measured in about three days). **A report that something is coming, and the report that it happened:** "One cluster" (a new merge prompt version joins a lead-up with its outcome; under gate v3 the story still counts only the reports of the act itself). **Production's gate:** "Move to v3 now" (fewer, cleaner stories from the next run; every pass and every "not yet" of the first day is read and reported). **A gate v4 aimed at what v3 misses:** "Draft v4" (two blind labelers first label 100 fresh clusters and a reviewer reads the prompt, so v4 is not judged only on the 200 clusters it was written after; production moves to it only on the owner's word). | Built after one review (DEV-17). **Shipped first:** production runs `"u11"`, and a pass counts for a story only when the deployed definition's prompt gave it, so the first gate's waiting passes are read again and not written up. **Held for its own change:** `prompt.merge.v2` and production's merging. The review found that the condition attached to the second answer is not yet kept: after a lead-up cluster joins its outcome, the lead-up's reports can still corroborate the act. They wait until the lead-up's articles are known one by one. **Gate v4** is drafted, its 100 fresh clusters are labelled, and it will run on staging only. The second answer settles the sentence DEV-15 had marked as this engine's reading. |
 
 ---
 
@@ -960,9 +960,10 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   back to the search, and its count of "different" answers stays as it was
   (`ClusterMergeTest.aClusterWhoseQuestionWasDroppedAsksAboutItsNextClosest`). Staging's last run dropped 4
   questions of 58.
-  - One rarer case of the same kind is left. When two clusters merge and both had a question with one third
-    cluster, one question is kept. If the third cluster had asked the one that goes, and the one kept is then
-    answered "different", it does not ask again.
+  - Two more of the same kind, fixed with it (DEV-17). When two clusters merge and both had a row with one third
+    cluster, one row is kept: if the third cluster had asked the question that goes, the row kept becomes its
+    question, or, where a "different" is kept, it is searched again. And a question that waits out the 72 hours
+    unanswered sends its cluster back to the search, as a dropped one does. The reviewer found that third case.
 - **Cost, measured.** About 50 new pairs for each hour of news at today's volume: about 1,200 a day and about
   120 requests, a little over the estimate above. In time, on the free model that answers, that is about eight
   minutes of each production run. A production run would bring 60 to 85 new pairs against a cap of 60, so the
@@ -1045,15 +1046,108 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
     (`ConfigTest.everyTierHasASecondModelBehindIt`).
   - Gemma is named nowhere: it has answered 429 on every try since 2026-12-13.
   - Staging names no model of its own now. A new model is still tried there first.
-- **A model that gives no answer is asked last for the rest of its job,** as a busy one is. The record of such
+- **A model that gives no answer twice running is asked last for the rest of its job,** as a busy one is. Once
+  is a dropped connection, and must not leave the rest of a job to the slower model (DEV-17). The record of such
   a request, and the reason a run prints, now name the kind of failure (a timeout, a broken connection) and
   never the failure's own words, which may quote the request. The two runs above recorded only "did not
   answer", so which it was is not known.
-- **Still open.** A run in which no model answers reads OK, so the owner console shows nothing wrong. And
-  production's gate (v1) has no score on either model that answers.
+- **A run now says what its own model requests came to** (`ModelAnswers`, DEV-17), so a run in which no model
+  answers reads DEGRADED. Production's gate is v3 since U-12, which is scored on Super VL.
 - **Gate v2's score on Super VL is complete** (DEV-14): 28 of 200 pass, precision 0.61, recall 0.68. v1 stands
   at 50 of 200.
 - **Not yet:** the rest of v1's score on Super VL.
+
+
+### DEV-17 · 2026-12-16 · U-12, §9.5, §9.3, ARC-13 (production moves to gate v3; the review before merging; gate v4 drafted)
+- **What the owner chose** is U-12. This section is what was built, what the one review found, and what waits.
+- **Production's gate is `prompt.gate.v3`** (`production.json`: `pipeline.gate_definition` `"u11"`), with
+  `prompt.story.v2`.
+- **A pass counts only when the deployed gate gave it.** On the day of the move production held 645 clusters
+  that the first gate had passed and nobody had written up. Without a rule they would have gone on becoming
+  stories for three days.
+  - `StoryJob.waiting` takes a cluster only when its newest verdict is a pass from the deployed prompt.
+  - `GateJob.due` reads again a cluster with no story whose pass came from another prompt. Those come after
+    everything else that is due, so they never take a run's places from news the gate has not read. The run
+    counts them apart (`earlier_passes_due`).
+  - A cluster that failed is read once more when it has doubled. The deployed gate gives that reading once,
+    whatever an earlier prompt had said, so an earlier pass it rejects at one article is not closed for good.
+  - The day's pass rate leaves the re-read earlier passes out. They pass far more often than news does, because
+    an earlier gate chose them, and §9.5's band is about the clusters the gate meets.
+  - A story already written stands and leaves with the 72-hour window. A cluster another prompt rejected is not
+    read again on that account.
+  - ⚠️ **Moving back is not the reverse.** A cluster the first gate passed and v3 then rejected has a rejection
+    as its newest verdict. Back under the first gate it is not read again, and a hold it had is already
+    resolved. "Not yet" marks stay in the state and still decide which reports a later story is built from.
+- **On a copy of production's state** (18:58 UTC, clock at 20:00), the final code: the gate prompt is v3 and
+  the story prompt v2. 785 clusters are due: 645 earlier passes, 50 never read, and 90 that the first gate had
+  rejected more than once and that have doubled since it last read them. The 120 the gate would take first hold
+  no earlier pass. No story is waiting.
+  - The 90 are the one-off cost of the doubled-reading fix below: the deployed gate has given none of them its
+    own reading. A run reads up to 120 clusters and about 80 to 115 new ones are due each run, so they are read
+    within a few runs, and the earlier passes after them.
+- **The review** (one workflow, one reviewer, 416k tokens, with its own probes). What it found, and what became
+  of each finding:
+  1. **Blocker for merging under "one cluster".** After a lead-up cluster joins its outcome, the story counts
+     only the act's reports in one order of events: the lead-up cluster survives, it carries a "not yet" mark,
+     and every report of the act joined after that mark. In every other order the lead-up's reports corroborate
+     the act, are the articles fetched for the story, and date it: when the first gate read the lead-up (it
+     gives no mark), when the two merge before the gate reads either, when the outcome's cluster is the older,
+     and when the gate re-reads the lead-up after the outcome's cluster formed. One time for a whole cluster
+     cannot say which articles report the act. **So `prompt.merge.v2` and production's merging are held.** The
+     guard: record the lead-up's articles one by one, from the gate's "not yet" and from the judge naming the
+     lead-up side of a pair, and build the story from the others.
+  2. Earlier passes were read in among the news, by when they were last seen. Fixed (above).
+  3. After a "not yet", a hold never held: the task recorded the number of the act's reports, and the next run
+     compared it with the whole cluster's, so the cluster read as grown and was held again every run. It was in
+     production, asleep until v3 gave production its first marks. Fixed: a hold records the whole cluster.
+  4. The second golden set of the merge judge cannot show what its note let a reader assume: with 11
+     "different" pairs, a judge that joins everything scores 0.94 precision. To be said in the note when the set
+     ships with v2, and p141 leaves the first set, as p007 did: its lead-up side is a headline about two things.
+  5. A question that ages out stranded its cluster. Fixed (DEV-15).
+  6. The doubled reading counted every prompt's verdicts. Fixed (above).
+  7. The run's own finding had three gaps. Fixed, below.
+  8. Moving back is not the reverse. Recorded (above).
+  9. One request without an answer put the tier's own model behind the slower one for the rest of the job.
+     Fixed: two running (DEV-16).
+  10. What production's merging will and will not show in three days. The queue will not empty: a run brings 60
+      to 85 new pairs against a cap of 60, and pairs of two clusters the gate has read wait longest, which is
+      where the owner's shutdown-bill clusters stand. The gate has no room to spare for a longer run. To settle
+      before production merges: the requests a run for the merge and the gate, inside the ceiling of 700.
+  11. Two effects of the first days, neither a fault. The day's rate would have read above the band while
+      earlier passes were re-read (fixed, above). And a story the first gate wrote from a proposal stays a story
+      a later cluster can join (DEV-11), so an act v3 passes may appear only as new sources on a "deal nears"
+      story. Left as it is; said in the first day's report.
+  12. A "different" given under the first merge prompt stands under the second. To settle with v2: on staging,
+      such pairs are asked once more.
+  - **Found sound,** by reading and by its probes: 870 random merges lost or doubled no row and dropped no
+    "different"; nothing merges without a "same"; both of today's merge fixes; the seven days; the gate reads
+    every merged cluster before a story is written from it; no story from a pass the deployed gate did not give;
+    nothing is read again without end; the configuration's layers; the run's finding and its timing.
+  - **`prompt.merge.v2`'s text,** read against the owner's words: "the lead-up to a thing" is wider than "a
+    report that something is coming", and with the first version's sentence gone nothing said that a thing
+    coming is not a different thing that happened. The wording it proposed is adopted for v2. One point is the
+    owner's: whether an outcome that went the other way (talks that ended without a deal) is the same event.
+- **A run says what its own model requests came to** (`ModelAnswers` in `Probes.kt`, one more finding in the
+  manifest). Requests sent and none answered is UNREACHABLE. Answers that all failed their checks, and a day's
+  ceiling used up before the run could ask, are REFUSED. Each makes the run DEGRADED. A run with no reason to
+  ask says nothing.
+- **Gate v4** (staging only; not yet run).
+  - **Fresh clusters, labelled first.** 100 clusters of production's last two days (seed 20261216): 50 at random
+    and 50 from those a gate had passed. Two blind labelers agree on 96: 28 pass and 68 do not. In the random
+    half 11 of 50 pass. The four they split on are three explainers of a concluded deal and one date set under a
+    law.
+  - **The draft was read against the owner's words** before any code (one reviewer, in the same workflow as the
+    labelers, 347k tokens). It stopped one example that had no words of the owner's behind it and read like a
+    market move ("an index at a record low"), and narrowed the other three passages to what the owner said.
+  - **What v4 adds to v3,** each from a ruling of the owner's: several states' public systems going offline at
+    once is a crisis; a solar plant that is now running is a concrete change, and construction just starting is
+    not; a figure backed by data is measured data, and the figure must itself show the shift.
+  - **What v4 leaves alone,** because only the owner can say: a rule the state is "to require" (056), a deal the
+    parties "strike" before signing (192), and a measure of a social condition at a record low (112).
+- **Workflows this arc:** 2.89 million tokens in six runs. The two after U-12 are the ones its options named.
+- **Tests:** the engine suite is 327. Each rule of this change was broken once and its test seen to fail: 29
+  cases, three of them for the two labelled sets added with it (`gate-fresh-v1.json`, `merge-live-v1.json`),
+  which no job runs yet.
 
 ---
 
@@ -1100,3 +1194,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-16 | **The afternoon.** Staging's run of 12:17 to 13:19 UTC (`32cab84`) finished the merge judge's golden set: precision 0.99 and recall 0.91 on 153 pairs, both targets met. It took gate v2 on Super VL to 90 of 200: on those 90 cases v2 passes 22 on Muse Ember and 12 on Super VL, and v3 passes 7, so about two thirds of the fall in passes is the model's (DEV-14). 44 more clusters merged and 10 pairs were kept apart; all 97 merges so far were read and none is plainly wrong. The split rate after merging is not measured, and staging cannot measure it: each run brings about 150 new pairs and the judge answers about 55 (DEV-15). Tracing the sample read before merging found one fault, now fixed: a cluster whose question was dropped never asked about its next-closest partner. **Production** got no answer from Nemotron Ultra in two runs running (12:27 and 13:29 UTC) and gated nothing. The fast tier now names Super VL and the main tier Nemotron Ultra, each behind the other; a model that gives no answer is asked last for the rest of its job, and the record names the kind of failure (DEV-16). The engine suite is 313 tests, and 8 rule-break cases were each seen to fail. |
 | 2026-12-16 | **Gate v2 on v3's model, complete.** Staging's run of 13:50 to 14:41 UTC (`9f95ce8`) took `prompt.gate.v2` on Nemotron 3.5 Super VL to 200 of 200: 28 pass (14%), precision 0.61 and recall 0.68 against the committed labels, where v3 on the same model has 15 passes, 0.93 and 0.56, and v2 on Muse Ember had 52, 0.42 and 0.88. So the model took away most of the passes (52 to 28) and the prompt most of the wrong ones: of the 14 clusters v3 no longer passes, ten are wrong passes by the labels and four are right ones (049, 056, 114, 192). Seven misses are the model's under either prompt (DEV-14). v1 stands at 50 of 200. The same run merged 56 more clusters and kept 9 pairs apart; all 153 merges so far were read, none plainly wrong and eight arguable, and the queue grew again, to 936 pairs (DEV-15). Staging used 294 of its 300 requests for the day. |
 | 2026-12-16 | **The judge checked blind, and U-12.** Two blind labelers labelled the 178 pairs the merge judge had answered on staging, with 61 control pairs (one workflow, 286k tokens). Each called all 153 merges one event; of the 25 pairs kept apart they agree on 11, split on 2 and call 12 one event; and both read a lead-up and its outcome as one event (DEV-15). Production had gated every run since its models were fixed. Asked four questions, the owner chose: review the merge code and then merge in production; a lead-up and its outcome in one cluster; production to gate v3 now; and a gate v4 drafted and judged on fresh clusters (U-12). |
+| 2026-12-16 | **U-12 built, as far as its review allows (DEV-17).** One reviewer read the slice before any push and found twelve things. The blocker: after a lead-up cluster joins its outcome, the lead-up's reports can still corroborate the act in every order of events but one, so `prompt.merge.v2` and production's merging are held until the lead-up's articles are known one by one. Fixed before the push: earlier passes were read in among the news; a hold after a "not yet" never held; a question that aged out stranded its cluster; the doubled reading counted every prompt's verdicts; one request without an answer demoted the tier's own model; the run's finding on its model requests had three gaps. **Shipped:** production runs `prompt.gate.v3`, a pass counts only when the deployed gate gave it, and a run in which no model answers reads DEGRADED. **Gate v4:** 100 fresh clusters labelled blind (96 agreed, 28 pass), and the draft narrowed to the owner's words by its own reader. The engine suite is 327 tests; 29 rule-break cases were each seen to fail. Workflows this arc: 2.89 million tokens. |

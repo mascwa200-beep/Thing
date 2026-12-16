@@ -355,7 +355,12 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     client does not ask it again in that job, and the health line names it. Try a replacement on staging
     (`staging.json`) before `owner.json` moves production onto it.
   - **Every tier has a second model behind it** that answers today (`everyTierHasASecondModelBehindIt`). A
-    model that gives no answer is asked last for the rest of its job.
+    model that gives no answer twice running is asked last for the rest of its job.
+  - **A pass counts only when the deployed gate gave it** (U-12, DEV-17). When `pipeline.gate_definition`
+    moves, no story is written on an earlier prompt's pass: such a cluster is read again, after everything else
+    that is due. A story already written stands. Moving back is not the reverse.
+  - **A run says what its own model requests came to** (the `model answers` finding). None answered, none
+    usable, or the day's ceiling used up before the run reads DEGRADED.
   - **Merging clusters (DEV-15, staging only).** Nothing merges without the fast model's answer, and a
     "different" stands. A cluster with a story never merges. The gate reads a merged cluster again before a
     story is written from it, and every merge logs the articles it moved.
@@ -378,8 +383,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
     the gate's golden set and its runner).
   - **U-10 and U-11 (2026-12-16): the gate judges consequence, and something has to have happened**
-    (DEV-13, DEV-14). `pipeline.gate_definition` is `"u11"` on staging (`prompt.gate.v3`, with
-    `prompt.story.v2`), and `"u10"` is v2. Production stays on `"spec-1.0"` until the owner moves it.
+    (DEV-13, DEV-14). `pipeline.gate_definition` is `"u11"` (`prompt.gate.v3`, with `prompt.story.v2`) on
+    staging and, since U-12 on 2026-12-16, in production. `"u10"` is v2 and `"spec-1.0"` the first gate.
     - v3 also marks each rejection that was "not yet". Those clusters are kept as possible evidence, and
       such a cluster is read again as it grows. Routing them to forecast nodes is Phase 6 (the owner chose
       "hold now, route later").
@@ -400,8 +405,6 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       engine asks again with more room. Staging names no model of its own unless one is on trial. A golden
       set is answered only by the model it is named for, and staging also scores gate v2 and v1
       (`golden.also_definitions`).
-    - ⚠️ A run in which no model answers still reads OK. Read the run's gate and story notices, not only
-      its health line.
     - Production starts about every 70 to 80 minutes: the chain's 55-minute timer starts when a run ends.
       The timer is the owner's setting.
     - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** The judge's golden
@@ -411,11 +414,19 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `tools/worldstate/split_check.py`). A staging run takes in three hours of news and about 150 new pairs,
       and the judge answers about 60 in its ten minutes, so the queue only grows (936 waiting). Do not wait
       for it to empty: only an environment that runs every hour keeps pace.
-    - **U-12 (2026-12-16), the owner's choices, in build order:** one reviewer reads the merge code, then
-      production merges; a lead-up and its outcome are one cluster (`prompt.merge.v2`); production moves to
-      gate v3 now; a gate v4 is drafted and judged on 100 fresh clusters as well as the 200. The plan is
-      `DECISIONS.md` U-12.
-    - Waiting on the owner: the eleven label rows, the pass band, and the story job's cap and order.
+    - **U-12 (2026-12-16), the owner's four choices, and where each stands (DEV-17):**
+      - Production to gate v3 now: shipped.
+      - One reviewer reads the merge code, then production merges: reviewed. ⚠️ Held, with the next point.
+      - A lead-up and its outcome are one cluster (`prompt.merge.v2`): written, **not shipped**. The review
+        found that the lead-up's reports can still corroborate the act after such a merge. First the
+        lead-up's articles have to be recorded one by one (from the gate's "not yet" and from the judge
+        naming the lead-up side), and the story built from the others. Its text and the guard it needs are
+        in `docs/world-state/drafts/prompt-merge-v2.md`.
+      - Gate v4: drafted and read against the owner's words; 100 fresh clusters labelled blind (96 agreed, 28
+        pass). Not yet in the engine. It runs on staging only until the owner's word.
+    - Waiting on the owner: whether production merges under the first prompt meanwhile; whether an outcome
+      that went the other way is the same event as its lead-up; the eleven label rows; the pass band; the
+      story job's cap and order.
     - After that: the story golden sets and P2.7.
 
 ## Open items
@@ -457,9 +468,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-16** — World State U-11: gate v3 on staging; the cluster merge (reworked after two reviewers
-  read it), the evidence prefilter and the not-yet story rule. OpenRouter withdrew the fast model that
-  morning, so gate v3 was scored on its replacement: precision 0.93, recall 0.56. Detail in
+- **2026-12-16** — World State U-11 and U-12: gate v3 (precision 0.93, recall 0.56), the cluster merge, the
+  evidence prefilter and the not-yet story rule; a withdrawn model in the morning and a silent one at midday;
+  then production moved to gate v3 on the owner's word, after a review that held merging back. Detail in
   `docs/history/2026-12-16-world-state-u11.md`.
 - **2026-12-15** — World State Phase 1 done: the 48-hour run (50 runs, 0 failed jobs), the cluster
   spot-check (100/100) and no duplicates. Production's hourly run is a chain (U-09), and its `ingestion`

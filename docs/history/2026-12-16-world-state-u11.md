@@ -206,17 +206,51 @@ The owner then chose (U-12): review the merge code and then merge in production;
 in one cluster; production to gate v3 now; a gate v4 drafted and judged on fresh clusters. The plan is in
 `DECISIONS.md` under U-12, and each part is recorded as it ships.
 
+## The night: U-12 built as far as its review allowed
+
+**One slice, read before any push.** Production to gate v3, with the rule that a pass counts only when the
+deployed gate gave it; the second merge prompt and its golden sets; a finding for a run in which no model
+answers; and one more lost-question case in the merge. Sixteen rule breaks, each seen to fail, and a run of
+the new code on a copy of production's state: 695 clusters due, 645 of them the first gate's passes, no story
+waiting.
+
+**The reviewer** (one, 416k tokens, with its own probes) found twelve things. The one that mattered most was
+in the design, not the code: after a lead-up cluster joins its outcome, the story counts only the act's
+reports in a single order of events. In every other order the lead-up's reports corroborate the act. I had
+promised the owner the opposite when asking the question. So the second merge prompt and production's merging
+came out of the slice and wait for a guard that knows the lead-up's articles one by one.
+
+It also found, and I fixed before the push: earlier passes read in among the news; a hold after a "not yet"
+that never held (in production, asleep until v3 arrived); a third way to strand a cluster's question; the
+doubled reading counting every prompt's verdicts; one dropped connection demoting the tier's own model; three
+gaps in the new finding. It fuzzed 870 merges and found no lost or doubled row.
+
+On the final code the same copy of production's state shows 785 clusters due: the 645, 50 never read, and 90
+that the first gate had rejected more than once and that have doubled since. The 120 the gate would take first
+are all news, and no story waits.
+
+**Gate v4** was drafted as three passages added to v3. Its own reader stopped one ("an index at a record
+low": no words of the owner's, and a market headline in all but name) and narrowed the others. Two blind
+labelers labelled 100 fresh clusters from production before any v4 text reached the engine: 96 agreed, 28
+pass; 11 of the 50 drawn at random.
+
+**What I got wrong.** I recommended turning merging on in production on my own reading of 153 merges, and
+put the "one cluster" question with a guarantee the code did not keep. The blind labelers confirmed the
+reading; the reviewer broke the guarantee. Both checks cost less than the mistakes would have.
+
 ## Numbers
 
-- Engine tests: 263 after gate v3, 313 at the end of the day.
-- Rule breaks seen to fail this arc: 108 (32 for gate v3, 4 for the withdrawn-model rule, 38 for the merge
+- Engine tests: 263 after gate v3, 327 at the end of the day.
+- Rule breaks seen to fail this arc: 137 (32 for gate v3, 4 for the withdrawn-model rule, 38 for the merge
   push, 7 for the not-yet story, 5 for the added tests, 7 for the room rules, 3 for the gate's stop and the
-  hold, 4 for the earlier definitions, 3 for the dropped question, 5 for the model rules).
-- On a copy of production's real state, the new code migrates to schema 10 and gives the same gate and story
-  queues as the code before it.
-- Four workflows ran, nine agents in all, about 2.13 million tokens: two blind labelers and a reviewer for
-  gate v3, two blind labelers for the merge pairs, two reviewers for the merge, and two blind labelers for
-  the judge's live answers. The first plan had said 1.2 million.
+  hold, 4 for the earlier definitions, 3 for the dropped question, 5 for the model rules, 29 for U-12's slice).
+- On a copy of production's real state, each push before U-12 gave the same gate and story queues as the code
+  before it. U-12's changes them on purpose: no story waits on the first gate's passes, and the news is read
+  ahead of them.
+- Six workflows ran, thirteen agents in all, about 2.89 million tokens: two blind labelers and a reviewer for
+  gate v3, two blind labelers for the merge pairs, two reviewers for the merge, two blind labelers for the
+  judge's live answers, one reviewer for the U-12 slice, and two blind labelers with a prompt reader for gate
+  v4. The first plan had said 1.2 million; the last two runs were the ones U-12's options named.
 
 ## Open with the owner
 
