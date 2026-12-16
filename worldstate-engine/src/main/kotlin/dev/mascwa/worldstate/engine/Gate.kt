@@ -165,8 +165,12 @@ class GateJob(private val http: Transport, private val key: String?, private val
     companion object {
         const val NAME = "gate"
 
-        /** 12.4 gives each step a timeout; a gate run of twelve batches on slow free models needs about this. */
-        val TIMEOUT: Duration = Duration.ofMinutes(8)
+        /**
+         * 12.4 gives each step a timeout. Twelve batches take about fifteen minutes on the free models that answer
+         * today, at 65 to 85 seconds a batch (DEV-16). At eight minutes production's gate read 60 of 93 due
+         * clusters in a run, and what it does not read inside the ticker's window is never read.
+         */
+        val TIMEOUT: Duration = Duration.ofMinutes(15)
 
         private const val TITLES_PER_CLUSTER = 8
         private const val REASON_MAX = 300

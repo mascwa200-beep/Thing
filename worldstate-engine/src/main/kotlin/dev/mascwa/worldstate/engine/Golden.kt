@@ -182,58 +182,73 @@ class GoldenGateJob(
         if (!enabled(config)) return JobResult(skipped = "Golden sets run only where golden.run is on (staging).")
         val set = load() ?: return JobResult(skipped = "No gate golden set is bundled.")
         if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
-        // The definition the gate runs here is the one this set measures (LLM-10): U-11's prompt under "u11".
-        val definition = config.gateDefinition()
-        val prompt = GateJob.prompt(definition)
-        val model = ModelClient.chain(config, prompt.tier).firstOrNull()
+        // The definition the gate runs here is the one this set measures first (LLM-10): U-11's prompt under "u11".
+        // Then any earlier definition golden.also_definitions names, so a prompt that is no longer deployed still
+        // has a score on the model that answers today.
+        val definitions = definitions(config)
+        val model = ModelClient.chain(config, GateJob.prompt(definitions.first()).tier).firstOrNull()
             ?: return JobResult(skipped = "No free model is configured, and the daily stop is US\$0.")
         val store = context.store
-        val run = GoldenRuns.open(store, set.name, set.inputs, prompt, model, context)
-        val answered = GoldenRuns.answers(store, run).keys
-        val waiting = set.cases.filter { it.id !in answered }
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         var predicted = 0L
         var refused = 0L
-        for (batch in waiting.chunked(GateJob.perRequest(config)).take(requestsPerRun(config))) {
-            if (context.expired()) break
-            val ids = batch.map { it.id }.toSet()
-            // Only the model the run is named for may answer: a fallback's answers would be scored as this model's.
-            when (val answer = client.askOnly(model, prompt, GateJob.inputOf(batch.map { it.id to it.articles }), { GateJob.read(it, ids, definition) })) {
-                is Answer.Ok -> store.transaction {
-                    for (v in answer.value) {
-                        store.execute(
-                            "INSERT OR IGNORE INTO golden_prediction (run_id, case_id, passed, model, at) VALUES (?, ?, ?, ?, ?)",
-                            run, v.clusterId, v.passed, answer.model, context.now(),
-                        )
-                        // Beside each answer (V8): its kind, when the prompt names one, and its reason, for the reviewer.
-                        store.execute(
-                            "INSERT OR IGNORE INTO golden_detail (run_id, case_id, kind, reason) VALUES (?, ?, ?, ?)",
-                            run, v.clusterId, v.kind?.name, v.reason,
-                        )
-                        // And whether the answer called the cluster "not yet" (V9), which only U-11's prompt asks.
-                        if (v.notYet) store.execute("INSERT OR IGNORE INTO golden_not_yet (run_id, case_id) VALUES (?, ?)", run, v.clusterId)
-                        predicted++
+        var left = requestsPerRun(config)
+        var stopped = false
+        val answeredUnder = LinkedHashMap<GateDefinition, Long>()
+        for (definition in definitions) {
+            val prompt = GateJob.prompt(definition)
+            if (stopped || left <= 0) {
+                answeredUnder[definition] = GoldenRuns.find(store, set.name, set.inputs, prompt, model)?.let { GoldenRuns.answers(store, it).size.toLong() } ?: 0L
+                continue
+            }
+            val run = GoldenRuns.open(store, set.name, set.inputs, prompt, model, context)
+            val answered = GoldenRuns.answers(store, run).keys
+            var got = answered.size.toLong()
+            for (batch in set.cases.filter { it.id !in answered }.chunked(GateJob.perRequest(config)).take(left)) {
+                if (context.expired()) { stopped = true; break }
+                left--
+                val ids = batch.map { it.id }.toSet()
+                // Only the model the run is named for may answer: a fallback's answers would be scored as this model's.
+                when (val answer = client.askOnly(model, prompt, GateJob.inputOf(batch.map { it.id to it.articles }), { GateJob.read(it, ids, definition) })) {
+                    is Answer.Ok -> store.transaction {
+                        for (v in answer.value) {
+                            store.execute(
+                                "INSERT OR IGNORE INTO golden_prediction (run_id, case_id, passed, model, at) VALUES (?, ?, ?, ?, ?)",
+                                run, v.clusterId, v.passed, answer.model, context.now(),
+                            )
+                            // Beside each answer (V8): its kind, when the prompt names one, and its reason, for the reviewer.
+                            store.execute(
+                                "INSERT OR IGNORE INTO golden_detail (run_id, case_id, kind, reason) VALUES (?, ?, ?, ?)",
+                                run, v.clusterId, v.kind?.name, v.reason,
+                            )
+                            // And whether the answer called the cluster "not yet" (V9), which only U-11's prompt asks.
+                            if (v.notYet) store.execute("INSERT OR IGNORE INTO golden_not_yet (run_id, case_id) VALUES (?, ?)", run, v.clusterId)
+                            predicted++
+                            got++
+                        }
+                    }
+                    is Answer.Failed -> {
+                        refused++
+                        context.log("golden: a batch of ${batch.size} was left for the next run: ${answer.reason}")
+                        if (GateJob.endsTheRun(answer.reason)) stopped = true
                     }
                 }
-                is Answer.Failed -> {
-                    refused++
-                    context.log("golden: a batch of ${batch.size} was left for the next run: ${answer.reason}")
-                    if (GateJob.endsTheRun(answer.reason)) break
-                }
+                if (stopped) break
             }
+            answeredUnder[definition] = got
         }
-        return JobResult(
-            sortedMapOf(
-                "cases" to set.cases.size.toLong(), "answered" to answered.size + predicted, "predicted" to predicted,
-                "refused_batches" to refused, "requests" to client.requests,
-            ),
+        val counts = sortedMapOf(
+            "cases" to set.cases.size.toLong(), "answered" to answeredUnder.getValue(definitions.first()), "predicted" to predicted,
+            "refused_batches" to refused, "requests" to client.requests,
         )
+        // Where earlier definitions are run too, how far each has got: the first count stays the deployed prompt's.
+        for (definition in definitions.drop(1)) counts["answered_${definition.key.replace('-', '_').replace('.', '_')}"] = answeredUnder.getValue(definition)
+        return JobResult(counts)
     }
 
     companion object {
         const val NAME = "golden_gate"
 
-        /** Twenty batches of ten on a slow free model, with room for the retries. */
         /** Twenty batches at about a minute each on the free models that answer today (DEV-16). Staging only. */
         val TIMEOUT: Duration = Duration.ofMinutes(20)
 
@@ -250,11 +265,43 @@ class GoldenGateJob(
         fun requestsPerRun(config: EffectiveConfig): Int =
             config.at("golden", "requests_per_run")?.jsonPrimitive?.intOrNull?.takeIf { it > 0 } ?: REQUESTS_PER_RUN
 
+        /**
+         * The definitions the set is run under: the one this environment gates by, then any others that
+         * `golden.also_definitions` names, each once. When a model is withdrawn, the prompts that are not
+         * deployed lose their only score with it. Naming their definitions here scores them again on the model
+         * that answers, without moving the live gate (DEV-16).
+         */
+        fun definitions(config: EffectiveConfig): List<GateDefinition> {
+            val live = config.gateDefinition()
+            val also = config.at("golden", "also_definitions") ?: return listOf(live)
+            val list = also as? JsonArray ?: throw ConfigError("golden.also_definitions must be a list of gate definitions, not $also.")
+            val known = GateDefinition.entries.joinToString(", ") { "\"${it.key}\"" }
+            val named = list.map { e ->
+                val key = (e as? JsonPrimitive)?.takeIf { it.isString }?.content
+                GateDefinition.entries.firstOrNull { it.key == key }
+                    ?: throw ConfigError("golden.also_definitions names $e, which is not a gate definition. They are: $known.")
+            }
+            return (listOf(live) + named).distinct()
+        }
+
+        /** The set's score under each of [definitions], the deployed prompt's first; empty where golden sets do not run. */
+        fun summaries(store: Store, config: EffectiveConfig, set: GateSet?): List<GoldenSummary> {
+            if (set == null || !enabled(config)) return emptyList()
+            // A refused definition fails the gate job loudly; here it only leaves the lines out.
+            val definitions = runCatching { definitions(config) }.getOrNull() ?: return emptyList()
+            return definitions.mapNotNull { summary(store, config, set, it) }
+        }
+
         /** The set's score for the deployed prompt and the tier's model, or null where golden sets do not run. */
         fun summary(store: Store, config: EffectiveConfig, set: GateSet?): GoldenSummary? {
             if (set == null || !enabled(config)) return null
             // A refused gate_definition fails the gate job loudly; here it only leaves the line out.
-            val prompt = runCatching { GateJob.prompt(config) }.getOrNull() ?: return null
+            val definition = runCatching { config.gateDefinition() }.getOrNull() ?: return null
+            return summary(store, config, set, definition)
+        }
+
+        private fun summary(store: Store, config: EffectiveConfig, set: GateSet, definition: GateDefinition): GoldenSummary? {
+            val prompt = GateJob.prompt(definition)
             val model = ModelClient.chain(config, prompt.tier).firstOrNull() ?: return null
             val score = BinaryScore.of(set.reference, GoldenRuns.find(store, set.name, set.inputs, prompt, model)?.let { GoldenRuns.answers(store, it) }.orEmpty())
             val complete = score.answered == set.cases.size

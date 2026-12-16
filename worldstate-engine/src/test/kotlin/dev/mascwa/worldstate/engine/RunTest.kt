@@ -120,8 +120,8 @@ class RunTest {
         assertTrue(github.log.last(), github.log.last().endsWith("-> $MANIFEST_NAME"))
 
         val manifest = payload(MANIFEST_NAME)
-        // The console's view of the pipeline rides in the manifest; staging's ceiling is 250 requests a day.
-        assertEquals(250, manifest["pipeline"]!!.jsonObject["models"]!!.jsonObject["ceiling"]!!.jsonPrimitive.int)
+        // The console's view of the pipeline rides in the manifest; staging's ceiling is 300 requests a day.
+        assertEquals(300, manifest["pipeline"]!!.jsonObject["models"]!!.jsonObject["ceiling"]!!.jsonPrimitive.int)
         assertEquals(listOf(FLAGS_NAME, CLUSTERS_NAME, STORIES_NAME, TICKER_NAME), manifest["payloads"]!!.jsonArray.map { it.jsonPrimitive.content })
         val state = manifest["state"]!!.jsonObject
         assertEquals(data, state["release_tag"]!!.jsonPrimitive.content)

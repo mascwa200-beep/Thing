@@ -116,10 +116,8 @@ class Cli(
                 out.println(GateJob.summary(store, config, Instant.now(clock)))
                 // The bundled sets are read only where golden sets run: a fault in such a file must never stop a run elsewhere.
                 val sets = GoldenGateJob.enabled(config)
-                val golden = listOfNotNull(
-                    GoldenGateJob.summary(store, config, if (sets) GoldenGateJob.load() else null),
-                    GoldenMergeJob.summary(store, config, if (sets) GoldenMergeJob.load() else null),
-                )
+                val golden = GoldenGateJob.summaries(store, config, if (sets) GoldenGateJob.load() else null) +
+                    listOfNotNull(GoldenMergeJob.summary(store, config, if (sets) GoldenMergeJob.load() else null))
                 golden.forEach { out.println(GoldenGateJob.line(it)) }
                 // The run's one time, carried by every payload it publishes (see HealthRun.build).
                 val runAt = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS)

@@ -391,7 +391,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Models (DEV-16).** OpenRouter withdrew the fast model on 12-16. Production runs on Nemotron Ultra
       (steady, about 75 s a gate batch). Staging's trial model is Nemotron 3.5 Super VL (`staging.json`):
       quicker, but it sometimes thinks through 16,000 tokens and returns nothing. A golden set is answered
-      only by the model it is named for.
+      only by the model it is named for. Staging also scores gate v2 and v1 on the trial model
+      (`golden.also_definitions`); production's model is chosen when v1 has its score.
+    - Production now starts about every 75 to 80 minutes: the chain's 55-minute timer starts when a run
+      ends, and a run takes 20 to 25 minutes on the slower model. The timer is the owner's setting.
     - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** After staging's
       runs, read: the merges, the judge's golden score, the split rate
       (`tools/worldstate/split_check.py`; 41 of 100 before) and a 100-cluster purity spot-check. The first

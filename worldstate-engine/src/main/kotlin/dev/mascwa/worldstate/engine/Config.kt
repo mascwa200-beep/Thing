@@ -174,6 +174,7 @@ object ConfigLoader {
         // And the gate's definition, so a value the engine does not know is refused before anything runs.
         config.gateDefinition()
         ModelClient.budgetFactor(config)
+        GoldenGateJob.definitions(config)
         config.configVersion
         config.double("budget", "alert_usd_per_day")
         val stop = config.double("budget", "stop_usd_per_day")

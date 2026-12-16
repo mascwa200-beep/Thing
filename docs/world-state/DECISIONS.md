@@ -911,8 +911,24 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
     prompt version changes. Free requests are counted, not their tokens, so the room costs nothing.
   - The merge asks about 10 pairs a request, as the gate reads 10 clusters (DEV-15).
   - Each golden set may run 20 minutes, not 10, and the workflow's limit is 120 minutes.
-- **Not yet:** gate v3's score, which stands at 80 of 200 cases answered by Super VL; the merge judge's; and
-  production's move to Super VL, which waits for both.
+- **Gate v3 is scored on Super VL** (DEV-14): precision 0.93, recall 0.56, 15 passes of 200.
+- **Earlier prompts are scored again.** Gate v1 and v2 had been scored only on Muse Ember, so with it they lost
+  their only score, and production's own gate (v1) runs unmeasured on Nemotron Ultra. `golden.also_definitions`
+  on staging names `"u10"` and `"spec-1.0"`: the gate's set is run under v2 and then v1 on Super VL, after the
+  deployed prompt, inside the same allowance of batches a run. That gives the three prompts on one model.
+- **The gate's time limit is 15 minutes, not 8.** At 65 to 85 seconds a batch, production's gate read 60 of
+  93 due clusters in its run of 11:08 UTC. What the gate does not read inside the ticker's window is never
+  read.
+- **Production's cycle is longer than an hour.** The chain's 55-minute timer starts when a run ends (U-09).
+  Runs took about 5 minutes on Muse Ember and take 20 to 25 on Nemotron Ultra, so production now starts about
+  every 75 to 80 minutes. The timer is a setting of the `world-state-hourly2` environment, which is the
+  owner's to change.
+- **Staging's ceiling is 300 requests a day.** Production has never used more than 450 of its 700.
+- **Which model production should run is not settled.** Super VL is quicker (about 65 seconds a gate batch on
+  staging, against 110 to 150 for Nemotron Ultra under the same prompt). But in one run it thought through
+  16,000 tokens and returned nothing on one gate batch and two story drafts. Nemotron Ultra is steadier. The
+  two agree on 69 of 70 golden cases. Production stays on Nemotron Ultra until v1 has its score on both.
+- **Not yet:** v2's and v1's scores on Super VL; the merge judge's; and the choice above.
 
 ---
 
@@ -955,3 +971,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-16 | Staging's first run with the merge (`7a8ca23`, 10:10 to 10:51 UTC). The second trial model, Nemotron 3.5 Super VL, answered all 25 of its requests at about a minute each, and the gate's set reached 80 of 200 under `prompt.gate.v3`: 6 passes, none of them wrong by the labels, and 5 misses. It agrees with Nemotron Ultra on 69 of the 70 cases both have answered. The merge found 733 pairs and merged none: its one batch of 20 pairs came back empty from both models, which had spent their whole 4,000 tokens thinking. An empty answer that used its whole budget is now retried with twice the room, every request gets twice its prompt's budget (`models.token_budget_factor`), a merge batch is 10 pairs, and each golden set may run 20 minutes (DEV-16). Two tests and seven rule-break cases, each seen to fail; the engine suite is 306 tests. |
 | 2026-12-16 | Two rules from reading the shipped merge once more. When no model answers, the gate and the golden jobs stop asking for that run, as the story and merge jobs do. And when the gate reads a merged cluster again and no longer passes it, a hold that was waiting on that cluster is resolved. Two tests and three rule-break cases, each seen to fail; the engine suite is 308 tests. |
 | 2026-12-16 | **Gate v3's score.** Staging's run of 11:01 to 12:06 UTC (`8cb8846`) finished the golden set under `prompt.gate.v3` on Nemotron 3.5 Super VL: 15 of 200 pass (7.5%), precision 0.93 and recall 0.56 against the committed labels (25 pass), and 1.00 and 0.47 against the owner's five changes alone (32 pass). It meets the precision target and misses the recall target; v2 on Muse Ember had 52 passes, 0.42 and 0.88. Its one wrong pass is a row the owner has not seen (157), and its eleven misses are four cyberattack reports, four measured trends, the solar plant, and two it marks "not yet". The model changed with the prompt, so the fall is not all the prompt's (DEV-14). The same run made the first merges: 53 clusters joined on the judge's answer and 6 kept apart, all read, none plainly wrong, and 802 pairs still wait. The judge's own set stands at 120 of 153 with no wrong "same". Production's run of 11:08 on the new code read OK, on schema 10, with Nemotron Ultra: it gated 60 of 93 due clusters in its eight minutes and passed 1. |
+| 2026-12-16 | After the score. Staging now also runs the gate's golden set under v2 and v1 on Nemotron 3.5 Super VL (`golden.also_definitions`), so the three prompts can be compared on one model and production's own gate has a score again. The gate's time limit is 15 minutes, because production's gate read 60 of 93 due clusters in 8. Staging's ceiling is 300 requests a day. One test and four rule-break cases, each seen to fail; the engine suite is 309 tests. Noted for the owner: production now starts about every 75 to 80 minutes, because the chain's timer starts when a run ends and runs take 20 to 25 minutes on the slower model (DEV-16). |

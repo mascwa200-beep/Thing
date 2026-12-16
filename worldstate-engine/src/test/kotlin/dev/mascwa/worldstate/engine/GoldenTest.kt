@@ -1,6 +1,7 @@
 package dev.mascwa.worldstate.engine
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -32,7 +33,8 @@ class GoldenTest {
      */
     private fun config(golden: Map<String, JsonElement> = emptyMap(), models: Map<String, JsonElement> = emptyMap(), specOne: Boolean = false): EffectiveConfig {
         val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
-        val g = JsonObject((staging["golden"] as? JsonObject).orEmpty() + golden)
+        // Staging may score earlier definitions too (golden.also_definitions); a test asks for that itself.
+        val g = JsonObject((staging["golden"] as? JsonObject).orEmpty() + ("also_definitions" to JsonArray(emptyList())) + golden)
         val m = JsonObject((staging["models"] as? JsonObject).orEmpty() + models)
         val p = if (specOne) JsonObject(mapOf("gate_definition" to JsonPrimitive("spec-1.0"))) else (staging["pipeline"] as? JsonObject).orEmpty().let { JsonObject(it) }
         return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("golden" to g) + ("models" to m) + ("pipeline" to p)).toString()))
@@ -236,6 +238,44 @@ class GoldenTest {
             // The first batch walks its one model twice; the other two batches are not tried.
             assertEquals(listOf(1L, ModelClient.ROUNDS.toLong(), 0L), listOf(counts["refused_batches"], counts["requests"], counts["predicted"]))
         }
+    }
+
+    // When a model is withdrawn, the prompts that are not deployed lose their only score with it. Named in
+    // golden.also_definitions, they are scored again on the model that answers, after the deployed prompt's set.
+    @Test
+    fun theSetAlsoRunsUnderTheEarlierDefinitionsThatAreNamed() {
+        migratedStore().use { store ->
+            val cfg = config(golden = mapOf("also_definitions" to buildJsonArray { add("u10"); add("spec-1.0"); add("u11") }, "requests_per_run" to JsonPrimitive(4)))
+            assertEquals(listOf(GateDefinition.U11, GateDefinition.U10, GateDefinition.SPEC_1_0), GoldenGateJob.definitions(cfg))
+            val net = answering(passing = setOf("c4", "c8"))
+            fun runs() = store.query(
+                "SELECT r.prompt, (SELECT COUNT(*) FROM golden_prediction p WHERE p.run_id = r.id) FROM golden_run r ORDER BY r.id",
+            ) { it.getString(1) to it.getInt(2) }
+            // Four batches a run, in order: the deployed prompt's three, then the first of v2's.
+            golden(store, net, set(25), cfg)
+            assertEquals(4, net.calls.size)
+            assertEquals(listOf("prompt.gate.v3" to 25, "prompt.gate.v2" to 10), runs())
+            val counts = JobRunner.latest(store).single { it.job == GoldenGateJob.NAME }.counts
+            assertEquals(listOf(25L, 10L, 0L), listOf(counts["answered"], counts["answered_u10"], counts["answered_spec_1_0"]))
+            golden(store, net, set(25), cfg)
+            assertEquals(listOf("prompt.gate.v3" to 25, "prompt.gate.v2" to 25, "prompt.gate.v1" to 20), runs())
+            golden(store, net, set(25), cfg)
+            assertEquals(listOf("prompt.gate.v3" to 25, "prompt.gate.v2" to 25, "prompt.gate.v1" to 25), runs())
+            assertEquals(9, net.calls.size)
+            // Everything is answered, so a further run asks nothing.
+            golden(store, net, set(25), cfg)
+            assertEquals(9, net.calls.size)
+            // One score each, the deployed prompt's first, all for the one model that answered.
+            val scores = GoldenGateJob.summaries(store, cfg, set(25))
+            assertEquals(listOf("prompt.gate.v3", "prompt.gate.v2", "prompt.gate.v1"), scores.map { it.prompt })
+            assertEquals(listOf(25, 25, 25), scores.map { it.answered })
+            assertEquals(1, scores.map { it.model }.toSet().size)
+            // Without the setting there is one score, as before.
+            assertEquals(listOf("prompt.gate.v3"), GoldenGateJob.summaries(store, config(), set(25)).map { it.prompt })
+        }
+        // A definition the engine does not know is refused when the configuration is read.
+        assertThrows(ConfigError::class.java) { config(golden = mapOf("also_definitions" to buildJsonArray { add("u12") })) }
+        assertThrows(ConfigError::class.java) { config(golden = mapOf("also_definitions" to JsonPrimitive("u10"))) }
     }
 
     @Test
