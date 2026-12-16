@@ -131,12 +131,13 @@ object ClusterMerge {
 
     /**
      * "Same event" as the owner drew it when naming the splits (U-11): the stopgap bill's passage, signing and
-     * analysis were one event, and so were four reports that one trade deal was near, and two of one ceasefire
-     * proposal.
+     * analysis were one event, and so were the reports of one trade deal, and two of one ceasefire proposal.
      *
-     * The sentence about what is still to come is this engine's reading, not the owner's words: gate v3 treats a
-     * deal that is near and the deal once signed differently (U-11 points 1 and 2), so they stay two clusters.
-     * The lead-up is held as evidence, and the act's story counts only the outlets that reported the act.
+     * Its sentence about what is still to come is this engine's reading, not the owner's words: it keeps a deal
+     * that is near and the deal once agreed in two clusters. The owner has settled it the other way (U-12): a
+     * report that something is coming sits in the same cluster as the report that it happened. That is a second
+     * version of this prompt, and it ships only with the guard its review asked for: which articles are the
+     * lead-up's has to be known article by article, or their outlets would corroborate the act (DEV-15).
      *
      * ⚠️ A shipped prompt version never changes: a change to this text is a new version.
      */
@@ -276,6 +277,8 @@ object ClusterMerge {
      *   article that moved or whose independence changed, holding what it was.
      * - **A "different" stands.** A pair that named the absorbed cluster names the survivor. Where the survivor
      *   already has a row with the same cluster, one is kept: a "different" before a question still waiting.
+     * - **No question is lost.** When the row that goes was the third cluster's own question, the row kept
+     *   becomes its question, or, where a "different" is kept, that cluster is searched again.
      * - **Nothing dangles.** The absorbed cluster's open review tasks are resolved, and its verdicts, its
      *   search row and its own row are deleted. The gate reads the survivor again (`GateJob.due`), so the
      *   merged cluster gets a verdict of its own.
@@ -347,8 +350,8 @@ object ClusterMerge {
         // survivor already has a row with the same third cluster, one row is kept, and a "different" is never
         // the one dropped.
         val pairs = store.query(
-            "SELECT id, a_id, b_id, a_article, b_article, state FROM cluster_pair WHERE a_id = ? OR b_id = ?", absorbed.id, absorbed.id,
-        ) { r -> listOf(r.getLong(1).toString(), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6)) }
+            "SELECT id, a_id, b_id, a_article, b_article, state, proposer FROM cluster_pair WHERE a_id = ? OR b_id = ?", absorbed.id, absorbed.id,
+        ) { r -> listOf(r.getLong(1).toString(), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6), r.getString(7)) }
         for (p in pairs) {
             val id = p[0].toLong()
             val other = if (p[1] == absorbed.id) p[2] else p[1]
@@ -358,15 +361,25 @@ object ClusterMerge {
                 continue
             }
             val held2 = store.query(
-                "SELECT id, state FROM cluster_pair WHERE a_id = ? AND b_id = ?", minOf(survivor.id, other), maxOf(survivor.id, other),
-            ) { r -> r.getLong(1) to r.getString(2) }.firstOrNull()
+                "SELECT id, state, proposer FROM cluster_pair WHERE a_id = ? AND b_id = ?", minOf(survivor.id, other), maxOf(survivor.id, other),
+            ) { r -> Triple(r.getLong(1), r.getString(2), r.getString(3)) }.firstOrNull()
             if (held2 != null) {
-                if (p[5] == "DIFFERENT" && held2.second != "DIFFERENT") {
-                    store.execute("DELETE FROM cluster_pair WHERE id = ?", held2.first)
-                } else {
-                    store.execute("DELETE FROM cluster_pair WHERE id = ?", id)
-                    continue
+                // Two rows about the third cluster and the merged one: one goes, and never a "different" for a question.
+                val keepMoved = p[5] == "DIFFERENT" && held2.second != "DIFFERENT"
+                val goneId = if (keepMoved) held2.first else id
+                val goneState = if (keepMoved) held2.second else p[5]
+                val goneProposer = if (keepMoved) held2.third else p[6]
+                val keptId = if (keepMoved) id else held2.first
+                val keptState = if (keepMoved) p[5] else held2.second
+                store.execute("DELETE FROM cluster_pair WHERE id = ?", goneId)
+                // When the question that goes was the third cluster's own, it must not be left with nothing asked.
+                // A question still waiting becomes its question: the survivor has changed, so it is searched again
+                // and asks afresh. Against a standing "different" it has its answer, and is searched again itself.
+                if (goneState == "PENDING" && goneProposer == other) {
+                    if (keptState == "PENDING") store.execute("UPDATE cluster_pair SET proposer = ? WHERE id = ?", other, keptId)
+                    else store.execute("UPDATE cluster_search SET retry = 1 WHERE cluster_id = ?", other)
                 }
+                if (!keepMoved) continue
             }
             val (pa, pb) = if (survivor.id < other) survivor.id to other else other to survivor.id
             val (articleA, articleB) = if (survivor.id < other) movedArticle to otherArticle else otherArticle to movedArticle
@@ -431,7 +444,17 @@ class ClusterMergeJob(
         // A pair is only worth keeping while both its clusters exist, and a question only while it is fresh.
         store.transaction {
             store.execute("DELETE FROM cluster_pair WHERE a_id NOT IN (SELECT id FROM event_cluster) OR b_id NOT IN (SELECT id FROM event_cluster)")
-            store.execute("DELETE FROM cluster_pair WHERE state = 'PENDING' AND found_at < ?", windowStart)
+            // A question that waited out the window goes unanswered, like one that is dropped: the cluster that
+            // asked it is searched again, or it would hold no question and never ask another (DEV-15).
+            val expired = store.long("SELECT COUNT(*) FROM cluster_pair WHERE state = 'PENDING' AND found_at < ?", windowStart)
+            if (expired > 0) {
+                store.execute(
+                    "UPDATE cluster_search SET retry = 1 WHERE cluster_id IN (SELECT proposer FROM cluster_pair WHERE state = 'PENDING' AND found_at < ?)",
+                    windowStart,
+                )
+                store.execute("DELETE FROM cluster_pair WHERE state = 'PENDING' AND found_at < ?", windowStart)
+                add("pairs_expired", expired)
+            }
         }
 
         // Each text once: a copy has its original's vector, and would only crowd the newest headlines out.

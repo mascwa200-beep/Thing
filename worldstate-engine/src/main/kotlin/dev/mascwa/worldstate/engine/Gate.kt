@@ -97,7 +97,10 @@ class GateVerdict(
  *   owner's consequence definition (U-10), and stores each pass's [ConsequenceKind]. `"u11"` runs [PROMPT_V3],
  *   that definition as the owner tightened it (U-11), and also marks each rejection that was "not yet".
  *   `"spec-1.0"`, or absent, runs [PROMPT], specification 1.0's §9.5 as it stood before U-10 amended it. Staging
- *   runs the owner's newest definition first, and production moves when the owner decides (DEV-13, DEV-14).
+ *   runs the owner's newest definition first, and production moves when the owner decides (DEV-13, DEV-14): to
+ *   `"u11"` on 2026-12-16 (U-12).
+ * - **When the definition moves,** a pass counts only if the prompt now deployed gave it ([due]): what an earlier
+ *   prompt passed and nobody has written up is read again, and no story is written on the earlier pass.
  */
 class GateJob(private val http: Transport, private val key: String?, private val sleep: (Long) -> Unit) : Job {
 
@@ -157,10 +160,14 @@ class GateJob(private val http: Transport, private val key: String?, private val
         )
         // Only U-11's prompt asks whether a rejection was "not yet", so only its runs count them.
         if (definition == GateDefinition.U11) counts["not_yet"] = notYet
+        // After the definition moves, `due` holds the earlier gate's passes too. They are read after everything
+        // else ([due]), so this says how much of `due` is that backlog and how much is news the gate has not read.
+        due.count { it.earlierPass }.takeIf { it > 0 }?.let { counts["earlier_passes_due"] = it.toLong() }
         return JobResult(counts)
     }
 
-    class Due(val id: String, val members: Int)
+    /** [earlierPass]: the cluster waits only because the pass it holds came from another definition's prompt (U-12). */
+    class Due(val id: String, val members: Int, val earlierPass: Boolean = false)
 
     companion object {
         const val NAME = "gate"
@@ -370,11 +377,17 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 reason.startsWith("No model answered") || reason.startsWith("OpenRouter no longer serves")
 
         /**
-         * Clusters waiting for a verdict, newest first.
+         * Clusters waiting for a verdict, newest first; those that wait only because another definition's prompt
+         * passed them come after all the others, so they never take a place from news the gate has not read.
          * - A cluster with no verdict waits.
          * - A cluster that has taken in another since its last verdict waits, whatever that verdict was (DEV-15).
-         * - A cluster that passed never waits again otherwise.
-         * - A cluster that failed is read once more when it has doubled.
+         * - A cluster that the gate now deployed passed never waits again otherwise.
+         * - A pass counts only when the gate now deployed gave it (U-12). When `pipeline.gate_definition` moves, a
+         *   cluster that an earlier definition's prompt passed, and that has no story yet, waits to be read again,
+         *   and its story waits for that reading ([StoryJob.waiting]). A story already written stands. A cluster
+         *   an earlier prompt rejected is not read again on that account.
+         * - A cluster that failed is read once more when it has doubled since its last verdict. The deployed gate
+         *   gives that second reading once, whatever earlier definitions' prompts had said of the cluster.
          * - Under U-11, a cluster that failed as "not yet" is read again whenever it has gained [NOT_YET_FRESH]
          *   articles that are not copies since its last verdict, and that verdict is [NOT_YET_HOURS] hours old.
          *   "None of these pass until the act itself happens", and the act's own reports may join the cluster
@@ -386,6 +399,7 @@ class GateJob(private val http: Transport, private val key: String?, private val
             val settled = now.minus(Duration.ofMinutes(setting(config, "gate_settle_minutes", 60).toLong()))
             val window = now.minus(Duration.ofHours(config.double("ticker", "window_hours").toLong()))
             val rereadNotYet = config.gateDefinition() == GateDefinition.U11
+            val deployed = prompt(config).name
             val spaced = Utc.format(now.minus(Duration.ofHours(setting(config, "gate_not_yet_hours", NOT_YET_HOURS).toLong())))
             return store.query(
                 """
@@ -397,6 +411,9 @@ class GateJob(private val http: Transport, private val key: String?, private val
                        (SELECT EXISTS (SELECT 1 FROM gate_not_yet n WHERE n.verdict_id = g.id)
                         FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) AS last_not_yet,
                        (SELECT g.at FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) AS last_at,
+                       (SELECT g.prompt FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) AS last_prompt,
+                       (SELECT COUNT(*) FROM gate_verdict g WHERE g.cluster_id = c.id AND g.prompt = ?) AS deployed_verdicts,
+                       c.story_id,
                        (SELECT MAX(x.at) FROM cluster_merge x WHERE x.survivor_id = c.id) AS merged_at,
                        (SELECT COUNT(*) FROM cluster_member m WHERE m.cluster_id = c.id AND m.rule <> 'COPY' AND m.joined_at >
                           (SELECT g.at FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1)) AS fresh
@@ -404,24 +421,27 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 WHERE c.first_seen_at <= ? AND c.last_seen_at >= ?
                 ORDER BY c.last_seen_at DESC, c.id
                 """,
-                settled, window,
+                deployed, settled, window,
             ) { r ->
                 val members = r.getInt("members")
                 val verdicts = r.getInt("verdicts")
                 val last = r.getInt("last_members")
                 val mergedAt = r.getString("merged_at")
+                // A pass another definition's prompt gave, to a cluster with no story yet (U-12).
+                val earlierPass = verdicts > 0 && r.getInt("last_passed") == 1 && r.getString("last_prompt") != deployed &&
+                    r.getString("story_id") == null
                 val waiting = members > 0 && when {
                     verdicts == 0 -> true
                     // A cluster that has taken in another since it was read is a different cluster (DEV-15): no
                     // verdict given to a part, a pass included, stands for the whole. A story is written from a
                     // cluster only after this reading (StoryJob.waiting), and a cluster with a story never merges.
                     mergedAt != null && mergedAt > r.getString("last_at") -> true
-                    r.getInt("last_passed") == 1 -> false
-                    verdicts == 1 && members >= 2 * last -> true
+                    r.getInt("last_passed") == 1 -> earlierPass
+                    r.getInt("deployed_verdicts") <= 1 && members >= 2 * last -> true
                     else -> rereadNotYet && r.getInt("last_not_yet") == 1 && r.getInt("fresh") >= NOT_YET_FRESH && r.getString("last_at") <= spaced
                 }
-                if (waiting) Due(r.getString("id"), members) else null
-            }.filterNotNull()
+                if (waiting) Due(r.getString("id"), members, earlierPass) else null
+            }.filterNotNull().sortedBy { it.earlierPass } // stable: newest first within each of the two groups
         }
 
         /** The batch as the prompt's CLUSTERS: each cluster's newest titles, with outlet, tier and date. */
@@ -531,9 +551,9 @@ class GateJob(private val http: Transport, private val key: String?, private val
             // U-11 reads a not-yet cluster again as it grows. So its day counts clusters, each by its newest verdict,
             // or every re-reading would add a rejection to a rate that §9.5 defines as a share of clusters.
             val byCluster = config.gateDefinition() == GateDefinition.U11
-            val total = if (byCluster) store.long("SELECT COUNT(*) FROM gate_verdict g WHERE $NEWEST_OF_THE_DAY", since, prompt, since, prompt)
+            val total = if (byCluster) store.long("SELECT COUNT(*) FROM gate_verdict g WHERE $NEWEST_OF_THE_DAY AND $NOT_AN_EARLIER_PASS", since, prompt, since, prompt)
                 else store.long("SELECT COUNT(*) FROM gate_verdict WHERE at >= ? AND prompt = ?", since, prompt)
-            val passed = if (byCluster) store.long("SELECT COUNT(*) FROM gate_verdict g WHERE $NEWEST_OF_THE_DAY AND g.passed = 1", since, prompt, since, prompt)
+            val passed = if (byCluster) store.long("SELECT COUNT(*) FROM gate_verdict g WHERE $NEWEST_OF_THE_DAY AND $NOT_AN_EARLIER_PASS AND g.passed = 1", since, prompt, since, prompt)
                 else store.long("SELECT COUNT(*) FROM gate_verdict WHERE at >= ? AND prompt = ? AND passed = 1", since, prompt)
             val band = band(config)
             val inBand = if (total < MIN_FOR_RATE || band == null) null else (passed.toDouble() / total) in band
@@ -569,6 +589,14 @@ class GateJob(private val http: Transport, private val key: String?, private val
         /** A verdict that is its cluster's newest of the day under the prompt: binds since, prompt, since, prompt. */
         private const val NEWEST_OF_THE_DAY = "g.at >= ? AND g.prompt = ? AND g.id = (SELECT g2.id FROM gate_verdict g2 " +
             "WHERE g2.cluster_id = g.cluster_id AND g2.at >= ? AND g2.prompt = ? ORDER BY g2.at DESC, g2.id DESC LIMIT 1)"
+
+        /**
+         * Not the re-reading of a cluster that another definition's prompt had passed (U-12). Those are read again
+         * when the definition moves, and they pass far more often than news does, because an earlier gate chose
+         * them. §9.5's band is about the clusters the gate meets, so they stay out of the day's rate.
+         */
+        private const val NOT_AN_EARLIER_PASS = "NOT EXISTS (SELECT 1 FROM gate_verdict e WHERE e.cluster_id = g.cluster_id " +
+            "AND e.prompt <> g.prompt AND e.passed = 1 AND e.at < g.at)"
 
         /** A rate is judged only once a day holds this many verdicts; fewer say little. */
         const val MIN_FOR_RATE = 50L

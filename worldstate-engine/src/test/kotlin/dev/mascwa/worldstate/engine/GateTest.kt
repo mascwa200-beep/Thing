@@ -285,7 +285,7 @@ class GateTest {
             assertTrue(store.long("SELECT COUNT(*) FROM gate_not_yet") > 0)
             assertEquals(
                 "gate: 60 verdicts under prompt.gate.v1 in the last 24 hours, 60 passed (100%), OUTSIDE the 5–20% band, so the gate prompt needs a review (§9.5).",
-                GateJob.summary(store, ConfigLoader.load("production"), now),
+                GateJob.summary(store, definition("spec-1.0"), now),
             )
         }
     }
@@ -301,13 +301,18 @@ class GateTest {
             // Only the running definition's verdicts count, so the day after a switch is never a blend of two gates.
             for (i in 51..60) { store.cluster("c$i", firstMinutesAgo = 200); store.verdict("c$i", 1, passed = true, prompt = "prompt.gate.v1") }
             assertEquals(Triple(50L, 0L, false), GateJob.passRate(store, config(), now))
-            assertEquals(Triple(10L, 10L, null), GateJob.passRate(store, ConfigLoader.load("production"), now))
+            assertEquals(Triple(10L, 10L, null), GateJob.passRate(store, definition("spec-1.0"), now))
             // Under U-11 a cluster read twice is still one cluster, counted by its newest verdict. Under the
             // earlier definitions each verdict counts, as it always did.
             store.verdict("c1", 4, passed = true, at = now)
             store.verdict("c51", 4, passed = false, at = now, prompt = "prompt.gate.v1")
             assertEquals(Triple(50L, 1L, false), GateJob.passRate(store, config(), now))
-            assertEquals(Triple(11L, 10L, null), GateJob.passRate(store, ConfigLoader.load("production"), now))
+            assertEquals(Triple(11L, 10L, null), GateJob.passRate(store, definition("spec-1.0"), now))
+            // U-12: when the definition moves, the earlier gate's passes are read again, and they pass far more often
+            // than news does, because that gate chose them. They stay out of the day's rate, which is about the
+            // clusters the gate meets: here the gate re-reads the ten the first gate had passed and passes eight.
+            for (i in 52..60) store.verdict("c$i", 1, passed = i <= 59, at = now)
+            assertEquals(Triple(50L, 1L, false), GateJob.passRate(store, config(), now))
         }
         migratedStore().use { store ->
             for (i in 1..10) { store.cluster("c$i", firstMinutesAgo = 200); store.verdict("c$i", 1, passed = true) }
@@ -315,14 +320,16 @@ class GateTest {
         }
     }
 
-    // U-10 and U-11 (DEV-13, DEV-14): staging gates by the owner's newest definition, and production by specification
-    // 1.0's until the owner moves it. Both real profiles are read here, so a mistyped key in either one fails this test.
+    // U-10 to U-12 (DEV-13, DEV-14): staging gates by the owner's newest definition, and so does production since the
+    // owner moved it (U-12). Both real profiles are read here, so a mistyped key in either one fails this test: it
+    // would quietly leave that profile on specification 1.0's gate.
     @Test
     fun theDefinitionSwitchPicksTheGateAndStoryPrompts() {
         val staging = ConfigLoader.load("staging")
         val production = ConfigLoader.load("production")
         assertEquals(listOf("prompt.gate.v3", "prompt.story.v2"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
-        assertEquals(listOf("prompt.gate.v1", "prompt.story.v1"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
+        assertEquals(listOf("prompt.gate.v3", "prompt.story.v2"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
+        assertEquals(GateDefinition.U11, production.gateDefinition())
         fun profile(definition: String) =
             layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{"gate_definition":$definition}}""")
         fun prompts(definition: String) =
@@ -425,17 +432,94 @@ class GateTest {
             assertEquals(emptyList<String>(), store.notYet())
             assertFalse(record.counts.containsKey("not_yet"))
         }
-        // Specification 1.0, which production runs: neither.
+        // Specification 1.0: neither.
         migratedStore().use { store ->
             for (c in listOf("c1", "c2")) store.cluster(c, firstMinutesAgo = 120)
             val net = answering(passing = setOf("c1"), notYet = setOf("c2"))
-            val record = gate(store, net, ConfigLoader.load("production"))
+            val record = gate(store, net, definition("spec-1.0"))
             assertFalse(net.calls.single().body!!.toString(Charsets.UTF_8).contains("consequence_kind"))
             assertEquals(listOf("prompt.gate.v1"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
             assertEquals(listOf("prompt.gate.v1"), store.query("SELECT DISTINCT prompt FROM gate_verdict") { it.getString(1) })
             assertEquals(0L, store.long("SELECT COUNT(*) FROM gate_kind"))
             assertEquals(0L, store.long("SELECT COUNT(*) FROM gate_not_yet"))
             assertFalse(record.counts.containsKey("not_yet"))
+        }
+    }
+
+    // U-12: a pass counts only when the gate now deployed gave it. When the definition moves, what an earlier prompt
+    // passed and nobody has written up is read again. A story already written stands, and so does a rejection.
+    @Test
+    fun aPassFromAnEarlierGateIsReadAgainUnlessItHasAStory() {
+        migratedStore().use { store ->
+            for (id in listOf("old-pass", "old-pass-with-story", "old-reject", "own-pass")) store.cluster(id, firstMinutesAgo = 600)
+            // One the earlier gate rejected has doubled since: it is read once more, as it always was, and for that reason.
+            store.cluster("old-reject-doubled", firstMinutesAgo = 600, members = 2)
+            store.verdict("old-pass", members = 1, passed = true, prompt = "prompt.gate.v1")
+            store.verdict("old-pass-with-story", members = 1, passed = true, prompt = "prompt.gate.v1")
+            store.verdict("old-reject", members = 1, passed = false, prompt = "prompt.gate.v1")
+            store.verdict("old-reject-doubled", members = 1, passed = false, prompt = "prompt.gate.v1")
+            store.verdict("own-pass", members = 1, passed = true)
+            store.execute("PRAGMA foreign_keys = OFF")
+            store.execute("UPDATE event_cluster SET story_id = 'st-1' WHERE id = 'old-pass-with-story'")
+            val due = GateJob.due(store, config(), now)
+            // The earlier gate's pass comes after everything else that is due.
+            assertEquals(listOf("old-reject-doubled" to false, "old-pass" to true), due.map { it.id to it.earlierPass })
+            // Under the definition whose prompt gave them, those passes stand, and staging's own is the earlier one.
+            assertEquals(listOf("old-reject-doubled", "own-pass"), GateJob.due(store, definition("spec-1.0"), now).map { it.id }.sorted())
+            // The deployed gate reads them and says no: the run counts the earlier pass apart from the rest.
+            store.execute("INSERT INTO review_task (cluster_id, kind, status, reason, members, created_at) VALUES ('old-pass', 'CORROBORATION', 'OPEN', 'r', 1, ?)", ago(30))
+            val record = gate(store, answering())
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(listOf(2L, 1L, 2L, 0L), listOf("due", "earlier_passes_due", "gated", "passed").map { record.counts[it] })
+            assertEquals(emptyList<String>(), GateJob.due(store, config(), now).map { it.id })
+            assertEquals("a hold that waited on the earlier pass ends with it", "RESOLVED", store.string("SELECT status FROM review_task WHERE cluster_id = 'old-pass'"))
+        }
+    }
+
+    // U-12, from the review of that rule: the earlier gate's passes come after everything else that is due, however
+    // lately they were seen, so they never take a run's places from news the gate has not read. Production had 645 of
+    // them on the day its definition moved, many still gaining articles, and room for 120 clusters a run.
+    @Test
+    fun earlierPassesAreReadAfterTheNewsTheGateHasNotRead() {
+        migratedStore().use { store ->
+            // Three earlier passes seen 5, 10 and 20 minutes ago, and two clusters nobody has read, last seen an hour and more ago.
+            store.cluster("old-pass-1", firstMinutesAgo = 600, lastMinutesAgo = 5)
+            store.cluster("old-pass-2", firstMinutesAgo = 600, lastMinutesAgo = 10)
+            store.cluster("old-pass-3", firstMinutesAgo = 600, lastMinutesAgo = 20)
+            store.cluster("never-read-1", firstMinutesAgo = 61)
+            store.cluster("never-read-2", firstMinutesAgo = 90)
+            for (i in 1..3) store.verdict("old-pass-$i", members = 1, passed = true, prompt = "prompt.gate.v1")
+            assertEquals(
+                listOf("never-read-1", "never-read-2", "old-pass-1", "old-pass-2", "old-pass-3"),
+                GateJob.due(store, config(), now).map { it.id },
+            )
+            // With room for three clusters, both unread ones are read, and one earlier pass with them.
+            val record = gate(store, answering(), config("gate_clusters_per_request" to 3, "gate_requests_per_run" to 1))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(
+                listOf("never-read-1", "never-read-2", "old-pass-1"),
+                store.query("SELECT cluster_id FROM gate_verdict WHERE prompt = 'prompt.gate.v3' ORDER BY cluster_id") { it.getString(1) },
+            )
+            assertEquals(listOf(5L, 3L, 3L), listOf("due", "earlier_passes_due", "gated").map { record.counts[it] })
+        }
+    }
+
+    // A cluster that failed is read once more when it has doubled. The deployed gate gives that reading once, whatever
+    // an earlier definition's prompt had said: an earlier pass it rejects at one article is not closed for good.
+    @Test
+    fun theDeployedGateReadsAGrownClusterOnceMoreWhateverEarlierGatesSaid() {
+        fun Store.due() = GateJob.due(this, config(), now).map { it.id }
+        migratedStore().use { store ->
+            store.cluster("was-passed", firstMinutesAgo = 600, members = 10)
+            store.verdict("was-passed", members = 1, passed = true, at = now.minus(Duration.ofHours(5)), prompt = "prompt.gate.v1")
+            store.verdict("was-passed", members = 1, passed = false, at = now.minus(Duration.ofHours(3)))
+            store.cluster("only-this-gate", firstMinutesAgo = 600, members = 10)
+            store.verdict("only-this-gate", members = 1, passed = false, at = now.minus(Duration.ofHours(3)))
+            assertEquals(listOf("only-this-gate", "was-passed"), store.due().sorted())
+            // That was the one more reading: a second verdict of the deployed gate ends it, however the cluster grows.
+            store.verdict("was-passed", members = 4, passed = false, at = now.minus(Duration.ofHours(1)))
+            store.verdict("only-this-gate", members = 4, passed = false, at = now.minus(Duration.ofHours(1)))
+            assertEquals(emptyList<String>(), store.due())
         }
     }
 

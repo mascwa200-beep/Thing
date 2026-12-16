@@ -7,6 +7,9 @@
   "_health": "Production will run hourly. The inference probe spends two of the free tier's daily requests, which hourly would be 48 a day on a health check alone, so production asks only the catalog. That answers whether the service is reachable without spending what the stories need.",
   "health": { "probe_inference": false },
 
+  "_pipeline": "U-12 (2026-12-16): the owner moved production to the consequence definition as tightened after the golden-set review (\"u11\": prompt.gate.v3, with prompt.story.v2's role rule). Scored on staging: 15 of 200 pass, precision 0.93, recall 0.56 (DEV-14). A pass counts for a story only when this gate gave it, so what the first gate passed and nobody had written up is read again, after the news the gate has not read.",
+  "pipeline": { "gate_definition": "u11" },
+
   "_flags": "G-09: one flag per phase. Each is switched on here when its phase passes its Done-when test. Phase 1 (ingestion) passed on 2026-12-15: 48 hours of hourly runs, 50 in all with no failed job; a spot-check of 100 clusters, all 100 grouped right; and no duplicates in the state after 50 runs (DECISIONS.md log).",
   "flags": {
     "ingestion": true,

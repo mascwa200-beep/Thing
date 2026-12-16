@@ -2,6 +2,7 @@ package dev.mascwa.worldstate.engine
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -104,8 +105,18 @@ class StoriesTest {
 
     private fun ago(minutes: Long) = now.minus(Duration.ofMinutes(minutes)).toString()
 
-    /** A cluster the gate passed, with articles of the given tiers (the first from wire.example). */
-    private fun Store.passed(id: String, vararg tiers: String, independent: Boolean = true) {
+    /** Staging with its gate definition set to [name], for a definition staging itself does not run. */
+    private fun definition(name: String): EffectiveConfig {
+        val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
+        val p = JsonObject((staging["pipeline"] as? JsonObject).orEmpty() + ("gate_definition" to JsonPrimitive(name)))
+        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
+    }
+
+    /**
+     * A cluster the gate passed, with articles of the given tiers (the first from wire.example). The pass is the
+     * gate's that [under] deploys: a story is written on no other (U-12).
+     */
+    private fun Store.passed(id: String, vararg tiers: String, independent: Boolean = true, under: EffectiveConfig = config) {
         insertCluster(id, ago(180), ago(60))
         tiers.forEachIndexed { i, tier ->
             val a = "$id-a$i"
@@ -115,8 +126,8 @@ class StoriesTest {
         }
         execute(
             "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
-                "VALUES (?, ?, ?, 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, 'prompt.gate.v1', 'm:free')",
-            id, ago(30), tiers.size,
+                "VALUES (?, ?, ?, 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free')",
+            id, ago(30), tiers.size, GateJob.prompt(under).name,
         )
     }
 
@@ -428,15 +439,16 @@ class StoriesTest {
         Json.parseToJsonElement(net.calls.first { it.url == ModelClient.CHAT_URL }.body!!.toString(Charsets.UTF_8))
             .jsonObject["messages"]!!.jsonArray[1].jsonObject["content"]!!.jsonPrimitive.content
 
-    // DEV-13: production stays on specification 1.0's definition until the owner moves it. Its story job is given no
-    // GATE and holds no draft to a kind, even where a verdict carries one.
+    // DEV-13: under specification 1.0's definition the story job is given no GATE and holds no draft to a kind, even
+    // where a verdict carries one. Production ran that definition until the owner moved it (U-12).
     @Test
     fun withoutTheOwnersDefinitionTheStoryJobIgnoresTheGatesKind() {
         migratedStore().use { store ->
-            store.passed("c1", "TIER_1", "TIER_2")
+            val specOne = definition("spec-1.0")
+            store.passed("c1", "TIER_1", "TIER_2", under = specOne)
             store.execute("INSERT INTO gate_kind (verdict_id, kind) SELECT id, 'FIRST_OR_PILOT' FROM gate_verdict WHERE cluster_id = 'c1'")
             val net = network(draft())
-            val record = JobRunner(store, ConfigLoader.load("production"), clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net))
+            val record = JobRunner(store, specOne, clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net))
             assertEquals("the escalation draft is written at the first request", listOf(1L, 1L), listOf(record.counts["written"], record.counts["requests"]))
             assertEquals(
                 listOf("ESCALATION", "prompt.story.v1"),
@@ -446,6 +458,55 @@ class StoriesTest {
             assertFalse(user.contains(StoryJob.GATE_RULE))
             assertFalse(Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject.containsKey("GATE"))
             assertEquals(listOf("prompt.story.v1"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
+        }
+    }
+
+    // From the review of U-12: after a "not yet", a hold must still hold. The task records the whole cluster's size,
+    // which is what the next run compares. It had recorded the number of the act's reports, so the cluster read as
+    // "grown" at once and was held again every run, taking one of the run's five places each time.
+    @Test
+    fun afterANotYetAHeldClusterIsNotTakenUpAgainUntilItGrows() {
+        migratedStore().use { store ->
+            // Three lead-up reports, marked "not yet"; then one Tier 3 report of the act, and a pass.
+            store.rejectedThenPassed("c1", leadTier = "TIER_2", act = listOf(Triple("act0", "local.example", "TIER_3")))
+            val net = network(draft())
+            val first = run(store, net)
+            assertEquals(first.error, JobStatus.OK, first.status)
+            assertEquals(1L, first.counts["corroboration_holds"])
+            assertEquals(listOf(4L), store.query("SELECT members FROM review_task WHERE status = 'OPEN'") { it.getLong(1) })
+            assertEquals(emptyList<String>(), StoryJob.waiting(store, config, now))
+            val second = run(store, net)
+            assertEquals("the second run finds nothing waiting", JobStatus.SKIPPED, second.status)
+            assertEquals(1L, store.long("SELECT COUNT(*) FROM review_task"))
+            assertEquals(0, net.calls.size)
+            // When another report joins, the cluster has grown and is taken up again.
+            store.insertArticle("c1-more", "Estonia approves pay transparency law", "more.example", ago(5))
+            store.insertMember("c1", "c1-more", "SIMILAR", ago(5))
+            assertEquals(listOf("c1"), StoryJob.waiting(store, config, now))
+        }
+    }
+
+    // U-12: when the definition moves, what the earlier gate passed is not written up on that pass. It waits for the
+    // deployed gate to read it, so a stricter gate takes effect at the next run and not three days later.
+    @Test
+    fun aStoryIsWrittenOnlyOnAPassFromTheGateNowDeployed() {
+        migratedStore().use { store ->
+            val specOne = definition("spec-1.0")
+            store.passed("c1", "TIER_1", "TIER_2", under = specOne)
+            assertEquals(listOf("c1"), StoryJob.waiting(store, specOne, now))
+            assertEquals(emptyList<String>(), StoryJob.waiting(store, config, now))
+            val net = network(draft())
+            run(store, net)
+            assertEquals("no draft is asked for", 0, net.calls.size)
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story"))
+            // The deployed gate reads the cluster again and passes it: now it waits for its story.
+            store.execute(
+                "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                    "VALUES ('c1', ?, 2, 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free')",
+                ago(5), GateJob.prompt(config).name,
+            )
+            assertEquals(listOf("c1"), StoryJob.waiting(store, config, now))
+            assertEquals(emptyList<String>(), StoryJob.waiting(store, specOne, now))
         }
     }
 

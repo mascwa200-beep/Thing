@@ -1,6 +1,8 @@
 package dev.mascwa.worldstate.engine
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -52,12 +54,12 @@ class GoldenMergeTest {
         }.toString())
     }
 
-    private fun golden(store: Store, net: Transport, set: MergeSet?, cfg: EffectiveConfig = staging, k: String? = key) =
-        JobRunner(store, cfg, clock, null).run(GoldenMergeJob.NAME, GoldenMergeJob.TIMEOUT, GoldenMergeJob(net, k, {}) { set })
+    private fun golden(store: Store, net: Transport, set: MergeSet?, cfg: EffectiveConfig = staging, k: String? = key, also: MergeSet? = null) =
+        JobRunner(store, cfg, clock, null).run(GoldenMergeJob.NAME, GoldenMergeJob.TIMEOUT, GoldenMergeJob(net, k, {}) { listOfNotNull(set, also) })
 
     @Test
     fun theBundledSetHoldsRealPairsOfBothAnswers() {
-        val set = GoldenMergeJob.load()!!
+        val set = GoldenMergeJob.load().single()
         assertEquals("merge-v1", set.name)
         assertEquals(153, set.cases.size)
         assertEquals(153, set.cases.map { it.id }.toSet().size)
@@ -69,6 +71,25 @@ class GoldenMergeTest {
         // The two pairs whose label the prompt's own rules contradict are left out (the set's note says why).
         assertTrue(set.cases.none { it.id == "p007" || it.id == "p033" })
         assertFalse(set.reviewed)
+    }
+
+    @Test
+    fun theLivePairsAreKeptButNoJobRunsThemYet() {
+        // DEV-15, U-12: the pairs the first prompt had answered on staging, labelled afterwards by two blind
+        // labelers. That prompt's own answers chose them, so they cannot score it. The set waits for the second
+        // version of the prompt (DEV-17), and until then it is a file that parses and nothing more.
+        val set = MergeSet.bundled("merge-live-v1")!!
+        assertEquals("merge-live-v1", set.name)
+        assertEquals(176, set.cases.size)
+        assertEquals(176, set.cases.map { it.id }.toSet().size)
+        assertEquals(165, set.cases.count { it.same })
+        val sides = set.cases.flatMap { listOf(it.a, it.b) }
+        assertTrue(sides.all { it.headlines.size in 1..4 && it.articles >= it.headlines.size })
+        // F-02: headlines and their times only, never article text.
+        assertTrue(sides.flatMap { it.headlines }.all { it.title.length < 300 && '\n' !in it.title && it.published.startsWith("2026-12-1") })
+        assertFalse(set.reviewed)
+        assertFalse("merge-live-v1" in MergeSet.BUNDLED)
+        assertEquals(listOf("merge-v1"), GoldenMergeJob.load().map { it.name })
     }
 
     @Test
@@ -121,6 +142,27 @@ class GoldenMergeTest {
             // One more wrong "same" and the set is below its precision target.
             store.execute("UPDATE golden_prediction SET passed = 1 WHERE case_id = 'p6'")
             assertFalse(GoldenMergeJob.summary(store, staging, set(30))!!.meets)
+        }
+    }
+
+    // Two sets run inside one allowance of requests a run, in order, and each keeps its own answers and score.
+    @Test
+    fun theSetsShareTheRunsAllowanceInOrder() {
+        migratedStore().use { store ->
+            val doc = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
+            val four = ConfigLoader.load("staging", layers("staging.json" to JsonObject(doc + ("golden" to JsonObject(doc["golden"]!!.jsonObject + ("requests_per_run" to JsonPrimitive(4))))).toString()))
+            val first = set(30)
+            val second = MergeSet("test-live", false, set(20).cases)
+            val net = judge()
+            val one = golden(store, net, first, four, also = second)
+            assertEquals(one.error, JobStatus.OK, one.status)
+            assertEquals("three requests finish the first set and one starts the second", 4, net.calls.size)
+            assertEquals(listOf(50L, 40L, 10L), listOf("cases", "answered", "answered_test_live").map { one.counts[it] })
+            val two = golden(store, net, first, four, also = second)
+            assertEquals("the second run asks only for what is left", 5, net.calls.size)
+            assertEquals(listOf(50L, 50L, 20L), listOf("cases", "answered", "answered_test_live").map { two.counts[it] })
+            assertEquals(listOf(30, 20), GoldenMergeJob.summaries(store, four, listOf(first, second)).map { it.answered })
+            assertEquals(listOf("test-live", "test-pairs"), store.query("SELECT set_name FROM golden_run ORDER BY 1") { it.getString(1) })
         }
     }
 

@@ -64,9 +64,10 @@ sealed interface Answer<out T> {
  *   (DEV-05); the chain filters again, so nothing paid is ever called by mistake.
  * - **A busy model hands on.** A free model is often rate-limited upstream (429); one busy model says
  *   nothing about the others, so each attempt walks the tier's chain, pauses once, and walks it again.
- *   A model that answered 429, or gave no answer at all, is asked last for the rest of the job, so a model
- *   busy or down upstream stops costing requests and time; it moves back when it answers. A refused key (401
- *   or 403) stops at once, because no other model will take it either.
+ *   A model that answered 429 is asked last for the rest of the job, so a model busy upstream stops costing
+ *   requests; it moves back when it answers. So is a model that gave no answer at all twice running: one
+ *   request without an answer is a dropped connection, and two are a model that is down (DEV-16). A refused
+ *   key (401 or 403) stops at once, because no other model will take it either.
  * - **A withdrawn model is dropped.** Free models come and go: OpenRouter answers 404 for one it no longer
  *   serves. That says nothing about the others either, so the chain carries on, and the withdrawn model is
  *   not asked again in that job: it would cost a request every time and never answer. The next job asks it
@@ -100,8 +101,11 @@ class ModelClient(
     var requests: Long = 0
         private set
 
-    /** Models that answered 429, or gave no answer, during this client's job: asked after the others. */
+    /** Models that answered 429, or gave no answer twice running, during this client's job: asked after the others. */
     private val busy = LinkedHashSet<String>()
+
+    /** How many requests in a row each model has left without any answer. An answer clears it. */
+    private val silent = HashMap<String, Int>()
 
     /** Models that answered 404 during this client's job: OpenRouter no longer serves them, so they are not asked again in it. */
     private val gone = LinkedHashSet<String>()
@@ -174,14 +178,18 @@ class ModelClient(
                 when {
                     sent.text != null -> {
                         busy -= model
+                        silent -= model
                         return Completion.Text(sent.text, model, sent.callId, sent.cutOff)
                     }
                     sent.status == 401 || sent.status == 403 ->
                         return Completion.None("OpenRouter refused the key (${sent.status}).")
                     else -> {
-                        // No answer at all is a model down upstream: on 2026-12-16 production's one model was,
-                        // for two runs, and each try cost a minute or more before the chain moved on (DEV-16).
-                        if (sent.status == 429 || sent.status == null) busy += model
+                        // No answer at all, twice running, is a model down upstream: on 2026-12-16 production's
+                        // one model was, for two runs, and each try cost a minute or more before the chain moved
+                        // on (DEV-16). Once is a dropped connection, and must not put the tier's own model behind
+                        // a slower one for the rest of the job.
+                        if (sent.status == null) silent[model] = (silent[model] ?: 0) + 1 else silent -= model
+                        if (sent.status == 429 || (silent[model] ?: 0) >= 2) busy += model
                         if (sent.status == 404) gone += model
                         tried += "$model ${sent.status ?: "no answer (${sent.failure})"}"
                     }

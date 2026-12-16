@@ -3,6 +3,7 @@ package dev.mascwa.worldstate.engine
 import dev.mascwa.worldstate.payload.Outcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
@@ -137,5 +138,46 @@ class ProbesTest {
             .run(listOf("acme/paid-model"), inference = true, stopUsd = 0.0)
         assertEquals(Outcome.SKIPPED, r[2].outcome)
         assertEquals(0, posts.size)
+    }
+
+    // What a run's own model requests came to (DEV-16). Listed in the catalogue is not answering: on 2026-12-16
+    // production's one model was listed through two runs in which it answered nothing.
+    @Test
+    fun aRunsModelRequestsAreAFindingOfTheirOwn() {
+        val began = Instant.parse("2026-12-16T12:27:00Z")
+        val end = Instant.parse("2026-12-16T12:40:00Z")
+        val config = stagingWithTestModels()
+        fun Store.call(at: String, outcome: String, valid: Int? = null) =
+            execute("INSERT INTO model_call (at, job, prompt, model, outcome, valid) VALUES (?, 'gate', 'prompt.gate.v3', 'm:free', ?, ?)", at, outcome, valid)
+        migratedStore().use { store ->
+            // An earlier run's answers say nothing about this one.
+            store.call("2026-12-16T11:10:00Z", "ANSWERED", 1)
+            assertNull("a run that sent no request has nothing to report", ModelAnswers.probe(store, config, began, end))
+            store.call("2026-12-16T12:28:00Z", "NO_ANSWER")
+            store.call("2026-12-16T12:29:00Z", "BUSY")
+            store.call("2026-12-16T12:30:00Z", "EMPTY")
+            val silent = ModelAnswers.probe(store, config, began, end)!!
+            assertEquals(listOf(ModelAnswers.NAME, Outcome.UNREACHABLE), listOf(silent.name, silent.outcome))
+            assertEquals("This run sent 3 model requests and none was answered, so it gated nothing and wrote nothing.", silent.detail)
+            // An answer that failed its checks twice gated nothing either.
+            store.call("2026-12-16T12:31:00Z", "ANSWERED", 0)
+            val unusable = ModelAnswers.probe(store, config, began, end)!!
+            assertEquals(Outcome.REFUSED, unusable.outcome)
+            assertEquals("This run sent 4 model requests; 1 were answered and none of the answers could be used.", unusable.detail)
+            store.call("2026-12-16T12:32:00Z", "ANSWERED", 1)
+            val answered = ModelAnswers.probe(store, config, began, end)!!
+            assertEquals(Outcome.REACHABLE, answered.outcome)
+            assertEquals("1 of this run's 5 model requests gave an answer that could be used.", answered.detail)
+        }
+        // The day's ceiling used up before the run: the model client refuses before it sends, and writes no row.
+        migratedStore().use { store ->
+            val two = stagingWithTestModels(models = mapOf("daily_request_ceiling" to kotlinx.serialization.json.JsonPrimitive(2)))
+            store.call("2026-12-16T03:00:00Z", "ANSWERED", 1)
+            assertNull(ModelAnswers.probe(store, two, began, end))
+            store.call("2026-12-16T04:00:00Z", "ANSWERED", 1)
+            val stopped = ModelAnswers.probe(store, two, began, end)!!
+            assertEquals(Outcome.REFUSED, stopped.outcome)
+            assertEquals("Today's ceiling of 2 model requests was used up before this run, so it sent none.", stopped.detail)
+        }
     }
 }

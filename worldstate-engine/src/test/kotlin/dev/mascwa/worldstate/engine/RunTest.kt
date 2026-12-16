@@ -39,7 +39,15 @@ class RunTest {
 
     /** GDELT for the run in hand; NoNetwork until a test says otherwise, so a stopped run cannot reach it. */
     private var gdelt: Transport = NoNetwork
-    private val net = Transport { call -> if (call.url.startsWith(GdeltFeed.BASE)) gdelt.send(call) else github.net.send(call) }
+    /** OpenRouter for the run in hand; NoNetwork until a test says otherwise. No run reaches it without a key. */
+    private var openrouter: Transport = NoNetwork
+    private val net = Transport { call ->
+        when {
+            call.url.startsWith(GdeltFeed.BASE) -> gdelt.send(call)
+            call.url.startsWith("https://openrouter.ai/") -> openrouter.send(call)
+            else -> github.net.send(call)
+        }
+    }
     private var err = ""
 
     private fun run(environment: Map<String, String> = env, profile: String = "staging"): Pair<Int, List<String>> {
@@ -179,6 +187,31 @@ class RunTest {
         assertEquals(StateCarrier.STATE, state["restored_from"]!!.jsonPrimitive.content)
         assertEquals(JsonNull, state["snapshot"])
         assertEquals(3, state["articles"]!!.jsonPrimitive.int)
+    }
+
+    // DEV-16: on 2026-12-16 production's one model answered nothing through two runs, and both read OK. A model job
+    // that gets no answer leaves its work for the next run and does not fail, and the catalogue still listed the
+    // model. So the run says what its own requests came to, and none answered is a finding that degrades it.
+    @Test
+    fun aRunInWhichNoModelAnswersSaysSoAndReadsDegraded() {
+        firstRun()
+        // Two hours on, the first run's cluster has settled and is due for the gate.
+        clock.advance(Duration.ofHours(2))
+        gdelt = gdelt("20261212114500", emptyMap())
+        val down = FakeTransport { HttpAnswer(503, body = "{\"error\":{\"message\":\"no instances\"}}".toByteArray()) }
+        openrouter = down
+        val key = listOf("sk", "or", "v1", "a1b2c3d4e5f60718".repeat(4)).joinToString("-")
+        val (code, lines) = run(env + ("OPENROUTER_API_KEY" to key))
+        assertEquals(err, 0, code)
+        val sent = saved { it.long("SELECT COUNT(*) FROM model_call") }
+        assertTrue("the gate asked: $lines", sent > 0)
+        assertEquals(0L, saved { it.long("SELECT COUNT(*) FROM model_call WHERE outcome = 'ANSWERED'") })
+        val probe = payload(MANIFEST_NAME)["probes"]!!.jsonArray.map { it.jsonObject }.single { it["name"]!!.jsonPrimitive.content == ModelAnswers.NAME }
+        assertEquals("This run sent $sent model requests and none was answered, so it gated nothing and wrote nothing.", probe["detail"]!!.jsonPrimitive.content)
+        assertTrue(lines.toString(), lines.any { it.startsWith("probe: unreachable ${ModelAnswers.NAME}: This run sent $sent model requests") })
+        assertTrue(lines.toString(), lines.any { it.startsWith("World State staging: DEGRADED, ") })
+        // A run that asks no model says nothing about them: the first run had no key.
+        assertTrue(lines.none { "no key" in it && ModelAnswers.NAME in it })
     }
 
     @Test

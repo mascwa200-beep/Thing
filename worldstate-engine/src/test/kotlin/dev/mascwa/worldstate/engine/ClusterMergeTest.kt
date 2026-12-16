@@ -347,6 +347,46 @@ class ClusterMergeTest {
         }
     }
 
+    // When two clusters merge and both had a row with a third, one row goes. If it was the third cluster's own
+    // question, that cluster must not be left with nothing asked: it would never ask about its next-closest.
+    @Test
+    fun aQuestionThatGoesWhenTwoClustersMergeStillBelongsToTheClusterThatAskedIt() {
+        fun Store.search(cluster: String) = query("SELECT tries, retry FROM cluster_search WHERE cluster_id = ?", cluster) { r -> (1..2).map { r.getLong(it) } }.single()
+        fun fresh() = migratedStore().also { store ->
+            store.article("a1", "Alpha", base); store.article("b1", "Bravo", base); store.article("o1", "Oscar", base)
+            store.cluster("A", "a1", firstHoursAgo = 9); store.cluster("B", "b1"); store.cluster("O", "o1")
+            for (x in listOf("A", "B", "O")) store.searched(x)
+        }
+        // Both rows wait. O asked about B, and A about O: the row kept is O's question now.
+        fresh().use { store ->
+            store.pair("B", "O", "PENDING", "b1", "o1", "O"); store.pair("A", "O", "PENDING", "a1", "o1", "A")
+            assertEquals("A", store.merged("A", "B")!!.survivor)
+            assertEquals(listOf(listOf("A", "O", "PENDING", "a1", "o1", "O")), store.pairs())
+            assertEquals("its count and its turn are untouched", listOf(0L, 0L), store.search("O"))
+        }
+        // A "different" between A and O stands, and O's question about B goes: O has its answer, and is searched again.
+        fresh().use { store ->
+            store.pair("B", "O", "PENDING", "b1", "o1", "O"); store.pair("A", "O", "DIFFERENT", "a1", "o1", "A")
+            store.merged("A", "B")
+            assertEquals(listOf(listOf("A", "O", "DIFFERENT", "a1", "o1", "A")), store.pairs())
+            assertEquals(listOf(0L, 1L), store.search("O"))
+        }
+        // The same when the "different" is the row that moves, and O's waiting question was about the survivor.
+        fresh().use { store ->
+            store.pair("B", "O", "DIFFERENT", "b1", "o1", "B"); store.pair("A", "O", "PENDING", "a1", "o1", "O")
+            store.merged("A", "B")
+            assertEquals(listOf(listOf("A", "O", "DIFFERENT", "b1", "o1", "A")), store.pairs())
+            assertEquals(listOf(0L, 1L), store.search("O"))
+        }
+        // A question the survivor or the absorbed cluster asked is theirs to ask again: the survivor has changed.
+        fresh().use { store ->
+            store.pair("B", "O", "PENDING", "b1", "o1", "B"); store.pair("A", "O", "PENDING", "a1", "o1", "A")
+            store.merged("A", "B")
+            assertEquals(listOf(listOf("A", "O", "PENDING", "a1", "o1", "A")), store.pairs())
+            assertEquals(listOf(0L, 0L), store.search("O"))
+        }
+    }
+
     // No verdict given to a part stands for the whole: the gate reads a merged cluster again, a passed one included.
     @Test
     fun theGateReadsAMergedClusterAgainWhateverItsVerdictWas() {
@@ -670,6 +710,37 @@ class ClusterMergeTest {
             )
             assertEquals(listOf(listOf("A", "C", "DIFFERENT", "a1", "c1", "A")), store.pairs())
         }
+    }
+
+    // From the review of U-12, the third of its kind: a question that waits out the 72 hours is deleted unanswered,
+    // and the cluster that asked it must be searched again, or it holds no question and never asks another.
+    @Test
+    fun aQuestionThatAgesOutSendsItsClusterBackToTheSearch() {
+        migratedStore().use { store ->
+            store.article("p1", "Papa", base); store.article("q1", "Quebec", at(0.70f))
+            store.cluster("P", "p1", firstHoursAgo = 9); store.cluster("Q", "q1")
+            store.searched("P"); store.searched("Q")
+            store.execute(
+                "INSERT INTO cluster_pair (a_id, b_id, proposer, similarity, a_article, b_article, found_at, state) VALUES ('P', 'Q', 'P', 0.7, 'p1', 'q1', ?, 'PENDING')",
+                ago(73),
+            )
+            val record = run(store, NoNetwork, k = null)
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(listOf(1L, 1L), listOf("pairs_expired", "pairs_found").map { record.counts[it] })
+            // P was searched again in the same run and asks afresh: the question is new, not the old one kept.
+            assertEquals(listOf(listOf("P", "Q", "PENDING", "p1", "q1", "P")), store.pairs())
+            assertEquals(now.toString(), store.string("SELECT found_at FROM cluster_pair"))
+            assertEquals(listOf(0L, 0L), store.query("SELECT tries, retry FROM cluster_search WHERE cluster_id = 'P'") { r -> (1..2).map { r.getLong(it) } }.single())
+        }
+    }
+
+    // A shipped prompt version never changes (LLM-10): its text is pinned here by its digest, so an edit to it fails
+    // this test, and the answers kept under its name stay answers to that text. A change is a new version.
+    @Test
+    fun theShippedMergePromptKeepsItsText() {
+        fun digest(p: Prompt) = java.security.MessageDigest.getInstance("SHA-256").digest(p.task.toByteArray()).joinToString("") { "%02x".format(it) }
+        assertEquals("prompt.merge.v1", ClusterMerge.PROMPT.name)
+        assertEquals("989aa72cdd4815f785706801f4e734facb88e523ef28fe69b545e830c464dd0a", digest(ClusterMerge.PROMPT))
     }
 
     // Only where the switch is on. Production's profile has none, so its clusters are exactly what the clusterer left.

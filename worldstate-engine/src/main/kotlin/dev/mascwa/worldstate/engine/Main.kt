@@ -2,6 +2,7 @@ package dev.mascwa.worldstate.engine
 
 import dev.mascwa.worldstate.payload.CLUSTERS_NAME
 import dev.mascwa.worldstate.payload.PipelineSummary
+import dev.mascwa.worldstate.payload.ProbeResult
 import dev.mascwa.worldstate.payload.STORIES_NAME
 import dev.mascwa.worldstate.payload.Stories
 import dev.mascwa.worldstate.payload.TICKER_NAME
@@ -104,6 +105,7 @@ class Cli(
             Store.open(db).use { store ->
                 Migrations.migrate(store)
                 val runner = JobRunner(store, config, clock, env["GITHUB_RUN_ID"], secrets()) { out.println(it) }
+                val began = Instant.now(clock)
                 collect(runner)
                 if (RetentionCleanup.due(store, Instant.now(clock))) {
                     runner.run(RetentionCleanup.NAME, RetentionCleanup.TIMEOUT, RetentionCleanup())
@@ -117,7 +119,7 @@ class Cli(
                 // The bundled sets are read only where golden sets run: a fault in such a file must never stop a run elsewhere.
                 val sets = GoldenGateJob.enabled(config)
                 val golden = GoldenGateJob.summaries(store, config, if (sets) GoldenGateJob.load() else null) +
-                    listOfNotNull(GoldenMergeJob.summary(store, config, if (sets) GoldenMergeJob.load() else null))
+                    GoldenMergeJob.summaries(store, config, if (sets) GoldenMergeJob.load() else emptyList())
                 golden.forEach { out.println(GoldenGateJob.line(it)) }
                 // The run's one time, carried by every payload it publishes (see HealthRun.build).
                 val runAt = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS)
@@ -139,6 +141,7 @@ class Cli(
                     stories = stories,
                     ticker = StoryPayload.ticker(stories, config, runAt),
                     pipeline = StoryPayload.pipeline(store, config, runAt).copy(golden = golden),
+                    modelAnswers = ModelAnswers.probe(store, config, began, Instant.now(clock)),
                     schema = Migrations.version(store),
                     articles = store.long("SELECT COUNT(*) FROM source_article"),
                     clusterCount = store.long("SELECT COUNT(*) FROM event_cluster"),
@@ -173,7 +176,10 @@ class Cli(
             savedBytes = saved.bytes,
             snapshot = saved.snapshot,
         )
-        val report = HealthRun(clock, env, HealthRun.probes(http, github.token, env, clock))
+        // What the services say now, and what the run itself found when it asked the models: a run in which none
+        // answered gates nothing and writes nothing, and must not read OK (DEV-16).
+        val services = HealthRun.probes(http, github.token, env, clock)
+        val report = HealthRun(clock, env) { services(it) + listOfNotNull(collected.modelAnswers) }
             .build(config, payloads = listOf(CLUSTERS_NAME, STORIES_NAME, TICKER_NAME), jobs = collected.jobs, state = state,
                 generatedAt = collected.runAt, pipeline = collected.pipeline)
         val m = report.manifest
@@ -196,6 +202,8 @@ class Cli(
         val stories: Stories,
         val ticker: Ticker,
         val pipeline: PipelineSummary,
+        /** Whether this run's model requests were answered: one more finding for the manifest, or null when none was sent. */
+        val modelAnswers: ProbeResult?,
         val schema: Int,
         val articles: Long,
         val clusterCount: Long,

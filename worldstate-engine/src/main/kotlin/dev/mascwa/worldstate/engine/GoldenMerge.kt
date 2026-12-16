@@ -15,8 +15,10 @@ class MergeCase(val id: String, val a: ClusterMerge.Side, val b: ClusterMerge.Si
 }
 
 /**
- * The merge judge's golden set (DEV-15, LLM-10): real pairs of clusters from staging's state of 2026-12-16, each
- * labelled "same event" or not from the headlines alone.
+ * A golden set of the merge judge (DEV-15, LLM-10): real pairs of clusters from staging's state of 2026-12-16, each
+ * labelled "same event" or not from the headlines alone. One is bundled today ([BUNDLED]); the job takes several,
+ * because a second is ready: the pairs the judge had answered on staging, labelled blind afterwards, which are
+ * the close pairs the first set lacks. It ships with the second version of the prompt (U-12).
  *
  * - **Who answers.** Two blind labelers and Claude Code labelled every pair; a pair they split on is left out,
  *   and so is a pair whose label the prompt's own rules contradict. [reviewed] turns true when the owner has
@@ -34,6 +36,9 @@ class MergeSet(val name: String, val reviewed: Boolean, val cases: List<MergeCas
     companion object {
         /** The pairs drawn on 2026-12-16 (`resources/worldstate/golden/merge-v1.json`). */
         const val MERGE_V1 = "merge-v1"
+
+        /** The sets staging runs, in this order, inside one allowance of requests a run. */
+        val BUNDLED = listOf(MERGE_V1)
 
         /** A headline's time as [ClusterMerge.stamp] writes it. */
         private val STAMP = Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2}""")
@@ -84,59 +89,71 @@ class MergeSet(val name: String, val reviewed: Boolean, val cases: List<MergeCas
 }
 
 /**
- * Runs the merge judge's golden set through [ClusterMerge.PROMPT] as deployed, and keeps every answer, as
- * [GoldenGateJob] does for the gate: only where `golden.run` is on, once for each pair of prompt version and
- * configured model, bounded each run, and scored every run against the current reference.
+ * Runs the merge judge's golden sets through [ClusterMerge.PROMPT] as deployed, and keeps every answer, as
+ * [GoldenGateJob] does for the gate: only where `golden.run` is on, once for each set, prompt version and
+ * configured model, bounded each run, and scored every run against the current reference. The sets share the
+ * run's allowance of requests, in the order they are bundled.
  */
 class GoldenMergeJob(
     private val http: Transport,
     private val key: String?,
     private val sleep: (Long) -> Unit,
-    private val load: () -> MergeSet?,
+    private val load: () -> List<MergeSet>,
 ) : Job {
 
     override fun run(context: JobContext): JobResult {
         val config = context.config
         if (!GoldenGateJob.enabled(config)) return JobResult(skipped = "Golden sets run only where golden.run is on (staging).")
-        val set = load() ?: return JobResult(skipped = "No merge golden set is bundled.")
+        val sets = load()
+        if (sets.isEmpty()) return JobResult(skipped = "No merge golden set is bundled.")
         if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
         val prompt = ClusterMerge.PROMPT
         val model = ModelClient.chain(config, prompt.tier).firstOrNull()
             ?: return JobResult(skipped = "No free model is configured, and the daily stop is US\$0.")
         val store = context.store
-        val run = GoldenRuns.open(store, set.name, set.inputs, prompt, model, context)
-        val answered = GoldenRuns.answers(store, run).keys
-        val waiting = set.cases.filter { it.id !in answered }
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
+        val perRequest = MergeRules.from(config).pairsPerRequest
+        var left = GoldenGateJob.requestsPerRun(config)
         var predicted = 0L
         var refused = 0L
-        for (batch in waiting.chunked(MergeRules.from(config).pairsPerRequest).take(GoldenGateJob.requestsPerRun(config))) {
-            if (context.expired()) break
-            val ids = batch.map { it.id }.toSet()
-            when (val answer = client.askOnly(model, prompt, ClusterMerge.inputOf(batch.map { it.question }), { ClusterMerge.read(it, ids) })) {
-                is Answer.Ok -> store.transaction {
-                    for (v in answer.value) {
-                        store.execute(
-                            "INSERT OR IGNORE INTO golden_prediction (run_id, case_id, passed, model, at) VALUES (?, ?, ?, ?, ?)",
-                            run, v.pairId, v.same, answer.model, context.now(),
-                        )
-                        store.execute("INSERT OR IGNORE INTO golden_detail (run_id, case_id, kind, reason) VALUES (?, ?, NULL, ?)", run, v.pairId, v.reason)
-                        predicted++
+        var stopped = false
+        for (set in sets) {
+            if (stopped) break
+            val run = GoldenRuns.open(store, set.name, set.inputs, prompt, model, context)
+            val answered = GoldenRuns.answers(store, run).keys
+            for (batch in set.cases.filter { it.id !in answered }.chunked(perRequest)) {
+                if (left <= 0 || context.expired()) { stopped = true; break }
+                left--
+                val ids = batch.map { it.id }.toSet()
+                when (val answer = client.askOnly(model, prompt, ClusterMerge.inputOf(batch.map { it.question }), { ClusterMerge.read(it, ids) })) {
+                    is Answer.Ok -> store.transaction {
+                        for (v in answer.value) {
+                            store.execute(
+                                "INSERT OR IGNORE INTO golden_prediction (run_id, case_id, passed, model, at) VALUES (?, ?, ?, ?, ?)",
+                                run, v.pairId, v.same, answer.model, context.now(),
+                            )
+                            store.execute("INSERT OR IGNORE INTO golden_detail (run_id, case_id, kind, reason) VALUES (?, ?, NULL, ?)", run, v.pairId, v.reason)
+                            predicted++
+                        }
                     }
-                }
-                is Answer.Failed -> {
-                    refused++
-                    context.log("golden: a batch of ${batch.size} pairs was left for the next run: ${answer.reason}")
-                    if (GateJob.endsTheRun(answer.reason)) break
+                    is Answer.Failed -> {
+                        refused++
+                        context.log("golden: a batch of ${batch.size} pairs of ${set.name} was left for the next run: ${answer.reason}")
+                        if (GateJob.endsTheRun(answer.reason)) { stopped = true; break }
+                    }
                 }
             }
         }
-        return JobResult(
-            sortedMapOf(
-                "cases" to set.cases.size.toLong(), "answered" to answered.size + predicted, "predicted" to predicted,
-                "refused_batches" to refused, "requests" to client.requests,
-            ),
+        // Read back from the store, so a set this run never reached still shows what it holds.
+        val answeredOf = sets.associate { set ->
+            set.name to (GoldenRuns.find(store, set.name, set.inputs, prompt, model)?.let { GoldenRuns.answers(store, it).size.toLong() } ?: 0L)
+        }
+        val counts = sortedMapOf(
+            "cases" to sets.sumOf { it.cases.size }.toLong(), "answered" to answeredOf.values.sum(), "predicted" to predicted,
+            "refused_batches" to refused, "requests" to client.requests,
         )
+        for (set in sets.drop(1)) counts["answered_${set.name.replace('-', '_')}"] = answeredOf.getValue(set.name)
+        return JobResult(counts)
     }
 
     companion object {
@@ -152,7 +169,11 @@ class GoldenMergeJob(
         const val PRECISION_TARGET = 0.95
         const val RECALL_TARGET = 0.70
 
-        fun load(): MergeSet? = MergeSet.bundled(MergeSet.MERGE_V1)
+        fun load(): List<MergeSet> = MergeSet.BUNDLED.mapNotNull { MergeSet.bundled(it) }
+
+        /** Each set's score, in the order given; empty where golden sets do not run. */
+        fun summaries(store: Store, config: EffectiveConfig, sets: List<MergeSet>): List<GoldenSummary> =
+            sets.mapNotNull { summary(store, config, it) }
 
         /** The set's score for the deployed prompt and the tier's model, or null where golden sets do not run. */
         fun summary(store: Store, config: EffectiveConfig, set: MergeSet?): GoldenSummary? {

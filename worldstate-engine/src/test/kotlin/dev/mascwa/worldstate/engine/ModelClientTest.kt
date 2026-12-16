@@ -129,10 +129,10 @@ class ModelClientTest {
         }
     }
 
-    // A model that gives no answer at all is down upstream. It is asked last for the rest of the job, and the
+    // A model that gives no answer twice running is down upstream. It is asked last for the rest of the job, and the
     // record says what kind of failure it was, without the failure's own words.
     @Test
-    fun aModelThatGaveNoAnswerIsAskedLastForTheRestOfTheJob() {
+    fun aModelThatGaveNoAnswerTwiceRunningIsAskedLastForTheRestOfTheJob() {
         migratedStore().use { store ->
             val cfg = config()
             val main = cfg.models().getValue("main")
@@ -141,18 +141,43 @@ class ModelClientTest {
                 if (modelOf(call) == main) throw java.net.http.HttpTimeoutException("request to $key timed out") else completion("{\"greeting\": \"hello\"}")
             }
             val c = client(store, net, cfg)
-            assertEquals(fast, (c.ask(prompt, "x", greeting) as Answer.Ok).model)
-            assertEquals(fast, (c.ask(prompt, "x", greeting) as Answer.Ok).model)
-            assertEquals("the second question goes straight to a model that answers", listOf(main, fast, fast), net.calls.map { modelOf(it) })
-            assertEquals(listOf("NO_ANSWER", "ANSWERED", "ANSWERED"), outcomes(store))
+            repeat(3) { assertEquals(fast, (c.ask(prompt, "x", greeting) as Answer.Ok).model) }
+            assertEquals(
+                "asked first twice, and after the second silence the third question goes straight to a model that answers",
+                listOf(main, fast, main, fast, fast), net.calls.map { modelOf(it) },
+            )
+            assertEquals(listOf("NO_ANSWER", "ANSWERED", "NO_ANSWER", "ANSWERED", "ANSWERED"), outcomes(store))
             assertEquals(
                 "OpenRouter did not answer (HttpTimeoutException).",
                 store.query("SELECT note FROM model_call ORDER BY id LIMIT 1") { it.getString(1) }.single(),
             )
-            // When it answers again it is the tier's first choice again.
+            // A new job asks it first once more, so a model that comes back is used again.
             val back = FakeTransport { completion("{\"greeting\": \"hi\"}") }
-            val d = client(store, back, cfg)
-            assertEquals(main, (d.ask(prompt, "x", greeting) as Answer.Ok).model)
+            assertEquals(main, (client(store, back, cfg).ask(prompt, "x", greeting) as Answer.Ok).model)
+        }
+    }
+
+    // One request without an answer is a dropped connection, not a model down: the tier's own model is asked first
+    // again at the next request, and an answer clears the count. Otherwise one blip would leave the rest of the job
+    // to a slower model.
+    @Test
+    fun oneRequestWithoutAnAnswerDoesNotPutTheTiersModelBehindTheOthers() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            val fast = cfg.models().getValue("fast")
+            var blips = setOf(1, 4)
+            var n = 0
+            val net = FakeTransport { call ->
+                n++
+                if (modelOf(call) == main && n in blips) throw java.io.IOException("connection reset") else completion("{\"greeting\": \"hello\"}")
+            }
+            val c = client(store, net, cfg)
+            assertEquals(fast, (c.ask(prompt, "x", greeting) as Answer.Ok).model)   // 1: main silent, 2: fast answers
+            assertEquals(main, (c.ask(prompt, "x", greeting) as Answer.Ok).model)   // 3: main answers, which clears its count
+            assertEquals(fast, (c.ask(prompt, "x", greeting) as Answer.Ok).model)   // 4: main silent again, 5: fast answers
+            assertEquals(main, (c.ask(prompt, "x", greeting) as Answer.Ok).model)   // 6: still asked first: never two running
+            assertEquals(listOf(main, fast, main, main, fast, main), net.calls.map { modelOf(it) })
         }
     }
 

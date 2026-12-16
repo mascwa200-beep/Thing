@@ -76,9 +76,13 @@ class StoryJob(
             // U-11: after a "not yet", the story is built from what joined the cluster after that verdict.
             val since = actSince(store, cluster)
             val members = members(store, cluster, since)
+            // What a hold records, and what [waiting] compares when it asks whether a held cluster has grown: the
+            // whole cluster. After a "not yet", `members` is only the act's reports, and a hold that recorded their
+            // number would find the cluster "grown" at once and take it up again every run.
+            val size = store.long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ?", cluster).toInt()
             val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
             if (corroboration == Corroboration.HOLD) {
-                hold(store, cluster, members.size, "CORROBORATION", "A single Tier 3 source (§9.4): held until it is corroborated.", null, now)
+                hold(store, cluster, size, "CORROBORATION", "A single Tier 3 source (§9.4): held until it is corroborated.", null, now)
                 counts.merge("corroboration_holds", 1L, { a, b -> a + b })
                 continue
             }
@@ -112,7 +116,7 @@ class StoryJob(
                         context.log("story: $cluster waits for the next run: ${answer.reason}")
                         break
                     }
-                    hold(store, cluster, members.size, "HOLD", answer.reason, null, now)
+                    hold(store, cluster, size, "HOLD", answer.reason, null, now)
                     counts.merge("held", 1L, { a, b -> a + b })
                 }
             }
@@ -263,6 +267,10 @@ class StoryJob(
          * Clusters the gate passed that have no story and no open review task, newest first, inside the
          * ticker's window. A held cluster is tried again only when it has grown since it was held. A cluster
          * that has taken in another since the gate read it waits for the gate to read it again (DEV-15).
+         *
+         * The pass must be the deployed gate's own (U-12): when `pipeline.gate_definition` moves, what an earlier
+         * definition's prompt passed is not written up on that pass. It waits for the gate to read it again
+         * ([GateJob.due]), so a stricter gate takes effect at once and not when the old passes run out.
          */
         fun waiting(store: Store, config: EffectiveConfig, now: Instant): List<String> {
             val window = now.minus(Duration.ofHours(config.double("ticker", "window_hours").toLong()))
@@ -274,11 +282,12 @@ class StoryJob(
                 FROM event_cluster c
                 WHERE c.story_id IS NULL AND c.last_seen_at >= ?
                   AND (SELECT g.passed FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) = 1
+                  AND (SELECT g.prompt FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) = ?
                   AND NOT EXISTS (SELECT 1 FROM cluster_merge x WHERE x.survivor_id = c.id AND x.at >
                         (SELECT g.at FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1))
                 ORDER BY c.last_seen_at DESC, c.id
                 """,
-                window,
+                window, GateJob.prompt(config).name,
             ) { r ->
                 val heldAt = r.getInt("held_at").takeUnless { r.wasNull() }
                 if (heldAt == null || r.getInt("members") > heldAt) r.getString("id") else null

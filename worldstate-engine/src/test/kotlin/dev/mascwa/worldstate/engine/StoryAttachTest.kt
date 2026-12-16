@@ -57,8 +57,9 @@ class StoryAttachTest {
         articles.forEachIndexed { i, a -> insertMember(id, a, if (i == 0) "SEED" else "SIMILAR", ago(2)) }
         execute(
             "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
-                "VALUES (?, ?, ?, 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, 'prompt.gate.v1', 'm:free')",
-            id, ago(1), articles.size,
+                "VALUES (?, ?, ?, 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free')",
+            // The pass is the deployed gate's own: a story is written on no other (U-12).
+            id, ago(1), articles.size, GateJob.prompt(config).name,
         )
     }
 

@@ -213,3 +213,41 @@ class OpenRouterProbe(private val http: Transport, private val key: String?) {
         const val CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
     }
 }
+
+/**
+ * What a run itself found when it asked the models, as one more finding beside the probes (DEV-16).
+ *
+ * The catalogue probe says a model is listed, not that it answers: on 2026-12-16 production's one model was
+ * listed through two runs in which it answered nothing, and both runs read OK. A model job that gets no answer
+ * leaves its work for the next run and does not fail, so nothing else showed it. This reads the run's own
+ * `model_call` rows. Requests sent and none answered is UNREACHABLE; answers that all failed their checks, and a
+ * day's ceiling that was used up before the run could ask, are REFUSED. Each makes the run's health DEGRADED.
+ */
+object ModelAnswers {
+    const val NAME = "model answers"
+
+    /** Null when the run had no reason to ask: no key, or nothing due. */
+    fun probe(store: Store, config: EffectiveConfig, since: Instant, now: Instant): ProbeResult? {
+        val sent = store.long("SELECT COUNT(*) FROM model_call WHERE at >= ?", since)
+        if (sent == 0L) {
+            // The model client refuses before it sends once the day's requests are used up, and writes no row.
+            val ceiling = ModelClient.ceiling(config)
+            val used = ModelClient.usedToday(store, now)
+            return if (used > 0 && used >= ceiling) {
+                ProbeResult(NAME, Outcome.REFUSED, detail = "Today's ceiling of $ceiling model requests was used up before this run, so it sent none.")
+            } else {
+                null
+            }
+        }
+        val answered = store.long("SELECT COUNT(*) FROM model_call WHERE at >= ? AND outcome = 'ANSWERED'", since)
+        val usable = store.long("SELECT COUNT(*) FROM model_call WHERE at >= ? AND outcome = 'ANSWERED' AND valid = 1", since)
+        return when {
+            answered == 0L ->
+                ProbeResult(NAME, Outcome.UNREACHABLE, detail = "This run sent $sent model requests and none was answered, so it gated nothing and wrote nothing.")
+            usable == 0L ->
+                ProbeResult(NAME, Outcome.REFUSED, detail = "This run sent $sent model requests; $answered were answered and none of the answers could be used.")
+            else ->
+                ProbeResult(NAME, Outcome.REACHABLE, detail = "$usable of this run's $sent model requests gave an answer that could be used.")
+        }
+    }
+}
