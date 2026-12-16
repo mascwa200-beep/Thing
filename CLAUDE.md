@@ -428,9 +428,14 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
         golden job scores it beside v3, first on `gate-fresh-v1` (96 clusters labelled blind before v4 existed;
         28 pass), then on the 200. Nothing gates by it; production moves only on the owner's word. Its scores
         need two staging runs: `tools/worldstate/score_gate_golden.py <state.db>`.
+    - **Production's first v3 run** (12-16, 21:09 UTC): 110 read (news first, no earlier pass ahead of it), 5
+      passed, 9 "not yet", one story written, health OK. A run takes about 24 minutes, so runs start about
+      every 80. The first day's passes and "not yet" marks are still to be read and reported
+      (`first_day.py` in the scratchpad, or the queries in DEV-17's log row).
     - Waiting on the owner: whether production merges under the first prompt meanwhile; whether an outcome
-      that went the other way is the same event as its lead-up; the eleven label rows; the pass band; the
-      story job's cap and order.
+      that went the other way is the same event as its lead-up; the eleven label rows; the pass band (v3's
+      first run read 4.5%, under its 5%); the story job's cap and order; and what a passed cluster should do
+      when its event already has a story that is off the 72-hour ticker (it attaches, up to seven days).
     - After that: the story golden sets and P2.7.
 
 ## Open items

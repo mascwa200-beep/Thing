@@ -248,6 +248,14 @@ environment gates by. Staging's golden job scores it beside v3, on the 96 fresh 
 200. Every shipped gate prompt is pinned by the digest of its text from here on. Staging had no requests left
 for the day, so the scores wait for its first runs after 00:00 UTC.
 
+**Production's first run on gate v3** (21:09 to 21:33 UTC). 805 clusters were due, 653 of them the first
+gate's passes. The gate read 110 in its 15 minutes, all of them news or old rejections that had doubled, and
+no earlier pass ahead of them. Five passed and nine were marked "not yet". Of the five, one became a story
+(Nigeria's inflation falling for a sixth month), one joined a four-day-old story that is no longer on the
+ticker, two wait for a second source, and one was held because the writer named a country its sources did not.
+Health read OK. The attach is worth a decision: a passed cluster may join a story up to seven days old, and
+the ticker shows three.
+
 ## Numbers
 
 - Engine tests: 263 after gate v3, 329 at the end of the day.
