@@ -389,9 +389,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Gate v3's score (12-16, on Nemotron 3.5 Super VL):** 15 of 200 pass (7.5%), precision 0.93, recall
       0.56 against the committed labels; 1.00 and 0.47 against the owner's five alone. Precision meets its
       target, recall does not (0.70). Re-score with `tools/worldstate/score_gate_golden.py <state.db>`.
-    - **The model matters as much as the prompt.** On the set's first 90 cases, v2 passes 22 on Muse Ember
-      and 12 on Super VL, and v3 passes 7 on Super VL (DEV-14). v2 on Super VL stands at 90 of 200 and v1 at
-      0; a staging run adds about nine batches of ten.
+    - **The model matters as much as the prompt (DEV-14).** v2 passes 52 on Muse Ember and 28 on Super VL
+      (precision 0.61, recall 0.68); v3 passes 15 on Super VL. Of the 14 passes v3 removes on one model, ten
+      are wrong by the labels and four are right. v1 on Super VL stands at 50 of 200; a staging run adds
+      nine to sixteen batches of ten.
     - **Models (DEV-16).** OpenRouter withdrew the fast model on 12-16, and that afternoon Nemotron Ultra
       gave production no answer for two runs. Now `owner.json` names two models that answer, each behind
       the other: Nemotron 3.5 Super VL for the fast tier (the gate, the merge judge) and Nemotron Ultra for
@@ -404,11 +405,11 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Production starts about every 70 to 80 minutes: the chain's 55-minute timer starts when a run ends.
       The timer is the owner's setting.
     - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** The judge's golden
-      score is precision 0.99 and recall 0.91 on 153 pairs. All 97 merges so far were read: none plainly
-      wrong, six arguable.
+      score is precision 0.99 and recall 0.91 on 153 pairs. All 153 merges so far were read: none plainly
+      wrong, eight arguable.
     - ⚠️ **Staging cannot show the split rate after merging** (41 of 100 before;
       `tools/worldstate/split_check.py`). A staging run takes in three hours of news and about 150 new pairs,
-      and the judge answers about 55 in its ten minutes, so the queue only grows (875 waiting). Do not wait
+      and the judge answers about 60 in its ten minutes, so the queue only grows (936 waiting). Do not wait
       for it to empty: only an environment that runs every hour keeps pace.
     - Waiting on the owner: those rows, the lead-up sentence in `prompt.merge.v1`, then the pass band, the
       story job's cap and order, and production's move.

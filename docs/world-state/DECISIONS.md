@@ -719,26 +719,31 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
     VL. So this does not say how much of the fall from 52 passes to 15 is the prompt and how much the model.
     Nemotron Ultra agrees with Super VL on 69 of the 70 cases both answered, so the strictness is at least
     partly these models'.
-  - **v2 on v3's model, so far** (staging, 2026-12-16 13:15 UTC). Super VL has answered the set's first 90
-    cases under `prompt.gate.v2`; the other 110 follow in later runs (DEV-16). On those 90 cases, against the
-    labels as committed, which pass 13 of them:
+  - **v2 on v3's model** (staging, 2026-12-16 14:34 UTC: Super VL has answered all 200 cases under
+    `prompt.gate.v2`). Against the labels as committed, which pass 25:
 
-    | Prompt and model | Passes of 90 | Precision | Recall |
+    | Prompt and model | Passes of 200 | Precision | Recall |
     |---|---|---|---|
-    | v2 on Muse Ember | 22 | 0.45 (10 of 22) | 0.77 (10 of 13) |
-    | v2 on Super VL | 12 | 0.67 (8 of 12) | 0.62 (8 of 13) |
-    | v3 on Super VL | 7 | 1.00 (7 of 7) | 0.54 (7 of 13) |
+    | v2 on Muse Ember | 52 (26%) | 0.42 (22 of 52) | 0.88 (22 of 25) |
+    | v2 on Super VL | 28 (14%) | 0.61 (17 of 28) | 0.68 (17 of 25) |
+    | v3 on Super VL | 15 (7.5%) | 0.93 (14 of 15) | 0.56 (14 of 25) |
 
-    - **About two thirds of the fall in passes is the model's.** The model alone took v2 from 22 passes to 12,
-      and Super VL passes nothing that Muse Ember rejected. The prompt took it from 12 to 7.
-    - **What v3 changed on one model.** It rejects six clusters that v2 passes. Four are what U-11 asked for:
-      the sanctions extension (019), "Trump to sign" (033), the stopgap bill (061) and a fragment of the
-      India–Canada deal (055). Two are passes by the labels: the unemployment sites offline in seventeen
-      states (049) and the export-licence rule (056, an open row). It passes one that v2 rejects (021).
-    - **Most of the lost recall is the model's too.** Of the 13, v2 found 10 on Muse Ember and 8 on Super VL,
-      and v3 found 7.
-    - These are the first 90 cases in the set's order, not a sample of it, and no score until all 200 are
-      answered. Gate v1 has no answers on a model that still answers.
+    - **The model took away most of the passes, and the prompt most of the wrong ones.** The model alone took
+      v2 from 52 passes to 28. On one model, v3 passes 14 clusters fewer than v2 and one more.
+    - **Ten of those 14 are wrong passes by the labels,** out of v2's eleven on this model: the two stopgap-bill
+      clusters (061, 160), the sanctions extension (019), "Trump to sign" (033), the ultimatum (101), two
+      clusters about the India–Canada deal that the labels reject (055, 184), an ambassador's comment on the
+      ceasefire (180), an executive order for federal workers (120) and a town's optional fee (162). The one
+      wrong pass v3 keeps is 157.
+    - **Four are passes by the labels:** the unemployment sites offline in seventeen states (049), the
+      export-licence rule (056, an open row), the Texas data centres without customers (114, an open row) and
+      the Canada–India deal (192). v3 marks 056 and 192 "not yet". It passes one that v2 rejects (021).
+    - **Seven misses are this model's under either prompt:** three measured trends (016, 083, 112), three
+      reports of the cyberattacks on state systems (032, 095, 196) and the solar plant (071).
+    - Against the owner's five changes alone (32 pass), v2 on Super VL scores 0.79 and 0.69, just under both
+      targets, with 14% passing. That reading counts the stopgap bill's other clusters, the sanctions extension
+      and "Trump to sign" as right passes, which U-11's rules 1 and 3 say they are not.
+    - Gate v1 on Super VL stands at 50 of 200 answered (6 passes so far).
   - A shipped prompt never changes, so v3 stays as it is. Raising recall would be a v4, and its text is the
     owner's to steer.
 - **Not yet:** routing (Phase 6); the owner's ruling on the open rows and on the commitment sentence; a pass
@@ -895,24 +900,27 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   - In the set, the labels call 97% of the pairs at 0.75 or more one event, 48% of those from 0.65 to 0.75
     and 29% of those from 0.60 to 0.65. The set was drawn by level, so these are not rates of all pairs.
   - The limit above stands: 42 "different" pairs, 3 of them at 0.75 or more.
-- **The merges so far** (two staging runs, to 12:30 UTC). The judge has answered 113 pairs: "same" to 97 and
-  "different" to 16.
-  - All 97 merges were read. 91 join reports of one event, or an event with its reactions and explanations.
-    Six are arguable. The four new ones: a forecast joined to the storm damage before it, a day's war digest
-    joined to the story its headline leads with, a headline about two things joined to one of them, and the
-    second day of the attacks on states' unemployment systems joined to the first. None joins two plainly
-    different events.
-  - Of the ten new "different" answers, one looks wrong (two headlines of one Central Florida forecast) and
-    two are arguable. A wrong "different" leaves a split as it was.
-  - The gate's re-read works on real clusters. The India–United States deal's cluster holds 101 articles
-    after ten merges, and the gate passed it at its third reading. The largest merged cluster holds 114: the
-    G20's argument over AI rules, most of it one wire report on local radio sites.
+- **The merges so far** (three staging runs, to 14:02 UTC). The judge has answered 178 pairs: "same" to 153
+  and "different" to 25.
+  - All 153 merges were read. 145 join reports of one event, or an event with its reactions and explanations.
+    Eight are arguable: a report of two deals signed together joined to one deal's cluster (twice), a forecast
+    joined to the storm damage before it, a day's war digest joined to the story its headline leads with, a
+    headline about two things joined to one of them, the second day of the attacks on states' unemployment
+    systems joined to the first, and two statements about the India–United States deal joined to other
+    people's statements about it. None joins two plainly different events.
+  - Of the 25 "different" answers, one looks wrong (two headlines of one Central Florida forecast) and about
+    six are arguable. A wrong "different" leaves a split as it was. Three are the case the review feared, one
+    headline pattern about two places: Chicago and Milwaukee (0.843), the Twin Cities and Detroit (0.817), and
+    Sioux Falls and Sioux City (0.82).
+  - The gate's re-read works on real clusters: it passed the India–United States deal's cluster at its third
+    reading, after ten merges. That cluster is now the largest, at 127 articles: the deal with its reactions,
+    explanations and sector reports. It stops growing only when it has a story.
 - ⚠️ **The split rate after merging is not measured, and staging as it runs cannot measure it.**
-  - Staging runs only when something is pushed, and each run takes in three hours of news. That brought 146
-    and 150 new pairs in the two runs counted. The judge answered 59 and 54 in its ten minutes, at about eight
-    seconds a pair. So the queue grows: 733 pairs waiting, then 802, then 875.
+  - Staging runs only when something is pushed, and each run takes in three hours of news. That brought 146,
+    150 and 151 new pairs in the three runs counted. The judge answered 59, 54 and 65 in its ten minutes, at
+    about eight seconds a pair. So the queue grows: 733 pairs waiting, then 802, 875 and 936.
   - The judge is asked about the closest pairs first, so every answer so far is about a pair at 0.75 or
-    more. 690 of the 875 waiting pairs stand below that, which is where the owner's shutdown-bill clusters
+    more. 794 of the 936 waiting pairs stand below that, which is where the owner's shutdown-bill clusters
     stand (0.50 to 0.74). The judge has met such pairs only in its golden set.
   - **The 41 split clusters of the sample read before merging,** traced through the merge log: 3 have been
     merged; 15 wait for the judge; 13 were already too old when merging began (last seen more than 72 hours
@@ -1023,7 +1031,9 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   answer", so which it was is not known.
 - **Still open.** A run in which no model answers reads OK, so the owner console shows nothing wrong. And
   production's gate (v1) has no score on either model that answers.
-- **Not yet:** the rest of v2's score on Super VL (90 of 200 answered) and v1's.
+- **Gate v2's score on Super VL is complete** (DEV-14): 28 of 200 pass, precision 0.61, recall 0.68. v1 stands
+  at 50 of 200.
+- **Not yet:** the rest of v1's score on Super VL.
 
 ---
 
@@ -1068,3 +1078,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-16 | **Gate v3's score.** Staging's run of 11:01 to 12:06 UTC (`8cb8846`) finished the golden set under `prompt.gate.v3` on Nemotron 3.5 Super VL: 15 of 200 pass (7.5%), precision 0.93 and recall 0.56 against the committed labels (25 pass), and 1.00 and 0.47 against the owner's five changes alone (32 pass). It meets the precision target and misses the recall target; v2 on Muse Ember had 52 passes, 0.42 and 0.88. Its one wrong pass is a row the owner has not seen (157), and its eleven misses are four cyberattack reports, four measured trends, the solar plant, and two it marks "not yet". The model changed with the prompt, so the fall is not all the prompt's (DEV-14). The same run made the first merges: 53 clusters joined on the judge's answer and 6 kept apart, all read, none plainly wrong, and 802 pairs still wait. The judge's own set stands at 120 of 153 with no wrong "same". Production's run of 11:08 on the new code read OK, on schema 10, with Nemotron Ultra: it gated 60 of 93 due clusters in its eight minutes and passed 1. |
 | 2026-12-16 | After the score. Staging now also runs the gate's golden set under v2 and v1 on Nemotron 3.5 Super VL (`golden.also_definitions`), so the three prompts can be compared on one model and production's own gate has a score again. The gate's time limit is 15 minutes, because production's gate read 60 of 93 due clusters in 8. Staging's ceiling is 300 requests a day. One test and four rule-break cases, each seen to fail; the engine suite is 309 tests. Noted for the owner: production now starts about every 75 to 80 minutes, because the chain's timer starts when a run ends and runs take 20 to 25 minutes on the slower model (DEV-16). |
 | 2026-12-16 | **The afternoon.** Staging's run of 12:17 to 13:19 UTC (`32cab84`) finished the merge judge's golden set: precision 0.99 and recall 0.91 on 153 pairs, both targets met. It took gate v2 on Super VL to 90 of 200: on those 90 cases v2 passes 22 on Muse Ember and 12 on Super VL, and v3 passes 7, so about two thirds of the fall in passes is the model's (DEV-14). 44 more clusters merged and 10 pairs were kept apart; all 97 merges so far were read and none is plainly wrong. The split rate after merging is not measured, and staging cannot measure it: each run brings about 150 new pairs and the judge answers about 55 (DEV-15). Tracing the sample read before merging found one fault, now fixed: a cluster whose question was dropped never asked about its next-closest partner. **Production** got no answer from Nemotron Ultra in two runs running (12:27 and 13:29 UTC) and gated nothing. The fast tier now names Super VL and the main tier Nemotron Ultra, each behind the other; a model that gives no answer is asked last for the rest of its job, and the record names the kind of failure (DEV-16). The engine suite is 313 tests, and 8 rule-break cases were each seen to fail. |
+| 2026-12-16 | **Gate v2 on v3's model, complete.** Staging's run of 13:50 to 14:41 UTC (`9f95ce8`) took `prompt.gate.v2` on Nemotron 3.5 Super VL to 200 of 200: 28 pass (14%), precision 0.61 and recall 0.68 against the committed labels, where v3 on the same model has 15 passes, 0.93 and 0.56, and v2 on Muse Ember had 52, 0.42 and 0.88. So the model took away most of the passes (52 to 28) and the prompt most of the wrong ones: of the 14 clusters v3 no longer passes, ten are wrong passes by the labels and four are right ones (049, 056, 114, 192). Seven misses are the model's under either prompt (DEV-14). v1 stands at 50 of 200. The same run merged 56 more clusters and kept 9 pairs apart; all 153 merges so far were read, none plainly wrong and eight arguable, and the queue grew again, to 936 pairs (DEV-15). Staging used 294 of its 300 requests for the day. |

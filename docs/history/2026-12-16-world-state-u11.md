@@ -175,6 +175,24 @@ VL, which answered on staging all day, and the main tier names Nemotron Ultra, s
 it. A model that gives no answer is asked last for the rest of its job, and the record names the kind of
 failure. Gemma, busy since 12-13, is named nowhere.
 
+## The run after that (13:50 to 14:41 UTC): gate v2 on v3's model, complete
+
+| Prompt and model | Passes of 200 | Precision | Recall |
+|---|---|---|---|
+| v2 on Muse Ember | 52 | 0.42 | 0.88 |
+| v2 on Super VL | 28 | 0.61 | 0.68 |
+| v3 on Super VL | 15 | 0.93 | 0.56 |
+
+Against the labels as committed. The model took away most of the passes and the prompt most of the wrong
+ones. Of the 14 clusters v3 stops passing on one model, ten are wrong passes by the labels (both stopgap-bill
+clusters, the sanctions extension, "Trump to sign", the ultimatum and five more) and four are right ones
+(049, 056, 114, 192). Seven misses are the model's under either prompt: three measured trends, three reports
+of the cyberattacks on state systems, and the solar plant. Against the owner's five changes alone, v2 on Super
+VL scores 0.79 and 0.69, but that reading counts stopgaps and "to sign" as right passes.
+
+The same run merged 56 more clusters (153 in all, every one read, none plainly wrong, eight arguable) and the
+queue grew to 936 pairs. Gate v1 on Super VL stands at 50 of 200.
+
 ## Numbers
 
 - Engine tests: 263 after gate v3, 313 at the end of the day.
