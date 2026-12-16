@@ -42,12 +42,12 @@ class RunTest {
     private val net = Transport { call -> if (call.url.startsWith(GdeltFeed.BASE)) gdelt.send(call) else github.net.send(call) }
     private var err = ""
 
-    private fun run(environment: Map<String, String> = env): Pair<Int, List<String>> {
+    private fun run(environment: Map<String, String> = env, profile: String = "staging"): Pair<Int, List<String>> {
         val out = ByteArrayOutputStream()
         val errors = ByteArrayOutputStream()
         val code = Cli(environment, net, clock, PrintStream(out), PrintStream(errors), sleep = {})
             // A work directory that does not exist yet, as `build/run` does not on a fresh runner.
-            .run(arrayOf("run", "--env", "staging", "--work", Files.createTempDirectory("ws-run").resolve("build/run").toString()))
+            .run(arrayOf("run", "--env", profile, "--work", Files.createTempDirectory("ws-run").resolve("build/run").toString()))
         err = errors.toString()
         return code to out.toString().lines()
     }
@@ -82,6 +82,29 @@ class RunTest {
         val stamp = payload(MANIFEST_NAME)["generated_at"]!!.jsonPrimitive.content
         assertEquals(stamp, payload(CLUSTERS_NAME)["generated_at"]!!.jsonPrimitive.content)
         assertEquals(stamp, payload(FLAGS_NAME)["generated_at"]!!.jsonPrimitive.content)
+    }
+
+    // Production merges no clusters and runs no golden set (DEV-15): the whole run says so, and leaves the merge's
+    // tables empty. Its clusters are exactly what the clusterer left.
+    @Test
+    fun aProductionRunMergesNothingAndRunsNoGoldenSet() {
+        gdelt = gdelt("20261212094500", mapOf("20261212094500" to firstFile))
+        val (code, lines) = run(profile = "production")
+        assertEquals(err, 0, code)
+        val manifest = Json.parseToJsonElement(github.asset("world-state", MANIFEST_NAME).bytes.toString(Charsets.UTF_8)).jsonObject
+        val jobs = manifest["jobs"]!!.jsonArray.map { it.jsonObject }.associateBy { it["name"]!!.jsonPrimitive.content }
+        for (job in listOf("merge", "golden_gate", "golden_merge")) assertEquals(job, "skipped", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
+        assertEquals("ok", jobs.getValue("cluster")["status"]!!.jsonPrimitive.content)
+        assertTrue("production prints no merge summary: $lines", lines.none { it.startsWith("merge: ") && "joined" in it })
+        val db = Files.createTempDirectory("ws-saved").resolve("worldstate.db")
+        Files.write(db, StateCarrier.gunzip(github.asset("world-state-data", StateCarrier.STATE).bytes))
+        Store.open(db).use { store ->
+            assertEquals(Migrations.LATEST, Migrations.version(store))
+            assertEquals(1L, store.long("SELECT COUNT(*) FROM event_cluster"))
+            for (table in listOf("cluster_pair", "cluster_search", "cluster_merge", "cluster_merge_member")) {
+                assertEquals(table, 0L, store.long("SELECT COUNT(*) FROM $table"))
+            }
+        }
     }
 
     @Test

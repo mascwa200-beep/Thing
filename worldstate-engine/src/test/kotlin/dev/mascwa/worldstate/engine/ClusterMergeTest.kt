@@ -35,12 +35,7 @@ class ClusterMergeTest {
     private val key = listOf("sk", "or", "v1", "89abcdef01234567".repeat(4)).joinToString("-")
 
     /** Staging, where merging is on, with [pipeline] laid over its pipeline section. */
-    private fun config(vararg pipeline: Pair<String, JsonPrimitive>): EffectiveConfig {
-        if (pipeline.isEmpty()) return ConfigLoader.load("staging")
-        val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
-        val p = JsonObject((staging["pipeline"] as? JsonObject).orEmpty() + pipeline)
-        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
-    }
+    private fun config(vararg pipeline: Pair<String, JsonPrimitive>): EffectiveConfig = stagingWithTestModels(pipeline = pipeline.toMap())
 
     /** A unit vector at cosine [c] to [base], leaning along axis [axis] so that two such vectors can differ. */
     private fun at(c: Float, axis: Int = 1): FloatArray = FloatArray(8).also { it[0] = c; it[axis] = sqrt(1 - c * c) }
@@ -290,6 +285,17 @@ class ClusterMergeTest {
         }
     }
 
+    // Two clusters first seen at the same moment: the smaller id survives, whichever is named first.
+    @Test
+    fun ofTwoClustersFirstSeenTogetherTheSmallerIdSurvives() {
+        for (order in listOf("P" to "Q", "Q" to "P")) migratedStore().use { store ->
+            store.article("p1", "P", base); store.article("q1", "Q", base)
+            store.cluster("Q", "q1"); store.cluster("P", "p1")
+            assertEquals(order.toString(), "P", store.merged(order.first, order.second)!!.survivor)
+            assertEquals(listOf("P"), store.clusters())
+        }
+    }
+
     // A "different" stands: such a pair never merges, whoever asks.
     @Test
     fun aPairAnsweredDifferentNeverMerges() {
@@ -307,16 +313,24 @@ class ClusterMergeTest {
     @Test
     fun aDifferentHeldByEitherClusterIsTheSurvivors() {
         fun fresh(block: (Store) -> Unit) = migratedStore().use { store ->
-            for (c in listOf("A", "M", "W", "Z")) { store.article("${c.lowercase()}1", c, base); store.cluster(c, "${c.lowercase()}1", firstHoursAgo = if (c == "A") 30 else 5) }
+            for (c in listOf("A", "M", "V", "W", "Z")) { store.article("${c.lowercase()}1", c, base); store.cluster(c, "${c.lowercase()}1", firstHoursAgo = if (c == "A") 30 else 5) }
             block(store)
         }
         fresh { store ->
             store.pair("A", "Z", "PENDING", "a1", "z1", "Z")     // The survivor's own question about Z still waits.
             store.pair("M", "Z", "DIFFERENT", "m1", "z1", "M")   // The absorbed cluster heard "different" about Z: that stands.
             store.pair("M", "W", "PENDING", "m1", "w1", "M")     // Its question about W becomes the survivor's.
+            store.pair("M", "V", "PENDING", "m1", "v1", "V")     // A question V put about it is still V's.
             store.pair("A", "M", "PENDING", "a1", "m1", "M")     // And the pair that was just answered "same" is gone.
             assertEquals("A", store.merged("A", "M")!!.survivor)
-            assertEquals(listOf(listOf("A", "W", "PENDING", "m1", "w1", "A"), listOf("A", "Z", "DIFFERENT", "m1", "z1", "A")), store.pairs())
+            assertEquals(
+                listOf(
+                    listOf("A", "V", "PENDING", "m1", "v1", "V"),
+                    listOf("A", "W", "PENDING", "m1", "w1", "A"),
+                    listOf("A", "Z", "DIFFERENT", "m1", "z1", "A"),
+                ),
+                store.pairs(),
+            )
         }
         fresh { store ->
             store.pair("A", "Z", "DIFFERENT", "a1", "z1", "A")   // The survivor already heard "different" about Z.
@@ -561,6 +575,32 @@ class ClusterMergeTest {
             assertEquals(2L, record.counts["requests"])
             assertEquals(4L, record.counts["merged"])
             assertTrue((record.counts["pairs_waiting"] ?: 0) > 0)
+        }
+    }
+
+    // The job's time is a limit, not a target: what it could not search waits for the next run, with nothing half-done.
+    @Test
+    fun whenTheJobsTimeIsUpTheRestWaitForTheNextRun() {
+        migratedStore().use { store ->
+            for (i in 1..6) {
+                store.article("a$i", "Event $i first report", FloatArray(8).also { it[i] = 1f })
+                store.article("b$i", "Event $i second report", FloatArray(8).also { it[i] = 0.7f; it[0] = sqrt(1 - 0.49f) })
+                store.cluster("A$i", "a$i"); store.cluster("B$i", "b$i")
+            }
+            val net = judge { _, _ -> true }
+            // A clock that moves two minutes at every reading: the job's ten minutes are up at its fourth cluster.
+            val ticking = MutableClock(now, tick = Duration.ofMinutes(2))
+            val first = JobRunner(store, config(), ticking, null).run(ClusterMergeJob.NAME, ClusterMergeJob.TIMEOUT, ClusterMergeJob(net, key, {}))
+            assertEquals(first.error, JobStatus.OK, first.status)
+            assertEquals(listOf(3L, 9L), listOf(first.counts["searched"], first.counts["search_deferred"]))
+            assertEquals("no request is sent once the time is up", 0, net.calls.size)
+            assertEquals("a cluster that was not searched has no search row", 3L, store.long("SELECT COUNT(*) FROM cluster_search"))
+            assertEquals(12, store.clusters().size)
+            // The next run, with time in hand, searches the rest and asks about all six pairs.
+            val second = run(store, net)
+            assertEquals(second.error, JobStatus.OK, second.status)
+            assertEquals(listOf(9L, 6L), listOf(second.counts["searched"], second.counts["merged"]))
+            assertEquals(6, store.clusters().size)
         }
     }
 

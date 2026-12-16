@@ -48,6 +48,29 @@ fun layers(vararg overrides: Pair<String, String>): (String) -> String? {
     return { name -> map[name] ?: ConfigLoader.resource(name) }
 }
 
+/**
+ * Three distinct free models of the tests' own. Free models come and go, and the owner's file may name one model
+ * for two tiers (DEV-16), so a test of the fallback chain must not depend on what that file names today.
+ */
+val TEST_MODELS: Map<String, String> = mapOf(
+    "fast" to "test/fast-model:free", "main" to "test/main-model:free",
+    "strongest" to "test/strongest-model:free", "escalation" to "test/strongest-model:free",
+)
+
+/** staging.json with [TEST_MODELS] and [models] laid over its models, and [pipeline] over its pipeline section. */
+fun stagingWithTestModels(
+    models: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap(),
+    pipeline: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap(),
+): EffectiveConfig {
+    val json = kotlinx.serialization.json.Json
+    val staging = json.parseToJsonElement(ConfigLoader.resource("staging.json")!!) as kotlinx.serialization.json.JsonObject
+    fun section(name: String) = (staging[name] as? kotlinx.serialization.json.JsonObject).orEmpty()
+    val merged = staging +
+        ("models" to kotlinx.serialization.json.JsonObject(section("models") + TEST_MODELS.mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) } + models)) +
+        ("pipeline" to kotlinx.serialization.json.JsonObject(section("pipeline") + pipeline))
+    return ConfigLoader.load("staging", layers("staging.json" to kotlinx.serialization.json.JsonObject(merged).toString()))
+}
+
 /** A clock a test can move forward, and that can move itself on by [tick] at every reading. */
 class MutableClock(var instant: Instant, var tick: Duration = Duration.ZERO) : Clock() {
     override fun getZone(): ZoneId = ZoneOffset.UTC

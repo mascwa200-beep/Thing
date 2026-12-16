@@ -31,12 +31,9 @@ class ModelClientTest {
         if (g.isNullOrBlank()) Checked.fail("greeting is missing") else Checked.ok(g)
     }
 
-    private fun config(ceiling: Int? = null): EffectiveConfig {
-        if (ceiling == null) return ConfigLoader.load("staging")
-        val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
-        val models = JsonObject((staging["models"] as? JsonObject).orEmpty() + ("daily_request_ceiling" to JsonPrimitive(ceiling)))
-        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("models" to models)).toString()))
-    }
+    /** Staging with three distinct models of the tests' own, whatever the owner's file names today. */
+    private fun config(ceiling: Int? = null): EffectiveConfig =
+        stagingWithTestModels(models = if (ceiling == null) emptyMap() else mapOf("daily_request_ceiling" to JsonPrimitive(ceiling)))
 
     private fun client(store: Store, http: Transport, cfg: EffectiveConfig = config(), sleeps: MutableList<Long> = mutableListOf(), key: String? = this.key) =
         ModelClient(http, key, store, cfg, clock, { sleeps += it }, job = "test-job")
