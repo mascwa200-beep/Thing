@@ -10,8 +10,8 @@
   "_health": "Staging runs on a push, a few times a day at most, so it can afford the inference probe: two of the free tier's daily requests, which is what measures the real limits.",
   "health": { "probe_inference": true },
 
-  "_models": "Staging's share of the account's 1,000 free requests a day; production takes 700 (owner.json).",
-  "models": { "daily_request_ceiling": 150 },
+  "_models": "Staging's share of the account's 1,000 free requests a day; production takes 700 (owner.json). The fast model here is a trial. On 2026-12-16, between 07:50 and 08:28 UTC, OpenRouter withdrew owner.json's fast model, meta/muse-ember-1.1:free, from its free catalogue: it answers 404, 'This model is unavailable for free'. Every request then fell through to Nemotron Ultra, which answers but takes about two minutes a request. Staging tries a replacement before production does: z-ai/glm-5.3:free, in the free catalogue since August 2026, with JSON output and a reasoning-effort setting. Production keeps owner.json's models, and so the slow fallback, until this one has been measured here on the gate's golden set.",
+  "models": { "daily_request_ceiling": 150, "fast": "z-ai/glm-5.3:free" },
 
   "_golden": "P2.6 (§21.2, TST-03): staging runs the golden sets, once for each prompt version and configured model, at most requests_per_run requests a run inside its own ceiling, carrying on in the next run. Production's requests are for stories, so production leaves golden off.",
   "golden": { "run": true, "requests_per_run": 20 },

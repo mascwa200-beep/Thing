@@ -78,7 +78,10 @@ class ConfigTest {
         val read: (String) -> String? = { name -> if (name == "owner.json") "{}" else ConfigLoader.resource(name) }
         assertEquals("claude-haiku-5-5", ConfigLoader.load("production", read).models()["fast"])
         val message = refused(read) // staging keeps its own US$0 stop
-        assertTrue(message, message.contains("fast = claude-haiku-5-5"))
+        // Staging may name a fast model of its own while it tries one (its `_models` note), so this reads a
+        // tier that only B.3 names.
+        val strongest = ConfigLoader.load("production", read).models().getValue("strongest")
+        assertTrue(message, message.contains("strongest = $strongest"))
     }
 
     @Test
@@ -97,7 +100,7 @@ class ConfigTest {
         val c = ConfigLoader.load("staging")
         assertEquals(72, c.at("ticker", "window_hours")!!.jsonPrimitive.int)
         // owner.json names its own models (DEV-05), and they win inside the merged `models` object.
-        assertEquals("meta/muse-ember-1.1:free", c.string("models", "fast"))
+        assertEquals("google/gemma-4-31b-it:free", c.string("models", "main"))
     }
 
     @Test

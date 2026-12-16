@@ -105,6 +105,49 @@ class ModelClientTest {
         }
     }
 
+    // Free models come and go. OpenRouter answers 404 for one it no longer serves, and asking it again would
+    // cost a request every time, so it is left out for the rest of the job, even when every other model is busy.
+    @Test
+    fun aWithdrawnModelIsNotAskedAgainInThatJob() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            val fast = cfg.models().getValue("fast")
+            val strongest = cfg.models().getValue("strongest")
+            val net = FakeTransport { call ->
+                if (modelOf(call) == main) json(404, "{\"error\":{\"message\":\"This model is unavailable for free.\"}}") else json(429, "busy")
+            }
+            val sleeps = mutableListOf<Long>()
+            val c = client(store, net, cfg, sleeps)
+            assertTrue(c.ask(prompt, "x", greeting) is Answer.Failed)
+            // The second walk of the chain leaves the withdrawn model out; a busy one is still asked.
+            assertEquals(listOf(main, fast, strongest, fast, strongest), net.calls.map { modelOf(it) })
+            assertEquals(listOf("REFUSED", "BUSY", "BUSY", "BUSY", "BUSY"), outcomes(store))
+            assertTrue(c.ask(prompt, "x", greeting) is Answer.Failed)
+            assertEquals(listOf(fast, strongest, fast, strongest), net.calls.drop(5).map { modelOf(it) })
+            // A new job asks it once more, so a model that comes back is used again.
+            val later = FakeTransport { completion("{\"greeting\": \"hi\"}") }
+            assertEquals(main, (client(store, later, cfg).ask(prompt, "x", greeting) as Answer.Ok).model)
+        }
+    }
+
+    // When every configured model has been withdrawn there is nothing to wait for: no pause, and no request.
+    @Test
+    fun whenEveryModelIsWithdrawnNothingMoreIsSent() {
+        migratedStore().use { store ->
+            val net = FakeTransport { json(404, "{\"error\":{\"message\":\"No endpoints found.\"}}") }
+            val sleeps = mutableListOf<Long>()
+            val c = client(store, net, sleeps = sleeps)
+            val first = c.ask(prompt, "x", greeting) as Answer.Failed
+            assertTrue(first.reason, first.reason.startsWith("No model answered"))
+            assertEquals(3, net.calls.size)
+            val second = c.ask(prompt, "x", greeting) as Answer.Failed
+            assertTrue(second.reason, second.reason.startsWith("OpenRouter no longer serves any configured model"))
+            assertEquals(3, net.calls.size)
+            assertEquals(emptyList<Long>(), sleeps)
+        }
+    }
+
     // A reasoning model that spent its budget thinking cannot fix that by being told: the retry gets room.
     @Test
     fun aCutOffAnswerIsRetriedWithTwiceTheBudget() {

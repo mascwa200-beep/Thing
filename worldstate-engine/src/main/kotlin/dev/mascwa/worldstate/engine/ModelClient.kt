@@ -67,6 +67,10 @@ sealed interface Answer<out T> {
  *   A model that answered 429 is asked last for the rest of the job, so a model busy upstream stops
  *   costing requests; it moves back when it answers. A refused key (401 or 403) stops at once, because no
  *   other model will take it either.
+ * - **A withdrawn model is dropped.** Free models come and go: OpenRouter answers 404 for one it no longer
+ *   serves. That says nothing about the others either, so the chain carries on, and the withdrawn model is
+ *   not asked again in that job: it would cost a request every time and never answer. The next job asks it
+ *   once more, so a model that comes back is used again without a change here.
  * - **A 2xx is not an answer (F-01).** Only non-empty content holding one JSON object is read.
  * - **A cut-off answer gets room.** A completion that stopped at the token limit (`finish_reason` length) is
  *   noted as cut off, and the one retry gets twice the budget, up to [MAX_BUDGET]: a reasoning model that
@@ -93,6 +97,9 @@ class ModelClient(
 
     /** Models that answered 429 during this client's job, asked after the others. */
     private val busy = LinkedHashSet<String>()
+
+    /** Models that answered 404 during this client's job: OpenRouter no longer serves them, so they are not asked again in it. */
+    private val gone = LinkedHashSet<String>()
 
     fun <T> ask(prompt: Prompt, input: String, read: (JsonObject) -> Checked<T>): Answer<T> {
         if (key.isNullOrBlank()) return Answer.Failed("OPENROUTER_API_KEY is not set.", 0)
@@ -140,8 +147,11 @@ class ModelClient(
     private fun complete(prompt: Prompt, chain: List<String>, user: String, budget: Int): Completion {
         val tried = ArrayList<String>()
         for (round in 0 until ROUNDS) {
+            val order = (chain.filter { it !in busy } + chain.filter { it in busy }).filter { it !in gone }
+            // Nothing left to ask: a pause would change nothing.
+            if (order.isEmpty()) break
             if (round > 0) sleep(PAUSE_MS)
-            for (model in chain.filter { it !in busy } + chain.filter { it in busy }) {
+            for (model in order) {
                 val ceiling = ceiling(config)
                 if (usedToday(store, Instant.now(clock)) >= ceiling) {
                     return Completion.None("Today's ceiling of $ceiling model requests is used up.")
@@ -156,11 +166,13 @@ class ModelClient(
                         return Completion.None("OpenRouter refused the key (${sent.status}).")
                     else -> {
                         if (sent.status == 429) busy += model
+                        if (sent.status == 404) gone += model
                         tried += "$model ${sent.status ?: "no answer"}"
                     }
                 }
             }
         }
+        if (tried.isEmpty()) return Completion.None("OpenRouter no longer serves any configured model: ${gone.joinToString(", ")}.")
         return Completion.None("No model answered: ${tried.joinToString(", ")}.")
     }
 
