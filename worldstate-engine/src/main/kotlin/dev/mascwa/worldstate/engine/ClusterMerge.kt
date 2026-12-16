@@ -565,7 +565,7 @@ class ClusterMergeJob(
                     add("refused_batches")
                     context.log("merge: a batch of ${live.size} pairs was left for the next run: ${answer.reason}")
                     // When no model answers, the next batch would only spend the gate's requests finding that out again.
-                    if (GateJob.endsTheRun(answer.reason) || answer.reason.startsWith("No model answered") || answer.reason.startsWith("OpenRouter no longer serves")) break
+                    if (GateJob.endsTheRun(answer.reason)) break
                 }
             }
         }

@@ -184,6 +184,40 @@ class GateTest {
         }
     }
 
+    // When no model answers, the next batch would only spend the day's requests finding that out again.
+    @Test
+    fun whenNoModelAnswersTheGateStopsAsking() {
+        migratedStore().use { store ->
+            for (i in 1..25) store.cluster("c$i", firstMinutesAgo = 100L + i)
+            val down = FakeTransport { json(503, "{\"error\":{\"message\":\"no instances\"}}") }
+            val record = gate(store, down, stagingWithTestModels())
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(listOf(25L, 0L, 1L), listOf(record.counts["due"], record.counts["gated"], record.counts["refused_batches"]))
+            assertEquals("one walk of the three models, twice, and no second batch", 3 * ModelClient.ROUNDS, down.calls.size)
+        }
+    }
+
+    // A merged cluster is read again (DEV-15). If the gate no longer passes it, a hold that waited on it is over.
+    @Test
+    fun aHoldEndsWhenTheGateNoLongerPassesItsCluster() {
+        for (passes in listOf(false, true)) migratedStore().use { store ->
+            store.cluster("c1", firstMinutesAgo = 300, members = 2)
+            store.verdict("c1", members = 2, passed = true, at = now.minus(Duration.ofHours(2)))
+            store.execute("INSERT INTO review_task (kind, cluster_id, members, created_at, reason) VALUES ('CORROBORATION', 'c1', 2, ?, 'r')", ago(100))
+            // It took in another cluster an hour ago, so the gate reads it again.
+            store.execute(
+                """
+                INSERT INTO cluster_merge (absorbed_id, survivor_id, at, similarity, members, absorbed_first_seen_at, absorbed_last_seen_at, prompt, model, reason)
+                VALUES ('gone', 'c1', ?, 0.7, 1, ?, ?, 'prompt.merge.v1', 'm:free', 'One event.')
+                """,
+                ago(60), ago(200), ago(200),
+            )
+            assertEquals(listOf("c1"), GateJob.due(store, config(), now).map { it.id })
+            gate(store, answering(passing = if (passes) setOf("c1") else emptySet()))
+            assertEquals("passes=$passes", listOf(if (passes) "OPEN" else "RESOLVED"), store.query("SELECT status FROM review_task") { it.getString(1) })
+        }
+    }
+
     @Test
     fun requestsPerRunAreCappedNewestFirst() {
         migratedStore().use { store ->

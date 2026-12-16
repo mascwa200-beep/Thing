@@ -136,6 +136,9 @@ class GateJob(private val http: Transport, private val key: String?, private val
                         val verdict = store.long("SELECT last_insert_rowid()")
                         if (v.kind != null) store.execute("INSERT INTO gate_kind (verdict_id, kind) VALUES (?, ?)", verdict, v.kind.name)
                         if (v.notYet) store.execute("INSERT INTO gate_not_yet (verdict_id) VALUES (?)", verdict)
+                        // A cluster the gate had passed is read again only after it took in another (DEV-15). If it
+                        // no longer passes, a hold that was waiting on it has nothing left to wait for.
+                        if (!v.passed) store.execute("UPDATE review_task SET status = 'RESOLVED' WHERE cluster_id = ? AND status = 'OPEN'", v.clusterId)
                         gated++
                         if (v.passed) passed++
                         if (v.notYet) notYet++
@@ -353,9 +356,14 @@ class GateJob(private val http: Transport, private val key: String?, private val
         /** Clusters in one request (`pipeline.gate_clusters_per_request`). */
         fun perRequest(config: EffectiveConfig): Int = setting(config, "gate_clusters_per_request", 10)
 
-        /** A failure no later batch of this run can avoid: the day's ceiling is reached, or the key was refused. */
+        /**
+         * A failure no later batch of this run can avoid: the day's ceiling is reached, the key was refused, or
+         * no model answers. A batch that finds every model silent has walked the whole chain twice to learn it,
+         * and the next batch would spend the day's requests learning it again.
+         */
         fun endsTheRun(reason: String): Boolean =
-            reason.startsWith("Today's ceiling") || reason.startsWith("OpenRouter refused the key")
+            reason.startsWith("Today's ceiling") || reason.startsWith("OpenRouter refused the key") ||
+                reason.startsWith("No model answered") || reason.startsWith("OpenRouter no longer serves")
 
         /**
          * Clusters waiting for a verdict, newest first.

@@ -218,7 +218,7 @@ class GoldenGateJob(
                 is Answer.Failed -> {
                     refused++
                     context.log("golden: a batch of ${batch.size} was left for the next run: ${answer.reason}")
-                    if (GateJob.endsTheRun(answer.reason) || answer.reason.startsWith("No model answered") || answer.reason.startsWith("OpenRouter no longer serves")) break
+                    if (GateJob.endsTheRun(answer.reason)) break
                 }
             }
         }
