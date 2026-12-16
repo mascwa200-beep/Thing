@@ -696,6 +696,31 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
     lead-up does not corroborate the act, and an outlet that reported both is a source of the act.
   - When such a cluster joins a story that is already written (DEV-11), only they become its sources.
   - Where no verdict carries the mark, nothing changes. That is everywhere outside `u11`, production included.
+- **Gate v3's score** (staging, 2026-12-16 12:06 UTC; all 200 cases answered by
+  `nvidia/nemotron-3.5-super-vl:free`, the model DEV-16 arrived at). It passes 15 of 200, which is 7.5% (95%
+  range 4.6 to 12.0%), inside §9.5's band of 5 to 20%.
+
+  | Reading of the labels | Pass | Precision | Recall |
+  |---|---|---|---|
+  | As committed: the owner's five changes and the seven rule-driven flips | 25 | 0.93 (14 of 15) | 0.56 (14 of 25) |
+  | The owner's five changes alone | 32 | 1.00 (15 of 15) | 0.47 (15 of 32) |
+  | Open rows 056, 069 and 074 as the two labelers read them | 22 | 0.80 (12 of 15) | 0.55 (12 of 22) |
+
+  - **It meets the precision target (0.80) and misses the recall target (0.70).** Gate v2 on Muse Ember passed
+    52 (26%), with precision 0.42 and recall 0.88 against the committed labels.
+  - **Its one wrong pass** is 157 (the Justice Department clears a path to exclude migrants from the census), a
+    row U-11's rules flipped and the owner has not seen.
+  - **Its eleven misses.** Four reports of the cyberattacks on state systems (032, 049, 095, 196), which it
+    calls incidents with no lasting change; four measured trends (016, 083, 112, 114), where it finds no
+    measured shift; the solar plant (071), which it calls one local project; the export-licence rule (056, an
+    open row) and the Canada–India deal (192), both of which it marks "not yet".
+  - It marks 45 of its 185 rejections "not yet".
+  - ⚠️ **Two things changed at once.** v2 was scored on Muse Ember, which is gone, and v3 on Nemotron 3.5 Super
+    VL. So this does not say how much of the fall from 52 passes to 15 is the prompt and how much the model.
+    Nemotron Ultra agrees with Super VL on 69 of the 70 cases both answered, so the strictness is at least
+    partly these models'. Gate v1 and v2 have no score on a model that still answers.
+  - A shipped prompt never changes, so v3 stays as it is. Raising recall would be a v4, and its text is the
+    owner's to steer.
 - **Not yet:** routing (Phase 6); the owner's ruling on the open rows and on the commitment sentence; a pass
   band; production's move.
 
@@ -828,9 +853,19 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   - The clusterer itself still joins a recurring headline inside its seven days: in the reviewers' replay, the
     nightly attacks went into one cluster at 0.92 to 0.96. That is §9.3 step 3 as written, unchanged here.
   - Nothing takes a merge apart yet. The log holds what a tool would need.
-- **Not yet:** staging's first merges, the judge's score on the model that answers, the split rate read
-  again, and the 100-cluster spot-check after merging. Staging's first run found 733 pairs to ask and merged
-  none, for the reason above.
+- **The first merges** (staging, 2026-12-16 11:03 to 11:13 UTC, on Nemotron 3.5 Super VL). The judge was
+  asked about 59 pairs, the closest first. It said "same" to 53 and "different" to 6.
+  - All 53 merges were read. 51 join reports of one event, or an event with its reactions and explanations.
+    Two are arguable: a report that the United States signed deals with both India and Vietnam went into the
+    India deal's cluster. None joins two plainly different events.
+  - The six it kept apart are right, and two of them are the case the review feared: one template about two
+    cities ("Chicago minimum wage workers unable to make rent" against the same headline for Milwaukee, at
+    0.843; and the Twin Cities against Detroit, at 0.817).
+  - The largest merged cluster holds 123 articles: Ohio's first measles death in decades, most of them copies.
+- **The judge's golden set so far:** 120 of 153 answered. No pair labelled "different" was called "same" (0 of
+  16), and 96 of 104 labelled "same" were found. It is not a score until all 153 are answered.
+- **Not yet:** the rest of the judge's set; the split rate read again, which needs the 802 waiting pairs worked
+  through, about 80 a run; and the 100-cluster spot-check after that.
 
 ### DEV-16 · 2026-12-16 · G-08, §14.1, LLM-10 (the free models: one withdrawn, two busy, and who answers a golden set)
 - **What happened.** On 2026-12-16, between 07:50 and 08:28 UTC, OpenRouter withdrew the fast model,
@@ -919,3 +954,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-16 | The gap the DEV-15 review found in DEV-14 is closed. After a "not yet", a story is built from the articles that joined its cluster after that verdict: it is dated from them, fetched from them, and §9.4 counts them alone (`StoryJob.actSince`). Three tests and seven rule-break cases, each seen to fail; the engine suite is 301 tests. Nothing changes where no verdict carries the mark, which is production today. |
 | 2026-12-16 | Staging's first run with the merge (`7a8ca23`, 10:10 to 10:51 UTC). The second trial model, Nemotron 3.5 Super VL, answered all 25 of its requests at about a minute each, and the gate's set reached 80 of 200 under `prompt.gate.v3`: 6 passes, none of them wrong by the labels, and 5 misses. It agrees with Nemotron Ultra on 69 of the 70 cases both have answered. The merge found 733 pairs and merged none: its one batch of 20 pairs came back empty from both models, which had spent their whole 4,000 tokens thinking. An empty answer that used its whole budget is now retried with twice the room, every request gets twice its prompt's budget (`models.token_budget_factor`), a merge batch is 10 pairs, and each golden set may run 20 minutes (DEV-16). Two tests and seven rule-break cases, each seen to fail; the engine suite is 306 tests. |
 | 2026-12-16 | Two rules from reading the shipped merge once more. When no model answers, the gate and the golden jobs stop asking for that run, as the story and merge jobs do. And when the gate reads a merged cluster again and no longer passes it, a hold that was waiting on that cluster is resolved. Two tests and three rule-break cases, each seen to fail; the engine suite is 308 tests. |
+| 2026-12-16 | **Gate v3's score.** Staging's run of 11:01 to 12:06 UTC (`8cb8846`) finished the golden set under `prompt.gate.v3` on Nemotron 3.5 Super VL: 15 of 200 pass (7.5%), precision 0.93 and recall 0.56 against the committed labels (25 pass), and 1.00 and 0.47 against the owner's five changes alone (32 pass). It meets the precision target and misses the recall target; v2 on Muse Ember had 52 passes, 0.42 and 0.88. Its one wrong pass is a row the owner has not seen (157), and its eleven misses are four cyberattack reports, four measured trends, the solar plant, and two it marks "not yet". The model changed with the prompt, so the fall is not all the prompt's (DEV-14). The same run made the first merges: 53 clusters joined on the judge's answer and 6 kept apart, all read, none plainly wrong, and 802 pairs still wait. The judge's own set stands at 120 of 153 with no wrong "same". Production's run of 11:08 on the new code read OK, on schema 10, with Nemotron Ultra: it gated 60 of 93 due clusters in its eight minutes and passed 1. |

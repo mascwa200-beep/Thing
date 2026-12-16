@@ -106,18 +106,42 @@ such a story is built from the articles that joined after the "not yet" verdict.
 
 ## Gate v3's score
 
-Not complete when this was written. The set has been answered in part three times:
+Complete at 12:06 UTC, on the third model of the day. All 200 cases were answered by Nemotron 3.5 Super VL
+under `prompt.gate.v3`.
+
+| | Gate v2 (Muse Ember, stored) | Gate v3 (Nemotron 3.5 Super VL) | Target |
+|---|---|---|---|
+| Passes | 52 of 200 (26%) | 15 of 200 (7.5%; 95% range 4.6 to 12.0%) | 5 to 20% |
+| Precision, labels as committed (25 pass) | 0.42 | 0.93 | 0.80 |
+| Recall, labels as committed | 0.88 | 0.56 | 0.70 |
+| Precision, the owner's five changes alone (32 pass) | 0.56 | 1.00 | 0.80 |
+| Recall, the owner's five changes alone | 0.91 | 0.47 | 0.70 |
+
+- **Wrong pass (1):** 157, the Justice Department clearing a path to exclude migrants from the census. U-11's
+  rules flipped that row and the owner has not seen it.
+- **Misses (11):** the cyberattacks on state systems (032, 049, 095, 196); measured trends (016, 083, 112,
+  114); the solar plant (071); the export-licence rule (056) and the Canada–India deal (192), both marked
+  "not yet".
+- **The caveat that matters:** the model changed with the prompt. v2 was scored on Muse Ember, which was
+  withdrawn that morning. The two Nemotron models agree on 69 of the 70 cases both answered, and production's
+  first gate passed about 20% on Muse Ember and about 5% on Nemotron Ultra the same day. So a good part of the
+  strictness is the model's.
+
+Before it was complete, the set had been answered in part three times, twice by a fallback model under another
+model's name:
 
 | Run named for | Answered by | Cases | Passes | Wrong passes | Misses |
 |---|---|---|---|---|---|
 | Muse Ember | Nemotron Ultra | 60 | 5 | 0 | 3 |
 | GLM-5.3 | Nemotron Ultra | 70 | 6 | 0 | 3 |
-| Nemotron 3.5 Super VL | itself | 80 | 6 | 0 | 5 |
+| Nemotron 3.5 Super VL | itself | 80, then 200 | 6, then 15 | 0, then 1 | 5, then 11 |
 
-None of these is a score. They say only that v3 on these models passes about 8% and has not yet passed a
-cluster the labels reject, and that it misses some the labels pass: the inflation trend (016), two
-cyberattack disruptions (032, 049), the export-licence announcement (056, an open row) and the solar plant
-(071). The two Nemotron models agree on 69 of the 70 cases both answered.
+## The first merges
+
+Staging's run of 11:01 UTC asked the judge about 59 pairs, the closest first: 53 "same", 6 "different". All 53
+merges were read: 51 are plainly one event, two are arguable (a report of two deals signed together went into
+one deal's cluster), none is plainly wrong. The six kept apart include two template pairs about different
+cities, which is the case the review had feared. 802 pairs were still waiting, about 80 a run.
 
 ## Numbers
 

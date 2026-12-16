@@ -384,16 +384,18 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Labels: the owner's five changes, plus seven flips that U-11's rules force on rows the owner had not
       seen. 25 of 200 pass. `reviewed` stays false until the owner has seen the flips and ruled on 056, 069
       and 074.
-    - **Gate v3 has no score yet** (DEV-16). OpenRouter withdrew the fast model on 12-16. Production's fast
-      tier is Nemotron Ultra, the one free model that answers, at about two minutes a request. Staging
-      tries faster ones in `staging.json`: GLM-5.3 answered 429 throughout; Nemotron 3.5 Super VL answers,
-      at about a minute a request, and had answered 80 of the 200 golden cases by 10:51 UTC on 12-16.
-      When the set is whole: score it with `tools/worldstate/score_gate_golden.py <state.db>`, then move
-      the model into `owner.json` and remove staging's override. A golden set is answered only by the
-      model it is named for, so a busy trial model leaves the set waiting.
+    - **Gate v3's score (12-16, on Nemotron 3.5 Super VL):** 15 of 200 pass (7.5%), precision 0.93, recall
+      0.56 against the committed labels; 1.00 and 0.47 against the owner's five alone. Precision meets its
+      target, recall does not (0.70). The model changed with the prompt, so the fall from v2's 52 passes is
+      not all the prompt's (DEV-14). Re-score with `tools/worldstate/score_gate_golden.py <state.db>`.
+    - **Models (DEV-16).** OpenRouter withdrew the fast model on 12-16. Production runs on Nemotron Ultra
+      (steady, about 75 s a gate batch). Staging's trial model is Nemotron 3.5 Super VL (`staging.json`):
+      quicker, but it sometimes thinks through 16,000 tokens and returns nothing. A golden set is answered
+      only by the model it is named for.
     - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** After staging's
       runs, read: the merges, the judge's golden score, the split rate
-      (`tools/worldstate/split_check.py`; 41 of 100 before) and a 100-cluster purity spot-check.
+      (`tools/worldstate/split_check.py`; 41 of 100 before) and a 100-cluster purity spot-check. The first
+      53 merges were read: none plainly wrong. 802 pairs were waiting at 12:06 UTC on 12-16.
     - Waiting on the owner: those rows, the lead-up sentence in `prompt.merge.v1`, then the pass band, the
       story job's cap and order, and production's move.
     - After that: the story golden sets and P2.7.
@@ -439,7 +441,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 - **2026-12-16** — World State U-11: gate v3 on staging; the cluster merge (reworked after two reviewers
   read it), the evidence prefilter and the not-yet story rule. OpenRouter withdrew the fast model that
-  morning, so gate v3's score was still partial at the end of the day. Detail in
+  morning, so gate v3 was scored on its replacement: precision 0.93, recall 0.56. Detail in
   `docs/history/2026-12-16-world-state-u11.md`.
 - **2026-12-15** — World State Phase 1 done: the 48-hour run (50 runs, 0 failed jobs), the cluster
   spot-check (100/100) and no duplicates. Production's hourly run is a chain (U-09), and its `ingestion`
