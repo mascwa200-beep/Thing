@@ -65,13 +65,14 @@ class StoryPromptTest {
         assertEquals(2, Voice.sentences("The US Senate passed the bill. It takes effect in March.").size)
     }
 
-    // Which story prompt a profile writes with. Staging tries v3 first (U-14); production's profile names none and
-    // stays on v2 until the owner says so. A value the engine does not know is refused when the configuration is
-    // read, and under specification 1.0's gate the story prompt is the first one whatever the key says.
+    // Which story prompt a profile writes with. Staging tried v3 first (U-14), and production writes with it on
+    // the owner's word (U-17). A profile that names none writes with v2. A value the engine does not know is
+    // refused when the configuration is read, and under specification 1.0's gate the story prompt is the first
+    // one whatever the key says.
     @Test
     fun theProfileChoosesTheStoryPromptAndAnUnknownValueIsRefused() {
         assertEquals("prompt.story.v3", StoryJob.prompt(ConfigLoader.load("staging")).name)
-        assertEquals("prompt.story.v2", StoryJob.prompt(ConfigLoader.load("production")).name)
+        assertEquals("prompt.story.v3", StoryJob.prompt(ConfigLoader.load("production")).name)
         fun profile(pipeline: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{$pipeline}}""")
         fun prompt(pipeline: String) = StoryJob.prompt(ConfigLoader.load("staging", profile(pipeline))).name
         assertEquals("prompt.story.v2", prompt(""""gate_definition":"u12""""))
