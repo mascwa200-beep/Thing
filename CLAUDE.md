@@ -457,15 +457,18 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - The writer is a narrow place (the faults: a number or a name not in the sources, a length, a
-      forbidden word). Fragments still make duplicate stories, and the attach judge has no golden set.
+    - **The writer is the narrowest place.** Under `prompt.story.v2` production has passed 5 of 39 drafts and
+      none of 12 on 12-17 (faults: a number or a name not in the sources, a length, "will" or a judgment word
+      even where a speaker is reported). Fragments still make duplicate stories; the attach judge has no
+      golden set. On live news gate v4 passed 2 of 143 new clusters in its first two runs: stricter than v3.
     - **The other narrow place is §9.4's single-source hold.** In production's first run on gate v4, 15 of the
       25 passes were held for want of a second source and no story was written. The owner chose "Ask those
       first" (U-15): on staging since 12-17, and production's profile follows once staging's run is read.
-    - Still the owner's to settle: the pass band; how many pairs the merge judge is asked a run; whether a
-      draft whose only fault is a forbidden word is tried again at the next three runs, as one with a length
-      fault is; whether a round-up is the same event as a story in it (the rule says no); a golden set for
-      the attach judge; PIP-07's wider "material change" re-write.
+    - Still the owner's to settle: the pass band; how many pairs the merge judge is asked a run; for the
+      writer, production's move to `prompt.story.v3`, a second chance for a draft whose only fault is a
+      forbidden word, and whether such a word is allowed where a speaker is reported (house rule 7 against
+      the §17.3 list); whether a round-up is the same event as a story in it (the rule says no); a golden set
+      for the attach judge; PIP-07's wider "material change" re-write.
     - After that: the story golden sets and P2.7.
 
 ## Open items

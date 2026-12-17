@@ -429,6 +429,19 @@ On a copy of production's state there are 29 held acts with 13 waiting pairs, an
 as the same event: the US–Colombia deal, Australia's deal with the EU, the EU–Indonesia pact, Ghana's bill.
 Staging has the switch first. With the switch off the job leaves the same file as before, by digest.
 
+## Production's second run on gate v4: the writer is the narrow place
+
+09:05 to 09:45 UTC. Gate v4 passed 2 of 70 new clusters and kept 22 of 30 earlier passes. Over two runs that is
+2 of 143 new clusters: on live news v4 is the stricter gate, not the looser one its golden scores suggested.
+
+Four clusters reached the writer and all eight drafts were refused: "will" and "historic" in sentences that
+report what a minister said, numbers from memory, a summary four words too long, "crisis" without a
+declaration. Under the story prompt production uses, 5 of 39 drafts have passed since 16 December and none of
+today's twelve. The writer is now what stands between a pass and a story.
+
+The merge job made 33 merges: 31 one event, 2 doubtful (aid for Tonga joined to aid for Fiji; a coming rate
+decision joined to an inflation figure).
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
