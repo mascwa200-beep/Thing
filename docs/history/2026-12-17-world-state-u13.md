@@ -632,6 +632,16 @@ Production's run of 16:43 to 17:27 UTC (engine `3fceb64`), then `b754656` at 17:
   - What it does not reach: a retry after a refused first draft is still sent at medium effort, and can be
     cut off as the Central Bank story's was.
 
+- **Read after the push.**
+  - OpenRouter's public listing (18:00 UTC): Nemotron Ultra's endpoint has status −2 and 95.6% uptime over
+    the day; the fast model's has 0 and 100%. Ultra lists reasoning effort among its settings; the fast model
+    lists reasoning without effort, so the retry may not shorten its thinking. The 18:22 run shows which.
+  - On the story prompts Ultra has given 138 answers, none cut off (3,700 to 5,300 tokens on average); the
+    stand-in 17, with 7 cut off (11,200 and 13,100). 16,000 tokens take the stand-in four minutes.
+  - Thirteen free models are listed; `z-ai/glm-5.3:free` is the one to try on staging after 00:00 UTC.
+  - None of production's five wrong merges has reached a story. One (East Texas into a Colorado cluster)
+    made two independent outlets of a held single source; the gate then turned the merged cluster down.
+
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
 | | refused drafts | a length | "will" | another refused word | a number | a name |
