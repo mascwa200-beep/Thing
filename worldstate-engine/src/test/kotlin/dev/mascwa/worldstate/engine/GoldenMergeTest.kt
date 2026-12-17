@@ -24,7 +24,14 @@ class GoldenMergeTest {
     private val now = Instant.parse("2026-12-16T12:00:00Z")
     private val clock = MutableClock(now)
     private val key = listOf("sk", "or", "v1", "13579bdf02468ace".repeat(4)).joinToString("-")
-    private val staging = ConfigLoader.load("staging")
+    /** Staging with the judge's prompt named: a set scores one version of the prompt, whichever staging deploys. */
+    private fun staging(merge: String): EffectiveConfig {
+        val file = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
+        val pipeline = JsonObject(file["pipeline"]!!.jsonObject + ("merge_prompt" to JsonPrimitive(merge)))
+        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(file + ("pipeline" to pipeline)).toString()))
+    }
+
+    private val staging = staging("v1")
 
     /** [n] pairs; pair i is one event when [same] says so, and its headlines say which, for the fake judge. */
     private fun set(n: Int, reviewed: Boolean = false, same: (Int) -> Boolean = { it % 3 != 0 }) = MergeSet(
@@ -35,8 +42,11 @@ class GoldenMergeTest {
         },
     )
 
-    /** A judge that says "same" exactly when both sides name the same event, except for the pairs in [wrong]. */
-    private fun judge(wrong: Set<String> = emptySet()) = FakeTransport { call ->
+    /**
+     * A judge that says "same" exactly when both sides name the same event, except for the pairs in [wrong]. It
+     * names the lead-up side [sides] gives for a pair, which the second prompt asks for and the first reads past.
+     */
+    private fun judge(wrong: Set<String> = emptySet(), sides: Map<String, String> = emptyMap()) = FakeTransport { call ->
         val user = Json.parseToJsonElement(call.body!!.toString(Charsets.UTF_8)).jsonObject["messages"]!!.jsonArray[1]
             .jsonObject["content"]!!.jsonPrimitive.content
         val pairs = Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject["PAIRS"]!!.jsonArray
@@ -44,7 +54,7 @@ class GoldenMergeTest {
             for (p in pairs) {
                 val id = p.jsonObject["pair_id"]!!.jsonPrimitive.content
                 val truth = "Another" !in p.jsonObject["b"]!!.jsonObject["headlines"]!!.jsonArray.single().jsonObject["title"]!!.jsonPrimitive.content
-                add(buildJsonObject { put("pair_id", id); put("same_event", if (id in wrong) !truth else truth); put("reason", "One sentence.") })
+                add(buildJsonObject { put("pair_id", id); put("same_event", if (id in wrong) !truth else truth); put("lead_up", sides[id]); put("reason", "One sentence.") })
             }
         }
         json(200, buildJsonObject {
@@ -59,7 +69,7 @@ class GoldenMergeTest {
 
     @Test
     fun theBundledSetHoldsRealPairsOfBothAnswers() {
-        val set = GoldenMergeJob.load().single()
+        val set = GoldenMergeJob.load(staging).single()
         assertEquals("merge-v1", set.name)
         assertEquals(153, set.cases.size)
         assertEquals(153, set.cases.map { it.id }.toSet().size)
@@ -89,7 +99,54 @@ class GoldenMergeTest {
         assertTrue(sides.flatMap { it.headlines }.all { it.title.length < 300 && '\n' !in it.title && it.published.startsWith("2026-12-1") })
         assertFalse(set.reviewed)
         assertFalse("merge-live-v1" in MergeSet.BUNDLED)
-        assertEquals(listOf("merge-v1"), GoldenMergeJob.load().map { it.name })
+        assertEquals(listOf("merge-v1"), GoldenMergeJob.load(staging).map { it.name })
+    }
+
+    // U-13, U-14: the second prompt's sets are the same pairs, labelled again by two blind labelers before that
+    // prompt was in the engine, with the lead-up side for the pairs that have one.
+    @Test
+    fun theSecondPromptsSetsAreTheSamePairsLabelledAgain() {
+        val (pairs, live) = GoldenMergeJob.load(staging("v2"))
+        assertEquals(listOf("merge-v2", "merge-live-v2"), listOf(pairs.name, live.name))
+        assertEquals(listOf(149, 109, 176, 165), listOf(pairs.cases.size, pairs.cases.count { it.same }, live.cases.size, live.cases.count { it.same }))
+        assertEquals(mapOf("p090" to "b"), pairs.cases.filter { it.leadUp != null }.associate { it.id to it.leadUp })
+        assertEquals(mapOf("L225" to "a"), live.cases.filter { it.leadUp != null }.associate { it.id to it.leadUp })
+        assertFalse(pairs.reviewed || live.reviewed)
+        // The same questions as the first prompt's sets, so the two versions are scored on the same pairs.
+        fun questions(set: MergeSet) = set.cases.associate { it.id to ClusterMerge.inputOf(listOf(it.question)) }
+        val first = questions(MergeSet.bundled("merge-v1")!!)
+        assertEquals(emptyMap<String, String>(), questions(pairs).filter { (id, q) -> first[id] != q })
+        assertEquals(questions(MergeSet.bundled("merge-live-v1")!!), questions(live))
+        // The rows not taken as labelled, and why, are in the set's own note.
+        assertEquals(setOf("p131", "p141", "p150", "p158"), first.keys - questions(pairs).keys)
+        val sides = (pairs.cases + live.cases).flatMap { listOf(it.a, it.b) }
+        assertTrue(sides.flatMap { it.headlines }.all { it.title.length < 300 && '\n' !in it.title && it.published.startsWith("2026-12-1") })
+    }
+
+    // The run keeps the side the judge named beside its answer, and counts it against the pairs labelled with one.
+    @Test
+    fun underTheSecondPromptTheRunKeepsTheSideTheJudgeNamed() {
+        migratedStore().use { store ->
+            val base = set(6)
+            val labelled = mapOf("p1" to "a", "p2" to "b")
+            val cases = MergeSet("test-sides", false, base.cases.map { MergeCase(it.id, it.a, it.b, it.same, labelled[it.id]) })
+            // The judge names p1's side right, p2's wrong, and a side for p4, which is labelled with none.
+            val record = golden(store, judge(sides = mapOf("p1" to "a", "p2" to "a", "p4" to "b")), cases, staging("v2"))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(listOf("prompt.merge.v2"), store.query("SELECT DISTINCT prompt FROM golden_run") { it.getString(1) })
+            assertEquals(
+                "counts ${record.counts}", listOf(6L, 3L, 2L, 1L),
+                listOf("answered", "lead_up_named", "lead_up_labelled", "lead_up_right").map { record.counts[it] },
+            )
+            assertEquals(
+                listOf("p1" to "a", "p2" to "a", "p3" to null, "p4" to "b", "p5" to null, "p6" to null),
+                store.query("SELECT case_id, kind FROM golden_detail ORDER BY 1") { it.getString(1) to it.getString(2) },
+            )
+            // Under the first prompt the same answers carry no side, and nothing is counted.
+            val one = golden(store, judge(sides = mapOf("p1" to "a")), cases, staging)
+            assertEquals(listOf(null, null), listOf("lead_up_named", "lead_up_right").map { one.counts[it] })
+            assertEquals(6L, store.long("SELECT COUNT(*) FROM golden_detail d JOIN golden_run r ON r.id = d.run_id WHERE r.prompt = 'prompt.merge.v1' AND d.kind IS NULL"))
+        }
     }
 
     @Test
@@ -114,8 +171,14 @@ class GoldenMergeTest {
             doc(ok.replace(one, """{"title":"One"}""")),
             doc(ok.replace("\"articles\":1,", "")),
             doc(ok.replace("\"articles\":3", "\"articles\":0")),
+            // The lead-up side is "a", "b" or null, and only a pair that is one event has one.
+            doc(ok.replace("\"same_event\":true", "\"same_event\":true,\"lead_up\":\"c\"")),
+            doc(ok.replace("\"same_event\":true", "\"same_event\":false,\"lead_up\":\"a\"")),
         )
         for (text in bad) assertThrows(text, IllegalArgumentException::class.java) { MergeSet.parse(text) }
+        assertNull(read.leadUp)
+        assertEquals("b", MergeSet.parse(doc(ok.replace("\"same_event\":true", "\"same_event\":true,\"lead_up\":\"b\""))).cases.single().leadUp)
+        assertNull(MergeSet.parse(doc(ok.replace("\"same_event\":true", "\"same_event\":true,\"lead_up\":null"))).cases.single().leadUp)
     }
 
     @Test

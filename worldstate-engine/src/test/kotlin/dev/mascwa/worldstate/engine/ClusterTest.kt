@@ -229,6 +229,8 @@ class ClusterTest {
                     add(buildJsonObject {
                         put("pair_id", p.jsonObject["pair_id"]!!.jsonPrimitive.content)
                         put("same_event", same(titles.map { eventOf.getValue(it) }.toSet()))
+                        // The second prompt asks for the lead-up side as well; the first reads past it.
+                        put("lead_up", null as String?)
                         put("reason", "One sentence.")
                     })
                 }
