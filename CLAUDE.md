@@ -386,6 +386,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **Merging clusters (DEV-15; production too since 12-17).** Nothing merges without the fast model's answer, and a
     "different" stands. A cluster with a story never merges. The gate reads a merged cluster again before a
     story is written from it, and every merge logs the articles it moved.
+  - **The judge's lead-up side is taken only where the facts allow it (DEV-22, `prompt.merge.v2`).** The cluster
+    named has to be the one seen first, and the gate's latest verdict on it must not be a pass by a gate that
+    requires the act; otherwise the pair is kept apart. The articles recorded are that side's as the judge read
+    it. An earlier version's "different" is asked once more under a later one, never the other way.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
   - **Production runs hourly as a chain** (U-09, #486). `world-state-schedule.yml` on `main` calls
     `world-state.yml@claude/world-state` with `environment: production`, publishes to `world-state` and
@@ -428,6 +432,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       0.99 and recall 0.91 on 153 pairs. About 2,400 pairs wait and a run asks about 60, so the queue is not
       expected to empty. ⚠️ Staging cannot show the split rate after merging (41 of 100 before;
       `tools/worldstate/split_check.py`): only an environment that runs every hour keeps pace.
+      **Staging's judge is `prompt.merge.v2` since 12-17** (DEV-22; `pipeline.merge_prompt`): a lead-up and its
+      outcome are one event, and the judge names the lead-up's side. Production's is v1 until the owner says
+      otherwise.
     - **Shipped 12-17** (U-13, U-14; DEV-17 to DEV-21; the plan is U-14's row in `DECISIONS.md`):
       - a story is re-written when the act arrives (DEV-19), and the lead-up guard (DEV-20, V12);
       - the story job's five a run are the clusters given to the writer, and what needs no model does not
@@ -438,9 +445,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       - a refused word comes back with its sentence and with what to write instead (the check is unchanged).
         Count first drafts and retries apart: only retries can gain from it.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
-      12-17 21:30 UTC). Then `prompt.merge.v2` on staging (draft:
-      `docs/world-state/drafts/prompt-merge-v2.md`), after a day of production's merges is read. Its golden
-      pairs are labelled blind: `merge-v2.json` and `merge-live-v2.json` wait on `claude/world-state-wip`.
+      12-17 21:30 UTC). For the second merge prompt: staging's scores on `merge-v2` and `merge-live-v2`
+      (targets 0.95 and 0.70; two pairs carry a labelled side, so the side is read, not scored), and every
+      merge that names a side, by its headlines. Then the owner is asked about production.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.

@@ -1395,6 +1395,80 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 
 ---
 
+
+### DEV-22 · 2026-12-17 · U-12, U-13, U-14, §9.3, PIP-06, LLM-10 (the second merge prompt: a lead-up and its outcome in one cluster, and the judge names the lead-up's side)
+- **What the owner chose.** U-12: a report that something is coming sits in the same cluster as the report that
+  it happened ("One cluster"). U-13: an outcome that went the other way is the same event too ("Same event"), and
+  the guard came first ("Guard first", DEV-20). U-14: two blind labelers for the new field.
+- **The prompt** (`ClusterMerge.PROMPT_V2`, `prompt.merge.v2`) is the first version's task with three changes.
+  1. The sentence that kept a lead-up and its outcome apart is gone. In its place: "a report that one particular
+     thing is coming and the report of how that same thing came out" are one event, with three cases: a deal that
+     is nearing and that deal once it is agreed, a vote that is expected and that vote once it is taken, talks
+     toward a deal and the report that they ended without it.
+  2. A report that one thing is coming is still not the same event as a different thing that happened later.
+  3. The judge says which cluster is the lead-up. `lead_up` is "a", "b" or null, and it names a side only when
+     every headline shown for that cluster reports the thing as still to come and at least one headline of the
+     other cluster reports how it came out. The other cluster may show a headline of the lead-up as well: the
+     side named is still wholly the lead-up's.
+- **What the side is for.** When a pair merges on such an answer, the lead-up side's articles are recorded one by
+  one in `lead_up_report` (source `JUDGE`), as the gate's "not yet" records them (DEV-20). A story of the merged
+  cluster is built from the others: its sources, the articles fetched, its date and §9.4's count. So the outlets
+  of a lead-up never corroborate the act.
+- **Two guards on the side** (`ClusterMerge.leadUpRefusal`). A wrong side would mark the reports of the act and
+  build the story from the lead-up's, so a side is taken only where the facts allow it:
+  1. the cluster named has to be the one seen first, because a lead-up comes before its outcome;
+  2. the gate's latest verdict on that cluster must not be a pass by a gate that requires the act (gate v3 or
+     v4). Such a pass means the gate read that cluster as the act itself, and its reports are not marked on the
+     judge's word against the gate's.
+  A pair refused by either guard is kept apart, with "Kept apart:" and the guard's reason before the judge's.
+  That is what the first prompt did with every such pair, so the second adds merges only where the side holds.
+- **The side is the one the judge read.** The articles recorded are the lead-up side's as it stood when the
+  question was sent. An earlier answer of the same batch may merge that cluster into another before this answer
+  is applied, and a merge can turn a pair's a and b around.
+- **Pairs the first prompt called different are asked once more** under the second, while both clusters can still
+  merge (`ClusterMerge.earlier`). The question waits from that moment, and the cluster that asked has one
+  "different" fewer to its count. An answer of the second prompt is final, and the first prompt reads nothing of
+  the second's again: moving back is not the reverse.
+- **One request of each run goes to the pairs that have waited longest** (`pipeline.merge_oldest_requests`;
+  staging has 1, and an absent value means none). The others go to the closest pairs first, as before. Without
+  it a pair of two clusters the gate has read, which stands lowest, could wait until its question aged out.
+- **The switch** is `pipeline.merge_prompt`: `"v1"` (also what an absent value means) or `"v2"`. Any other value
+  is refused when the configuration is read. `staging.json` sets `"v2"`. Production's profile sets nothing and
+  stays on the first prompt until the owner says otherwise.
+- **The golden sets.** `merge-v2` (149 pairs, 109 one event) and `merge-live-v2` (176 pairs, 165 one event) are
+  the first prompt's pairs, labelled again by two blind labelers from the owner's words before this prompt was in
+  the engine. The log row of 17 Dec says which rows were not taken as labelled, and why. Staging runs the sets
+  of the prompt it deploys. A run keeps the side the judge named beside each answer and counts it against the
+  labels. Only two pairs carry a labelled side (p090 and L225), so the side is a count to read and not a score:
+  every merge on staging that names a side is read by its headlines before production moves.
+- **What it does not do.**
+  1. A judge that calls a lead-up and its outcome one event and names no side merges them with nothing recorded,
+     and the lead-up's reports then count as sources of the act. The first prompt already does this when it errs
+     (staging, 17 Dec: "Louisiana Public Service Commission to vote today" joined to "Louisiana PSC approves").
+     The only record then is the gate's own "not yet", which exists where the gate read the lead-up's cluster
+     before the merge.
+  2. The side's articles are all of that cluster's. Where the lead-up's cluster already held a report of the act,
+     that report is recorded with the rest (DEV-20's eighth finding has the same shape).
+  3. A pair kept apart by a guard stays two clusters and can become two stories, as before.
+- **Dry run** on a copy of staging's state after its run of 07:24 UTC on 17 Dec, behind a judge that calls every
+  pair different: 181 of the first prompt's 184 "different" pairs are asked again (three can no longer merge).
+  They are close pairs (0.76 to 0.92), so on staging they fill nine of the first run's ten requests and seven of
+  the second's; the tenth goes to the oldest pairs each time. Without a model the job takes two seconds, and
+  the file passes its integrity checks. In production the gate has read every cluster, so pairs with a cluster
+  the gate has not read still go first there.
+- **Nothing shipped changes.** `prompt.merge.v1` keeps its text; both versions are pinned by the digest of their
+  text (`ClusterMergeTest.theShippedMergePromptKeepsItsText`).
+- **Tests:** a lead-up and its outcome become one cluster and the lead-up's articles are recorded, with a story's
+  members the others; a side is taken only from the cluster seen first; a cluster the gate passed as an act is
+  not marked, a pass of the first gates says nothing, and the gate's latest word is the one that counts; one
+  event with no side merges and records nothing; the side is the one the judge read, through a merge that turns
+  the pair around; a pair the first prompt called different is asked once more and only once, and never the
+  other way; one request goes to the oldest pairs; every answer says the side under the second prompt and none
+  is taken under the first; each profile deploys its own judge; the second prompt's sets are the same questions
+  as the first's; the golden run keeps and counts the side.
+- **Before production moves:** staging's scores on both sets against the judge's targets (precision 0.95, recall
+  0.70), every merge with a named side read by its headlines, and the owner's word.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -1455,3 +1529,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-17 | **The story job settles what needs no model, whatever its slow work reaches (U-14, fixed forward).** The count of the morning did not clear the queue alone: the job met the cheap clusters only in their turn, behind re-writes and writer requests that take minutes each. Two passes that ask nothing now stand on either side of the slow work. **Before it**, every waiting cluster that is the same event as a story at the clusterer's own similarity (0.82) joins that story. The re-writes are counted after these joins, so reports of the act that join a story have it re-written in the same run. **After it**, whatever the time limit says, each cluster that still waits is looked at once more: it joins a story at similarity, or, with no story near it and a single Tier 3 source, it is held (§9.4). The holds come after the slow work so that a lone report can still join a story written in that run; a held cluster is taken up again only when it grows. A cluster the fast model has to be asked about (0.50 to 0.82 to a story) is neither joined nor held and waits for its turn. The decisions are the loop's own: `StoryAttach.free` is the part of `decide` that sends no request, and the hold reads only the reports of the act, as the loop does. The run's notice gains `still_waiting`. **Dry run** on a copy of production's state after its 06:43 run, under the gate it had then, with a writer that takes five minutes an answer and a judge that takes eleven seconds (the dry run of the morning answered at once, which is why it showed too much): the old job leaves 47 of 50 waiting after one run and 34 after two; the new one leaves 22 and 13, with 26 single sources held and one cluster joined in the first run. The two passes take about two seconds. Two clusters end differently. Five reports that Vietnam agreed to drop its tariffs stood at 0.85 to the Vietnam story and now join it before its re-write; in the old order the re-write went first, the story's sources became the nine reports of the act, the cluster stood at 0.77 and the judge had to be asked, where a "no" makes a second story. And a drought cluster of two Tier 3 outlets is reached a run sooner. No story lost a source, and the file passes its integrity checks. Ten rule breaks seen to fail; 370 tests. |
 | 2026-12-17 | **Staging's second run on gate v4 and story prompt v3** (06:49 to 07:24 UTC). Gate v4 read 100 clusters, passed 8 and marked 12 "not yet". The passes: the India–EU deal as signed (two fragments), the EU's 22nd sanctions package against Russia, the FDA's approval of a first treatment for severe Sjögren's disease, Australia's net migration at its lowest since the pandemic (measured), Louisiana's regulator approving seven gas plants for a data centre in a 4 to 1 vote, and two that read weak from their headlines: an allocation of money reported through a politician's attack on it, and a piece on a shift in China's retaliation strategy. The merge job made 49 merges, each read here by one headline from either side: all one event. One of them joined "Louisiana Public Service Commission to vote today" to "Louisiana PSC approves": a lead-up and its outcome, which the first merge prompt's own rule keeps apart. The judge did what the owner later chose, but under the first prompt nothing records which articles are the lead-up's, so they count as sources of the act. That is the case the second prompt is for. **Story prompt v3: three drafts, one passed** (an FDA approval, written). The other cluster was refused twice, and the retry's one fault was "will" in the broadcast script, after the first refusal had named that word. With the first run: **2 of 9 drafts passed** (v2 in production: 5 of 27), first drafts 1 of 5, retries 1 of 4, and "will" is in 5 of the 7 refusals. Naming the words in the prompt has not moved the writer. |
 | 2026-12-17 | **A refused word comes back with its sentence and with what to write instead** (U-14, under DEV-21). The house-voice check (§17.1, §17.3) is as it was: the same words are refused in the same places. What changed is the text of the refusal, which the writer reads on its one retry (§14.13). It said only `broadcast_script uses "will", which the house voice does not allow`. It now gives the sentence back and what to write: for a forecast word, "Write what was announced, scheduled or planned, and by whom, or the present tense with its date."; for "certain", to write "some" of a kind of thing; for a judgment word, "State the fact and leave the judgment out." No prompt version changes: a refusal's text is not part of a prompt. Both profiles get it, because the check is shared; the count of drafts that pass goes on for each story prompt, first drafts and retries apart, since only retries can gain from this. A refusal's record is now kept to 900 characters (a model's raw text stays at 300): a hold's reason and a request's note had room for one such fault, and would have hidden the others from whoever reads the queue. Four rule breaks seen to fail; 372 tests. |
+| 2026-12-17 | **The second merge prompt on staging (U-12 to U-14, DEV-22).** `prompt.merge.v2` is in the engine and `staging.json` names it; production's profile names nothing and stays on the first prompt. A report that one particular thing is coming and the report of how it came out are one event, an outcome that went the other way included, and the judge names the cluster that is the lead-up. That side's articles are recorded one by one (`lead_up_report`, source `JUDGE`), so a story of the merged cluster is built from the others. A side is taken only from the cluster seen first, and never where the gate's latest verdict on it is a pass by a gate that requires the act; a pair refused there is kept apart, as the first prompt kept every such pair. Each pair the first prompt called different is asked once more, and on staging one request of each run goes to the pairs that have waited longest. Against the draft, the shipped text has the owner's ruling on outcomes that went the other way ("talks toward a deal and the report that they ended without it") and a passage on the side: a cluster is the lead-up when every headline shown for it reports the thing as still to come and at least one headline of the other reports how it came out. Its golden pairs went in first, in a commit of their own. **Checked:** 23 rule breaks seen to fail; 383 tests. On a copy of staging's state behind a judge that calls every pair different, 181 of the first prompt's 184 "different" pairs are asked again and the file passes its checks. On a copy of production's state under production's own profile, the engine before this change and the engine after it were given the same answers for two runs (57 merges, 57 "different") and left the same file, compared by one digest over nine tables: the first prompt's path is unchanged. **To read next:** staging's scores on `merge-v2` and `merge-live-v2` against the judge's targets (0.95 and 0.70; the first prompt had 0.99 and 0.91 on its own set), and every merge that names a side, by its headlines. Production moves on the owner's word. |
