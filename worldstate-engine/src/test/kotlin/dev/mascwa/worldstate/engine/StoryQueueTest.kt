@@ -1,15 +1,26 @@
 package dev.mascwa.worldstate.engine
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
 
 /**
  * How much of its queue the story job takes up in one run (U-14). The five a run are the clusters given to the
  * writer; a cluster that is attached, or held as a single source, uses none of them; and the job's own time
- * limit ends a run whatever is left.
+ * limit ends a run whatever is left. What costs no request does not wait behind the slow work: the joins are made
+ * before it and the single-source holds after it ([StoryAttachTest] holds the test of a run that runs out of time).
  */
 class StoryQueueTest : StoryFixtures() {
+
+    // Unit vectors at a cosine of 0.98, which is above the clusterer's own similarity.
+    private val base = floatArrayOf(1f, 0f, 0f, 0f)
+    private val near = floatArrayOf(0.98f, 0.2f, 0f, 0f)
+
+    /** Gives every article of [cluster] the place [v] among the articles. */
+    private fun Store.place(cluster: String, v: FloatArray) = execute(
+        "UPDATE source_article SET embedding = ? WHERE id IN (SELECT source_article_id FROM cluster_member WHERE cluster_id = ?)", Embedder.encode(v), cluster,
+    )
 
     private fun withoutAStory(store: Store) = store.query(
         "SELECT id FROM event_cluster WHERE story_id IS NULL AND id NOT IN (SELECT cluster_id FROM review_task WHERE status = 'OPEN') ORDER BY id",
@@ -67,6 +78,71 @@ class StoryQueueTest : StoryFixtures() {
             assertEquals(record.error, JobStatus.OK, record.status)
             assertEquals("counts ${record.counts}", 3L, record.counts["written"])
             assertEquals(listOf("c4", "c5"), withoutAStory(store))
+        }
+    }
+
+    // The joins are made before the re-writes are counted. Here a story written before the act stands, and the
+    // reports of the act wait in a cluster at similarity. They join it and the story is re-written in this run.
+    // Counted first, the re-write would wait for the next run, with the old headline on the ticker until then.
+    @Test
+    fun reportsOfTheActThatJoinAStoryHaveItRewrittenInTheSameRun() {
+        migratedStore().use { store ->
+            val story = store.leadUpStory()
+            store.passed("act", "TIER_1", "TIER_2")
+            store.place("lead", base)
+            store.place("act", near)
+            assertEquals(leadHeadline, store.string("SELECT headline FROM story WHERE id = ?", story))
+            val record = run(store, network(draft()))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(
+                "counts ${record.counts}", listOf(1L, 1L, 1L, 1L, 0L),
+                listOf("waiting", "attached", "rewrites_due", "rewritten", "still_waiting").map { record.counts[it] },
+            )
+            assertEquals("Estonia passes pay transparency law for large employers", store.string("SELECT headline FROM story WHERE id = ?", story))
+        }
+    }
+
+    // The single sources are held after the slow work, not before it. Here a lone Tier 3 report of an event stands
+    // behind a cluster with sources enough for a story. The story is written, and the report joins it at
+    // similarity. Held before the story existed, it would not have joined: a held cluster is taken up again only
+    // when it grows.
+    @Test
+    fun aLoneReportJoinsAStoryWrittenInTheSameRun() {
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            store.passed("c2", "TIER_3")
+            store.place("c1", base)
+            store.place("c2", near)
+            assertEquals(listOf("c1", "c2"), StoryJob.waiting(store, config, now))
+            val record = run(store, network(draft()))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(
+                "counts ${record.counts}", listOf(2L, 1L, 1L, 0L, 0L),
+                listOf("waiting", "written", "attached", "corroboration_holds", "still_waiting").map { record.counts[it] },
+            )
+            assertEquals(StoryJob.storyId("c1"), store.string("SELECT story_id FROM event_cluster WHERE id = 'c2'"))
+            assertEquals(3L, store.long("SELECT COUNT(*) FROM story_source WHERE story_id = ?", StoryJob.storyId("c1")))
+        }
+    }
+
+    // The last pass reads a cluster as the loop does: where the gate has recorded some of its articles as reports
+    // of the lead-up, only the others report the act (U-13). Here two Tier 2 outlets reported the lead-up and one
+    // Tier 3 outlet the act, and the cluster stands behind the five given to the writer. It is held as a single
+    // source, as it would be in its turn.
+    @Test
+    fun theLastPassCountsOnlyTheReportsOfTheAct() {
+        migratedStore().use { store ->
+            for (n in 1..5) store.passed("c$n", "TIER_1", "TIER_2")
+            store.passed("z", "TIER_2", "TIER_2", "TIER_3")
+            for (a in listOf("z-a0", "z-a1")) store.execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) VALUES (?, ?, 'GATE')", a, ago(100))
+            assertTrue(StoryJob.actOnly(store, "z"))
+            val record = run(store, network(draft()))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(
+                "counts ${record.counts}", listOf(6L, 5L, 1L, 0L),
+                listOf("waiting", "written", "corroboration_holds", "still_waiting").map { record.counts[it] },
+            )
+            assertEquals(listOf("z"), store.query("SELECT cluster_id FROM review_task WHERE kind = 'CORROBORATION' AND status = 'OPEN'") { it.getString(1) })
         }
     }
 }

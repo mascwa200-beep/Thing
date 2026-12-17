@@ -34,8 +34,13 @@ class ClusterMergeTest {
     private val merge = MergeRules()
     private val key = listOf("sk", "or", "v1", "89abcdef01234567".repeat(4)).joinToString("-")
 
-    /** Staging, where merging is on, with [pipeline] laid over its pipeline section. */
-    private fun config(vararg pipeline: Pair<String, JsonPrimitive>): EffectiveConfig = stagingWithTestModels(pipeline = pipeline.toMap())
+    /**
+     * Staging, where merging is on, with [pipeline] laid over its pipeline section. The judge is the first prompt
+     * and no request goes to the oldest pairs unless a test says otherwise: most of these tests hold the rules of
+     * the merge itself, whichever prompt a profile deploys.
+     */
+    private fun config(vararg pipeline: Pair<String, JsonPrimitive>): EffectiveConfig =
+        stagingWithTestModels(pipeline = mapOf("merge_prompt" to JsonPrimitive("v1"), "merge_oldest_requests" to JsonPrimitive(0)) + pipeline.toMap())
 
     /** A unit vector at cosine [c] to [base], leaning along axis [axis] so that two such vectors can differ. */
     private fun at(c: Float, axis: Int = 1): FloatArray = FloatArray(8).also { it[0] = c; it[axis] = sqrt(1 - c * c) }
@@ -741,6 +746,8 @@ class ClusterMergeTest {
         fun digest(p: Prompt) = java.security.MessageDigest.getInstance("SHA-256").digest(p.task.toByteArray()).joinToString("") { "%02x".format(it) }
         assertEquals("prompt.merge.v1", ClusterMerge.PROMPT.name)
         assertEquals("989aa72cdd4815f785706801f4e734facb88e523ef28fe69b545e830c464dd0a", digest(ClusterMerge.PROMPT))
+        assertEquals("prompt.merge.v2", ClusterMerge.PROMPT_V2.name)
+        assertEquals("43111a72cd74b048d50ada08337c5ca26e1a04d30bb25a77f189d19620a59157", digest(ClusterMerge.PROMPT_V2))
     }
 
     // Only where the switch is on. Both environments have it on since U-13. With production's taken out again, which
@@ -790,5 +797,258 @@ class ClusterMergeTest {
         for (bad in listOf("merge_floor" to JsonPrimitive(1.5), "merge_floor" to JsonPrimitive("high"), "merge_requests_per_run" to JsonPrimitive(0), "merge_tries" to JsonPrimitive(1.5))) {
             assertThrows(bad.toString(), ConfigError::class.java) { MergeRules.from(config(bad)) }
         }
+    }
+
+    // ── The second prompt (U-12, U-13, DEV-22): a report that a thing is coming and the report of how it came out
+    // are one event, and the judge names the side that is the lead-up.
+
+    /** Staging's judge under the second prompt. */
+    private fun second(vararg pipeline: Pair<String, JsonPrimitive>) = config("merge_prompt" to JsonPrimitive("v2"), *pipeline)
+
+    /** A model that answers as the second prompt asks: [answer] gives same_event and the lead-up side of a pair from its two sets of headlines. */
+    private fun judge2(answer: (List<String>, List<String>) -> Pair<Boolean, String?>) = FakeTransport { call ->
+        completion(buildJsonObject {
+            put("pairs", buildJsonArray {
+                for ((id, a, b) in pairsOf(call)) {
+                    val (same, side) = answer(a, b)
+                    add(buildJsonObject { put("pair_id", id); put("same_event", same); put("lead_up", side); put("reason", "One sentence.") })
+                }
+            })
+        }.toString())
+    }
+
+    private fun Store.leadUps() = query("SELECT source_article_id, source FROM lead_up_report ORDER BY 1") { it.getString(1) to it.getString(2) }
+
+    /** A lead-up's cluster L, seen a day ago, and its outcome's cluster O, seen three hours ago, with O's question waiting. */
+    private fun Store.leadUpAndOutcome() {
+        article("l1", "India and EU to sign trade deal on Wednesday", base, hoursAgo = 24)
+        article("l2", "India, EU set to sign free trade pact", at(0.95f), hoursAgo = 20)
+        article("o1", "India and EU sign trade deal", at(0.74f), hoursAgo = 3)
+        article("o2", "India, EU sign free trade pact in Brussels", at(0.72f, axis = 2), hoursAgo = 2)
+        cluster("L", "l1", "l2", firstHoursAgo = 24, lastHoursAgo = 20)
+        cluster("O", "o1", "o2", firstHoursAgo = 3, lastHoursAgo = 2)
+        searched("L"); searched("O")
+        pair("L", "O", "PENDING", "l1", "o1", "O")
+    }
+
+    /** One event every time; the lead-up is the side whose every headline says the signing is still to come. */
+    private val namesTheLeadUp = { a: List<String>, b: List<String> ->
+        fun coming(titles: List<String>) = titles.all { "to sign" in it }
+        true to when { coming(a) && !coming(b) -> "a"; coming(b) && !coming(a) -> "b"; else -> null }
+    }
+
+    @Test
+    fun aLeadUpAndItsOutcomeBecomeOneClusterAndTheLeadUpsArticlesAreRecorded() {
+        migratedStore().use { store ->
+            store.leadUpAndOutcome()
+            val net = judge2(namesTheLeadUp)
+            val record = run(store, net, second())
+            assertEquals(record.error, JobStatus.OK, record.status)
+            val body = net.calls.single().body!!.toString(Charsets.UTF_8)
+            assertTrue("the request carries the second prompt's task", body.contains("the report of how that same") && body.contains("lead_up"))
+            assertEquals(listOf("prompt.merge.v2"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
+            assertEquals("counts ${record.counts}", listOf(1L, 1L, 2L), listOf("merged", "lead_up_merges", "lead_up_reports").map { record.counts[it] })
+            assertEquals("the cluster seen first survives", listOf("L"), store.clusters())
+            assertEquals(listOf("l1", "l2", "o1", "o2"), store.members("L").map { it.first })
+            assertEquals(listOf("l1" to "JUDGE", "l2" to "JUDGE"), store.leadUps())
+            // What the record is for: a story of this cluster is built from the reports of the act alone.
+            assertTrue(StoryJob.actOnly(store, "L"))
+            assertEquals(listOf("o1", "o2"), StoryJob.members(store, "L").map { it.articleId }.sorted())
+            assertEquals("prompt.merge.v2", store.string("SELECT prompt FROM cluster_merge"))
+        }
+    }
+
+    // A wrong side would mark the reports of the act as the lead-up's, and the story would be built from the
+    // others. A lead-up comes before its outcome, so a side is taken only from the cluster seen first; where the
+    // judge names the other, the pair is kept apart, as the first prompt kept every such pair.
+    @Test
+    fun aLeadUpSideIsTakenOnlyFromTheClusterSeenFirst() {
+        migratedStore().use { store ->
+            store.leadUpAndOutcome()
+            val record = run(store, judge2 { _, _ -> true to "b" }, second())
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals("counts ${record.counts}", listOf(null, 1L, null), listOf("merged", "lead_up_refused", "answered_different").map { record.counts[it] })
+            assertEquals(listOf("L", "O"), store.clusters())
+            assertEquals(emptyList<Pair<String, String>>(), store.leadUps())
+            assertEquals(listOf("L", "O", "DIFFERENT"), store.pairs().single().take(3))
+            assertEquals(
+                "Kept apart: The cluster named as the lead-up was not seen before the other. The judge: One sentence.",
+                store.string("SELECT reason FROM cluster_pair"),
+            )
+        }
+    }
+
+    // Where a gate that requires the act has passed the cluster the judge calls the lead-up, the gate read it as
+    // the act itself. Its reports are not marked on the judge's word against the gate's: the pair is kept apart.
+    // The first gates pass a thing that is only coming, so a pass of theirs says nothing against the judge.
+    @Test
+    fun aClusterTheGatePassedAsAnActIsNotMarkedOnTheJudgesWord() {
+        fun withAPassBy(prompt: String, block: (Store) -> Unit) = migratedStore().use { store ->
+            store.leadUpAndOutcome()
+            store.execute(
+                "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                    "VALUES ('L', ?, 2, 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free')",
+                ago(10), prompt,
+            )
+            block(store)
+        }
+        assertEquals(listOf("prompt.gate.v3", "prompt.gate.v4"), StoryRewrite.actPrompts())
+        for (act in StoryRewrite.actPrompts()) withAPassBy(act) { store ->
+            val record = run(store, judge2(namesTheLeadUp), second())
+            assertEquals("$act: ${record.counts}", listOf(null, 1L), listOf("merged", "lead_up_refused").map { record.counts[it] })
+            assertEquals(listOf("L", "O"), store.clusters())
+            assertEquals(emptyList<Pair<String, String>>(), store.leadUps())
+            assertTrue(store.string("SELECT reason FROM cluster_pair")!!.startsWith("Kept apart: The gate passed the cluster named as the lead-up"))
+        }
+        withAPassBy(GateJob.prompt(GateDefinition.SPEC_1_0).name) { store ->
+            val record = run(store, judge2(namesTheLeadUp), second())
+            assertEquals("${record.counts}", listOf(1L, 2L), listOf("merged", "lead_up_reports").map { record.counts[it] })
+            assertEquals(listOf("l1" to "JUDGE", "l2" to "JUDGE"), store.leadUps())
+        }
+        // The gate's latest word is the one that counts: a pass it has since taken back says nothing either.
+        val act = StoryRewrite.actPrompts().last()
+        withAPassBy(act) { store ->
+            store.execute(
+                "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                    "VALUES ('L', ?, 2, 0, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free')",
+                ago(5), act,
+            )
+            val record = run(store, judge2(namesTheLeadUp), second())
+            assertEquals("${record.counts}", listOf(1L, 2L), listOf("merged", "lead_up_reports").map { record.counts[it] })
+        }
+    }
+
+    @Test
+    fun oneEventWithNoLeadUpSideMergesAndRecordsNothing() {
+        migratedStore().use { store ->
+            store.leadUpAndOutcome()
+            val record = run(store, judge2 { _, _ -> true to null }, second())
+            assertEquals("counts ${record.counts}", listOf(1L, null, null), listOf("merged", "lead_up_merges", "lead_up_reports").map { record.counts[it] })
+            assertEquals(listOf("L"), store.clusters())
+            assertEquals(emptyList<Pair<String, String>>(), store.leadUps())
+        }
+    }
+
+    // The judge's "a" and "b" are the clusters as it read them. Here an earlier answer of the same batch merges the
+    // lead-up's cluster C into an older cluster Z before the lead-up pair is applied, and that turns the pair
+    // around: it was (C, D) and is (D, Z). The articles recorded are still C's own as the judge read them: not
+    // the older cluster's, and not the outcome's.
+    @Test
+    fun theLeadUpIsTheSideAsTheJudgeReadIt() {
+        migratedStore().use { store ->
+            store.article("z1", "India and EU talks enter their final round", base, hoursAgo = 40)
+            store.article("c1", "India and EU to sign trade deal on Wednesday", at(0.9f), hoursAgo = 24)
+            store.article("d1", "India and EU sign trade deal", at(0.74f, axis = 2), hoursAgo = 3)
+            store.cluster("Z", "z1", firstHoursAgo = 40); store.cluster("C", "c1", firstHoursAgo = 24); store.cluster("D", "d1", firstHoursAgo = 3)
+            for (c in listOf("Z", "C", "D")) store.searched(c)
+            store.pair("C", "Z", "PENDING", "c1", "z1", "C", similarity = 0.90)
+            store.pair("C", "D", "PENDING", "c1", "d1", "D", similarity = 0.70)
+            val outcome = "India and EU sign trade deal"
+            val net = judge2 { a, b -> true to when { outcome in b -> "a"; outcome in a -> "b"; else -> null } }
+            val record = run(store, net, second())
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals("one request held both pairs", 1, net.calls.size)
+            assertEquals("counts ${record.counts}", listOf(2L, 1L, 1L), listOf("merged", "lead_up_merges", "lead_up_reports").map { record.counts[it] })
+            assertEquals(listOf("Z"), store.clusters())
+            assertEquals(listOf("c1", "d1", "z1"), store.members("Z").map { it.first })
+            assertEquals(listOf("c1" to "JUDGE"), store.leadUps())
+        }
+    }
+
+    // U-12: the first prompt kept a lead-up and its outcome apart by rule. Under the second, each pair the first
+    // called different is asked once more while both its clusters can still merge, and the second's answer stands.
+    @Test
+    fun aPairTheFirstPromptCalledDifferentIsAskedOnceMoreUnderTheSecond() {
+        fun Store.judged(a: String, b: String, prompt: String) = execute(
+            "UPDATE cluster_pair SET state = 'DIFFERENT', judged_at = ?, prompt = ?, model = 'm:free', reason = 'Not yet the thing itself.' WHERE a_id = ? AND b_id = ?",
+            ago(2), prompt, a, b,
+        )
+        fun fresh() = migratedStore().also { store ->
+            store.leadUpAndOutcome()
+            store.judged("L", "O", "prompt.merge.v1")
+            store.execute("UPDATE cluster_search SET tries = 1 WHERE cluster_id = 'O'")
+            // P and Q were answered by the second prompt; S has a story, so it can no longer merge.
+            for ((i, c) in listOf("P", "Q", "S", "T").withIndex()) {
+                store.article("${c.lowercase()}1", "Headline $c", at(0.1f, axis = i + 3))
+                store.cluster(c, "${c.lowercase()}1", story = if (c == "S") "st-9" else null)
+                store.searched(c)
+            }
+            store.pair("P", "Q", "PENDING", "p1", "q1", "P"); store.judged("P", "Q", "prompt.merge.v2")
+            store.pair("S", "T", "PENDING", "s1", "t1", "T"); store.judged("S", "T", "prompt.merge.v1")
+        }
+        fun Store.state() = query("SELECT a_id || '-' || b_id || ' ' || state || ' ' || COALESCE(prompt, '-') FROM cluster_pair ORDER BY 1") { it.getString(1) }
+        fresh().use { store ->
+            val net = judge2 { _, _ -> false to null }
+            val first = run(store, net, second())
+            assertEquals(first.error, JobStatus.OK, first.status)
+            assertEquals("counts ${first.counts}", listOf(1L, 1L), listOf("asked_again", "answered_different").map { first.counts[it] })
+            assertEquals("only L and O were asked about", listOf(setOf("India and EU to sign trade deal on Wednesday", "India, EU set to sign free trade pact", "India and EU sign trade deal", "India, EU sign free trade pact in Brussels")), net.calls.flatMap { call -> pairsOf(call).map { (it.second + it.third).toSet() } })
+            assertEquals(listOf("L-O DIFFERENT prompt.merge.v2", "P-Q DIFFERENT prompt.merge.v2", "S-T DIFFERENT prompt.merge.v1"), store.state())
+            assertEquals("O heard one \"different\", not two", 1L, store.long("SELECT tries FROM cluster_search WHERE cluster_id = 'O'"))
+            val second = run(store, net, second())
+            assertEquals("the second prompt's answer is not asked again: ${second.counts}", listOf(null, 1), listOf(second.counts["asked_again"], net.calls.size))
+        }
+        // Moving back is not the reverse: the first prompt reads nothing of the second's again.
+        fresh().use { store ->
+            val net = judge { _, _ -> false }
+            val record = run(store, net, config())
+            assertEquals(listOf(null, 0), listOf(record.counts["asked_again"], net.calls.size))
+            assertEquals(listOf("L-O DIFFERENT prompt.merge.v1", "P-Q DIFFERENT prompt.merge.v2", "S-T DIFFERENT prompt.merge.v1"), store.state())
+        }
+    }
+
+    // U-13: one request of each run goes to the pairs that have waited longest. Here a run sends two requests of
+    // one pair each: the closest pair, and then the oldest, where the second closest stood before.
+    @Test
+    fun oneRequestOfARunGoesToThePairsThatHaveWaitedLongest() {
+        fun asked(vararg pipeline: Pair<String, JsonPrimitive>): List<Set<String>> = migratedStore().use { store ->
+            for ((i, c) in listOf("A", "B", "C", "D", "E", "F").withIndex()) {
+                store.article("${c.lowercase()}1", "Headline $c", at(0.1f, axis = i + 1)); store.cluster(c, "${c.lowercase()}1"); store.searched(c)
+            }
+            store.pair("A", "B", "PENDING", "a1", "b1", "A", similarity = 0.90)
+            store.pair("C", "D", "PENDING", "c1", "d1", "C", similarity = 0.80)
+            store.pair("E", "F", "PENDING", "e1", "f1", "E", similarity = 0.61)
+            store.execute("UPDATE cluster_pair SET found_at = ? WHERE a_id = 'E'", ago(10))
+            val net = judge { _, _ -> false }
+            val record = run(store, net, config("merge_requests_per_run" to JsonPrimitive(2), "merge_pairs_per_request" to JsonPrimitive(1), *pipeline))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            net.calls.map { call -> pairsOf(call).single().let { (it.second + it.third).toSet() } }
+        }
+        assertEquals(listOf(setOf("Headline A", "Headline B"), setOf("Headline E", "Headline F")), asked("merge_oldest_requests" to JsonPrimitive(1)))
+        assertEquals("with none for the oldest, the two closest", listOf(setOf("Headline A", "Headline B"), setOf("Headline C", "Headline D")), asked())
+    }
+
+    @Test
+    fun underTheSecondPromptEveryAnswerSaysWhichSideIsTheLeadUp() {
+        fun of(v: JsonObject) = buildJsonObject { put("pairs", buildJsonArray { add(v) }) }
+        fun answer(same: Boolean, side: Any?) = buildJsonObject {
+            put("pair_id", "p1"); put("same_event", same); put("reason", "One sentence.")
+            when (side) { is String -> put("lead_up", side); null -> put("lead_up", null as String?); else -> {} }
+        }
+        fun read(o: JsonObject, sides: Boolean = true) = ClusterMerge.read(of(o), setOf("p1"), sides)
+        assertEquals(listOf<String?>("a"), read(answer(true, "a")).value.map { it.leadUp })
+        assertEquals(listOf<String?>(null), read(answer(true, null)).value.map { it.leadUp })
+        assertEquals("a side is kept only for one event", listOf<String?>(null), read(answer(false, "b")).value.map { it.leadUp })
+        assertFalse("lead_up has to be given", read(answer(true, Unit)).passed)
+        assertFalse("lead_up is a, b or null", read(answer(true, "c")).passed)
+        assertFalse("lead_up is a, b or null", read(answer(true, "none")).passed)
+        // The first prompt asks for no side, and takes none.
+        assertEquals(listOf<String?>(null), read(answer(true, "a"), sides = false).value.map { it.leadUp })
+        assertTrue(read(answer(true, Unit), sides = false).passed)
+    }
+
+    // Staging's judge is the second prompt; production's is the first until the owner says otherwise (U-14).
+    @Test
+    fun eachProfileDeploysItsOwnJudge() {
+        val staging = ConfigLoader.load("staging")
+        val production = ConfigLoader.load("production")
+        assertTrue(ClusterMerge.prompt(staging) === ClusterMerge.PROMPT_V2)
+        assertTrue(ClusterMerge.prompt(production) === ClusterMerge.PROMPT)
+        assertEquals(listOf(1, 0), listOf(staging, production).map { MergeRules.from(it).oldestRequests })
+        assertEquals(listOf(listOf("prompt.merge.v1"), emptyList()), listOf(ClusterMerge.PROMPT_V2, ClusterMerge.PROMPT).map { ClusterMerge.earlier(it) })
+        assertThrows(ConfigError::class.java) { config("merge_prompt" to JsonPrimitive("v3")) }
+        assertThrows(ConfigError::class.java) { config("merge_prompt" to JsonPrimitive(2)) }
+        assertThrows(ConfigError::class.java) { MergeRules.from(config("merge_oldest_requests" to JsonPrimitive(11))) }
+        assertThrows(ConfigError::class.java) { MergeRules.from(config("merge_oldest_requests" to JsonPrimitive(-1))) }
     }
 }

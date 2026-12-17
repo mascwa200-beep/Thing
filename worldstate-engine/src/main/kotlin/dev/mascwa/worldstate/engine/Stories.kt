@@ -63,14 +63,22 @@ class StoryJob(
         val store = context.store
         val config = context.config
         val now = context.now()
-        val waiting = waiting(store, config, now)
+        val passed = waiting(store, config, now)
+        val extractor = EntityExtractor.bundled()
+        val counts = sortedMapOf("waiting" to passed.size.toLong(), "attached" to 0L, "written" to 0L, "held" to 0L, "unconfirmed" to 0L, "corroboration_holds" to 0L)
+
+        // U-14: what costs no request does not wait behind the slow work. In production two re-writes and one
+        // cluster used the job's twelve minutes while 51 clusters waited, most of them needing no model at all.
+        // So before anything is asked, every waiting cluster that is the same event as a story at the clusterer's
+        // own similarity joins it. The single sources are held after the slow work (see the end of the run).
+        val waiting = settleUnasked(store, config, passed, now, extractor, counts, holds = false)
+
+        // After the joins, because a cluster that has just joined a story may be what makes it due.
         val rewrites = StoryRewrite.due(store, config, now)
-        if (waiting.isEmpty() && rewrites.isEmpty()) return JobResult(skipped = "No passed cluster is waiting for its story.")
+        if (passed.isEmpty() && rewrites.isEmpty()) return JobResult(skipped = "No passed cluster is waiting for its story.")
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
-        val extractor = EntityExtractor.bundled()
         val prompt = prompt(config)
-        val counts = sortedMapOf("waiting" to waiting.size.toLong(), "attached" to 0L, "written" to 0L, "held" to 0L, "unconfirmed" to 0L, "corroboration_holds" to 0L)
         if (rewrites.isNotEmpty()) counts["rewrites_due"] = rewrites.size.toLong()
         var stopped = false
 
@@ -145,7 +153,7 @@ class StoryJob(
             val size = store.long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ?", cluster).toInt()
             val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
             if (corroboration == Corroboration.HOLD) {
-                hold(store, cluster, size, "CORROBORATION", "A single Tier 3 source (§9.4): held until it is corroborated.", null, now)
+                holdSingleSource(store, cluster, now)
                 counts.merge("corroboration_holds", 1L, { a, b -> a + b })
                 continue
             }
@@ -172,8 +180,50 @@ class StoryJob(
                 }
             }
         }
+        // U-14: and what the slow work did not reach is settled where that costs no request. A cluster joins a
+        // story at similarity, and one with no story to join that rests on a single Tier 3 source is held (§9.4).
+        // After the slow work, not before it: such a cluster can still join a story written in this run, and a
+        // held cluster is taken up again only when it grows. The time limit does not end this pass, which asks
+        // nothing. A cluster the fast model has to be asked about waits for its turn.
+        counts["still_waiting"] = settleUnasked(store, config, waiting(store, config, now), now, extractor, counts, holds = true).size.toLong()
         counts["requests"] = client.requests
         return JobResult(counts)
+    }
+
+    /**
+     * U-14: settles the clusters that need no model and returns the others in their order. A cluster that is the
+     * same event as a story at the clusterer's own similarity joins it. With [holds], a cluster with no story to
+     * join whose reports are a single Tier 3 source is held. Both are what the job's loop does when it reaches
+     * such a cluster; here they do not wait for it.
+     */
+    private fun settleUnasked(
+        store: Store, config: EffectiveConfig, clusters: List<String>, now: Instant, extractor: EntityExtractor,
+        counts: MutableMap<String, Long>, holds: Boolean,
+    ): List<String> = clusters.filter { cluster ->
+        val free = StoryAttach.free(store, config, cluster, now, extractor)
+        when {
+            free is StoryAttach.Decision.Attach -> {
+                StoryAttach.attach(store, cluster, free.storyId, now)
+                counts.merge("attached", 1L) { a, b -> a + b }
+                false
+            }
+            holds && free == StoryAttach.Decision.New && singleSource(store, cluster) -> {
+                holdSingleSource(store, cluster, now)
+                counts.merge("corroboration_holds", 1L) { a, b -> a + b }
+                false
+            }
+            else -> true
+        }
+    }
+
+    /** §9.4, as the loop applies it: the reports a story of this cluster would rest on are a single Tier 3 source. */
+    private fun singleSource(store: Store, cluster: String): Boolean =
+        Corroborate.outcome(members(store, cluster, actOnly(store, cluster)).map { Corroborate.Source(it.tier, it.independent, it.opinion) }) == Corroboration.HOLD
+
+    /** The hold records the whole cluster's size, which is what [waiting] compares when it asks whether it has grown. */
+    private fun holdSingleSource(store: Store, cluster: String, now: Instant) {
+        val size = store.long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ?", cluster).toInt()
+        hold(store, cluster, size, "CORROBORATION", "A single Tier 3 source (§9.4): held until it is corroborated.", null, now)
     }
 
     /** What one writing came to: the answer, whether no source gave text, and whether a refusal was for form alone. */

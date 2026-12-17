@@ -174,6 +174,7 @@ object ConfigLoader {
         // And the gate's definition, so a value the engine does not know is refused before anything runs.
         config.gateDefinition()
         config.storyPrompt()
+        config.mergePrompt()
         ModelClient.budgetFactor(config)
         GoldenGateJob.definitions(config)
         config.configVersion
@@ -248,6 +249,17 @@ fun EffectiveConfig.storyPrompt(): String {
     val d = at("pipeline", "story_prompt") ?: return "v2"
     val name = (d as? JsonPrimitive)?.takeIf { it.isString }?.content
     if (name != "v2" && name != "v3") throw ConfigError("pipeline.story_prompt must be \"v2\" or \"v3\", not $d.")
+    return name
+}
+
+/**
+ * `pipeline.merge_prompt`: which version of the merge judge's prompt is deployed, "v1" (also what an absent value
+ * means) or "v2" (U-12, U-13). Any other value is refused, so a mistyped one can never quietly run another prompt.
+ */
+fun EffectiveConfig.mergePrompt(): String {
+    val d = at("pipeline", "merge_prompt") ?: return "v1"
+    val name = (d as? JsonPrimitive)?.takeIf { it.isString }?.content
+    if (name != "v1" && name != "v2") throw ConfigError("pipeline.merge_prompt must be \"v1\" or \"v2\", not $d.")
     return name
 }
 

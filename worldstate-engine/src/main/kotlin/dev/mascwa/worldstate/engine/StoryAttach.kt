@@ -112,10 +112,23 @@ object StoryAttach {
         return Checked.ok(id)
     }
 
-    fun decide(store: Store, config: EffectiveConfig, cluster: String, now: Instant, extractor: EntityExtractor, client: ModelClient): Decision {
-        val candidates = candidates(store, config, cluster, now, extractor)
+    /**
+     * The decision that costs no request, or null when the fast model has to be asked. No candidate story at all
+     * means a story of its own, and a candidate at the clusterer's own similarity is the same event. The story job
+     * makes these for every waiting cluster, whatever its slow work reaches (U-14).
+     */
+    fun free(store: Store, config: EffectiveConfig, cluster: String, now: Instant, extractor: EntityExtractor): Decision? =
+        free(config, candidates(store, config, cluster, now, extractor))
+
+    private fun free(config: EffectiveConfig, candidates: List<Candidate>): Decision? {
         if (candidates.isEmpty()) return Decision.New
         candidates.firstOrNull { it.cosine >= config.double("pipeline", "cluster_similarity") }?.let { return Decision.Attach(it.storyId, false) }
+        return null
+    }
+
+    fun decide(store: Store, config: EffectiveConfig, cluster: String, now: Instant, extractor: EntityExtractor, client: ModelClient): Decision {
+        val candidates = candidates(store, config, cluster, now, extractor)
+        free(config, candidates)?.let { return it }
         val input = buildJsonObject {
             put("CLUSTER", buildJsonObject {
                 put("titles", buildJsonArray { clusterRows(store, cluster).map { it.second }.distinct().take(TITLES).forEach { add(it) } })

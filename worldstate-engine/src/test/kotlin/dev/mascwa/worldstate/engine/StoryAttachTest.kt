@@ -27,6 +27,8 @@ class StoryAttachTest {
     private val measured = floatArrayOf(0.58f, 0.8146f, 0f, 0f)
     private val under = floatArrayOf(0.45f, 0.893f, 0f, 0f)
     private val far = floatArrayOf(0.3f, 0.954f, 0f, 0f)
+    // At about 0.70 to BASE on another side: still in the gray band once NEAR and GRAY have joined BASE's story.
+    private val aside = floatArrayOf(0.7f, 0f, 0.714f, 0f)
 
     private fun ago(hours: Long) = now.minus(Duration.ofHours(hours)).toString()
 
@@ -115,6 +117,48 @@ class StoryAttachTest {
             assertEquals(StoryAttach.Decision.New, StoryAttach.decide(store, config, "c2", now, extractor, client))
             val unasked = ModelClient(NoNetwork, null, store, config, clock, {}, StoryJob.NAME)
             assertEquals(StoryAttach.Decision.New, StoryAttach.decide(store, config, "c2", now, extractor, unasked))
+        }
+    }
+
+    // U-14: what costs no request does not wait behind the slow work. Here the one request of the run, the fast
+    // model's answer on a gray-band cluster, takes longer than the job has, and three clusters stand behind it.
+    // The one at similarity joins its story and the lone Tier 3 report is held, although the loop never reaches
+    // them. The fourth is a lone report in the gray band, before the run and after it: only the fast model can say
+    // whether it joins, so it is neither held nor joined and waits for its turn.
+    @Test
+    fun whatCostsNoRequestDoesNotWaitBehindTheSlowWork() {
+        migratedStore().use { store ->
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.article("g1", "Estonia approves rules on pay gaps", "b.example", "TIER_2", gray)
+            store.passed("c-gray", "g1")
+            store.article("l1", "Lisbon tram line reopens after repairs", "c.example", "TIER_3", far)
+            store.passed("c-lone", "l1")
+            store.article("n1", "Estonia's parliament approves pay law", "d.example", "TIER_2", near)
+            store.passed("c-near", "n1")
+            store.article("z1", "Estonia pay gap rules approved, blog says", "e.example", "TIER_3", aside)
+            store.passed("c-zgray", "z1")
+            val all = listOf("c-gray", "c-lone", "c-near", "c-zgray")
+            assertEquals(all, StoryJob.waiting(store, config, now))
+            assertEquals(
+                listOf(null, StoryAttach.Decision.New, StoryAttach.Decision.Attach("st-1", false), null),
+                all.map { StoryAttach.free(store, config, it, now, extractor) },
+            )
+            val net = FakeTransport { call ->
+                if (call.url != ModelClient.CHAT_URL) throw AssertionError("no fetch was expected: ${call.url}")
+                clock.instant = clock.instant.plus(Duration.ofMinutes(13))
+                completion("{\"same_event_story_id\": \"st-1\", \"reason\": \"The same vote.\"}")
+            }
+            val record = run(store, net)
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(
+                "counts ${record.counts}", listOf(4L, 2L, 1L, 1L, 1L),
+                listOf("waiting", "attached", "corroboration_holds", "still_waiting", "requests").map { record.counts[it] },
+            )
+            assertEquals(listOf("st-1", null, "st-1", null), all.map { store.string("SELECT story_id FROM event_cluster WHERE id = ?", it) })
+            assertEquals(listOf("c-lone"), store.query("SELECT cluster_id FROM review_task WHERE kind = 'CORROBORATION' AND status = 'OPEN'") { it.getString(1) })
+            assertEquals(listOf("c-zgray"), StoryJob.waiting(store, config, now))
+            assertEquals(null, StoryAttach.free(store, config, "c-zgray", now, extractor))
         }
     }
 

@@ -228,6 +228,43 @@ refuse, written from the checks themselves: both word lists in full with what to
 every number and every name has to stand in SOURCES, the lengths, the lists and the quote. Staging writes with
 it; production moves only on the owner's word. What is measured is the share of drafts that pass every check.
 
+## The second merge prompt's pairs, labelled blind
+
+The owner's fourth answer. Two labelers each read the 329 pairs of both merge sets and said, for each, whether
+the two clusters are one event and which side, if either, only reports the thing as still to come. They worked
+from the headlines and the owner's three statements, apart from each other, and used 0.34M tokens.
+
+They agreed on "one event" for 328 of the 329 and on the lead-up side for all of them. Three pairs have a
+lead-up side, one of them the owner's own example. Seven rows were not taken as labelled: one where the two
+disagree, two where both differ from the first set's label, one that is a round-up to one labeler and a lead-up
+to the other, and three round-ups that keep the label "different" by the judge's rule.
+
+One of those rows is my doing. The brief carried a sentence close to the prompt's own wording, "a later
+development that is not the outcome the other cluster was waiting for", and both labelers' reasons for one pair
+repeat it. That pair is left out, and a brief now carries the owner's words and no sentence of a prompt's.
+
+## The first runs after the morning's pushes
+
+**Production merged for the first time** at 06:10 UTC: 26 merges from 60 pairs asked, 31 kept apart. Read by
+their headlines all 26 are one event, and nine of them join fragments of the India–EU deal. I had written that
+those fragments would mostly not be asked in time; they were asked first, because pairs with a cluster the gate
+has not read go ahead of the rest.
+
+**A second story was re-written**, on its third try: the Maryland emergency story became "AI cyberattacks
+disrupt state services across more than two dozen states".
+
+**The story job's new count did less than its dry run showed.** A fake network answers at once, so the dry run
+settled 34 of 43 waiting clusters. In production the two re-writes and one cluster used the twelve minutes, and
+51 clusters still wait. The count rule is right as far as it goes; what holds the cheap clusters back is that
+the job reaches them only after the slow ones ahead of them.
+
+**Staging gated by v4**: 6 of 120 live clusters passed and 21 were marked "not yet". **Staging wrote with story
+prompt v3**: six drafts, one passed, and "will" is in three of the five refusals although the new passage
+forbids it by name. Six drafts are too few to judge by.
+
+**Production gates by v4** from its next run. All 77 clusters that gate v3 passed and nobody wrote up stand
+within the first 110 the gate reads, so v4 reads them again in a run or two.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
@@ -239,3 +276,5 @@ it; production moves only on the owner's word. What is measured is the share of 
   on the changed code. Seven no longer applied as written: five were written again for the new code and seen
   to fail, and two had already been replaced by the review's cases.
 - Workflows this arc: seven runs, fourteen agents, about 3.3M tokens.
+- Workflows since U-14: one run, two labelers, 0.34M tokens (0.45M approved). This arc in all: eight runs,
+  sixteen agents, about 3.7M tokens.
