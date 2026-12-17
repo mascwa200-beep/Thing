@@ -725,6 +725,8 @@ The owner answered at about 21:19 UTC, against the recommendation: "Same event".
 - To watch: a round-up that survives grows with each story it takes in; a digest of unrelated stories must not
   chain them. `largest_merged` is the count to read.
 - The third prompt is also to show the judge each side's outlets and article addresses.
+- The owner, shown the two plain pairs: "Relabel the two". `merge-v3` and `merge-live-v3` (`fff0bf8`) are the second
+  prompt's sets with p144 and L207 relabelled "one event", fixed before the third prompt is written. 405 tests.
 
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
@@ -748,8 +750,8 @@ The owner answered at about 21:19 UTC, against the recommendation: "Same event".
 - Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
   second merge prompt, 6 for the held acts' pairs, 5 for the attributed "will", 1 for production's story
   prompt, 9 for the number check, 1 for production's held-first switch, 8 for the questions after the slow work, 9 for the page text, 4 for the answer that cannot be finished, 7 for the
-  retry that thinks less, 9 for the story job's minutes, 7 for the eight clusters a run. Since U-13: 192.
-  Engine tests: 404.
+  retry that thinks less, 9 for the story job's minutes, 7 for the eight clusters a run, 3 for the third merge
+  prompt's sets. Since U-13: 195. Engine tests: 405.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.

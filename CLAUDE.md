@@ -446,7 +446,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       **Staging's judge is `prompt.merge.v2`** (DEV-22), six pairs a request: golden 0.99/0.94, and 1.00/0.91
       at 114 of 176 on the live set. Live, 56 of its 60 merges are one event; 4 of the 18 lead-up sides it
       named are right. **A round-up is the same event as a story in it (U-20).** Both shipped prompts say
-      the opposite, so it takes `prompt.merge.v3`, with the golden rows it changes relabelled first.
+      the opposite, so it takes `prompt.merge.v3`; its sets (`merge-v3`, `merge-live-v3`) hold the owner's two rows.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart: v2 ended in production at 8 of 53 drafts; v3 stands at 9 of 29 there and 6 of 25 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
