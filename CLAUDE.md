@@ -363,6 +363,16 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     usable, or the day's ceiling used up (before the run or during it) reads DEGRADED.
   - **A candidate definition is scored, not deployed** (DEV-18). `golden.also_definitions` names it on staging,
     and no profile gates by it until the owner's word. Every shipped gate prompt's text is pinned by its digest.
+  - **A story is re-written when the act arrives** (§9.3 step 4, PIP-07, DEV-19). It is due when its text rests
+    on no pass of a gate that requires the act and such a gate has passed one of its clusters. The re-write is
+    made from what joined after the story was written, with the writer and checks of a new story. What it
+    replaces is kept (`story_revision`), and each changed tag writes a `tag_event` (DAT-05). Once a story, two a
+    run.
+  - **A fault of form does not lose a story** (DEV-19, a deviation from §14.13 the owner approved). On the retry
+    a faulty quote or cover line is dropped. A draft refused for a length or a count alone is tried again at the
+    next three runs. Facts are as strict as ever.
+  - **A schema change is a side table, never a column.** SQLite's DROP COLUMN does not give back a table's exact
+    text, and every migration's down has to restore the schema exactly (ARC-18).
   - **Merging clusters (DEV-15, staging only).** Nothing merges without the fast model's answer, and a
     "different" stands. A cluster with a story never merges. The gate reads a merged cluster again before a
     story is written from it, and every merge logs the articles it moved.
@@ -424,7 +434,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
         story said the India–EU deal was signed), fragments are held as single sources, and the writer's drafts
         fail checks of form. U-13's order of work:
         - A: a story is re-written when the act arrives (§9.3 step 4, PIP-07; migration V11, tag events, and
-          DEV-19 for faults of form);
+          DEV-19 for faults of form). **Shipped 12-17.** Not covered: reports that join a story's own first
+          cluster, and PIP-07's wider "material change";
         - B: the lead-up guard (V12: lead-up reports recorded article by article), read by one reviewer before
           its push;
         - C: production merges under the first merge prompt;
@@ -478,6 +489,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
+- **2026-12-17** — World State U-13: production's first runs on gate v3 showed acts lost at the story stage; the
+  owner's four answers; the gate's labels are the owner's; a story is re-written when the act arrives (DEV-19).
+  Detail in `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3 (precision 0.93, recall 0.56), the cluster merge, the
   evidence prefilter and the not-yet story rule; a withdrawn model in the morning and a silent one at midday;
   then production moved to gate v3 on the owner's word, after a review that held merging back. Detail in
