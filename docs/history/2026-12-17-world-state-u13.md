@@ -350,6 +350,29 @@ read, and for the owner's word.
 **What it cannot do.** A judge that calls a lead-up and its outcome one event and names no side merges them
 with nothing recorded. Only two golden pairs carry a labelled side, so the side is read by hand, not scored.
 
+## Production's first run on gate v4
+
+07:39 to 08:09 UTC, on the engine with the story job's two passes and the new refusal text.
+
+- **The gate.** Of 73 clusters read for the first time, none passed. Of 37 of gate v3's passes read again, v4
+  kept 25 and dropped 12: commentary on a deal already signed, an opinion piece, a company's own announcement,
+  state orders of narrow reach. The golden sets had said v4 passes about a third more than v3. Here it was the
+  stricter gate. One run is too few to say.
+- **The story job** found 13 clusters waiting and left none: 7 joined a story and 6 were held as single
+  sources, in eight minutes. The fix works. But **no story was written**: nothing that waited had sources
+  enough for the writer.
+- **Both re-writes were refused twice**, each time with "will" in a sentence the first refusal had given back.
+  Both sentences report what someone said is to come. The specification's list forbids the word about future
+  events in every text the engine produces, so the check is right by the letter, and the writer does not keep
+  to it. The new refusal text did not move these two.
+- **Merging:** 29 merges, all one event by their headlines.
+
+**Where acts wait now.** 15 of the 25 passes are held as a single Tier 3 source. Across production, 111 passed
+clusters are held that way, and for 79 of them the merge job has already found a nearby cluster and holds the
+question for the judge, far down a queue of 2,471 of which a run asks 60. A "same" there gives a held act its
+second source. Asking those pairs first is put to the owner: which pairs the judge is asked first is the
+owner's to settle.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,

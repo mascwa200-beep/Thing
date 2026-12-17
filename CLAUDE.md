@@ -451,10 +451,15 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - The writer is the narrow place (the faults: a number or a name not in the sources, a length, a
+    - The writer is a narrow place (the faults: a number or a name not in the sources, a length, a
       forbidden word). Fragments still make duplicate stories, and the attach judge has no golden set.
-    - Still the owner's to settle: the pass band; which pairs the merge judge is asked first and how many a
-      run; whether a piece about two deals is the same event as one of them (the round-up rule says no); a
+    - **The other narrow place is §9.4's single-source hold.** In production's first run on gate v4, 15 of the
+      25 passes were held for want of a second source and no story was written. 79 held clusters have a
+      partner's question waiting for the merge judge, far down a queue of 2,471. Asking those first is put to
+      the owner (12-17).
+    - Still the owner's to settle: the pass band; which pairs the merge judge is asked first (proposed: the
+      pairs of a held act) and how many a run; whether a draft whose only fault is a forbidden word is tried
+      again at the next three runs, as one with a length fault is; whether a piece about two deals is the same event as one of them (the round-up rule says no); a
       golden set for the attach judge; PIP-07's wider "material change" re-write.
     - After that: the story golden sets and P2.7.
 
