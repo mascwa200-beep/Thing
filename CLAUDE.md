@@ -418,38 +418,32 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
-    - **Scores on Nemotron 3.5 Super VL** (targets: precision 0.80, recall 0.70). Gate v3: 0.80 and 0.55 on the
-      owner's 200, 0.81 and 0.46 on the 96 fresh clusters. Gate v4: 0.80 and 0.73 (its wording had those rows
-      in view), 0.88 and 0.50. The model matters as much as the prompt (DEV-14), so a golden set is answered
-      only by the model it is named for. Re-score with `tools/worldstate/score_gate_golden.py <state.db>`, and
-      read any period's verdicts with `tools/worldstate/gate_verdicts.py <state.db> <since> [prompt]`.
-    - **Models (DEV-16).** `owner.json` names two models that answer, each behind the other: Nemotron 3.5
-      Super VL for the fast tier (the gate, the merge judge, the attach judge) and Nemotron Ultra for the main
-      tier (stories). Staging names no model of its own unless one is on trial. Its
-      `golden.also_definitions` names what is scored beside the deployed gate (now `"u11"`). The account
-      allows 1,000 free requests a day: production's ceiling is 600 and staging's 400 (a test holds the sum).
-      ⚠️ A staging run after its ceiling does no model work and reads DEGRADED; the count resets at 00:00 UTC.
-    - Production starts about every 70 to 90 minutes: the chain's 55-minute timer starts when a run ends, and
-      a run takes about 35 minutes. The timer is the owner's setting.
-    - **Merging (DEV-15) runs on staging and, since 12-17, in production** (six batches of ten pairs a run).
-      The judge's golden score is precision 0.99 and recall 0.91 on 153 pairs; production's first 55 merges
-      held one wrong one. About 2,400 pairs wait and a run asks about 60, so the queue is not expected to
-      empty. ⚠️ Staging cannot show the split rate after merging (41 of 100 before;
-      `tools/worldstate/split_check.py`): only an environment that runs every hour keeps pace.
+    - **Scores on Nemotron 3.5 Super VL** (targets 0.80 and 0.70). Gate v3: 0.80 and 0.55 on the owner's 200,
+      0.81 and 0.46 on the 96 fresh clusters. Gate v4: 0.80 and 0.73 (its wording had those rows in view),
+      0.88 and 0.50. A golden set is answered only by the model it is named for (DEV-14). Tools:
+      `tools/worldstate/score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
+    - **Models (DEV-16).** `owner.json` names two that answer, each behind the other: Nemotron 3.5 Super VL
+      (fast tier: gate, merge judge, attach judge) and Nemotron Ultra (main tier: stories). Staging names a
+      model of its own only for a trial; its `golden.also_definitions` (now `"u11"`) is scored beside the
+      deployed gate. Of the account's 1,000 free requests a day production's ceiling is 600 and staging's 400
+      (a test holds the sum). ⚠️ A staging run past its ceiling does no model work and reads DEGRADED; the
+      count resets at 00:00 UTC.
+    - Production starts about every 70 to 90 minutes: the chain's 55-minute timer (the owner's setting)
+      starts when a run ends, and a run takes about 35 minutes.
+    - **Merging (DEV-15)** runs on staging and, since 12-17, in production (six batches of ten pairs a run;
+      golden 0.99 and 0.91 on 153 pairs; 1 wrong and 2 doubtful in production's first 88). About 2,400 pairs
+      wait and a run asks 60. ⚠️ Staging cannot show the split rate (41 of 100 before;
+      `tools/worldstate/split_check.py`): only hourly runs keep pace.
       ⚠️ **Read a merge by its outlets as well as its headlines.** A statistic's headline does not name its
-      country: Ghana's producer prices were joined to the United States' three times on 12-17, and two of
-      those were first read as one event. No tool takes a merge apart yet.
-      **Staging's judge is `prompt.merge.v2` since 12-17** (DEV-22; `pipeline.merge_prompt`), at six pairs a
-      request because the model thinks longer under it. Production's is v1 until the owner says otherwise.
-    - **Shipped 12-17** (U-13, U-14; DEV-17 to DEV-21; the plan is U-14's row in `DECISIONS.md`):
-      - a story is re-written when the act arrives (DEV-19), and the lead-up guard (DEV-20, V12);
-      - the story job's five a run are the clusters given to the writer, and what needs no model does not
-        wait its turn: joins at similarity come before the slow work, single-source holds after it;
-      - `prompt.story.v3` (DEV-21: v2 plus what the checks refuse) **on staging** (`pipeline.story_prompt`).
-        Its measure is the share of drafts that pass every check: 4 of 16 in its first four runs, against
-        v2's 5 of 27. Production moves only on the owner's word;
-      - a refused word comes back with its sentence and with what to write instead (the check is unchanged).
-        Count first drafts and retries apart: only retries can gain from it.
+      country: Ghana's producer prices were joined to the United States' three times on 12-17. No tool
+      takes a merge apart yet.
+      **Staging's judge is `prompt.merge.v2`** (DEV-22; `pipeline.merge_prompt`), at six pairs a request
+      because the model thinks longer under it. Production's is v1 until the owner says otherwise.
+    - **Shipped 12-17** (U-13 to U-15; DEV-17 to DEV-22; detail in `DECISIONS.md` and the day's history): the
+      re-write when the act arrives (DEV-19); the lead-up guard (DEV-20, V12); the story job's count and its
+      two passes that ask nothing (joins before the slow work, single-source holds after it); a refused word
+      comes back with its sentence. `prompt.story.v3` (DEV-21) is **on staging** (`pipeline.story_prompt`):
+      4 of 16 drafts passed in four runs. Count first drafts and retries apart.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
       12-17 21:30 UTC). For the second merge prompt: staging's scores on `merge-v2` and `merge-live-v2`
       (targets 0.95 and 0.70; the side is read, not scored) and every merge that names a side (two live
