@@ -551,8 +551,44 @@ object Migrations {
         ),
     )
 
+    /**
+     * U-13 (DEV-20): the reports of a lead-up, article by article. When the gate calls a cluster "not yet", every
+     * article the cluster holds then reported only that something was coming, and a story is built from the others
+     * ([StoryJob.actOnly]). The mark belongs to the article, so it goes wherever a merge takes the article. The one
+     * time per cluster it replaces ([gate_not_yet] and the verdict's time) was lost when the cluster was merged
+     * away, and could not say which of a merged cluster's articles reported the act.
+     *
+     * The step fills it from the marks that exist: each article that was in a cluster when the gate called it
+     * "not yet". An article that a merge brought in after that verdict was not there to be read, and is left out.
+     * `source` says who called it a lead-up: the gate, or (with the second merge prompt) the merge judge.
+     */
+    private val V12 = Migration(
+        version = 12,
+        name = "lead_up_report",
+        up = listOf(
+            """
+            CREATE TABLE lead_up_report (
+              source_article_id TEXT PRIMARY KEY REFERENCES source_article(id) ON DELETE CASCADE,
+              marked_at         TEXT NOT NULL,
+              source            TEXT NOT NULL CHECK (source IN ('GATE','JUDGE'))
+            )
+            """,
+            """
+            INSERT INTO lead_up_report (source_article_id, marked_at, source)
+            SELECT m.source_article_id, MIN(g.at), 'GATE'
+            FROM gate_verdict g JOIN gate_not_yet n ON n.verdict_id = g.id
+                 JOIN cluster_member m ON m.cluster_id = g.cluster_id AND m.joined_at <= g.at
+            WHERE NOT EXISTS (SELECT 1 FROM cluster_merge_member mm JOIN cluster_merge x ON x.id = mm.merge_id
+                              WHERE mm.source_article_id = m.source_article_id AND mm.moved = 1
+                                AND x.survivor_id = g.cluster_id AND x.at > g.at)
+            GROUP BY m.source_article_id
+            """,
+        ),
+        down = listOf("DROP TABLE lead_up_report"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12)
 
     val LATEST: Int get() = ALL.last().version
 

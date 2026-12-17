@@ -101,6 +101,57 @@ class StoreTest {
         }
     }
 
+    // V12 (DEV-20): the step records, for every "not yet" that exists, the articles the cluster held then. An article
+    // that joined later is not recorded, nor is one that a merge brought in after that verdict: it was not there to
+    // be read. A later "not yet" records what was there by then, and the first record of an article stands.
+    @Test
+    fun theLeadUpStepRecordsTheArticlesOfEveryNotYet() {
+        Store.inMemory().use { store ->
+            Migrations.migrate(store, 11)
+            fun article(id: String, cluster: String, joined: String) {
+                store.insertArticle(id, "Title of $id", "$id.example", "2026-12-16T08:00:00Z")
+                store.insertMember(cluster, id, "SIMILAR", joined)
+            }
+            fun verdict(cluster: String, at: String, notYet: Boolean) {
+                store.execute(
+                    "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                        "VALUES (?, ?, 1, 0, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, 'prompt.gate.v3', 'm:free')",
+                    cluster, at,
+                )
+                if (notYet) store.execute("INSERT INTO gate_not_yet (verdict_id) VALUES (last_insert_rowid())")
+            }
+            store.insertCluster("c", "2026-12-16T09:00:00Z", "2026-12-16T16:00:00Z")
+            store.insertCluster("d", "2026-12-16T09:00:00Z", "2026-12-16T16:00:00Z")
+            article("a1", "c", "2026-12-16T10:00:00Z")
+            article("a2", "c", "2026-12-16T11:00:00Z")
+            article("a3", "c", "2026-12-16T13:00:00Z")
+            // a4 joined another cluster at 09:00, and a merge at 14:00 brought it into c.
+            article("a4", "c", "2026-12-16T09:00:00Z")
+            store.execute(
+                "INSERT INTO cluster_merge (absorbed_id, survivor_id, at, similarity, members, absorbed_first_seen_at, absorbed_last_seen_at, prompt, model, reason) " +
+                    "VALUES ('gone', 'c', '2026-12-16T14:00:00Z', 0.7, 1, '2026-12-16T09:00:00Z', '2026-12-16T09:00:00Z', 'prompt.merge.v1', 'm:free', 'r')",
+            )
+            store.execute("INSERT INTO cluster_merge_member (merge_id, source_article_id, moved, was_independent) VALUES (last_insert_rowid(), 'a4', 1, 1)")
+            // In d, a plain rejection: nothing was called a lead-up.
+            article("b1", "d", "2026-12-16T10:00:00Z")
+            verdict("c", "2026-12-16T12:00:00Z", notYet = true)
+            verdict("d", "2026-12-16T12:00:00Z", notYet = false)
+            fun records() = store.query("SELECT source_article_id, marked_at, source FROM lead_up_report ORDER BY 1") {
+                Triple(it.getString(1), it.getString(2), it.getString(3))
+            }
+            Migrations.migrate(store)
+            assertEquals(listOf(Triple("a1", "2026-12-16T12:00:00Z", "GATE"), Triple("a2", "2026-12-16T12:00:00Z", "GATE")), records())
+            // The same file, had the gate said "not yet" again at 15:00: a3 and a4 were there by then.
+            Migrations.migrate(store, 11)
+            verdict("c", "2026-12-16T15:00:00Z", notYet = true)
+            Migrations.migrate(store)
+            assertEquals(
+                listOf("a1" to "2026-12-16T12:00:00Z", "a2" to "2026-12-16T12:00:00Z", "a3" to "2026-12-16T15:00:00Z", "a4" to "2026-12-16T15:00:00Z"),
+                records().map { it.first to it.second },
+            )
+        }
+    }
+
     @Test
     fun aFileFromANewerEngineIsRefusedNotTouched() {
         Store.inMemory().use { store ->

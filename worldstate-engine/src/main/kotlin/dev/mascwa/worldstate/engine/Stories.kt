@@ -101,6 +101,14 @@ class StoryJob(
                 is Answer.Failed -> {
                     if (waitsForTheNextRun(answer)) {
                         context.log("story: the re-write of ${due.storyId} waits for the next run: ${answer.reason}")
+                        // When no model answered, that may be this request alone. The re-writes end for this
+                        // run and this one takes its turn again after the others, but the waiting clusters are
+                        // still taken up: one re-write must not keep every new story out, run after run. If no
+                        // model answers them either, the job ends there, as it always did.
+                        if (answer.reason.startsWith(ModelClient.NO_ANSWER)) {
+                            StoryRewrite.unanswered(store, due.storyId, reports.size, answer.reason, now)
+                            break
+                        }
                         stopped = true
                     } else {
                         StoryRewrite.refused(store, due.storyId, reports.size, answer.reason, now)
@@ -120,9 +128,10 @@ class StoryJob(
                 counts.merge("attached", 1L) { a, b -> a + b }
                 continue
             }
-            // U-11: after a "not yet", the story is built from what joined the cluster after that verdict.
-            val since = actSince(store, cluster)
-            val members = members(store, cluster, since)
+            // U-11, U-13: where the gate has called some of the cluster's articles reports of a lead-up, the story
+            // is built from the others, which report the act.
+            val act = actOnly(store, cluster)
+            val members = members(store, cluster, act)
             // What a hold records, and what [waiting] compares when it asks whether a held cluster has grown: the
             // whole cluster. After a "not yet", `members` is only the act's reports, and a hold that recorded their
             // number would find the cluster "grown" at once and take it up again every run.
@@ -135,7 +144,7 @@ class StoryJob(
             }
             // U-10: under the owner's definition the gate's kind travels with the cluster and can fix its role.
             val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
-            val written = write(context, client, fetch, extractor, prompt, Fetcher.choose(store, cluster, MAX_ARTICLES, since), gateKind, notStory = null, now = now)
+            val written = write(context, client, fetch, extractor, prompt, Fetcher.choose(store, cluster, MAX_ARTICLES, act), gateKind, notStory = null, now = now)
             when (val answer = written.answer) {
                 is Answer.Ok -> {
                     val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
@@ -184,9 +193,15 @@ class StoryJob(
         val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000), gateKind)
         val sourceTexts = sources.flatMap { listOfNotNull(it.title, it.text) }
         val reading = Context(sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind)
-        var drafts = 0
-        val answer = client.ask(prompt, input) { o -> read(o, reading, dropOptional = ++drafts >= 2) }
-        return Written(answer, limited, reading.formOnly)
+        // The retry is the second request, whether or not the first answer could be read as a draft. And a hold is
+        // of form only when the draft refused last was: an answer that was no draft at all is not a fault of form.
+        var lastRead = 0
+        val answer = client.askCounted(prompt, input) { o, attempt ->
+            lastRead = attempt
+            read(o, reading, dropOptional = attempt >= 2)
+        }
+        val formOnly = answer is Answer.Failed && answer.attempts == lastRead && reading.formOnly
+        return Written(answer, limited, formOnly)
     }
 
     class Member(val articleId: String, val tier: String, val independent: Boolean, val opinion: Boolean)
@@ -216,8 +231,8 @@ class StoryJob(
          * the next run, and so does everything after it, rather than spend requests that will not be answered.
          */
         fun waitsForTheNextRun(answer: Answer.Failed): Boolean =
-            answer.attempts == 0 || answer.reason.startsWith("Today's ceiling") || answer.reason.startsWith("No model answered") ||
-                answer.reason.startsWith("OpenRouter refused the key")
+            answer.attempts == 0 || answer.reason.startsWith("Today's ceiling") || answer.reason.startsWith(ModelClient.NO_ANSWER) ||
+                answer.reason.startsWith(ModelClient.NONE_SERVED) || answer.reason.startsWith("OpenRouter refused the key")
 
         val PROMPT = Prompt(
             id = "story", version = 1, tier = Tier.MAIN, maxTokens = 8000, reasoning = "medium",
@@ -378,34 +393,38 @@ class StoryJob(
             }.filterNotNull()
         }
 
+        /** SQL: the member `m` is not recorded as a report of a lead-up (`lead_up_report`, V12). */
+        const val NOT_A_LEAD_UP = "NOT EXISTS (SELECT 1 FROM lead_up_report l WHERE l.source_article_id = m.source_article_id)"
+
         /**
-         * U-11 (DEV-14): when the gate once rejected this cluster as "not yet", the time of the newest such
-         * verdict. What joined the cluster after it is what the gate then passed: the reports of the act itself.
-         * The story is theirs. It is dated from them and fetched from them, and §9.4 counts only them, so an
-         * outlet that reported only the lead-up does not corroborate the act.
+         * U-11 and U-13 (DEV-14, DEV-20): whether the cluster's story rests on part of the cluster only. When the
+         * gate calls a cluster "not yet", every article it holds then is recorded as a report of the lead-up
+         * ([GateJob]). What joins afterwards is what the gate then passes: the reports of the act itself. The
+         * story is theirs. It is dated from them and fetched from them, and §9.4 counts only them, so an outlet
+         * that reported only the lead-up does not corroborate the act.
          *
-         * Null when no verdict of the cluster carries the mark, which is always so outside U-11, or when nothing
-         * joined after it. Then the whole cluster stands, as before.
+         * The record is each article's own, so this holds through a merge in either direction: the lead-up's
+         * articles stay the lead-up's whichever cluster survives. Until DEV-20 it was one time per cluster, the
+         * newest "not yet" verdict's, which a merge lost with the absorbed cluster's verdicts.
+         *
+         * False when no article of the cluster is so recorded, which is always so before U-11, and when every one
+         * is. Then the whole cluster stands, as before.
          */
-        fun actSince(store: Store, cluster: String): String? {
-            val since = store.string(
-                """
-                SELECT g.at FROM gate_verdict g
-                WHERE g.cluster_id = ? AND EXISTS (SELECT 1 FROM gate_not_yet n WHERE n.verdict_id = g.id)
-                ORDER BY g.at DESC, g.id DESC LIMIT 1
-                """,
+        fun actOnly(store: Store, cluster: String): Boolean {
+            val (all, leadUps) = store.query(
+                "SELECT COUNT(*), COALESCE(SUM(CASE WHEN $NOT_A_LEAD_UP THEN 0 ELSE 1 END), 0) FROM cluster_member m WHERE m.cluster_id = ?",
                 cluster,
-            ) ?: return null
-            return since.takeIf { store.long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ? AND joined_at > ?", cluster, it) > 0 }
+            ) { it.getInt(1) to it.getInt(2) }.single()
+            return leadUps in 1 until all
         }
 
         /**
-         * The articles a cluster's story rests on. With [since] (see [actSince]) they are the ones that joined
-         * after it, and independence (§9.3 step 5) is counted among them alone, in the order they joined: an
+         * The articles a cluster's story rests on. With [actOnly] they are the ones not recorded as reports of a
+         * lead-up, and independence (§9.3 step 5) is counted among them alone, in the order they joined: an
          * outlet whose lead-up report made it a source of the cluster is a source again when it reports the act.
          */
-        fun members(store: Store, cluster: String, since: String? = actSince(store, cluster)): List<Member> {
-            if (since == null) {
+        fun members(store: Store, cluster: String, actOnly: Boolean = actOnly(store, cluster)): List<Member> {
+            if (!actOnly) {
                 return store.query(
                     """
                     SELECT a.id, a.tier, m.is_independent, a.is_opinion
@@ -419,9 +438,9 @@ class StoryJob(
                 """
                 SELECT a.id, a.tier, a.is_opinion, m.rule, a.outlet_domain, a.wire_attribution, COALESCE(a.published_at, a.fetched_at) AS at
                 FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
-                WHERE m.cluster_id = ? AND m.joined_at > ? ORDER BY m.joined_at, m.is_independent DESC, at, a.id
+                WHERE m.cluster_id = ? AND $NOT_A_LEAD_UP ORDER BY m.joined_at, m.is_independent DESC, at, a.id
                 """,
-                cluster, since,
+                cluster,
             ) { r ->
                 val item = Item(r.getString(1), Utc.parse(r.getString(7)), r.getString(5), r.getString(6), null, null, emptySet())
                 val independent = Clusterer.independent(item, JoinRule.valueOf(r.getString(4)), held)
@@ -643,13 +662,13 @@ class StoryJob(
                 val crawl = p.crawl
                 // First reported when the first of its own articles was: after a "not yet", the act's first report,
                 // not the first word that it was coming. A story dated from the lead-up ranks as old news.
-                val since = actSince(store, cluster)
+                val act = actOnly(store, cluster)
                 val first = store.string(
                     """
                     SELECT MIN(COALESCE(a.published_at, a.fetched_at)) FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
-                    WHERE m.cluster_id = ? AND (? IS NULL OR m.joined_at > ?)
+                    WHERE m.cluster_id = ? AND (? = 0 OR $NOT_A_LEAD_UP)
                     """,
-                    cluster, since, since,
+                    cluster, act,
                 ) ?: Utc.format(now)
                 val id = storyId(cluster)
                 store.execute(

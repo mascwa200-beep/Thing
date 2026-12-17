@@ -21,7 +21,7 @@ import java.util.Locale
  *   it was written under an earlier gate), and such a gate has since passed one of its clusters. "Something has to
  *   have happened" is that gate's rule (U-11), so its pass on a cluster of the story is the material fact.
  * - **From what.** The reports the story has not read: the articles that joined those clusters after the story was
- *   written and, where the gate had called a cluster "not yet", after that verdict ([StoryJob.actSince]). They
+ *   written, without those the gate has recorded as reports of a lead-up ([StoryJob.actOnly], DEV-20). They
  *   become the story's sources, its date and §9.4's count. What the story rested on before stops counting, because
  *   an outlet that reported only that something was coming does not corroborate that it happened.
  * - **How.** The writer and every check of a new story ([StoryJob]), saved over the same story: the same id,
@@ -41,7 +41,12 @@ object StoryRewrite {
 
     const val REASON = "Re-written from the reports of the act (§9.3 step 4, PIP-07)."
 
-    /** How often a refused re-write is tried before it waits for further reports. */
+    /**
+     * How often a refused re-write is tried before it waits for further reports. After that it is tried once more
+     * each time the reports of the act have doubled since its last refusal, as the gate reads a rejected cluster
+     * again when it has doubled (DEV-17). One more report is not a reason: a story that gains an article a run
+     * would be asked about at every run.
+     */
     const val MAX_TRIES = 3
 
     /** `pipeline.rewrites_per_run`: at most this many a run, before the story job takes up waiting clusters. */
@@ -60,8 +65,10 @@ object StoryRewrite {
     class Report(val member: StoryJob.Member, val at: String)
 
     /**
-     * The stories to re-write, the one with the newest report first. Empty wherever the deployed gate does not
-     * require the act: under those definitions a lead-up is a story in its own right.
+     * The stories to re-write, in the order they take their turn: one never tried before one that was, then the
+     * one whose last try is longest ago, and among equals the one with the newest report. A story the checks keep
+     * refusing, or one no model answers for, therefore cannot keep the others out. Empty wherever the deployed
+     * gate does not require the act: under those definitions a lead-up is a story in its own right.
      */
     fun due(store: Store, config: EffectiveConfig, now: Instant): List<Due> {
         if (!config.gateDefinition().marksNotYet) return emptyList()
@@ -87,37 +94,49 @@ object StoryRewrite {
                 // A re-written story is dated from the first of these reports. Outside the ticker's window it
                 // would be re-written out of sight, so it is left as it is.
                 if (reports.minOf { it.at } < window) return@mapNotNull null
-                val tried = store.query("SELECT tries, reports FROM story_try WHERE story_id = ?", due.storyId) { it.getInt(1) to it.getInt(2) }.firstOrNull()
-                if (tried != null && tried.first >= MAX_TRIES && reports.size <= tried.second) return@mapNotNull null
-                newest to due
+                val tried = store.query("SELECT tries, reports, at FROM story_try WHERE story_id = ?", due.storyId) {
+                    Triple(it.getInt(1), it.getInt(2), it.getString(3))
+                }.firstOrNull()
+                if (tried != null && tried.first >= MAX_TRIES && reports.size < 2 * tried.second) return@mapNotNull null
+                Turn(due, lastTry = tried?.third ?: "", newest = newest)
             }
-            .sortedWith(compareByDescending<Pair<String, Due>> { it.first }.thenBy { it.second.storyId })
-            .map { it.second }
+            .sortedWith(compareBy<Turn> { it.lastTry }.thenByDescending { it.newest }.thenBy { it.due.storyId })
+            .map { it.due }
     }
 
+    /** A due story with what orders it: when it was last tried ("" for never) and its newest report. */
+    private class Turn(val due: Due, val lastTry: String, val newest: String)
+
     /**
-     * The reports of the act among [clusters]: what joined them after the story was written, and after each
-     * cluster's own "not yet". Independence (§9.3 step 5) is counted among these reports alone, in the order they
+     * The reports of the act among [clusters]: what joined them after the story was written, without the articles
+     * recorded as reports of a lead-up wherever the cluster is read for the act alone ([StoryJob.actOnly]), exactly
+     * as a new story reads it. Only in a cluster whose every article is recorded do they stand, as they do for a
+     * new story. A cluster whose other articles all joined before the story was written gives no report: its
+     * recorded lead-ups are not "the reports of the act" for want of others (the review of DEV-20 found a merge
+     * that made them so). Independence (§9.3 step 5) is counted among these reports alone, in the order they
      * joined, as [StoryJob.members] counts it after a "not yet": an outlet that had reported the lead-up is a source
      * again when it reports the act, and two of the story's clusters do not make one outlet two sources.
      */
     fun reports(store: Store, storyId: String, clusters: List<String>): List<Report> {
         val written = store.string("SELECT COALESCE(published_at, updated_at) FROM story WHERE id = ?", storyId) ?: return emptyList()
-        class Row(val id: String, val tier: String, val opinion: Boolean, val rule: JoinRule, val domain: String, val wire: String?, val at: String, val joined: String, val wasIndependent: Boolean)
+        class Row(
+            val id: String, val tier: String, val opinion: Boolean, val rule: JoinRule, val domain: String, val wire: String?, val at: String,
+            val joined: String, val wasIndependent: Boolean, val leadUp: Boolean,
+        )
         val rows = clusters.flatMap { cluster ->
-            val since = listOfNotNull(written, StoryJob.actSince(store, cluster)).max()
-            store.query(
+            val unread = store.query(
                 """
                 SELECT a.id, a.tier, a.is_opinion, m.rule, a.outlet_domain, a.wire_attribution, COALESCE(a.published_at, a.fetched_at),
-                       m.joined_at, m.is_independent
+                       m.joined_at, m.is_independent, CASE WHEN ${StoryJob.NOT_A_LEAD_UP} THEN 0 ELSE 1 END
                 FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
                 WHERE m.cluster_id = ? AND m.joined_at > ?
                 """,
-                cluster, since,
+                cluster, written,
             ) { r ->
                 Row(r.getString(1), r.getString(2), r.getInt(3) == 1, JoinRule.valueOf(r.getString(4)), r.getString(5), r.getString(6),
-                    r.getString(7), r.getString(8), r.getInt(9) == 1)
+                    r.getString(7), r.getString(8), r.getInt(9) == 1, r.getInt(10) == 1)
             }
+            if (StoryJob.actOnly(store, cluster)) unread.filter { !it.leadUp } else unread
         }.distinctBy { it.id }.sortedWith(compareBy<Row>({ it.joined }, { !it.wasIndependent }, { it.at }, { it.id }))
         val held = ArrayList<Item>()
         return rows.map { r ->
@@ -145,7 +164,25 @@ object StoryRewrite {
         unconfirmed: Boolean, big: Boolean, limited: Boolean, model: String, now: Instant, promptName: String,
     ) {
         store.transaction {
-            // What the re-write replaces, as it stood: every column of the story, and its sources.
+            // What the re-write replaces, as it stood: every column of the story, its players and affected groups
+            // (the side tables the re-write empties below), and its sources.
+            fun rows(table: String) = buildJsonArray {
+                store.query("SELECT * FROM $table WHERE story_id = ? ORDER BY 1, 2", storyId) { r ->
+                    val meta = r.metaData
+                    buildJsonObject {
+                        for (i in 1..meta.columnCount) {
+                            if (meta.getColumnName(i) == "story_id") continue
+                            when (val v = r.getObject(i)) {
+                                null -> put(meta.getColumnName(i), JsonNull)
+                                is Number -> put(meta.getColumnName(i), v)
+                                else -> put(meta.getColumnName(i), v.toString())
+                            }
+                        }
+                    }
+                }.forEach { add(it) }
+            }
+            val players = rows("story_player")
+            val groups = rows("story_group")
             val (version, before) = store.query("SELECT * FROM story WHERE id = ?", storyId) { r ->
                 val meta = r.metaData
                 r.getInt("version") to buildJsonObject {
@@ -156,6 +193,8 @@ object StoryRewrite {
                             else -> put(meta.getColumnName(i), v.toString())
                         }
                     }
+                    put("story_player", players)
+                    put("story_group", groups)
                 }
             }.single()
             val sources = buildJsonArray {
@@ -230,6 +269,17 @@ object StoryRewrite {
                 storyId, tries + 1, reports, now, reason.take(1000),
             )
         }
+    }
+
+    /**
+     * A re-write no model answered. Nothing was wrong with a draft, so no try is counted; the time is kept, and
+     * the story takes its turn again after the others ([due]).
+     */
+    fun unanswered(store: Store, storyId: String, reports: Int, reason: String, now: Instant) {
+        store.execute(
+            "INSERT INTO story_try (story_id, tries, reports, at, reason) VALUES (?, 0, ?, ?, ?) ON CONFLICT(story_id) DO UPDATE SET at = excluded.at",
+            storyId, reports, now, reason.take(1000),
+        )
     }
 
     /** `tag_event.new_value` is never null (the specification's table): a tag that a re-write removes reads this. */
