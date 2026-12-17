@@ -11,8 +11,8 @@ import org.junit.Test
 import java.time.Duration
 
 /**
- * How much of its queue the story job takes up in one run (U-14). The five a run are the clusters given to the
- * writer; a cluster that is attached, or held as a single source, uses none of them; and the job's own time
+ * How much of its queue the story job takes up in one run (U-14). A run's number of clusters (eight since U-19)
+ * are the ones given to the writer; a cluster that is attached, or held as a single source, uses none of them; and the job's own time
  * limit ends a run whatever is left. What costs no request does not wait behind the slow work: the joins are made
  * before it and the single-source holds after it ([StoryAttachTest] holds the test of a run that runs out of time).
  */
@@ -31,38 +31,65 @@ class StoryQueueTest : StoryFixtures() {
         "SELECT id FROM event_cluster WHERE story_id IS NULL AND id NOT IN (SELECT cluster_id FROM review_task WHERE status = 'OPEN') ORDER BY id",
     ) { it.getString(1) }
 
-    // Seven passed clusters, each with sources enough to publish. Five are given to the writer and no sixth, and
-    // nothing is asked about the other two: they are first in line at the next run.
+    // Two more passed clusters than a run gives the writer, each with sources enough to publish. The run's number
+    // are given to the writer and no more, and nothing is asked about the other two: they are first in line at the
+    // next run.
     @Test
-    fun theFiveARunAreTheClustersGivenToTheWriter() {
+    fun aRunGivesTheWriterItsNumberOfClustersAndNoMore() {
+        val perRun = StoryJob.perRun(config)
         migratedStore().use { store ->
-            for (n in 1..7) store.passed("c$n", "TIER_1", "TIER_2")
+            val ids = (1..perRun + 2).map { "c%02d".format(it) }
+            for (id in ids) store.passed(id, "TIER_1", "TIER_2")
             val net = network(draft())
             val first = run(store, net)
             assertEquals(first.error, JobStatus.OK, first.status)
-            assertEquals("the first run: ${first.counts}", listOf(7L, 5L, 5L), listOf(first.counts["waiting"], first.counts["written"], first.counts["requests"]))
-            assertEquals(5, asked(net))
-            assertEquals(listOf("c6", "c7"), withoutAStory(store))
+            assertEquals(
+                "the first run: ${first.counts}", listOf(perRun + 2L, perRun.toLong(), perRun.toLong()),
+                listOf(first.counts["waiting"], first.counts["written"], first.counts["requests"]),
+            )
+            assertEquals(perRun, asked(net))
+            assertEquals(ids.takeLast(2), withoutAStory(store))
             val second = run(store, net)
             assertEquals("the second run: ${second.counts}", listOf(2L, 2L), listOf(second.counts["waiting"], second.counts["written"]))
-            assertEquals(7L, store.long("SELECT COUNT(*) FROM story"))
+            assertEquals(perRun + 2L, store.long("SELECT COUNT(*) FROM story"))
         }
     }
 
-    // Four clusters that are a single Tier 3 source each are first in line, and six behind them have sources
-    // enough. The four are held (§9.4) and use none of the five: five of the six are still written in this run.
-    // While five clusters of any outcome ended a run, this run wrote one story.
+    // Four clusters that are a single Tier 3 source each are first in line, and one more than a run's number
+    // behind them have sources enough. The four are held (§9.4) and use none of the run's number: that many are
+    // still written in this run. While any five clusters ended a run, such a run wrote one story.
     @Test
-    fun aClusterHeldAsASingleSourceUsesNoneOfTheFive() {
+    fun aClusterHeldAsASingleSourceUsesNoneOfTheRunsNumber() {
+        val perRun = StoryJob.perRun(config)
         migratedStore().use { store ->
             for (n in 1..4) store.passed("a$n", "TIER_3")
-            for (n in 1..6) store.passed("b$n", "TIER_1", "TIER_2")
+            val ids = (1..perRun + 1).map { "b%02d".format(it) }
+            for (id in ids) store.passed(id, "TIER_1", "TIER_2")
             val record = run(store, network(draft()))
             assertEquals(record.error, JobStatus.OK, record.status)
-            assertEquals("counts ${record.counts}", listOf(10L, 4L, 5L), listOf(record.counts["waiting"], record.counts["corroboration_holds"], record.counts["written"]))
-            assertEquals(listOf("b6"), withoutAStory(store))
+            assertEquals(
+                "counts ${record.counts}", listOf(perRun + 5L, 4L, perRun.toLong()),
+                listOf(record.counts["waiting"], record.counts["corroboration_holds"], record.counts["written"]),
+            )
+            assertEquals(ids.takeLast(1), withoutAStory(store))
             assertEquals(4L, store.long("SELECT COUNT(*) FROM review_task WHERE kind = 'CORROBORATION' AND status = 'OPEN'"))
         }
+    }
+
+    // U-19: the owner raised the clusters a run gives the writer from five to eight, in the file both profiles
+    // share. Unset, a run gives five. Anything that is not a whole number from 1 to 20 is refused when the
+    // configuration is read, which is before a run starts.
+    @Test
+    fun theRunsNumberOfClustersIsTheOwnersAndIsReadStrictly() {
+        assertEquals(listOf(8, 8), listOf("staging", "production").map { StoryJob.perRun(ConfigLoader.load(it)) })
+        assertEquals(20, StoryJob.perRun(stagingWithTestModels(pipeline = mapOf("stories_per_run" to JsonPrimitive(20)))))
+        for (bad in listOf(JsonPrimitive(0), JsonPrimitive(21), JsonPrimitive(-8), JsonPrimitive(8.5), JsonPrimitive("8"), JsonPrimitive(true))) {
+            assertThrows(bad.toString(), ConfigError::class.java) { stagingWithTestModels(pipeline = mapOf("stories_per_run" to bad)) }
+        }
+        val owner = Json.parseToJsonElement(ConfigLoader.resource("owner.json")!!).jsonObject
+        val unset = JsonObject(owner + ("pipeline" to JsonObject(owner.getValue("pipeline").jsonObject - "stories_per_run")))
+        assertEquals(StoryJob.PER_RUN, StoryJob.perRun(ConfigLoader.load("staging", layers("owner.json" to unset.toString()))))
+        assertEquals(5, StoryJob.PER_RUN)
     }
 
     // The job has the minutes the owner's file gives it: 25 (U-18). Here every answer of the writer takes seven. The
@@ -175,19 +202,20 @@ class StoryQueueTest : StoryFixtures() {
 
     // The last pass reads a cluster as the loop does: where the gate has recorded some of its articles as reports
     // of the lead-up, only the others report the act (U-13). Here two Tier 2 outlets reported the lead-up and one
-    // Tier 3 outlet the act, and the cluster stands behind the five given to the writer. It is held as a single
+    // Tier 3 outlet the act, and the cluster stands behind the run's number given to the writer. It is held as a single
     // source, as it would be in its turn.
     @Test
     fun theLastPassCountsOnlyTheReportsOfTheAct() {
         migratedStore().use { store ->
-            for (n in 1..5) store.passed("c$n", "TIER_1", "TIER_2")
+            val perRun = StoryJob.perRun(config)
+            for (n in 1..perRun) store.passed("c%02d".format(n), "TIER_1", "TIER_2")
             store.passed("z", "TIER_2", "TIER_2", "TIER_3")
             for (a in listOf("z-a0", "z-a1")) store.execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) VALUES (?, ?, 'GATE')", a, ago(100))
             assertTrue(StoryJob.actOnly(store, "z"))
             val record = run(store, network(draft()))
             assertEquals(record.error, JobStatus.OK, record.status)
             assertEquals(
-                "counts ${record.counts}", listOf(6L, 5L, 1L, 0L),
+                "counts ${record.counts}", listOf(perRun + 1L, perRun.toLong(), 1L, 0L),
                 listOf("waiting", "written", "corroboration_holds", "still_waiting").map { record.counts[it] },
             )
             assertEquals(listOf("z"), store.query("SELECT cluster_id FROM review_task WHERE kind = 'CORROBORATION' AND status = 'OPEN'") { it.getString(1) })

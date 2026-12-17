@@ -129,12 +129,12 @@ class StoryJob(
             }
         }
 
-        // U-14: the five a run (`pipeline.stories_per_run`) are the clusters given to the writer. One that is
-        // attached to a story, or held as a single source, costs little and uses none of them. Taking five
-        // clusters of any outcome left the queue growing while most of the five never reached the writer (26 of
-        // the first 34 under gate v3). The loop ends before it asks anything about a sixth, so no request is
-        // spent on a cluster that cannot be written in this run.
-        val perRun = setting(config, "stories_per_run", 5)
+        // U-14: a run's number (`pipeline.stories_per_run`: eight since U-19, five before) are the clusters given
+        // to the writer. One that is attached to a story, or held as a single source, costs little and uses none
+        // of them. Taking five clusters of any outcome left the queue growing while most of the five never
+        // reached the writer (26 of the first 34 under gate v3). The loop ends before it asks anything about one
+        // more, so no request is spent on a cluster that cannot be written in this run.
+        val perRun = perRun(config)
         var toWriter = 0
         for (cluster in waiting) {
             if (stopped || context.expired() || toWriter >= perRun) break
@@ -358,6 +358,24 @@ class StoryJob(
         }
 
         const val MAX_ARTICLES = 3
+
+        /** The clusters a run gives the writer where `pipeline.stories_per_run` is not set. */
+        const val PER_RUN = 5
+
+        /** What `pipeline.stories_per_run` may be. Each cluster is a model request, or two with its retry. */
+        val PER_RUN_RANGE = 1..20
+
+        /**
+         * How many clusters a run gives the writer (`pipeline.stories_per_run`; U-14, U-19). The owner raised it
+         * from five to eight when the job got 25 minutes (U-18): with that time a run reached its five, so the
+         * five and not the clock ended a run's writing, and 25 minutes hold about eight drafts. Read strictly,
+         * as [timeout] is.
+         */
+        fun perRun(config: EffectiveConfig): Int {
+            val e = config.at("pipeline", "stories_per_run") ?: return PER_RUN
+            return (e as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it in PER_RUN_RANGE }
+                ?: throw ConfigError("pipeline.stories_per_run must be a whole number from ${PER_RUN_RANGE.first} to ${PER_RUN_RANGE.last}, not $e.")
+        }
 
         /**
          * How many waiting clusters a run puts to the attach judge after its slow work (`pipeline.attach_asks_per_run`).
