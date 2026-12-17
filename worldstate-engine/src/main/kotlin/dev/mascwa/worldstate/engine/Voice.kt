@@ -26,6 +26,26 @@ object Voice {
         "predicts that", "no chance", "can't fail",
     )
 
+    /**
+     * U-16 (DEV-23, the owner: "Allow it when attributed"): the three forecast words that are allowed in a sentence
+     * that says who said it. "The minister said the law will take effect in March" states that the minister said
+     * so, not that it is going to happen (G-02), and house rule 7 asks for exactly that: announced steps as
+     * announcements, attributed to whoever announced them. Every other forecast word, and every judgment word,
+     * is refused outside quotes as before.
+     */
+    val ATTRIBUTABLE: Set<String> = setOf("will", "won't", "going to")
+
+    /**
+     * Words of saying. A sentence that holds one, outside quotes, reports what someone said. The list is kept to
+     * words that are rarely anything else: "states" and "claims" are left out because they are nouns as often as
+     * verbs ("several states will ban", "jobless claims will rise"), and so is "adds".
+     */
+    val ATTRIBUTIONS: List<String> = listOf(
+        "said", "says", "say", "saying", "told", "tells", "announced", "announces", "declared", "declares",
+        "warned", "warns", "pledged", "pledges", "promised", "promises", "vowed", "vows", "insisted", "insists",
+        "argued", "argues", "confirmed", "confirms", "wrote", "writes", "according to", "in a statement",
+    )
+
     /** Text with every direct quotation taken out: the word rules apply outside quotes only (§17.1). */
     fun outsideQuotes(text: String): String = text.replace(Regex("[\"“][^\"”]*[\"”]"), " ")
 
@@ -35,6 +55,7 @@ object Voice {
     /** What to write in place of a refused word. The writer reads this with the refusal, on its one retry. */
     private fun instead(word: String): String = when {
         word == "certain" -> "Of a kind of thing write \"some\"; of what is to come, write what was announced and by whom."
+        word in ATTRIBUTABLE -> "Say in the same sentence who said it, or write what is scheduled or planned in the present tense with its date."
         word in FORECAST_WORDS -> "Write what was announced, scheduled or planned, and by whom, or the present tense with its date."
         else -> "State the fact and leave the judgment out."
     }
@@ -42,18 +63,27 @@ object Voice {
     /**
      * §17.1 and §17.3 over one field of the draft. Each refusal gives the sentence back and says what to write
      * instead: told only the word, the writer kept it on its retry, and "will" in a broadcast script was the one
-     * fault left in most refused drafts (staging and production, 2026-12-17). The check itself is as it was.
+     * fault left in most refused drafts (staging and production, 2026-12-17).
+     *
+     * U-16: a word of [ATTRIBUTABLE] is a fault only in a sentence that holds no word of [ATTRIBUTIONS].
      */
     fun words(field: String, text: String?): List<String> {
         if (text.isNullOrBlank()) return emptyList()
         val outside = outsideQuotes(text)
         fun plain(s: String) = s.lowercase(Locale.ROOT).replace('’', '\'')
         fun whole(w: String) = Regex("(?<![\\p{L}'-])${Regex.escape(w)}(?![\\p{L}'-])")
-        val found = (FORBIDDEN_WORDS + FORECAST_WORDS).filter { w -> whole(w).containsMatchIn(plain(outside)) }
-        val errors = found.map { w ->
-            val sentence = sentences(outside).firstOrNull { whole(w).containsMatchIn(plain(it)) }?.take(SENTENCE_MAX)
-            "$field uses \"$w\", which the house voice does not allow (§17.1, §17.3)" + (sentence?.let { ", in “$it”" } ?: ".") + " " + instead(w)
-        }.toMutableList()
+        val all = sentences(outside)
+        fun attributed(sentence: String) = ATTRIBUTIONS.any { whole(it).containsMatchIn(plain(sentence)) }
+        val errors = ArrayList<String>()
+        for (w in FORBIDDEN_WORDS + FORECAST_WORDS) {
+            if (!whole(w).containsMatchIn(plain(outside))) continue
+            val holding = all.filter { whole(w).containsMatchIn(plain(it)) }
+            val faulty = if (w in ATTRIBUTABLE) holding.filterNot(::attributed) else holding
+            // Every sentence that holds the word says who said it: nothing is stated as going to happen.
+            if (w in ATTRIBUTABLE && holding.isNotEmpty() && faulty.isEmpty()) continue
+            val sentence = faulty.firstOrNull()?.take(SENTENCE_MAX)
+            errors += "$field uses \"$w\", which the house voice does not allow (§17.1, §17.3)" + (sentence?.let { ", in “$it”" } ?: ".") + " " + instead(w)
+        }
         // "crisis" only when an authority has formally declared one, attributed (§17.1 rule 5).
         for (sentence in sentences(outsideQuotes(text))) {
             val s = sentence.lowercase(Locale.ROOT)

@@ -25,7 +25,7 @@ class StoryRefusalTest : StoryFixtures() {
                 "headline uses \"historic\", which the house voice does not allow (§17.1, §17.3), in “Estonia will make large employers publish pay gaps under historic law” " +
                     "State the fact and leave the judgment out.",
                 "headline uses \"will\", which the house voice does not allow (§17.1, §17.3), in “Estonia will make large employers publish pay gaps under historic law” " +
-                    "Write what was announced, scheduled or planned, and by whom, or the present tense with its date.",
+                    "Say in the same sentence who said it, or write what is scheduled or planned in the present tense with its date.",
             )
             assertTrue(reason, reason.startsWith("Refused twice: "))
             for (fault in faults) assertTrue("the reason lacks: $fault\nit is: $reason", fault in reason)

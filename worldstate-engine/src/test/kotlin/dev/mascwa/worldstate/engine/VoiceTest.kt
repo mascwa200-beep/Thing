@@ -29,6 +29,47 @@ class VoiceTest {
         assertEquals(32, Vocabulary.GROUPS.size)
     }
 
+    // U-16, the owner's "Allow it when attributed": "will", "won't" and "going to" pass in a sentence that says
+    // who said it. The first four sentences are the writer's own, refused in production on 17 December 2026.
+    @Test
+    fun aForecastWordIsAllowedWhereTheSentenceSaysWhoSaidIt() {
+        val attributed = listOf(
+            "Prime Minister Modi said the deal will double trade within five years and create millions of jobs.",
+            "Vietnamese airline Sun PhuQuoc Airways will purchase more than 20 Boeing 777 planes valued at \$13.2 billion, the White House said.",
+            "Britain's top military officer, Air Chief Marshal Richard Knighton, warned that Putin will likely intensify hybrid attacks.",
+            "The company announced it will cut 500 jobs, according to the filing.",
+            "The court said it won’t hear the case.",
+            "Officials say the plant is going to reopen in March.",
+            "Minister says law will take effect in March",
+        )
+        for (s in attributed) assertEquals(s, emptyList<String>(), Voice.words("summary", s))
+        // The same words where nobody is said to have said them: the future stated as fact, refused as before.
+        val stated = listOf(
+            "Vietnam will drop tariffs on nearly all American goods and buy Boeing jets and farm products." to "will",
+            "The deal expects that nearly half of Indian goods will enter duty-free under existing exemptions." to "will",
+            "The court won’t hear the case." to "won't",
+            "The plant is going to reopen in March." to "going to",
+            "Several states will ban the practice next year." to "will",
+            "Jobless claims will rise this winter." to "will",
+        )
+        for ((s, word) in stated) assertTrue(s, Voice.words("summary", s).single().startsWith("summary uses \"$word\""))
+        // One attributed sentence does not cover the next one: the fault is the sentence that names no speaker.
+        assertEquals(
+            listOf(
+                "summary uses \"will\", which the house voice does not allow (§17.1, §17.3), in “It will take effect in March.” " +
+                    "Say in the same sentence who said it, or write what is scheduled or planned in the present tense with its date.",
+            ),
+            Voice.words("summary", "The minister said the pact is signed. It will take effect in March."),
+        )
+        // Only those three words. Every other forecast word, and every judgment word, is refused outside quotes
+        // whoever is said to have said it.
+        assertTrue(Voice.words("summary", "The minister said the bill is guaranteed to pass.").single().contains("\"guaranteed\""))
+        assertTrue(Voice.words("summary", "Analysts said a recession is inevitable.").single().contains("\"inevitable\""))
+        assertTrue(Voice.words("deck", "Prime Minister Modi calls the deal a historic blueprint for shared prosperity.").single().contains("\"historic\""))
+        assertEquals(emptyList<String>(), Voice.words("deck", "Prime Minister Modi called the deal \"a historic blueprint\"."))
+        assertEquals(setOf("will", "won't", "going to"), Voice.ATTRIBUTABLE)
+    }
+
     // A refusal gives the sentence back and says what to write instead. Told only the word, the writer kept it on
     // its retry. The sentence is the one that holds the word, not the field's first.
     @Test
@@ -36,7 +77,7 @@ class VoiceTest {
         assertEquals(
             listOf(
                 "broadcast_script uses \"will\", which the house voice does not allow (§17.1, §17.3), in “It will take effect in March.” " +
-                    "Write what was announced, scheduled or planned, and by whom, or the present tense with its date.",
+                    "Say in the same sentence who said it, or write what is scheduled or planned in the present tense with its date.",
             ),
             Voice.words("broadcast_script", "Estonia's parliament approved the law. It will take effect in March. Unions welcomed the vote."),
         )
