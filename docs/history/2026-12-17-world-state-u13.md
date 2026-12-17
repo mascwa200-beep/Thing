@@ -512,6 +512,20 @@ The run of 10:15 UTC started before U-16, story prompt v3 and the number check's
   eight of them. Gate v4 is reading v3's passes again, which fills the queue for about half a day; the newest
   go first. I watch `still_waiting` over the next runs before proposing more time for the writer.
 
+## Held acts first: staging's run, then production (U-15)
+
+- **Staging's run of 10:29 UTC** asked its 54 held-act pairs before any other: 10 merges, 23 "different".
+  Eight merges are one event. Two joined one state's report to a round-up of several states, which is the
+  question still open with the owner.
+- **A held round-up draws its pairs to the front.** The order does not make the judge's answers, but it
+  chooses which are asked, and a round-up has a pair with every story inside it.
+- **One held report went the whole way:** merged, read again by the gate, passed, written (Nigeria's grid).
+- **Production has the switch** since `de93075` (11:34 UTC). On its newest state: 37 held acts, 16 waiting
+  pairs, all asked in the first run.
+- **The second merge prompt's side:** of 15 sides named so far, 3 are right. It reads what is expected after
+  a thing has happened as a lead-up to it. `merge-live-v2`: 114 of 176, precision 1.00, recall 0.91.
+- **Staging is out of requests** until 00:00 UTC (391 of 400), for the second time today.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
@@ -519,7 +533,7 @@ The run of 10:15 UTC started before U-16, story prompt v3 and the number check's
   refusal that gives its sentence back, 383 with the second merge prompt.
 - Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
   second merge prompt, 6 for the held acts' pairs, 5 for the attributed "will", 1 for production's story
-  prompt, 9 for the number check. Since U-13: 147. Engine tests: 392.
+  prompt, 9 for the number check, 1 for production's held-first switch. Since U-13: 148. Engine tests: 392.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.

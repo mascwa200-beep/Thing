@@ -452,9 +452,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       production moved to it (v2 ended in production at 8 of 53). Count first drafts and retries apart.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
       12-17 21:30 UTC). The second merge prompt: `merge-v2` is complete at 0.99 and 0.94 (targets 0.95,
-      0.70); `merge-live-v2` 48 of 176. Three live runs: 37 of 41 merges right. Its side is right in 3 of 7
-      (it reads what is expected of a done deal as a lead-up), so not ready; the owner is asked when the live
-      set is complete.
+      0.70); `merge-live-v2` 114 of 176 at 1.00 and 0.91. Of the 15 sides it has named, 3 are right: it reads
+      what is expected after a thing has happened as a lead-up. Not ready; a third prompt is the owner's call.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
@@ -464,9 +463,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       13 clusters were left waiting at 10:53 on 12-17 while gate v4 re-reads v3's passes (260 to go). Watch
       `still_waiting`. Fragments still make duplicate stories; the attach judge has no golden set. On live
       news gate v4 passed 7 of 232 new clusters in three runs (3.0%): stricter than v3.
-    - **The other narrow place is §9.4's single-source hold.** In production's first run on gate v4, 15 of the
-      25 passes were held for want of a second source and no story was written. The owner chose "Ask those
-      first" (U-15): on staging since 12-17, and production's profile follows once staging's run is read.
+    - **The other narrow place is §9.4's single-source hold** (15 of 25 passes in production's first run on
+      gate v4). The owner chose "Ask those first" (U-15): both profiles since 12-17. ⚠️ A held round-up draws
+      its pairs with the stories inside it to the front, and the round-up question is open with the owner.
     - Still the owner's to settle: the pass band; how many pairs the merge judge is asked a run; whether a
       round-up is the same event as a story in it (the rule says no); a golden set for the attach judge;
       PIP-07's wider "material change" re-write.
@@ -515,7 +514,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   owner's four answers; the gate's labels are the owner's; a story is re-written when the act arrives (DEV-19);
   the lead-up guard and its review (DEV-20); production merges; four more answers (U-14); gate v4 in
   production; the second merge prompt on staging (DEV-22); the held acts' pairs first (U-15); "will" where
-  a speaker is named (U-16); production on story prompt v3 (U-17). Detail in
+  a speaker is named (U-16); production on story prompt v3 (U-17); the number check could not read "838MW". Detail in
   `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3 (precision 0.93, recall 0.56), the cluster merge, the
   evidence prefilter and the not-yet story rule; a withdrawn model in the morning and a silent one at midday;
