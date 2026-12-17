@@ -89,6 +89,12 @@ class GoldenTest {
         assertTrue(set.cases.count { it.worldChanging } in 1 until 200)
         // Under the owner's definition every world-changing case says why it passes.
         assertTrue(set.cases.filter { it.worldChanging }.all { it.kind != null })
+        // U-13 (2026-12-17): the owner has seen the seven rule-driven flips and ruled on the four open rows, so the
+        // reference is the owner's from here on, and a row changes only on the owner's word. 22 of the 200 pass.
+        assertTrue(set.reviewed)
+        assertEquals(22, set.cases.count { it.worldChanging })
+        // The three rows the owner ruled "not yet" (056, 069 and 074) and the one kept a pass (114).
+        assertEquals(listOf(false, false, false, true), listOf(56, 69, 74, 114).map { set.cases[it - 1].worldChanging })
     }
 
     @Test

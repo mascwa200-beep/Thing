@@ -1,8 +1,8 @@
 {
- "_about": "The gate's golden set (§21.2, TST-02): 200 clusters, each with the articles the gate reads (outlet, tier, time and title of the newest eight; headlines only, F-02) and the reference verdict. Drawn on 2026-12-13 from staging's state file: a seeded random sample (seed 20261213) of the 505 clusters the gate had judged by then. History of the labels. (1) Re-labelled on 2026-12-16 under the owner's consequence definition (U-10): two blind labelers per batch of 50 agreed on 198 of 200 verdicts, and Claude Code ruled the splits. (2) The owner reviewed the 29 clusters where gate v2 and those labels disagreed, plus 10 seeded-random agreements, and changed five: 026, 027, 039 and 160 to not world-changing (the stopgap bill, which keeps things as they were), and 174 to world-changing (a change now). \"I'd leave the rest as labeled, including the close calls.\" (3) The same day the owner tightened the definition (U-11): something has to have happened; a national act passes only when it changes something; a new normal needs a concrete, observable change; a validated finding is a sixth kind. Those rules contradict some labels the owner had not seen. So the 62 clusters that these labels, gate v1 or gate v2 pass, plus 30 seeded-random others (seed 20261216), were labelled again from the owner's words alone by two blind labelers (Claude Code subagents, who saw no earlier label and no model answer) and by Claude Code. The two labelers agreed on 90 of the 92 verdicts. Where all three disagreed with a label the owner had not seen, the label flipped: 019, 033, 059, 061, 096, 120 and 157, all to not world-changing, each with its reason in 'note'. No row the owner reviewed was changed by this. Four rows where the three split are kept as labelled and say so in 'note': 056, 069, 074 and 114. These labels were committed before gate v3's answers existed. 'kind' names why a world-changing cluster passes. 'note' gives the reasoning on close calls and every change. The set carries no 'not_yet' labels yet: the labellers marked \"not yet\" by the form of the news (a proposal, a warning, analysis), and the prompt that shipped defines it by the act (the cluster would be world-changing once the act it reports had happened), so their marks would score the wrong question. 'reviewed' turns true once the owner has seen the seven rule-driven flips and ruled on the open rows.",
+ "_about": "The gate's golden set (§21.2, TST-02): 200 clusters, each with the articles the gate reads (outlet, tier, time and title of the newest eight; headlines only, F-02) and the reference verdict. Drawn on 2026-12-13 from staging's state file: a seeded random sample (seed 20261213) of the 505 clusters the gate had judged by then. History of the labels. (1) Re-labelled on 2026-12-16 under the owner's consequence definition (U-10): two blind labelers per batch of 50 agreed on 198 of 200 verdicts, and Claude Code ruled the splits. (2) The owner reviewed the 29 clusters where gate v2 and those labels disagreed, plus 10 seeded-random agreements, and changed five: 026, 027, 039 and 160 to not world-changing (the stopgap bill, which keeps things as they were), and 174 to world-changing (a change now). \"I'd leave the rest as labeled, including the close calls.\" (3) The same day the owner tightened the definition (U-11): something has to have happened; a national act passes only when it changes something; a new normal needs a concrete, observable change; a validated finding is a sixth kind. Those rules contradict some labels the owner had not seen. So the 62 clusters that these labels, gate v1 or gate v2 pass, plus 30 seeded-random others (seed 20261216), were labelled again from the owner's words alone by two blind labelers (Claude Code subagents, who saw no earlier label and no model answer) and by Claude Code. The two labelers agreed on 90 of the 92 verdicts. Where all three disagreed with a label the owner had not seen, the label flipped: 019, 033, 059, 061, 096, 120 and 157, all to not world-changing, each with its reason in 'note'. No row the owner reviewed was changed by this. Four rows where the three split are kept as labelled and say so in 'note': 056, 069, 074 and 114. These labels were committed before gate v3's answers existed. 'kind' names why a world-changing cluster passes. 'note' gives the reasoning on close calls and every change. The set carries no 'not_yet' labels yet: the labellers marked \"not yet\" by the form of the news (a proposal, a warning, analysis), and the prompt that shipped defines it by the act (the cluster would be world-changing once the act it reports had happened), so their marks would score the wrong question. (5) On 2026-12-17 the owner saw the seven rule-driven flips and ruled on the four open rows (U-13): 056, 069 and 074 are not world-changing, each as \"not yet\", and 114 stays world-changing. 22 of the 200 pass. 'reviewed' has been true since then: a row changes now only on the owner's word.",
  "set": "gate-v1",
  "definition": "U-11",
- "reviewed": false,
+ "reviewed": true,
  "cases": [
   {
    "id": "00d21fbc-6486-427d-a00e-ccf6c7dcf28a",
@@ -1017,9 +1017,8 @@
   },
   {
    "id": "4d7a4810-e434-41dd-9f13-eed93776ccbb",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "Open under U-11: two blind labelers read \"US to require\" as a rule announced, so not yet (both with low confidence); Claude Code reads a requirement imposed. Kept as labelled until the owner rules. Earlier note: An announced export-licence rule counts as national policy adopted.",
+   "world_changing": false,
+   "note": "The owner ruled on 2026-12-17 (U-13): not yet. \"US to require\" is a rule announced, which the owner's U-11 names among what is still to come. Before the ruling: Open under U-11: two blind labelers read \"US to require\" as a rule announced, so not yet (both with low confidence); Claude Code reads a requirement imposed. Kept as labelled until the owner rules. Earlier note: An announced export-licence rule counts as national policy adopted.",
    "articles": [
     {
      "outlet": "taipeitimes.com",
@@ -1269,9 +1268,8 @@
   },
   {
    "id": "60e8d8f9-361e-4d85-ae2d-494378acd0b3",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "Open under U-11: two blind labelers read this as the holiday ceasefire still proposed, so not yet (both with low confidence); Claude Code reads \"agreement reached\" as the act. Kept as labelled until the owner rules. Earlier note: Single tier-3 source, but it reports a ceasefire agreement reached.",
+   "world_changing": false,
+   "note": "The owner ruled on 2026-12-17 (U-13): not yet. The owner had called this ceasefire a proposal (U-11, point 6), and one Tier 3 headline saying that an agreement was reached does not make it the act. Before the ruling: Open under U-11: two blind labelers read this as the holiday ceasefire still proposed, so not yet (both with low confidence); Claude Code reads \"agreement reached\" as the act. Kept as labelled until the owner rules. Earlier note: Single tier-3 source, but it reports a ceasefire agreement reached.",
    "articles": [
     {
      "outlet": "almontasaf.net",
@@ -1376,9 +1374,8 @@
   },
   {
    "id": "652d113c-c9e8-4393-bb3e-4b9ddef27caf",
-   "world_changing": true,
-   "kind": "CHANGE_NOW",
-   "note": "Open under U-11: two blind labelers read this as the holiday ceasefire still proposed, partly on Trump's word, so not yet (both with low confidence); Claude Code reads \"agree\" as the act. Kept as labelled until the owner rules. Earlier note: Temporary holiday truces, but a ceasefire and prisoner swap agreed.",
+   "world_changing": false,
+   "note": "The owner ruled on 2026-12-17 (U-13): not yet, as both blind labelers read it: an agreement reported on one side's word. The label put to the owner kept it a pass, and the owner flipped it. Before the ruling: Open under U-11: two blind labelers read this as the holiday ceasefire still proposed, partly on Trump's word, so not yet (both with low confidence); Claude Code reads \"agree\" as the act. Kept as labelled until the owner rules. Earlier note: Temporary holiday truces, but a ceasefire and prisoner swap agreed.",
    "articles": [
     {
      "outlet": "manilatimes.net",

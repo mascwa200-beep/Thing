@@ -390,16 +390,15 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - v3 also marks each rejection that was "not yet". Those clusters are kept as possible evidence, and
       such a cluster is read again as it grows. Routing them to forecast nodes is Phase 6 (the owner chose
       "hold now, route later").
-    - Labels: the owner's five changes, plus seven flips that U-11's rules force on rows the owner had not
-      seen. 25 of 200 pass. `reviewed` stays false until the owner has seen the flips and ruled on 056, 069
-      and 074.
-    - **Gate v3's score (12-16, on Nemotron 3.5 Super VL):** 15 of 200 pass (7.5%), precision 0.93, recall
-      0.56 against the committed labels; 1.00 and 0.47 against the owner's five alone. Precision meets its
-      target, recall does not (0.70). Re-score with `tools/worldstate/score_gate_golden.py <state.db>`.
+    - Labels (`gate-v1`, **the owner's since U-13**): the owner's five changes, the seven flips U-11's rules
+      forced, and the owner's rulings on the open rows (056, 069 and 074 are "not yet"; 114 is a pass). 22 of
+      200 pass, and a row changes now only on the owner's word.
+    - **Gate v3's score (on Nemotron 3.5 Super VL):** 15 of 200 pass (7.5%), precision 0.80, recall 0.55
+      against those labels (0.93 and 0.56 before the rulings of 12-17). Precision meets its target, recall
+      does not (0.70). Re-score with `tools/worldstate/score_gate_golden.py <state.db>`.
     - **The model matters as much as the prompt (DEV-14).** v2 passes 52 on Muse Ember and 28 on Super VL
-      (precision 0.61, recall 0.68); v3 passes 15 on Super VL. Of the 14 passes v3 removes on one model, ten
-      are wrong by the labels and four are right. v1 on Super VL stands at 50 of 200; a staging run adds
-      nine to sixteen batches of ten.
+      (precision 0.50, recall 0.64); v3 passes 15 on Super VL. A staging run answers nine to sixteen golden
+      batches of ten.
     - **Models (DEV-16).** OpenRouter withdrew the fast model on 12-16, and that afternoon Nemotron Ultra
       gave production no answer for two runs. Now `owner.json` names two models that answer, each behind
       the other: Nemotron 3.5 Super VL for the fast tier (the gate, the merge judge) and Nemotron Ultra for
@@ -416,26 +415,28 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `tools/worldstate/split_check.py`). A staging run takes in three hours of news and about 150 new pairs,
       and the judge answers about 60 in its ten minutes, so the queue only grows (936 waiting). Do not wait
       for it to empty: only an environment that runs every hour keeps pace.
-    - **U-12 (2026-12-16), the owner's four choices, and where each stands (DEV-17):**
-      - Production to gate v3 now: shipped.
-      - One reviewer reads the merge code, then production merges: reviewed. ⚠️ Held, with the next point.
-      - A lead-up and its outcome are one cluster (`prompt.merge.v2`): written, **not shipped**. The review
-        found that the lead-up's reports can still corroborate the act after such a merge. First the
-        lead-up's articles have to be recorded one by one (from the gate's "not yet" and from the judge
-        naming the lead-up side), and the story built from the others. Its text and the guard it needs are
-        in `docs/world-state/drafts/prompt-merge-v2.md`.
-      - Gate v4 (`prompt.gate.v4`, definition `"u12"`, DEV-18): in the engine as a **candidate**. Staging's
-        golden job scores it beside v3, first on `gate-fresh-v1` (96 clusters labelled blind before v4 existed;
-        28 pass), then on the 200. Nothing gates by it; production moves only on the owner's word. Its scores
-        need two staging runs: `tools/worldstate/score_gate_golden.py <state.db>`.
-    - **Production's first v3 run** (12-16, 21:09 UTC): 110 read (news first, no earlier pass ahead of it), 5
-      passed, 9 "not yet", one story written, health OK. A run takes about 24 minutes, so runs start about
-      every 80. The first day's passes and "not yet" marks are still to be read and reported:
-      `tools/worldstate/gate_verdicts.py <state.db> <since>`.
-    - Waiting on the owner: whether production merges under the first prompt meanwhile; whether an outcome
-      that went the other way is the same event as its lead-up; the eleven label rows; the pass band (v3's
-      first run read 4.5%, under its 5%); the story job's cap and order; and what a passed cluster should do
-      when its event already has a story that is off the 72-hour ticker (it attaches, up to seven days).
+    - **U-12 and U-13: where the owner's choices stand** (DEV-17, DEV-18; the plan is U-13's row in
+      `DECISIONS.md`).
+      - Production runs gate v3 (since 12-16 21:09 UTC). In its first three runs 30 of 330 clusters passed and
+        52 were marked "not yet"; about 4% of the news passes. Read any period with
+        `tools/worldstate/gate_verdicts.py <state.db> <since>`. The first day's report is still owed.
+      - ⚠️ **Acts are lost at the story stage.** Passes are attached to stories written before the act (no
+        story said the India–EU deal was signed), fragments are held as single sources, and the writer's drafts
+        fail checks of form. U-13's order of work:
+        - A: a story is re-written when the act arrives (§9.3 step 4, PIP-07; migration V11, tag events, and
+          DEV-19 for faults of form);
+        - B: the lead-up guard (V12: lead-up reports recorded article by article), read by one reviewer before
+          its push;
+        - C: production merges under the first merge prompt;
+        - then `prompt.merge.v2`: a lead-up and its outcome are one event, also when the outcome went the other
+          way (the owner's ruling). Its text is in `docs/world-state/drafts/prompt-merge-v2.md`.
+      - Work on A and B that is not yet pushed is kept on `claude/world-state-wip`, where no workflow runs (the
+        owner's OK, U-13).
+      - Gate v4 (`prompt.gate.v4`, definition `"u12"`): a **candidate** in the engine. Staging scores it beside
+        v3 on `gate-fresh-v1` (96 clusters labelled blind before v4 existed) and on the 200. Nothing gates by
+        it; production moves only on the owner's word.
+    - Still the owner's to settle: the pass band; the story job's cap and order; PIP-07's wider "material
+      change" re-write, which needs a new attach prompt version.
     - After that: the story golden sets and P2.7.
 
 ## Open items

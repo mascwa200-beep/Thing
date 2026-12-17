@@ -7,9 +7,11 @@ It reads every golden run of the gate in the state file (the newest prompt only,
 each: how many of the 200 cases were answered and by which model, the pass rate with its 95% range, and
 precision and recall against three readings of the labels in golden/gate-v1.json:
 
-  1. the labels as committed: the owner's five changes and the seven rows U-11's rules flipped (25 pass);
-  2. the owner's five changes alone, with those seven rows back as passes (32 pass);
-  3. the labels with the open rows 056, 069 and 074 read as the two blind labelers read them (22 pass).
+  1. the labels as committed (22 pass): the owner's five changes, the seven rows U-11's rules flipped, and the
+     owner's rulings of 2026-12-17 on the open rows (U-13: 056, 069 and 074 are "not yet"; 114 stays a pass);
+  2. the labels before those rulings, with 056, 069 and 074 still passes (25 pass), which is what every score
+     recorded before 2026-12-17 was measured against;
+  3. the owner's first five changes alone, with the seven rule-driven flips back as passes too (32 pass).
 
 Then the wrong passes and the misses by headline, each with the model's reason. It asks no model and changes
 nothing. A run counts as a score only when all 200 are answered by the model it is named for.
@@ -22,8 +24,8 @@ rate) and the half drawn from what the first gate had passed.
 import json, math, pathlib, sqlite3, sys
 from collections import Counter
 
-RULE_FLIPS = [19, 33, 59, 61, 96, 120, 157]   # flipped to "not" by U-11's rules; the owner had not seen them
-OPEN_AS_LABELERS = [56, 69, 74]               # kept as passes; both blind labelers read them as "not"
+RULE_FLIPS = [19, 33, 59, 61, 96, 120, 157]   # flipped to "not" by U-11's rules; the owner saw them on 2026-12-17
+RULED_NOT_YET = [56, 69, 74]                  # passes until the owner ruled them "not yet" on 2026-12-17 (U-13)
 
 def wilson(k, n, z=1.96):
     p = k / n; d = 1 + z * z / n; c = p + z * z / (2 * n); h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
@@ -100,14 +102,14 @@ def main():
     n_of = {c['id']: i + 1 for i, c in enumerate(cases)}
     title = {c['id']: c['articles'][0]['title'] for c in cases}
     ref = {c['id']: c['world_changing'] for c in cases}
-    five = dict(ref)
+    before = dict(ref)
+    for n in RULED_NOT_YET: before[cases[n - 1]['id']] = True
+    five = dict(before)
     for n in RULE_FLIPS: five[cases[n - 1]['id']] = True
-    labelers = dict(ref)
-    for n in OPEN_AS_LABELERS: labelers[cases[n - 1]['id']] = False
     readings = (
         (f'the labels as committed ({sum(ref.values())} pass)', ref),
-        (f"the owner's five changes alone ({sum(five.values())} pass)", five),
-        (f'open rows as the two labelers read them ({sum(labelers.values())} pass)', labelers),
+        (f"before the owner's rulings of 12-17 ({sum(before.values())} pass)", before),
+        (f"the owner's first five changes alone ({sum(five.values())} pass)", five),
     )
     db = sqlite3.connect(f'file:{args[0]}?mode=ro', uri=True)
     print('schema', db.execute('pragma user_version').fetchone()[0])
