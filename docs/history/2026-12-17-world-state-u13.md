@@ -75,9 +75,99 @@ and checked against the hash taken before the run. The session also came back in
 the owner a second time, unchanged. The runner now keeps the original beside the file it breaks and restores it
 when it starts.
 
+## Step 0 finished: gate v4 on the fresh set
+
+Staging answered the 96 fresh clusters under both gates on Nemotron 3.5 Super VL. 28 of the 96 pass by their
+labels, which two labelers fixed blind before gate v4 existed.
+
+| | passes | precision | recall |
+|---|---|---|---|
+| gate v3 | 16 of 96 | 0.81 | 0.46 |
+| gate v4 | 16 of 96 | 0.88 | 0.50 |
+
+Two verdicts differ. v4 rejects "India-US Interim Trade Deal Opens New Growth Avenues", which v3 wrongly passed,
+and passes "Cyberattacks hit more states, disrupting key services", which v3 missed: the row v4's passage about
+several states' systems was written for. On the random half of the set the two gates agree on every row. Both
+miss the same kind of row: a figure backed by data (measles cases, wholesale inflation, healthy life
+expectancy) that the labelers passed as a measured trend and the gate calls a routine statistic. v4's score on
+the 200 is still being answered (70 of 200). Nothing gates by v4.
+
+## The re-write in staging and in production
+
+The push went out at 01:33 UTC, a minute after a production run had started on the old code, so staging ran it
+first. Staging's story job found one story due ("India and US conclude bilateral trade agreement negotiations",
+151 reports), asked the writer, and the checks refused both drafts: the script used "will", which §17.3 forbids.
+The story stayed as it was and the try was counted.
+
+Production took the code at 02:45 UTC. Five stories were due and it tried two:
+
+- **"India and EU scheduled to sign free trade agreement Wednesday"** became **"India and EU sign landmark free
+  trade agreement covering 99.5% of trade"**. Three Tier 3 outlets report the signing, so it reads Unconfirmed.
+  It is dated from the first of those reports (16 Dec, 18:15 UTC) and not from the lead-up. Its role moved from
+  INCITING_INCIDENT to ESCALATION through a tag event, and version 8 is kept in `story_revision`. The published
+  ticker carries the new headline.
+- "Maryland declares emergency over cyberattacks on unemployment systems" was refused: the draft had a number
+  that is in none of its sources. It stays as it was.
+
+The same run wrote one new story and left 31 passed clusters waiting. The story job takes five clusters a run.
+
+GitHub's own schedule, which rarely fires for this repository, started a second run at 03:21 UTC, seven minutes
+after the first had ended. That run carries the chain from there. It tried two re-writes and both were refused:
+the Maryland story again (a number and a name that are not in its sources), and the second India–EU story for
+a crawl of 95 characters against 90. The Maryland story was first in line both times because its reports are
+the newest, which is the order the review faulted; from the next push the due stories take turns. 42 passed
+clusters were waiting after it. In six runs under gate v3 the story job took up 25 clusters: 9 were attached, 9
+held as single sources, 4 held after the writer's drafts were refused, and 3 became stories. Eighteen of the 25
+never reached the writer, and they still used up the five a run.
+
+**The writer is the narrow place.** From 16 Dec, 08:00 UTC, to 02:30 on the 17th, 15 drafts passed the checks
+in the two environments and 16 were refused twice. The faults named: a number or a name that is not in the
+sources (6), the word "will" (4), a length or a count (3), "historic" (2), a quote (2), and two others. The
+checks are the specification's and were not loosened.
+
+## Step 2: the lead-up guard
+
+After a "not yet" a story is built from what joined after it. That was one time per cluster, and a merge broke
+it both ways: an absorbed cluster lost its verdicts and so its lead-up, and in a surviving one the act's early
+reports counted as lead-up reports. Now the gate records every article a "not yet" cluster holds
+(`lead_up_report`, migration V12), and a story is built from the articles without a record. The record goes
+with the article through any merge.
+
+On a copy of production's state all 4,964 clusters read the same under the old rule and the new one, which is
+what should happen where nothing has merged. On staging's, 3,043 of 3,045 do; the other two took in articles by
+a merge that the gate had not read when it said "not yet".
+
+## The review
+
+One reviewer, in one workflow, as the owner's answer named (47 tool calls, about 0.45M tokens). It built the
+pushed commit and the guard, ran both on copies of production's and staging's state behind a fake network, and
+wrote 13 tests. Its verdict on the re-write as pushed was "no revert". Eight findings:
+
+1. A hole in the guard, closed before any push. A re-write took recorded lead-up reports as "the reports of the
+   act" when a merge had left its cluster with no other article the story had not read.
+2. A refused re-write of a story that keeps growing was asked at every run, and two such kept the others out.
+   Now: three tries, then one more each time the reports double, and the due stories take turns.
+3. A re-write no model answered stopped every new story, run after run. Now it ends the re-writes for that run
+   only.
+4. A cluster the gate first read when it already held the act carries no record, so the Vietnam story will be
+   dated 16 hours early. A limit; the fix offered would have dropped true first reports elsewhere.
+5. The form mark and the retry's drop followed the drafts read, not the requests. Fixed.
+6. A fault in a shipped step is fixed forward: an older engine refuses a newer file, and a step down makes
+   every re-written story due again. Now a standing rule.
+7. A re-write kept what it replaced without its players and groups. Fixed; the first India–EU re-write was
+   made before the fix.
+8. A "not yet" on a merged cluster records even reports the gate had passed. A limit, held by a test.
+
+Two of my own checks were asleep and are recorded in DEV-20: a rule of the guard that had no test, and a test
+that could not tell the fair order from the new bound on tries.
+
 ## Numbers
 
-- Engine tests: 329 at the start of the day, 339 with the re-write.
+- Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.
+- Rule breaks seen to fail for the guard: 18. For the review's fixes: 17. The 56 earlier ones were run again
+  on the changed code. Seven no longer applied as written: five were written again for the new code and seen
+  to fail, and two had already been replaced by the review's cases.
+- Workflows this arc: seven runs, fourteen agents, about 3.3M tokens.

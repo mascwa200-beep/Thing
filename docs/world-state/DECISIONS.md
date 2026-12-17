@@ -1259,6 +1259,105 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
     `claude/world-state-wip` and checked against the hash taken before the run. The runner now keeps the
     original beside the file it breaks, restores it when it starts, and writes each result as it finishes.
 
+### DEV-20 · 2026-12-17 · §9.3, §9.4, PIP-06, PIP-07, §14.13, ARC-18 (the reports of a lead-up are recorded article by article; and what the review changed in the re-write)
+- **What the owner chose** is U-13's second answer: "Guard first", read by one reviewer before its push.
+  Production does not merge clusters until this is in.
+- **What was wrong.** After a "not yet", a story is built from what joined its cluster after that verdict
+  (DEV-14). The record was one time per cluster, the newest "not yet" verdict's, and a merge broke it both ways
+  (DEV-17's review found it):
+  - When the outcome's cluster was the older one, the lead-up's cluster was absorbed and its verdicts were
+    deleted with it. Nothing then said its articles were reports of a lead-up, so three outlets that had reported
+    "to vote" corroborated "approved".
+  - When the lead-up's cluster survived, the act's reports kept the time they had joined their own cluster.
+    Those that had arrived before the gate read the lead-up counted as reports of the lead-up.
+- **The record** (`lead_up_report`, migration V12). When the gate calls a cluster "not yet", every article the
+  cluster holds then is recorded as a report of the lead-up, with the time and who said so (`GateJob`). The
+  record is the article's, so it goes wherever a merge takes the article. It is not renewed: a second "not yet"
+  records what joined in between, and the first articles keep their time.
+- **What reads it.** A story is built from the articles of its cluster that have no record (`StoryJob.actOnly`,
+  `StoryJob.members`): its sources, §9.4's count with independence counted among them alone, its date and the
+  articles fetched (`Fetcher.choose`). The same holds for a cluster attached to a story (`StoryAttach.attach`)
+  and for a re-write (`StoryRewrite.reports`, DEV-19). For a cluster that never merged this is what the one time
+  gave: the tests of DEV-14 pass unchanged.
+- **The step** records the same for the "not yet" verdicts that exist: the articles each cluster held at that
+  verdict. An article that a merge brought in after the verdict was not there to be read, and is left out.
+- **On copies of real state** (17 Dec):
+  - Production (never merged): 52 "not yet" verdicts, 356 articles recorded in 51 clusters. All 4,964 clusters
+    read the same under both rules, and the same stories are due for a re-write from the same reports.
+  - Staging (252 merges): 115 verdicts, 556 articles in 107 clusters. 3,043 of 3,045 clusters read the same. The
+    two that differ had each taken in, by a merge, articles the gate had not read when it said "not yet". The
+    one time counted those as lead-up reports because of when they had joined their first cluster.
+  - On both, V11 and V12 run up and down and the schema is then exactly what it was. The same from a file that
+    the re-write's push had left at schema 11.
+- **The review** was one reviewer in one workflow (47 tool calls, about 0.45M tokens), as U-13's answer named.
+  It built the pushed re-write (`e1d06fc`) and the guard, ran both on copies of production's and staging's
+  state behind a fake network, and wrote 13 tests. Its verdict on the re-write: no revert. It re-wrote the
+  expected stories once each, crashed nowhere, and a re-write made to fail half-way left the story exactly as
+  it was. Eight findings, and what each led to:
+  1. **A re-write could rest on recorded lead-ups (the guard; fixed before it was pushed).**
+     `StoryRewrite.reports` let them stand wherever a cluster held nothing else the story had not read. Take a
+     story of the first gate; two outlets' lead-up reports in a cluster the gate calls "not yet"; a merge into an
+     older cluster of the event, whose one article joined before the story was written; a pass on the merged
+     cluster. The story was re-written from the two lead-up reports: confirmed on them, dated from them, and
+     marked as resting on the act, so never re-written when the act came. Now a recorded lead-up stands only in
+     a cluster whose every article is recorded, as for a new story. Elsewhere such a cluster gives no report.
+  2. **A refused re-write of a story that keeps gaining reports was asked at every run** (the re-write as
+     pushed; fixed). DEV-19 tried it "again when further reports arrive", which for a story that gains an article
+     a run is every run, and two such stories kept every other out. Now, after three tries, it is tried once
+     more each time the reports have doubled since its last refusal, as the gate reads a rejected cluster again
+     when it has doubled (DEV-17). And the due stories take turns: one never tried first, then the one whose last
+     try is longest ago.
+  3. **A re-write no model answered stopped the whole story job, uncounted, at every run** (as pushed; fixed).
+     Re-writes go first, so one request that draws no answer kept every new story out. Now it ends the re-writes
+     for that run and takes its turn after the others, and the waiting clusters are still taken up; if no model
+     answers them either, the job ends there as before. A used-up ceiling or a refused key still stops the job.
+     "OpenRouter no longer serves any configured model" now waits for the next run too: it used to hold a
+     cluster, and would have used up a re-write's tries.
+  4. **A cluster the gate first read whole carries no record** (a limit, named below). Production's Vietnam
+     story will be re-written from nine reports of which the first two are of the lead-up, because gate v3 first
+     read that cluster when it already held the signing. Its date will be 16 hours early. The reviewer's fix,
+     to count only what joined after any rejection, would also drop a true first report of an act that a gate
+     had rejected for thin evidence, so it was not taken.
+  5. **The form mark and the retry's drop followed the drafts that were read, not the requests** (as pushed;
+     fixed). A first draft with a fault of form and a second answer that was no draft left a hold marked "of
+     form". An unreadable first answer meant the retry's faulty quote was not dropped. Nothing unchecked was
+     published either way. The model client now tells the reader which request it is reading.
+  6. **A fault in a shipped step is fixed forward** (a rule, now in `CLAUDE.md`). An older engine refuses a
+     newer state file, so the code cannot be reverted alone. And stepping the file below V11 drops the marks
+     that say which stories were re-written: on the way up all of them are due again.
+  7. **What a re-write replaced was kept without its players and affected groups** (as pushed; fixed). They
+     are in the revision now, beside the story's columns. The one story production re-wrote before this fix,
+     the first India–EU story, has its earlier text and sources kept but not its earlier players and groups.
+  8. **A "not yet" on a merged cluster records even the reports the gate had passed** (a limit, named below,
+     and held by a test). The story is not lost: it is built from the reports that come after.
+- **What it does not cover.**
+  - Two clusters that merge before the gate has read either. The first merge prompt keeps a lead-up and its
+    outcome apart, so that is rare. `prompt.merge.v2` closes it: the judge names the lead-up side, and that
+    side's articles are recorded as the gate's are (`source` 'JUDGE').
+  - A cluster the gate first reads when it already holds the act's reports (finding 4). Its earlier articles
+    count as reports of the act and can date the story early. That was so before.
+  - A report of the lead-up that joins after the "not yet" counts as a report of the act until the gate says
+    "not yet" again. That was so before. Production has two such clusters; in both the late article is a copy of
+    the recorded headline and is no independent source.
+  - When every article of a cluster is recorded and the gate then passes it, the whole cluster stands
+    (`aClusterWhoseEveryArticleIsARecordedLeadUpStandsWhole`). The gate has changed its word on the same
+    reports, and there are no others to build from. It can happen only when clusters that were each "not yet"
+    merge and the gate passes what they make together. Neither state file has a case.
+  - A "not yet" on a merged cluster records every article in it, also those the same gate had passed in a
+    cluster of their own (finding 8). A record is not taken back, so those reports never count again. Of 11
+    staging clusters read "not yet" right after a merge, none had such a pass.
+  - On staging, the records of clusters absorbed before this step went with their verdicts. Production has none.
+  - An unanswered re-write is asked again in its turn for as long as its first report is on the ticker. No try
+    is counted, because nothing was wrong with a draft; the 72-hour window is its bound.
+- **Tests:** the engine suite is 359: the 13 the reviewer wrote are kept (`StoryRewriteTest`, `LeadUpGuardTest`),
+  with two more for the fixes. Rule breaks seen to fail: 18 for the guard and 17 for the review's fixes. The 56
+  earlier ones were run again on the changed code; the seven that no longer applied as written were written
+  again or had been replaced by the review's cases.
+  - One of the guard's rules had no test (the cluster whose every article is recorded). The test was written,
+    and its first version failed for another reason than the rule, so the break was run again once it passed.
+  - One of the review's breaks found its test asleep: with the new bound on tries, "a third story is not
+    starved" passed whatever the order was. The test now asks for the third story's turn at the second run.
+
 ---
 
 ## Log (append-only, newest last)
@@ -1309,3 +1408,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-16 | **Production's first run on gate v3** (21:09 to 21:33 UTC, on `473b724`). The gate had 805 clusters due, 653 of them the first gate's passes, and read 110 in its 15 minutes: 51 never read, and 59 that the first gate had rejected and that had doubled since. No earlier pass was read ahead of them. **5 passed** (4.5%: four CHANGE_NOW, one MEASURED_TREND) and **9 were marked "not yet"** (two warnings, a pledge, talks that are eyed, a moratorium proposed, a verdict awaited, a lawsuit proceeding, a partnership announced, an opinion on a deal). The story job took the five: one story written under `prompt.story.v2` (Nigeria's inflation falling for a sixth month, eight sources); one cluster attached to a story first reported on 2026-12-12, which has left the 72-hour ticker (an explainer of the United States-Vietnam trade deal; the signing itself has a story on the ticker); two held as single Tier 3 sources (§9.4); one held after the writer twice named a country its sources do not (§9.8). 18 model requests, 13 usable; 269 of the day's 700 used. Health OK, and the new finding read "13 of this run's 18 model requests gave an answer that could be used". Left over for the next runs: 42 old rejections that had doubled, then the earlier passes. The day's pass rate reads below the band's 5%; the band is still the owner's open decision. **Seen, and the owner's to settle:** a cluster the gate passes can attach to a story up to seven days old (Appendix B.3's attach window), and the ticker shows 72 hours, so an act can join a story that readers no longer see, or one whose headline still says the act is coming. |
 | 2026-12-17 | **U-13.** Production's first three runs on gate v3 (16 Dec, 21:09 to 23:18 UTC) were read from its state file. 330 clusters read, the news ahead of the first gate's passes every time. 30 passed (11 of 263 news clusters, 4.2%; 19 of 67 old passes were kept) and 52 were marked "not yet". Of the 30 passes 17 were taken up: 1 story; 6 attached to stories written before the act; 6 held as single Tier 3 sources, most of them one-article fragments; 4 held after the writer's draft failed twice, three of those for form alone (a crawl of 91 characters, a quote over 14 words, a link to an id that does not exist). The India–EU trade deal was signed that day: 14 clusters reporting it passed, and they were attached to two stories headlined "scheduled to sign" and "ahead of Brussels signing", so no story said it was signed. The specification already asks for the re-write (§9.3 step 4, PIP-07: "re-write on material change"); the engine had built the attach without it (DEV-11). The owner chose the re-write, the guard before merging, the labels with 074 flipped too, and "same event" for an outcome that went the other way. **Labels changed with this row.** `gate-v1` is the owner's now: 22 of 200 pass. On Nemotron 3.5 Super VL gate v3 has 12 right passes, 3 wrong and 10 missed (precision 0.80, recall 0.55; it was 0.93 and 0.56 while 056, 069 and 074 counted as passes), and gate v2 reads 0.50 and 0.64. |
 | 2026-12-17 | **A story is re-written when the act arrives (DEV-19).** §9.3 step 4 and PIP-07 ask for it, the owner chose it (U-13), and the engine had only attached. A story is due when its text rests on no pass of a gate that requires the act and such a gate has since passed one of its clusters. It is re-written from what joined after it was written, with the writer and checks of a new story, over the same story; what it replaces is kept (`story_revision`) and each changed tag writes a `tag_event` (DAT-05). On a copy of production's state four stories are due: both India–EU stories, the Vietnam trade deal story and the United Kingdom cyberattack story. With it, a deviation from §14.13 that the owner approved: on the retry a faulty quote or cover line is dropped, and a draft refused for a length or a count alone is tried again at the next three runs. Facts are as strict as before. Migration V11, side tables only. The engine suite is 339 tests; 35 rule breaks were each seen to fail. A restart of the session's worker cut the first rule-break run off and left one broken line in the working copy, which was restored from the side branch's snapshot by hash. |
+| 2026-12-17 | **The re-write in production, the lead-up guard, and its review (DEV-20).** The re-write went to `claude/world-state` at 01:33 UTC (`37477e0`), just after a production run had started. Staging ran it first: migration V11 on its real state, one story due, its re-write refused by the checks (the script used "will") and the story left as it was. Production's first run on it (02:45 to 03:14 UTC) found five stories due and tried two. **"India and EU scheduled to sign free trade agreement Wednesday" now reads "India and EU sign landmark free trade agreement covering 99.5% of trade"**: Unconfirmed, on three Tier 3 outlets, dated from the first report of the signing, its role changed from INCITING_INCIDENT to ESCALATION by a tag event, and version 8 kept. The other, the Maryland emergency story, was refused for a number that is not in its sources and stays as it was. The guard records the reports of a lead-up article by article (migration V12), so a merge in either direction cannot make them corroborate the act. One reviewer read it and the pushed re-write (one workflow, about 0.45M tokens): no revert, eight findings. One was a real hole in the guard, closed before any push: a re-write could rest on recorded lead-ups after a merge. Four were in the re-write as pushed and are fixed: retries without bound for a story that keeps growing, a re-write no model answers stopping every new story, the form mark following the wrong draft, and the replaced players and groups not kept. Three are limits, named in DEV-20. Gate v4 on the 96 fresh clusters: precision 0.88 and recall 0.50, against 0.81 and 0.46 for v3 on the same model; both pass 16, and two verdicts differ. The engine suite is 359, and 35 more rule breaks were seen to fail. |
