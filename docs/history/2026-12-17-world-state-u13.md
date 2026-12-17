@@ -667,6 +667,21 @@ Production's run of 18:22 to 19:09 UTC (engine `b754656`).
 - **Form, not fact:** key figures that are names (31 of 78 stories have a key figure with no digit), a quote
   that carries its own quotation marks, a crawl with and without a colon after its role.
 
+## The owner's answer: give it 25 minutes (U-18)
+
+The owner answered at about 19:26 UTC: "Give it 25 minutes".
+
+- **The change** (`8c28007`, 19:43 UTC): the story job's time is `pipeline.story_minutes`, 25 in `owner.json`
+  for both profiles; a whole number from 1 to 45, checked when the configuration is read; unset, twelve.
+- **The time is for starting work.** A draft in flight is finished, the questions after the slow work keep
+  their count, and a run still gives the writer at most five clusters and two re-writes.
+- **The record:** the job's counts hold `minutes`, what the run gave it.
+- **Dry runs** on a copy of production's state after the 18:22 run, two runs each. At 2.7 minutes a draft:
+  nine stories under either limit (the five a run are reached). At four minutes a draft: four stories with
+  twelve minutes, nine with 25. The file is intact after each.
+- **What it shows:** the five clusters a run are now the limit. Raising them is the owner's (U-14).
+- 403 tests, 9 rule breaks, the suite on an export. First live run: about 20:05 UTC.
+
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
 | | refused drafts | a length | "will" | another refused word | a number | a name |
@@ -689,7 +704,7 @@ Production's run of 18:22 to 19:09 UTC (engine `b754656`).
 - Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
   second merge prompt, 6 for the held acts' pairs, 5 for the attributed "will", 1 for production's story
   prompt, 9 for the number check, 1 for production's held-first switch, 8 for the questions after the slow work, 9 for the page text, 4 for the answer that cannot be finished, 7 for the
-  retry that thinks less. Since U-13: 176. Engine tests: 400.
+  retry that thinks less, 9 for the story job's minutes. Since U-13: 185. Engine tests: 403.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.
