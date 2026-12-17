@@ -526,6 +526,20 @@ The run of 10:15 UTC started before U-16, story prompt v3 and the number check's
   a thing has happened as a lead-up to it. `merge-live-v2`: 114 of 176, precision 1.00, recall 0.91.
 - **Staging is out of requests** until 00:00 UTC (391 of 400), for the second time today.
 
+## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
+
+| | refused drafts | a length | "will" | another refused word | a number | a name |
+|---|---|---|---|---|---|---|
+| story prompt v2, production | 45 of 53 | 23 (the crawl in 13) | 17 | 9 | 14 | 9 |
+| story prompt v3, staging | 19 of 25 | 5 | 8 | 4 | 8 | 1 |
+
+- Each cell counts drafts, and a draft can hold several faults. The third prompt cut the lengths and the
+  names; "will" and numbers remain.
+- Both counts were made before the number check was fixed, and mostly before U-16.
+- Of the ten "will" sentences that came back with a refusal, five name a speaker (allowed since U-16). The
+  other five state a deal's terms or a plan: "Vietnam will drop tariffs on nearly all American goods", "Four
+  generating units will be located in Richland Parish".
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,

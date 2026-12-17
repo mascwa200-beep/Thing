@@ -424,10 +424,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
-    - **Scores on Nemotron 3.5 Super VL** (targets 0.80 and 0.70). Gate v3: 0.80 and 0.55 on the owner's 200,
-      0.81 and 0.46 on the 96 fresh clusters. Gate v4: 0.80 and 0.73 (its wording had those rows in view),
-      0.88 and 0.50. A golden set is answered only by the model it is named for (DEV-14). Tools:
-      `tools/worldstate/score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
+    - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): v3 0.80/0.55 on the owner's 200 and
+      0.81/0.46 on the 96 fresh clusters; v4 0.80/0.73 (its wording had those rows in view) and 0.88/0.50.
+      A golden set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
+      `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json` names two that answer, each behind the other: Nemotron 3.5 Super VL
       (fast tier: gate, merge judge, attach judge) and Nemotron Ultra (main tier: stories). Staging names a
       model of its own only for a trial; its `golden.also_definitions` (now `"u11"`) is scored beside the
@@ -445,11 +445,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       takes a merge apart yet.
       **Staging's judge is `prompt.merge.v2`** (DEV-22; `pipeline.merge_prompt`), at six pairs a request
       because the model thinks longer under it. Production's is v1 until the owner says otherwise.
-    - **Shipped 12-17** (U-13 to U-15; DEV-17 to DEV-22; detail in `DECISIONS.md` and the day's history): the
-      re-write when the act arrives (DEV-19); the lead-up guard (DEV-20, V12); the story job's count and its
-      two passes that ask nothing (joins before the slow work, single-source holds after it); a refused word
-      comes back with its sentence. `prompt.story.v3` (DEV-21) passed 4 of 16 drafts on staging before
-      production moved to it (v2 ended in production at 8 of 53). Count first drafts and retries apart.
+    - **Shipped 12-17:** U-13 to U-17 and DEV-17 to DEV-23 (`DECISIONS.md`, the day's history). The story job
+      has two passes that ask nothing: joins before the slow work, single-source holds after it.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
       12-17 21:30 UTC). The second merge prompt: `merge-v2` is complete at 0.99 and 0.94 (targets 0.95,
       0.70); `merge-live-v2` 114 of 176 at 1.00 and 0.91. Of the 15 sides it has named, 3 are right: it reads
@@ -457,12 +454,14 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - **The writer is the narrowest place.** Under `prompt.story.v2` production passed 8 of 53 drafts (faults: a
-      number or a name not in the sources, a length, most often the crawl's 90 characters, a forbidden word). Count
-      from `model_call`, by prompt. At about two minutes a draft the story job's twelve minutes are the limit:
-      13 clusters were left waiting at 10:53 on 12-17 while gate v4 re-reads v3's passes (260 to go). Watch
+    - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
+      apart. v2 ended in production at 8 of 53 drafts; v3 stood at 6 of 25 on staging before the number fix.
+      Of v2's 45 refused drafts 23 held a length (the crawl's 90 characters most) and 17 "will"; of v3's 19,
+      8 held "will", 8 a number and 5 a length. About half the "will" sentences name no speaker: they state
+      a deal's terms or a plan. At about two minutes a draft the story job's twelve minutes are the limit: 13
+      clusters were left waiting at 10:53 on 12-17 while gate v4 re-reads v3's passes (260 to go). Watch
       `still_waiting`. Fragments still make duplicate stories; the attach judge has no golden set. On live
-      news gate v4 passed 7 of 232 new clusters in three runs (3.0%): stricter than v3.
+      news gate v4 passed 7 of 232 new clusters in three runs (3.0%).
     - **The other narrow place is §9.4's single-source hold** (15 of 25 passes in production's first run on
       gate v4). The owner chose "Ask those first" (U-15): both profiles since 12-17. ⚠️ A held round-up draws
       its pairs with the stories inside it to the front, and the round-up question is open with the owner.
