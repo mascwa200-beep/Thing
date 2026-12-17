@@ -357,8 +357,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **An empty 2xx is not always silence.** A reasoning model thinks against `max_tokens`. One that used its
     whole budget and returned nothing ran out of room: the model client retries it with twice the room, and
     every request gets its prompt's budget times `models.token_budget_factor` (DEV-16). A prompt version's
-    own budget never changes. Where no more room can be given (the writer is at the 16,000 cap) it is not
-    asked again, and a cluster whose draft could not be finished waits for the next runs, unheld.
+    own budget never changes. Where no more room can be given (the writer is at the 16,000 cap) the one retry
+    asks for low reasoning effort, and a cluster whose draft could not be finished waits for the next runs.
   - **A withdrawn model is dropped.** OpenRouter answers 404 for a free model it no longer serves. The model
     client does not ask it again in that job, and the health line names it. Try a replacement on staging
     (`staging.json`) before `owner.json` moves production onto it.
@@ -438,7 +438,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Production** starts about every 105 minutes: a run takes about 50 (merge 8 to 10, gate 15, stories up
       to 26) and the chain's 55-minute timer (the owner's setting) starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 189 of its first 196 merges are one event, 3 wrong, 4 doubtful; about 2,600 pairs wait.
+      pairs first: 210 of its first 221 merges are one event, 5 wrong, 6 doubtful; about 2,700 pairs wait.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state (Ghana's producer prices with the United States'; an East Texas "PUC" with Colorado's). No tool
       takes a merge apart yet. Staging cannot show the split rate (`split_check.py`; 41 of 100 before).
@@ -447,11 +447,12 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       a round-up, which grew to 71 articles; 4 of the 18 lead-up sides it named are right. Not ready for
       production; a third prompt is the owner's call.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v2 ended in production at 8 of 53 drafts; v3 stands at 2 of 11 there and 6 of 25 on staging. A
-      draft takes 2 to 5 minutes and the job has twelve. Production wrote four new stories on 12-17 by 16:00
-      UTC and none in three runs: the re-writes go first and took the whole time, on stories whose headlines
-      already report the act, while about 20 clusters waited (three central banks' decisions among them).
-      From 15:40 the main model gave no answer within its minute and the one behind it ran out of room.
+      apart: v2 ended in production at 8 of 53 drafts; v3 stands at 3 of 14 there and 6 of 25 on staging. A
+      draft takes 2 to 5 minutes and the job has twelve. Production wrote five new stories on 12-17 by 17:30
+      UTC, and none in the three runs where re-writes went first and took the whole time, on stories whose
+      headlines already report the act; about 20 clusters wait. From 15:40 the main model gave no answer
+      within its minute; the one behind it wrote one story and ran out of room on the two largest (the
+      retry at low effort, `b754656`, is not yet seen live).
       Faults under v3: a summary over 220 words, "will" in a sentence that states a deal's terms, a number
       the model counted or derived, a country its sources do not name. More minutes is with the owner.
     - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
@@ -465,7 +466,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
     - Still the owner's to settle: the story job's minutes; whether a round-up is the same event as a story
-      in it (the rule says no); the pass band (gate v4 passed 36 of 500 new clusters in six runs, 7.2%); how
+      in it (the rule says no); the pass band (gate v4 passed 43 of 589 new clusters in seven runs, 7.3%); how
       many pairs the merge judge is asked a run; a golden set for the attach judge (120 joins read, none to a
       different event); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
     - After that: the story golden sets and P2.7.
@@ -513,7 +514,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   owner's four answers; the gate's labels are the owner's; a story is re-written when the act arrives (DEV-19);
   the lead-up guard and its review (DEV-20); production merges; four more answers (U-14); gate v4 in
   production; the second merge prompt on staging (DEV-22); the held acts' pairs first (U-15); "will" where
-  a speaker is named (U-16); production on story prompt v3 (U-17); the number check could not read "838MW". Detail in
+  a speaker is named (U-16); production on story prompt v3 (U-17); the number check could not read "838MW"; the page text; answers cut off at the cap. Detail in
   `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3 (precision 0.93, recall 0.56), the cluster merge, the
   evidence prefilter and the not-yet story rule; a withdrawn model in the morning and a silent one at midday;

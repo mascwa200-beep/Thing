@@ -600,6 +600,38 @@ Production's run of 15:14 UTC.
 - **The pattern of three runs:** the re-writes go first and took the whole twelve minutes each time, on
   stories whose headlines already report the act.
 
+## The day's fixes in one run: a new story with its megawatts, and a retry that thinks less
+
+Production's run of 16:43 to 17:27 UTC (engine `3fceb64`), then `b754656` at 17:51 UTC.
+
+- **A new story,** the first since 10:38 UTC: "Nigeria nationwide blackout after national grid collapses",
+  on its first draft, confirmed (21 sources, 9 independent). It holds "838MW", "13,625MW", "4,223MW" and
+  "over 240m people", the figures its earlier drafts were refused for before `71d61d7`.
+- **Page text:** nine pages, 308 to 864 words, none empty. smh.com.au gave 864 words where it had given 132.
+- **The models.** The main model timed out twice more. The stand-in wrote the story in 7,740 tokens and ran
+  out of room at 16,000 on the two largest clusters: the Philippine conviction (89 articles; asked once, by
+  the guard) and the European Central Bank's rate rise (23 articles; a first draft of 8,299 tokens refused
+  for a quote, then a retry cut off). Both wait as faults of form. No re-write was due, so the writer reached
+  three new clusters; the job took 17 minutes.
+- **Joins and holds:** 10 questions after the slow work, 4 joins (all to the right story), 5 lone reports
+  held, 19 clusters waiting.
+- **Merges:** 25: 21 one event, 2 wrong (a Southern Maryland outlet's report of an unemployment system taken
+  offline, with Mississippi's; a Cambridge surgery's data breach, with Victoria's health breaches), 2
+  doubtful. In all 221: 210 one event, 5 wrong, 6 doubtful. Four of the five wrong ones are one kind of event
+  in two places under headlines that do not name the place.
+- **Gate v4:** 7 of 89 new clusters, 2 "not yet", one batch refused for a miscopied id. Over seven runs: 43
+  of 589 (7.3%).
+- **The retry that thinks less** (`b754656`, DEV-16). Where an answer is cut off with nothing in it and no
+  more room can be given, the one retry asks for low reasoning effort. Story prompt v3 asks for medium; every
+  other prompt already runs at low and is not asked again. No prompt's text, version or budget changes, and
+  the checks on a draft are as they were.
+  - Dry runs on a copy of production's state after this run. Cut off at medium and finishing at low: three
+    stories in the first run, two in the second. Cut off either way: nothing written, nothing held for good.
+  - 400 tests, 7 rule breaks, the suite on an export of the commit. Not yet seen live: the run of about
+    18:22 UTC is the first.
+  - What it does not reach: a retry after a refused first draft is still sent at medium effort, and can be
+    cut off as the Central Bank story's was.
+
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
 | | refused drafts | a length | "will" | another refused word | a number | a name |
@@ -621,8 +653,8 @@ Production's run of 15:14 UTC.
   refusal that gives its sentence back, 383 with the second merge prompt.
 - Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
   second merge prompt, 6 for the held acts' pairs, 5 for the attributed "will", 1 for production's story
-  prompt, 9 for the number check, 1 for production's held-first switch, 8 for the questions after the slow work, 9 for the page text, 4 for the answer that cannot be finished. Since
-  U-13: 169. Engine tests: 400.
+  prompt, 9 for the number check, 1 for production's held-first switch, 8 for the questions after the slow work, 9 for the page text, 4 for the answer that cannot be finished, 7 for the
+  retry that thinks less. Since U-13: 176. Engine tests: 400.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.
