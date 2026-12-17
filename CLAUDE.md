@@ -393,6 +393,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     it. An earlier version's "different" is asked once more under a later one, never the other way.
   - **The pairs of a held act are asked first (U-15, `pipeline.merge_held_first`).** A held act has no story, an
     open hold as a single source, and a latest verdict that is a pass by a gate that requires the act.
+  - **A number is read whatever is written against it.** "838MW" is 838 and "$920m" is 920 million, in the
+    sources and in a draft; a name with a digit in it ("G20") is not a number. Until 12-17 such numbers went
+    unread and correct drafts were refused for them, so story pass rates before then were measured with that fault.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).

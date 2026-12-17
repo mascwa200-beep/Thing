@@ -461,14 +461,42 @@ Asked whether production's writer should move to story prompt v3, with 4 of 16 d
 against 6 of 45 under v2 in production, the owner chose "Move to story v3". Production's profile names it.
 Stories written under v2 stand. From here the two prompts are counted from the state file, by prompt.
 
+## The number check could not read "838MW"
+
+Reading staging's third run under the second merge prompt, I saw the writer refused for the same numbers that
+production had refused an hour earlier under the other story prompt: "240 million, 838, 4,000, 39, 13,625,
+4,223", for the reports of Nigeria's grid collapse. Two prompts and two environments failing on the same six
+numbers pointed at the check, not at the writer.
+
+- **The fault.** `Voice.NUMBER` ended with a rule that no letter may follow a number. So "838MW", "$920m",
+  "£2bn" and "240m people" were not read at all, in the sources or in a draft. A draft that wrote "838
+  megawatts" was refused because the sources' "838MW" did not exist for the check.
+- **The proof.** I fetched six of the cluster's source pages. All six numbers are there, as "838MW", "4,000MW",
+  "39MW", "13,625MW", "4,223MW" and "240m people". The pages were deleted after reading. One stored headline
+  shows the shape too: "…Drops to 0.5mw".
+- **How common the shape is.** 315 of production's 14,190 stored headlines write a number with letters against
+  it ("bn" 156 times, "M" 53, "m" 30, "B" 30).
+- **The fix.** A number is read whatever follows it. Scale letters scale it, other letters are a unit. A name
+  with a digit in it is still a name. The draft's own attached numbers are checked now, which they were not.
+  The rule (§9.8) is unchanged.
+- **What it cost** is not known. Number faults stand in 12 of production's 39 refused drafts under story prompt
+  v2 (3 for numbers alone) and in 7 of staging's 16 under v3 (4 alone). Only the grid story's are proven.
+- **Limits written down:** a currency code against the front of a number ("Sh3bn"; 10 of the 14,190
+  headlines), and a number written out in several words, which is read word by word.
+- **Checks:** 392 tests, 9 rule breaks seen to fail, the suite on an export of the commit, and the story job
+  on a copy of production's state under the old and the new engine: the same stories, the file intact.
+
+What I take from it: when two prompts fail on the same thing, read the check before the prompt. And a check
+that reads text is tried on text as outlets write it, not as a test fixture writes it.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
   362 with the story job's count, 366 with story prompt v3, 370 with the story job's two passes, 372 with the
   refusal that gives its sentence back, 383 with the second merge prompt.
 - Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
-  second merge prompt, 6 for the held acts' pairs, 5 for the attributed "will". Since U-13: 137. Engine
-  tests: 387.
+  second merge prompt, 6 for the held acts' pairs, 5 for the attributed "will", 1 for production's story
+  prompt, 9 for the number check. Since U-13: 147. Engine tests: 392.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.
