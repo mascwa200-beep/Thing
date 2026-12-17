@@ -37,6 +37,12 @@ data class MergeRules(
      * wait until its question aged out. None unless `pipeline.merge_oldest_requests` says so.
      */
     val oldestRequests: Int = 0,
+    /**
+     * Whether the pairs of a held act are asked before every other (U-15, `pipeline.merge_held_first`). A held
+     * act is a cluster the gate passed whose story waits for a second source ([ClusterMerge.heldActs]). A "same"
+     * on such a pair is what gives it one, and without this its question waits far down the queue.
+     */
+    val heldFirst: Boolean = false,
     /** How many times a cluster hears "different" before it stops asking until it changes. */
     val tries: Int = 2,
     /** The newest headlines of a cluster that the search compares; a bound for the largest clusters. */
@@ -66,6 +72,7 @@ data class MergeRules(
                 pairsPerRequest = int("merge_pairs_per_request", d.pairsPerRequest),
                 requestsPerRun = requests,
                 oldestRequests = oldest,
+                heldFirst = config.boolean("pipeline", "merge_held_first", default = false),
                 tries = int("merge_tries", d.tries),
                 searchArticles = d.searchArticles,
             )
@@ -262,6 +269,26 @@ object ClusterMerge {
         ) { it.getInt(1) == 1 && it.getString(2) in acts }.firstOrNull() ?: false
         if (passedAsAnAct) return "The gate passed the cluster named as the lead-up as an act that has happened."
         return null
+    }
+
+    /**
+     * U-15: the clusters whose story waits for a second source. Each has no story, the gate's latest verdict on it
+     * is a pass by a gate that requires the act, and it is held as a single Tier 3 source (§9.4). The corroboration
+     * rule is as it was: this only names the clusters for which a merge could be what corroborates them.
+     */
+    fun heldActs(store: Store): Set<String> {
+        val acts = StoryRewrite.actPrompts()
+        return store.query(
+            """
+            SELECT c.id FROM event_cluster c
+            WHERE c.story_id IS NULL
+              AND EXISTS (SELECT 1 FROM review_task t WHERE t.cluster_id = c.id AND t.status = 'OPEN' AND t.kind = 'CORROBORATION')
+              AND (SELECT g.passed FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) = 1
+              AND (SELECT g.prompt FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1)
+                  IN (${acts.joinToString(", ") { "?" }})
+            """,
+            *acts.toTypedArray(),
+        ) { it.getString(1) }.toSet()
     }
 
     /**
@@ -655,16 +682,27 @@ class ClusterMergeJob(
             }
         }
 
-        // Pairs with a cluster the gate has not read go first: merged before the gate, one event is read once.
-        val closest = store.query(
+        // U-15 (the owner: "Ask those first"): a pair that could give a held act its second source is asked before
+        // every other, the closest first. In production's first run on gate v4, 15 of the 25 passes were held as
+        // a single source and no story was written, while their partners' questions stood far down a queue of
+        // 2,471 of which a run asks 60.
+        val held = if (merge.heldFirst) ClusterMerge.heldActs(store) else emptySet()
+        val heldPairs = if (held.isEmpty()) emptyList() else store.query(
+            "SELECT p.id, p.a_id, p.b_id FROM cluster_pair p WHERE p.state = 'PENDING' ORDER BY p.similarity DESC, p.id",
+        ) { r -> Triple(r.getLong(1), r.getString(2), r.getString(3)) }.filter { it.second in held || it.third in held }.map { it.first }
+        // Then pairs with a cluster the gate has not read: merged before the gate, one event is read once.
+        val room = (merge.requestsPerRun - merge.oldestRequests) * merge.pairsPerRequest
+        val usual = store.query(
             """
             SELECT p.id FROM cluster_pair p WHERE p.state = 'PENDING'
             ORDER BY (EXISTS (SELECT 1 FROM gate_verdict g WHERE g.cluster_id = p.a_id)
                   AND EXISTS (SELECT 1 FROM gate_verdict g WHERE g.cluster_id = p.b_id)), p.similarity DESC, p.id
             LIMIT ?
             """,
-            (merge.requestsPerRun - merge.oldestRequests) * merge.pairsPerRequest,
+            room + heldPairs.size,
         ) { it.getLong(1) }
+        val closest = (heldPairs + usual.filter { it !in heldPairs }).take(room)
+        if (heldPairs.isNotEmpty()) counts["held_first"] = closest.count { it in heldPairs }.toLong()
         // U-13: and the last batches go to the pairs that have waited longest, so that none ages out unasked
         // only because closer pairs kept arriving.
         val oldest = if (merge.oldestRequests == 0) emptyList() else store.query(
