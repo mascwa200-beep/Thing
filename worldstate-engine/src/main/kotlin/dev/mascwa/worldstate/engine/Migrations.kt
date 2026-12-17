@@ -478,8 +478,81 @@ object Migrations {
         ),
     )
 
+    /**
+     * §9.3 step 4, PIP-07 (U-13, DEV-19): a story is re-written when the act it was waiting for is reported, and
+     * a draft that fails for form alone is tried again. Side tables, for V8's reason.
+     * - `story_act`: the cluster whose pass a story's text rests on, when a gate that requires the act gave that
+     *   pass (gate v3 and later). A story with no row was written before such a gate read it. It is due for a
+     *   re-write once a cluster with such a pass is attached to it. The step fills it for the stories that exist.
+     * - `story_revision`: what a re-write replaced, text and sources, so that nothing is lost (HND-12) and a
+     *   re-write can be read back. One row per replaced version.
+     * - `tag_event`: DAT-05, shaped as the specification's table. Every tag a re-write changes writes a row.
+     * - `story_try`: a re-write that was refused, how often, and how many reports of the act the story had
+     *   then. It is tried a bounded number of times, and again when more reports arrive.
+     * - `review_form`: marks a held draft whose only faults were of form (a length, a count). Such a hold is
+     *   tried again at later runs; any other hold waits for its cluster to grow, as before.
+     */
+    private val V11 = Migration(
+        version = 11,
+        name = "story_rewrite",
+        up = listOf(
+            """
+            CREATE TABLE story_act (
+              story_id    TEXT PRIMARY KEY REFERENCES story(id),
+              cluster_id  TEXT NOT NULL,
+              at          TEXT NOT NULL
+            )
+            """,
+            """
+            INSERT INTO story_act (story_id, cluster_id, at)
+            SELECT s.id, s.cluster_id, COALESCE(s.published_at, s.updated_at) FROM story s
+            WHERE EXISTS (SELECT 1 FROM gate_verdict g WHERE g.cluster_id = s.cluster_id AND g.passed = 1
+                          AND g.prompt IN ('prompt.gate.v3', 'prompt.gate.v4'))
+            """,
+            """
+            CREATE TABLE story_revision (
+              story_id     TEXT NOT NULL REFERENCES story(id),
+              version      INTEGER NOT NULL,
+              replaced_at  TEXT NOT NULL,
+              reason       TEXT NOT NULL,
+              story        TEXT NOT NULL,
+              sources      TEXT NOT NULL,
+              PRIMARY KEY (story_id, version)
+            )
+            """,
+            """
+            CREATE TABLE tag_event (
+              id          INTEGER PRIMARY KEY,
+              story_id    TEXT NOT NULL REFERENCES story(id),
+              field       TEXT NOT NULL,
+              old_value   TEXT,
+              new_value   TEXT NOT NULL,
+              reason      TEXT NOT NULL,
+              evidence    TEXT NOT NULL DEFAULT '[]',
+              actor       TEXT NOT NULL CHECK (actor IN ('ENGINE','OWNER')),
+              created_at  TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX tag_event_story ON tag_event (story_id, created_at)",
+            """
+            CREATE TABLE story_try (
+              story_id  TEXT PRIMARY KEY REFERENCES story(id),
+              tries     INTEGER NOT NULL,
+              reports   INTEGER NOT NULL,
+              at        TEXT NOT NULL,
+              reason    TEXT NOT NULL
+            )
+            """,
+            "CREATE TABLE review_form (task_id INTEGER PRIMARY KEY REFERENCES review_task(id))",
+        ),
+        down = listOf(
+            "DROP TABLE review_form", "DROP TABLE story_try", "DROP INDEX tag_event_story", "DROP TABLE tag_event",
+            "DROP TABLE story_revision", "DROP TABLE story_act",
+        ),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11)
 
     val LATEST: Int get() = ALL.last().version
 

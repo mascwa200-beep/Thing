@@ -42,6 +42,12 @@ class StoryDraft(
  *   allowance (DEV-05) cannot carry two calls per story beside the gate; the golden sets measure the result.
  * - **Every check of §9.8** runs in code, with §14.13's one retry carrying the reasons. A second failure
  *   holds the draft, with its reasons, in `review_task`.
+ * - **A fault of form does not lose a story (DEV-19, the owner's U-13).** On the retry, a fault in a part §9.7
+ *   calls optional (the quote, the cover line) drops that part and the story publishes without it. A draft
+ *   refused twice for form alone (a length, a count) is held as §14.13 says and tried again at later runs,
+ *   [FORM_RETRIES] times; any other hold waits for its cluster to grow. Facts are as strict as ever.
+ * - **A story is re-written when the act arrives** (§9.3 step 4, PIP-07): [StoryRewrite], before the waiting
+ *   clusters are taken up.
  * - **The sources' strength is kept.** A story without corroboration for a turning point or a tectonic
  *   magnitude publishes with a lower role or magnitude, and one with thin sources publishes Unconfirmed.
  */
@@ -58,14 +64,55 @@ class StoryJob(
         val config = context.config
         val now = context.now()
         val waiting = waiting(store, config, now)
-        if (waiting.isEmpty()) return JobResult(skipped = "No passed cluster is waiting for its story.")
+        val rewrites = StoryRewrite.due(store, config, now)
+        if (waiting.isEmpty() && rewrites.isEmpty()) return JobResult(skipped = "No passed cluster is waiting for its story.")
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
         val extractor = EntityExtractor.bundled()
         val prompt = prompt(config)
         val counts = sortedMapOf("waiting" to waiting.size.toLong(), "attached" to 0L, "written" to 0L, "held" to 0L, "unconfirmed" to 0L, "corroboration_holds" to 0L)
+        if (rewrites.isNotEmpty()) counts["rewrites_due"] = rewrites.size.toLong()
+        var stopped = false
+
+        // §9.3 step 4 (U-13): a story written before the act is re-written from the reports of the act, with the
+        // writer and the checks of a new story. First, because a headline that says an act is still to come is
+        // wrong on the ticker now.
+        var rewritesTried = 0
+        for (due in rewrites) {
+            if (stopped || context.expired() || rewritesTried >= setting(config, "rewrites_per_run", StoryRewrite.PER_RUN)) break
+            val reports = StoryRewrite.reports(store, due.storyId, due.clusters)
+            val members = reports.map { it.member }
+            val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
+            // §9.4: a single Tier 3 report of the act re-writes nothing. The story waits for a second source.
+            if (corroboration == Corroboration.HOLD) continue
+            rewritesTried++
+            val cluster = StoryRewrite.mainCluster(store, due.clusters, reports)
+            val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
+            val written = write(context, client, fetch, extractor, prompt, Fetcher.chooseAmong(store, members.map { it.articleId }, MAX_ARTICLES), gateKind, notStory = due.storyId, now = now)
+            when (val answer = written.answer) {
+                is Answer.Ok -> {
+                    val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
+                    StoryRewrite.apply(
+                        store, config, due.storyId, cluster, reports, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited,
+                        answer.model, now, prompt.name,
+                    )
+                    counts.merge("rewritten", 1L) { x, y -> x + y }
+                }
+                is Answer.Failed -> {
+                    if (waitsForTheNextRun(answer)) {
+                        context.log("story: the re-write of ${due.storyId} waits for the next run: ${answer.reason}")
+                        stopped = true
+                    } else {
+                        StoryRewrite.refused(store, due.storyId, reports.size, answer.reason, now)
+                        context.log("story: the re-write of ${due.storyId} was refused and the story stays as it was: ${answer.reason}")
+                        counts.merge("rewrites_refused", 1L) { x, y -> x + y }
+                    }
+                }
+            }
+        }
+
         for (cluster in waiting.take(setting(config, "stories_per_run", 5))) {
-            if (context.expired()) break
+            if (stopped || context.expired()) break
             // §9.3 step 4 (DEV-11): the same event as a story already written joins that story, unwritten.
             val decision = StoryAttach.decide(store, config, cluster, now, extractor, client)
             if (decision is StoryAttach.Decision.Attach) {
@@ -86,43 +133,60 @@ class StoryJob(
                 counts.merge("corroboration_holds", 1L, { a, b -> a + b })
                 continue
             }
-            val sources = Fetcher.choose(store, cluster, MAX_ARTICLES, since).mapIndexed { i, c ->
-                val got = fetch.fetch(c.id, c.url, c.outlet, c.tier, c.publishedAt, c.title)
-                Fetcher.record(store, got, now)
-                StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text)
-            }
-            val limited = sources.none { it.text != null }
-            val storylines = storylines(store)
-            val candidates = candidates(store)
             // U-10: under the owner's definition the gate's kind travels with the cluster and can fix its role.
             val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
-            val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000), gateKind)
-            val sourceTexts = sources.flatMap { listOfNotNull(it.title, it.text) }
-            val answer = client.ask(prompt, input) { o ->
-                read(o, Context(sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind))
-            }
-            when (answer) {
+            val written = write(context, client, fetch, extractor, prompt, Fetcher.choose(store, cluster, MAX_ARTICLES, since), gateKind, notStory = null, now = now)
+            when (val answer = written.answer) {
                 is Answer.Ok -> {
                     val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
-                    save(store, config, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, limited, answer.model, now, prompt.name)
+                    save(store, config, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited, answer.model, now, prompt.name)
                     counts.merge("written", 1L, { a, b -> a + b })
                     if (corroboration == Corroboration.UNCONFIRMED) counts.merge("unconfirmed", 1L, { a, b -> a + b })
                 }
                 is Answer.Failed -> {
                     // Nothing was wrong with the draft: no request could be sent, or no model answered. The
                     // cluster waits for the next run, and so does every other, rather than spend requests.
-                    if (answer.attempts == 0 || answer.reason.startsWith("Today's ceiling") || answer.reason.startsWith("No model answered") ||
-                        answer.reason.startsWith("OpenRouter refused the key")) {
+                    if (waitsForTheNextRun(answer)) {
                         context.log("story: $cluster waits for the next run: ${answer.reason}")
                         break
                     }
-                    hold(store, cluster, size, "HOLD", answer.reason, null, now)
+                    hold(store, cluster, size, "HOLD", answer.reason, null, now, formOnly = written.formOnly)
                     counts.merge("held", 1L, { a, b -> a + b })
                 }
             }
         }
         counts["requests"] = client.requests
         return JobResult(counts)
+    }
+
+    /** What one writing came to: the answer, whether no source gave text, and whether a refusal was for form alone. */
+    private class Written(val answer: Answer<StoryDraft>, val limited: Boolean, val formOnly: Boolean)
+
+    /**
+     * Fetches the chosen articles and asks the writer once, with §14.13's one retry. The retry reads the draft
+     * with [read]'s `dropOptional`, so a fault in an optional part costs the part and not the story (DEV-19).
+     * [notStory] is the story being re-written, which cannot follow from itself.
+     */
+    private fun write(
+        context: JobContext, client: ModelClient, fetch: Fetcher, extractor: EntityExtractor, prompt: Prompt,
+        chosen: List<Fetcher.Candidate>, gateKind: ConsequenceKind?, notStory: String?, now: Instant,
+    ): Written {
+        val store = context.store
+        val config = context.config
+        val sources = chosen.mapIndexed { i, c ->
+            val got = fetch.fetch(c.id, c.url, c.outlet, c.tier, c.publishedAt, c.title)
+            Fetcher.record(store, got, now)
+            StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text)
+        }
+        val limited = sources.none { it.text != null }
+        val storylines = storylines(store)
+        val candidates = candidates(store).filter { it[0] != notStory }
+        val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000), gateKind)
+        val sourceTexts = sources.flatMap { listOfNotNull(it.title, it.text) }
+        val reading = Context(sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind)
+        var drafts = 0
+        val answer = client.ask(prompt, input) { o -> read(o, reading, dropOptional = ++drafts >= 2) }
+        return Written(answer, limited, reading.formOnly)
     }
 
     class Member(val articleId: String, val tier: String, val independent: Boolean, val opinion: Boolean)
@@ -132,13 +196,28 @@ class StoryJob(
         val sources: List<StorySource>, val storylines: Set<String>, val candidates: Set<String>, val limited: Boolean,
         val config: EffectiveConfig, val sourceTexts: List<String>, val extractor: EntityExtractor,
         val gateKind: ConsequenceKind? = null,
-    )
+    ) {
+        /** Whether the draft [read] last refused failed for form alone: a length or a count, and nothing else (DEV-19). */
+        var formOnly: Boolean = false
+            internal set
+    }
 
 
     companion object {
         const val NAME = "story"
         val TIMEOUT: Duration = Duration.ofMinutes(12)
         const val MAX_ARTICLES = 3
+
+        /** DEV-19: how often a draft that was refused for form alone is tried again, at later runs. */
+        const val FORM_RETRIES = 3
+
+        /**
+         * Nothing was wrong with the draft: no request could be sent, or no model answered. The work waits for
+         * the next run, and so does everything after it, rather than spend requests that will not be answered.
+         */
+        fun waitsForTheNextRun(answer: Answer.Failed): Boolean =
+            answer.attempts == 0 || answer.reason.startsWith("Today's ceiling") || answer.reason.startsWith("No model answered") ||
+                answer.reason.startsWith("OpenRouter refused the key")
 
         val PROMPT = Prompt(
             id = "story", version = 1, tier = Tier.MAIN, maxTokens = 8000, reasoning = "medium",
@@ -265,7 +344,8 @@ class StoryJob(
 
         /**
          * Clusters the gate passed that have no story and no open review task, newest first, inside the
-         * ticker's window. A held cluster is tried again only when it has grown since it was held. A cluster
+         * ticker's window. A held cluster is tried again only when it has grown since it was held, except that a
+         * draft held for form alone is tried again at later runs, [FORM_RETRIES] times (DEV-19). A cluster
          * that has taken in another since the gate read it waits for the gate to read it again (DEV-15).
          *
          * The pass must be the deployed gate's own (U-12): when `pipeline.gate_definition` moves, what an earlier
@@ -278,7 +358,10 @@ class StoryJob(
                 """
                 SELECT c.id,
                        (SELECT COUNT(*) FROM cluster_member m WHERE m.cluster_id = c.id) AS members,
-                       (SELECT MAX(t.members) FROM review_task t WHERE t.cluster_id = c.id AND t.status = 'OPEN') AS held_at
+                       (SELECT MAX(t.members) FROM review_task t WHERE t.cluster_id = c.id AND t.status = 'OPEN') AS held_at,
+                       (SELECT COUNT(*) FROM review_task t JOIN review_form f ON f.task_id = t.id
+                        WHERE t.cluster_id = c.id AND t.status = 'OPEN') AS open_form,
+                       (SELECT COUNT(*) FROM review_task t JOIN review_form f ON f.task_id = t.id WHERE t.cluster_id = c.id) AS form_holds
                 FROM event_cluster c
                 WHERE c.story_id IS NULL AND c.last_seen_at >= ?
                   AND (SELECT g.passed FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) = 1
@@ -290,7 +373,8 @@ class StoryJob(
                 window, GateJob.prompt(config).name,
             ) { r ->
                 val heldAt = r.getInt("held_at").takeUnless { r.wasNull() }
-                if (heldAt == null || r.getInt("members") > heldAt) r.getString("id") else null
+                val formAgain = r.getInt("open_form") > 0 && r.getInt("form_holds") <= FORM_RETRIES
+                if (heldAt == null || r.getInt("members") > heldAt || formAgain) r.getString("id") else null
             }.filterNotNull()
         }
 
@@ -388,8 +472,18 @@ class StoryJob(
         private fun isNull(o: JsonObject?, k: String): Boolean { val v = o?.get(k); return v == null || v is JsonNull }
         private inline fun <reified E : Enum<E>> enumOf(s: String?): E? = s?.let { v -> enumValues<E>().firstOrNull { it.name == v } }
 
-        fun read(o: JsonObject, c: Context): Checked<StoryDraft> {
+        /**
+         * Reads and verifies a draft. [dropOptional] is for §14.13's retry (DEV-19): a fault in a part §9.7 calls
+         * optional, the quote or the cover line, then drops that part and is no fault of the draft. A first draft
+         * is refused with such a fault listed, so the retry can mend it. On a refusal, [Context.formOnly] says
+         * whether every fault was of form: a length or a count.
+         */
+        fun read(o: JsonObject, c: Context, dropOptional: Boolean = false): Checked<StoryDraft> {
+            c.formOnly = false
             val e = ArrayList<String>()
+            // The faults of form among `e`: lengths and counts (§9.8's "Lengths" row).
+            var forms = 0
+            fun form(fault: String) { e += fault; forms++ }
             val cl = o["classification"] as? JsonObject ?: return Checked.fail("classification must be an object.")
             val tx = o["text"] as? JsonObject ?: return Checked.fail("text must be an object.")
 
@@ -448,56 +542,68 @@ class StoryJob(
             val headline = str(tx, "headline") ?: run { e += "headline is missing."; "" }
             val deck = str(tx, "deck") ?: run { e += "deck is missing."; "" }
             val summary = str(tx, "summary") ?: run { e += "summary is missing."; "" }
-            val cover = if (isNull(tx, "cover_line")) null else str(tx, "cover_line")
+            val coverGiven = if (isNull(tx, "cover_line")) null else str(tx, "cover_line")
             val script = str(tx, "broadcast_script") ?: run { e += "broadcast_script is missing."; "" }
             val crawl = str(tx, "crawl") ?: run { e += "crawl is missing."; "" }
             val worldLine = str(tx, "world_line") ?: run { e += "world_line is missing."; "" }
             val cfg = c.config
-            if (headline.length > limitInt(cfg, "headline_chars")) e += "headline is ${headline.length} characters; the limit is ${limitInt(cfg, "headline_chars")}."
-            if (Voice.wordCount(deck) > limitInt(cfg, "deck_words")) e += "deck is ${Voice.wordCount(deck)} words; the limit is ${limitInt(cfg, "deck_words")}."
+            val values = Voice.sourceValues(c.sourceTexts)
+            // DEV-19: on the retry a cover line with any fault is dropped, and the story publishes without one.
+            val cover = coverGiven?.takeUnless {
+                dropOptional && (Voice.wordCount(it) > limitInt(cfg, "cover_line_words") || sensitiveFlags.isNotEmpty() ||
+                    Voice.words("cover_line", it).isNotEmpty() || Voice.ungroundedNumbers(it, values).isNotEmpty())
+            }
+            if (headline.length > limitInt(cfg, "headline_chars")) form("headline is ${headline.length} characters; the limit is ${limitInt(cfg, "headline_chars")}.")
+            if (Voice.wordCount(deck) > limitInt(cfg, "deck_words")) form("deck is ${Voice.wordCount(deck)} words; the limit is ${limitInt(cfg, "deck_words")}.")
             val summaryWords = limitRange(cfg, "summary_words")
-            if (Voice.wordCount(summary) !in summaryWords) e += "summary is ${Voice.wordCount(summary)} words; it must be ${summaryWords.first} to ${summaryWords.last}."
-            if (cover != null && Voice.wordCount(cover) > limitInt(cfg, "cover_line_words")) e += "cover_line is over ${limitInt(cfg, "cover_line_words")} words."
+            if (Voice.wordCount(summary) !in summaryWords) form("summary is ${Voice.wordCount(summary)} words; it must be ${summaryWords.first} to ${summaryWords.last}.")
+            if (cover != null && Voice.wordCount(cover) > limitInt(cfg, "cover_line_words")) form("cover_line is over ${limitInt(cfg, "cover_line_words")} words.")
             val scriptSentences = limitRange(cfg, "script_sentences")
-            if (Voice.sentences(script).size !in scriptSentences) e += "broadcast_script must be ${scriptSentences.first} to ${scriptSentences.last} sentences."
-            if (Voice.wordCount(script) > limitInt(cfg, "script_words")) e += "broadcast_script is over ${limitInt(cfg, "script_words")} words."
-            if (crawl.length > limitInt(cfg, "crawl_chars")) e += "crawl is ${crawl.length} characters; the limit is ${limitInt(cfg, "crawl_chars")}."
+            if (Voice.sentences(script).size !in scriptSentences) form("broadcast_script must be ${scriptSentences.first} to ${scriptSentences.last} sentences.")
+            if (Voice.wordCount(script) > limitInt(cfg, "script_words")) form("broadcast_script is over ${limitInt(cfg, "script_words")} words.")
+            if (crawl.length > limitInt(cfg, "crawl_chars")) form("crawl is ${crawl.length} characters; the limit is ${limitInt(cfg, "crawl_chars")}.")
             if (role != null && !crawl.uppercase(Locale.ROOT).startsWith(role.label)) e += "crawl must begin with ${role.label}."
             if (sensitiveFlags.isNotEmpty() && cover != null) e += "A sensitive story has no cover_line (§18.1)."
 
             val figures = tx["key_figures"] as? JsonArray ?: run { e += "key_figures must be an array."; JsonArray(emptyList()) }
             val figureRange = if (c.limited) 0..limitRange(cfg, "key_figures").last else limitRange(cfg, "key_figures")
-            if (figures.size !in figureRange) e += "key_figures must hold ${figureRange.first} to ${figureRange.last} figures."
+            if (figures.size !in figureRange) form("key_figures must hold ${figureRange.first} to ${figureRange.last} figures.")
             figures.forEachIndexed { i, f ->
                 val fo = f as? JsonObject
                 if (str(fo, "figure").isNullOrEmpty() || str(fo, "attribution").isNullOrEmpty()) e += "key_figures[$i] needs a figure and an attribution."
                 val index = int(fo, "source_index")
                 if (index == null || c.sources.none { it.index == index }) e += "key_figures[$i] must cite a source in SOURCES."
             }
-            val quote = if (isNull(tx, "quote")) null else tx["quote"] as? JsonObject ?: run { e += "quote must be an object or null."; null }
-            if (quote != null) {
-                if (sensitiveFlags.isNotEmpty()) e += "A sensitive story has no quote (§18.1)."
-                val text = str(quote, "text").orEmpty()
-                if (Voice.wordCount(text) > limitInt(cfg, "quote_words_max")) e += "quote is over ${limitInt(cfg, "quote_words_max")} words."
-                val source = c.sources.firstOrNull { it.index == int(quote, "source_index") }
+            val quoteFaults = ArrayList<String>()
+            val quoteGiven = if (isNull(tx, "quote")) null else tx["quote"] as? JsonObject ?: run { quoteFaults += "quote must be an object or null."; null }
+            if (quoteGiven != null) {
+                if (sensitiveFlags.isNotEmpty()) quoteFaults += "A sensitive story has no quote (§18.1)."
+                val text = str(quoteGiven, "text").orEmpty()
+                if (Voice.wordCount(text) > limitInt(cfg, "quote_words_max")) quoteFaults += "quote is over ${limitInt(cfg, "quote_words_max")} words."
+                val source = c.sources.firstOrNull { it.index == int(quoteGiven, "source_index") }
                 fun norm(s: String) = s.lowercase(Locale.ROOT).replace(Regex("[\"“”’']"), "").replace(Regex("\\s+"), " ").trim()
                 if (source == null || text.isEmpty() || !norm(listOfNotNull(source.title, source.text).joinToString(" ")).contains(norm(text))) {
-                    e += "quote is not found word for word in the source it cites."
+                    quoteFaults += "quote is not found word for word in the source it cites."
                 }
-                if (str(quote, "speaker").isNullOrEmpty()) e += "quote needs a speaker."
+                if (str(quoteGiven, "speaker").isNullOrEmpty()) quoteFaults += "quote needs a speaker."
             }
+            // DEV-19: on the retry a quote with any fault is dropped, and the story publishes without one.
+            val quote = quoteGiven.takeUnless { dropOptional && quoteFaults.isNotEmpty() }
+            if (!dropOptional) e += quoteFaults
 
             val fields = listOf("headline" to headline, "deck" to deck, "summary" to summary, "cover_line" to cover,
                 "broadcast_script" to script, "crawl" to crawl, "world_line" to worldLine)
             fields.forEach { (name, value) -> e += Voice.words(name, value) }
-            val values = Voice.sourceValues(c.sourceTexts)
             val figureText = figures.mapNotNull { (it as? JsonObject)?.let { fo -> listOfNotNull(str(fo, "figure"), str(fo, "label")).joinToString(" ") } }
             val ungrounded = (fields.mapNotNull { it.second } + figureText).flatMap { Voice.ungroundedNumbers(it, values) }.distinct()
             if (ungrounded.isNotEmpty()) e += "These numbers are not in SOURCES: ${ungrounded.joinToString(", ")} (§9.8)."
             val names = Voice.ungroundedEntities(summary, c.sourceTexts, c.extractor)
             if (names.isNotEmpty()) e += "The summary names what SOURCES do not: ${names.joinToString(", ")} (§9.8)."
 
-            if (e.isNotEmpty() || role == null || system == null) return Checked.fail(e.ifEmpty { listOf("The draft is incomplete.") })
+            if (e.isNotEmpty() || role == null || system == null) {
+                c.formOnly = e.isNotEmpty() && forms == e.size
+                return Checked.fail(e.ifEmpty { listOf("The draft is incomplete.") })
+            }
             return Checked.ok(
                 StoryDraft(
                     role, secondary, follows, system, secondarySystems, levels[0], levels[1], levels[2], velocity,
@@ -530,14 +636,11 @@ class StoryJob(
                     )
                     id
                 }
-                val role = if (big) d.role else Corroborate.lowerRole(d.role, d.secondaryRole)
-                // §9.4 covers a proposed TURNING_POINT wherever it is proposed: sources that cannot carry it as the
-                // primary role cannot carry it as the secondary one either.
-                val secondaryRole = d.secondaryRole?.takeIf { big || it != PlotRole.TURNING_POINT }
-                val raw = Magnitude.of(d.breadth, d.depth, d.durability)
-                val magnitude = if (big) raw else Corroborate.lowerMagnitude(raw)
-                // The crawl begins with the role the story publishes with.
-                val crawl = if (role == d.role) d.crawl else role.label + d.crawl.substring(minOf(d.crawl.length, d.role.label.length))
+                val p = published(d, big)
+                val role = p.role
+                val secondaryRole = p.secondaryRole
+                val magnitude = p.magnitude
+                val crawl = p.crawl
                 // First reported when the first of its own articles was: after a "not yet", the act's first report,
                 // not the first word that it was coming. A story dated from the lead-up ranks as old news.
                 val since = actSince(store, cluster)
@@ -578,16 +681,41 @@ class StoryJob(
                 }
                 store.execute("UPDATE event_cluster SET story_id = ? WHERE id = ?", id, cluster)
                 store.execute("UPDATE review_task SET status = 'RESOLVED' WHERE cluster_id = ? AND status = 'OPEN'", cluster)
+                // Written on the pass of a gate that requires the act, the story rests on the act and is never due
+                // for a re-write ([StoryRewrite]). A story written under an earlier gate has no such row.
+                if (config.gateDefinition().marksNotYet) {
+                    store.execute("INSERT INTO story_act (story_id, cluster_id, at) VALUES (?, ?, ?)", id, cluster, now)
+                }
             }
         }
 
-        fun hold(store: Store, cluster: String, members: Int, kind: String, reason: String, draft: String?, now: Instant) {
+        /** The role, magnitude and crawl a draft publishes with, given what its sources can carry (§9.4, §10.3). */
+        class Published(val role: PlotRole, val secondaryRole: PlotRole?, val magnitude: Magnitude, val crawl: String)
+
+        fun published(d: StoryDraft, big: Boolean): Published {
+            val role = if (big) d.role else Corroborate.lowerRole(d.role, d.secondaryRole)
+            // §9.4 covers a proposed TURNING_POINT wherever it is proposed: sources that cannot carry it as the
+            // primary role cannot carry it as the secondary one either.
+            val secondaryRole = d.secondaryRole?.takeIf { big || it != PlotRole.TURNING_POINT }
+            val raw = Magnitude.of(d.breadth, d.depth, d.durability)
+            val magnitude = if (big) raw else Corroborate.lowerMagnitude(raw)
+            // The crawl begins with the role the story publishes with.
+            val crawl = if (role == d.role) d.crawl else role.label + d.crawl.substring(minOf(d.crawl.length, d.role.label.length))
+            return Published(role, secondaryRole, magnitude, crawl)
+        }
+
+        /**
+         * Holds a cluster for the owner's queue (§7.5, §14.13). [formOnly] marks a draft whose every fault was of
+         * form, which [waiting] takes up again at later runs (DEV-19).
+         */
+        fun hold(store: Store, cluster: String, members: Int, kind: String, reason: String, draft: String?, now: Instant, formOnly: Boolean = false) {
             store.transaction {
                 store.execute("UPDATE review_task SET status = 'RESOLVED' WHERE cluster_id = ? AND status = 'OPEN'", cluster)
                 store.execute(
                     "INSERT INTO review_task (kind, cluster_id, members, created_at, reason, draft, status) VALUES (?, ?, ?, ?, ?, ?, 'OPEN')",
                     kind, cluster, members, now, reason.take(1000), draft,
                 )
+                if (formOnly) store.execute("INSERT INTO review_form (task_id) VALUES (last_insert_rowid())")
             }
         }
     }

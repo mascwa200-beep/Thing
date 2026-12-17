@@ -108,10 +108,20 @@ class RetentionTest {
             store.insertMember("kept", "a1", "SEED", "2026-12-11T10:00:00Z")
             for (cluster in listOf("kept", "gone")) {
                 store.execute("INSERT INTO review_task (kind, cluster_id, members, created_at, reason) VALUES ('CORROBORATION', ?, 1, '2026-12-11T11:00:00Z', 'r')", cluster)
+                // V11 (DEV-19): a hold for form alone carries a mark, which references its task. Foreign keys are on,
+                // so the mark has to go before the task does.
+                store.execute("INSERT INTO review_form (task_id) VALUES (last_insert_rowid())")
             }
             val record = cleanup(store)
+            assertEquals(record.error, JobStatus.OK, record.status)
             assertEquals(1L, record.counts["review_tasks"])
             assertEquals(listOf("kept"), store.query("SELECT cluster_id FROM review_task") { it.getString(1) })
+            assertEquals(
+                "no mark outlives its task",
+                listOf("kept"),
+                store.query("SELECT t.cluster_id FROM review_form f JOIN review_task t ON t.id = f.task_id") { it.getString(1) },
+            )
+            assertEquals(1L, store.long("SELECT COUNT(*) FROM review_form"))
         }
     }
 

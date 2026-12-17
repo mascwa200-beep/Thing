@@ -50,10 +50,12 @@ class RetentionCleanup : Job {
                 "source_fetches" to store.execute(
                     "DELETE FROM source_fetch WHERE article_id NOT IN (SELECT id FROM source_article)",
                 ).toLong(),
-                // A cluster the clean-up removed takes its review tasks with it.
-                "review_tasks" to store.execute(
-                    "DELETE FROM review_task WHERE cluster_id NOT IN (SELECT id FROM event_cluster)",
-                ).toLong(),
+                // A cluster the clean-up removed takes its review tasks with it, and each task its mark of a hold for
+                // form alone (V11), which goes first because it references the task and foreign keys are on.
+                "review_tasks" to run {
+                    store.execute("DELETE FROM review_form WHERE task_id IN (SELECT id FROM review_task WHERE cluster_id NOT IN (SELECT id FROM event_cluster))")
+                    store.execute("DELETE FROM review_task WHERE cluster_id NOT IN (SELECT id FROM event_cluster)").toLong()
+                },
                 // A cluster the clean-up removed takes its gate verdicts with it, and each verdict its consequence
                 // kind (V8) and its not-yet mark (V9). Those go first, because each one references its verdict and
                 // foreign keys are on.
