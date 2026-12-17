@@ -439,6 +439,43 @@ class GateTest {
         }
     }
 
+    // U-13 (DEV-20): a "not yet" is recorded article by article. Every article the cluster holds when the gate says
+    // so reported only that the act was coming. What joins later carries no record until the gate says "not yet"
+    // again, and a record is never renewed: it says when the article was first called a report of the lead-up.
+    @Test
+    fun aNotYetRecordsEveryArticleTheClusterHoldsAsAReportOfTheLeadUp() {
+        fun Store.leadUps() = query("SELECT source_article_id, marked_at, source FROM lead_up_report ORDER BY 1") {
+            Triple(it.getString(1), it.getString(2), it.getString(3))
+        }
+        migratedStore().use { store ->
+            store.cluster("c1", firstMinutesAgo = 120, members = 2)
+            store.cluster("c2", firstMinutesAgo = 120, members = 3)
+            store.cluster("c3", firstMinutesAgo = 120, members = 2)
+            gate(store, answering(passing = setOf("c1"), notYet = setOf("c2")))
+            // Only the cluster called "not yet": a pass and a plain rejection record nothing.
+            val first = listOf("c2-a0", "c2-a1", "c2-a2").map { Triple(it, Utc.format(now), "GATE") }
+            assertEquals(first, store.leadUps())
+            // Two more articles join, and seven hours on the gate reads the cluster again and says "not yet" again.
+            val joined = now.plus(Duration.ofHours(1)).toString()
+            for (i in 3..4) {
+                store.insertArticle("c2-a$i", "Title $i of c2", "outlet$i.example", joined)
+                store.insertMember("c2", "c2-a$i", "SIMILAR", joined)
+            }
+            store.execute("UPDATE event_cluster SET last_seen_at = ? WHERE id = 'c2'", joined)
+            val later = now.plus(Duration.ofHours(7))
+            clock.instant = later
+            assertEquals(1L, gate(store, answering(notYet = setOf("c2"))).counts["not_yet"])
+            assertEquals(first + listOf("c2-a3", "c2-a4").map { Triple(it, Utc.format(later), "GATE") }, store.leadUps())
+        }
+        // A definition whose prompt does not ask records nothing, whatever the model volunteers.
+        clock.instant = now
+        migratedStore().use { store ->
+            store.cluster("c2", firstMinutesAgo = 120, members = 3)
+            gate(store, answering(notYet = setOf("c2")), definition("u10"))
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM lead_up_report"))
+        }
+    }
+
     @Test
     fun theKindAndTheNotYetMarkAreStoredBesideTheirVerdict() {
         fun Store.kinds() = query("SELECT g.cluster_id, k.kind FROM gate_kind k JOIN gate_verdict g ON g.id = k.verdict_id") { it.getString(1) to it.getString(2) }

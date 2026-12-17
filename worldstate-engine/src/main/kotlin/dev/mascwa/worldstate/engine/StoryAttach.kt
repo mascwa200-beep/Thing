@@ -132,12 +132,12 @@ object StoryAttach {
 
     fun attach(store: Store, cluster: String, storyId: String, now: Instant) {
         store.transaction {
-            // U-11: after a "not yet", only what joined the cluster after that verdict reports the act, so only
-            // those articles become the story's sources (StoryJob.actSince). Read before the cluster is tied.
-            val since = StoryJob.actSince(store, cluster)
+            // U-11, U-13: where the gate has called some of the cluster's articles reports of a lead-up, only the
+            // others report the act, so only those become the story's sources (StoryJob.actOnly).
+            val act = StoryJob.actOnly(store, cluster)
             store.execute("UPDATE event_cluster SET story_id = ? WHERE id = ?", storyId, cluster)
             // A new outlet is an independent source; another article from an outlet the story has is not.
-            if (since == null) {
+            if (!act) {
                 store.execute(
                     """
                     INSERT OR IGNORE INTO story_source (story_id, source_article_id, is_independent)
@@ -150,7 +150,7 @@ object StoryAttach {
                     storyId, storyId, cluster,
                 )
             } else {
-                for (m in StoryJob.members(store, cluster, since)) {
+                for (m in StoryJob.members(store, cluster, true)) {
                     store.execute(
                         """
                         INSERT OR IGNORE INTO story_source (story_id, source_article_id, is_independent)

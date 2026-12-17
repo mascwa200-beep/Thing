@@ -139,7 +139,17 @@ class GateJob(private val http: Transport, private val key: String?, private val
                         // The kind (V8) and the not-yet mark (V9) sit beside the verdict the insert above just made.
                         val verdict = store.long("SELECT last_insert_rowid()")
                         if (v.kind != null) store.execute("INSERT INTO gate_kind (verdict_id, kind) VALUES (?, ?)", verdict, v.kind.name)
-                        if (v.notYet) store.execute("INSERT INTO gate_not_yet (verdict_id) VALUES (?)", verdict)
+                        if (v.notYet) {
+                            store.execute("INSERT INTO gate_not_yet (verdict_id) VALUES (?)", verdict)
+                            // U-13 (DEV-20): every article the cluster holds now reported only that the act was
+                            // coming. The mark is the article's, so a merge cannot lose it, and a story is built
+                            // from the articles without one (StoryJob.actOnly).
+                            store.execute(
+                                "INSERT OR IGNORE INTO lead_up_report (source_article_id, marked_at, source) " +
+                                    "SELECT m.source_article_id, ?, 'GATE' FROM cluster_member m WHERE m.cluster_id = ?",
+                                now, v.clusterId,
+                            )
+                        }
                         // A cluster the gate had passed is read again only after it took in another (DEV-15). If it
                         // no longer passes, a hold that was waiting on it has nothing left to wait for.
                         if (!v.passed) store.execute("UPDATE review_task SET status = 'RESOLVED' WHERE cluster_id = ? AND status = 'OPEN'", v.clusterId)

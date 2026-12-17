@@ -21,7 +21,7 @@ import java.util.Locale
  *   it was written under an earlier gate), and such a gate has since passed one of its clusters. "Something has to
  *   have happened" is that gate's rule (U-11), so its pass on a cluster of the story is the material fact.
  * - **From what.** The reports the story has not read: the articles that joined those clusters after the story was
- *   written and, where the gate had called a cluster "not yet", after that verdict ([StoryJob.actSince]). They
+ *   written, without those the gate has recorded as reports of a lead-up ([StoryJob.actOnly], DEV-20). They
  *   become the story's sources, its date and §9.4's count. What the story rested on before stops counting, because
  *   an outlet that reported only that something was coming does not corroborate that it happened.
  * - **How.** The writer and every check of a new story ([StoryJob]), saved over the same story: the same id,
@@ -96,28 +96,33 @@ object StoryRewrite {
     }
 
     /**
-     * The reports of the act among [clusters]: what joined them after the story was written, and after each
-     * cluster's own "not yet". Independence (§9.3 step 5) is counted among these reports alone, in the order they
+     * The reports of the act among [clusters]: what joined them after the story was written, without the articles
+     * recorded as reports of a lead-up (unless a cluster has nothing else that the story has not read, when they
+     * stand, as a cluster with no other article does for a new story). Independence (§9.3 step 5) is counted
+     * among these reports alone, in the order they
      * joined, as [StoryJob.members] counts it after a "not yet": an outlet that had reported the lead-up is a source
      * again when it reports the act, and two of the story's clusters do not make one outlet two sources.
      */
     fun reports(store: Store, storyId: String, clusters: List<String>): List<Report> {
         val written = store.string("SELECT COALESCE(published_at, updated_at) FROM story WHERE id = ?", storyId) ?: return emptyList()
-        class Row(val id: String, val tier: String, val opinion: Boolean, val rule: JoinRule, val domain: String, val wire: String?, val at: String, val joined: String, val wasIndependent: Boolean)
+        class Row(
+            val id: String, val tier: String, val opinion: Boolean, val rule: JoinRule, val domain: String, val wire: String?, val at: String,
+            val joined: String, val wasIndependent: Boolean, val leadUp: Boolean,
+        )
         val rows = clusters.flatMap { cluster ->
-            val since = listOfNotNull(written, StoryJob.actSince(store, cluster)).max()
-            store.query(
+            val unread = store.query(
                 """
                 SELECT a.id, a.tier, a.is_opinion, m.rule, a.outlet_domain, a.wire_attribution, COALESCE(a.published_at, a.fetched_at),
-                       m.joined_at, m.is_independent
+                       m.joined_at, m.is_independent, CASE WHEN ${StoryJob.NOT_A_LEAD_UP} THEN 0 ELSE 1 END
                 FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
                 WHERE m.cluster_id = ? AND m.joined_at > ?
                 """,
-                cluster, since,
+                cluster, written,
             ) { r ->
                 Row(r.getString(1), r.getString(2), r.getInt(3) == 1, JoinRule.valueOf(r.getString(4)), r.getString(5), r.getString(6),
-                    r.getString(7), r.getString(8), r.getInt(9) == 1)
+                    r.getString(7), r.getString(8), r.getInt(9) == 1, r.getInt(10) == 1)
             }
+            unread.filter { !it.leadUp }.ifEmpty { unread }
         }.distinctBy { it.id }.sortedWith(compareBy<Row>({ it.joined }, { !it.wasIndependent }, { it.at }, { it.id }))
         val held = ArrayList<Item>()
         return rows.map { r ->

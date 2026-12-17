@@ -32,9 +32,14 @@ class RetentionTest {
             store.insertCluster("c-story-bare", "2026-11-20T09:00:00Z", "2026-11-20T09:00:00Z", story = "story-2")
             store.insertCluster("c-recent", "2026-10-01T09:00:00Z", "2026-10-01T09:00:00Z")
             store.insertMember("c-recent", "recent", "SEED", "2026-11-29T10:00:00Z")
+            // V12 (DEV-20): an article's record as a report of a lead-up goes with the article, and stays with one that stays.
+            for (a in listOf("old-clustered", "old-story")) {
+                store.execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) VALUES (?, '2026-11-27T12:00:00Z', 'GATE')", a)
+            }
 
             val record = cleanup(store)
-            assertEquals(JobStatus.OK, record.status)
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(listOf("old-story"), store.query("SELECT source_article_id FROM lead_up_report") { it.getString(1) })
             assertEquals(
                 mapOf(
                     "articles" to 2L, "clusters" to 1L, "job_runs" to 0L, "source_fetches" to 0L, "review_tasks" to 0L,

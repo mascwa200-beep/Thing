@@ -151,7 +151,11 @@ class StoriesTest {
             insertMember(id, a, if (i == 0) "SEED" else "SIMILAR", ago(2890))
         }
         verdict(ago(1440), 3, passed = false)
-        if (mark) execute("INSERT INTO gate_not_yet (verdict_id) VALUES (last_insert_rowid())")
+        if (mark) {
+            execute("INSERT INTO gate_not_yet (verdict_id) VALUES (last_insert_rowid())")
+            // As the gate leaves it (DEV-20): every article the cluster held then is recorded as a report of the lead-up.
+            for (i in 0..2) execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) VALUES (?, ?, 'GATE')", "$id-lead$i", ago(1440))
+        }
         act.forEachIndexed { i, (a, outlet, tier) ->
             insertArticle(a, "Estonia approves pay transparency law", outlet, ago(60L - i))
             execute("UPDATE source_article SET tier = ? WHERE id = ?", tier, a)
@@ -190,6 +194,30 @@ class StoriesTest {
         }
     }
 
+    // Where the gate has called every article of a cluster a report of the lead-up and then passes the cluster,
+    // there are no others to build from. The gate's newest word stands, and so does the whole cluster, as it did
+    // while the record was one time per cluster (DEV-20 names this as a limit).
+    @Test
+    fun aClusterWhoseEveryArticleIsARecordedLeadUpStandsWhole() {
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_2", "TIER_2", "TIER_2")
+            // Before that pass the gate had called the cluster "not yet", when it held the same three articles.
+            store.execute(
+                "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                    "VALUES ('c1', ?, 3, 0, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, 'prompt.gate.v3', 'm:free')",
+                ago(100),
+            )
+            store.execute("INSERT INTO gate_not_yet (verdict_id) VALUES (last_insert_rowid())")
+            for (i in 0..2) store.execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) VALUES (?, ?, 'GATE')", "c1-a$i", ago(100))
+            assertFalse(StoryJob.actOnly(store, "c1"))
+            assertEquals(3, StoryJob.members(store, "c1").size)
+            val record = run(store, network(draft()))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(1L, record.counts["written"])
+            assertEquals(listOf("c1-a0", "c1-a1", "c1-a2"), store.query("SELECT source_article_id FROM story_source ORDER BY 1") { it.getString(1) })
+        }
+    }
+
     // §9.4 counts the outlets that reported the act. Three that reported only that it was coming do not corroborate it.
     @Test
     fun outletsThatReportedOnlyTheLeadUpDoNotCorroborateTheAct() {
@@ -205,7 +233,7 @@ class StoriesTest {
         // as it is wherever U-11 is not the definition, and is written as unconfirmed.
         migratedStore().use { store ->
             store.rejectedThenPassed("c1", leadTier = "TIER_3", act = act, mark = false)
-            assertNull(StoryJob.actSince(store, "c1"))
+            assertFalse(StoryJob.actOnly(store, "c1"))
             val record = run(store, network(draft()))
             assertEquals(record.error, JobStatus.OK, record.status)
             assertEquals(listOf(1L, 1L), listOf(record.counts["written"], record.counts["unconfirmed"]))
@@ -723,6 +751,81 @@ class StoriesTest {
             // A cluster of the story that only an earlier gate passed is no report of the act.
             store.execute("UPDATE gate_verdict SET prompt = ? WHERE cluster_id = 'act'", GateJob.PROMPT.name)
             assertTrue(StoryRewrite.due(store, config, now).isEmpty())
+        }
+    }
+
+    // U-13 (DEV-20): the lead-up's reports stay the lead-up's through a merge, whichever cluster survives. Until then
+    // the mark was one time per cluster. A merge deleted it with the absorbed cluster's verdicts, and where it
+    // survived it could not tell a report of the act that had arrived before the gate read the lead-up.
+    @Test
+    fun throughAMergeTheLeadUpsReportsDoNotCorroborateTheAct() {
+        fun Store.verdict(cluster: String, at: String, members: Int, passed: Boolean) = execute(
+            "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                "VALUES (?, ?, ?, ?, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, 'prompt.gate.v3', 'm:free')",
+            cluster, at, members, passed,
+        )
+        /** [act]: the outlets and tiers that report the vote, in a cluster of their own. */
+        fun merged(store: Store, outcomeFirst: Boolean, act: List<Pair<String, String>>): String {
+            // The lead-up: three Tier 2 outlets report that a vote is coming, and the gate calls the cluster "not yet".
+            store.insertCluster("lead", ago(if (outcomeFirst) 2000 else 3000), ago(1500))
+            for (i in 0..2) {
+                store.insertArticle("lead-a$i", "Estonia to vote on pay transparency law", "lead$i.example", ago(1900L - i))
+                store.execute("UPDATE source_article SET tier = 'TIER_2' WHERE id = ?", "lead-a$i")
+                store.insertMember("lead", "lead-a$i", if (i == 0) "SEED" else "SIMILAR", ago(1890))
+                store.execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) VALUES (?, ?, 'GATE')", "lead-a$i", ago(1440))
+            }
+            store.verdict("lead", ago(1440), 3, passed = false)
+            store.execute("INSERT INTO gate_not_yet (verdict_id) VALUES (last_insert_rowid())")
+            // The outcome: reports of the vote, in a cluster of their own, which arrived before the gate read the lead-up.
+            store.insertCluster("act", ago(if (outcomeFirst) 3000 else 2000), ago(1500))
+            act.forEachIndexed { i, (outlet, tier) ->
+                store.insertArticle("act-a$i", "Estonia approves pay transparency law", outlet, ago(1500L - i))
+                store.execute("UPDATE source_article SET tier = ? WHERE id = ?", tier, "act-a$i")
+                store.insertMember("act", "act-a$i", if (i == 0) "SEED" else "SIMILAR", ago(1500L - i))
+            }
+            // The judge calls them one event, and the older cluster survives. Then the gate reads the merged cluster and passes it.
+            val merge = ClusterMerge.merge(store, "lead", "act", 0.7, now.minus(Duration.ofMinutes(120)), ClusterRules(), ClusterMerge.PROMPT.name, "m:free", "One event.")!!
+            assertEquals(if (outcomeFirst) "act" else "lead", merge.survivor)
+            store.verdict(merge.survivor, ago(30), 3 + act.size, passed = true)
+            return merge.survivor
+        }
+        for (outcomeFirst in listOf(true, false)) {
+            // One Tier 3 report of the act is held (§9.4), though three Tier 2 outlets had reported that it was coming.
+            modelCalls = 0
+            migratedStore().use { store ->
+                val cluster = merged(store, outcomeFirst, listOf("wire.example" to "TIER_3"))
+                assertTrue(StoryJob.actOnly(store, cluster))
+                assertEquals(listOf("act-a0"), StoryJob.members(store, cluster).map { it.articleId })
+                val record = run(store, network(draft()))
+                assertEquals(record.error, JobStatus.OK, record.status)
+                assertEquals("outcome first: $outcomeFirst", listOf(1L, 0L), listOf(record.counts["corroboration_holds"], record.counts["written"]))
+            }
+            // With sources of its own the act is written from them alone: dated from them, read from them, resting on them.
+            modelCalls = 0
+            migratedStore().use { store ->
+                merged(store, outcomeFirst, listOf("wire.example" to "TIER_1", "lead1.example" to "TIER_2"))
+                val record = run(store, network(draft()))
+                assertEquals(record.error, JobStatus.OK, record.status)
+                assertEquals("outcome first: $outcomeFirst", 1L, record.counts["written"])
+                assertEquals(listOf("act-a0" to 1, "act-a1" to 1), sources(store))
+                assertEquals(ago(1500), store.string("SELECT first_reported_at FROM story"))
+                assertEquals(listOf("act-a0", "act-a1"), store.query("SELECT article_id FROM source_fetch ORDER BY 1") { it.getString(1) })
+            }
+        }
+    }
+
+    // A re-write rests on what the story has not read, without what the gate has recorded as reports of a lead-up
+    // (DEV-20). Where a cluster has nothing else unread, those stand, as a cluster with no other article does.
+    @Test
+    fun aRewriteLeavesOutTheReportsOfALeadUp() {
+        migratedStore().use { store ->
+            val story = store.leadUpStory()
+            store.passed("act", "TIER_2", "TIER_2", "TIER_2")
+            // The gate had first read this cluster as "not yet", when it held its first article.
+            store.execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) VALUES ('act-a0', ?, 'GATE')", ago(100))
+            assertEquals(listOf("act-a1", "act-a2"), StoryRewrite.reports(store, story, listOf("act")).map { it.member.articleId }.sorted())
+            for (a in listOf("act-a1", "act-a2")) store.execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) VALUES (?, ?, 'GATE')", a, ago(100))
+            assertEquals(3, StoryRewrite.reports(store, story, listOf("act")).size)
         }
     }
 

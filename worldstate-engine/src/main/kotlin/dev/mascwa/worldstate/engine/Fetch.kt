@@ -113,18 +113,18 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
 
         /**
          * At most [max] articles to fetch for a story (§9.6): highest tier first, one per outlet, wire copies
-         * (`wire_attribution` set) after originals, newest first among equals. With [since], only articles that
-         * joined the cluster after it: after a "not yet", the story reads the act's reports, not the lead-up's
-         * (`StoryJob.actSince`).
+         * (`wire_attribution` set) after originals, newest first among equals. With [actOnly], only articles that
+         * are not recorded as reports of a lead-up: after a "not yet", the story reads the act's reports
+         * (`StoryJob.actOnly`).
          */
-        fun choose(store: Store, clusterId: String, max: Int, since: String? = null): List<Candidate> {
+        fun choose(store: Store, clusterId: String, max: Int, actOnly: Boolean = false): List<Candidate> {
             val rows = store.query(
                 """
                 SELECT a.id, a.url, a.outlet_domain, a.tier, a.published_at, a.title, a.wire_attribution, a.is_opinion
                 FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
-                WHERE m.cluster_id = ? AND (? IS NULL OR m.joined_at > ?)
+                WHERE m.cluster_id = ? AND (? = 0 OR ${StoryJob.NOT_A_LEAD_UP})
                 """,
-                clusterId, since, since,
+                clusterId, actOnly,
             ) { r ->
                 Candidate(r.getString(1), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6),
                     wire = r.getString(7) != null, opinion = r.getInt(8) == 1)
