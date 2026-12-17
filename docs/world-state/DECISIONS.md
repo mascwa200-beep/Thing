@@ -1193,6 +1193,72 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Tests:** the engine suite is 329. 14 rule breaks were each seen to fail: 12 for the candidate and the two
   sets, 2 for the ceiling.
 
+### DEV-19 · 2026-12-17 · §9.3 step 4, PIP-07, DAT-05, §14.13, §9.8 (a story is re-written when the act arrives; a fault of form does not lose a story)
+- **What the owner chose** is U-13's first answer: "Rewrite the old story". The specification already asks for
+  it. §9.3 step 4: "If the new article adds material facts, the story is re-written (§9.7) and any tag change
+  goes through a tag event." PIP-07: "Developing stories attach within 7 days and re-write on material change."
+  The engine had built the attach (DEV-11) and never the re-write.
+- **When a story is due** (`StoryRewrite.due`). Its text rests on no pass of a gate that requires the act: it
+  was written under an earlier gate, and has no `story_act` row. And such a gate has since passed one of its
+  clusters. "Something has to have happened" is that gate's rule (U-11), so its pass is the material fact.
+  Under a definition that does not require the act nothing is re-written: there a lead-up is a story in its own
+  right.
+- **From what** (`StoryRewrite.reports`). The reports the story has not read: the articles that joined those
+  clusters after the story was written and, where the gate had called a cluster "not yet", after that verdict.
+  They become the story's sources, its date and §9.4's count. What it rested on before stops counting, because
+  an outlet that reported only that something was coming does not corroborate that it happened (U-11).
+  Independence is counted among those reports alone, across the story's clusters.
+- **How.** The same writer and every check of a new story, saved over the same story: its id, storyline and
+  first publication stand, and its version goes up. A single Tier 3 report re-writes nothing (§9.4). A story
+  whose first report of the act lies outside the ticker's window is left as it is: nobody would see it.
+- **Nothing is lost.** `story_revision` keeps the text and sources each re-write replaces. Every tag a re-write
+  changes (primary and secondary role, magnitude, system) writes a `tag_event` with the reports as evidence
+  (DAT-05). The table is the specification's; Phase 4's tag history will read it.
+- **Once, and bounded.** A re-written story rests on the act and is not due again. A run re-writes two stories
+  at most, those with the newest reports first, before it takes up waiting clusters. A re-write the checks
+  refuse twice leaves the story as it was; it is tried at three runs, and again when further reports arrive.
+- **On a copy of production's state** (17 Dec, 00:37 UTC): 69 stories, of which one rests on an act (the first
+  story gate v3 produced). Four are due: both India–EU stories (two reports each so far, so they will read
+  Unconfirmed until more attach), "Trump to sign Vietnam trade deal at Miami G20 summit" (nine reports) and "UK
+  says Russia behind June cyberattack on energy sector" (55 reports since it was written, among them the
+  sanctions). The step runs up and down on that file.
+- **What it does not cover.**
+  - Reports of the act that join the story's own first cluster. That cluster is not read again once it has a
+    story, so no gate passes it for the act. 35 of production's 68 older stories had gained two or more articles
+    in their own cluster since they were written. They leave the ticker within 72 hours of their first report.
+  - A story of the first gate that was already about the act is re-written too when a later cluster attaches:
+    the engine cannot tell it from a lead-up. It costs a request and gives the story newer sources.
+  - PIP-07's wider "material change": a later development of an act already written up. That needs a model's
+    judgement at attach time, so a new attach prompt version with its own labels. Not built.
+  - Two stories of the first gate on one event stay two stories. Both India–EU stories will say it was signed.
+- **A fault of form does not lose a story.** This part is a deviation from §14.13, which the owner approved
+  with the plan (U-13). §14.13: "One retry, with the validation errors appended to the request. A second failure
+  routes the item to its fallback: HOLD for stories." The engine took a held cluster up again only when it had
+  grown.
+  - Why: since production's models were fixed (16 Dec, 14:30 UTC) the writer's drafts passed the checks 5 times
+    in 12 under the first story prompt and once in 8 under the second. Of the holds that followed, most were of
+    form: a crawl of 91 characters against 90, one of 105, a quote over 14 words. One held cluster was
+    "Cyberattacks hit more states, disrupting key services", which is the owner's own example of a crisis.
+    Under gate v3 few clusters pass, and a small cluster that has had all its reports never grows.
+  - On the retry, a fault in a part §9.7 calls optional, the quote or the cover line, drops that part, and the
+    story publishes without it (`StoryJob.read`, `dropOptional`). The first draft is still refused with the
+    fault listed, so the retry can mend it.
+  - A draft refused twice for form alone, meaning a length or a count from §9.8's "Lengths" row, is held as
+    §14.13 says and stays in the console's queue. It is tried again at the next three runs
+    (`StoryJob.waiting`, `review_form`). A later refusal for any other fault ends that.
+  - Facts are as strict as before. A number or a name that is not in the sources holds the story (§9.8), an id
+    that is not among the candidates is a fault (LLM-06), and §9.4 is untouched.
+- **Migration V11** adds `story_act`, `story_revision`, `tag_event`, `story_try` and `review_form`. They are
+  side tables, as V8's were: SQLite's DROP COLUMN does not give back a table's exact text, and ARC-18 asks every
+  step's down to restore the schema exactly. The step marks the stories whose own cluster gate v3 or v4 had
+  passed.
+- **Tests:** the engine suite is 339. 35 rule breaks were each seen to fail their test. One of them listed a
+  test that could not reach the rule; that test was tightened and the case run again.
+  - The first run of the 35 was cut off at case 29 when the session's worker restarted, and it left one broken
+    line in the working copy. Nothing of it was committed. The file was restored from the snapshot on
+    `claude/world-state-wip` and checked against the hash taken before the run. The runner now keeps the
+    original beside the file it breaks, restores it when it starts, and writes each result as it finishes.
+
 ---
 
 ## Log (append-only, newest last)
@@ -1242,3 +1308,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-16 | **Push 1 is out, and gate v4 is a candidate (DEV-18).** `3e2997c` went to `claude/world-state` at 20:23 UTC: staging's Gradle test step passed, and production takes gate v3 from its next run. Staging's own run reached its day's ceiling of 300 requests after six, gated nothing and still read OK, which showed one more gap in the new finding; fixed. `prompt.gate.v4` is in the engine under the definition `"u12"`: v3 with three of the owner's rulings written in. No environment gates by it. Staging's golden job scores it beside v3, on the 96 fresh clusters first and then on the 200. Every shipped gate prompt is now pinned by its digest. The engine suite is 329 tests; 14 rule breaks were each seen to fail. |
 | 2026-12-16 | **Production's first run on gate v3** (21:09 to 21:33 UTC, on `473b724`). The gate had 805 clusters due, 653 of them the first gate's passes, and read 110 in its 15 minutes: 51 never read, and 59 that the first gate had rejected and that had doubled since. No earlier pass was read ahead of them. **5 passed** (4.5%: four CHANGE_NOW, one MEASURED_TREND) and **9 were marked "not yet"** (two warnings, a pledge, talks that are eyed, a moratorium proposed, a verdict awaited, a lawsuit proceeding, a partnership announced, an opinion on a deal). The story job took the five: one story written under `prompt.story.v2` (Nigeria's inflation falling for a sixth month, eight sources); one cluster attached to a story first reported on 2026-12-12, which has left the 72-hour ticker (an explainer of the United States-Vietnam trade deal; the signing itself has a story on the ticker); two held as single Tier 3 sources (§9.4); one held after the writer twice named a country its sources do not (§9.8). 18 model requests, 13 usable; 269 of the day's 700 used. Health OK, and the new finding read "13 of this run's 18 model requests gave an answer that could be used". Left over for the next runs: 42 old rejections that had doubled, then the earlier passes. The day's pass rate reads below the band's 5%; the band is still the owner's open decision. **Seen, and the owner's to settle:** a cluster the gate passes can attach to a story up to seven days old (Appendix B.3's attach window), and the ticker shows 72 hours, so an act can join a story that readers no longer see, or one whose headline still says the act is coming. |
 | 2026-12-17 | **U-13.** Production's first three runs on gate v3 (16 Dec, 21:09 to 23:18 UTC) were read from its state file. 330 clusters read, the news ahead of the first gate's passes every time. 30 passed (11 of 263 news clusters, 4.2%; 19 of 67 old passes were kept) and 52 were marked "not yet". Of the 30 passes 17 were taken up: 1 story; 6 attached to stories written before the act; 6 held as single Tier 3 sources, most of them one-article fragments; 4 held after the writer's draft failed twice, three of those for form alone (a crawl of 91 characters, a quote over 14 words, a link to an id that does not exist). The India–EU trade deal was signed that day: 14 clusters reporting it passed, and they were attached to two stories headlined "scheduled to sign" and "ahead of Brussels signing", so no story said it was signed. The specification already asks for the re-write (§9.3 step 4, PIP-07: "re-write on material change"); the engine had built the attach without it (DEV-11). The owner chose the re-write, the guard before merging, the labels with 074 flipped too, and "same event" for an outcome that went the other way. **Labels changed with this row.** `gate-v1` is the owner's now: 22 of 200 pass. On Nemotron 3.5 Super VL gate v3 has 12 right passes, 3 wrong and 10 missed (precision 0.80, recall 0.55; it was 0.93 and 0.56 while 056, 069 and 074 counted as passes), and gate v2 reads 0.50 and 0.64. |
+| 2026-12-17 | **A story is re-written when the act arrives (DEV-19).** §9.3 step 4 and PIP-07 ask for it, the owner chose it (U-13), and the engine had only attached. A story is due when its text rests on no pass of a gate that requires the act and such a gate has since passed one of its clusters. It is re-written from what joined after it was written, with the writer and checks of a new story, over the same story; what it replaces is kept (`story_revision`) and each changed tag writes a `tag_event` (DAT-05). On a copy of production's state four stories are due: both India–EU stories, the Vietnam trade deal story and the United Kingdom cyberattack story. With it, a deviation from §14.13 that the owner approved: on the retry a faulty quote or cover line is dropped, and a draft refused for a length or a count alone is tried again at the next three runs. Facts are as strict as before. Migration V11, side tables only. The engine suite is 339 tests; 35 rule breaks were each seen to fail. A restart of the session's worker cut the first rule-break run off and left one broken line in the working copy, which was restored from the side branch's snapshot by hash. |
