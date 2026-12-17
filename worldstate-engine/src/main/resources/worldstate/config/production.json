@@ -8,7 +8,9 @@
   "health": { "probe_inference": false },
 
   "_pipeline": "U-12 (2026-12-16): the owner moved production to the consequence definition as tightened after the golden-set review (\"u11\": prompt.gate.v3, with prompt.story.v2's role rule). Scored on staging: 15 of 200 pass, precision 0.93, recall 0.56 (DEV-14). A pass counts for a story only when this gate gave it, so what the first gate passed and nobody had written up is read again, after the news the gate has not read.",
-  "pipeline": { "gate_definition": "u11" },
+  "pipeline": { "gate_definition": "u11", "cluster_merge": true, "merge_requests_per_run": 6 },
+
+  "_merge": "U-13 (2026-12-17): production merges clusters that report one event, before the gate reads them (DEV-15), under the first merge prompt (prompt.merge.v1). The owner chose it once the lead-up guard was in (DEV-20): the gate records every article of a cluster it calls \"not yet\", so a merge cannot make a lead-up report corroborate the act. Six batches of ten pairs a run: about eight minutes of a run and about 100 of the day's 700 requests. Two clusters become one only on the fast model's answer, and the gate reads the merged cluster again before a story is written from it. The switch is this flag: with it off nothing more merges, and what has merged stays merged.",
 
   "_flags": "G-09: one flag per phase. Each is switched on here when its phase passes its Done-when test. Phase 1 (ingestion) passed on 2026-12-15: 48 hours of hourly runs, 50 in all with no failed job; a spot-check of 100 clusters, all 100 grouped right; and no duplicates in the state after 50 runs (DECISIONS.md log).",
   "flags": {

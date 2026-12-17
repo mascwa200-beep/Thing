@@ -743,7 +743,8 @@ class ClusterMergeTest {
         assertEquals("989aa72cdd4815f785706801f4e734facb88e523ef28fe69b545e830c464dd0a", digest(ClusterMerge.PROMPT))
     }
 
-    // Only where the switch is on. Production's profile has none, so its clusters are exactly what the clusterer left.
+    // Only where the switch is on. Both environments have it on since U-13. With production's taken out again, which
+    // is how merging is stopped, its clusters are exactly what the clusterer left.
     @Test
     fun whereTheSwitchIsOffTheJobTouchesNothing() {
         migratedStore().use { store ->
@@ -751,9 +752,12 @@ class ClusterMergeTest {
             store.article("b1", "Kelmar accord signed by Zorvia", at(0.90f)); store.article("b2", "Zorvia and the Kelmar accord", at(0.86f))
             store.cluster("A", "a1"); store.cluster("B", "b1", "b2")
             val before = store.dump()
-            val production = ConfigLoader.load("production")
-            assertFalse(MergeRules.enabled(production))
+            assertTrue(MergeRules.enabled(ConfigLoader.load("production")))
             assertTrue(MergeRules.enabled(ConfigLoader.load("staging")))
+            val file = Json.parseToJsonElement(ConfigLoader.resource("production.json")!!).jsonObject
+            val pipeline = JsonObject(file.getValue("pipeline").jsonObject + ("cluster_merge" to JsonPrimitive(false)))
+            val production = ConfigLoader.load("production", layers("production.json" to JsonObject(file + ("pipeline" to pipeline)).toString()))
+            assertFalse(MergeRules.enabled(production))
             val record = run(store, NoNetwork, production)
             assertEquals(JobStatus.SKIPPED, record.status)
             assertEquals(before, store.dump())
