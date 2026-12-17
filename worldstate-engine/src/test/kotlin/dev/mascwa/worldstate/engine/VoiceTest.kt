@@ -126,6 +126,55 @@ class VoiceTest {
         assertEquals(emptyList<String>(), Voice.figures("The vote is set for 3 March.").map { it.written })
     }
 
+    // The same exemptions hold where the letters are written against the number.
+    @Test
+    fun datesWrittenAgainstTheirLettersAreNotFigures() {
+        assertEquals(emptyList<String>(), Voice.figures("On the 1st, the 22nd and the 3rd, at 10am and 5pm, as in the 1990s.").map { it.written })
+    }
+
+    // Outlets write a unit or a scale against the number: "838MW", "240m people". Until 2026-12-17 such a number was
+    // not read at all, on either side, so a draft that wrote "838 megawatts" from sources that wrote "838MW" was
+    // refused. The six shapes are those of the reports of Nigeria's grid collapse on 17 Dec, whose draft production
+    // refused for all six; the sentences are this test's own.
+    @Test
+    fun aNumberWithItsUnitAttachedIsANumber() {
+        val sources = Voice.sourceValues(listOf(
+            "The fault cut more than 838MW from the grid, which serves over 240m people.",
+            "Output fell from about 4,000MW to about 39MW. Capacity is 13,625MW, and the year's average was 4,223MW.",
+        ))
+        val draft = "The grid lost 838 megawatts and output fell from 4,000 megawatts to 39 megawatts. " +
+            "Capacity is 13,625 megawatts and the average was 4,223 megawatts, for 240 million people."
+        assertEquals(emptyList<String>(), Voice.ungroundedNumbers(draft, sources))
+        // The draft's own attached numbers are read too: "950MW" used to go unchecked.
+        assertEquals(listOf("950"), Voice.ungroundedNumbers("The grid lost 950MW.", sources))
+        assertEquals(emptyList<String>(), Voice.ungroundedNumbers("The grid lost 838MW.", sources))
+    }
+
+    @Test
+    fun aScaleWrittenAgainstTheNumberIsRead() {
+        val abbreviated = Voice.sourceValues(listOf("A $350K fine, a £2bn fund, $1.5m in aid and 3mn barrels a day."))
+        val writtenOutDraft = "A fine of 350,000 dollars, a fund of 2,000,000,000 pounds, 1,500,000 dollars in aid and 3,000,000 barrels a day."
+        assertEquals(emptyList<String>(), Voice.ungroundedNumbers(writtenOutDraft, abbreviated))
+        // And the other way round: the sources write it out and the draft abbreviates.
+        val writtenOut = Voice.sourceValues(listOf("A fine of 350,000 dollars and a fund of 2,000,000,000 pounds."))
+        assertEquals(emptyList<String>(), Voice.ungroundedNumbers("A $350K fine and a £2bn fund.", writtenOut))
+        assertEquals(listOf("351K"), Voice.ungroundedNumbers("A $351K fine.", writtenOut))
+        // Letters that are not a scale are a unit, and change nothing: 5km is five, not five thousand.
+        assertEquals(setOf(5.0), Voice.figures("A 5km march.").single().values)
+        assertEquals(listOf("5,000"), Voice.ungroundedNumbers("About 5,000 marched.", Voice.sourceValues(listOf("A 5km march."))))
+        // A scaled number is never a year: "$2000m" is two thousand million.
+        assertEquals(setOf(2000.0, 2e9), Voice.figures("A $2000m fund.").single().values)
+    }
+
+    @Test
+    fun aNameWithADigitInItIsStillNotANumber() {
+        assertEquals(emptyList<String>(), Voice.figures("The G20 met, an A320 landed, H5N1 spread and COP31 opened.").map { it.written })
+        // A word that only begins like a scale or a percentage is not one.
+        val f = Voice.figures("Rates rose 5 percentage points; 12 millionaires left.")
+        assertEquals(listOf("5", "12"), f.map { it.written })
+        assertEquals(listOf(setOf(5.0), setOf(12.0)), f.map { it.values })
+    }
+
     @Test
     fun everyFigureMustAppearInTheSources() {
         val sources = Voice.sourceValues(listOf("About 3200 staff work there. Output rose 40% to 1,500,000,000 dollars.", "Three countries signed."))

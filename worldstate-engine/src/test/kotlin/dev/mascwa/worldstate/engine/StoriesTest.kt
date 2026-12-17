@@ -404,6 +404,22 @@ class StoriesTest {
         assertTrue(errors(draft(deck = "A historic law makes companies with more than 250 employees publish their pay gap.")).any { "\"historic\"" in it })
     }
 
+    // The sources write a unit or a scale against the number ("€20k", "17pc") and the draft writes it out. Until
+    // 2026-12-17 the check could not read such a number in the sources, and refused the draft for it.
+    @Test
+    fun aDraftIsNotRefusedForANumberTheSourcesWriteWithItsUnit() {
+        val attached = text.replace("up to 20,000 euros", "up to €20k").replace("stood at 17 percent", "stood at 17pc")
+        assertTrue("20,000" !in attached && "17 percent" !in attached && "€20k" in attached && "17pc" in attached)
+        val c = StoryJob.Context(
+            listOf(StorySource(1, "a1", "wire.example", "TIER_1", "2026-12-13T09:00:00Z", "Estonia approves pay transparency law", attached)),
+            setOf("sl-existing"), setOf("st-earlier"), false, config, listOf("Estonia approves pay transparency law", attached),
+            EntityExtractor.bundled(),
+        )
+        assertEquals(emptyList<String>(), errors(draft(), c))
+        // The check is no looser for it: a number the sources do not hold is refused as before.
+        assertTrue(errors(draft(deck = "Companies with more than 300 employees must publish their pay gap."), c).any { "300" in it && "not in SOURCES" in it })
+    }
+
     // §9.6: with titles only, no key figure is required, but every other check still runs.
     @Test
     fun titlesOnlyNeedNoFigures() {

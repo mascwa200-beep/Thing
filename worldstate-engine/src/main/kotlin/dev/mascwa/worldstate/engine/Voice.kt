@@ -116,11 +116,36 @@ object Voice {
         "hundred" to 100,
     )
     private val SCALE = mapOf("thousand" to 1e3, "million" to 1e6, "billion" to 1e9, "trillion" to 1e12)
+
+    /** A scale written against the number, as outlets do: "$920m", "£2bn", "$27T", "350K". */
+    private val ATTACHED = mapOf(
+        "k" to 1e3, "m" to 1e6, "mn" to 1e6, "mln" to 1e6, "mil" to 1e6, "b" to 1e9, "bn" to 1e9, "bln" to 1e9,
+        "t" to 1e12, "tn" to 1e12, "trn" to 1e12,
+    )
+
+    /**
+     * A number, with what may stand against it: a percent sign, a scale in words, or a scale in letters.
+     *
+     * A number is read whatever follows it. Until 2026-12-17 one with a letter straight after it was not read at
+     * all, so "838MW", "$920m" and "£2bn" in a source did not exist for the check, and a draft's correct
+     * "838 megawatts" was refused as "not in SOURCES": the same six figures of megawatts were refused in draft
+     * after draft, under two prompts, in both environments. The same gap left a draft's own "950MW" unchecked.
+     * Letters that are not a scale ("MW", "km", "C") are a unit and change nothing: "838MW" is 838. A word that
+     * only begins like a scale or a percentage ("12 millionaires", "5 percentage points") is not one.
+     *
+     * Still not read: a number with letters in front of it. That keeps "G20", "A320" and "H5N1" names, and it
+     * leaves a currency code written against the number ("Sh3bn", "N70,000") unread: 10 of production's 14,190
+     * headlines on 2026-12-17, against 315 with a unit or a scale behind the number.
+     */
     private val NUMBER = Regex(
-        "(?<![\\p{L}\\d.,])(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)(?:\\s*(%|percent|per cent))?" +
-            "(?:\\s+(thousand|million|billion|trillion))?(?![\\p{L}\\d])",
+        "(?<![\\p{L}\\d.,])(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)(?:\\s*(%|(?:percent|per cent)(?![\\p{L}\\d])))?" +
+            "(?:\\s+(thousand|million|billion|trillion)(?![\\p{L}\\d])|(trn|tn|bln|bn|mln|mil|mn|k|m|b|t)(?![\\p{L}\\d]))?(?!\\d)",
         RegexOption.IGNORE_CASE,
     )
+
+    /** The scale a match of [NUMBER] carries, in words or in letters; 1 when it carries none. */
+    private fun scaleOf(m: MatchResult): Double =
+        SCALE[m.groupValues[3].lowercase(Locale.ROOT)] ?: ATTACHED[m.groupValues[4].lowercase(Locale.ROOT)] ?: 1.0
     private val SPELLED_NUMBER = Regex("\\b(${SPELLED.keys.joinToString("|")})(?:\\s+(thousand|million|billion|trillion))?\\b", RegexOption.IGNORE_CASE)
 
     /** A number as written, and the value it stands for after normalisation (3,200 = 3200; 1.5 million = 1500000). */
@@ -141,13 +166,13 @@ object Voice {
             val value = raw.replace(",", "").toDoubleOrNull() ?: continue
             val before = lower.substring(maxOf(0, start - 12), start)
             val after = lower.substring(end, minOf(lower.length, end + 12))
-            val isYear = raw.length == 4 && !raw.contains(',') && value in 1900.0..2100.0 && m.groupValues[2].isEmpty() && m.groupValues[3].isEmpty()
+            val scaled = m.groupValues[3].isNotEmpty() || m.groupValues[4].isNotEmpty()
+            val isYear = raw.length == 4 && !raw.contains(',') && value in 1900.0..2100.0 && m.groupValues[2].isEmpty() && !scaled
             val besideMonth = MONTHS.any { before.trimEnd().endsWith(it) || after.trimStart().startsWith(it) }
             val clock = after.startsWith(":") || before.endsWith(":") || Regex("^\\s*(a\\.m\\.|p\\.m\\.|am\\b|pm\\b)").containsMatchIn(after)
             val ordinal = Regex("^(st|nd|rd|th)\\b").containsMatchIn(lower.substring(end))
-            if (isYear || (besideMonth && value <= 31 && m.groupValues[3].isEmpty()) || clock || ordinal) continue
-            val scale = SCALE[m.groupValues[3].lowercase(Locale.ROOT)] ?: 1.0
-            out += Figure(m.value.trim(), setOf(value, value * scale))
+            if (isYear || (besideMonth && value <= 31 && !scaled) || clock || ordinal) continue
+            out += Figure(m.value.trim(), setOf(value, value * scaleOf(m)))
         }
         for (m in SPELLED_NUMBER.findAll(text)) {
             val value = SPELLED.getValue(m.groupValues[1].lowercase(Locale.ROOT)).toDouble()
@@ -165,8 +190,7 @@ object Voice {
         val out = ArrayList<Double>()
         for (m in NUMBER.findAll(text)) {
             val value = m.groupValues[1].replace(",", "").toDoubleOrNull() ?: continue
-            val scale = SCALE[m.groupValues[3].lowercase(Locale.ROOT)] ?: 1.0
-            out += value; out += value * scale
+            out += value; out += value * scaleOf(m)
         }
         for (m in SPELLED_NUMBER.findAll(text)) {
             val value = SPELLED.getValue(m.groupValues[1].lowercase(Locale.ROOT)).toDouble()
