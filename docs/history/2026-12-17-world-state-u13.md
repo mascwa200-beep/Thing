@@ -455,6 +455,12 @@ have been stories. Checked afterwards against the full refusals, one would have.
 that was not in its source, and its retry fell to "historic". The record and the report say so. The rule that
 comes of it: a number given to the owner to decide by is computed from the data first.
 
+## The owner's answer: move to story v3 (U-17)
+
+Asked whether production's writer should move to story prompt v3, with 4 of 16 drafts passing on staging
+against 6 of 45 under v2 in production, the owner chose "Move to story v3". Production's profile names it.
+Stories written under v2 stand. From here the two prompts are counted from the state file, by prompt.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,

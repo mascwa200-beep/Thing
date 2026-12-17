@@ -414,9 +414,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3 (production from 12-16 21:09 UTC until its run of about 07:40 on 12-17), `"u10"` v2,
-    `"spec-1.0"` the first gate. Production writes with `prompt.story.v2`, staging with v3. Tests do not
-    assume which gate a profile deploys: one test reads both real profiles
-    (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
+    `"spec-1.0"` the first gate. Both profiles write with `prompt.story.v3` (production since U-17, 12-17;
+    `pipeline.story_prompt`). Tests do not assume which gate a profile deploys: one test reads both real
+    profiles (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
@@ -445,8 +445,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Shipped 12-17** (U-13 to U-15; DEV-17 to DEV-22; detail in `DECISIONS.md` and the day's history): the
       re-write when the act arrives (DEV-19); the lead-up guard (DEV-20, V12); the story job's count and its
       two passes that ask nothing (joins before the slow work, single-source holds after it); a refused word
-      comes back with its sentence. `prompt.story.v3` (DEV-21) is **on staging** (`pipeline.story_prompt`):
-      4 of 16 drafts passed in four runs (v2 in production: 6 of 45). Count first drafts and retries apart.
+      comes back with its sentence. `prompt.story.v3` (DEV-21) passed 4 of 16 drafts on staging before
+      production moved to it (v2 in production: 6 of 45). Count first drafts and retries apart.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
       12-17 21:30 UTC). For the second merge prompt: staging's scores on `merge-v2` and `merge-live-v2`
       (targets 0.95 and 0.70; the side is read, not scored) and every merge that names a side (two live
@@ -454,16 +454,16 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - **The writer is the narrowest place.** Under `prompt.story.v2` production has passed 6 of 45 drafts
-      since 12-16, and none of the 12 after 07:36 on 12-17 (faults: a number or a name not in the sources, a
+    - **The writer is the narrowest place.** Under `prompt.story.v2` production passed 6 of 45 drafts
+      from 12-16 to its move to v3, and none of the 12 after 07:36 on 12-17 (faults: a number or a name not in the sources, a
       length, a forbidden word; U-16 would have saved one of the twelve). Count from `model_call`, by prompt. Fragments still make duplicate stories; the attach judge has no
       golden set. On live news gate v4 passed 2 of 143 new clusters in its first two runs: stricter than v3.
     - **The other narrow place is §9.4's single-source hold.** In production's first run on gate v4, 15 of the
       25 passes were held for want of a second source and no story was written. The owner chose "Ask those
       first" (U-15): on staging since 12-17, and production's profile follows once staging's run is read.
-    - Still the owner's to settle: the pass band; how many pairs the merge judge is asked a run; production's
-      move to `prompt.story.v3`; whether a round-up is the same event as a story in it (the rule says no); a
-      golden set for the attach judge; PIP-07's wider "material change" re-write.
+    - Still the owner's to settle: the pass band; how many pairs the merge judge is asked a run; whether a
+      round-up is the same event as a story in it (the rule says no); a golden set for the attach judge;
+      PIP-07's wider "material change" re-write.
     - After that: the story golden sets and P2.7.
 
 ## Open items
@@ -508,7 +508,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 - **2026-12-17** — World State U-13: production's first runs on gate v3 showed acts lost at the story stage; the
   owner's four answers; the gate's labels are the owner's; a story is re-written when the act arrives (DEV-19);
   the lead-up guard and its review (DEV-20); production merges; four more answers (U-14); gate v4 in
-  production; the second merge prompt on staging (DEV-22); the held acts' pairs first (U-15). Detail in
+  production; the second merge prompt on staging (DEV-22); the held acts' pairs first (U-15); "will" where
+  a speaker is named (U-16); production on story prompt v3 (U-17). Detail in
   `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3 (precision 0.93, recall 0.56), the cluster merge, the
   evidence prefilter and the not-yet story rule; a withdrawn model in the morning and a silent one at midday;
