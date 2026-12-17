@@ -451,9 +451,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       comes back with its sentence. `prompt.story.v3` (DEV-21) passed 4 of 16 drafts on staging before
       production moved to it (v2 in production: 6 of 45). Count first drafts and retries apart.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
-      12-17 21:30 UTC). For the second merge prompt: staging's scores on `merge-v2` and `merge-live-v2`
-      (targets 0.95 and 0.70; the side is read, not scored) and every merge that names a side (two live
-      runs: 25 of 28 merges right, two sides recorded). Then the owner is asked about production.
+      12-17 21:30 UTC). The second merge prompt: `merge-v2` is complete at 0.99 and 0.94 (targets 0.95,
+      0.70); `merge-live-v2` 48 of 176. Three live runs: 37 of 41 merges right. Its side is right in 3 of 7
+      (it reads what is expected of a done deal as a lead-up), so not ready; the owner is asked when the live
+      set is complete.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.

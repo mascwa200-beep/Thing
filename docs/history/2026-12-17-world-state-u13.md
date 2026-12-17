@@ -489,6 +489,16 @@ numbers pointed at the check, not at the writer.
 What I take from it: when two prompts fail on the same thing, read the check before the prompt. And a check
 that reads text is tried on text as outlets write it, not as a test fixture writes it.
 
+## The second merge prompt after three runs
+
+- **Golden.** `merge-v2` is complete: 149 of 149 pairs, precision 0.99 and recall 0.94 (targets 0.95 and 0.70).
+  Its one wrong "same" is a round-up (p144). `merge-live-v2`: 48 of 176, no wrong "same", recall 0.87.
+- **Live.** 41 merges in three runs: 37 one event, 2 wrong, 2 doubtful. The second wrong one joined a
+  cyberattack on Virginia's systems to a 46-article Australian cluster.
+- **Sides.** Four recorded (13 articles), two of them right. In the live golden set the judge named a side for
+  two pairs that have none. It reads what is expected of a deal already signed as a lead-up to it.
+- **So:** the "same event" half holds; the side does not yet. Production stays on the first prompt.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
