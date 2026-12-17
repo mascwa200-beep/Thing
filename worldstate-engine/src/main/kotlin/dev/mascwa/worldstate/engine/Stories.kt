@@ -119,8 +119,15 @@ class StoryJob(
             }
         }
 
-        for (cluster in waiting.take(setting(config, "stories_per_run", 5))) {
-            if (stopped || context.expired()) break
+        // U-14: the five a run (`pipeline.stories_per_run`) are the clusters given to the writer. One that is
+        // attached to a story, or held as a single source, costs little and uses none of them. Taking five
+        // clusters of any outcome left the queue growing while most of the five never reached the writer (26 of
+        // the first 34 under gate v3). The loop ends before it asks anything about a sixth, so no request is
+        // spent on a cluster that cannot be written in this run.
+        val perRun = setting(config, "stories_per_run", 5)
+        var toWriter = 0
+        for (cluster in waiting) {
+            if (stopped || context.expired() || toWriter >= perRun) break
             // §9.3 step 4 (DEV-11): the same event as a story already written joins that story, unwritten.
             val decision = StoryAttach.decide(store, config, cluster, now, extractor, client)
             if (decision is StoryAttach.Decision.Attach) {
@@ -144,6 +151,7 @@ class StoryJob(
             }
             // U-10: under the owner's definition the gate's kind travels with the cluster and can fix its role.
             val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
+            toWriter++
             val written = write(context, client, fetch, extractor, prompt, Fetcher.choose(store, cluster, MAX_ARTICLES, act), gateKind, notStory = null, now = now)
             when (val answer = written.answer) {
                 is Answer.Ok -> {
