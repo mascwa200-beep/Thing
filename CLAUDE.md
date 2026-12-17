@@ -424,7 +424,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Models (DEV-16).** `owner.json` names two models that answer, each behind the other: Nemotron 3.5
       Super VL for the fast tier (the gate, the merge judge, the attach judge) and Nemotron Ultra for the main
       tier (stories). Staging names no model of its own unless one is on trial. Its
-      `golden.also_definitions` names what is scored beside the deployed gate (now `"u11"`).
+      `golden.also_definitions` names what is scored beside the deployed gate (now `"u11"`). The account
+      allows 1,000 free requests a day: production's ceiling is 600 and staging's 400 (a test holds the sum).
+      ⚠️ A staging run after its ceiling does no model work and reads DEGRADED; the count resets at 00:00 UTC.
     - Production starts about every 70 to 90 minutes: the chain's 55-minute timer starts when a run ends, and
       a run takes about 35 minutes. The timer is the owner's setting.
     - **Merging (DEV-15) runs on staging and, since 12-17, in production** (six batches of ten pairs a run).
@@ -449,8 +451,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
       12-17 21:30 UTC). For the second merge prompt: staging's scores on `merge-v2` (80 of 149 answered by
       12-17: no wrong "same") and `merge-live-v2` (targets 0.95 and 0.70; the side is read, not scored), and
-      every merge that names a side. Its first live run: 12 of 14 merges right, one wrong, one side named
-      and doubtful. Then the owner is asked about production.
+      every merge that names a side. Its first two live runs: 25 of 28 merges right, one wrong, two
+      doubtful; two sides recorded, one a textbook case and one doubtful; three refused by the guard. Then
+      the owner is asked about production.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.

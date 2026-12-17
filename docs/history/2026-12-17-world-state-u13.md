@@ -401,6 +401,23 @@ pass and no story. No tool takes a merge apart yet; that is owed.
 Story prompt v3's fourth run gave two drafts, both refused for numbers that are not in the sources: 4 of 16
 drafts have passed.
 
+## Staging runs out of requests, and the second run under the new merge prompt
+
+At 09:15 UTC staging reached its ceiling of 300 model requests, for the second day running. Production has
+never used more than 341 of its 700 in a day. The ceilings are now 600 and 400, still 1,000 together, and a
+test holds that sum.
+
+At six pairs a request the merge job answered 42 pairs in ten minutes. Two of nine requests still ran out of
+room. Smaller batches waste less, but the model's thinking goes by the pair, so they are not faster.
+
+Of the run's 14 merges, 12 are one event and 2 are doubtful. The judge named a side once, and rightly:
+"LA regulators to weigh Entergy plans for Meta data center" as the lead-up to "Louisiana approves Entergy's
+$15B plans for Meta data center". The two "to weigh" articles are recorded, so a story of that cluster rests
+on the reports of the approval. That is what the prompt was written for.
+
+The guard kept two more pairs apart. In each the side named was seen after the other cluster and was not a
+lead-up in fact. The guard was right to refuse each side, and each time one event stayed in two clusters.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
