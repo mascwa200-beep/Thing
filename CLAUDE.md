@@ -262,6 +262,8 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
   assertion. Guessing has been wrong about 25 times.
 - **Measure before deciding,** with a live probe, a run over the real corpus, or `javap` on the
   published artifact. Recalled API details have been wrong repeatedly.
+- **A dry run's fake network takes the time the real one takes.** One that answered at once hid what a time
+  limit does (the story job, 2026-12-17).
 
 ## Recurring traps
 
@@ -446,9 +448,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
         production merges, six batches of ten pairs a run. Its first run made 26 merges, all one event by
         their headlines. 2,432 pairs wait and a run asks about 60, so the queue is not expected to empty.
       - **U-14 (12-17), in this order:**
-        1. only clusters that reach the writer count toward the story job's five a run. **Shipped 12-17**.
-           ⚠️ In production the twelve minutes end a run first: re-writes and one cluster used them, and 51
-           clusters waited. The cheap ones are reached only after the slow ones ahead of them;
+        1. only clusters that reach the writer count toward the story job's five a run. **Shipped 12-17**, and
+           fixed forward that day: the twelve minutes ended a run with 51 waiting, so what needs no model no
+           longer waits its turn (joins at similarity before the slow work, single-source holds after it);
         2. gate v4 (`"u12"`): **on staging and in production since 12-17**;
         3. `prompt.story.v3` (DEV-21): v2 plus what the checks refuse. **On staging since 12-17**
            (`pipeline.story_prompt`). Its measure is the share of drafts that pass every check: 1 of 6 in its
