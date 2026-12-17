@@ -347,7 +347,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     under its name (LLM-10). A change to a prompt's text is a new version.
   - **Golden labels are fixed before the prompt they score is run.** Whoever writes a prompt never labels
     its set alone: two blind labelers work from the owner's words, and a row the owner reviewed changes only
-    on the owner's word.
+    on the owner's word. A labelers' brief carries the owner's words and no sentence of the prompt's.
   - **After a "not yet", a story is built from the articles the gate has not recorded as reports of the
     lead-up** (U-11, DEV-14, DEV-20): its date, the articles fetched and §9.4's count. The record is each
     article's own (`lead_up_report`), so a merge cannot lose it. Lead-up reports never corroborate the act.
@@ -452,8 +452,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
         3. `prompt.story.v3` (DEV-21): v2 plus what the checks refuse. **On staging since 12-17**
            (`pipeline.story_prompt`). Its measure is the share of drafts that pass every check. Production moves
            only on the owner's word;
-        4. two blind labelers (one workflow, about 0.45M tokens) for `prompt.merge.v2`'s new field, then that
-           prompt on staging. Its text is in `docs/world-state/drafts/prompt-merge-v2.md`.
+        4. `prompt.merge.v2` (draft: `docs/world-state/drafts/prompt-merge-v2.md`). Its golden pairs are
+           labelled blind (12-17: the two labelers agreed on 328 of 329; `merge-v2.json` and
+           `merge-live-v2.json` wait on `claude/world-state-wip`). Next: the prompt on staging, after a day of
+           production's merges is read.
       - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
         the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
         kept on `claude/world-state-wip`, where no workflow runs.
@@ -464,7 +466,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       - Fragments still make duplicate stories (two say the India–EU deal was signed). The attach judge has no
         golden set.
     - Still the owner's to settle: the pass band; which pairs the merge judge is asked first and how many a
-      run; a golden set for the attach judge; PIP-07's wider "material change" re-write.
+      run; whether a piece about two deals is the same event as one of them (the round-up rule says no); a
+      golden set for the attach judge; PIP-07's wider "material change" re-write.
     - After that: the story golden sets and P2.7.
 
 ## Open items
