@@ -430,47 +430,41 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       0.81/0.46 on the 96 fresh clusters; v4 0.80/0.73 (its wording had those rows in view) and 0.88/0.50.
       A golden set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
-    - **Models (DEV-16).** `owner.json` names two that answer, each behind the other: Nemotron 3.5 Super VL
-      (fast tier: gate, merge judge, attach judge) and Nemotron Ultra (main tier: stories). Staging names a
-      model of its own only for a trial; its `golden.also_definitions` (now `"u11"`) is scored beside the
-      deployed gate. Of the account's 1,000 free requests a day production's ceiling is 600 and staging's 400
-      (a test holds the sum). ⚠️ A staging run past its ceiling does no model work and reads DEGRADED; the
-      count resets at 00:00 UTC.
-    - Production starts about every 100 minutes: the chain's 55-minute timer (the owner's setting) starts
-      when a run ends, and a run takes about 44 minutes (merge 10, gate 15, stories 16).
-    - **Merging (DEV-15)** runs on staging and, since 12-17, in production (six batches of ten pairs a run;
-      golden 0.99 and 0.91 on 153 pairs; 3 wrong and 3 doubtful in production's first 140). About 2,500 pairs
-      wait and a run asks 60. ⚠️ Staging cannot show the split rate (41 of 100 before;
-      `tools/worldstate/split_check.py`): only hourly runs keep pace.
-      ⚠️ **Read a merge by its outlets as well as its headlines.** A statistic's headline does not name its
-      country: Ghana's producer prices were joined to the United States' three times on 12-17. No tool
-      takes a merge apart yet.
-      **Staging's judge is `prompt.merge.v2`** (DEV-22; `pipeline.merge_prompt`), at six pairs a request
-      because the model thinks longer under it. Production's is v1 until the owner says otherwise.
+    - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
+      Nemotron Ultra (main tier: stories), each behind the other. Of the account's 1,000 free requests a day
+      production's ceiling is 600 and staging's 400 (a test holds the sum). ⚠️ Past its ceiling a run does no
+      model work and reads DEGRADED until 00:00 UTC; staging's golden sets use its 400 by midday.
+    - **Production** starts about every 105 minutes: a run takes about 50 (merge 8 to 10, gate 15, stories up
+      to 26) and the chain's 55-minute timer (the owner's setting) starts when it ends.
+    - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
+      pairs first: 156 of its first 163 merges are one event, 3 wrong, 4 doubtful; about 2,550 pairs wait.
+      ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
+      state (Ghana's producer prices with the United States'; an East Texas "PUC" with Colorado's). No tool
+      takes a merge apart yet. Staging cannot show the split rate (`split_check.py`; 41 of 100 before).
+      **Staging's judge is `prompt.merge.v2`** (DEV-22), six pairs a request: golden 0.99/0.94, and 1.00/0.91
+      at 114 of 176 on the live set. Live, 50 of its 60 merges are one event and 6 joined a state's report to
+      a round-up, which grew to 71 articles; 4 of the 18 lead-up sides it named are right. Not ready for
+      production; a third prompt is the owner's call.
+    - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
+      apart: v2 ended in production at 8 of 53 drafts; v3 stands at 1 of 10 there and 6 of 25 on staging. A
+      draft takes 2 to 5 minutes, so the job's twelve minutes hold about four. Production wrote four new
+      stories on 12-17 by 14:20 UTC and none in its last three runs, while about 12 real events waited (the
+      Fed's rate rise and a vice-president's conviction among them). Faults under v3: a summary over 220
+      words, "will" in a sentence that states a deal's terms, a number the model counted or derived, a country
+      its sources do not name. More minutes for the job was put to the owner at 12:57 UTC on 12-17.
+    - **Page text:** where a page has no `article` element the extractor takes one block of paragraphs, which
+      can be a lead of 132 words (smh.com.au on 12-17; 55 of 227 texts are under 300 words). Being fixed.
+    - **§9.4's single-source hold** is the other narrow place. The owner chose "Ask those first" (U-15), and
+      held acts now gain sources at every run. ⚠️ A held round-up draws its pairs to the front.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3 until about
-      07:40 on 12-17, then v4; due 12-17 21:30 UTC). The second merge prompt: `merge-v2` 0.99/0.94 (targets
-      0.95, 0.70), `merge-live-v2` 114 of 176 at 1.00/0.91. Live, 50 of its 60 merges are one event and 6
-      joined a state's report to a round-up; 4 of the 18 sides it named are right (it reads what is expected
-      after a thing has happened as a lead-up). Not ready; a third prompt is the owner's call.
+      07:40 on 12-17, then v4), due 12-17 21:30 UTC.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart. v2 ended in production at 8 of 53 drafts; v3 stands at 6 of 25 on staging and 1 of 6 in
-      production. Under v3 the common faults are "will" (half in sentences that state a deal's terms and name
-      no speaker), a number and a length; the day's history has the counts.
-      **Its time is the limit:** a v3 draft takes 2.1 to 2.7 minutes, so the job's twelve minutes hold four or
-      five, and two re-writes with a retry each use them all. Production wrote four new stories in twelve
-      hours on 12-17 and left 17 clusters waiting at 12:32. More minutes for the job is put to the owner.
-      Fragments still make duplicate stories (two exist for the India–US signing); the attach judge has no
-      golden set, and 109 of its 112 joins read as right. Gate v4 passed 16 of 320 new clusters in four runs.
-    - **The other narrow place is §9.4's single-source hold** (15 of 25 passes in production's first run on
-      gate v4). The owner chose "Ask those first" (U-15): both profiles since 12-17. ⚠️ A held round-up draws
-      its pairs with the stories inside it to the front, and each one merged in makes the next more likely
-      (staging's grew to 71 articles). The round-up question is open with the owner.
-    - Still the owner's to settle: the pass band; how many pairs the merge judge is asked a run; whether a
-      round-up is the same event as a story in it (the rule says no); a golden set for the attach judge;
-      PIP-07's wider "material change" re-write.
+    - Still the owner's to settle: the story job's minutes; whether a round-up is the same event as a story
+      in it (the rule says no); the pass band (gate v4 passed 23 of 403 new clusters in five runs, 5.7%); how
+      many pairs the merge judge is asked a run; a golden set for the attach judge (119 joins read, none to a
+      different event); PIP-07's wider "material change" re-write.
     - After that: the story golden sets and P2.7.
 
 ## Open items

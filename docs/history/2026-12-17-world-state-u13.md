@@ -554,6 +554,23 @@ first.
 A mistake caught on the way: my first list of what was waiting counted clusters that had already joined a
 story, and I told the owner "most" of the 17 were fragments. By the engine's own rule it is 9 of 17.
 
+## The first run with the attach questions: the queue is now real news, and the writer wrote nothing
+
+Production's run of 13:27 UTC, read at 14:20.
+
+- **The new pass did what it was for:** 12 questions, 7 joins, 3 lone reports held after the judge called them
+  new. Six joins are reports of their story's event and one is the same deal from another side. None joined a
+  different event. A question took 36 seconds, not the twelve I had written, so the pass took seven minutes.
+- **Merges:** 23, 22 one event, 1 doubtful. The Federal Reserve's rate rise, held as a single source, gained
+  its second. The Bank of England's hold joined the cluster that had expected a rise.
+- **The writer:** no new story for the third run. The India–US re-write failed its third try. The one new
+  cluster it reached was the conviction of the Philippine vice-president (77 articles): refused twice for "15".
+- **Traced:** the tally "15 votes for conviction" is in a source page, but the engine took 132 words of it. That
+  page has no `article` element, and the extractor then takes one block of paragraphs. 55 of production's 227
+  page texts are under 300 words.
+- **What waits:** about 16 clusters, about 12 of them events with no story. Story prompt v3: 1 of 10 drafts
+  in production.
+
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
 | | refused drafts | a length | "will" | another refused word | a number | a name |
