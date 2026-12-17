@@ -452,8 +452,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       Fed's rate rise and a vice-president's conviction among them). Faults under v3: a summary over 220
       words, "will" in a sentence that states a deal's terms, a number the model counted or derived, a country
       its sources do not name. More minutes for the job was put to the owner at 12:57 UTC on 12-17.
-    - **Page text:** where a page has no `article` element the extractor takes one block of paragraphs, which
-      can be a lead of 132 words (smh.com.au on 12-17; 55 of 227 texts are under 300 words). Being fixed.
+    - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
+      the blocks that look like it and stand near it. Before, a page could give 132 words of 860. ⚠️ A "number
+      not in SOURCES" has three causes: the check cannot read it, the writer made it up, or the page text is
+      less than the article. Watch `source_fetch.words`.
     - **§9.4's single-source hold** is the other narrow place. The owner chose "Ask those first" (U-15), and
       held acts now gain sources at every run. ⚠️ A held round-up draws its pairs to the front.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3 until about

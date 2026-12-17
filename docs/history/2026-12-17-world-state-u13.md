@@ -571,6 +571,21 @@ Production's run of 13:27 UTC, read at 14:20.
 - **What waits:** about 16 clusters, about 12 of them events with no story. Story prompt v3: 1 of 10 drafts
   in production.
 
+## The page text: 132 words of an article
+
+- **The fault.** The extractor took the first `article` element, or else the one block with the most paragraph
+  text of its own. Pages lead with empty cards, keep cards beside the body, or split the body across blocks.
+- **Measured** on 54 real source pages: six lose most of their article and two lose all of it.
+- **The fix.** The first `article` element that holds an article; otherwise the best block with the blocks
+  that look like it and stand within three levels of it.
+- **Result on the sample:** 6 more, 44 the same, none less. The page that held the tally: 132 words become 864,
+  with "15 votes for conviction" among them.
+- **Checks:** 398 tests, 9 rule breaks, the story job on production's state before and after.
+
+What I take from it: a refusal for a "number not in SOURCES" has three possible causes, and I had only
+looked for two. The check may not read the number (this morning), the writer may have made it up, or the
+sources may be less than the article.
+
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
 | | refused drafts | a length | "will" | another refused word | a number | a name |
@@ -592,7 +607,7 @@ Production's run of 13:27 UTC, read at 14:20.
   refusal that gives its sentence back, 383 with the second merge prompt.
 - Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
   second merge prompt, 6 for the held acts' pairs, 5 for the attributed "will", 1 for production's story
-  prompt, 9 for the number check, 1 for production's held-first switch, 8 for the questions after the slow work. Since U-13: 156. Engine tests: 396.
+  prompt, 9 for the number check, 1 for production's held-first switch, 8 for the questions after the slow work, 9 for the page text. Since U-13: 165. Engine tests: 398.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.
