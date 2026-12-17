@@ -927,9 +927,9 @@ class StoriesTest {
     }
 
     // A draft the model could not finish: it thought through the whole budget, which was already the most a request
-    // may have, and returned nothing. That is no fault of the cluster's. It is asked once and not twice, and the
-    // cluster is tried again at the next runs like one refused for form alone, where a hold for a fault of fact
-    // waits for the cluster to grow. On 2026-12-17 production's main model gave no answer and its stand-in ran out
+    // may have, and returned nothing. That is no fault of the cluster's. It is asked once more to think less, and
+    // when that ends the same way the cluster is tried again at the next runs like one refused for form alone,
+    // where a hold for a fault of fact waits for the cluster to grow. On 2026-12-17 production's main model gave no answer and its stand-in ran out
     // of room: every new event would have been held for it.
     @Test
     fun aDraftTheModelCouldNotFinishIsTriedAgainAtLaterRuns() {
@@ -947,7 +947,9 @@ class StoriesTest {
             }
             val first = run(store, net)
             assertEquals(first.error, JobStatus.OK, first.status)
-            assertEquals("counts ${first.counts}", listOf(1L, 1L, 0L), listOf(first.counts["held"], first.counts["requests"], first.counts["written"]))
+            assertEquals("counts ${first.counts}", listOf(1L, 2L, 0L), listOf(first.counts["held"], first.counts["requests"], first.counts["written"]))
+            val efforts = net.calls.filter { it.url == ModelClient.CHAT_URL }.map { Json.parseToJsonElement(String(it.body!!)).jsonObject["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content }
+            assertEquals("the writer thinks at medium effort, and the retry asks for less", listOf("medium", ModelClient.LESS_THOUGHT), efforts)
             val reason = store.string("SELECT reason FROM review_task WHERE status = 'OPEN'")!!
             assertTrue(reason, reason.startsWith(ModelClient.CUT_OFF))
             assertEquals(1L, store.long("SELECT COUNT(*) FROM review_form f JOIN review_task t ON t.id = f.task_id WHERE t.status = 'OPEN' AND t.kind = 'HOLD'"))

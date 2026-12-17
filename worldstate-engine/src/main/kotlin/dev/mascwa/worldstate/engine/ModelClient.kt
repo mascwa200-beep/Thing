@@ -128,9 +128,10 @@ class ModelClient(
         if (chain.isEmpty()) return Answer.Failed("No free model is configured, and the daily stop is US\$0.", 0)
         var errors: List<String> = emptyList()
         var budget = minOf((prompt.maxTokens * budgetFactor(config)).toInt(), MAX_BUDGET)
+        var effort = prompt.reasoning
         for (attempt in 1..2) {
             val user = if (attempt == 1) firstText(prompt, input) else retryText(prompt, input, errors)
-            when (val got = complete(prompt, chain, user, budget)) {
+            when (val got = complete(prompt, chain, user, budget, effort)) {
                 is Completion.None -> return Answer.Failed(got.reason, attempt)
                 is Completion.Text -> {
                     val obj = jsonObjectIn(got.text)
@@ -153,11 +154,17 @@ class ModelClient(
                     )
                     if (checked.passed) return Answer.Ok(checked.value, got.model, attempt)
                     // Out of room with nothing to show for it. Where there is no more room to give, asking again
-                    // ends the same way and takes the model as long: in production on 2026-12-17 the writer's
-                    // stand-in thought through 16,000 tokens twice running, four minutes each, for one re-write.
-                    // And an answer cut off twice was refused for nothing that is in it. Either way the failure
-                    // reads [CUT_OFF], so a job can tell it from a draft that was read and refused.
-                    if (obj == null && got.cutOff && (budget == room || attempt == 2)) return Answer.Failed("$CUT_OFF, at $room tokens, with nothing in it.", attempt)
+                    // the same way ends the same way and takes the model as long: in production on 2026-12-17 the
+                    // writer's stand-in thought through 16,000 tokens twice running, four minutes each, for one
+                    // re-write. What is left to give is less to think: the one retry asks for [LESS_THOUGHT], the
+                    // effort every other prompt already runs at. A model that was already at it is not asked
+                    // again. And an answer cut off twice was refused for nothing that is in it. Either way the
+                    // failure reads [CUT_OFF], so a job can tell it from a draft that was read and refused.
+                    if (obj == null && got.cutOff) {
+                        val thinksLess = budget == room && effort != LESS_THOUGHT
+                        if (attempt == 2 || (budget == room && !thinksLess)) return Answer.Failed("$CUT_OFF, at $room tokens, with nothing in it.", attempt)
+                        if (thinksLess) effort = LESS_THOUGHT
+                    }
                     errors = checked.errors
                 }
             }
@@ -172,7 +179,7 @@ class ModelClient(
         class None(val reason: String) : Completion
     }
 
-    private fun complete(prompt: Prompt, chain: List<String>, user: String, budget: Int): Completion {
+    private fun complete(prompt: Prompt, chain: List<String>, user: String, budget: Int, effort: String?): Completion {
         val tried = ArrayList<String>()
         for (round in 0 until ROUNDS) {
             val order = (chain.filter { it !in busy } + chain.filter { it in busy }).filter { it !in gone }
@@ -184,7 +191,7 @@ class ModelClient(
                 if (usedToday(store, Instant.now(clock)) >= ceiling) {
                     return Completion.None("Today's ceiling of $ceiling model requests is used up.")
                 }
-                val sent = send(model, prompt, user, budget)
+                val sent = send(model, prompt, user, budget, effort)
                 when {
                     sent.text != null -> {
                         busy -= model
@@ -213,12 +220,12 @@ class ModelClient(
     /** [failure] is the kind of failure when nothing came back at all, and null otherwise. */
     private class Sent(val status: Int?, val text: String?, val callId: Long, val cutOff: Boolean, val failure: String? = null)
 
-    private fun send(model: String, prompt: Prompt, user: String, budget: Int): Sent {
+    private fun send(model: String, prompt: Prompt, user: String, budget: Int, effort: String?): Sent {
         val body = buildJsonObject {
             put("model", model)
             put("temperature", 0)
             put("max_tokens", budget)
-            prompt.reasoning?.let { effort -> putJsonObject("reasoning") { put("effort", effort) } }
+            effort?.let { putJsonObject("reasoning") { put("effort", it) } }
             putJsonObject("response_format") { put("type", "json_object") }
             put("messages", buildJsonArray {
                 add(buildJsonObject { put("role", "system"); put("content", Prompts.HOUSE_RULES) })
@@ -302,6 +309,9 @@ class ModelClient(
          * more room to give or the retry with more room ended the same way. Nothing was wrong with a draft.
          */
         const val CUT_OFF = "The answer was cut off at the token limit"
+
+        /** The reasoning effort a retry asks for when an answer was cut off and no more room can be given (DEV-16). */
+        const val LESS_THOUGHT = "low"
 
         /** How a failure reads when OpenRouter serves none of the configured models any more (each answered 404). */
         const val NONE_SERVED = "OpenRouter no longer serves any configured model"

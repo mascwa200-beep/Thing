@@ -274,11 +274,36 @@ class ModelClientTest {
         }
     }
 
-    // Where there is no more room to give, a model that thought through its whole budget is not asked again: the
-    // second asking would end as the first did. In production on 2026-12-17 it did, twice, four minutes each time.
-    // And an answer cut off twice is not "refused twice": nothing that was in it was refused.
+    // Where there is no more room to give, a model that thought through its whole budget is not asked again the
+    // same way: the second asking would end as the first did. In production on 2026-12-17 it did, twice, four
+    // minutes each time. What can still be given is less to think, so the one retry asks for low effort; a model
+    // already at low effort is not asked again. And an answer cut off twice is not "refused twice": nothing that
+    // was in it was refused.
     @Test
-    fun aCutOffAnswerThatCannotBeGivenMoreRoomIsNotAskedAgain() {
+    fun aCutOffAnswerThatCannotBeGivenMoreRoomIsAskedOnceToThinkLess() {
+        migratedStore().use { store ->
+            val thoughtful = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", ModelClient.MAX_BUDGET, "medium")
+            var n = 0
+            val net = FakeTransport { n++; if (n == 1) json(200, "{\"choices\":[{\"message\":{\"content\":\"\"},\"finish_reason\":\"length\"}]}") else completion("{\"greeting\": \"hello\"}") }
+            val answer = client(store, net).ask(thoughtful, "x", greeting) as Answer.Ok
+            assertEquals(listOf(2, 2), listOf(answer.attempts, net.calls.size))
+            assertEquals(listOf("medium", "low"), net.calls.map { effortOf(it) })
+            assertEquals(listOf(ModelClient.MAX_BUDGET, ModelClient.MAX_BUDGET), net.calls.map { body(it)["max_tokens"]!!.jsonPrimitive.content.toInt() })
+        }
+        // Where there was room to give, the retry gets the room and thinks as much as before.
+        migratedStore().use { store ->
+            val small = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", 100, "medium")
+            var n = 0
+            val net = FakeTransport { n++; if (n == 1) json(200, "{\"choices\":[{\"message\":{\"content\":\"\"},\"finish_reason\":\"length\"}]}") else completion("{\"greeting\": \"hello\"}") }
+            client(store, net).ask(small, "x", greeting) as Answer.Ok
+            assertEquals(listOf("medium", "medium"), net.calls.map { effortOf(it) })
+        }
+        notAskedAgain()
+    }
+
+    private fun effortOf(call: HttpCall) = body(call)["reasoning"]?.jsonObject?.get("effort")?.jsonPrimitive?.content
+
+    private fun notAskedAgain() {
         fun spentEverything(budget: Int) = json(200, buildJsonObject {
             put("choices", buildJsonArray {
                 add(buildJsonObject { put("message", buildJsonObject { put("role", "assistant"); put("content", "") }); put("finish_reason", "length") })
@@ -286,7 +311,7 @@ class ModelClientTest {
             put("usage", buildJsonObject { put("prompt_tokens", 120); put("completion_tokens", budget); put("cost", 0) })
         }.toString())
         migratedStore().use { store ->
-            val atTheCap = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", ModelClient.MAX_BUDGET)
+            val atTheCap = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", ModelClient.MAX_BUDGET, ModelClient.LESS_THOUGHT)
             val net = FakeTransport { spentEverything(ModelClient.MAX_BUDGET) }
             val failed = client(store, net).ask(atTheCap, "x", greeting) as Answer.Failed
             assertTrue(failed.reason, failed.reason.startsWith(ModelClient.CUT_OFF))
@@ -308,6 +333,7 @@ class ModelClientTest {
             val answer = client(store, net).ask(atTheCap, "x", greeting) as Answer.Ok
             assertEquals(listOf(2, 2), listOf(answer.attempts, net.calls.size))
             assertTrue(userOf(net.calls[1]).contains("greeting is missing"))
+            assertEquals("and it is asked to think as before", listOf(null, null), net.calls.map { effortOf(it) })
         }
     }
 
