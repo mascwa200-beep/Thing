@@ -119,6 +119,56 @@ class FetchTest {
         assertFalse(got.text!!.contains("Home"))
     }
 
+    private fun text(html: String): String? = Fetcher.mainText(org.jsoup.Jsoup.parse(html), 6000)
+
+    // A body in pieces. The page has no article element and its text is split across blocks that look alike. Until
+    // 2026-12-17 only the largest piece was read: 132 words of smh.com.au's 860, and the tally a draft needed stood
+    // in the rest. The pieces are known by their tag and class and by standing together.
+    @Test
+    fun aBodySplitAcrossBlocksThatLookAlikeIsReadWhole() {
+        // Side by side, as on smh.com.au, with an advertisement between them and a teaser below.
+        val siblings = "<html><body><main><div class='lead box'><p>${words(50, "a")}</p></div><div class='ad'><p>Advertisement</p></div>" +
+            "<div class='lead box'><p>${words(30, "b")}</p><p>${words(30, "c")}</p></div><div class='lead box'><p>${words(20, "d")}</p></div></main>" +
+            "<div class='more'><p>${words(25, "q")}</p></div></body></html>"
+        val s = text(siblings)!!
+        assertEquals(130, wordCount(s))
+        assertTrue("in the page's order: $s", s.startsWith("a1 ") && s.endsWith(" d20"))
+        assertFalse(s.contains("Advertisement") || Regex("\\bq\\d").containsMatchIn(s))
+        // Each piece in a wrapper of its own, as on newindianexpress.com, with a card among them. A block of the
+        // same class in another column is too far off to be part of the body.
+        val cousins = "<html><body><div class='page'><div class='col'><div class='story'>" +
+            "<div class='el'><div class='text'><p>${words(40, "a")}</p></div></div>" +
+            "<div class='el'><div class='card'><p>${words(12, "k")}</p></div></div>" +
+            "<div class='el'><div class='text'><p>${words(60, "b")}</p></div></div></div></div>" +
+            "<div class='rail'><div class='text'><p>${words(30, "r")}</p></div></div></div></body></html>"
+        val c = text(cousins)!!
+        assertEquals(100, wordCount(c))
+        assertFalse(Regex("\\b[kr]\\d").containsMatchIn(c))
+        // A block with no class is known by nothing, and stands alone.
+        val plain = "<html><body><div><p>${words(50, "x")}</p><p>${words(40, "y")}</p></div><div><p>${words(45, "z")}</p></div></body></html>"
+        assertEquals(90, wordCount(text(plain)!!))
+    }
+
+    // Where a page holds several article elements, the first that holds an article is read. An empty card ahead of
+    // it is passed over (jpost.com gave 101 words of 428), and a longer article after it is the next story.
+    @Test
+    fun theFirstArticleElementThatHoldsAnArticleIsRead() {
+        val card = "<article class='card'><h2>Elsewhere</h2><p>${words(15, "card")}</p></article>"
+        val html = "<html><body>$card<article><p>${words(90, "this")}</p></article><article><p>${words(200, "next")}</p></article></body></html>"
+        val t = text(html)!!
+        assertEquals(90, wordCount(t))
+        assertTrue(t.startsWith("this1 "))
+        // Cards that are article elements do not hide a body that is in none of them (orissapost.com gave nothing of 828).
+        val cards = "<html><body>$card$card<div class='content'><p>${words(60, "body")}</p><p>${words(60, "more")}</p></div>$card</body></html>"
+        val b = text(cards)!!
+        assertEquals(120, wordCount(b))
+        assertFalse(b.contains("card"))
+        // An article element with no paragraphs at all is read as it stands, as it always was. One whose paragraphs
+        // are a stub is not: its other text is not an article.
+        assertEquals(100, wordCount(text("<html><body><article><div>${words(100, "w")}</div></article></body></html>")!!))
+        assertNull(text("<html><body><article><p>${words(30)}</p><div>${words(100, "w")}</div></article></body></html>"))
+    }
+
     // §9.6: at most three, highest tier first, the most independent: one per outlet, originals before wire
     // copies, never opinion.
     @Test

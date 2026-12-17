@@ -336,7 +336,8 @@ class StoryJob(
 
         /**
          * How many waiting clusters a run puts to the attach judge after its slow work (`pipeline.attach_asks_per_run`).
-         * A question takes the fast model ten to fifteen seconds, so twelve are about three minutes at most.
+         * In production's first run with them a question took the fast model about 36 seconds (two were cut off at
+         * the token limit and asked again), so twelve took seven minutes.
          */
         const val ASKS_PER_RUN = 12
 
