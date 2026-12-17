@@ -390,6 +390,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     named has to be the one seen first, and the gate's latest verdict on it must not be a pass by a gate that
     requires the act; otherwise the pair is kept apart. The articles recorded are that side's as the judge read
     it. An earlier version's "different" is asked once more under a later one, never the other way.
+  - **The pairs of a held act are asked first (U-15, `pipeline.merge_held_first`).** A held act has no story, an
+    open hold as a single source, and a latest verdict that is a pass by a gate that requires the act.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
   - **Production runs hourly as a chain** (U-09, #486). `world-state-schedule.yml` on `main` calls
     `world-state.yml@claude/world-state` with `environment: production`, publishes to `world-state` and
@@ -449,24 +451,21 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       - a refused word comes back with its sentence and with what to write instead (the check is unchanged).
         Count first drafts and retries apart: only retries can gain from it.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
-      12-17 21:30 UTC). For the second merge prompt: staging's scores on `merge-v2` (80 of 149 answered by
-      12-17: no wrong "same") and `merge-live-v2` (targets 0.95 and 0.70; the side is read, not scored), and
-      every merge that names a side. Its first two live runs: 25 of 28 merges right, one wrong, two
-      doubtful; two sides recorded, one a textbook case and one doubtful; three refused by the guard. Then
-      the owner is asked about production.
+      12-17 21:30 UTC). For the second merge prompt: staging's scores on `merge-v2` and `merge-live-v2`
+      (targets 0.95 and 0.70; the side is read, not scored) and every merge that names a side (two live
+      runs: 25 of 28 merges right, two sides recorded). Then the owner is asked about production.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
     - The writer is a narrow place (the faults: a number or a name not in the sources, a length, a
       forbidden word). Fragments still make duplicate stories, and the attach judge has no golden set.
     - **The other narrow place is §9.4's single-source hold.** In production's first run on gate v4, 15 of the
-      25 passes were held for want of a second source and no story was written. 79 held clusters have a
-      partner's question waiting for the merge judge, far down a queue of 2,471. Asking those first is put to
-      the owner (12-17).
-    - Still the owner's to settle: the pass band; which pairs the merge judge is asked first (proposed: the
-      pairs of a held act) and how many a run; whether a draft whose only fault is a forbidden word is tried
-      again at the next three runs, as one with a length fault is; whether a piece about two deals is the same event as one of them (the round-up rule says no); a
-      golden set for the attach judge; PIP-07's wider "material change" re-write.
+      25 passes were held for want of a second source and no story was written. The owner chose "Ask those
+      first" (U-15): on staging since 12-17, and production's profile follows once staging's run is read.
+    - Still the owner's to settle: the pass band; how many pairs the merge judge is asked a run; whether a
+      draft whose only fault is a forbidden word is tried again at the next three runs, as one with a length
+      fault is; whether a round-up is the same event as a story in it (the rule says no); a golden set for
+      the attach judge; PIP-07's wider "material change" re-write.
     - After that: the story golden sets and P2.7.
 
 ## Open items
@@ -510,7 +509,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 - **2026-12-17** — World State U-13: production's first runs on gate v3 showed acts lost at the story stage; the
   owner's four answers; the gate's labels are the owner's; a story is re-written when the act arrives (DEV-19);
-  the lead-up guard and its review (DEV-20); production merges; four more answers (U-14). Detail in
+  the lead-up guard and its review (DEV-20); production merges; four more answers (U-14); gate v4 in
+  production; the second merge prompt on staging (DEV-22); the held acts' pairs first (U-15). Detail in
   `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3 (precision 0.93, recall 0.56), the cluster merge, the
   evidence prefilter and the not-yet story rule; a withdrawn model in the morning and a silent one at midday;

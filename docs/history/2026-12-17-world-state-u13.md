@@ -418,13 +418,24 @@ on the reports of the approval. That is what the prompt was written for.
 The guard kept two more pairs apart. In each the side named was seen after the other cluster and was not a
 lead-up in fact. The guard was right to refuse each side, and each time one event stayed in two clusters.
 
+## The owner's answer: ask those first (U-15)
+
+Asked whether the merge judge should be asked first about pairs that could give a held act its second source,
+the owner chose "Ask those first". A held act is a cluster with no story, an open hold as a single source and
+a latest verdict that is a pass by a gate that requires the act. Where the switch is on, the merge job asks
+about its pairs before any other.
+
+On a copy of production's state there are 29 held acts with 13 waiting pairs, and about eight of those read
+as the same event: the US–Colombia deal, Australia's deal with the EU, the EU–Indonesia pact, Ghana's bill.
+Staging has the switch first. With the switch off the job leaves the same file as before, by digest.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
   362 with the story job's count, 366 with story prompt v3, 370 with the story job's two passes, 372 with the
   refusal that gives its sentence back, 383 with the second merge prompt.
 - Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
-  second merge prompt. Since U-13: 126.
+  second merge prompt, 6 for the held acts' pairs. Since U-13: 132. Engine tests: 386.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.
