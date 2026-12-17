@@ -442,13 +442,26 @@ today's twelve. The writer is now what stands between a pass and a story.
 The merge job made 33 merges: 31 one event, 2 doubtful (aid for Tonga joined to aid for Fiji; a coming rate
 decision joined to an inflation figure).
 
+## The owner's answer: allow it when attributed (U-16)
+
+Asked which remedy to take for a writer that loses stories to "will" in sentences that report what someone
+said, the owner chose "Allow it when attributed". The three words "will", "won't" and "going to" are now a
+fault only in a sentence that names no speaker (DEV-23). Every other forecast word and every judgment word is
+refused outside quotes as before.
+
+**A wrong number went to the owner with that question.** Its table said two of the day's refused drafts would
+have been stories. Checked afterwards against the full refusals, one would have. The other also had a quote
+that was not in its source, and its retry fell to "historic". The record and the report say so. The rule that
+comes of it: a number given to the owner to decide by is computed from the data first.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
   362 with the story job's count, 366 with story prompt v3, 370 with the story job's two passes, 372 with the
   refusal that gives its sentence back, 383 with the second merge prompt.
 - Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
-  second merge prompt, 6 for the held acts' pairs. Since U-13: 132. Engine tests: 386.
+  second merge prompt, 6 for the held acts' pairs, 5 for the attributed "will". Since U-13: 137. Engine
+  tests: 387.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.
