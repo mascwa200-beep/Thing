@@ -532,6 +532,28 @@ The run of 10:15 UTC started before U-16, story prompt v3 and the number check's
 - **The second prompt live, five runs:** 60 merges, 50 one event, 2 wrong, 2 doubtful, 6 into the round-up.
   Of 18 sides named, 4 are right in substance.
 
+## Production's first run on the day's fixes, and the queue behind the writer
+
+The run of 11:48 UTC had story prompt v3, the attributed "will", the fixed number check and the held acts' pairs
+first.
+
+- **Held acts first works in production:** 18 such pairs asked, 23 merges, and 11 of them gave a held act more
+  reports. 21 merges are one event; 2 are wrong (an East Texas "PUC" headline joined to Colorado's commission;
+  a government's inflation target joined to a research firm's forecast).
+- **Gate v4:** 9 of 88 new clusters passed (10.2%); over four runs 16 of 320 (5.0%).
+- **No new story.** One re-write was made, one was refused twice, and one new cluster reached the writer and
+  was refused twice. 17 clusters were left waiting. Under story prompt v3 a draft took 2.7 minutes, so two
+  re-writes with a retry each used eleven of the job's twelve minutes.
+- **Nine of the 17 were further reports of the India–US and India–EU deals.** The attach judge settles such a
+  cluster in seconds but was asked only when the loop reached it. Fixed forward (`8112dd6`): after the slow work
+  up to twelve waiting clusters a run are put to the judge, closest first.
+- **The judge's record:** of the 112 clusters that have joined a story in production, 109 are reports of its
+  event, 3 are the same affair from another side, none is a different event.
+- **What stays narrow:** the writer's time. Production wrote four new stories in the day's first twelve hours.
+
+A mistake caught on the way: my first list of what was waiting counted clusters that had already joined a
+story, and I told the owner "most" of the 17 were fragments. By the engine's own rule it is 9 of 17.
+
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
 | | refused drafts | a length | "will" | another refused word | a number | a name |
@@ -553,7 +575,7 @@ The run of 10:15 UTC started before U-16, story prompt v3 and the number check's
   refusal that gives its sentence back, 383 with the second merge prompt.
 - Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
   second merge prompt, 6 for the held acts' pairs, 5 for the attributed "will", 1 for production's story
-  prompt, 9 for the number check, 1 for production's held-first switch. Since U-13: 148. Engine tests: 392.
+  prompt, 9 for the number check, 1 for production's held-first switch, 8 for the questions after the slow work. Since U-13: 156. Engine tests: 396.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.

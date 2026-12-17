@@ -393,6 +393,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     it. An earlier version's "different" is asked once more under a later one, never the other way.
   - **The pairs of a held act are asked first (U-15, `pipeline.merge_held_first`).** A held act has no story, an
     open hold as a single source, and a latest verdict that is a pass by a gate that requires the act.
+  - **What the attach judge can settle does not wait behind the writer** (U-14, fixed forward 12-17). After the
+    slow work up to twelve waiting clusters a run are put to the judge, closest first
+    (`pipeline.attach_asks_per_run`). An unusable answer settles nothing. Read each run's joins by headline.
   - **A number is read whatever is written against it.** "838MW" is 838 and "$920m" is 920 million, in the
     sources and in a draft; a name with a digit in it ("G20") is not a number. Until 12-17 such numbers went
     unread and correct drafts were refused for them, so story pass rates before then were measured with that fault.
@@ -416,8 +419,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     the gate's golden set and its runner). The detail of 12-16 and 12-17 is in `docs/history/`.
   - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
-    `"u11"` is v3 (production from 12-16 21:09 UTC until its run of about 07:40 on 12-17), `"u10"` v2,
-    `"spec-1.0"` the first gate. Both profiles write with `prompt.story.v3` (production since U-17, 12-17;
+    `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. Both profiles write with `prompt.story.v3` (production since U-17, 12-17;
     `pipeline.story_prompt`). Tests do not assume which gate a profile deploys: one test reads both real
     profiles (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
@@ -434,10 +436,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       deployed gate. Of the account's 1,000 free requests a day production's ceiling is 600 and staging's 400
       (a test holds the sum). ⚠️ A staging run past its ceiling does no model work and reads DEGRADED; the
       count resets at 00:00 UTC.
-    - Production starts about every 70 to 90 minutes: the chain's 55-minute timer (the owner's setting)
-      starts when a run ends, and a run takes about 35 minutes.
+    - Production starts about every 100 minutes: the chain's 55-minute timer (the owner's setting) starts
+      when a run ends, and a run takes about 44 minutes (merge 10, gate 15, stories 16).
     - **Merging (DEV-15)** runs on staging and, since 12-17, in production (six batches of ten pairs a run;
-      golden 0.99 and 0.91 on 153 pairs; 1 wrong and 3 doubtful in production's first 117). About 2,400 pairs
+      golden 0.99 and 0.91 on 153 pairs; 3 wrong and 3 doubtful in production's first 140). About 2,500 pairs
       wait and a run asks 60. ⚠️ Staging cannot show the split rate (41 of 100 before;
       `tools/worldstate/split_check.py`): only hourly runs keep pace.
       ⚠️ **Read a merge by its outlets as well as its headlines.** A statistic's headline does not name its
@@ -445,24 +447,23 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       takes a merge apart yet.
       **Staging's judge is `prompt.merge.v2`** (DEV-22; `pipeline.merge_prompt`), at six pairs a request
       because the model thinks longer under it. Production's is v1 until the owner says otherwise.
-    - **Shipped 12-17:** U-13 to U-17 and DEV-17 to DEV-23 (`DECISIONS.md`, the day's history). The story job
-      has two passes that ask nothing: joins before the slow work, single-source holds after it.
-    - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
-      12-17 21:30 UTC). The second merge prompt: `merge-v2` is complete at 0.99 and 0.94 (targets 0.95,
-      0.70); `merge-live-v2` 114 of 176 at 1.00 and 0.91. Live, 50 of its 60 merges are one event and 6 joined
-      a state's report to a round-up. Of the 18 sides it has named, 4 are right: it reads what is expected
-      after a thing has happened as a lead-up. Not ready; a third prompt is the owner's call.
+    - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3 until about
+      07:40 on 12-17, then v4; due 12-17 21:30 UTC). The second merge prompt: `merge-v2` 0.99/0.94 (targets
+      0.95, 0.70), `merge-live-v2` 114 of 176 at 1.00/0.91. Live, 50 of its 60 merges are one event and 6
+      joined a state's report to a round-up; 4 of the 18 sides it named are right (it reads what is expected
+      after a thing has happened as a lead-up). Not ready; a third prompt is the owner's call.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart. v2 ended in production at 8 of 53 drafts; v3 stood at 6 of 25 on staging before the number fix.
-      Of v2's 45 refused drafts 23 held a length (the crawl's 90 characters most) and 17 "will"; of v3's 19,
-      8 held "will", 8 a number and 5 a length. About half the "will" sentences name no speaker: they state
-      a deal's terms or a plan. At about two minutes a draft the story job's twelve minutes are the limit: 13
-      clusters were left waiting at 10:53 on 12-17 while gate v4 re-reads v3's passes (260 to go). Watch
-      `still_waiting`. Fragments still make duplicate stories; the attach judge has no golden set. On live
-      news gate v4 passed 7 of 232 new clusters in three runs (3.0%).
+      apart. v2 ended in production at 8 of 53 drafts; v3 stands at 6 of 25 on staging and 1 of 6 in
+      production. Under v3 the common faults are "will" (half in sentences that state a deal's terms and name
+      no speaker), a number and a length; the day's history has the counts.
+      **Its time is the limit:** a v3 draft takes 2.1 to 2.7 minutes, so the job's twelve minutes hold four or
+      five, and two re-writes with a retry each use them all. Production wrote four new stories in twelve
+      hours on 12-17 and left 17 clusters waiting at 12:32. More minutes for the job is put to the owner.
+      Fragments still make duplicate stories (two exist for the India–US signing); the attach judge has no
+      golden set, and 109 of its 112 joins read as right. Gate v4 passed 16 of 320 new clusters in four runs.
     - **The other narrow place is §9.4's single-source hold** (15 of 25 passes in production's first run on
       gate v4). The owner chose "Ask those first" (U-15): both profiles since 12-17. ⚠️ A held round-up draws
       its pairs with the stories inside it to the front, and each one merged in makes the next more likely
