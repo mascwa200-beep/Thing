@@ -449,8 +449,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       has two passes that ask nothing: joins before the slow work, single-source holds after it.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
       12-17 21:30 UTC). The second merge prompt: `merge-v2` is complete at 0.99 and 0.94 (targets 0.95,
-      0.70); `merge-live-v2` 114 of 176 at 1.00 and 0.91. Of the 15 sides it has named, 3 are right: it reads
-      what is expected after a thing has happened as a lead-up. Not ready; a third prompt is the owner's call.
+      0.70); `merge-live-v2` 114 of 176 at 1.00 and 0.91. Live, 50 of its 60 merges are one event and 6 joined
+      a state's report to a round-up. Of the 18 sides it has named, 4 are right: it reads what is expected
+      after a thing has happened as a lead-up. Not ready; a third prompt is the owner's call.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
@@ -464,7 +465,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       news gate v4 passed 7 of 232 new clusters in three runs (3.0%).
     - **The other narrow place is §9.4's single-source hold** (15 of 25 passes in production's first run on
       gate v4). The owner chose "Ask those first" (U-15): both profiles since 12-17. ⚠️ A held round-up draws
-      its pairs with the stories inside it to the front, and the round-up question is open with the owner.
+      its pairs with the stories inside it to the front, and each one merged in makes the next more likely
+      (staging's grew to 71 articles). The round-up question is open with the owner.
     - Still the owner's to settle: the pass band; how many pairs the merge judge is asked a run; whether a
       round-up is the same event as a story in it (the rule says no); a golden set for the attach judge;
       PIP-07's wider "material change" re-write.

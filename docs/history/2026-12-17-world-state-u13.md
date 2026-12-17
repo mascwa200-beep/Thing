@@ -525,6 +525,12 @@ The run of 10:15 UTC started before U-16, story prompt v3 and the number check's
 - **The second merge prompt's side:** of 15 sides named so far, 3 are right. It reads what is expected after
   a thing has happened as a lead-up to it. `merge-live-v2`: 114 of 176, precision 1.00, recall 0.91.
 - **Staging is out of requests** until 00:00 UTC (391 of 400), for the second time today.
+- **Its last run (11:31 UTC) spent the final nine requests on merging:** 9 merges, 5 of them one event. The
+  other 4 joined Connecticut's, Colorado's and Kansas's reports to the round-up of attacks on several states.
+  That cluster has absorbed 8 others and holds 71 articles from 68 outlets. Once a state's reports are inside
+  it, its headlines name the state and the next report reads as the same event.
+- **The second prompt live, five runs:** 60 merges, 50 one event, 2 wrong, 2 doubtful, 6 into the round-up.
+  Of 18 sides named, 4 are right in substance.
 
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
