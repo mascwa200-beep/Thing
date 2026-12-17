@@ -92,18 +92,22 @@ class RunTest {
         assertEquals(stamp, payload(FLAGS_NAME)["generated_at"]!!.jsonPrimitive.content)
     }
 
-    // Production merges no clusters and runs no golden set (DEV-15): the whole run says so, and leaves the merge's
-    // tables empty. Its clusters are exactly what the clusterer left.
+    // U-13: production merges clusters that report one event, under the first merge prompt, six batches a run, now
+    // that the lead-up guard is in (DEV-20). It still runs no golden set: its requests are for stories. This runner
+    // has no embedding model, so the merge job runs, finds no pair to ask about and merges nothing.
     @Test
-    fun aProductionRunMergesNothingAndRunsNoGoldenSet() {
+    fun aProductionRunMergesClustersAndRunsNoGoldenSet() {
+        val production = ConfigLoader.load("production")
+        assertTrue(MergeRules.enabled(production))
+        assertEquals(6, MergeRules.from(production).requestsPerRun)
         gdelt = gdelt("20261212094500", mapOf("20261212094500" to firstFile))
-        val (code, lines) = run(profile = "production")
+        val (code, _) = run(profile = "production")
         assertEquals(err, 0, code)
         val manifest = Json.parseToJsonElement(github.asset("world-state", MANIFEST_NAME).bytes.toString(Charsets.UTF_8)).jsonObject
         val jobs = manifest["jobs"]!!.jsonArray.map { it.jsonObject }.associateBy { it["name"]!!.jsonPrimitive.content }
-        for (job in listOf("merge", "golden_gate", "golden_merge")) assertEquals(job, "skipped", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
-        assertEquals("ok", jobs.getValue("cluster")["status"]!!.jsonPrimitive.content)
-        assertTrue("production prints no merge summary: $lines", lines.none { it.startsWith("merge: ") && "joined" in it })
+        for (job in listOf("golden_gate", "golden_merge")) assertEquals(job, "skipped", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
+        for (job in listOf("cluster", "merge")) assertEquals(job, "ok", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
+        assertEquals("""{"pairs_waiting":0}""", jobs.getValue("merge")["counts"].toString())
         val db = Files.createTempDirectory("ws-saved").resolve("worldstate.db")
         Files.write(db, StateCarrier.gunzip(github.asset("world-state-data", StateCarrier.STATE).bytes))
         Store.open(db).use { store ->
