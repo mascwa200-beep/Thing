@@ -66,6 +66,8 @@ class StoryJob(
         val passed = waiting(store, config, now)
         val extractor = EntityExtractor.bundled()
         val counts = sortedMapOf("waiting" to passed.size.toLong(), "attached" to 0L, "written" to 0L, "held" to 0L, "unconfirmed" to 0L, "corroboration_holds" to 0L)
+        // What the run gave this job, so its record says which limit it ran under (U-18).
+        counts["minutes"] = (Duration.between(now, context.deadline).seconds + 30) / 60
 
         // U-14: what costs no request does not wait behind the slow work. In production two re-writes and one
         // cluster used the job's twelve minutes while 51 clusters waited, most of them needing no model at all.
@@ -333,7 +335,28 @@ class StoryJob(
 
     companion object {
         const val NAME = "story"
+
+        /** The job's time where `pipeline.story_minutes` is not set. */
         val TIMEOUT: Duration = Duration.ofMinutes(12)
+
+        /** What `pipeline.story_minutes` may be. A run's other jobs and the workflow's two hours are its ceiling. */
+        val MINUTES = 1..45
+
+        /**
+         * How long the job may go on starting work (`pipeline.story_minutes`, U-18). The owner gave it 25 minutes:
+         * a draft takes two to five, so twelve held three or four, and in three runs running two re-writes took
+         * them all while about twenty clusters waited. It is the time for starting a cluster or a re-write: a
+         * draft in flight is finished, and the questions after the slow work have their own count
+         * ([ASKS_PER_RUN]). A value that is not a whole number of minutes in [MINUTES] is refused when the
+         * configuration is read, so a slip cannot run a job past the workflow's own limit.
+         */
+        fun timeout(config: EffectiveConfig): Duration {
+            val e = config.at("pipeline", "story_minutes") ?: return TIMEOUT
+            val minutes = (e as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it in MINUTES }
+                ?: throw ConfigError("pipeline.story_minutes must be a whole number from ${MINUTES.first} to ${MINUTES.last}, not $e.")
+            return Duration.ofMinutes(minutes.toLong())
+        }
+
         const val MAX_ARTICLES = 3
 
         /**

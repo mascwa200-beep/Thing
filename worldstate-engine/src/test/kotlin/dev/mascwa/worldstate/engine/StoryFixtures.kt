@@ -130,7 +130,8 @@ open class StoryFixtures {
     }
 
     protected fun job(net: Transport) = StoryJob(net, key, {}) { Fetcher(net, "world-state-engine/1", 6000) }
-    protected fun run(store: Store, net: Transport) = JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net))
+    protected fun run(store: Store, net: Transport, config: EffectiveConfig = this.config) =
+        JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.timeout(config), job(net))
 
     /** A story written a day ago under the first gate, from three Tier 2 outlets that reported a vote was coming. */
     protected fun Store.leadUpStory(cluster: String = "lead"): String {

@@ -176,6 +176,7 @@ object ConfigLoader {
         config.storyPrompt()
         config.mergePrompt()
         ModelClient.budgetFactor(config)
+        StoryJob.timeout(config)
         GoldenGateJob.definitions(config)
         config.configVersion
         config.double("budget", "alert_usd_per_day")

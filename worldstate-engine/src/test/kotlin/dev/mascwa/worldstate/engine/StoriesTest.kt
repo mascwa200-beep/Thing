@@ -166,7 +166,7 @@ class StoriesTest {
     }
 
     private fun job(net: Transport, k: String? = key) = StoryJob(net, k, {}) { Fetcher(net, "world-state-engine/1", 6000) }
-    private fun run(store: Store, net: Transport, k: String? = key) = JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net, k))
+    private fun run(store: Store, net: Transport, k: String? = key) = JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.timeout(config), job(net, k))
 
     private fun storyRow(store: Store) = store.query("SELECT status, primary_role, magnitude, unconfirmed, crawl, storyline_id, headline FROM story") {
         listOf(it.getString(1), it.getString(2), it.getString(3), it.getInt(4), it.getString(5), it.getString(6), it.getString(7))
@@ -493,7 +493,7 @@ class StoriesTest {
             store.passed("c1", "TIER_1", "TIER_2", under = specOne)
             store.execute("INSERT INTO gate_kind (verdict_id, kind) SELECT id, 'FIRST_OR_PILOT' FROM gate_verdict WHERE cluster_id = 'c1'")
             val net = network(draft())
-            val record = JobRunner(store, specOne, clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net))
+            val record = JobRunner(store, specOne, clock, null).run(StoryJob.NAME, StoryJob.timeout(specOne), job(net))
             assertEquals("the escalation draft is written at the first request", listOf(1L, 1L), listOf(record.counts["written"], record.counts["requests"]))
             assertEquals(
                 listOf("ESCALATION", "prompt.story.v1"),

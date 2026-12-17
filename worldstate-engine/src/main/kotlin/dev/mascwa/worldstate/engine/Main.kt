@@ -106,7 +106,7 @@ class Cli(
                 Migrations.migrate(store)
                 val runner = JobRunner(store, config, clock, env["GITHUB_RUN_ID"], secrets()) { out.println(it) }
                 val began = Instant.now(clock)
-                collect(runner)
+                collect(runner, config)
                 if (RetentionCleanup.due(store, Instant.now(clock))) {
                     runner.run(RetentionCleanup.NAME, RetentionCleanup.TIMEOUT, RetentionCleanup())
                 } else {
@@ -229,7 +229,7 @@ class Cli(
         Files.createDirectories(db.parent)
         Store.open(db).use { store ->
             Migrations.migrate(store)
-            collect(JobRunner(store, config, clock, env["GITHUB_RUN_ID"], secrets()) { out.println(it) })
+            collect(JobRunner(store, config, clock, env["GITHUB_RUN_ID"], secrets()) { out.println(it) }, config)
             IngestSummary.lines(store).forEach { out.println(it) }
             ClusterSummary.lines(store).forEach { out.println(it) }
         }
@@ -237,7 +237,7 @@ class Cli(
     }
 
     /** The collecting half of a run: both sources, then vectors, then clusters. */
-    private fun collect(runner: JobRunner) {
+    private fun collect(runner: JobRunner, config: EffectiveConfig) {
         runner.run("ingest_gdelt", INGEST_TIMEOUT, GdeltIngest(http, sleep, USER_AGENT))
         runner.run("ingest_guardian", INGEST_TIMEOUT, GuardianIngest(http, env, sleep, USER_AGENT))
         // The model is downloaded by the workflow (WORLDSTATE_MODEL_DIR); without it the job says so.
@@ -251,8 +251,9 @@ class Cli(
         runner.run(ClusterMergeJob.NAME, ClusterMergeJob.TIMEOUT, ClusterMergeJob(http, env["OPENROUTER_API_KEY"], sleep))
         // Phase 2: is each settled cluster a world-changing event? Without OPENROUTER_API_KEY it says so.
         runner.run(GateJob.NAME, GateJob.TIMEOUT, GateJob(http, env["OPENROUTER_API_KEY"], sleep))
-        // Then each passed cluster's story: fetched, written and verified in this run (DEV-09, DEV-10).
-        runner.run(StoryJob.NAME, StoryJob.TIMEOUT, StoryJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
+        // Then each passed cluster's story: fetched, written and verified in this run (DEV-09, DEV-10), for as
+        // long as the owner's file gives the job (U-18).
+        runner.run(StoryJob.NAME, StoryJob.timeout(config), StoryJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
             Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
         })
         // P2.6: the gate's golden set, re-run for each new prompt version or configured model (TST-03), staging only.

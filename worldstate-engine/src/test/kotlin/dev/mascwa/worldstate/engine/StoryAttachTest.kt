@@ -72,7 +72,7 @@ class StoryAttachTest {
 
     private fun job(net: Transport) = StoryJob(net, key, {}) { Fetcher(net, "world-state-engine/1", 6000) }
     private fun run(store: Store, net: Transport, config: EffectiveConfig = this.config) =
-        JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net))
+        JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.timeout(config), job(net))
 
     /** Seven more sources at the story's own place, so that a cluster joining it barely moves its centre. */
     private fun Store.anchor(story: String) = (2..8).forEach { i ->
@@ -83,13 +83,13 @@ class StoryAttachTest {
     /**
      * The attach judge. A cluster whose titles hold one of [same] is the story's event, one that holds one of
      * [unusable] gets an answer that names no candidate, and any other is new. The first answer of a run takes
-     * thirteen minutes, which is more than the job has: whatever stands behind it is left to the passes at the end.
+     * a minute more than the job has: whatever stands behind it is left to the passes at the end.
      */
     private fun judge(same: List<String>, unusable: List<String> = emptyList()): FakeTransport {
         var first = true
         return FakeTransport { call ->
             if (call.url != ModelClient.CHAT_URL) throw AssertionError("no fetch was expected: ${call.url}")
-            if (first) { first = false; clock.instant = clock.instant.plus(Duration.ofMinutes(13)) }
+            if (first) { first = false; clock.instant = clock.instant.plus(StoryJob.timeout(config).plusMinutes(1)) }
             val body = String(call.body!!)
             val id = when {
                 unusable.any { it in body } -> "\"st-9\""
@@ -176,7 +176,7 @@ class StoryAttachTest {
             )
             val net = FakeTransport { call ->
                 if (call.url != ModelClient.CHAT_URL) throw AssertionError("no fetch was expected: ${call.url}")
-                clock.instant = clock.instant.plus(Duration.ofMinutes(13))
+                clock.instant = clock.instant.plus(StoryJob.timeout(config).plusMinutes(1))
                 completion("{\"same_event_story_id\": \"st-1\", \"reason\": \"The same vote.\"}")
             }
             val record = run(store, net)

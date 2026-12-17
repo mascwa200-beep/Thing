@@ -1,6 +1,11 @@
 package dev.mascwa.worldstate.engine
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
@@ -60,24 +65,67 @@ class StoryQueueTest : StoryFixtures() {
         }
     }
 
-    // The job has twelve minutes. Here every answer of the writer takes five: the third story is begun at ten
-    // minutes and finished, and nothing is begun after twelve.
+    // The job has the minutes the owner's file gives it: 25 (U-18). Here every answer of the writer takes seven. The
+    // fourth story is begun at twenty-one minutes and finished, and nothing is begun after twenty-five. With the
+    // twelve minutes the job had before, the second story is begun at seven and no third.
     @Test
     fun theTimeLimitEndsARunWhateverIsLeft() {
-        migratedStore().use { store ->
-            for (n in 1..5) store.passed("c$n", "TIER_1", "TIER_2")
-            val net = FakeTransport { call ->
-                when {
-                    call.url.endsWith("/robots.txt") -> HttpAnswer(404)
-                    call.url == ModelClient.CHAT_URL -> { clock.instant = clock.instant.plus(Duration.ofMinutes(5)); completion(draft()) }
-                    call.url.contains("wire.example") -> page(text)
-                    else -> HttpAnswer(404)
-                }
+        fun slow() = FakeTransport { call ->
+            when {
+                call.url.endsWith("/robots.txt") -> HttpAnswer(404)
+                call.url == ModelClient.CHAT_URL -> { clock.instant = clock.instant.plus(Duration.ofMinutes(7)); completion(draft()) }
+                call.url.contains("wire.example") -> page(text)
+                else -> HttpAnswer(404)
             }
-            val record = run(store, net)
-            assertEquals(record.error, JobStatus.OK, record.status)
-            assertEquals("counts ${record.counts}", 3L, record.counts["written"])
-            assertEquals(listOf("c4", "c5"), withoutAStory(store))
+        }
+        val twelve = stagingWithTestModels(pipeline = mapOf("story_minutes" to JsonPrimitive(12)))
+        for ((given, minutes, written, left) in listOf(
+            listOf(config, 25L, 4L, listOf("c5")),
+            listOf(twelve, 12L, 2L, listOf("c3", "c4", "c5")),
+        )) {
+            clock.instant = now
+            migratedStore().use { store ->
+                for (n in 1..5) store.passed("c$n", "TIER_1", "TIER_2")
+                val record = run(store, slow(), given as EffectiveConfig)
+                assertEquals(record.error, JobStatus.OK, record.status)
+                assertEquals("counts ${record.counts}", listOf(minutes, written), listOf(record.counts["minutes"], record.counts["written"]))
+                assertEquals(left, withoutAStory(store))
+            }
+        }
+    }
+
+    // U-18: the owner gave the story job 25 minutes a run, in the file both profiles share. Unset, the job has the
+    // twelve it had. Anything that is not a whole number of minutes from 1 to 45 is refused when the configuration
+    // is read, which is before a run starts.
+    @Test
+    fun theJobsMinutesAreTheOwnersAndAreReadStrictly() {
+        assertEquals(listOf(25L, 25L), listOf("staging", "production").map { StoryJob.timeout(ConfigLoader.load(it)).toMinutes() })
+        assertEquals(Duration.ofMinutes(45), StoryJob.timeout(stagingWithTestModels(pipeline = mapOf("story_minutes" to JsonPrimitive(45)))))
+        for (bad in listOf(JsonPrimitive(0), JsonPrimitive(46), JsonPrimitive(-25), JsonPrimitive(25.5), JsonPrimitive("25"), JsonPrimitive(true))) {
+            assertThrows(bad.toString(), ConfigError::class.java) { stagingWithTestModels(pipeline = mapOf("story_minutes" to bad)) }
+        }
+        val owner = Json.parseToJsonElement(ConfigLoader.resource("owner.json")!!).jsonObject
+        val unset = JsonObject(owner + ("pipeline" to JsonObject(owner.getValue("pipeline").jsonObject - "story_minutes")))
+        assertEquals(StoryJob.TIMEOUT, StoryJob.timeout(ConfigLoader.load("staging", layers("owner.json" to unset.toString()))))
+        assertEquals(Duration.ofMinutes(12), StoryJob.TIMEOUT)
+    }
+
+    // The job's record says how many minutes the run gave it, so a run can be read against the limit it ran under.
+    // It is what the run gave and not what the file says; and a real clock has moved on a little by the time the job
+    // reads it, which must not turn 25 minutes into 24.
+    @Test
+    fun theRecordSaysTheMinutesTheRunGaveTheJob() {
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            val record = JobRunner(store, config, clock, null).run(StoryJob.NAME, Duration.ofMinutes(9), job(network(draft())))
+            assertEquals("counts ${record.counts}", listOf(9L, 1L), listOf(record.counts["minutes"], record.counts["written"]))
+        }
+        clock.instant = now
+        clock.tick = Duration.ofSeconds(1)
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            val record = run(store, network(draft()))
+            assertEquals("counts ${record.counts}", listOf(25L, 1L), listOf(record.counts["minutes"], record.counts["written"]))
         }
     }
 
