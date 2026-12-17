@@ -202,9 +202,19 @@ and the 37 pairs among the India–EU fragments (ranks 194 to 1,576) will mostly
 stories leave the ticker. By staging's numbers, new news brings about as many pairs a run as a run asks about,
 so the queue is not expected to empty. Which pairs go first, and how many a run, are questions for the owner once a day of merges is read.
 
+## The story job's five a run
+
+The owner's third answer. The job took five passed clusters a run whatever became of them, and 26 of the first
+34 never reached the writer. Now the five are the clusters given to the writer: one that is attached to a story,
+or held as a single source, uses none of them, and the job asks nothing about a sixth. On a copy of production's
+state behind a fake network one run settles 34 of the 43 waiting clusters. 28 of them are single small outlets,
+which §9.4 holds: that is what fragments look like at the story stage. A real run is slower than the fake one,
+because the writer takes two to four minutes a cluster and the job has twelve.
+
 ## Numbers
 
-- Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests.
+- Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
+  362 with the story job's count.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.

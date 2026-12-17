@@ -443,7 +443,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
         production merges, six batches of ten pairs a run. 2,438 pairs waited at the start and a run asks
         about 60, the closest first, so the queue is not expected to empty.
       - **U-14 (12-17), in this order:**
-        1. only clusters that reach the writer count toward the story job's five a run;
+        1. only clusters that reach the writer count toward the story job's five a run. **Shipped 12-17**:
+           an attached or single-source cluster uses none, and the twelve minutes end a run;
         2. staging gates by v4 (`"u12"`) for a run, then production does, after merging has run once there;
         3. `prompt.story.v3` on staging: v2 plus what the checks refuse. Production moves only on the owner's
            word;
