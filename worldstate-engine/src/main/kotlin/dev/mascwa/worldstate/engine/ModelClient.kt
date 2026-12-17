@@ -147,7 +147,7 @@ class ModelClient(
                     store.execute(
                         "UPDATE model_call SET valid = ?, note = ? WHERE id = ?",
                         if (checked.passed) 1 else 0,
-                        if (checked.passed) null else excerpt(checked.errors.joinToString("; "), key, NOTE_LIMIT),
+                        if (checked.passed) null else excerpt(checked.errors.joinToString("; "), key, REFUSAL_LIMIT),
                         got.callId,
                     )
                     if (checked.passed) return Answer.Ok(checked.value, got.model, attempt)
@@ -155,7 +155,7 @@ class ModelClient(
                 }
             }
         }
-        return Answer.Failed("Refused twice: ${excerpt(errors.joinToString("; "), key, NOTE_LIMIT)}", 2)
+        return Answer.Failed("Refused twice: ${excerpt(errors.joinToString("; "), key, REFUSAL_LIMIT)}", 2)
     }
 
     internal fun chain(tier: Tier): List<String> = chain(config, tier)
@@ -297,6 +297,14 @@ class ModelClient(
         const val ROUNDS = 2
         const val PAUSE_MS = 10_000L
         const val NOTE_LIMIT = 300
+
+        /**
+         * How much of a draft's refusals is kept, in the request's note and in a hold's reason. More than
+         * [NOTE_LIMIT], which bounds a model's raw text: a refusal is the engine's own words, one may give a
+         * sentence of the draft back, and a note that ends after the first fault hides the others from whoever
+         * reads the queue.
+         */
+        const val REFUSAL_LIMIT = 900
 
         /** The most a retry may raise a prompt's budget to. */
         const val MAX_BUDGET = 16_000

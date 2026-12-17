@@ -29,6 +29,28 @@ class VoiceTest {
         assertEquals(32, Vocabulary.GROUPS.size)
     }
 
+    // A refusal gives the sentence back and says what to write instead. Told only the word, the writer kept it on
+    // its retry. The sentence is the one that holds the word, not the field's first.
+    @Test
+    fun aRefusedWordComesBackWithItsSentenceAndWhatToWrite() {
+        assertEquals(
+            listOf(
+                "broadcast_script uses \"will\", which the house voice does not allow (§17.1, §17.3), in “It will take effect in March.” " +
+                    "Write what was announced, scheduled or planned, and by whom, or the present tense with its date.",
+            ),
+            Voice.words("broadcast_script", "Estonia's parliament approved the law. It will take effect in March. Unions welcomed the vote."),
+        )
+        assertEquals(
+            "deck uses \"certain\", which the house voice does not allow (§17.1, §17.3), in “The pact covers certain goods.” " +
+                "Of a kind of thing write \"some\"; of what is to come, write what was announced and by whom.",
+            Voice.words("deck", "The pact covers certain goods.").single(),
+        )
+        assertEquals(
+            "headline uses \"historic\", which the house voice does not allow (§17.1, §17.3), in “A historic vote in the Senate” State the fact and leave the judgment out.",
+            Voice.words("headline", "A historic vote in the Senate").single(),
+        )
+    }
+
     @Test
     fun theHouseVoiceRefusesJudgmentAndForecastWordsOutsideQuotes() {
         assertEquals(emptyList<String>(), Voice.words("summary", "The bill passed the Senate on a 52 to 48 vote."))

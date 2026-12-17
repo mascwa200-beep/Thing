@@ -29,12 +29,31 @@ object Voice {
     /** Text with every direct quotation taken out: the word rules apply outside quotes only (§17.1). */
     fun outsideQuotes(text: String): String = text.replace(Regex("[\"“][^\"”]*[\"”]"), " ")
 
-    /** §17.1 and §17.3 over one field of the draft. */
+    /** The longest sentence a refusal gives back. */
+    private const val SENTENCE_MAX = 240
+
+    /** What to write in place of a refused word. The writer reads this with the refusal, on its one retry. */
+    private fun instead(word: String): String = when {
+        word == "certain" -> "Of a kind of thing write \"some\"; of what is to come, write what was announced and by whom."
+        word in FORECAST_WORDS -> "Write what was announced, scheduled or planned, and by whom, or the present tense with its date."
+        else -> "State the fact and leave the judgment out."
+    }
+
+    /**
+     * §17.1 and §17.3 over one field of the draft. Each refusal gives the sentence back and says what to write
+     * instead: told only the word, the writer kept it on its retry, and "will" in a broadcast script was the one
+     * fault left in most refused drafts (staging and production, 2026-12-17). The check itself is as it was.
+     */
     fun words(field: String, text: String?): List<String> {
         if (text.isNullOrBlank()) return emptyList()
-        val plain = outsideQuotes(text).lowercase(Locale.ROOT).replace('’', '\'')
-        val found = (FORBIDDEN_WORDS + FORECAST_WORDS).filter { w -> Regex("(?<![\\p{L}'-])${Regex.escape(w)}(?![\\p{L}'-])").containsMatchIn(plain) }
-        val errors = found.map { "$field uses \"$it\", which the house voice does not allow (§17.1, §17.3)." }.toMutableList()
+        val outside = outsideQuotes(text)
+        fun plain(s: String) = s.lowercase(Locale.ROOT).replace('’', '\'')
+        fun whole(w: String) = Regex("(?<![\\p{L}'-])${Regex.escape(w)}(?![\\p{L}'-])")
+        val found = (FORBIDDEN_WORDS + FORECAST_WORDS).filter { w -> whole(w).containsMatchIn(plain(outside)) }
+        val errors = found.map { w ->
+            val sentence = sentences(outside).firstOrNull { whole(w).containsMatchIn(plain(it)) }?.take(SENTENCE_MAX)
+            "$field uses \"$w\", which the house voice does not allow (§17.1, §17.3)" + (sentence?.let { ", in “$it”" } ?: ".") + " " + instead(w)
+        }.toMutableList()
         // "crisis" only when an authority has formally declared one, attributed (§17.1 rule 5).
         for (sentence in sentences(outsideQuotes(text))) {
             val s = sentence.lowercase(Locale.ROOT)
