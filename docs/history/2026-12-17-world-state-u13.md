@@ -68,6 +68,16 @@ cluster does not grow. Now a faulty quote or cover line is dropped on the retry,
 length or a count alone is tried again at the next three runs. Facts are as strict as they were. It is a
 deviation from §14.13, which the owner approved with the plan.
 
+**A restart in the middle.** The session's worker restarted while the 35 rule breaks were running, at case
+29. The run died with one file still broken: a draft with a fault of fact would have counted as a fault of
+form. Nothing of it was committed, and the snapshot on the side branch held the right file, so it was restored
+and checked against the hash taken before the run. The session also came back in plan mode, so the plan went to
+the owner a second time, unchanged. The runner now keeps the original beside the file it breaks and restores it
+when it starts.
+
 ## Numbers
 
-Filled in as each step ships.
+- Engine tests: 329 at the start of the day, 339 with the re-write.
+- Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
+  was tightened.
+- On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.

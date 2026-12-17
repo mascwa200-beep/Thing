@@ -705,6 +705,12 @@ class StoriesTest {
             store.passed("c1", "TIER_2", "TIER_2")
             StoryAttach.attach(store, "c1", StoryJob.storyId("c0"), now)
             assertTrue(StoryRewrite.due(store, config, now).isEmpty())
+            // Not even when that cluster's reports joined after the story was written, which is what would make a
+            // story of an earlier gate due: this one rests on the act already.
+            val later = now.plus(Duration.ofHours(1))
+            store.execute("UPDATE cluster_member SET joined_at = ? WHERE cluster_id = 'c1'", later.toString())
+            assertEquals(2, StoryRewrite.reports(store, StoryJob.storyId("c0"), listOf("c1")).size)
+            assertTrue(StoryRewrite.due(store, config, later.plus(Duration.ofHours(1))).isEmpty())
         }
         migratedStore().use { store ->
             val story = store.leadUpStory()

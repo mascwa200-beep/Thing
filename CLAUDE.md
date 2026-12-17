@@ -303,6 +303,9 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
 - A job that names a missing environment makes GitHub create it, unprotected, with no wait timer
   (`world-state-hourly`, 2026-12-13).
 - A python edit script writes at the END, so one failed assertion means nothing was written.
+- A rule-break run that is killed leaves its file broken (a worker restart did it on 2026-12-17). After any
+  restart, check the files against the hashes taken before the run. `scratchpad/neg2.py` keeps the original
+  beside the file it breaks and restores it when it starts.
 - A regex rewrite across code it cannot parse silently mangles it.
 
 ## World State (current arc — branch `claude/world-state`)
