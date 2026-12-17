@@ -211,6 +211,14 @@ state behind a fake network one run settles 34 of the 43 waiting clusters. 28 of
 which §9.4 holds: that is what fragments look like at the story stage. A real run is slower than the fake one,
 because the writer takes two to four minutes a cluster and the job has twelve.
 
+## Staging gates by gate v4
+
+The first half of the owner's first answer. `staging.json` names `"u12"`; production follows after staging's
+run is read and merging has run once in production. Staging's gate cannot show the second reading of what v3
+had passed: it has 1,955 clusters it has never read ahead of them, because a staging run takes in three hours
+of news and the gate reads 120 clusters. What staging shows is gate v4's verdicts on live news and the stories
+written from its passes. The tests were made independent of which gate a profile deploys.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,

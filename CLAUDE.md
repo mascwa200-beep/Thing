@@ -404,8 +404,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
     the gate's golden set and its runner).
   - **U-10 and U-11 (2026-12-16): the gate judges consequence, and something has to have happened**
-    (DEV-13, DEV-14). `pipeline.gate_definition` is `"u11"` (`prompt.gate.v3`, with `prompt.story.v2`) on
-    staging and, since U-12 on 2026-12-16, in production. `"u10"` is v2 and `"spec-1.0"` the first gate.
+    (DEV-13, DEV-14). `pipeline.gate_definition` is `"u11"` (`prompt.gate.v3`, with `prompt.story.v2`) in
+    production since U-12 (12-16). Staging gates by `"u12"` (`prompt.gate.v4`) since U-14 (12-17), and production
+    follows in its own push. `"u10"` is v2 and `"spec-1.0"` the first gate. Tests do not assume which gate a
+    profile deploys: one test reads both real profiles (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - v3 also marks each rejection that was "not yet". Those clusters are kept as possible evidence, and
       such a cluster is read again as it grows. Routing them to forecast nodes is Phase 6 (the owner chose
       "hold now, route later").
@@ -445,7 +447,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       - **U-14 (12-17), in this order:**
         1. only clusters that reach the writer count toward the story job's five a run. **Shipped 12-17**:
            an attached or single-source cluster uses none, and the twelve minutes end a run;
-        2. staging gates by v4 (`"u12"`) for a run, then production does, after merging has run once there;
+        2. staging gates by v4 (`"u12"`, **since 12-17**) for a run, then production does, after merging has
+           run once there;
         3. `prompt.story.v3` on staging: v2 plus what the checks refuse. Production moves only on the owner's
            word;
         4. two blind labelers (one workflow, about 0.45M tokens) for `prompt.merge.v2`'s new field, then that
