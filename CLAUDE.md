@@ -348,8 +348,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **Golden labels are fixed before the prompt they score is run.** Whoever writes a prompt never labels
     its set alone: two blind labelers work from the owner's words, and a row the owner reviewed changes only
     on the owner's word.
-  - **After a "not yet", a story is built from what joined its cluster after that verdict** (U-11, DEV-14):
-    its date, the articles fetched and §9.4's count. Lead-up reports never corroborate the act.
+  - **After a "not yet", a story is built from the articles the gate has not recorded as reports of the
+    lead-up** (U-11, DEV-14, DEV-20): its date, the articles fetched and §9.4's count. The record is each
+    article's own (`lead_up_report`), so a merge cannot lose it. Lead-up reports never corroborate the act.
   - **An empty 2xx is not always silence.** A reasoning model thinks against `max_tokens`. One that used its
     whole budget and returned nothing ran out of room: the model client retries it with twice the room, and
     every request gets its prompt's budget times `models.token_budget_factor` (DEV-16). A prompt version's
@@ -370,12 +371,16 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     on no pass of a gate that requires the act and such a gate has passed one of its clusters. The re-write is
     made from what joined after the story was written, with the writer and checks of a new story. What it
     replaces is kept (`story_revision`), and each changed tag writes a `tag_event` (DAT-05). Once a story, two a
-    run.
+    run, each due story in its turn. A refused re-write is tried three times, then once each time its reports
+    have doubled. One that no model answers does not stop the new stories.
   - **A fault of form does not lose a story** (DEV-19, a deviation from §14.13 the owner approved). On the retry
     a faulty quote or cover line is dropped. A draft refused for a length or a count alone is tried again at the
     next three runs. Facts are as strict as ever.
   - **A schema change is a side table, never a column.** SQLite's DROP COLUMN does not give back a table's exact
     text, and every migration's down has to restore the schema exactly (ARC-18).
+  - **A fault in a shipped step is fixed forward.** An older engine refuses a newer state file, so the code
+    cannot be reverted alone. Stepping production's state below V11 drops the marks of the re-written stories,
+    and on the way up every one of them is due again (DEV-20).
   - **Merging clusters (DEV-15, staging only).** Nothing merges without the fast model's answer, and a
     "different" stands. A cluster with a story never merges. The gate reads a merged cluster again before a
     story is written from it, and every merge logs the articles it moved.
@@ -433,24 +438,26 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       - Production runs gate v3 (since 12-16 21:09 UTC). In its first three runs 30 of 330 clusters passed and
         52 were marked "not yet"; about 4% of the news passes. Read any period with
         `tools/worldstate/gate_verdicts.py <state.db> <since>`. The first day's report is still owed.
-      - ⚠️ **Acts are lost at the story stage.** Passes are attached to stories written before the act (no
-        story said the India–EU deal was signed), fragments are held as single sources, and the writer's drafts
-        fail checks of form. U-13's order of work:
-        - A: a story is re-written when the act arrives (§9.3 step 4, PIP-07; migration V11, tag events, and
-          DEV-19 for faults of form). **Shipped 12-17.** Not covered: reports that join a story's own first
-          cluster, and PIP-07's wider "material change";
-        - B: the lead-up guard (V12: lead-up reports recorded article by article), read by one reviewer before
-          its push;
+      - ⚠️ **Acts were lost at the story stage** (U-13): passes were attached to stories written before the act,
+        fragments are held as single sources, and half the writer's drafts fail a check. U-13's order of work:
+        - A: a story is re-written when the act arrives (DEV-19). **Shipped 12-17.** Production's first run on
+          it re-wrote the first India–EU story: its headline says the deal was signed;
+        - B: the lead-up guard (DEV-20, V12), read by one reviewer, whose eight findings are settled in DEV-20.
+          **Shipped 12-17**;
         - C: production merges under the first merge prompt;
         - then `prompt.merge.v2`: a lead-up and its outcome are one event, also when the outcome went the other
           way (the owner's ruling). Its text is in `docs/world-state/drafts/prompt-merge-v2.md`.
-      - Work on A and B that is not yet pushed is kept on `claude/world-state-wip`, where no workflow runs (the
-        owner's OK, U-13).
-      - Gate v4 (`prompt.gate.v4`, definition `"u12"`): a **candidate** in the engine. Staging scores it beside
-        v3 on `gate-fresh-v1` (96 clusters labelled blind before v4 existed) and on the 200. Nothing gates by
-        it; production moves only on the owner's word.
-    - Still the owner's to settle: the pass band; the story job's cap and order; PIP-07's wider "material
-      change" re-write, which needs a new attach prompt version.
+      - Work that is not yet pushed is kept on `claude/world-state-wip`, where no workflow runs (the owner's
+        OK, U-13).
+      - Gate v4 (`prompt.gate.v4`, definition `"u12"`): a **candidate** in the engine, gating nowhere. On the 96
+        fresh clusters (`gate-fresh-v1`, labelled blind before v4 existed) it scores precision 0.88 and recall
+        0.50 against v3's 0.81 and 0.46; two verdicts differ. Its score on the 200 is still being answered.
+        Production moves only on the owner's word.
+      - The writer is the narrow place now. In the day to 02:30 UTC on 17 Dec, 15 drafts passed the checks and
+        16 were refused twice: a number or a name not in the sources, a length, or a forbidden word ("will").
+    - Still the owner's to settle: the pass band; the story job's cap and order (it takes five clusters a run,
+      and 31 were waiting on 17 Dec); PIP-07's wider "material change" re-write, which needs a new attach
+      prompt version.
     - After that: the story golden sets and P2.7.
 
 ## Open items
@@ -493,8 +500,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 ## Recent arcs (newest first)
 
 - **2026-12-17** — World State U-13: production's first runs on gate v3 showed acts lost at the story stage; the
-  owner's four answers; the gate's labels are the owner's; a story is re-written when the act arrives (DEV-19).
-  Detail in `docs/history/2026-12-17-world-state-u13.md`.
+  owner's four answers; the gate's labels are the owner's; a story is re-written when the act arrives (DEV-19);
+  the lead-up guard and its review (DEV-20). Detail in `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3 (precision 0.93, recall 0.56), the cluster merge, the
   evidence prefilter and the not-yet story rule; a withdrawn model in the morning and a silent one at midday;
   then production moved to gate v3 on the owner's word, after a review that held merging back. Detail in

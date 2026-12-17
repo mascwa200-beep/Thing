@@ -101,6 +101,14 @@ class StoryJob(
                 is Answer.Failed -> {
                     if (waitsForTheNextRun(answer)) {
                         context.log("story: the re-write of ${due.storyId} waits for the next run: ${answer.reason}")
+                        // When no model answered, that may be this request alone. The re-writes end for this
+                        // run and this one takes its turn again after the others, but the waiting clusters are
+                        // still taken up: one re-write must not keep every new story out, run after run. If no
+                        // model answers them either, the job ends there, as it always did.
+                        if (answer.reason.startsWith(ModelClient.NO_ANSWER)) {
+                            StoryRewrite.unanswered(store, due.storyId, reports.size, answer.reason, now)
+                            break
+                        }
                         stopped = true
                     } else {
                         StoryRewrite.refused(store, due.storyId, reports.size, answer.reason, now)
@@ -185,9 +193,15 @@ class StoryJob(
         val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000), gateKind)
         val sourceTexts = sources.flatMap { listOfNotNull(it.title, it.text) }
         val reading = Context(sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind)
-        var drafts = 0
-        val answer = client.ask(prompt, input) { o -> read(o, reading, dropOptional = ++drafts >= 2) }
-        return Written(answer, limited, reading.formOnly)
+        // The retry is the second request, whether or not the first answer could be read as a draft. And a hold is
+        // of form only when the draft refused last was: an answer that was no draft at all is not a fault of form.
+        var lastRead = 0
+        val answer = client.askCounted(prompt, input) { o, attempt ->
+            lastRead = attempt
+            read(o, reading, dropOptional = attempt >= 2)
+        }
+        val formOnly = answer is Answer.Failed && answer.attempts == lastRead && reading.formOnly
+        return Written(answer, limited, formOnly)
     }
 
     class Member(val articleId: String, val tier: String, val independent: Boolean, val opinion: Boolean)
@@ -217,8 +231,8 @@ class StoryJob(
          * the next run, and so does everything after it, rather than spend requests that will not be answered.
          */
         fun waitsForTheNextRun(answer: Answer.Failed): Boolean =
-            answer.attempts == 0 || answer.reason.startsWith("Today's ceiling") || answer.reason.startsWith("No model answered") ||
-                answer.reason.startsWith("OpenRouter refused the key")
+            answer.attempts == 0 || answer.reason.startsWith("Today's ceiling") || answer.reason.startsWith(ModelClient.NO_ANSWER) ||
+                answer.reason.startsWith(ModelClient.NONE_SERVED) || answer.reason.startsWith("OpenRouter refused the key")
 
         val PROMPT = Prompt(
             id = "story", version = 1, tier = Tier.MAIN, maxTokens = 8000, reasoning = "medium",

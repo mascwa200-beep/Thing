@@ -466,7 +466,7 @@ class GateJob(private val http: Transport, private val key: String?, private val
          */
         fun endsTheRun(reason: String): Boolean =
             reason.startsWith("Today's ceiling") || reason.startsWith("OpenRouter refused the key") ||
-                reason.startsWith("No model answered") || reason.startsWith("OpenRouter no longer serves")
+                reason.startsWith(ModelClient.NO_ANSWER) || reason.startsWith(ModelClient.NONE_SERVED)
 
         /**
          * Clusters waiting for a verdict, newest first; those that wait only because another definition's prompt

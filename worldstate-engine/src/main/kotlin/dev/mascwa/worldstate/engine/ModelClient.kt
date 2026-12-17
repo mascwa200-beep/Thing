@@ -110,7 +110,10 @@ class ModelClient(
     /** Models that answered 404 during this client's job: OpenRouter no longer serves them, so they are not asked again in it. */
     private val gone = LinkedHashSet<String>()
 
-    fun <T> ask(prompt: Prompt, input: String, read: (JsonObject) -> Checked<T>): Answer<T> = ask(prompt, chain(prompt.tier), input, read)
+    fun <T> ask(prompt: Prompt, input: String, read: (JsonObject) -> Checked<T>): Answer<T> = ask(prompt, chain(prompt.tier), input) { o, _ -> read(o) }
+
+    /** [ask], with a reader that is told which request the answer is to: 1, or 2 for §14.13's one retry. */
+    fun <T> askCounted(prompt: Prompt, input: String, read: (JsonObject, Int) -> Checked<T>): Answer<T> = ask(prompt, chain(prompt.tier), input, read)
 
     /**
      * Asks [model] and no other. A golden set is scored for one model, so an answer from whichever model
@@ -118,9 +121,9 @@ class ModelClient(
      * the set waits. [model] must be one of the tier's chain, which keeps the free-only rule.
      */
     fun <T> askOnly(model: String, prompt: Prompt, input: String, read: (JsonObject) -> Checked<T>): Answer<T> =
-        ask(prompt, chain(prompt.tier).filter { it == model }, input, read)
+        ask(prompt, chain(prompt.tier).filter { it == model }, input) { o, _ -> read(o) }
 
-    private fun <T> ask(prompt: Prompt, chain: List<String>, input: String, read: (JsonObject) -> Checked<T>): Answer<T> {
+    private fun <T> ask(prompt: Prompt, chain: List<String>, input: String, read: (JsonObject, Int) -> Checked<T>): Answer<T> {
         if (key.isNullOrBlank()) return Answer.Failed("OPENROUTER_API_KEY is not set.", 0)
         if (chain.isEmpty()) return Answer.Failed("No free model is configured, and the daily stop is US\$0.", 0)
         var errors: List<String> = emptyList()
@@ -136,7 +139,7 @@ class ModelClient(
                         Checked.fail(if (got.cutOff) "The answer was cut off at the token limit." else "The answer was not one JSON object.")
                     } else {
                         try {
-                            read(obj)
+                            read(obj, attempt)
                         } catch (e: Exception) {
                             Checked.fail("The answer could not be read (${e::class.simpleName}).")
                         }
@@ -196,8 +199,8 @@ class ModelClient(
                 }
             }
         }
-        if (tried.isEmpty()) return Completion.None("OpenRouter no longer serves any configured model: ${gone.joinToString(", ")}.")
-        return Completion.None("No model answered: ${tried.joinToString(", ")}.")
+        if (tried.isEmpty()) return Completion.None("$NONE_SERVED: ${gone.joinToString(", ")}.")
+        return Completion.None("$NO_ANSWER: ${tried.joinToString(", ")}.")
     }
 
     /** [failure] is the kind of failure when nothing came back at all, and null otherwise. */
@@ -283,6 +286,12 @@ class ModelClient(
 
     companion object {
         const val CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
+
+        /** How a failure reads when every model of the chain was asked and none answered. The jobs tell it by this. */
+        const val NO_ANSWER = "No model answered"
+
+        /** How a failure reads when OpenRouter serves none of the configured models any more (each answered 404). */
+        const val NONE_SERVED = "OpenRouter no longer serves any configured model"
 
         /** Walks of the chain per attempt, with [PAUSE_MS] between them. */
         const val ROUNDS = 2

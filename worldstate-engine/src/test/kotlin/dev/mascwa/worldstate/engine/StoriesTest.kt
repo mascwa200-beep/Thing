@@ -694,7 +694,7 @@ class StoriesTest {
     }
 
     // A re-write the checks refuse twice leaves the story exactly as it was. It is tried at three runs, and then
-    // rests until a further report of the act arrives.
+    // rests until the reports of the act have doubled: one more report is not a reason to ask again.
     @Test
     fun aRefusedRewriteLeavesTheStoryAndIsTriedThreeTimes() {
         migratedStore().use { store ->
@@ -715,9 +715,12 @@ class StoriesTest {
             assertTrue("three tries and no fourth", StoryRewrite.due(store, config, now).isEmpty())
             assertEquals(JobStatus.SKIPPED, run(store, net).status)
             assertEquals(6, net.calls.count { it.url == ModelClient.CHAT_URL })
-            // A further report of the act is a reason to try once more.
+            // One further report of the act is not a reason to try again. Twice the reports are.
             store.insertArticle("act-more", "Estonia approves pay transparency law", "more.example", ago(10))
             store.insertMember("act", "act-more", "SIMILAR", ago(10))
+            assertTrue("three reports where two were refused", StoryRewrite.due(store, config, now).isEmpty())
+            store.insertArticle("act-more2", "Estonia approves pay transparency law", "more2.example", ago(9))
+            store.insertMember("act", "act-more2", "SIMILAR", ago(9))
             assertEquals(listOf(story), StoryRewrite.due(store, config, now).map { it.storyId })
         }
     }
