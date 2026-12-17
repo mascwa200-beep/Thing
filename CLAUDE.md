@@ -427,27 +427,30 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `golden.also_definitions` names what is scored beside the deployed gate (now `"u11"`).
     - Production starts about every 70 to 90 minutes: the chain's 55-minute timer starts when a run ends, and
       a run takes about 35 minutes. The timer is the owner's setting.
-    - **Merging (DEV-15) runs on staging and, since 12-17, in production** (six batches of ten pairs a run;
-      its first run made 26 merges, all one event by their headlines). The judge's golden score is precision
-      0.99 and recall 0.91 on 153 pairs. About 2,400 pairs wait and a run asks about 60, so the queue is not
-      expected to empty. ⚠️ Staging cannot show the split rate after merging (41 of 100 before;
+    - **Merging (DEV-15) runs on staging and, since 12-17, in production** (six batches of ten pairs a run).
+      The judge's golden score is precision 0.99 and recall 0.91 on 153 pairs; production's first 55 merges
+      held one wrong one. About 2,400 pairs wait and a run asks about 60, so the queue is not expected to
+      empty. ⚠️ Staging cannot show the split rate after merging (41 of 100 before;
       `tools/worldstate/split_check.py`): only an environment that runs every hour keeps pace.
-      **Staging's judge is `prompt.merge.v2` since 12-17** (DEV-22; `pipeline.merge_prompt`): a lead-up and its
-      outcome are one event, and the judge names the lead-up's side. Production's is v1 until the owner says
-      otherwise.
+      ⚠️ **Read a merge by its outlets as well as its headlines.** A statistic's headline does not name its
+      country: Ghana's producer prices were joined to the United States' three times on 12-17, and two of
+      those were first read as one event. No tool takes a merge apart yet.
+      **Staging's judge is `prompt.merge.v2` since 12-17** (DEV-22; `pipeline.merge_prompt`), at six pairs a
+      request because the model thinks longer under it. Production's is v1 until the owner says otherwise.
     - **Shipped 12-17** (U-13, U-14; DEV-17 to DEV-21; the plan is U-14's row in `DECISIONS.md`):
       - a story is re-written when the act arrives (DEV-19), and the lead-up guard (DEV-20, V12);
       - the story job's five a run are the clusters given to the writer, and what needs no model does not
         wait its turn: joins at similarity come before the slow work, single-source holds after it;
       - `prompt.story.v3` (DEV-21: v2 plus what the checks refuse) **on staging** (`pipeline.story_prompt`).
-        Its measure is the share of drafts that pass every check: 4 of 14 in its first three runs, against
-        v2's 5 of 27; "will" is in most refusals. Production moves only on the owner's word;
+        Its measure is the share of drafts that pass every check: 4 of 16 in its first four runs, against
+        v2's 5 of 27. Production moves only on the owner's word;
       - a refused word comes back with its sentence and with what to write instead (the check is unchanged).
         Count first drafts and retries apart: only retries can gain from it.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
-      12-17 21:30 UTC). For the second merge prompt: staging's scores on `merge-v2` and `merge-live-v2`
-      (targets 0.95 and 0.70; two pairs carry a labelled side, so the side is read, not scored), and every
-      merge that names a side, by its headlines. Then the owner is asked about production.
+      12-17 21:30 UTC). For the second merge prompt: staging's scores on `merge-v2` (80 of 149 answered by
+      12-17: no wrong "same") and `merge-live-v2` (targets 0.95 and 0.70; the side is read, not scored), and
+      every merge that names a side. Its first live run: 12 of 14 merges right, one wrong, one side named
+      and doubtful. Then the owner is asked about production.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.

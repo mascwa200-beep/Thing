@@ -297,7 +297,8 @@ Tier 3 outlets is reached a run sooner.
 (the India–EU deal as signed, twice; the EU's 22nd sanctions package; an FDA approval; a measured fall in
 Australia's net migration; a regulator's 4 to 1 vote for seven gas plants). Two read weak from their headlines.
 
-All 49 merges of the run read as one event. One joined "Louisiana Public Service Commission to vote today" to
+All 49 merges of the run read as one event at the time. That reading was wrong for one of them, as the
+correction below says. One joined "Louisiana Public Service Commission to vote today" to
 "Louisiana PSC approves": a lead-up and its outcome, under a prompt whose own rule keeps them apart and which
 records nothing about which articles are the lead-up's.
 
@@ -372,6 +373,33 @@ clusters are held that way, and for 79 of them the merge job has already found a
 question for the judge, far down a queue of 2,471 of which a run asks 60. A "same" there gives a held act its
 second source. Asking those pairs first is put to the owner: which pairs the judge is asked first is the
 owner's to settle.
+
+## Staging's first run under the second merge prompt, and a correction
+
+08:00 to 08:57 UTC. The job ran as built: 231 pairs the first prompt had called different were queued again,
+49 were answered (34 different, 14 merged, 1 kept apart by a guard), and one merge recorded a lead-up article.
+
+- **Twelve of the 14 merges are one event.** Nine were pairs the first prompt had kept apart, most of them a
+  reaction or a next step that the owner's definition counts in.
+- **One is wrong.** Three reports of Ghana's producer-price inflation joined the United States' producer-price
+  cluster. The judge noted that the figures disagree and still called them one event.
+- **The one side named** is doubtful: rules "to take effect from year-end" as the lead-up to a piece saying the
+  rules are "already driving change". The guards allowed it; nothing rests on the record yet.
+- **The guard kept one pair apart**: a forecast named as the lead-up, seen three days after the other cluster.
+- **The model thinks longer** under this prompt. Eight of 21 requests used their whole budget and returned
+  nothing. Staging now asks six pairs a request.
+- **Golden:** 80 of 149 pairs answered, no wrong "same", six wrong "different". The one labelled side among
+  them is named right.
+
+**The correction.** That wrong merge sent me back to the earlier ones. The first prompt had made the same
+error twice today, once on staging and once in production (06:10 UTC: two Ghanaian reports joined a US
+producer-price cluster), and I had read both as one event, because I read each merge by one headline from
+either side and a statistic's headline does not name its country. The log now says so, and a merge is read by
+its outlets as well as its headlines. Production stands at 1 wrong merge of 55 today. The wrong cluster has no
+pass and no story. No tool takes a merge apart yet; that is owed.
+
+Story prompt v3's fourth run gave two drafts, both refused for numbers that are not in the sources: 4 of 16
+drafts have passed.
 
 ## Numbers
 
