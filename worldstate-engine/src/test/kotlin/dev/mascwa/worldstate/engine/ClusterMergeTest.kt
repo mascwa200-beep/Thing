@@ -57,7 +57,7 @@ class ClusterMergeTest {
     private fun Store.verdict(cluster: String, passed: Boolean, at: String = ago(1), notYet: Boolean = false) {
         execute(
             "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
-                "VALUES (?, ?, 1, ?, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, 'prompt.gate.v3', 'm:free')",
+                "VALUES (?, ?, 1, ?, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, '${GateJob.prompt(ConfigLoader.load("staging")).name}', 'm:free')",
             cluster, at, passed,
         )
         if (notYet) execute("INSERT INTO gate_not_yet (verdict_id) VALUES (last_insert_rowid())")

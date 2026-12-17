@@ -366,7 +366,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **A run says what its own model requests came to** (the `model answers` finding). None answered, none
     usable, or the day's ceiling used up (before the run or during it) reads DEGRADED.
   - **A candidate definition is scored, not deployed** (DEV-18). `golden.also_definitions` names it on staging,
-    and no profile gates by it until the owner's word. Every shipped gate prompt's text is pinned by its digest.
+    and no profile gates by it until the owner's word. Every shipped gate and story prompt's text is pinned by its digest.
   - **A story is re-written when the act arrives** (§9.3 step 4, PIP-07, DEV-19). It is due when its text rests
     on no pass of a gate that requires the act and such a gate has passed one of its clusters. The re-write is
     made from what joined after the story was written, with the writer and checks of a new story. What it
@@ -381,7 +381,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **A fault in a shipped step is fixed forward.** An older engine refuses a newer state file, so the code
     cannot be reverted alone. Stepping production's state below V11 drops the marks of the re-written stories,
     and on the way up every one of them is due again (DEV-20).
-  - **Merging clusters (DEV-15, staging only).** Nothing merges without the fast model's answer, and a
+  - **Merging clusters (DEV-15; production too since 12-17).** Nothing merges without the fast model's answer, and a
     "different" stands. A cluster with a story never merges. The gate reads a merged cluster again before a
     story is written from it, and every merge logs the articles it moved.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
@@ -390,8 +390,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     keeps its state on `world-state-data`.
     - Its `next` job waits on the `world-state-hourly2` environment's 55-minute timer, then dispatches the
       workflow again. A manual dispatch starts the chain. Running since 2026-12-13 21:29 UTC.
-    - ⚠️ GitHub's `schedule:` never fired for it, because this repo's scheduled runs start hours late, so
-      the cron is only a backstop.
+    - ⚠️ GitHub's `schedule:` fires rarely and late for this repo (twice by 12-17), so the cron is only a
+      backstop. A scheduled run that starts while the chain waits takes the chain over, so production can
+      start sooner than 55 minutes after its last run, and before staging has finished a push.
     - A change to that file may carry `[skip ci]`; without the skip, android-build builds `main`.
     - This session's proxy refuses the environments API.
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
@@ -403,8 +404,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
     the gate's golden set and its runner).
   - **U-10 and U-11 (2026-12-16): the gate judges consequence, and something has to have happened**
-    (DEV-13, DEV-14). `pipeline.gate_definition` is `"u11"` (`prompt.gate.v3`, with `prompt.story.v2`) on
-    staging and, since U-12 on 2026-12-16, in production. `"u10"` is v2 and `"spec-1.0"` the first gate.
+    (DEV-13, DEV-14). `pipeline.gate_definition` is `"u11"` (`prompt.gate.v3`, with `prompt.story.v2`) in
+    production since U-12 (12-16). Staging gates by `"u12"` (`prompt.gate.v4`) since U-14 (12-17), and production
+    follows in its own push. `"u10"` is v2 and `"spec-1.0"` the first gate. Tests do not assume which gate a
+    profile deploys: one test reads both real profiles (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - v3 also marks each rejection that was "not yet". Those clusters are kept as possible evidence, and
       such a cluster is read again as it grows. Routing them to forecast nodes is Phase 6 (the owner chose
       "hold now, route later").
@@ -433,31 +436,35 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `tools/worldstate/split_check.py`). A staging run takes in three hours of news and about 150 new pairs,
       and the judge answers about 60 in its ten minutes, so the queue only grows (936 waiting). Do not wait
       for it to empty: only an environment that runs every hour keeps pace.
-    - **U-12 and U-13: where the owner's choices stand** (DEV-17, DEV-18; the plan is U-13's row in
+    - **U-12 to U-14: where the owner's choices stand** (DEV-17 to DEV-20; the plan is U-14's row in
       `DECISIONS.md`).
-      - Production runs gate v3 (since 12-16 21:09 UTC). In its first three runs 30 of 330 clusters passed and
-        52 were marked "not yet"; about 4% of the news passes. Read any period with
-        `tools/worldstate/gate_verdicts.py <state.db> <since>`. The first day's report is still owed.
-      - ⚠️ **Acts were lost at the story stage** (U-13): passes were attached to stories written before the act,
-        fragments are held as single sources, and half the writer's drafts fail a check. U-13's order of work:
-        - A: a story is re-written when the act arrives (DEV-19). **Shipped 12-17.** Production's first run on
-          it re-wrote the first India–EU story: its headline says the deal was signed;
-        - B: the lead-up guard (DEV-20, V12), read by one reviewer, whose eight findings are settled in DEV-20.
-          **Shipped 12-17**;
-        - C: production merges under the first merge prompt;
-        - then `prompt.merge.v2`: a lead-up and its outcome are one event, also when the outcome went the other
-          way (the owner's ruling). Its text is in `docs/world-state/drafts/prompt-merge-v2.md`.
-      - Work that is not yet pushed is kept on `claude/world-state-wip`, where no workflow runs (the owner's
-        OK, U-13).
-      - Gate v4 (`prompt.gate.v4`, definition `"u12"`): a **candidate** in the engine, gating nowhere. On the 96
-        fresh clusters (`gate-fresh-v1`, labelled blind before v4 existed) it scores precision 0.88 and recall
-        0.50 against v3's 0.81 and 0.46; two verdicts differ. Its score on the 200 is still being answered.
-        Production moves only on the owner's word.
-      - The writer is the narrow place now. In the day to 02:30 UTC on 17 Dec, 15 drafts passed the checks and
-        16 were refused twice: a number or a name not in the sources, a length, or a forbidden word ("will").
-    - Still the owner's to settle: the pass band; the story job's cap and order (it takes five clusters a run,
-      and 31 were waiting on 17 Dec); PIP-07's wider "material change" re-write, which needs a new attach
-      prompt version.
+      - Production runs gate v3 (since 12-16 21:09 UTC); about 4% of the news passes. Read any period with
+        `tools/worldstate/gate_verdicts.py <state.db> <since>`. The first day's report is due 12-17 21:30 UTC.
+      - **Shipped 12-17:** a story is re-written when the act arrives (DEV-19; the first India–EU story now
+        says the deal was signed); the lead-up guard (DEV-20, V12), with its review's eight findings settled;
+        production merges, six batches of ten pairs a run. 2,438 pairs waited at the start and a run asks
+        about 60, the closest first, so the queue is not expected to empty.
+      - **U-14 (12-17), in this order:**
+        1. only clusters that reach the writer count toward the story job's five a run. **Shipped 12-17**:
+           an attached or single-source cluster uses none, and the twelve minutes end a run;
+        2. staging gates by v4 (`"u12"`, **since 12-17**) for a run, then production does, after merging has
+           run once there;
+        3. `prompt.story.v3` (DEV-21): v2 plus what the checks refuse. **On staging since 12-17**
+           (`pipeline.story_prompt`). Its measure is the share of drafts that pass every check. Production moves
+           only on the owner's word;
+        4. two blind labelers (one workflow, about 0.45M tokens) for `prompt.merge.v2`'s new field, then that
+           prompt on staging. Its text is in `docs/world-state/drafts/prompt-merge-v2.md`.
+      - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
+        the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
+        kept on `claude/world-state-wip`, where no workflow runs.
+      - Gate v4 (`prompt.gate.v4`): on the 96 fresh clusters precision 0.88 and recall 0.50, against v3's 0.81
+        and 0.46; on the owner's 200, 0.80 and 0.73 against 0.80 and 0.55 (its wording had those rows in view).
+      - The writer is the narrow place: 5 of 27 drafts passed the checks under `prompt.story.v2`. The faults:
+        a number or a name not in the sources, a length, a forbidden word ("will").
+      - Fragments still make duplicate stories (two say the India–EU deal was signed). The attach judge has no
+        golden set.
+    - Still the owner's to settle: the pass band; which pairs the merge judge is asked first and how many a
+      run; a golden set for the attach judge; PIP-07's wider "material change" re-write.
     - After that: the story golden sets and P2.7.
 
 ## Open items
@@ -501,7 +508,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 - **2026-12-17** — World State U-13: production's first runs on gate v3 showed acts lost at the story stage; the
   owner's four answers; the gate's labels are the owner's; a story is re-written when the act arrives (DEV-19);
-  the lead-up guard and its review (DEV-20). Detail in `docs/history/2026-12-17-world-state-u13.md`.
+  the lead-up guard and its review (DEV-20); production merges; four more answers (U-14). Detail in
+  `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3 (precision 0.93, recall 0.56), the cluster merge, the
   evidence prefilter and the not-yet story rule; a withdrawn model in the morning and a silent one at midday;
   then production moved to gate v3 on the owner's word, after a review that held merging back. Detail in

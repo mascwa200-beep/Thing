@@ -26,10 +26,17 @@ class GateTest {
     private val clock = MutableClock(now)
     private val key = listOf("sk", "or", "v1", "fedcba9876543210".repeat(4)).joinToString("-")
 
+    /**
+     * Staging's profile under the definition these tests were written for, "u11" (gate v3), with any other pipeline
+     * values given. The profiles move from one definition to the next (staging gates by v4 since U-14); what each
+     * real profile deploys is read in [theDefinitionSwitchPicksTheGateAndStoryPrompts], and the gate's mechanics
+     * are the same under every definition that marks a "not yet".
+     */
     private fun config(vararg pipeline: Pair<String, Int>): EffectiveConfig {
-        if (pipeline.isEmpty()) return ConfigLoader.load("staging")
         val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
-        val p = JsonObject((staging["pipeline"] as? JsonObject).orEmpty() + pipeline.map { it.first to JsonPrimitive(it.second) })
+        val p = JsonObject(
+            (staging["pipeline"] as? JsonObject).orEmpty() + ("gate_definition" to JsonPrimitive("u11")) + pipeline.map { it.first to JsonPrimitive(it.second) },
+        )
         return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
     }
 
@@ -320,16 +327,20 @@ class GateTest {
         }
     }
 
-    // U-10 to U-12 (DEV-13, DEV-14): staging gates by the owner's newest definition, and so does production since the
-    // owner moved it (U-12). Both real profiles are read here, so a mistyped key in either one fails this test: it
-    // would quietly leave that profile on specification 1.0's gate.
+    // U-10 to U-14 (DEV-13, DEV-14, DEV-18): each real profile gates by the definition the owner moved it to. Both
+    // gate by gate v4 since U-14 (2026-12-17): staging first, for a run, and then production.
+    // Both real profiles are read here, so a mistyped key in either one fails this test: it would quietly leave that
+    // profile on specification 1.0's gate.
     @Test
     fun theDefinitionSwitchPicksTheGateAndStoryPrompts() {
         val staging = ConfigLoader.load("staging")
         val production = ConfigLoader.load("production")
-        assertEquals(listOf("prompt.gate.v3", "prompt.story.v2"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
-        assertEquals(listOf("prompt.gate.v3", "prompt.story.v2"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
-        assertEquals(GateDefinition.U11, production.gateDefinition())
+        // Staging also writes with the next story prompt (U-14); production keeps v2 until the owner says so.
+        assertEquals(listOf("prompt.gate.v4", "prompt.story.v3"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
+        assertEquals(listOf("prompt.gate.v4", "prompt.story.v2"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
+        assertEquals(listOf(GateDefinition.U12, GateDefinition.U12), listOf(staging.gateDefinition(), production.gateDefinition()))
+        // What the tests of the gate's mechanics rely on: gate v4 names a kind and marks a "not yet", as v3 does.
+        assertEquals(listOf(true, true), listOf(GateDefinition.U12.namesKinds, GateDefinition.U12.marksNotYet))
         fun profile(definition: String) =
             layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{"gate_definition":$definition}}""")
         fun prompts(definition: String) =
@@ -338,10 +349,8 @@ class GateTest {
         // Both of the owner's definitions name a kind for every pass, so both go with the story prompt that reads it.
         assertEquals(listOf("prompt.gate.v2", "prompt.story.v2"), prompts("\"u10\""))
         assertEquals(listOf("prompt.gate.v3", "prompt.story.v2"), prompts("\"u11\""))
-        // The candidate (U-12's gate v4, DEV-18) can be named, and it goes with the same story prompt. No real
-        // profile gates by it: staging only scores it, until the owner says otherwise.
+        // U-12's gate v4 (DEV-18) goes with the same story prompt.
         assertEquals(listOf("prompt.gate.v4", "prompt.story.v2"), prompts("\"u12\""))
-        assertTrue(listOf(staging, production).none { it.gateDefinition() == GateDefinition.U12 })
         // A value the engine does not know is refused as the configuration is read, whatever its type.
         for (bad in listOf("\"u13\"", "\"U11\"", "[\"u11\"]", "11", "true", "null")) {
             assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(bad)) }

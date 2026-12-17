@@ -36,7 +36,9 @@ class GoldenTest {
         // Staging may score earlier definitions too (golden.also_definitions); a test asks for that itself.
         val g = JsonObject((staging["golden"] as? JsonObject).orEmpty() + ("also_definitions" to JsonArray(emptyList())) + golden)
         val m = JsonObject((staging["models"] as? JsonObject).orEmpty() + models)
-        val p = if (specOne) JsonObject(mapOf("gate_definition" to JsonPrimitive("spec-1.0"))) else (staging["pipeline"] as? JsonObject).orEmpty().let { JsonObject(it) }
+        // The gate definition these tests were written for ("u11", gate v3), whatever staging gates by today.
+        val p = if (specOne) JsonObject(mapOf("gate_definition" to JsonPrimitive("spec-1.0")))
+        else JsonObject((staging["pipeline"] as? JsonObject).orEmpty() + ("gate_definition" to JsonPrimitive("u11")))
         return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("golden" to g) + ("models" to m) + ("pipeline" to p)).toString()))
     }
 
@@ -352,9 +354,9 @@ class GoldenTest {
             assertEquals("prompt.gate.v3", GateJob.prompt(cfg).name)
             assertEquals(0L, store.long("SELECT COUNT(*) FROM gate_verdict"))
         }
-        // As configured: staging scores the candidate beside its own gate, and production runs no golden set.
+        // As configured since U-14: staging gates by v4 and scores v3 beside it, and production runs no golden set.
         val staging = ConfigLoader.load("staging")
-        assertEquals(listOf(GateDefinition.U11, GateDefinition.U12), GoldenGateJob.definitions(staging))
+        assertEquals(listOf(GateDefinition.U12, GateDefinition.U11), GoldenGateJob.definitions(staging))
         assertFalse(GoldenGateJob.enabled(ConfigLoader.load("production")))
     }
 

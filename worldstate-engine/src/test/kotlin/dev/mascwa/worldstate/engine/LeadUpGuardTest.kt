@@ -12,12 +12,12 @@ import java.time.Duration
  */
 class LeadUpGuardTest : StoryFixtures() {
 
-    /** A verdict of gate v3 on the cluster as it stands. With [notYet], the mark and the gate's own record of the lead-up (GateJob.run's statement). */
+    /** A verdict of the deployed gate on the cluster as it stands. With [notYet], the mark and the gate's own record of the lead-up (GateJob.run's statement). */
     private fun Store.verdict(cluster: String, at: String, passed: Boolean, notYet: Boolean = false, record: Boolean = true) {
         val members = long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ?", cluster)
         execute(
             "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
-                "VALUES (?, ?, ?, ?, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, 'prompt.gate.v3', 'm:free')",
+                "VALUES (?, ?, ?, ?, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, '${GateJob.prompt(config).name}', 'm:free')",
             cluster, at, members, passed,
         )
         if (notYet) {

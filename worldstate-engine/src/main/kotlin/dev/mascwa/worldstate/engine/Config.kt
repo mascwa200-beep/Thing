@@ -173,6 +173,7 @@ object ConfigLoader {
         check(config.flags.size == Phase.entries.size)
         // And the gate's definition, so a value the engine does not know is refused before anything runs.
         config.gateDefinition()
+        config.storyPrompt()
         ModelClient.budgetFactor(config)
         GoldenGateJob.definitions(config)
         config.configVersion
@@ -236,6 +237,18 @@ fun EffectiveConfig.gateDefinition(): GateDefinition {
         "pipeline.gate_definition must be one of ${GateDefinition.entries.joinToString(", ") { "\"${it.key}\"" }}, not $d. " +
             "A value the engine does not know would otherwise run the wrong gate without saying so.",
     )
+}
+
+/**
+ * `pipeline.story_prompt`: which story prompt goes with the owner's gate definitions, "v2" (also what an absent
+ * value means) or "v3" (U-14). Any other value is refused, so a mistyped one can never quietly run another prompt.
+ * Under specification 1.0's definition the story prompt is the first one, whatever this says.
+ */
+fun EffectiveConfig.storyPrompt(): String {
+    val d = at("pipeline", "story_prompt") ?: return "v2"
+    val name = (d as? JsonPrimitive)?.takeIf { it.isString }?.content
+    if (name != "v2" && name != "v3") throw ConfigError("pipeline.story_prompt must be \"v2\" or \"v3\", not $d.")
+    return name
 }
 
 /** The model names, as the provider knows them (DEV-04, DEV-05). */

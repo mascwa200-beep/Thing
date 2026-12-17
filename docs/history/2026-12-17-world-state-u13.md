@@ -111,6 +111,15 @@ Production took the code at 02:45 UTC. Five stories were due and it tried two:
 
 The same run wrote one new story and left 31 passed clusters waiting. The story job takes five clusters a run.
 
+GitHub's own schedule, which rarely fires for this repository, started a second run at 03:21 UTC, seven minutes
+after the first had ended. That run carries the chain from there. It tried two re-writes and both were refused:
+the Maryland story again (a number and a name that are not in its sources), and the second India–EU story for
+a crawl of 95 characters against 90. The Maryland story was first in line both times because its reports are
+the newest, which is the order the review faulted; from the next push the due stories take turns. 42 passed
+clusters were waiting after it. In six runs under gate v3 the story job took up 25 clusters: 9 were attached, 9
+held as single sources, 4 held after the writer's drafts were refused, and 3 became stories. Eighteen of the 25
+never reached the writer, and they still used up the five a run.
+
 **The writer is the narrow place.** From 16 Dec, 08:00 UTC, to 02:30 on the 17th, 15 drafts passed the checks
 in the two environments and 16 were refused twice. The faults named: a number or a name that is not in the
 sources (6), the word "will" (4), a length or a count (3), "historic" (2), a quote (2), and two others. The
@@ -152,9 +161,77 @@ wrote 13 tests. Its verdict on the re-write as pushed was "no revert". Eight fin
 Two of my own checks were asleep and are recorded in DEV-20: a rule of the guard that had no test, and a test
 that could not tell the fair order from the new bound on tries.
 
+## The guard in staging and production
+
+The guard's push went out at 04:14 UTC and not at the slot planned for it, after a production run had started:
+the session's stop hook asks for unpushed commits to be pushed. Staging's test-and-build step passed before
+production took the code at 04:42, and both full runs were clean. Migration V12 applied to both state files.
+Production recorded 79 articles of 20 "not yet" clusters in that run, each with its record. Its due re-writes
+were tried in the new order, the two never tried first, and both were refused: "will" in the Vietnam story's
+summary, and a crawl of 104 characters with "certain" in the United Kingdom story's.
+
+The same run wrote a second story saying the India–EU deal was signed, "India and EU sign free trade agreement
+covering 99.5% of exports", from a two-article fragment. The attach judge did not join it to the re-written
+story. One event is now two stories on the ticker, with a third still saying "ahead of Brussels signing".
+
+## Gate v4 on the 200
+
+| | gate v3 | gate v4 |
+|---|---|---|
+| 96 fresh clusters, labelled before v4 existed | 16 pass, precision 0.81, recall 0.46 | 16 pass, precision 0.88, recall 0.50 |
+| the owner's 200 | 15 pass, precision 0.80, recall 0.55 | 20 pass, precision 0.80, recall 0.73 |
+
+On the 200 five verdicts differ: rows 049, 071, 095 and 196, which v4's passages were written for and which are
+right now, and row 120, a new wrong pass. On the 200 v4 meets both targets, but it was written with those rows
+in view, so the fresh set is the fair test.
+
+## Four more answers (U-14)
+
+The worker restarted at about 05:00 UTC and the session came back in plan mode, with nothing in flight. The
+owner was asked four questions and chose: production moves to gate v4, after merging has run once there and
+staging has gated by v4 for a run; a next story prompt version that names what the checks refuse, on staging
+first; only clusters that reach the writer count toward the story job's five a run; and two blind labelers for
+the second merge prompt's new field.
+
+## Production merges
+
+`production.json` now sets `cluster_merge`, six batches of ten pairs a run. On a copy of production's state the
+search takes 19 seconds over 4,114 open clusters and finds 2,438 pairs at 0.60 or more. A run asks about 60:
+pairs with a cluster the gate has not read first, then the closest. So the first days go to headline twins,
+and the 37 pairs among the India–EU fragments (ranks 194 to 1,576) will mostly not be asked before their
+stories leave the ticker. By staging's numbers, new news brings about as many pairs a run as a run asks about,
+so the queue is not expected to empty. Which pairs go first, and how many a run, are questions for the owner once a day of merges is read.
+
+## The story job's five a run
+
+The owner's third answer. The job took five passed clusters a run whatever became of them, and 26 of the first
+34 never reached the writer. Now the five are the clusters given to the writer: one that is attached to a story,
+or held as a single source, uses none of them, and the job asks nothing about a sixth. On a copy of production's
+state behind a fake network one run settles 34 of the 43 waiting clusters. 28 of them are single small outlets,
+which §9.4 holds: that is what fragments look like at the story stage. A real run is slower than the fake one,
+because the writer takes two to four minutes a cluster and the job has twelve.
+
+## Staging gates by gate v4
+
+The first half of the owner's first answer. `staging.json` names `"u12"`; production follows after staging's
+run is read and merging has run once in production. Staging's gate cannot show the second reading of what v3
+had passed: it has 1,955 clusters it has never read ahead of them, because a staging run takes in three hours
+of news and the gate reads 120 clusters. What staging shows is gate v4's verdicts on live news and the stories
+written from its passes. The tests were made independent of which gate a profile deploys.
+
+## Story prompt v3
+
+The owner's second answer. Under the story prompt in use, production's writer passed its checks with 5 drafts
+in 27. The prompt gave the lengths, but of the forbidden words only six examples, and the writer learned the
+rest from its one retry. `prompt.story.v3` is v2 with one passage before OUTPUT that says what the checks
+refuse, written from the checks themselves: both word lists in full with what to write instead of "will", that
+every number and every name has to stand in SOURCES, the lengths, the lists and the quote. Staging writes with
+it; production moves only on the owner's word. What is measured is the share of drafts that pass every check.
+
 ## Numbers
 
-- Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests.
+- Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
+  362 with the story job's count, 366 with story prompt v3.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.
