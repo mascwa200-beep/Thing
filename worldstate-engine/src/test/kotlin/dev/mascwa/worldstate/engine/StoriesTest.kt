@@ -926,6 +926,35 @@ class StoriesTest {
         }
     }
 
+    // A draft the model could not finish: it thought through the whole budget, which was already the most a request
+    // may have, and returned nothing. That is no fault of the cluster's. It is asked once and not twice, and the
+    // cluster is tried again at the next runs like one refused for form alone, where a hold for a fault of fact
+    // waits for the cluster to grow. On 2026-12-17 production's main model gave no answer and its stand-in ran out
+    // of room: every new event would have been held for it.
+    @Test
+    fun aDraftTheModelCouldNotFinishIsTriedAgainAtLaterRuns() {
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            val net = FakeTransport { call ->
+                when {
+                    call.url.endsWith("/robots.txt") -> HttpAnswer(404)
+                    call.url == ModelClient.CHAT_URL -> json(200, buildJsonObject {
+                        put("choices", buildJsonArray { add(buildJsonObject { put("message", buildJsonObject { put("content", "") }); put("finish_reason", "length") }) })
+                    }.toString())
+                    call.url.contains("wire.example") -> page(text)
+                    else -> HttpAnswer(404)
+                }
+            }
+            val first = run(store, net)
+            assertEquals(first.error, JobStatus.OK, first.status)
+            assertEquals("counts ${first.counts}", listOf(1L, 1L, 0L), listOf(first.counts["held"], first.counts["requests"], first.counts["written"]))
+            val reason = store.string("SELECT reason FROM review_task WHERE status = 'OPEN'")!!
+            assertTrue(reason, reason.startsWith(ModelClient.CUT_OFF))
+            assertEquals(1L, store.long("SELECT COUNT(*) FROM review_form f JOIN review_task t ON t.id = f.task_id WHERE t.status = 'OPEN' AND t.kind = 'HOLD'"))
+            assertEquals("it has not grown, and it waits again", listOf("c1"), StoryJob.waiting(store, config, now))
+        }
+    }
+
     // A draft refused twice for form alone is held, as §14.13 says, and tried again at the next three runs without
     // waiting for its cluster to grow. A hold for any other fault waits for the cluster to grow, as before.
     @Test

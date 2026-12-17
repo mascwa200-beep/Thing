@@ -175,7 +175,9 @@ class StoryJob(
                         context.log("story: $cluster waits for the next run: ${answer.reason}")
                         break
                     }
-                    hold(store, cluster, size, "HOLD", answer.reason, null, now, formOnly = written.formOnly)
+                    // A draft the model could not finish is no fault of the cluster's: like a fault of form it is
+                    // tried again at the next runs and not held until the cluster grows (DEV-19).
+                    hold(store, cluster, size, "HOLD", answer.reason, null, now, formOnly = written.formOnly || answer.reason.startsWith(ModelClient.CUT_OFF))
                     counts.merge("held", 1L, { a, b -> a + b })
                 }
             }

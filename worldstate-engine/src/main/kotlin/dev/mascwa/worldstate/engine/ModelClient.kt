@@ -134,9 +134,10 @@ class ModelClient(
                 is Completion.None -> return Answer.Failed(got.reason, attempt)
                 is Completion.Text -> {
                     val obj = jsonObjectIn(got.text)
+                    val room = budget
                     if (got.cutOff) budget = minOf(budget * 2, MAX_BUDGET)
                     val checked: Checked<T> = if (obj == null) {
-                        Checked.fail(if (got.cutOff) "The answer was cut off at the token limit." else "The answer was not one JSON object.")
+                        Checked.fail(if (got.cutOff) "$CUT_OFF." else "The answer was not one JSON object.")
                     } else {
                         try {
                             read(obj, attempt)
@@ -151,6 +152,12 @@ class ModelClient(
                         got.callId,
                     )
                     if (checked.passed) return Answer.Ok(checked.value, got.model, attempt)
+                    // Out of room with nothing to show for it. Where there is no more room to give, asking again
+                    // ends the same way and takes the model as long: in production on 2026-12-17 the writer's
+                    // stand-in thought through 16,000 tokens twice running, four minutes each, for one re-write.
+                    // And an answer cut off twice was refused for nothing that is in it. Either way the failure
+                    // reads [CUT_OFF], so a job can tell it from a draft that was read and refused.
+                    if (obj == null && got.cutOff && (budget == room || attempt == 2)) return Answer.Failed("$CUT_OFF, at $room tokens, with nothing in it.", attempt)
                     errors = checked.errors
                 }
             }
@@ -289,6 +296,12 @@ class ModelClient(
 
         /** How a failure reads when every model of the chain was asked and none answered. The jobs tell it by this. */
         const val NO_ANSWER = "No model answered"
+
+        /**
+         * How a failure reads when the model spent its whole budget and returned nothing, and either there was no
+         * more room to give or the retry with more room ended the same way. Nothing was wrong with a draft.
+         */
+        const val CUT_OFF = "The answer was cut off at the token limit"
 
         /** How a failure reads when OpenRouter serves none of the configured models any more (each answered 404). */
         const val NONE_SERVED = "OpenRouter no longer serves any configured model"

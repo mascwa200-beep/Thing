@@ -274,6 +274,43 @@ class ModelClientTest {
         }
     }
 
+    // Where there is no more room to give, a model that thought through its whole budget is not asked again: the
+    // second asking would end as the first did. In production on 2026-12-17 it did, twice, four minutes each time.
+    // And an answer cut off twice is not "refused twice": nothing that was in it was refused.
+    @Test
+    fun aCutOffAnswerThatCannotBeGivenMoreRoomIsNotAskedAgain() {
+        fun spentEverything(budget: Int) = json(200, buildJsonObject {
+            put("choices", buildJsonArray {
+                add(buildJsonObject { put("message", buildJsonObject { put("role", "assistant"); put("content", "") }); put("finish_reason", "length") })
+            })
+            put("usage", buildJsonObject { put("prompt_tokens", 120); put("completion_tokens", budget); put("cost", 0) })
+        }.toString())
+        migratedStore().use { store ->
+            val atTheCap = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", ModelClient.MAX_BUDGET)
+            val net = FakeTransport { spentEverything(ModelClient.MAX_BUDGET) }
+            val failed = client(store, net).ask(atTheCap, "x", greeting) as Answer.Failed
+            assertTrue(failed.reason, failed.reason.startsWith(ModelClient.CUT_OFF))
+            assertEquals(listOf(1, 1), listOf(failed.attempts, net.calls.size))
+        }
+        migratedStore().use { store ->
+            val net = FakeTransport { call -> spentEverything(body(call)["max_tokens"]!!.jsonPrimitive.content.toInt()) }
+            val failed = client(store, net).ask(prompt, "x", greeting) as Answer.Failed
+            assertTrue(failed.reason, failed.reason.startsWith(ModelClient.CUT_OFF))
+            assertEquals(listOf(2, 2), listOf(failed.attempts, net.calls.size))
+            assertEquals(listOf(100, 200), net.calls.map { body(it)["max_tokens"]!!.jsonPrimitive.content.toInt() })
+        }
+        // An answer that was cut off but holds something to read is read, and what it is refused for goes back to
+        // the model as ever: only an answer with nothing in it ends the asking.
+        migratedStore().use { store ->
+            val atTheCap = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", ModelClient.MAX_BUDGET)
+            var n = 0
+            val net = FakeTransport { n++; if (n == 1) completion("{\"greeting\": \"\"}", finish = "length") else completion("{\"greeting\": \"hello\"}") }
+            val answer = client(store, net).ask(atTheCap, "x", greeting) as Answer.Ok
+            assertEquals(listOf(2, 2), listOf(answer.attempts, net.calls.size))
+            assertTrue(userOf(net.calls[1]).contains("greeting is missing"))
+        }
+    }
+
     // How much a model thinks is the model's, so the room follows the model's configuration and not the prompt.
     @Test
     fun theBudgetFactorGivesEveryRequestMoreRoom() {
