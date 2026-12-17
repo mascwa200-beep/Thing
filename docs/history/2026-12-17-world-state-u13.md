@@ -265,10 +265,98 @@ forbids it by name. Six drafts are too few to judge by.
 **Production gates by v4** from its next run. All 77 clusters that gate v3 passed and nobody wrote up stand
 within the first 110 the gate reads, so v4 reads them again in a run or two.
 
+## The story job settles what needs no model
+
+The count of the morning was right but not enough. In production's 06:31 job two re-writes and one cluster used
+the twelve minutes, and 51 clusters still waited: the job met the cheap ones only in their turn, behind requests
+that take minutes each. The dry run before that push had settled 34 of 43, because its fake network answered at
+once. That is now a rule in `CLAUDE.md`: a dry run's fake network takes the time the real one takes.
+
+The fix (`a9edf0b`, 07:09 UTC) puts two passes that ask nothing on either side of the slow work.
+- **Before it**, every waiting cluster that is the same event as a story at the clusterer's own similarity
+  (0.82) joins that story. The re-writes are counted after these joins, so reports of the act that join a
+  story have it re-written in the same run.
+- **After it**, whatever the time limit says, each cluster that still waits is looked at once more. It joins a
+  story at similarity, or, with no story near it and a single Tier 3 source, it is held.
+- A cluster the fast model has to be asked about is neither joined nor held. It waits for its turn.
+
+The first draft held the single sources before the slow work as well. That would have changed a decision: a
+lone report held before its event's story exists never joins that story, because a held cluster is taken up
+again only when it grows. So the holds moved to the end, and a test holds the difference.
+
+On a copy of production's state after its 06:43 run, with a writer that takes five minutes an answer and a judge
+that takes eleven seconds, the old job leaves 47 of 50 clusters waiting after one run and 34 after two. The new
+one leaves 22 and 13. The two passes take about two seconds. Two clusters end differently: five reports that
+Vietnam agreed to drop its tariffs stood at 0.85 to the Vietnam story and join it before its re-write, where
+the old order re-wrote first, left the cluster at 0.77 and had to ask the judge; and a drought cluster of two
+Tier 3 outlets is reached a run sooner.
+
+## Staging's second run on gate v4 and story prompt v3
+
+06:49 to 07:24 UTC. Gate v4 read 100 clusters, passed 8 and marked 12 "not yet". Six of the passes are acts
+(the India–EU deal as signed, twice; the EU's 22nd sanctions package; an FDA approval; a measured fall in
+Australia's net migration; a regulator's 4 to 1 vote for seven gas plants). Two read weak from their headlines.
+
+All 49 merges of the run read as one event. One joined "Louisiana Public Service Commission to vote today" to
+"Louisiana PSC approves": a lead-up and its outcome, under a prompt whose own rule keeps them apart and which
+records nothing about which articles are the lead-up's.
+
+Story prompt v3 gave three drafts and one passed. With its first run that is **2 of 9**, against v2's 5 of 27:
+first drafts 1 of 5, retries 1 of 4. "will" is in 5 of the 7 refusals. In this run the retry's only fault was
+"will" in the broadcast script, after the first refusal had named that word.
+
+## A refused word comes back with its sentence
+
+`7304fb0`, 07:36 UTC. Naming the words in the prompt had not moved the writer, and a retry that was told only
+the word kept it. The refusal's text now gives the sentence back and says what to write: what was announced,
+scheduled or planned, and by whom, for a forecast word; "some" for "certain" of a kind of thing; the fact
+without the judgment for a judgment word. The check refuses what it refused before, and no prompt version
+changes: a refusal's text is not part of a prompt. Both profiles have it.
+
+A refusal's record is now kept to 900 characters. At 300, one such fault filled a hold's reason and hid the
+others from whoever reads the queue. From here on, first drafts and retries are counted apart: only retries can
+gain from this.
+
+## The second merge prompt on staging (DEV-22)
+
+`0de2f95`, 07:53 UTC, after its golden pairs in a commit of their own (`37259f6`).
+
+- **The prompt.** A report that one particular thing is coming and the report of how it came out are one event,
+  an outcome that went the other way included. The judge also names the cluster that is the lead-up: every
+  headline shown for it reports the thing as still to come, and at least one headline of the other reports
+  how it came out.
+- **What the side does.** That cluster's articles are recorded one by one, as the gate's "not yet" records
+  them, and a story is built from the others.
+- **Two guards.** A wrong side would mark the reports of the act and build the story from the lead-up's. So a
+  side is taken only from the cluster seen first, and never where the gate's latest verdict on that cluster is
+  a pass by gate v3 or v4. A pair refused there is kept apart, which is what the first prompt did with all of
+  them.
+- **The side is the one the judge read**: the cluster's articles as the question was sent, whatever an earlier
+  answer of the same batch merged in between.
+- **Asked once more.** Each pair the first prompt called different is asked again under the second, and never
+  the other way. On staging one request of each run goes to the pairs that have waited longest.
+
+Production's profile names neither key. Given the same answers on a copy of production's state for two runs
+(57 merges, 57 "different"), the engine before the change and the engine after it left the same file, compared
+by one digest over nine tables. On a copy of staging's state, 181 of the first prompt's 184 "different" pairs
+are asked again; they are close pairs, so they fill most of staging's first two runs.
+
+**On the order.** `CLAUDE.md` had said this would reach staging "after a day of production's merges is read".
+That was this session's own note. The owner's choice read "Then staging runs the second merge prompt;
+production follows when its scores hold", and nothing in a day's reading was needed for staging. So it went
+out the same day. Production's move still waits for staging's scores, for every merge with a named side to be
+read, and for the owner's word.
+
+**What it cannot do.** A judge that calls a lead-up and its outcome one event and names no side merges them
+with nothing recorded. Only two golden pairs carry a labelled side, so the side is read by hand, not scored.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
-  362 with the story job's count, 366 with story prompt v3.
+  362 with the story job's count, 366 with story prompt v3, 370 with the story job's two passes, 372 with the
+  refusal that gives its sentence back, 383 with the second merge prompt.
+- Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
+  second merge prompt. Since U-13: 126.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.
