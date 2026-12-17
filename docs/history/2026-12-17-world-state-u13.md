@@ -712,6 +712,20 @@ Production's run of 20:04 to 20:53 UTC (engine `8c28007`).
   held as single sources, 7 held with a refused draft, 6 waiting. By my reading 61 of 74 clusters are right, 10
   doubtful and 3 wrong.
 
+## The owner's answer: a round-up is the same event (U-20)
+
+The owner answered at about 21:19 UTC, against the recommendation: "Same event".
+
+- Both shipped merge prompts say the opposite, so the ruling takes a third merge prompt (`prompt.merge.v3`):
+  staging first, production on the owner's word.
+- The golden sets: only the 51 pairs labelled "different" can change (40 of 149, 11 of 176). Two are plainly a
+  round-up with a story in it (p144, L207) and five may be (p123, p135, L151, L167, L220). They change on the
+  owner's word; the two were put to the owner. Labels are fixed before the prompt runs.
+- Merges are read by the ruling from now on: staging's 60 live merges under the second prompt are 56 right.
+- To watch: a round-up that survives grows with each story it takes in; a digest of unrelated stories must not
+  chain them. `largest_merged` is the count to read.
+- The third prompt is also to show the judge each side's outlets and article addresses.
+
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
 | | refused drafts | a length | "will" | another refused word | a number | a name |

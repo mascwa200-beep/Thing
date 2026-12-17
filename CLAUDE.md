@@ -444,9 +444,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       Philadelphia's): 7 of the 8 wrong merges. No tool
       takes a merge apart yet. Staging cannot show the split rate (`split_check.py`; 41 of 100 before).
       **Staging's judge is `prompt.merge.v2`** (DEV-22), six pairs a request: golden 0.99/0.94, and 1.00/0.91
-      at 114 of 176 on the live set. Live, 50 of its 60 merges are one event and 6 joined a state's report to
-      a round-up; 4 of the 18 lead-up sides it named are right. Not ready for
-      production; a third prompt is the owner's call.
+      at 114 of 176 on the live set. Live, 56 of its 60 merges are one event; 4 of the 18 lead-up sides it
+      named are right. **A round-up is the same event as a story in it (U-20).** Both shipped prompts say
+      the opposite, so it takes `prompt.merge.v3`, with the golden rows it changes relabelled first.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart: v2 ended in production at 8 of 53 drafts; v3 stands at 9 of 29 there and 6 of 25 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
@@ -469,8 +469,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - Still the owner's to settle: whether a round-up is the same event as a story
-      in it (the rule says no); the pass band (gate v4: 7.5% on its first day); how
+    - Still the owner's to settle: the pass band (gate v4: 7.5% on its first day); how
       many pairs the merge judge is asked a run; a golden set for the attach judge (120 joins read, none to a
       different event); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
     - After that: the story golden sets and P2.7.
