@@ -682,6 +682,17 @@ The owner answered at about 19:26 UTC: "Give it 25 minutes".
 - **What it shows:** the five clusters a run are now the limit. Raising them is the owner's (U-14).
 - 403 tests, 9 rule breaks, the suite on an export. First live run: about 20:05 UTC.
 
+## The owner's answer: raise the cap (U-19)
+
+The owner answered at about 21:00 UTC: "Raise the cap". The question had put one number, eight.
+
+- **The change** (`779bef9`, 21:08 UTC): `pipeline.stories_per_run` is 8 in `owner.json`, read strictly (a whole
+  number from 1 to 20; unset, five). Joins and single-source holds still use none; two re-writes a run still.
+- **Dry runs** on a copy of production's state after the 20:05 run (16 waiting, one re-write due), two runs
+  each with 25 minutes. At 2.7 minutes a draft: 9 new stories with five a run, 15 with eight and nothing left
+  waiting. At four minutes a draft: 9 and 11, and the clock ends the run. The job takes up to about 29 minutes.
+- 404 tests, 7 rule breaks, the suite on an export. First live run: about 21:48 UTC.
+
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
 | | refused drafts | a length | "will" | another refused word | a number | a name |
@@ -704,7 +715,8 @@ The owner answered at about 19:26 UTC: "Give it 25 minutes".
 - Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
   second merge prompt, 6 for the held acts' pairs, 5 for the attributed "will", 1 for production's story
   prompt, 9 for the number check, 1 for production's held-first switch, 8 for the questions after the slow work, 9 for the page text, 4 for the answer that cannot be finished, 7 for the
-  retry that thinks less, 9 for the story job's minutes. Since U-13: 185. Engine tests: 403.
+  retry that thinks less, 9 for the story job's minutes, 7 for the eight clusters a run. Since U-13: 192.
+  Engine tests: 404.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.

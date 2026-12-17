@@ -449,8 +449,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart: v2 ended in production at 8 of 53 drafts; v3 stands at 7 of 19 there and 6 of 25 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
-      record's `minutes` says what a run gave it)** and gives the writer at most five clusters a run (U-14),
-      which is now what ends a run's writing. Production wrote nine new stories on 12-17 by
+      record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
+      `stories_per_run`; five until then)**, both read strictly. Production wrote nine new stories on 12-17 by
       19:10 UTC, and none in the three runs where re-writes went first and took the whole time. From 15:40
       the main model gave no answer within its minute, twice a run, and the fast model behind it wrote: 12
       askings, 5 cut off at 16,000 tokens, 6 of its 7 finished drafts passed (the main model: 1 of 10 under
@@ -467,7 +467,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - Still the owner's to settle: more than five clusters a run for the writer; whether a round-up is the same event as a story
+    - Still the owner's to settle: whether a round-up is the same event as a story
       in it (the rule says no); the pass band (gate v4 passed 48 of 660 new clusters by 19:10 UTC on 12-17, 7.3%); how
       many pairs the merge judge is asked a run; a golden set for the attach judge (120 joins read, none to a
       different event); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
