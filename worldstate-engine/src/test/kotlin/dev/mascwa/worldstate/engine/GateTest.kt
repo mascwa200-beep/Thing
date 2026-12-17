@@ -327,8 +327,8 @@ class GateTest {
         }
     }
 
-    // U-10 to U-14 (DEV-13, DEV-14, DEV-18): each real profile gates by the definition the owner moved it to. Both
-    // gate by gate v4 since U-14 (2026-12-17): staging first, for a run, and then production.
+    // U-10 to U-14 (DEV-13, DEV-14, DEV-18): each real profile gates by the definition the owner moved it to. Staging
+    // gates by gate v4 since U-14 (2026-12-17), for a run before production does; production still gates by v3.
     // Both real profiles are read here, so a mistyped key in either one fails this test: it would quietly leave that
     // profile on specification 1.0's gate.
     @Test
@@ -337,8 +337,8 @@ class GateTest {
         val production = ConfigLoader.load("production")
         // Staging also writes with the next story prompt (U-14); production keeps v2 until the owner says so.
         assertEquals(listOf("prompt.gate.v4", "prompt.story.v3"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
-        assertEquals(listOf("prompt.gate.v4", "prompt.story.v2"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
-        assertEquals(listOf(GateDefinition.U12, GateDefinition.U12), listOf(staging.gateDefinition(), production.gateDefinition()))
+        assertEquals(listOf("prompt.gate.v3", "prompt.story.v2"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
+        assertEquals(listOf(GateDefinition.U12, GateDefinition.U11), listOf(staging.gateDefinition(), production.gateDefinition()))
         // What the tests of the gate's mechanics rely on: gate v4 names a kind and marks a "not yet", as v3 does.
         assertEquals(listOf(true, true), listOf(GateDefinition.U12.namesKinds, GateDefinition.U12.marksNotYet))
         fun profile(definition: String) =
