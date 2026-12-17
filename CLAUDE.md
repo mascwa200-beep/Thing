@@ -440,8 +440,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       - the story job's five a run are the clusters given to the writer, and what needs no model does not
         wait its turn: joins at similarity come before the slow work, single-source holds after it;
       - `prompt.story.v3` (DEV-21: v2 plus what the checks refuse) **on staging** (`pipeline.story_prompt`).
-        Its measure is the share of drafts that pass every check: 2 of 9 in its first two runs, against v2's
-        5 of 27; "will" is in most refusals, even on the retry. Production moves only on the owner's word;
+        Its measure is the share of drafts that pass every check: 4 of 14 in its first three runs, against
+        v2's 5 of 27; "will" is in most refusals. Production moves only on the owner's word;
       - a refused word comes back with its sentence and with what to write instead (the check is unchanged).
         Count first drafts and retries apart: only retries can gain from it.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
