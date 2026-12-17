@@ -642,6 +642,31 @@ Production's run of 16:43 to 17:27 UTC (engine `3fceb64`), then `b754656` at 17:
   - None of production's five wrong merges has reached a story. One (East Texas into a Colorado cluster)
     made two independent outlets of a held single source; the gate then turned the merged cluster down.
 
+## Four stories in one run, and what the retry showed
+
+Production's run of 18:22 to 19:09 UTC (engine `b754656`).
+
+- **Four new stories:** the Philippine vice-president's conviction (confirmed; 56 reports counted, 40 lead-up
+  reports left out), the European Central Bank's rate rise, the cyberattack on Orlen and the EU's delisting
+  of Georgia's Kulevi refinery (all three Unconfirmed by §9.4's tiers). Nine new stories today; 78 in all.
+- **The models.** The main model timed out twice more. The fast model was asked five times: four passes, one
+  cut off. The two stories stuck since 16:43 were written at the first asking (8,035 and 10,093 tokens).
+- **The retry, seen once.** The cut-off draft (the smallest cluster of the four) was asked for again at low
+  effort and came back in 14,108 tokens, and passed. A second asking helped; nothing shows less thinking.
+- **By model, under story prompt v3 in production:** the main model 1 of 10 drafts; the fast model 12
+  askings, 5 cut off, 6 of the 7 finished drafts passed. Not measured alike (the day's fixes fell between).
+  To try on staging: the fast model as the writer on purpose.
+- **Join questions:** 3 asked, not 12: the third was cut off at 4,000 and at 8,000 tokens, and one unusable
+  answer ends the pass. Of the judge's 86 questions on this model 10 first answers were cut off and the
+  retry answered 8. Owed: go on after one unusable answer, end after two running.
+- **Merges:** 29: 26 one event, none wrong, 3 doubtful. In all 250: 236 one event, 5 wrong, 9 doubtful.
+- **Gate v4:** 8 of 80 new clusters (10.0%), 10 "not yet". Over eight runs: 51 of 669 (7.6%) by the runs'
+  sums; 48 of 660 (7.3%) by the verdicts that still stand, which is how `gate_verdicts.py` counts a day
+  (a cluster merged into another drops out). The day's report uses the second.
+- **Page text:** ten of twelve pages gave text, 87 to 864 words.
+- **Form, not fact:** key figures that are names (31 of 78 stories have a key figure with no digit), a quote
+  that carries its own quotation marks, a crawl with and without a colon after its role.
+
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
 | | refused drafts | a length | "will" | another refused word | a number | a name |

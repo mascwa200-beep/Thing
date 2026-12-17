@@ -438,7 +438,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Production** starts about every 105 minutes: a run takes about 50 (merge 8 to 10, gate 15, stories up
       to 26) and the chain's 55-minute timer (the owner's setting) starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 210 of its first 221 merges are one event, 5 wrong, 6 doubtful; about 2,700 pairs wait.
+      pairs first: 236 of its first 250 merges are one event, 5 wrong, 9 doubtful; about 2,800 pairs wait.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state (Ghana's producer prices with the United States'; an East Texas "PUC" with Colorado's). No tool
       takes a merge apart yet. Staging cannot show the split rate (`split_check.py`; 41 of 100 before).
@@ -447,12 +447,13 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       a round-up, which grew to 71 articles; 4 of the 18 lead-up sides it named are right. Not ready for
       production; a third prompt is the owner's call.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v2 ended in production at 8 of 53 drafts; v3 stands at 3 of 14 there and 6 of 25 on staging. A
-      draft takes 2 to 5 minutes and the job has twelve. Production wrote five new stories on 12-17 by 17:30
-      UTC, and none in the three runs where re-writes went first and took the whole time, on stories whose
-      headlines already report the act; about 20 clusters wait. From 15:40 the main model gave no answer
-      within its minute; the one behind it wrote one story and ran out of room on the two largest (the
-      retry at low effort, `b754656`, is not yet seen live).
+      apart: v2 ended in production at 8 of 53 drafts; v3 stands at 7 of 19 there and 6 of 25 on staging. A
+      draft takes 1.5 to 4 minutes and the job has twelve. Production wrote nine new stories on 12-17 by
+      19:10 UTC, and none in the three runs where re-writes went first and took the whole time. From 15:40
+      the main model gave no answer within its minute, twice a run, and the fast model behind it wrote: 12
+      askings, 5 cut off at 16,000 tokens, 6 of its 7 finished drafts passed (the main model: 1 of 10 under
+      v3, before the day's fixes). ⚠️ The retry at low effort (`b754656`) took 14,108 tokens the one time it
+      ran: the fast model lists no effort levels, so it is a second asking, not less thinking.
       Faults under v3: a summary over 220 words, "will" in a sentence that states a deal's terms, a number
       the model counted or derived, a country its sources do not name. More minutes is with the owner.
     - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
@@ -466,7 +467,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
     - Still the owner's to settle: the story job's minutes; whether a round-up is the same event as a story
-      in it (the rule says no); the pass band (gate v4 passed 43 of 589 new clusters in seven runs, 7.3%); how
+      in it (the rule says no); the pass band (gate v4 passed 48 of 660 new clusters by 19:10 UTC on 12-17, 7.3%); how
       many pairs the merge judge is asked a run; a golden set for the attach judge (120 joins read, none to a
       different event); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
     - After that: the story golden sets and P2.7.
