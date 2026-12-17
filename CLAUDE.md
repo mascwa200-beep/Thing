@@ -446,7 +446,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       re-write when the act arrives (DEV-19); the lead-up guard (DEV-20, V12); the story job's count and its
       two passes that ask nothing (joins before the slow work, single-source holds after it); a refused word
       comes back with its sentence. `prompt.story.v3` (DEV-21) is **on staging** (`pipeline.story_prompt`):
-      4 of 16 drafts passed in four runs. Count first drafts and retries apart.
+      4 of 16 drafts passed in four runs (v2 in production: 6 of 45). Count first drafts and retries apart.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
       12-17 21:30 UTC). For the second merge prompt: staging's scores on `merge-v2` and `merge-live-v2`
       (targets 0.95 and 0.70; the side is read, not scored) and every merge that names a side (two live
@@ -454,9 +454,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - **The writer is the narrowest place.** Under `prompt.story.v2` production has passed 5 of 39 drafts and
-      none of 12 on 12-17 (faults: a number or a name not in the sources, a length, a forbidden word; U-16
-      would have saved one of the twelve). Fragments still make duplicate stories; the attach judge has no
+    - **The writer is the narrowest place.** Under `prompt.story.v2` production has passed 6 of 45 drafts
+      since 12-16, and none of the 12 after 07:36 on 12-17 (faults: a number or a name not in the sources, a
+      length, a forbidden word; U-16 would have saved one of the twelve). Count from `model_call`, by prompt. Fragments still make duplicate stories; the attach judge has no
       golden set. On live news gate v4 passed 2 of 143 new clusters in its first two runs: stricter than v3.
     - **The other narrow place is §9.4's single-source hold.** In production's first run on gate v4, 15 of the
       25 passes were held for want of a second source and no story was written. The owner chose "Ask those

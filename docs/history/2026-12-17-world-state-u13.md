@@ -436,8 +436,9 @@ Staging has the switch first. With the switch off the job leaves the same file a
 
 Four clusters reached the writer and all eight drafts were refused: "will" and "historic" in sentences that
 report what a minister said, numbers from memory, a summary four words too long, "crisis" without a
-declaration. Under the story prompt production uses, 5 of 39 drafts have passed since 16 December and none of
-today's twelve. The writer is now what stands between a pass and a story.
+declaration. Under the story prompt production uses, 6 of 45 drafts have passed since 16 December (counted
+from the state file; an earlier "5 of 39" was added up from notes) and none of the twelve since 07:36. The
+writer is now what stands between a pass and a story.
 
 The merge job made 33 merges: 31 one event, 2 doubtful (aid for Tonga joined to aid for Fiji; a coming rate
 decision joined to an inflation figure).
