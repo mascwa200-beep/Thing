@@ -357,7 +357,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **An empty 2xx is not always silence.** A reasoning model thinks against `max_tokens`. One that used its
     whole budget and returned nothing ran out of room: the model client retries it with twice the room, and
     every request gets its prompt's budget times `models.token_budget_factor` (DEV-16). A prompt version's
-    own budget never changes.
+    own budget never changes. Where no more room can be given (the writer is at the 16,000 cap) it is not
+    asked again, and a cluster whose draft could not be finished waits for the next runs, unheld.
   - **A withdrawn model is dropped.** OpenRouter answers 404 for a free model it no longer serves. The model
     client does not ask it again in that job, and the health line names it. Try a replacement on staging
     (`staging.json`) before `owner.json` moves production onto it.
@@ -427,8 +428,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
     - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): v3 0.80/0.55 on the owner's 200 and
-      0.81/0.46 on the 96 fresh clusters; v4 0.80/0.73 (its wording had those rows in view) and 0.88/0.50.
-      A golden set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
+      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording had those rows in view) and 0.88/0.50. A golden
+      set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. Of the account's 1,000 free requests a day
@@ -437,7 +438,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Production** starts about every 105 minutes: a run takes about 50 (merge 8 to 10, gate 15, stories up
       to 26) and the chain's 55-minute timer (the owner's setting) starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 156 of its first 163 merges are one event, 3 wrong, 4 doubtful; about 2,550 pairs wait.
+      pairs first: 189 of its first 196 merges are one event, 3 wrong, 4 doubtful; about 2,600 pairs wait.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state (Ghana's producer prices with the United States'; an East Texas "PUC" with Colorado's). No tool
       takes a merge apart yet. Staging cannot show the split rate (`split_check.py`; 41 of 100 before).
@@ -446,16 +447,16 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       a round-up, which grew to 71 articles; 4 of the 18 lead-up sides it named are right. Not ready for
       production; a third prompt is the owner's call.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v2 ended in production at 8 of 53 drafts; v3 stands at 1 of 10 there and 6 of 25 on staging. A
-      draft takes 2 to 5 minutes, so the job's twelve minutes hold about four. Production wrote four new
-      stories on 12-17 by 14:20 UTC and none in its last three runs, while about 12 real events waited (the
-      Fed's rate rise and a vice-president's conviction among them). Faults under v3: a summary over 220
-      words, "will" in a sentence that states a deal's terms, a number the model counted or derived, a country
-      its sources do not name. More minutes for the job was put to the owner at 12:57 UTC on 12-17.
+      apart: v2 ended in production at 8 of 53 drafts; v3 stands at 2 of 11 there and 6 of 25 on staging. A
+      draft takes 2 to 5 minutes and the job has twelve. Production wrote four new stories on 12-17 by 16:00
+      UTC and none in three runs: the re-writes go first and took the whole time, on stories whose headlines
+      already report the act, while about 20 clusters waited (three central banks' decisions among them).
+      From 15:40 the main model gave no answer within its minute and the one behind it ran out of room.
+      Faults under v3: a summary over 220 words, "will" in a sentence that states a deal's terms, a number
+      the model counted or derived, a country its sources do not name. More minutes is with the owner.
     - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
-      the blocks that look like it and stand near it. Before, a page could give 132 words of 860. ⚠️ A "number
-      not in SOURCES" has three causes: the check cannot read it, the writer made it up, or the page text is
-      less than the article. Watch `source_fetch.words`.
+      the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
+      the writer made it up, or the page text is less than the article. Watch `source_fetch.words`.
     - **§9.4's single-source hold** is the other narrow place. The owner chose "Ask those first" (U-15), and
       held acts now gain sources at every run. ⚠️ A held round-up draws its pairs to the front.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3 until about
@@ -464,9 +465,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
     - Still the owner's to settle: the story job's minutes; whether a round-up is the same event as a story
-      in it (the rule says no); the pass band (gate v4 passed 23 of 403 new clusters in five runs, 5.7%); how
-      many pairs the merge judge is asked a run; a golden set for the attach judge (119 joins read, none to a
-      different event); PIP-07's wider "material change" re-write.
+      in it (the rule says no); the pass band (gate v4 passed 36 of 500 new clusters in six runs, 7.2%); how
+      many pairs the merge judge is asked a run; a golden set for the attach judge (120 joins read, none to a
+      different event); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
     - After that: the story golden sets and P2.7.
 
 ## Open items

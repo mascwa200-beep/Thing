@@ -586,6 +586,20 @@ What I take from it: a refusal for a "number not in SOURCES" has three possible 
 looked for two. The check may not read the number (this morning), the writer may have made it up, or the
 sources may be less than the article.
 
+## The main model stops answering, and an answer that cannot be finished
+
+Production's run of 15:14 UTC.
+
+- **The model.** Nemotron Ultra gave no answer within a minute, twice. The model behind it wrote one re-write
+  and thought through 16,000 tokens twice on the other, eight minutes for nothing. No new cluster was reached:
+  the third run without a new story (11:48, 13:27, 15:14). I had called 13:27 the third; it was the second.
+- **The guard** (`37ba3ba`). A cut-off answer with nothing in it is not asked for again where no more room can
+  be given, and a cluster whose draft could not be finished waits for the next runs instead of being held.
+- **Merges:** 33, all one event. Three central banks' decisions of the day are in the queue.
+- **Gate v4:** 13 of 97 new clusters (13.4%); 36 of 500 over six runs.
+- **The pattern of three runs:** the re-writes go first and took the whole twelve minutes each time, on
+  stories whose headlines already report the act.
+
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
 | | refused drafts | a length | "will" | another refused word | a number | a name |
@@ -607,7 +621,8 @@ sources may be less than the article.
   refusal that gives its sentence back, 383 with the second merge prompt.
 - Rule breaks seen to fail after the morning: 10 for the story job's passes, 4 for the refusal, 23 for the
   second merge prompt, 6 for the held acts' pairs, 5 for the attributed "will", 1 for production's story
-  prompt, 9 for the number check, 1 for production's held-first switch, 8 for the questions after the slow work, 9 for the page text. Since U-13: 165. Engine tests: 398.
+  prompt, 9 for the number check, 1 for production's held-first switch, 8 for the questions after the slow work, 9 for the page text, 4 for the answer that cannot be finished. Since
+  U-13: 169. Engine tests: 400.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.
