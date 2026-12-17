@@ -404,10 +404,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
     the gate's golden set and its runner).
   - **U-10 and U-11 (2026-12-16): the gate judges consequence, and something has to have happened**
-    (DEV-13, DEV-14). `pipeline.gate_definition` is `"u11"` (`prompt.gate.v3`, with `prompt.story.v2`) in
-    production since U-12 (12-16). Staging gates by `"u12"` (`prompt.gate.v4`) since U-14 (12-17), and production
-    follows in its own push. `"u10"` is v2 and `"spec-1.0"` the first gate. Tests do not assume which gate a
-    profile deploys: one test reads both real profiles (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
+    (DEV-13, DEV-14). `pipeline.gate_definition` is `"u12"` (`prompt.gate.v4`) on staging and in production
+    since U-14 (12-17). `"u11"` is gate v3 (production from 12-16), `"u10"` v2 and `"spec-1.0"` the first gate.
+    Production writes with `prompt.story.v2`, staging with v3. Tests do not assume which gate a profile
+    deploys: one test reads both real profiles (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - v3 also marks each rejection that was "not yet". Those clusters are kept as possible evidence, and
       such a cluster is read again as it grows. Routing them to forecast nodes is Phase 6 (the owner chose
       "hold now, route later").
@@ -438,20 +438,21 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       for it to empty: only an environment that runs every hour keeps pace.
     - **U-12 to U-14: where the owner's choices stand** (DEV-17 to DEV-20; the plan is U-14's row in
       `DECISIONS.md`).
-      - Production runs gate v3 (since 12-16 21:09 UTC); about 4% of the news passes. Read any period with
-        `tools/worldstate/gate_verdicts.py <state.db> <since>`. The first day's report is due 12-17 21:30 UTC.
+      - Production ran gate v3 from 12-16 21:09 UTC to 12-17 (about 4% of the news passed) and gates by v4
+        since. Read any period with `tools/worldstate/gate_verdicts.py <state.db> <since> [prompt]`. The
+        first day's report is due 12-17 21:30 UTC.
       - **Shipped 12-17:** a story is re-written when the act arrives (DEV-19; the first India–EU story now
         says the deal was signed); the lead-up guard (DEV-20, V12), with its review's eight findings settled;
-        production merges, six batches of ten pairs a run. 2,438 pairs waited at the start and a run asks
-        about 60, the closest first, so the queue is not expected to empty.
+        production merges, six batches of ten pairs a run. Its first run made 26 merges, all one event by
+        their headlines. 2,432 pairs wait and a run asks about 60, so the queue is not expected to empty.
       - **U-14 (12-17), in this order:**
-        1. only clusters that reach the writer count toward the story job's five a run. **Shipped 12-17**:
-           an attached or single-source cluster uses none, and the twelve minutes end a run;
-        2. staging gates by v4 (`"u12"`, **since 12-17**) for a run, then production does, after merging has
-           run once there;
+        1. only clusters that reach the writer count toward the story job's five a run. **Shipped 12-17**.
+           ⚠️ In production the twelve minutes end a run first: re-writes and one cluster used them, and 51
+           clusters waited. The cheap ones are reached only after the slow ones ahead of them;
+        2. gate v4 (`"u12"`): **on staging and in production since 12-17**;
         3. `prompt.story.v3` (DEV-21): v2 plus what the checks refuse. **On staging since 12-17**
-           (`pipeline.story_prompt`). Its measure is the share of drafts that pass every check. Production moves
-           only on the owner's word;
+           (`pipeline.story_prompt`). Its measure is the share of drafts that pass every check: 1 of 6 in its
+           first run, with "will" in three refusals. Production moves only on the owner's word;
         4. `prompt.merge.v2` (draft: `docs/world-state/drafts/prompt-merge-v2.md`). Its golden pairs are
            labelled blind (12-17: the two labelers agreed on 328 of 329; `merge-v2.json` and
            `merge-live-v2.json` wait on `claude/world-state-wip`). Next: the prompt on staging, after a day of

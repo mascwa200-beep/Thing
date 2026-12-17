@@ -243,6 +243,28 @@ One of those rows is my doing. The brief carried a sentence close to the prompt'
 development that is not the outcome the other cluster was waiting for", and both labelers' reasons for one pair
 repeat it. That pair is left out, and a brief now carries the owner's words and no sentence of a prompt's.
 
+## The first runs after the morning's pushes
+
+**Production merged for the first time** at 06:10 UTC: 26 merges from 60 pairs asked, 31 kept apart. Read by
+their headlines all 26 are one event, and nine of them join fragments of the India–EU deal. I had written that
+those fragments would mostly not be asked in time; they were asked first, because pairs with a cluster the gate
+has not read go ahead of the rest.
+
+**A second story was re-written**, on its third try: the Maryland emergency story became "AI cyberattacks
+disrupt state services across more than two dozen states".
+
+**The story job's new count did less than its dry run showed.** A fake network answers at once, so the dry run
+settled 34 of 43 waiting clusters. In production the two re-writes and one cluster used the twelve minutes, and
+51 clusters still wait. The count rule is right as far as it goes; what holds the cheap clusters back is that
+the job reaches them only after the slow ones ahead of them.
+
+**Staging gated by v4**: 6 of 120 live clusters passed and 21 were marked "not yet". **Staging wrote with story
+prompt v3**: six drafts, one passed, and "will" is in three of the five refusals although the new passage
+forbids it by name. Six drafts are too few to judge by.
+
+**Production gates by v4** from its next run. All 77 clusters that gate v3 passed and nobody wrote up stand
+within the first 110 the gate reads, so v4 reads them again in a run or two.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
