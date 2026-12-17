@@ -1359,6 +1359,40 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   - One of the review's breaks found its test asleep: with the new bound on tries, "a third story is not
     starved" passed whatever the order was. The test now asks for the third story's turn at the second run.
 
+### DEV-21 · 2026-12-17 · §9.7, §9.8, §17.1, §17.3, LLM-10 (story prompt v3: what the checks refuse, said to the writer)
+- **What the owner chose** is U-14's second answer: "Draft story v3". The same prompt plus the words the checks
+  refuse, what to write instead, and the lengths. Staging tries it first; production moves to it only on the
+  owner's word; the checks stay as strict as they are.
+- **Why.** Since production's models were fixed (16 Dec, 14:30 UTC), 5 of 27 drafts passed every check under
+  `prompt.story.v2`, and 5 of 12 under the first prompt. The 22 refusals under v2 named a number or a name that
+  is not in the sources (10), a length or a count (10), "will" (10) and an id or a group that is not offered (4).
+  The first two story prompts give the lengths, but of the words they give only six examples, and of "will" only
+  the house rule "never state that a future event will happen". The writer learned the rest from its one retry.
+- **The prompt** (`StoryJob.PROMPT_V3`). It is v2 with one passage, CHECKS, placed before OUTPUT, and nothing
+  else changed. Each of its six lines stands for a check:
+  1. the words §17.3 and §17.1 forbid, both lists in full, with what to write instead for a scheduled or
+     announced step ("is scheduled to", "is due to", "plans to", or the present tense with its date), that
+     "crisis" needs an authority's declaration in the same sentence, and no exclamation marks;
+  2. that every number has to be written in SOURCES, with the four kinds the check exempts (a year, a day of a
+     month, a clock time, an ordinal);
+  3. that the summary writes each name the way SOURCES write it;
+  4. the lengths, with a count of words that keeps the headline and the crawl inside their 90 characters, and
+     that an abbreviation with full stops in the script is counted as the end of a sentence;
+  5. that sectors, groups, the storyline id and the earlier story's id come from the lists given;
+  6. the quote, and that a sensitive story has neither a quote nor a cover line.
+  The two word lists are `Voice`'s own, so the passage cannot name fewer words than the check refuses.
+- **The switch** is `pipeline.story_prompt`: `"v2"` (also what an absent value means) or `"v3"`. Any other value
+  is refused when the configuration is read. Under specification 1.0's gate the story prompt is the first one
+  whatever the key says. `staging.json` sets `"v3"`; production's profile sets nothing.
+- **The measure** is the share of drafts that pass every check, read from `model_call` by prompt, with the faults
+  that are named. It needs no labels. It does not say whether a story reads well: that is the story golden
+  sets' question (P2.7).
+- **Nothing shipped changes.** `prompt.story.v1` and `v2` keep their text, and all three are pinned by the digest
+  of their text, as the gate's prompts are (`StoryPromptTest`).
+- **Tests:** v3 is v2 with the passage and nothing else; the passage names every word of both lists and every
+  limit as the configuration gives it; the profile chooses the prompt and an unknown value is refused. Seven
+  rule breaks seen to fail. The engine suite is 366.
+
 ---
 
 ## Log (append-only, newest last)
@@ -1414,3 +1448,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-17 | **Production merges (U-13's step 3).** `production.json` sets `cluster_merge` with six batches of ten pairs a run, under the first merge prompt; the guard that had to come first is in (DEV-20). On a copy of production's state the merge job's search takes 19 seconds over 4,114 open clusters and finds 2,438 pairs at 0.60 or more (194 at 0.82 or more, 567 from 0.75, 1,129 from 0.65, 548 below). A run asks about 60, pairs with a cluster the gate has not read first and then the closest, so the first days go to headline twins ("Inflation drops to 2.4%…" and "Inflation falls to 2.4%…"). The 37 pairs among the India–EU fragments stand between rank 194 and 1,576: most will not be asked before their stories leave the ticker. By staging's numbers, new news brings about as many pairs a run as a run asks about, so the queue is not expected to empty; what is asked is always the closest of what waits. 275 passed clusters without a story have a pair waiting. Which pairs go first, and how many a run, are for the owner to settle once a day of production merges has been read. Tests: `RunTest.aProductionRunMergesClustersAndRunsNoGoldenSet` and `ClusterMergeTest.whereTheSwitchIsOffTheJobTouchesNothing`; three rule breaks seen to fail; 359 tests. |
 | 2026-12-17 | **The story job's five a run are the clusters given to the writer (U-14).** The job took five passed clusters a run whatever became of them, and 26 of the first 34 never reached the writer: they were attached to a story or held as a single source. Now it goes through the waiting clusters, newest first, until it has given five to the writer or its twelve minutes are up, and it asks nothing about a sixth. Re-writes still go first. On a copy of production's state behind a fake network, one run settles 34 of the 43 waiting clusters: 28 are single Tier 3 sources and are held (§9.4), one is attached, five go to the writer; nine are left for the next run. The attach judge is asked about 13 clusters in that run and about four in the one after. A real run is slower: the writer takes two to four minutes a cluster, so the twelve minutes usually end a run before the fifth. That 28 of 43 are single small outlets is what fragments look like at the story stage; merging is aimed at it. Tests: `StoryQueueTest` (three), with five rule breaks seen to fail; the engine suite is 362. |
 | 2026-12-17 | **Staging gates by gate v4 (U-14, first half).** `staging.json` names `"u12"`, and `golden.also_definitions` now names `"u11"`, so gate v3 stays scored beside it; both sets are answered under both, so that costs no request. Production still gates by v3 until staging's run on v4 is read and merging has run once in production. On a copy of staging's state: 2,046 clusters are due, 1,955 of them never read, because staging takes in three hours of news a run and the gate reads 120. So on staging the 91 clusters v3 had passed are not reached for a second reading; no story is written from them (none waits), and stories come from what v4 passes in the news of each run. In production the gate keeps pace with the news, and the dry run before its own move will show the second readings. The tests no longer assume which gate staging deploys: the tests of the gate's mechanics and of the golden runner are pinned to the definition they were written for, the story, guard and merge fixtures give their verdicts in the deployed gate's name, and one test reads what each real profile deploys. Two rule breaks seen to fail; 362 tests. |
+| 2026-12-17 | **Story prompt v3 on staging (DEV-21).** `prompt.story.v3` is v2 plus one passage that tells the writer what the checks refuse: the forbidden words and what to write instead, that every number and name has to stand in SOURCES, the lengths, the lists, the quote. Staging writes with it (`pipeline.story_prompt`); production stays on v2 until the owner says so. The measure is the share of drafts that pass every check: 5 of 27 under v2 in production. All three story prompts are now pinned by their digests. Seven rule breaks seen to fail; 366 tests. |

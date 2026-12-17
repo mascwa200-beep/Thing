@@ -219,10 +219,19 @@ had passed: it has 1,955 clusters it has never read ahead of them, because a sta
 of news and the gate reads 120 clusters. What staging shows is gate v4's verdicts on live news and the stories
 written from its passes. The tests were made independent of which gate a profile deploys.
 
+## Story prompt v3
+
+The owner's second answer. Under the story prompt in use, production's writer passed its checks with 5 drafts
+in 27. The prompt gave the lengths, but of the forbidden words only six examples, and the writer learned the
+rest from its one retry. `prompt.story.v3` is v2 with one passage before OUTPUT that says what the checks
+refuse, written from the checks themselves: both word lists in full with what to write instead of "will", that
+every number and every name has to stand in SOURCES, the lengths, the lists and the quote. Staging writes with
+it; production moves only on the owner's word. What is measured is the share of drafts that pass every check.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,
-  362 with the story job's count.
+  362 with the story job's count, 366 with story prompt v3.
 - Rule breaks seen to fail for the re-write: 35. One had listed a test that could not reach its rule; the test
   was tightened.
 - On a copy of production's state, migration V11 runs up and down, and four stories are due for a re-write.

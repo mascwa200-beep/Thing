@@ -366,7 +366,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **A run says what its own model requests came to** (the `model answers` finding). None answered, none
     usable, or the day's ceiling used up (before the run or during it) reads DEGRADED.
   - **A candidate definition is scored, not deployed** (DEV-18). `golden.also_definitions` names it on staging,
-    and no profile gates by it until the owner's word. Every shipped gate prompt's text is pinned by its digest.
+    and no profile gates by it until the owner's word. Every shipped gate and story prompt's text is pinned by its digest.
   - **A story is re-written when the act arrives** (§9.3 step 4, PIP-07, DEV-19). It is due when its text rests
     on no pass of a gate that requires the act and such a gate has passed one of its clusters. The re-write is
     made from what joined after the story was written, with the writer and checks of a new story. What it
@@ -449,8 +449,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
            an attached or single-source cluster uses none, and the twelve minutes end a run;
         2. staging gates by v4 (`"u12"`, **since 12-17**) for a run, then production does, after merging has
            run once there;
-        3. `prompt.story.v3` on staging: v2 plus what the checks refuse. Production moves only on the owner's
-           word;
+        3. `prompt.story.v3` (DEV-21): v2 plus what the checks refuse. **On staging since 12-17**
+           (`pipeline.story_prompt`). Its measure is the share of drafts that pass every check. Production moves
+           only on the owner's word;
         4. two blind labelers (one workflow, about 0.45M tokens) for `prompt.merge.v2`'s new field, then that
            prompt on staging. Its text is in `docs/world-state/drafts/prompt-merge-v2.md`.
       - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
