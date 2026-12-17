@@ -120,7 +120,8 @@ object StoryAttach {
     fun free(store: Store, config: EffectiveConfig, cluster: String, now: Instant, extractor: EntityExtractor): Decision? =
         free(config, candidates(store, config, cluster, now, extractor))
 
-    private fun free(config: EffectiveConfig, candidates: List<Candidate>): Decision? {
+    /** The same, for candidates already read. */
+    fun free(config: EffectiveConfig, candidates: List<Candidate>): Decision? {
         if (candidates.isEmpty()) return Decision.New
         candidates.firstOrNull { it.cosine >= config.double("pipeline", "cluster_similarity") }?.let { return Decision.Attach(it.storyId, false) }
         return null
@@ -129,6 +130,17 @@ object StoryAttach {
     fun decide(store: Store, config: EffectiveConfig, cluster: String, now: Instant, extractor: EntityExtractor, client: ModelClient): Decision {
         val candidates = candidates(store, config, cluster, now, extractor)
         free(config, candidates)?.let { return it }
+        // No usable answer: written as its own story, since a duplicate is a smaller harm than a lost event.
+        return ask(store, cluster, candidates, client) ?: Decision.New
+    }
+
+    /**
+     * The fast model's answer on a cluster whose [candidates] stand below similarity, or null when it gave none
+     * that can be used. [decide] reads a missing answer as a story of the cluster's own, which is right just
+     * before writing. A pass that only tidies the queue has to tell the two apart: nobody answering settles
+     * nothing (StoryJob.settleAsked).
+     */
+    fun ask(store: Store, cluster: String, candidates: List<Candidate>, client: ModelClient): Decision? {
         val input = buildJsonObject {
             put("CLUSTER", buildJsonObject {
                 put("titles", buildJsonArray { clusterRows(store, cluster).map { it.second }.distinct().take(TITLES).forEach { add(it) } })
@@ -139,7 +151,7 @@ object StoryAttach {
         }.toString()
         return when (val a = client.ask(PROMPT, input) { read(it, candidates.map { c -> c.storyId }.toSet()) }) {
             is Answer.Ok -> a.value?.let { Decision.Attach(it, true) } ?: Decision.New
-            is Answer.Failed -> Decision.New
+            is Answer.Failed -> null
         }
     }
 

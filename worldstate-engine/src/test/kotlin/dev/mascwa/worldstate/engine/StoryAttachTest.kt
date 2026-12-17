@@ -1,6 +1,7 @@
 package dev.mascwa.worldstate.engine
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -70,7 +71,36 @@ class StoryAttachTest {
     }.toString())
 
     private fun job(net: Transport) = StoryJob(net, key, {}) { Fetcher(net, "world-state-engine/1", 6000) }
-    private fun run(store: Store, net: Transport) = JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net))
+    private fun run(store: Store, net: Transport, config: EffectiveConfig = this.config) =
+        JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net))
+
+    /** Seven more sources at the story's own place, so that a cluster joining it barely moves its centre. */
+    private fun Store.anchor(story: String) = (2..8).forEach { i ->
+        article("s$i", "Estonia passes pay transparency law", "o$i.example", "TIER_2", base)
+        execute("INSERT INTO story_source (story_id, source_article_id, is_independent) VALUES (?, ?, 1)", story, "s$i")
+    }
+
+    /**
+     * The attach judge. A cluster whose titles hold one of [same] is the story's event, one that holds one of
+     * [unusable] gets an answer that names no candidate, and any other is new. The first answer of a run takes
+     * thirteen minutes, which is more than the job has: whatever stands behind it is left to the passes at the end.
+     */
+    private fun judge(same: List<String>, unusable: List<String> = emptyList()): FakeTransport {
+        var first = true
+        return FakeTransport { call ->
+            if (call.url != ModelClient.CHAT_URL) throw AssertionError("no fetch was expected: ${call.url}")
+            if (first) { first = false; clock.instant = clock.instant.plus(Duration.ofMinutes(13)) }
+            val body = String(call.body!!)
+            val id = when {
+                unusable.any { it in body } -> "\"st-9\""
+                same.any { it in body } -> "\"st-1\""
+                else -> "null"
+            }
+            completion("{\"same_event_story_id\": $id, \"reason\": \"r\"}")
+        }
+    }
+
+    private fun FakeTransport.askedAbout(title: String) = calls.count { it.url == ModelClient.CHAT_URL && title in String(it.body!!) }
 
     @Test
     fun aClusterAtSimilarityWithASharedNameJoinsWithoutAskingAModel() {
@@ -120,11 +150,11 @@ class StoryAttachTest {
         }
     }
 
-    // U-14: what costs no request does not wait behind the slow work. Here the one request of the run, the fast
+    // U-14: what costs no request does not wait behind the slow work. Here the first request of the run, the fast
     // model's answer on a gray-band cluster, takes longer than the job has, and three clusters stand behind it.
     // The one at similarity joins its story and the lone Tier 3 report is held, although the loop never reaches
-    // them. The fourth is a lone report in the gray band, before the run and after it: only the fast model can say
-    // whether it joins, so it is neither held nor joined and waits for its turn.
+    // them. The fourth is a lone report in the gray band: only the fast model can say whether it joins, and since
+    // 2026-12-17 it is asked after the slow work (the next tests).
     @Test
     fun whatCostsNoRequestDoesNotWaitBehindTheSlowWork() {
         migratedStore().use { store ->
@@ -152,13 +182,126 @@ class StoryAttachTest {
             val record = run(store, net)
             assertEquals(record.error, JobStatus.OK, record.status)
             assertEquals(
-                "counts ${record.counts}", listOf(4L, 2L, 1L, 1L, 1L),
-                listOf("waiting", "attached", "corroboration_holds", "still_waiting", "requests").map { record.counts[it] },
+                "counts ${record.counts}", listOf(4L, 3L, 1L, 0L, 2L, 1L),
+                listOf("waiting", "attached", "corroboration_holds", "still_waiting", "requests", "joins_asked").map { record.counts[it] },
             )
-            assertEquals(listOf("st-1", null, "st-1", null), all.map { store.string("SELECT story_id FROM event_cluster WHERE id = ?", it) })
+            assertEquals(listOf("st-1", null, "st-1", "st-1"), all.map { store.string("SELECT story_id FROM event_cluster WHERE id = ?", it) })
             assertEquals(listOf("c-lone"), store.query("SELECT cluster_id FROM review_task WHERE kind = 'CORROBORATION' AND status = 'OPEN'") { it.getString(1) })
-            assertEquals(listOf("c-zgray"), StoryJob.waiting(store, config, now))
-            assertEquals(null, StoryAttach.free(store, config, "c-zgray", now, extractor))
+            assertTrue(StoryJob.waiting(store, config, now).isEmpty())
+        }
+    }
+
+    // U-14, fixed forward: what the fast model can settle does not wait behind the writer either. Production's run
+    // of 11:48 UTC on 2026-12-17 left 17 clusters waiting, nine of them further reports of two trade deals that
+    // already had stories, because a cluster was put to the attach judge only when the loop reached it. Here the loop's first
+    // question uses up the job's time. The three behind it are asked after the slow work: the one the judge calls
+    // the same event joins the story, the lone Tier 3 report it calls new is held (§9.4), and the one with sources
+    // enough that it calls new waits for the writer.
+    @Test
+    fun whatTheFastModelSettlesDoesNotWaitBehindTheWriter() {
+        migratedStore().use { store ->
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.anchor("st-1")
+            store.article("a1", "Estonia approves rules on pay gaps", "b.example", "TIER_2", gray)
+            store.passed("c-a", "a1")
+            store.article("b1", "Estonia pay gap rules approved, blog says", "c.example", "TIER_3", aside)
+            store.passed("c-b", "b1")
+            store.article("m1", "Estonia sets a higher minimum wage", "d.example", "TIER_1", floatArrayOf(0.58f, 0f, 0f, 0.8146f))
+            store.article("m2", "Estonia raises its minimum wage", "e.example", "TIER_2", floatArrayOf(0.58f, 0f, 0f, 0.8146f))
+            store.passed("c-c", "m1", "m2")
+            store.article("d1", "Estonia's pay law passes its third reading", "f.example", "TIER_2", floatArrayOf(0.65f, 0f, -0.76f, 0f))
+            store.passed("c-d", "d1")
+            val all = listOf("c-a", "c-b", "c-c", "c-d")
+            assertEquals(all, StoryJob.waiting(store, config, now))
+            assertEquals(listOf(null, null, null, null), all.map { StoryAttach.free(store, config, it, now, extractor) })
+            val net = judge(same = listOf("rules on pay gaps", "third reading"))
+            val record = run(store, net)
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(
+                "counts ${record.counts}", listOf(4L, 2L, 1L, 1L, 4L, 3L, 0L),
+                listOf("waiting", "attached", "corroboration_holds", "still_waiting", "requests", "joins_asked", "written").map { record.counts[it] },
+            )
+            assertEquals(listOf("st-1", null, null, "st-1"), all.map { store.string("SELECT story_id FROM event_cluster WHERE id = ?", it) })
+            assertEquals(listOf("c-b"), store.query("SELECT cluster_id FROM review_task WHERE kind = 'CORROBORATION' AND status = 'OPEN'") { it.getString(1) })
+            assertEquals(listOf("c-c"), StoryJob.waiting(store, config, now))
+        }
+    }
+
+    // A run asks so many questions after its slow work and no more (`pipeline.attach_asks_per_run`), and the
+    // cluster closest to a story is asked about first, wherever it stands in the queue: it is the likeliest to join.
+    @Test
+    fun theQuestionsAfterTheSlowWorkAreCountedAndTheClosestComesFirst() {
+        migratedStore().use { store ->
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.anchor("st-1")
+            store.article("z1", "Estonia pay gap rules approved, blog says", "c.example", "TIER_3", aside)
+            store.passed("c-0", "z1")
+            store.article("f1", "Estonia's pay law passes its third reading", "f.example", "TIER_2", floatArrayOf(0.58f, 0f, 0f, 0.8146f))
+            store.passed("c-1", "f1")
+            store.article("n1", "Estonia approves rules on pay gaps", "b.example", "TIER_2", gray)
+            store.passed("c-2", "n1")
+            assertEquals(listOf("c-0", "c-1", "c-2"), StoryJob.waiting(store, config, now))
+            val net = judge(same = listOf("rules on pay gaps", "third reading"))
+            val one = stagingWithTestModels(pipeline = mapOf("attach_asks_per_run" to JsonPrimitive(1)))
+            val record = run(store, net, one)
+            assertEquals(record.error, JobStatus.OK, record.status)
+            // The loop asked about c-0 and held it. After it one question was allowed: about c-2, at 0.70, not c-1 at 0.58.
+            assertEquals("counts ${record.counts}", listOf(1L, 1L, 1L, 1L, 2L), listOf("attached", "corroboration_holds", "still_waiting", "joins_asked", "requests").map { record.counts[it] })
+            assertEquals(listOf(1, 0, 1), listOf("blog says", "third reading", "rules on pay gaps").map { net.askedAbout(it) })
+            assertEquals(listOf(null, null, "st-1"), listOf("c-0", "c-1", "c-2").map { store.string("SELECT story_id FROM event_cluster WHERE id = ?", it) })
+            // c-1 was not asked about, and is first in line at the next run.
+            val second = run(store, judge(same = listOf("third reading")))
+            assertEquals("counts ${second.counts}", listOf(1L, 0L), listOf(second.counts["attached"], second.counts["still_waiting"]))
+        }
+    }
+
+    // An answer that cannot be used settles nothing: the lone report is not held as if the judge had called it new,
+    // and the pass ends there, so the cluster behind it is not asked about into a model that is not answering.
+    @Test
+    fun anAnswerThatCannotBeUsedSettlesNothingAndEndsThePass() {
+        migratedStore().use { store ->
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.anchor("st-1")
+            store.article("z1", "Estonia pay gap rules approved, blog says", "c.example", "TIER_3", aside)
+            store.passed("c-0", "z1")
+            store.article("x1", "Estonia approves rules on pay gaps", "b.example", "TIER_3", gray)
+            store.passed("c-x", "x1")
+            store.article("y1", "Estonia's pay law passes its third reading", "f.example", "TIER_3", floatArrayOf(0.58f, 0f, 0f, 0.8146f))
+            store.passed("c-y", "y1")
+            val net = judge(same = emptyList(), unusable = listOf("rules on pay gaps"))
+            val record = run(store, net)
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals("counts ${record.counts}", listOf(0L, 1L, 2L, 1L), listOf("attached", "corroboration_holds", "still_waiting", "joins_asked").map { record.counts[it] })
+            assertEquals(listOf("c-0"), store.query("SELECT cluster_id FROM review_task WHERE status = 'OPEN'") { it.getString(1) })
+            assertEquals(listOf("c-x", "c-y"), StoryJob.waiting(store, config, now))
+            assertTrue("the judge was asked about c-x", net.askedAbout("rules on pay gaps") >= 1)
+            assertEquals("and not about c-y after it gave no usable answer", 0, net.askedAbout("third reading"))
+        }
+    }
+
+    // A cluster that joins moves its story's centre, and that can bring the next one to the clusterer's own
+    // similarity. It then joins without a question, so each cluster is read again at its turn.
+    @Test
+    fun aClusterThatJoinsCanBringTheNextToSimilarity() {
+        migratedStore().use { store ->
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.article("z1", "Estonia pay gap rules approved, blog says", "c.example", "TIER_3", aside)
+            store.passed("c-0", "z1")
+            store.article("m1", "Estonia's pay law passes its third reading", "f.example", "TIER_2", measured)
+            store.passed("c-1", "m1")
+            store.article("g1", "Estonia approves rules on pay gaps", "b.example", "TIER_2", gray)
+            store.passed("c-2", "g1")
+            assertEquals(listOf(null, null, null), listOf("c-0", "c-1", "c-2").map { StoryAttach.free(store, config, it, now, extractor) })
+            val net = judge(same = listOf("rules on pay gaps"))
+            val record = run(store, net)
+            // c-2 at 0.70 is asked about first and joins. That puts c-1, which stood at 0.58, at 0.85: it joins unasked.
+            assertEquals("counts ${record.counts}", listOf(2L, 1L, 0L, 1L, 2L), listOf("attached", "corroboration_holds", "still_waiting", "joins_asked", "requests").map { record.counts[it] })
+            assertEquals(0, net.askedAbout("third reading"))
+            assertEquals(listOf(null, "st-1", "st-1"), listOf("c-0", "c-1", "c-2").map { store.string("SELECT story_id FROM event_cluster WHERE id = ?", it) })
         }
     }
 

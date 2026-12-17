@@ -184,8 +184,10 @@ class StoryJob(
         // story at similarity, and one with no story to join that rests on a single Tier 3 source is held (§9.4).
         // After the slow work, not before it: such a cluster can still join a story written in this run, and a
         // held cluster is taken up again only when it grows. The time limit does not end this pass, which asks
-        // nothing. A cluster the fast model has to be asked about waits for its turn.
-        counts["still_waiting"] = settleUnasked(store, config, waiting(store, config, now), now, extractor, counts, holds = true).size.toLong()
+        // nothing.
+        val unasked = settleUnasked(store, config, waiting(store, config, now), now, extractor, counts, holds = true)
+        // Then what the fast model can settle, which its own count bounds and not the time limit.
+        counts["still_waiting"] = settleAsked(store, config, unasked, now, extractor, client, counts).size.toLong()
         counts["requests"] = client.requests
         return JobResult(counts)
     }
@@ -214,6 +216,57 @@ class StoryJob(
             }
             else -> true
         }
+    }
+
+    /**
+     * U-14, fixed forward on 2026-12-17: what the fast model can settle does not wait behind the writer either.
+     *
+     * In production's run of 11:48 UTC that day two re-writes took eleven of the job's twelve minutes, one cluster
+     * reached the writer and 17 were left waiting. Nine of the 17 were further reports of two trade deals that
+     * already had stories. The attach judge settles such a cluster in seconds, but it was asked only when the loop
+     * reached the cluster. So after the slow work every cluster still waiting that has a story to be compared with is put
+     * to the judge, the one closest to a story first, up to `pipeline.attach_asks_per_run` questions. One the
+     * judge calls the same event joins that story. One it calls new is held if it rests on a single Tier 3 source
+     * (§9.4) and otherwise waits for the writer, as in the loop. After the slow work for the reason the holds
+     * are: a cluster can still join a story written in this run.
+     *
+     * An answer that cannot be used settles nothing and ends the pass. A cluster the judge calls new is asked
+     * about again at the next run if it is still waiting: no record of the answer is kept, and by then there may
+     * be another story to compare it with.
+     */
+    private fun settleAsked(
+        store: Store, config: EffectiveConfig, clusters: List<String>, now: Instant, extractor: EntityExtractor,
+        client: ModelClient, counts: MutableMap<String, Long>,
+    ): List<String> {
+        val limit = setting(config, "attach_asks_per_run", ASKS_PER_RUN)
+        // A cluster with no candidate story has nothing to be asked about and waits for the writer. The closest
+        // first, as the likeliest to join; the sort is stable, so equals keep the queue's order.
+        val closest = clusters
+            .mapNotNull { c -> StoryAttach.candidates(store, config, c, now, extractor).maxOfOrNull { it.cosine }?.let { c to it } }
+            .sortedByDescending { it.second }.map { it.first }
+        val settled = HashSet<String>()
+        var asked = 0
+        for (cluster in closest) {
+            // Read again at its turn: a cluster that joined a moment ago has moved its story's centre.
+            val candidates = StoryAttach.candidates(store, config, cluster, now, extractor)
+            var decision = StoryAttach.free(config, candidates)
+            if (decision == null) {
+                if (asked >= limit) break
+                asked++
+                decision = StoryAttach.ask(store, cluster, candidates, client) ?: break
+            }
+            if (decision is StoryAttach.Decision.Attach) {
+                StoryAttach.attach(store, cluster, decision.storyId, now)
+                counts.merge("attached", 1L) { a, b -> a + b }
+                settled += cluster
+            } else if (singleSource(store, cluster)) {
+                holdSingleSource(store, cluster, now)
+                counts.merge("corroboration_holds", 1L) { a, b -> a + b }
+                settled += cluster
+            }
+        }
+        if (asked > 0) counts["joins_asked"] = asked.toLong()
+        return clusters.filterNot { it in settled }
     }
 
     /** §9.4, as the loop applies it: the reports a story of this cluster would rest on are a single Tier 3 source. */
@@ -280,6 +333,12 @@ class StoryJob(
         const val NAME = "story"
         val TIMEOUT: Duration = Duration.ofMinutes(12)
         const val MAX_ARTICLES = 3
+
+        /**
+         * How many waiting clusters a run puts to the attach judge after its slow work (`pipeline.attach_asks_per_run`).
+         * A question takes the fast model ten to fifteen seconds, so twelve are about three minutes at most.
+         */
+        const val ASKS_PER_RUN = 12
 
         /** DEV-19: how often a draft that was refused for form alone is tried again, at later runs. */
         const val FORM_RETRIES = 3
