@@ -499,6 +499,19 @@ that reads text is tried on text as outlets write it, not as a test fixture writ
   two pairs that have none. It reads what is expected of a deal already signed as a lead-up to it.
 - **So:** the "same event" half holds; the side does not yet. Production stays on the first prompt.
 
+## Production's third run on gate v4: the last under story prompt v2
+
+The run of 10:15 UTC started before U-16, story prompt v3 and the number check's fix were pushed.
+
+- **Gate:** 5 of 89 new clusters passed, 14 of 31 earlier passes kept. Over three runs: 7 of 232 new (3.0%).
+- **Merging:** 30 merges, 29 one event, 1 doubtful. A recount from the state file put the earlier total at
+  87, not 88. In all: 117 merges, 113 one event, 1 wrong, 3 doubtful.
+- **Stories:** one written (Australia's cyberattacks), one re-written (the US–Vietnam deal, now signed). Of 8
+  drafts 2 passed. Story prompt v2 ends at 8 of 53 in production.
+- **The queue:** 13 clusters were still waiting when the story job's twelve minutes ended. Two re-writes took
+  eight of them. Gate v4 is reading v3's passes again, which fills the queue for about half a day; the newest
+  go first. I watch `still_waiting` over the next runs before proposing more time for the writer.
+
 ## Numbers
 
 - Engine tests: 329 at the start of the day, 339 with the re-write, 359 with the guard and the review's tests,

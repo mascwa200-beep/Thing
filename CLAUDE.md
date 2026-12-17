@@ -437,7 +437,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Production starts about every 70 to 90 minutes: the chain's 55-minute timer (the owner's setting)
       starts when a run ends, and a run takes about 35 minutes.
     - **Merging (DEV-15)** runs on staging and, since 12-17, in production (six batches of ten pairs a run;
-      golden 0.99 and 0.91 on 153 pairs; 1 wrong and 2 doubtful in production's first 88). About 2,400 pairs
+      golden 0.99 and 0.91 on 153 pairs; 1 wrong and 3 doubtful in production's first 117). About 2,400 pairs
       wait and a run asks 60. ⚠️ Staging cannot show the split rate (41 of 100 before;
       `tools/worldstate/split_check.py`): only hourly runs keep pace.
       ⚠️ **Read a merge by its outlets as well as its headlines.** A statistic's headline does not name its
@@ -449,7 +449,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       re-write when the act arrives (DEV-19); the lead-up guard (DEV-20, V12); the story job's count and its
       two passes that ask nothing (joins before the slow work, single-source holds after it); a refused word
       comes back with its sentence. `prompt.story.v3` (DEV-21) passed 4 of 16 drafts on staging before
-      production moved to it (v2 in production: 6 of 45). Count first drafts and retries apart.
+      production moved to it (v2 ended in production at 8 of 53). Count first drafts and retries apart.
     - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
       12-17 21:30 UTC). The second merge prompt: `merge-v2` is complete at 0.99 and 0.94 (targets 0.95,
       0.70); `merge-live-v2` 48 of 176. Three live runs: 37 of 41 merges right. Its side is right in 3 of 7
@@ -458,10 +458,12 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - **The writer is the narrowest place.** Under `prompt.story.v2` production passed 6 of 45 drafts
-      from 12-16 to its move to v3, and none of the 12 after 07:36 on 12-17 (faults: a number or a name not in the sources, a
-      length, a forbidden word; U-16 would have saved one of the twelve). Count from `model_call`, by prompt. Fragments still make duplicate stories; the attach judge has no
-      golden set. On live news gate v4 passed 2 of 143 new clusters in its first two runs: stricter than v3.
+    - **The writer is the narrowest place.** Under `prompt.story.v2` production passed 8 of 53 drafts (faults: a
+      number or a name not in the sources, a length, most often the crawl's 90 characters, a forbidden word). Count
+      from `model_call`, by prompt. At about two minutes a draft the story job's twelve minutes are the limit:
+      13 clusters were left waiting at 10:53 on 12-17 while gate v4 re-reads v3's passes (260 to go). Watch
+      `still_waiting`. Fragments still make duplicate stories; the attach judge has no golden set. On live
+      news gate v4 passed 7 of 232 new clusters in three runs (3.0%): stricter than v3.
     - **The other narrow place is §9.4's single-source hold.** In production's first run on gate v4, 15 of the
       25 passes were held for want of a second source and no story was written. The owner chose "Ask those
       first" (U-15): on staging since 12-17, and production's profile follows once staging's run is read.
