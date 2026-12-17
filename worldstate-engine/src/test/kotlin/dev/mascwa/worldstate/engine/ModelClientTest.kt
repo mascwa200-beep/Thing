@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
@@ -442,5 +443,15 @@ class ModelClientTest {
             assertEquals(listOf(m["main"], m["fast"], m["strongest"]), c.chain(Tier.MAIN))
             assertEquals(listOf(m["strongest"], m["fast"], m["main"]), c.chain(Tier.STRONGEST))
         }
+    }
+
+    // The two environments share one key, and OpenRouter allows the account 1,000 free requests a day. Each
+    // profile's ceiling is its share, so the shares together must fit: one that grew alone would let the other
+    // be refused by the provider in the middle of a run.
+    @Test
+    fun theTwoCeilingsTogetherFitTheAccountsAllowance() {
+        fun ceiling(environment: String) = ConfigLoader.load(environment).at("models", "daily_request_ceiling")!!.jsonPrimitive.int
+        assertEquals(listOf(600, 400), listOf(ceiling("production"), ceiling("staging")))
+        assertTrue(ceiling("production") + ceiling("staging") <= 1000)
     }
 }
