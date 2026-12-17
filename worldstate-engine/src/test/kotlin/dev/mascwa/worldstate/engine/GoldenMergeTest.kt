@@ -24,11 +24,15 @@ class GoldenMergeTest {
     private val now = Instant.parse("2026-12-16T12:00:00Z")
     private val clock = MutableClock(now)
     private val key = listOf("sk", "or", "v1", "13579bdf02468ace".repeat(4)).joinToString("-")
-    /** Staging with the judge's prompt named: a set scores one version of the prompt, whichever staging deploys. */
-    private fun staging(merge: String): EffectiveConfig {
+    /**
+     * Staging with the judge's prompt named, ten pairs a request and [golden] requests a run where given: a set
+     * scores one version of the prompt, and these tests count requests, whatever staging's own numbers are.
+     */
+    private fun staging(merge: String, golden: Int? = null): EffectiveConfig {
         val file = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
-        val pipeline = JsonObject(file["pipeline"]!!.jsonObject + ("merge_prompt" to JsonPrimitive(merge)))
-        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(file + ("pipeline" to pipeline)).toString()))
+        val pipeline = JsonObject(file["pipeline"]!!.jsonObject + ("merge_prompt" to JsonPrimitive(merge)) + ("merge_pairs_per_request" to JsonPrimitive(10)))
+        val runs = if (golden == null) file["golden"]!! else JsonObject(file["golden"]!!.jsonObject + ("requests_per_run" to JsonPrimitive(golden)))
+        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(file + ("pipeline" to pipeline) + ("golden" to runs)).toString()))
     }
 
     private val staging = staging("v1")
@@ -212,8 +216,7 @@ class GoldenMergeTest {
     @Test
     fun theSetsShareTheRunsAllowanceInOrder() {
         migratedStore().use { store ->
-            val doc = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
-            val four = ConfigLoader.load("staging", layers("staging.json" to JsonObject(doc + ("golden" to JsonObject(doc["golden"]!!.jsonObject + ("requests_per_run" to JsonPrimitive(4))))).toString()))
+            val four = staging("v1", golden = 4)
             val first = set(30)
             val second = MergeSet("test-live", false, set(20).cases)
             val net = judge()
