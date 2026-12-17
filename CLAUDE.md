@@ -398,76 +398,52 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - A change to that file may carry `[skip ci]`; without the skip, android-build builds `main`.
     - This session's proxy refuses the environments API.
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
-- **Status.** Phases 0 and 1 are done. Phase 1 finished on 2026-12-15, and production's `ingestion` flag is
-  on. The detail is in `docs/history/2026-12-15-world-state-phase-1.md`.
-  - Phase 1 built: GDELT's 15-minute files (DEV-07), clustering (DEV-06), the state file carried between
-    runs, the owner console, World State in News (U-06), and the hourly chain (U-09). The Guardian stays off
-    until its terms are read.
+- **Status.** Phases 0 and 1 are done (Phase 1 on 2026-12-15; production's `ingestion` flag is on; detail in
+  `docs/history/2026-12-15-world-state-phase-1.md`). The Guardian stays off until its terms are read.
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
-    the gate's golden set and its runner).
-  - **U-10 and U-11 (2026-12-16): the gate judges consequence, and something has to have happened**
-    (DEV-13, DEV-14). `pipeline.gate_definition` is `"u12"` (`prompt.gate.v4`) on staging and in production
-    since U-14 (12-17). `"u11"` is gate v3 (production from 12-16), `"u10"` v2 and `"spec-1.0"` the first gate.
-    Production writes with `prompt.story.v2`, staging with v3. Tests do not assume which gate a profile
-    deploys: one test reads both real profiles (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
-    - v3 also marks each rejection that was "not yet". Those clusters are kept as possible evidence, and
-      such a cluster is read again as it grows. Routing them to forecast nodes is Phase 6 (the owner chose
-      "hold now, route later").
-    - Labels (`gate-v1`, **the owner's since U-13**): the owner's five changes, the seven flips U-11's rules
-      forced, and the owner's rulings on the open rows (056, 069 and 074 are "not yet"; 114 is a pass). 22 of
-      200 pass, and a row changes now only on the owner's word.
-    - **Gate v3's score (on Nemotron 3.5 Super VL):** 15 of 200 pass (7.5%), precision 0.80, recall 0.55
-      against those labels (0.93 and 0.56 before the rulings of 12-17). Precision meets its target, recall
-      does not (0.70). Re-score with `tools/worldstate/score_gate_golden.py <state.db>`.
-    - **The model matters as much as the prompt (DEV-14).** v2 passes 52 on Muse Ember and 28 on Super VL
-      (precision 0.50, recall 0.64); v3 passes 15 on Super VL. A staging run answers nine to sixteen golden
-      batches of ten.
-    - **Models (DEV-16).** OpenRouter withdrew the fast model on 12-16, and that afternoon Nemotron Ultra
-      gave production no answer for two runs. Now `owner.json` names two models that answer, each behind
-      the other: Nemotron 3.5 Super VL for the fast tier (the gate, the merge judge) and Nemotron Ultra for
-      the main tier (stories). Super VL sometimes thinks through its whole budget and returns nothing; the
-      engine asks again with more room. Staging names no model of its own unless one is on trial. A golden
-      set is answered only by the model it is named for. Staging scored gate v2 and v1 on this model too
-      (`golden.also_definitions`, which now names the candidate, gate v4).
-    - Production starts about every 70 to 80 minutes: the chain's 55-minute timer starts when a run ends.
-      The timer is the owner's setting.
-    - **The cluster merge (DEV-15) and the evidence prefilter (DEV-14) are on staging.** The judge's golden
-      score is precision 0.99 and recall 0.91 on 153 pairs. Two blind labelers each called all 153 live
-      merges one event, and 12 of the 25 pairs the judge kept apart as well: it errs on the safe side.
-    - ⚠️ **Staging cannot show the split rate after merging** (41 of 100 before;
-      `tools/worldstate/split_check.py`). A staging run takes in three hours of news and about 150 new pairs,
-      and the judge answers about 60 in its ten minutes, so the queue only grows (936 waiting). Do not wait
-      for it to empty: only an environment that runs every hour keeps pace.
-    - **U-12 to U-14: where the owner's choices stand** (DEV-17 to DEV-20; the plan is U-14's row in
-      `DECISIONS.md`).
-      - Production ran gate v3 from 12-16 21:09 UTC to 12-17 (about 4% of the news passed) and gates by v4
-        since. Read any period with `tools/worldstate/gate_verdicts.py <state.db> <since> [prompt]`. The
-        first day's report is due 12-17 21:30 UTC.
-      - **Shipped 12-17:** a story is re-written when the act arrives (DEV-19; the first India–EU story now
-        says the deal was signed); the lead-up guard (DEV-20, V12), with its review's eight findings settled;
-        production merges, six batches of ten pairs a run. Its first run made 26 merges, all one event by
-        their headlines. 2,432 pairs wait and a run asks about 60, so the queue is not expected to empty.
-      - **U-14 (12-17), in this order:**
-        1. only clusters that reach the writer count toward the story job's five a run. **Shipped 12-17**, and
-           fixed forward that day: the twelve minutes ended a run with 51 waiting, so what needs no model no
-           longer waits its turn (joins at similarity before the slow work, single-source holds after it);
-        2. gate v4 (`"u12"`): **on staging and in production since 12-17**;
-        3. `prompt.story.v3` (DEV-21): v2 plus what the checks refuse. **On staging since 12-17**
-           (`pipeline.story_prompt`). Its measure is the share of drafts that pass every check: 1 of 6 in its
-           first run, with "will" in three refusals. Production moves only on the owner's word;
-        4. `prompt.merge.v2` (draft: `docs/world-state/drafts/prompt-merge-v2.md`). Its golden pairs are
-           labelled blind (12-17: the two labelers agreed on 328 of 329; `merge-v2.json` and
-           `merge-live-v2.json` wait on `claude/world-state-wip`). Next: the prompt on staging, after a day of
-           production's merges is read.
-      - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
-        the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
-        kept on `claude/world-state-wip`, where no workflow runs.
-      - Gate v4 (`prompt.gate.v4`): on the 96 fresh clusters precision 0.88 and recall 0.50, against v3's 0.81
-        and 0.46; on the owner's 200, 0.80 and 0.73 against 0.80 and 0.55 (its wording had those rows in view).
-      - The writer is the narrow place: 5 of 27 drafts passed the checks under `prompt.story.v2`. The faults:
-        a number or a name not in the sources, a length, a forbidden word ("will").
-      - Fragments still make duplicate stories (two say the India–EU deal was signed). The attach judge has no
-        golden set.
+    the gate's golden set and its runner). The detail of 12-16 and 12-17 is in `docs/history/`.
+  - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
+    `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
+    `"u11"` is v3 (production from 12-16 21:09 UTC until its run of about 07:40 on 12-17), `"u10"` v2,
+    `"spec-1.0"` the first gate. Production writes with `prompt.story.v2`, staging with v3. Tests do not
+    assume which gate a profile deploys: one test reads both real profiles
+    (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
+    - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
+      them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
+    - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
+      word.
+    - **Scores on Nemotron 3.5 Super VL** (targets: precision 0.80, recall 0.70). Gate v3: 0.80 and 0.55 on the
+      owner's 200, 0.81 and 0.46 on the 96 fresh clusters. Gate v4: 0.80 and 0.73 (its wording had those rows
+      in view), 0.88 and 0.50. The model matters as much as the prompt (DEV-14), so a golden set is answered
+      only by the model it is named for. Re-score with `tools/worldstate/score_gate_golden.py <state.db>`, and
+      read any period's verdicts with `tools/worldstate/gate_verdicts.py <state.db> <since> [prompt]`.
+    - **Models (DEV-16).** `owner.json` names two models that answer, each behind the other: Nemotron 3.5
+      Super VL for the fast tier (the gate, the merge judge, the attach judge) and Nemotron Ultra for the main
+      tier (stories). Staging names no model of its own unless one is on trial. Its
+      `golden.also_definitions` names what is scored beside the deployed gate (now `"u11"`).
+    - Production starts about every 70 to 90 minutes: the chain's 55-minute timer starts when a run ends, and
+      a run takes about 35 minutes. The timer is the owner's setting.
+    - **Merging (DEV-15) runs on staging and, since 12-17, in production** (six batches of ten pairs a run;
+      its first run made 26 merges, all one event by their headlines). The judge's golden score is precision
+      0.99 and recall 0.91 on 153 pairs. About 2,400 pairs wait and a run asks about 60, so the queue is not
+      expected to empty. ⚠️ Staging cannot show the split rate after merging (41 of 100 before;
+      `tools/worldstate/split_check.py`): only an environment that runs every hour keeps pace.
+    - **Shipped 12-17** (U-13, U-14; DEV-17 to DEV-21; the plan is U-14's row in `DECISIONS.md`):
+      - a story is re-written when the act arrives (DEV-19), and the lead-up guard (DEV-20, V12);
+      - the story job's five a run are the clusters given to the writer, and what needs no model does not
+        wait its turn: joins at similarity come before the slow work, single-source holds after it;
+      - `prompt.story.v3` (DEV-21: v2 plus what the checks refuse) **on staging** (`pipeline.story_prompt`).
+        Its measure is the share of drafts that pass every check: 1 of 6 in its first run, with "will" in
+        three refusals, against v2's 5 of 27. Production moves only on the owner's word.
+    - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3, then v4; due
+      12-17 21:30 UTC). Then `prompt.merge.v2` on staging (draft:
+      `docs/world-state/drafts/prompt-merge-v2.md`), after a day of production's merges is read. Its golden
+      pairs are labelled blind: `merge-v2.json` and `merge-live-v2.json` wait on `claude/world-state-wip`.
+    - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
+      the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
+      kept on `claude/world-state-wip`, where no workflow runs.
+    - The writer is the narrow place (the faults: a number or a name not in the sources, a length, a
+      forbidden word). Fragments still make duplicate stories, and the attach judge has no golden set.
     - Still the owner's to settle: the pass band; which pairs the merge judge is asked first and how many a
       run; whether a piece about two deals is the same event as one of them (the round-up rule says no); a
       golden set for the attach judge; PIP-07's wider "material change" re-write.
