@@ -450,7 +450,7 @@ class StoriesTest {
             val record = run(store, net)
             assertEquals("the escalation draft is refused once, and the retry passes", listOf(1L, 2L), listOf(record.counts["written"], record.counts["requests"]))
             assertEquals(
-                listOf("FORESHADOWING", "prompt.story.v2"),
+                listOf("FORESHADOWING", StoryJob.prompt(config).name),
                 store.query("SELECT primary_role, prompt FROM story") { listOf(it.getString(1), it.getString(2)) }.single(),
             )
             val user = userText(net)
@@ -459,7 +459,7 @@ class StoriesTest {
             assertTrue(user.contains(StoryJob.GATE_RULE))
             val gate = Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject["GATE"]!!.jsonObject
             assertEquals(mapOf("kind" to "FIRST_OR_PILOT"), gate.mapValues { it.value.jsonPrimitive.content })
-            assertEquals(listOf("prompt.story.v2"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
+            assertEquals(listOf(StoryJob.prompt(config).name), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
         }
     }
 
@@ -610,7 +610,7 @@ class StoriesTest {
                 listOf(
                     story, "Estonia passes pay transparency law for large employers", "ESCALATION",
                     "ESCALATION: Estonia approves pay transparency law, 68 votes to 21", "sl-pay-transparency-laws",
-                    Utc.format(yesterday), ago(170), "3", "prompt.story.v2", "0",
+                    Utc.format(yesterday), ago(170), "3", StoryJob.prompt(config).name, "0",
                 ),
                 store.query(
                     "SELECT id, headline, primary_role, crawl, storyline_id, published_at, first_reported_at, version, prompt, unconfirmed FROM story",

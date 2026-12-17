@@ -332,12 +332,68 @@ class StoryJob(
                 .replace(ROLE_ANCHOR, "$ROLE_ANCHOR\n$GATE_RULE"),
         )
 
+        private const val OUTPUT_ANCHOR = "\nOUTPUT\n"
+
         /**
-         * The story prompt that goes with the gate's definition: v2 under the owner's definitions (U-10 and U-11),
-         * whose gate names a kind for every pass, and v1 under specification 1.0's. U-11's sixth kind needs no new
-         * story prompt: [GATE_RULE] sets a role for two kinds and leaves every other to the taxonomy.
+         * What the checks refuse, said to the writer before it writes (U-14). Each line stands for a check of
+         * [read] or of [Voice], and names the faults production's drafts were refused for: under `prompt.story.v2`
+         * 5 drafts in 27 passed, and the 22 refusals named a number or a name that is not in the sources (10), a
+         * length or a count (10), "will" (10) and an id or a group that is not offered (4). The checks themselves
+         * are unchanged. The two word lists are [Voice]'s own, so the passage cannot name fewer words than the
+         * check refuses; the prompt's digest is pinned, so a change to either list is seen as a change to a
+         * shipped prompt.
          */
-        fun prompt(config: EffectiveConfig): Prompt = if (config.gateDefinition().namesKinds) PROMPT_V2 else PROMPT
+        val CHECKS: String = listOf(
+            "CHECKS",
+            "A program reads your answer and refuses it if any of these is broken. Go through them before you answer.",
+            "1. Words, outside direct quotations. Never write: ${Voice.FORECAST_WORDS.joinToString(", ")}. For a step " +
+                "that is scheduled or announced, say who announced it and write \"is scheduled to\", \"is due to\" or " +
+                "\"plans to\", or the present tense with its date (\"takes effect on 1 March\"). For \"certain goods\" " +
+                "write \"some goods\". Never write: ${Voice.FORBIDDEN_WORDS.joinToString(", ")}. Write \"crisis\" only " +
+                "in a sentence that says an authority declared one. No exclamation marks.",
+            "2. Numbers. Every number in headline, deck, summary, cover_line, broadcast_script, crawl, world_line and " +
+                "key_figures must be written in SOURCES: digits, percentages, amounts, and numbers in words from two " +
+                "upward. Do not add, subtract, convert, round or count things yourself. A year, a day of a month, a " +
+                "clock time and an ordinal such as 12th are free. If you are not sure a number is in SOURCES, leave it out.",
+            "3. Names. In the summary, write the name of each person, organization and place the way SOURCES write it. " +
+                "Do not spell out an abbreviation that SOURCES only abbreviate, and do not join a name or an " +
+                "abbreviation to another word with a hyphen unless SOURCES do.",
+            "4. Lengths. headline: at most 90 characters; 12 words or fewer keeps it safe. crawl: at most 90 " +
+                "characters with its label; the label and 10 words or fewer keeps it safe. deck: at most 30 words. " +
+                "summary: 120 to 220 words. cover_line: at most 6 words. broadcast_script: 2 to 4 sentences and at " +
+                "most 70 words; write abbreviations there without full stops (\"US\", not \"U.S.\"), because a full " +
+                "stop before a capital letter is counted as the end of a sentence. key_figures: 2 to 4 (none when " +
+                "SOURCES give titles only), each with its attribution and the source_index of a SOURCE.",
+            "5. Lists. Each sector and each affected group is copied exactly from the taxonomy's lists; a sector is " +
+                "not a group. storyline.existing_id is an id from STORYLINES, or null. follows_from_story_id is an id " +
+                "from CANDIDATE_STORIES, or null: never a storyline's id, and never one you made up.",
+            "6. The quote. At most 14 words, copied letter for letter from the SOURCE whose source_index it gives, " +
+                "with its speaker; or null. A story with any sensitive flag true has cover_line null and quote null.",
+        ).joinToString("\n")
+
+        /**
+         * The story prompt with what the checks refuse written into it (U-14). It is [PROMPT_V2] with [CHECKS]
+         * placed before OUTPUT, and nothing else changed. Staging tries it first; production moves to it only on
+         * the owner's word (`pipeline.story_prompt`).
+         */
+        val PROMPT_V3 = Prompt(
+            id = "story", version = 3, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = PROMPT_V2.task.also { require(it.split(OUTPUT_ANCHOR).size == 2) { "The story prompt's OUTPUT heading must occur once." } }
+                .replace(OUTPUT_ANCHOR, "\n$CHECKS\n$OUTPUT_ANCHOR"),
+        )
+
+        /**
+         * The story prompt that goes with the gate's definition: v1 under specification 1.0's, and under the
+         * owner's definitions (U-10 onward), whose gate names a kind for every pass, the version that
+         * `pipeline.story_prompt` names: v2 where it names none, v3 where a profile has been moved to it (U-14).
+         * U-11's sixth kind needed no new story prompt: [GATE_RULE] sets a role for two kinds and leaves every
+         * other to the taxonomy.
+         */
+        fun prompt(config: EffectiveConfig): Prompt = when {
+            !config.gateDefinition().namesKinds -> PROMPT
+            config.storyPrompt() == "v3" -> PROMPT_V3
+            else -> PROMPT_V2
+        }
 
         /**
          * The kind the gate gave the cluster's newest passing verdict (U-10), or null when that verdict names none,
