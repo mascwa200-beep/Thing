@@ -693,6 +693,25 @@ The owner answered at about 21:00 UTC: "Raise the cap". The question had put one
   waiting. At four minutes a draft: 9 and 11, and the clock ends the run. The job takes up to about 29 minutes.
 - 404 tests, 7 rule breaks, the suite on an export. First live run: about 21:48 UTC.
 
+## The first run with 25 minutes, and the gate's first day
+
+Production's run of 20:04 to 20:53 UTC (engine `8c28007`).
+
+- **The time.** The record says 25 minutes. The writer had its five clusters in about 17 and stopped there.
+- **The main model answers again** (silent 15:40 to 18:55 UTC). Ten drafts, two passed: India's Supreme Court on
+  human rights commissions, and Windscribe leaving Canada. Three clusters held (Putin's order, US population
+  growth, the Russian strikes), two of them for form alone.
+- **The two writers after the day's fixes:** the main model 10 askings, 2 passed, none cut off, 17 minutes; the
+  fast model 12 askings, 6 passed, 5 cut off, 41 minutes with six minutes of the other's timeouts in them.
+- **A story that does not say where:** the Supreme Court story never says India. Its sources do not.
+- **Merges:** 14: 11 one event, 3 wrong (a Minnesota measles warning with Philadelphia's; share filings of
+  different companies, twice). In all 264: 247 one event, 8 wrong, 9 doubtful.
+- **Gate v4 in this run:** 9 of 99 (9.1%), 12 "not yet".
+- **The gate's first day** (16 Dec 21:09 to 17 Dec 21:09 UTC) is in `2026-12-17-gate-first-day.md`: v3 passed 23
+  of 632 news verdicts (3.6%), v4 57 of 757 (7.5%). Of the 80 passes 15 became stories, 16 joined one, 36 are
+  held as single sources, 7 held with a refused draft, 6 waiting. By my reading 61 of 74 clusters are right, 10
+  doubtful and 3 wrong.
+
 ## The writer's faults by kind (counted at 11:40 UTC from `model_call.note`)
 
 | | refused drafts | a length | "will" | another refused word | a number | a name |

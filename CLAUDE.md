@@ -438,23 +438,24 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Production** starts about every two hours: a run takes up to about 65 minutes (merge 8 to 10, gate
       15, stories 25 and the questions after) and the chain's 55-minute timer (the owner's) starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 236 of its first 250 merges are one event, 5 wrong, 9 doubtful; about 2,800 pairs wait.
+      pairs first: 247 of its first 264 merges are one event, 8 wrong, 9 doubtful; about 2,800 pairs wait.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
-      state (Ghana's producer prices with the United States'; an East Texas "PUC" with Colorado's). No tool
+      state or company (Ghana's producer prices with the United States'; a Minnesota measles warning with
+      Philadelphia's): 7 of the 8 wrong merges. No tool
       takes a merge apart yet. Staging cannot show the split rate (`split_check.py`; 41 of 100 before).
       **Staging's judge is `prompt.merge.v2`** (DEV-22), six pairs a request: golden 0.99/0.94, and 1.00/0.91
       at 114 of 176 on the live set. Live, 50 of its 60 merges are one event and 6 joined a state's report to
-      a round-up, which grew to 71 articles; 4 of the 18 lead-up sides it named are right. Not ready for
+      a round-up; 4 of the 18 lead-up sides it named are right. Not ready for
       production; a third prompt is the owner's call.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v2 ended in production at 8 of 53 drafts; v3 stands at 7 of 19 there and 6 of 25 on staging. A
+      apart: v2 ended in production at 8 of 53 drafts; v3 stands at 9 of 29 there and 6 of 25 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
-      `stories_per_run`; five until then)**, both read strictly. Production wrote nine new stories on 12-17 by
-      19:10 UTC, and none in the three runs where re-writes went first and took the whole time. From 15:40
-      the main model gave no answer within its minute, twice a run, and the fast model behind it wrote: 12
-      askings, 5 cut off at 16,000 tokens, 6 of its 7 finished drafts passed (the main model: 1 of 10 under
-      v3, before the day's fixes). ⚠️ The retry at low effort (`b754656`) took 14,108 tokens the one time it
+      `stories_per_run`; five until then)**, both read strictly. Production wrote eleven new stories on 12-17 by
+      21:00 UTC. From 15:40 to 18:55 the main model gave no answer and the fast model wrote: 12 askings, 5
+      cut off at 16,000 tokens, 6 passed, in 41 minutes. The main model answered again at 20:35: 10 askings,
+      2 passed, none cut off, in 17 minutes (lengths and refused words). ⚠️ A story from one country's
+      outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The retry at low effort (`b754656`) took 14,108 tokens the one time it
       ran: the fast model lists no effort levels, so it is a second asking, not less thinking.
       The faults under v3, by kind, are in the day's history.
     - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
@@ -462,13 +463,14 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`.
     - **§9.4's single-source hold** is the other narrow place. The owner chose "Ask those first" (U-15), and
       held acts now gain sources at every run. ⚠️ A held round-up draws its pairs to the front.
-    - **Next:** the report on production's gate verdicts of 12-16 21:09 to 12-17 21:09 UTC (v3 until about
-      07:40 on 12-17, then v4), due 12-17 21:30 UTC.
+    - **The gate's first day** (`docs/history/2026-12-17-gate-first-day.md`): v3 passed 3.6% of the news, v4
+      7.5%. Of 80 passes 15 became stories, 16 joined one, 36 are held as single sources. ⚠️ A cluster the
+      gate turns down cannot join a story, even where it reports the story's act.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
     - Still the owner's to settle: whether a round-up is the same event as a story
-      in it (the rule says no); the pass band (gate v4 passed 48 of 660 new clusters by 19:10 UTC on 12-17, 7.3%); how
+      in it (the rule says no); the pass band (gate v4: 7.5% on its first day); how
       many pairs the merge judge is asked a run; a golden set for the attach judge (120 joins read, none to a
       different event); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
     - After that: the story golden sets and P2.7.
@@ -516,7 +518,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   owner's four answers; the gate's labels are the owner's; a story is re-written when the act arrives (DEV-19);
   the lead-up guard and its review (DEV-20); production merges; four more answers (U-14); gate v4 in
   production; the second merge prompt on staging (DEV-22); the held acts' pairs first (U-15); "will" where
-  a speaker is named (U-16); production on story prompt v3 (U-17); the number check could not read "838MW"; the page text; answers cut off at the cap. Detail in
+  a speaker is named (U-16); production on story prompt v3 (U-17); the number check, the page text and cut-off answers; 25 minutes and eight clusters a run (U-18, U-19). Detail in
   `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3 (precision 0.93, recall 0.56), the cluster merge, the
   evidence prefilter and the not-yet story rule; a withdrawn model in the morning and a silent one at midday;
