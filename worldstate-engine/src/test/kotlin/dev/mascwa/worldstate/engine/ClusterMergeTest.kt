@@ -796,7 +796,7 @@ class ClusterMergeTest {
 
     @Test
     fun theMergeNumbersAreReadStrictly() {
-        assertEquals(MergeRules(), MergeRules.from(ConfigLoader.load("production")))
+        assertEquals(MergeRules(heldFirst = true), MergeRules.from(ConfigLoader.load("production")))
         assertEquals(0.6f, MergeRules.from(config("merge_floor" to JsonPrimitive(0.6))).floor, 1e-6f)
         for (bad in listOf("merge_floor" to JsonPrimitive(1.5), "merge_floor" to JsonPrimitive("high"), "merge_requests_per_run" to JsonPrimitive(0), "merge_tries" to JsonPrimitive(1.5))) {
             assertThrows(bad.toString(), ConfigError::class.java) { MergeRules.from(config(bad)) }
@@ -1107,8 +1107,9 @@ class ClusterMergeTest {
 
     // Staging has the switch first; production's profile gets it once staging's run is read (U-15).
     @Test
-    fun theHeldFirstSwitchIsReadStrictlyAndStagingHasItFirst() {
-        assertEquals(listOf(true, false), listOf("staging", "production").map { MergeRules.from(ConfigLoader.load(it)).heldFirst })
+    fun theHeldFirstSwitchIsReadStrictlyAndBothProfilesHaveIt() {
+        assertEquals(listOf(true, true), listOf("staging", "production").map { MergeRules.from(ConfigLoader.load(it)).heldFirst })
+        assertEquals(false, MergeRules.from(config()).heldFirst)
         assertThrows(ConfigError::class.java) { MergeRules.from(config("merge_held_first" to JsonPrimitive("yes"))) }
     }
 }
