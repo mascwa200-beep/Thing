@@ -54,6 +54,15 @@ class MergeSet(val name: String, val reviewed: Boolean, val cases: List<MergeCas
         const val MERGE_LIVE_V2 = "merge-live-v2"
         val BUNDLED_V2 = listOf(MERGE_V2, MERGE_LIVE_V2)
 
+        /**
+         * The third prompt's sets (U-20): the second prompt's pairs and labels, with the two pairs that are plainly
+         * a round-up and a story in it relabelled "one event" on the owner's word ("Same event", then "Relabel the
+         * two": p144 and L207). They were fixed on 2026-12-17, before that prompt was written, and no profile is
+         * scored by them until it is in the engine.
+         */
+        const val MERGE_V3 = "merge-v3"
+        const val MERGE_LIVE_V3 = "merge-live-v3"
+
         /** The sets that score [prompt]: a set's labels follow one version's rules, so each version has its own. */
         fun namesFor(prompt: Prompt): List<String> = if (ClusterMerge.namesLeadUp(prompt)) BUNDLED_V2 else BUNDLED
 

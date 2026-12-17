@@ -127,6 +127,28 @@ class GoldenMergeTest {
         assertTrue(sides.flatMap { it.headlines }.all { it.title.length < 300 && '\n' !in it.title && it.published.startsWith("2026-12-1") })
     }
 
+    // U-20: the owner ruled that a round-up of several stories is the same event as a story in it, and said of the
+    // two pairs that plainly are one: "Relabel the two". The third prompt's sets are the second's with those two rows
+    // changed, fixed before that prompt is written. Nothing else differs, and the second prompt's sets stand as they
+    // were: they score that prompt by the rule it states.
+    @Test
+    fun theThirdPromptsSetsAreTheSecondsWithTheOwnersTwoRows() {
+        for ((third, second, row) in listOf(Triple(MergeSet.MERGE_V3, MergeSet.MERGE_V2, "p144"), Triple(MergeSet.MERGE_LIVE_V3, MergeSet.MERGE_LIVE_V2, "L207"))) {
+            val new = MergeSet.bundled(third)!!
+            val old = MergeSet.bundled(second)!!
+            assertEquals(third, new.name)
+            fun questions(set: MergeSet) = set.cases.associate { it.id to ClusterMerge.inputOf(listOf(it.question)) }
+            assertEquals(questions(old), questions(new))
+            assertEquals(old.cases.map { it.id to it.leadUp }, new.cases.map { it.id to it.leadUp })
+            assertEquals("$third against $second", mapOf(row to true), new.reference.filter { (id, same) -> old.reference[id] != same })
+            assertEquals(false, old.reference[row])
+            assertFalse(new.reviewed)
+        }
+        assertEquals(listOf(110, 166), listOf(MergeSet.MERGE_V3, MergeSet.MERGE_LIVE_V3).map { name -> MergeSet.bundled(name)!!.cases.count { it.same } })
+        // The third prompt is not in the engine yet, so no profile runs these sets.
+        for (v in listOf("v1", "v2")) assertTrue(GoldenMergeJob.load(staging(v)).none { it.name == MergeSet.MERGE_V3 || it.name == MergeSet.MERGE_LIVE_V3 })
+    }
+
     // The run keeps the side the judge named beside its answer, and counts it against the pairs labelled with one.
     @Test
     fun underTheSecondPromptTheRunKeepsTheSideTheJudgeNamed() {
