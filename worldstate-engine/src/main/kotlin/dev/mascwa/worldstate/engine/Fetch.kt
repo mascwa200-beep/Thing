@@ -129,12 +129,34 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
                 Candidate(r.getString(1), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6),
                     wire = r.getString(7) != null, opinion = r.getInt(8) == 1)
             }
-            return rows.filter { !it.opinion }
+            return ranked(rows, max)
+        }
+
+        /**
+         * The same choice among the given articles, whichever clusters hold them: a re-written story reads the
+         * reports of the act, which may lie in several clusters attached to it ([StoryRewrite]).
+         */
+        fun chooseAmong(store: Store, articleIds: List<String>, max: Int): List<Candidate> {
+            if (articleIds.isEmpty()) return emptyList()
+            val rows = store.query(
+                """
+                SELECT a.id, a.url, a.outlet_domain, a.tier, a.published_at, a.title, a.wire_attribution, a.is_opinion
+                FROM source_article a WHERE a.id IN (${articleIds.joinToString(",") { "?" }})
+                """,
+                *articleIds.toTypedArray(),
+            ) { r ->
+                Candidate(r.getString(1), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6),
+                    wire = r.getString(7) != null, opinion = r.getInt(8) == 1)
+            }
+            return ranked(rows, max)
+        }
+
+        private fun ranked(rows: List<Candidate>, max: Int): List<Candidate> =
+            rows.filter { !it.opinion }
                 .sortedWith(compareBy<Candidate>({ TIER_ORDER.indexOf(it.tier).let { i -> if (i < 0) TIER_ORDER.size else i } }, { it.wire })
                     .thenByDescending { it.publishedAt.orEmpty() }.thenBy { it.id })
                 .distinctBy { it.outlet }
                 .take(max)
-        }
 
         val TIER_ORDER = listOf("PRIMARY", "TIER_1", "TIER_2", "TIER_3")
 

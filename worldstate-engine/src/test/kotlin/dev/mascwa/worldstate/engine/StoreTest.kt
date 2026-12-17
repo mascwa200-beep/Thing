@@ -62,6 +62,45 @@ class StoreTest {
         }
     }
 
+    // V11 (U-13): the step marks the stories that already rest on an act, which are those whose own cluster a gate
+    // that requires the act had passed. A story of an earlier gate gets no mark: it is due for a re-write when its
+    // act is reported. This is production's state on the day the step ships: one story of gate v3 among the first gate's.
+    @Test
+    fun theRewriteStepMarksTheStoriesThatAlreadyRestOnAnAct() {
+        Store.inMemory().use { store ->
+            Migrations.migrate(store, 10)
+            fun story(id: String, prompt: String, passed: Boolean = true) {
+                store.insertCluster("c-$id", "2026-12-16T09:00:00Z", "2026-12-16T10:00:00Z")
+                store.execute(
+                    "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                        "VALUES (?, '2026-12-16T11:00:00Z', 1, ?, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free')",
+                    "c-$id", passed, prompt,
+                )
+                store.execute(
+                    "INSERT INTO story (id, cluster_id, status, headline, deck, summary, broadcast_script, crawl, world_line, primary_role, " +
+                        "primary_system, breadth, depth, durability, magnitude, velocity, first_reported_at, published_at, updated_at, model, prompt) " +
+                        "VALUES (?, ?, 'LIVE', 'h', 'd', 's', 'b', 'c', 'w', 'ESCALATION', 'LABOR_ECONOMY', 1, 1, 1, 'RIPPLE', 'NOW', " +
+                        "'2026-12-16T09:00:00Z', '2026-12-16T12:00:00Z', '2026-12-16T13:00:00Z', 'm:free', 'prompt.story.v1')",
+                    id, "c-$id",
+                )
+            }
+            story("first", "prompt.gate.v1")
+            story("second", "prompt.gate.v2")
+            story("third", "prompt.gate.v3")
+            story("fourth", "prompt.gate.v4")
+            // A cluster such a gate read and rejected gave its story no pass to rest on.
+            story("rejected", "prompt.gate.v3", passed = false)
+            Migrations.migrate(store)
+            assertEquals(
+                listOf(Triple("fourth", "c-fourth", "2026-12-16T12:00:00Z"), Triple("third", "c-third", "2026-12-16T12:00:00Z")),
+                store.query("SELECT story_id, cluster_id, at FROM story_act ORDER BY 1") { Triple(it.getString(1), it.getString(2), it.getString(3)) },
+            )
+            // The step touches no story, and its down leaves them as they were.
+            Migrations.migrate(store, 10)
+            assertEquals(5L, store.long("SELECT COUNT(*) FROM story WHERE headline = 'h'"))
+        }
+    }
+
     @Test
     fun aFileFromANewerEngineIsRefusedNotTouched() {
         Store.inMemory().use { store ->

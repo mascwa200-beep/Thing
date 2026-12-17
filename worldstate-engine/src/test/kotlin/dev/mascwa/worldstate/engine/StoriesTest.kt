@@ -54,6 +54,7 @@ class StoriesTest {
         quote: JsonObject? = null,
         sensitive: Boolean = false,
         secondaryRole: String? = null,
+        headline: String = "Estonia passes pay transparency law for large employers",
     ): String = buildJsonObject {
         put("classification", buildJsonObject {
             put("primary_role", role); put("secondary_role", secondaryRole); put("role_reason", "It widens an existing trend.")
@@ -73,7 +74,7 @@ class StoriesTest {
             put("confidence", "HIGH")
         })
         put("text", buildJsonObject {
-            put("headline", "Estonia passes pay transparency law for large employers"); put("deck", deck); put("summary", summary)
+            put("headline", headline); put("deck", deck); put("summary", summary)
             put("cover_line", cover)
             put("broadcast_script", "Estonia's parliament has approved a pay transparency law. Companies with more than 250 employees must publish the gap between what they pay men and women. The first reports are due in March 2027.")
             put("crawl", crawl)
@@ -523,6 +524,332 @@ class StoriesTest {
             store.passed("c1", "TIER_1", "TIER_2")
             run(store, network(draft(secondaryRole = "TURNING_POINT")))
             assertEquals(listOf("ESCALATION", "TURNING_POINT"), roles(store))
+        }
+    }
+
+    // ── §9.3 step 4, PIP-07 (U-13): a story is re-written when the act arrives ─────────────────────────
+
+    private val yesterday = now.minus(Duration.ofHours(24))
+    private val leadHeadline = "Estonia to vote on pay transparency law on Thursday"
+
+    /**
+     * A story as production held them when the gate moved (U-12): written a day ago under the first gate, from a
+     * cluster of three Tier 2 outlets that reported a vote was coming. It rests on no act, because the first gate
+     * asked for none. Returns its id.
+     */
+    private fun Store.leadUpStory(cluster: String = "lead"): String {
+        val specOne = definition("spec-1.0")
+        insertCluster(cluster, ago(3000), ago(1500))
+        for (i in 0..2) {
+            val a = "$cluster-a$i"
+            insertArticle(a, "Estonia to vote on pay transparency law", "lead$i.example", ago(3000L - i))
+            execute("UPDATE source_article SET tier = 'TIER_2' WHERE id = ?", a)
+            insertMember(cluster, a, if (i == 0) "SEED" else "SIMILAR", ago(2990))
+        }
+        execute(
+            "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                "VALUES (?, ?, 3, 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free')",
+            cluster, ago(2900), GateJob.prompt(specOne).name,
+        )
+        val lead = StoryJob.read(
+            Json.parseToJsonElement(draft(role = "FORESHADOWING", crawl = "FORESHADOWING: Estonia to vote on pay transparency law", headline = leadHeadline)).jsonObject,
+            context(candidates = emptySet()),
+        ).value
+        StoryJob.save(this, specOne, cluster, StoryJob.members(this, cluster), lead, unconfirmed = false, big = true, limited = false, model = "m:free", now = yesterday, promptName = StoryJob.PROMPT.name)
+        return StoryJob.storyId(cluster)
+    }
+
+    private fun sources(store: Store) = store.query("SELECT source_article_id, is_independent FROM story_source ORDER BY 1") { it.getString(1) to it.getInt(2) }
+
+    @Test
+    fun aStoryWrittenBeforeTheActIsRewrittenFromTheReportsOfTheAct() {
+        migratedStore().use { store ->
+            val story = store.leadUpStory()
+            assertEquals("the first gate asked for no act, so the story rests on none", 0L, store.long("SELECT COUNT(*) FROM story_act"))
+            assertTrue("nothing has been reported since", StoryRewrite.due(store, config, now).isEmpty())
+            // The act is reported: a new cluster, which the gate now deployed passes and which joins the story.
+            store.passed("act", "TIER_1", "TIER_2")
+            StoryAttach.attach(store, "act", story, now)
+            assertEquals("attached, the story still says the vote is to come", leadHeadline, store.string("SELECT headline FROM story"))
+            assertEquals(listOf(story), StoryRewrite.due(store, config, now).map { it.storyId })
+            val net = network(draft())
+            val record = run(store, net)
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(listOf(1L, 1L, 1L), listOf(record.counts["rewrites_due"], record.counts["rewritten"], record.counts["requests"]))
+            // The same story, re-written. Its id, storyline and first publication stand; the text, the role and the
+            // date are the act's. Version 1 was written, 2 took the cluster in, 3 is the re-write.
+            assertEquals(
+                listOf(
+                    story, "Estonia passes pay transparency law for large employers", "ESCALATION",
+                    "ESCALATION: Estonia approves pay transparency law, 68 votes to 21", "sl-pay-transparency-laws",
+                    Utc.format(yesterday), ago(170), "3", "prompt.story.v2", "0",
+                ),
+                store.query(
+                    "SELECT id, headline, primary_role, crawl, storyline_id, published_at, first_reported_at, version, prompt, unconfirmed FROM story",
+                ) { r -> (1..10).map { r.getString(it) } }.single(),
+            )
+            // Its sources are the reports of the act. The outlets that reported only that a vote was coming no longer count.
+            assertEquals(listOf("act-a0" to 1, "act-a1" to 1), sources(store))
+            // And only the reports of the act were fetched for it.
+            assertEquals(listOf("act-a0", "act-a1"), store.query("SELECT article_id FROM source_fetch ORDER BY 1") { it.getString(1) })
+            // What it replaced is kept, text and sources.
+            val kept = store.query("SELECT version, reason, story, sources FROM story_revision WHERE story_id = ?", story) { r ->
+                Triple(r.getInt(1), r.getString(2), Json.parseToJsonElement(r.getString(3)).jsonObject to Json.parseToJsonElement(r.getString(4)).jsonArray)
+            }.single()
+            assertEquals(2 to StoryRewrite.REASON, kept.first to kept.second)
+            assertEquals(listOf(leadHeadline, "FORESHADOWING", "prompt.story.v1"), listOf("headline", "primary_role", "prompt").map { kept.third.first[it]!!.jsonPrimitive.content })
+            assertEquals(
+                listOf("act-a0", "act-a1", "lead-a0", "lead-a1", "lead-a2"),
+                kept.third.second.map { it.jsonObject["article_id"]!!.jsonPrimitive.content },
+            )
+            // DAT-05: the role changed, so a tag event says so, with the reports of the act as its evidence. The
+            // magnitude and the system did not change, and have none.
+            assertEquals(
+                listOf(listOf("primary_role", "FORESHADOWING", "ESCALATION", StoryRewrite.REASON, "[\"act-a0\",\"act-a1\"]", "ENGINE")),
+                store.query("SELECT field, old_value, new_value, reason, evidence, actor FROM tag_event WHERE story_id = ? ORDER BY id", story) { r -> (1..6).map { r.getString(it) } },
+            )
+            // It rests on the act now, so it is re-written once: nothing is due, and a later run asks for nothing.
+            assertEquals("act", store.string("SELECT cluster_id FROM story_act WHERE story_id = ?", story))
+            assertTrue(StoryRewrite.due(store, config, now).isEmpty())
+            assertEquals(JobStatus.SKIPPED, run(store, net).status)
+            assertEquals(1, net.calls.count { it.url == ModelClient.CHAT_URL })
+            // A later report of the act attaches as a source, as to any story.
+            store.passed("later", "TIER_2")
+            store.execute("UPDATE source_article SET outlet_domain = 'third.example' WHERE id = 'later-a0'")
+            StoryAttach.attach(store, "later", story, now)
+            assertEquals(listOf("act-a0" to 1, "act-a1" to 1, "later-a0" to 1), sources(store))
+            assertTrue(StoryRewrite.due(store, config, now).isEmpty())
+        }
+    }
+
+    // The reports of the act are what the story has not read: what joined after it was written. Independence is
+    // counted among them alone, across the story's clusters, so two clusters do not make one outlet two sources.
+    @Test
+    fun theReportsOfTheActAreWhatJoinedAfterTheStoryWasWritten() {
+        migratedStore().use { store ->
+            val story = store.leadUpStory()
+            store.passed("act", "TIER_2", "TIER_2")
+            // One article of that cluster had joined before the story was written, so the story had it to read.
+            store.execute("UPDATE cluster_member SET joined_at = ? WHERE source_article_id = 'act-a1'", ago(2000))
+            // A second cluster reports the act too. Its first article is from the outlet the first cluster already gave.
+            store.passed("act2", "TIER_2", "TIER_2")
+            assertEquals(
+                listOf("act-a0" to true, "act2-a0" to false, "act2-a1" to true),
+                StoryRewrite.reports(store, story, listOf("act", "act2")).map { it.member.articleId to it.member.independent },
+            )
+            // The cluster with most of the reports is the one whose gate verdict classes the re-write.
+            assertEquals("act2", StoryRewrite.mainCluster(store, listOf("act", "act2"), StoryRewrite.reports(store, story, listOf("act", "act2"))))
+        }
+    }
+
+    // §9.4 holds for a re-write as for a new story. A single Tier 3 report of the act re-writes nothing and asks no
+    // model; two Tier 3 outlets re-write it marked unconfirmed, whatever the story's earlier sources were.
+    @Test
+    fun aSingleTierThreeReportOfTheActRewritesNothing() {
+        migratedStore().use { store ->
+            val story = store.leadUpStory()
+            store.passed("act", "TIER_3")
+            StoryAttach.attach(store, "act", story, now)
+            val net = network(draft())
+            val record = run(store, net)
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(listOf(1L, null, 0L), listOf(record.counts["rewrites_due"], record.counts["rewritten"], record.counts["requests"]))
+            assertEquals(0, net.calls.size)
+            assertEquals(listOf(leadHeadline, "0"), store.query("SELECT headline, (SELECT COUNT(*) FROM story_revision) FROM story") { listOf(it.getString(1), it.getString(2)) }.single())
+            // A second outlet reports the act.
+            store.insertArticle("act-b", "Estonia approves pay transparency law", "second.example", ago(20))
+            store.execute("UPDATE source_article SET tier = 'TIER_3' WHERE id = 'act-b'")
+            store.insertMember("act", "act-b", "SIMILAR", ago(20))
+            assertEquals(1L, run(store, net).counts["rewritten"])
+            assertEquals(listOf("Estonia passes pay transparency law for large employers", "1"), store.query("SELECT headline, unconfirmed FROM story") { listOf(it.getString(1), it.getString(2)) }.single())
+        }
+    }
+
+    // A re-write the checks refuse twice leaves the story exactly as it was. It is tried at three runs, and then
+    // rests until a further report of the act arrives.
+    @Test
+    fun aRefusedRewriteLeavesTheStoryAndIsTriedThreeTimes() {
+        migratedStore().use { store ->
+            val story = store.leadUpStory()
+            store.passed("act", "TIER_1", "TIER_2")
+            StoryAttach.attach(store, "act", story, now)
+            val before = store.query("SELECT headline, summary, version, first_reported_at FROM story") { r -> (1..4).map { r.getString(it) } }.single()
+            val net = network(draft(deck = "Companies with more than 300 employees must publish their gender pay gap."))
+            for (n in 1..3) {
+                val record = run(store, net)
+                assertEquals(listOf(1L, 2L, null), listOf(record.counts["rewrites_refused"], record.counts["requests"], record.counts["rewritten"]))
+                assertEquals(n.toLong() to 2L, store.query("SELECT tries, reports FROM story_try WHERE story_id = ?", story) { it.getLong(1) to it.getLong(2) }.single())
+            }
+            assertTrue(store.string("SELECT reason FROM story_try")!!.contains("300"))
+            assertEquals(before, store.query("SELECT headline, summary, version, first_reported_at FROM story") { r -> (1..4).map { r.getString(it) } }.single())
+            assertEquals(listOf(0L, 0L, 0L), listOf("story_revision", "tag_event", "story_act").map { store.long("SELECT COUNT(*) FROM $it") })
+            assertEquals(5L, store.long("SELECT COUNT(*) FROM story_source"))
+            assertTrue("three tries and no fourth", StoryRewrite.due(store, config, now).isEmpty())
+            assertEquals(JobStatus.SKIPPED, run(store, net).status)
+            assertEquals(6, net.calls.count { it.url == ModelClient.CHAT_URL })
+            // A further report of the act is a reason to try once more.
+            store.insertArticle("act-more", "Estonia approves pay transparency law", "more.example", ago(10))
+            store.insertMember("act", "act-more", "SIMILAR", ago(10))
+            assertEquals(listOf(story), StoryRewrite.due(store, config, now).map { it.storyId })
+        }
+    }
+
+    // A story the deployed gate's own pass produced rests on the act from the start. And where the deployed gate
+    // does not require the act, a lead-up is a story in its own right and nothing is re-written.
+    @Test
+    fun onlyAStoryWrittenBeforeAGateThatRequiresTheActIsDue() {
+        migratedStore().use { store ->
+            store.passed("c0", "TIER_1")
+            assertEquals(1L, run(store, network(draft())).counts["written"])
+            assertEquals("c0", store.string("SELECT cluster_id FROM story_act"))
+            store.passed("c1", "TIER_2", "TIER_2")
+            StoryAttach.attach(store, "c1", StoryJob.storyId("c0"), now)
+            assertTrue(StoryRewrite.due(store, config, now).isEmpty())
+        }
+        migratedStore().use { store ->
+            val story = store.leadUpStory()
+            store.passed("act", "TIER_1", "TIER_2")
+            StoryAttach.attach(store, "act", story, now)
+            assertEquals(listOf(GateJob.PROMPT_V3.name, GateJob.PROMPT_V4.name), StoryRewrite.actPrompts())
+            assertTrue(StoryRewrite.due(store, definition("spec-1.0"), now).isEmpty())
+            assertTrue(StoryRewrite.due(store, definition("u10"), now).isEmpty())
+            assertEquals(listOf(story), StoryRewrite.due(store, config, now).map { it.storyId })
+            // A cluster of the story that only an earlier gate passed is no report of the act.
+            store.execute("UPDATE gate_verdict SET prompt = ? WHERE cluster_id = 'act'", GateJob.PROMPT.name)
+            assertTrue(StoryRewrite.due(store, config, now).isEmpty())
+        }
+    }
+
+    // A re-written story is dated from the first report of the act. When that lies outside the ticker's window the
+    // re-write would never be seen, so the story is left as it is.
+    @Test
+    fun anActOutsideTheTickersWindowRewritesNothing() {
+        migratedStore().use { store ->
+            val story = store.leadUpStory()
+            store.passed("act", "TIER_1", "TIER_2")
+            StoryAttach.attach(store, "act", story, now)
+            assertEquals(1, StoryRewrite.due(store, config, now).size)
+            val window = config.double("ticker", "window_hours").toLong()
+            // The same reports, read four days on: the cluster's pass stands, and its first report is out of the window.
+            val later = now.plus(Duration.ofHours(window + 24))
+            assertTrue(StoryRewrite.due(store, config, later).isEmpty())
+            // One report inside the window does not date the story: the first report does.
+            store.insertArticle("act-late", "Estonia approves pay transparency law", "late.example", later.minus(Duration.ofHours(1)).toString())
+            store.insertMember("act", "act-late", "SIMILAR", later.minus(Duration.ofHours(1)).toString())
+            assertTrue(StoryRewrite.due(store, config, later).isEmpty())
+        }
+    }
+
+    // A run re-writes two stories at most, those with the newest reports first, and takes up the rest at the next.
+    @Test
+    fun aRunRewritesTwoStoriesAtMost() {
+        migratedStore().use { store ->
+            val stories = listOf("l1", "l2", "l3").map { store.leadUpStory(it) }
+            listOf("x1", "x2", "x3").forEachIndexed { i, act ->
+                store.passed(act, "TIER_1", "TIER_2")
+                // x3's reports are the newest, then x2's.
+                store.execute("UPDATE source_article SET published_at = ? WHERE id LIKE ?", ago(100L - 10 * i), "$act-a%")
+                StoryAttach.attach(store, act, stories[i], now)
+            }
+            assertEquals(listOf(stories[2], stories[1], stories[0]), StoryRewrite.due(store, config, now).map { it.storyId })
+            val net = network(draft())
+            val first = run(store, net)
+            assertEquals(listOf(3L, 2L), listOf(first.counts["rewrites_due"], first.counts["rewritten"]))
+            assertEquals(listOf(stories[0]), StoryRewrite.due(store, config, now).map { it.storyId })
+            assertEquals(listOf(1L, 1L), run(store, net).let { listOf(it.counts["rewrites_due"], it.counts["rewritten"]) })
+            assertEquals(3L, store.long("SELECT COUNT(*) FROM story_act"))
+        }
+    }
+
+    // ── DEV-19 (U-13): a fault of form does not lose a story ───────────────────────────────────────────
+
+    // On §14.13's retry a fault in a part §9.7 calls optional costs the part, not the story. A first draft is
+    // refused with the fault listed, so that the retry can mend it.
+    @Test
+    fun onTheRetryAFaultyQuoteOrCoverLineIsDroppedAndTheStoryPublishes() {
+        val long = buildJsonObject {
+            put("text", "The law requires companies with more than 250 employees to publish the gap between what they pay men and women")
+            put("speaker", "the text of the law"); put("outlet", "wire.example"); put("source_index", 1)
+        }
+        val d = draft(quote = long, cover = "Pay gaps at big companies now go public")
+        val first = errors(d)
+        assertEquals(listOf("cover_line is over 6 words.", "quote is over 14 words."), first)
+        val retry = StoryJob.read(Json.parseToJsonElement(d).jsonObject, context(), dropOptional = true)
+        assertTrue(retry.errors.toString(), retry.passed)
+        assertEquals(listOf(null, null), listOf(retry.value.quote, retry.value.coverLine))
+        // Sound ones are kept on the retry.
+        val real = buildJsonObject { put("text", "the rules add costs"); put("speaker", "Employers groups"); put("outlet", "wire.example"); put("source_index", 1) }
+        val kept = StoryJob.read(Json.parseToJsonElement(draft(quote = real)).jsonObject, context(), dropOptional = true).value
+        assertEquals("the rules add costs" to "Pay gaps go public", kept.quote!!["text"]!!.jsonPrimitive.content to kept.coverLine)
+        // A sensitive story has neither (§18.1): on the retry both go, and the story stands.
+        val sensitive = StoryJob.read(Json.parseToJsonElement(draft(sensitive = true, quote = real)).jsonObject, context(), dropOptional = true)
+        assertTrue(sensitive.errors.toString(), sensitive.passed)
+        assertEquals(listOf(null, null), listOf(sensitive.value.quote, sensitive.value.coverLine))
+        // A fault of fact is refused on the retry as on the first draft: nothing but an optional part is dropped.
+        val fact = draft(quote = long, deck = "Companies with more than 300 employees must publish their gender pay gap.")
+        assertTrue(StoryJob.read(Json.parseToJsonElement(fact).jsonObject, context(), dropOptional = true).errors.single().contains("300"))
+        // End to end: the model sends the same faulty draft twice, and the story is written without the two parts.
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            val record = run(store, network(d))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            assertEquals(listOf(1L, 2L, 0L), listOf(record.counts["written"], record.counts["requests"], record.counts["held"]))
+            assertEquals(listOf(null, null), store.query("SELECT quote, cover_line FROM story") { listOf(it.getString(1), it.getString(2)) }.single())
+        }
+    }
+
+    // A draft refused twice for form alone is held, as §14.13 says, and tried again at the next three runs without
+    // waiting for its cluster to grow. A hold for any other fault waits for the cluster to grow, as before.
+    @Test
+    fun aDraftRefusedForFormAloneIsTriedAgainAtLaterRuns() {
+        val long = draft(crawl = "ESCALATION: Estonia approves a pay transparency law for large employers by 68 votes to 21 on Thursday")
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            val net = network(long)
+            val first = run(store, net)
+            assertEquals(listOf(1L, 2L), listOf(first.counts["held"], first.counts["requests"]))
+            assertEquals("Refused twice: crawl is 101 characters; the limit is 90.", store.string("SELECT reason FROM review_task WHERE status = 'OPEN'"))
+            assertEquals(1L, store.long("SELECT COUNT(*) FROM review_form f JOIN review_task t ON t.id = f.task_id WHERE t.status = 'OPEN' AND t.kind = 'HOLD'"))
+            assertEquals("it has not grown, and it waits again", listOf("c1"), StoryJob.waiting(store, config, now))
+            repeat(StoryJob.FORM_RETRIES) { run(store, net) }
+            assertEquals(4L, store.long("SELECT COUNT(*) FROM review_form"))
+            assertEquals(listOf(1L, 3L), listOf("OPEN", "RESOLVED").map { store.long("SELECT COUNT(*) FROM review_task WHERE status = ?", it) })
+            assertTrue("three more tries and no fourth", StoryJob.waiting(store, config, now).isEmpty())
+            assertEquals(JobStatus.SKIPPED, run(store, net).status)
+            assertEquals(8, net.calls.count { it.url == ModelClient.CHAT_URL })
+        }
+        // A sound draft at a later run is written, and the hold is resolved.
+        modelCalls = 0
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            val net = network(long, long, draft())
+            assertEquals(1L, run(store, net).counts["held"])
+            assertEquals(1L, run(store, net).counts["written"])
+            assertEquals(listOf(1L, 0L), listOf(store.long("SELECT COUNT(*) FROM story"), store.long("SELECT COUNT(*) FROM review_task WHERE status = 'OPEN'")))
+        }
+        // A later refusal for a fault of fact ends the retries: the hold that is open is no longer one of form.
+        modelCalls = 0
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            val net = network(long, long, draft(deck = "Companies with more than 300 employees must publish their gender pay gap."))
+            assertEquals(1L, run(store, net).counts["held"])
+            assertEquals(listOf("c1"), StoryJob.waiting(store, config, now))
+            assertEquals(1L, run(store, net).counts["held"])
+            assertEquals(1L, store.long("SELECT COUNT(*) FROM review_form"))
+            assertTrue(StoryJob.waiting(store, config, now).isEmpty())
+        }
+        // A fault of fact is not a fault of form, alone or beside one: the hold waits for the cluster to grow.
+        for (bad in listOf(
+            draft(deck = "Companies with more than 300 employees must publish their gender pay gap."),
+            draft(crawl = "ESCALATION: Estonia approves a pay transparency law for large employers by 68 votes to 21 on Thursday", deck = "Companies with more than 300 employees must publish their gender pay gap."),
+        )) {
+            modelCalls = 0
+            migratedStore().use { store ->
+                store.passed("c1", "TIER_1", "TIER_2")
+                assertEquals(1L, run(store, network(bad)).counts["held"])
+                assertEquals(0L, store.long("SELECT COUNT(*) FROM review_form"))
+                assertTrue(StoryJob.waiting(store, config, now).isEmpty())
+            }
         }
     }
 }
