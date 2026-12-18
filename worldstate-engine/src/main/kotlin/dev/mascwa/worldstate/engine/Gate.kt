@@ -434,12 +434,23 @@ class GateJob(private val http: Transport, private val key: String?, private val
          * rate, a county's zoning rules for data centres and new signs in a sign language. The owner was asked
          * whether an act of a state, county or city should pass only when it matters beyond that place, with
          * the note that a state's constitutional amendment would still pass and that a county's zoning rule or
-         * a state's monthly jobless rate would not, and answered: "Only with wider reach". The passage is that
-         * rule and those examples.
+         * a state's monthly jobless rate would not, and answered: "Only with wider reach".
          *
-         * It is a candidate (DEV-18): staging scores it, and no profile gates by it until its scores are read.
+         * The passage as first written put a figure for one such place under the same rule. Two golden rows are
+         * such figures and pass today (a city's unemployment rate that a report finds, which the owner had passed
+         * by name, and a region's count of measles cases), so the owner was asked whether they should stop
+         * passing, and answered: "Keep both passing". So the rule is on acts. A figure for one place is judged as
+         * any figure is, and of such figures only the routine release the owner saw with the first question (a
+         * state's monthly unemployment rate) is turned down by name.
+         *
+         * **Corrected once, on 2026-12-18, before it was ever asked anything.** The first wording was in the
+         * engine for about an hour. No profile named "u21" and staging did not score it, so no model call and no
+         * golden answer exists under this prompt's name for that wording, in either state file. Its first
+         * asking is of the text below, and from then on:
          *
          * ⚠️ A shipped prompt version never changes: a change to this text is a new version.
+         *
+         * It is a candidate (DEV-18): staging scores it, and no profile gates by it until its scores are read.
          */
         val PROMPT_V5 = Prompt(
             id = "gate", version = 5, tier = Tier.FAST, maxTokens = 6000, reasoning = "low",
@@ -480,10 +491,11 @@ class GateJob(private val http: Transport, private val key: String?, private val
                   market move does not pass because it has a figure. Anecdotes are not world-changing.
                 - VALIDATED_FINDING: a peer-reviewed or replicated result with broad consequences. Modelled
                   estimates and single unreviewed studies are not validated findings.
-                An act of one state, province, county or city (a law, a rule, an order, a budget), and a
-                figure for one such place, is world-changing only when it matters beyond that place. A
-                state's constitutional amendment does. A county's zoning rule and a state's monthly
-                unemployment rate do not. This holds under every kind.
+                An act of one state, province, county or city (a law, a rule, an order, a budget) is
+                world-changing only when it matters beyond that place. A state's constitutional amendment
+                does. A county's zoning rule does not. This holds under every kind. A figure for one such
+                place is judged as MEASURED_TREND says: it passes when the figure itself shows the shift,
+                and a routine release, such as a state's monthly unemployment rate, does not.
                 A cluster whose main news is none of these kinds is not world-changing. Never world-changing:
                 celebrity and entertainment gossip; sports; routine crime; routine market moves; rumors.
                 Mark opinion pieces is_opinion; they never pass.

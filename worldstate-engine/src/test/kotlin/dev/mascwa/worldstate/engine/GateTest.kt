@@ -373,19 +373,26 @@ class GateTest {
                 "prompt.gate.v2" to "2ae7cc11c192209f4472e018db3b508db3079b4576dae72ba636a61f0742bb18",
                 "prompt.gate.v3" to "fc511ee1bebf43dd34e88cf08fcb70235d2de3fccc69a6df2cf49a8647528d01",
                 "prompt.gate.v4" to "2866819d7fa8072fa4618cf2c5aa788bdb8601ee57022882a6115e703ac8100f",
-                "prompt.gate.v5" to "0a46055ee3f260fa6b5ebe288366e620816bda49ba0e1d0d39a768d3b66a1c64",
+                "prompt.gate.v5" to "bd9ef0a67279701c000a60135740d28a0cc6945eee21bc8256d662afd3ea8916",
             ),
             listOf(GateJob.PROMPT, GateJob.PROMPT_V2, GateJob.PROMPT_V3, GateJob.PROMPT_V4, GateJob.PROMPT_V5).map { it.name to digest(it) },
         )
-        // Gate v5 is v4 with one passage added and nothing else changed (U-21): the owner's ruling that an act or a
-        // figure of one state, province, county or city passes only when it matters beyond that place, with the two
-        // examples the owner was given. Taken out again, what is left is v4, word for word.
-        val wider = " An act of one state, province, county or city (a law, a rule, an order, a budget), and a figure for " +
-            "one such place, is world-changing only when it matters beyond that place. A state's constitutional " +
-            "amendment does. A county's zoning rule and a state's monthly unemployment rate do not. This holds under " +
-            "every kind."
+        // Gate v5 is v4 with one passage added and nothing else changed (U-21): the owner's ruling that an act of one
+        // state, province, county or city passes only when it matters beyond that place, with the examples the owner
+        // was given. A figure for one place stays under MEASURED_TREND, because the owner kept two such figures
+        // passing; only the routine release is named as failing. Taken out again, what is left is v4, word for word.
+        // The passage was corrected once, before the prompt had been asked anything (DEV-25); the digest above is the
+        // corrected text's, and the first wording's began 0a46055e.
+        val wider = " An act of one state, province, county or city (a law, a rule, an order, a budget) is " +
+            "world-changing only when it matters beyond that place. A state's constitutional amendment does. A " +
+            "county's zoning rule does not. This holds under every kind. A figure for one such place is judged as " +
+            "MEASURED_TREND says: it passes when the figure itself shows the shift, and a routine release, such as a " +
+            "state's monthly unemployment rate, does not."
         fun flat5(text: String) = text.split(Regex("\\s+")).joinToString(" ")
         assertTrue(wider in flat5(GateJob.PROMPT_V5.task))
+        // The rule is on acts: nowhere does the text say that a figure has to matter beyond its place.
+        assertFalse("figure for one such place, is world-changing only" in flat5(GateJob.PROMPT_V5.task))
+        assertEquals(1, Regex("beyond that place").findAll(flat5(GateJob.PROMPT_V5.task)).count())
         assertEquals(flat5(GateJob.PROMPT_V4.task), flat5(GateJob.PROMPT_V5.task).replace(wider, ""))
         assertEquals(
             listOf(GateJob.PROMPT_V4.tier, GateJob.PROMPT_V4.maxTokens, GateJob.PROMPT_V4.reasoning),

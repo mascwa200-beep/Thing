@@ -121,6 +121,42 @@ class GoldenTest {
         assertTrue(first.cases.map { it.id }.intersect(set.cases.map { it.id }.toSet()).isEmpty())
     }
 
+    // U-21 (2026-12-18). The owner ruled that an act of one state, county or city passes only when it matters beyond
+    // that place, and was then asked whether two rows that are figures for one place should stop passing: a city's
+    // unemployment rate that a report finds (row 083 of the first set, the owner's own pass of 16 Dec) and a region's
+    // count of measles cases (row 60 of the second set, the two labelers' close call). The answer: "Keep both
+    // passing". Both rows are the owner's from here on, in whichever set they stand, and change only on the owner's
+    // word. No label in either set was changed for the ruling: the counts in the two tests above still hold.
+    @Test
+    fun theTwoFiguresForOnePlaceTheOwnerKeptStillPass() {
+        val sets = GoldenGateJob.load().associateBy { it.name }
+        val city = sets.getValue("gate-v1").cases[82]
+        val region = sets.getValue("gate-fresh-v1").cases[59]
+        assertEquals(
+            listOf("769fc498-ce0f-44cf-b327-b316c4f4d8b5", "8d3fca00-8701-4fe8-88f3-8d694bd69a2c"),
+            listOf(city.id, region.id),
+        )
+        assertTrue(city.articles.single().title!!.startsWith("NYC Black Unemployment Rate Reaches 7.3%"))
+        assertTrue(region.articles.single().title!!.startsWith("Finger Lakes measles cases reach 294"))
+        for (row in listOf(city, region)) {
+            assertTrue(row.worldChanging)
+            assertEquals(ConsequenceKind.MEASURED_TREND, row.kind)
+        }
+    }
+
+    // DEV-18, DEV-25: gate v5 (U-21) is a candidate. Staging scores it on both sets, after the deployed gate and the
+    // one before it, and neither real profile gates by it: that waits until its scores are read and reported.
+    // Production runs no golden set, so there the candidate is asked nothing at all.
+    @Test
+    fun stagingScoresTheCandidateGateAndNoProfileGatesByIt() {
+        val staging = ConfigLoader.load("staging")
+        val production = ConfigLoader.load("production")
+        assertEquals(listOf(GateDefinition.U12, GateDefinition.U11, GateDefinition.U21), GoldenGateJob.definitions(staging))
+        assertEquals(listOf(GateDefinition.U12), GoldenGateJob.definitions(production))
+        assertEquals(listOf(GateDefinition.U12, GateDefinition.U12), listOf(staging.gateDefinition(), production.gateDefinition()))
+        assertEquals(listOf(true, false), listOf(GoldenGateJob.enabled(staging), GoldenGateJob.enabled(production)))
+    }
+
     @Test
     fun aMalformedSetIsRefusedRatherThanTrimmed() {
         fun doc(cases: String, reviewed: String = "false") = """{"set":"s","reviewed":$reviewed,"cases":[$cases]}"""
@@ -354,9 +390,10 @@ class GoldenTest {
             assertEquals("prompt.gate.v3", GateJob.prompt(cfg).name)
             assertEquals(0L, store.long("SELECT COUNT(*) FROM gate_verdict"))
         }
-        // As configured since U-14: staging gates by v4 and scores v3 beside it, and production runs no golden set.
+        // As configured: staging gates by v4 and scores v3 beside it (U-14) and, since U-21, the candidate v5 after
+        // them ([stagingScoresTheCandidateGateAndNoProfileGatesByIt]). Production runs no golden set.
         val staging = ConfigLoader.load("staging")
-        assertEquals(listOf(GateDefinition.U12, GateDefinition.U11), GoldenGateJob.definitions(staging))
+        assertEquals(listOf(GateDefinition.U12, GateDefinition.U11), GoldenGateJob.definitions(staging).take(2))
         assertFalse(GoldenGateJob.enabled(ConfigLoader.load("production")))
     }
 
