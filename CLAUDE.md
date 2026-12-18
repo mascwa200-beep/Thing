@@ -398,7 +398,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     (`pipeline.attach_asks_per_run`). An unusable answer settles nothing. Read each run's joins by headline.
   - **A number and a name are read however they are written.** "838MW" is 838, "$920m" is 920 million and "four
     hundred seventy" is 470, in the sources and in a draft; "G20" is a name. A hyphen between words is read as a
-    space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US" and "Dec. 23" is a date; "EU" from "European Union" is still refused.
+    space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
@@ -406,7 +406,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     `world-state.yml@claude/world-state` with `environment: production`, publishes to `world-state` and
     keeps its state on `world-state-data`.
     - Its `next` job waits on the `world-state-hourly2` environment's 55-minute timer, then dispatches the
-      workflow again. A manual dispatch starts the chain. Running since 2026-12-13 21:29 UTC.
+      workflow again. A manual dispatch starts the chain. 
     - ⚠️ GitHub's `schedule:` fires rarely and late for this repo (twice by 12-17), so the cron is only a
       backstop. A scheduled run that starts while the chain waits takes the chain over, so production can
       start sooner than 55 minutes after its last run, and before staging has finished a push.
@@ -428,31 +428,29 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
     - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): v3 0.80/0.55 on the owner's 200 and
-      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording had those rows in view) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64 (recall under its target), losing two plants in one place. A golden
+      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording had those rows in view) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64 (recall under its target), losing two plants in one place; v6 so far 0.86/0.35 on 70 fresh. ⚠️ Three or four rows in a hundred change between askings. A golden
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. Of the account's 1,000 free requests a day
-      production's ceiling is 600 and staging's 400 (a test holds the sum). ⚠️ Past its ceiling a run does no
+      production's ceiling is 600 and staging's 400 . ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC; staging's golden sets use its 400 by midday.
     - **Production** starts about every 105 minutes: a run takes about 48 (merge 6 to 10, gate 11 to 15,
       stories 25) and the chain's 55-minute timer (the owner's) starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 369 of its first 391 merges are one event, 8 wrong, 14 doubtful; about 2,950 pairs wait.
+      pairs first: 394 of its first 416 merges are one event, 8 wrong, 14 doubtful; about 3,000 pairs wait.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
-      state or company (Ghana's producer prices with the United States'): 7 of the 8 wrong merges. No tool
-      takes a merge apart yet. 
+      state or company (Ghana's producer prices with the United States'): 7 of the 8 wrong merges.  
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       **staging's judge is `prompt.merge.v3`** (DEV-24, since 12-18): v2 with that ruling and a narrower
-      lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 83 of 92 one event and 4 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
+      lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 98 of 107 one event and 4 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
       Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ A cluster whose headlines name nothing cannot join a story (a second Nigeria grid story, 12-18).
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v3 stands at 26 of 104 there and 6 of 25 on staging. A
+      apart: v3 stands at 28 of 114 there and 6 of 25 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
-      `stories_per_run`; five until then)**, both read strictly. The main model passed 11 of 33 drafts on the evening of 12-17 and 6 of 43 in the first three runs of 12-18. A script refused for its sentences is told how it was read ("U.S." counts as an end).
-      **Staging's writer is the fast model, on trial since 12-18** (`staging.json`
-      `models.main`; four runs: 10 of 28 passed, 13 cut off); production's models move only on what that shows. ⚠️ A story from one country's
+      `stories_per_run`; five until then)**, both read strictly. The main model passed 11 of 33 drafts on the evening of 12-17 and 8 of 53 in the first four runs of 12-18. A script refused for its sentences is told how it was read ("U.S." counts as an end).
+      **The fast model was tried as staging's writer on 12-18 and dropped:** 19 of its 37 askings were cut off at the cap. ⚠️ A story from one country's
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
     - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,

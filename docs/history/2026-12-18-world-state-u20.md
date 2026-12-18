@@ -339,8 +339,58 @@ Staging's fourth run (`b73b889`, 04:15 to 05:42 UTC; 48 requests, 229 of the day
 - **The trial writer:** 9 askings, 2 passed, 5 cut off, 2 refused. Over four runs: 28 askings, 10 passed, 13
   cut off at the cap, 5 refused.
 
+## Gate v6's first scores (read at 07:00 UTC)
+
+Staging's fifth run (`b41343b`, 05:42 to 07:00 UTC; 39 requests, 268 of the day's 400 used) put gate v6 to the
+fresh set. Two of its ten requests came back empty and one unusable, so 70 of the 96 clusters are answered, and
+none of the owner's 200.
+
+| On those 70 clusters | Gate v4 | Gate v5 | Gate v6 |
+|---|---|---|---|
+| Passed, and rightly | 9, 8 | 9, 9 | 7, 6 |
+| Precision, recall | 0.89, 0.47 | 1.00, 0.53 | 0.86, 0.35 |
+
+- **Where v6 differs.** It loses "Kyrgyzstan's central bank introduces new Islamic banking rules" as "a national
+  regulatory change with no indicated effect beyond Kyrgyzstan": the passage's "beyond that place", read of a
+  country. It loses "G20 summit text drops climate change, Ukraine war in historic shift" as "a statement, not
+  a binding treaty", passes again the business commentary v5 had dropped, and loses the row v5 had gained.
+  The measles count (row 60) fails under all three; rows 72 and 86 are not answered yet.
+- **What this says about the instrument.** Between two askings that differ by one passage, three or four rows
+  in a hundred change for reasons that have nothing to do with the passage. With 28 right passes among the 96,
+  that moves recall by about a tenth. The sets do show what a passage breaks (a plant under v5, a national rule
+  under v6). They cannot show whether it does what U-21 asks, because they hold almost no act of a state or a
+  county.
+- **What gate v4 does meanwhile.** Production published "Ohio Governor Signs Drag Performance Ban Into Law" at
+  05:21 UTC, and staging "Oregon unemployment rate falls to 4.7% in November".
+- **Put to the owner:** two blind labelers for a set of about 60 live clusters whose main news is an act or a
+  figure of one state, province, county or city, labelled from the owner's two answers, so that v4, v5 and v6
+  can be scored on the rule itself.
+
+## The fifth runs, the end of the writer trial, and an outlet's name
+
+- **Staging (third merge prompt):** 15 merges, all one event, with two lead-up sides, both right (the Bank of
+  Japan "set for" its rise; Texas officials "weigh" what the regulator then did). Under it so far: 107 merges,
+  98 one event, 5 doubtful, 4 wrong; of five lead-up sides named in live merges, three were right and two were
+  refused by the guard.
+- **The writer trial is over (`4340118`).** In its fifth run the fast model was asked 9 times: 1 passed, 6 were
+  cut off. Over five runs: 37 askings, 11 passed, 7 refused, 19 cut off at the 16,000-token cap. The owner's main
+  model has not been cut off once in production. Staging writes with the main model again.
+- **Production's run of 04:55 UTC** (the first with the guard on re-writes; 30 requests, 139 of the day's 600
+  used): 25 merges, all one event (416 in all: 394 one event, 8 wrong, 14 doubtful); the gate passed 14 of 90;
+  2 new stories from 10 askings (98 stories; 28 passed of 114 answered under story prompt v3). No re-write was
+  due.
+- **Its refused drafts.** Two drafts of one cluster were refused for "european, kyrgyz, asia": another form of
+  a name the sources hold, which is still refused. A rule on the beginnings of words would also ground Niger by
+  "Nigerian" and India by "Indiana"; a table of places and their adjectives would be exact, and is not built.
+  One draft was refused for "euronews".
+- **An outlet's name (`5aa3276`).** An outlet is in SOURCES by its address, which is how the writer is shown
+  it, but the check looked in the titles and texts alone. The addresses now ground names, and no number: the
+  outlet "24.kg" does not make 24 a number of the sources. That half of the test was asleep at first
+  ("france24.com" holds no number the check reads), and was made to fail before it was trusted.
+- 414 tests, 3 rule breaks.
+
 ## Numbers
 
-- Engine tests: 413. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
+- Engine tests: 414. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
   (gate v5), 8 (its corrected passage), 11 (the two reading faults), 4 (the script refusal and the date), 4 (the
-  guard on re-writes) and 8 (gate v6 and the accents). Since U-13: 242.
+  guard on re-writes), 8 (gate v6 and the accents) and 3 (the trial's end and the outlet's name). Since U-13: 245.
