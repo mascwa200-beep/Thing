@@ -609,6 +609,27 @@ job OK. Each cron run started while a run's timer waited and took the chain over
   moving the limit itself; the suite on an export of the commit.
 - **Not known yet:** whether retries now land inside the limit. That is read from the next day's drafts.
 
+## Production's first run on the two fixes (22:18 to 22:37 UTC, read at 22:45)
+
+- Every job OK; the state file passes its integrity and foreign-key checks; 430 of the day's 600 requests.
+- **The life-expectancy cluster joined its story** with no model request, as the dry run had it: the story is at
+  version 2 with 170 sources and is no longer "Unconfirmed".
+- The run's three other joins were the judge's, and each is the same event by its headline: a report that the
+  Duterte trial ended with a removal order, onto the story of her conviction; "EU and India sign trade deal to
+  remove tariffs on most EU goods", onto the India–EU story; the State Department's sanctions on Iran's oil
+  trade, onto the story of the day's Iran sanctions.
+- No story was written: one cluster reached the writer and both drafts were refused, the second for the one
+  word "certain" in "accounts for certain fuel expenses". No summary was over its limit, so the new refusal
+  wording has not been used yet.
+- **"certain" as "some".** The house voice lists "certain" among the forecast words, and the check refuses it
+  wherever it stands. In production it has been named in nine refusals, and in all nine it means "some":
+  "certain federal grants", "certain cases", "certain circumstances", "certain health costs", "certain
+  sanctions" (three times) and "certain fuel expenses". The prompt already tells the writer to write "some"
+  there. Reading the word by its sense would be a change to a check, and the checks change only on the
+  owner's word (U-14, U-16), so this is put to the owner and nothing is changed.
+- Staging's two runs of the evening (`a3bf796`, `2542e3f`) both ended without a failed job; the second met
+  the day's ceiling of 400 requests and did no model work, as expected.
+
 ## Numbers
 
 - Engine tests: 417. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4

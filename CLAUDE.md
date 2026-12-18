@@ -462,7 +462,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - Still the owner's to settle: the pass band (gate v4: 7.5% on its first day); how
+    - Still the owner's to settle: "certain" as "some"; the pass band (v4: 7.5%); how
       many pairs the merge judge is asked a run; a golden set for the attach judge (120 joins read, none to a
       different event); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
     - After that: the story golden sets and P2.7. The stories' spot-check is
