@@ -263,6 +263,11 @@ class VoiceTest {
         // Initials are the same name with their full stops or without them.
         assertEquals(emptyList<String>(), ungrounded("The US and the UN welcomed the US-led agreement."))
         assertEquals(listOf("uk"), ungrounded("The UK welcomed it."))
+        // A name is the same with its accents or without them, whichever side drops them.
+        val plain = listOf("El Nino conditions returned, the agency in Avila said.")
+        assertEquals(emptyList<String>(), Voice.ungroundedEntities("El Niño returned, the agency in Ávila said.", plain, extractor))
+        assertEquals(emptyList<String>(), Voice.ungroundedEntities("El Nino returned, the agency in Avila said.", listOf("El Niño returned, the agency in Ávila said."), extractor))
+        assertEquals(listOf("peña"), Voice.ungroundedEntities("Peña said El Niño returned.", plain, extractor))
         // Still refused: an abbreviation the sources only spell out. Whether that should pass is the owner's to say.
         assertEquals(listOf("eu"), Voice.ungroundedEntities("The EU welcomed it.", listOf("The European Union welcomed it."), extractor))
     }

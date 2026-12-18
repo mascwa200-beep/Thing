@@ -293,6 +293,9 @@ object Voice {
 
     // ── Entities ─────────────────────────────────────────────────────────────────────────────────────────
 
+    /** [text] without its accents: "niño" and "nino" are one name. Letters that are not a base and a mark ("ø", "ß") stay. */
+    private fun unaccented(text: String): String = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+
     /** Initials written with full stops: "U.S.", "U.N.". */
     private val DOTTED = Regex("(?<![\\p{L}\\d])(?:\\p{L}\\.){2,}")
 
@@ -308,14 +311,16 @@ object Voice {
      *   a draft was refused for "indonesia-eu" from sources that named both. Written with a space the same
      *   words passed, so nothing is let through that a space did not already let through.
      * - **Initials are the same name with their full stops or without them:** a source's "U.S." grounds "US".
+     * - **A name is the same with its accents or without them:** a source's "El Nino" grounds "El Niño". Outlets
+     *   in English drop them and a writer puts them back; a draft was refused for "ávila, niño" (production).
      *
      * Not read, and still refused: an abbreviation the sources only spell out ("EU" from "European Union"),
      * and a name the sources never write (the country of a story told by its own outlets).
      */
     fun ungroundedEntities(summary: String, sources: List<String>, extractor: EntityExtractor): List<String> {
-        val text = sources.joinToString("\n").lowercase(Locale.ROOT).replace('’', '\'')
+        val text = unaccented(sources.joinToString("\n").lowercase(Locale.ROOT).replace('’', '\''))
         val haystack = text + "\n" + DOTTED.findAll(text).joinToString(" ") { it.value.replace(".", "") }
-        fun found(name: String) = Regex("(?<![\\p{L}\\d])${Regex.escape(name)}(?![\\p{L}\\d])").containsMatchIn(haystack)
+        fun found(name: String) = Regex("(?<![\\p{L}\\d])${Regex.escape(unaccented(name))}(?![\\p{L}\\d])").containsMatchIn(haystack)
         // The parts of a hyphen-joined name as the summary writes them, since only a capitalised part can be a name.
         fun partsFound(name: String): Boolean {
             if ('-' !in name) return false
