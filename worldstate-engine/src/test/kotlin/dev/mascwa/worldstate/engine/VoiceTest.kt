@@ -124,6 +124,12 @@ class VoiceTest {
     fun datesAreNotFigures() {
         assertEquals(emptyList<String>(), Voice.figures("On December 12, 2026, the law took effect at 10:30 a.m. in the 5th district.").map { it.written })
         assertEquals(emptyList<String>(), Voice.figures("The vote is set for 3 March.").map { it.written })
+        // A month abbreviated with its full stop is still a month. Until 2026-12-18 "Dec. 23" hid the month, and the
+        // day was checked as a number.
+        assertEquals(emptyList<String>(), Voice.figures("It takes effect on Dec. 23 and ends on Sept. 5, or on Jan. 2.").map { it.written })
+        // Only an abbreviation takes the stop: after a month's full name it ends the sentence, and the number is a number.
+        assertEquals(listOf("23"), Voice.figures("The vote was in May. 23 lawmakers objected.").map { it.written })
+        assertEquals(listOf("23"), Voice.figures("The vote was in June. 23 lawmakers objected.").map { it.written })
     }
 
     // The same exemptions hold where the letters are written against the number.

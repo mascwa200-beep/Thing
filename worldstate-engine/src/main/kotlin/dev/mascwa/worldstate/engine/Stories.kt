@@ -795,7 +795,16 @@ class StoryJob(
             if (Voice.wordCount(summary) !in summaryWords) form("summary is ${Voice.wordCount(summary)} words; it must be ${summaryWords.first} to ${summaryWords.last}.")
             if (cover != null && Voice.wordCount(cover) > limitInt(cfg, "cover_line_words")) form("cover_line is over ${limitInt(cfg, "cover_line_words")} words.")
             val scriptSentences = limitRange(cfg, "script_sentences")
-            if (Voice.sentences(script).size !in scriptSentences) form("broadcast_script must be ${scriptSentences.first} to ${scriptSentences.last} sentences.")
+            // The refusal says how the script was read: a full stop before a capital letter or a digit ends a sentence
+            // for this count ("Dec. 23", "Gov. Smith"), and the writer's retry can only mend an end it is shown. It
+            // also lets the refusals be read: in production on 2026-12-18 this fault stood alone in 5 of 11 drafts.
+            val scriptRead = Voice.sentences(script)
+            if (scriptRead.size !in scriptSentences) {
+                form(
+                    "broadcast_script must be ${scriptSentences.first} to ${scriptSentences.last} sentences; it was read as ${scriptRead.size}: " +
+                        scriptRead.joinToString(" | ") { if (it.length > 120) it.take(119) + "…" else it }.take(700),
+                )
+            }
             if (Voice.wordCount(script) > limitInt(cfg, "script_words")) form("broadcast_script is over ${limitInt(cfg, "script_words")} words.")
             if (crawl.length > limitInt(cfg, "crawl_chars")) form("crawl is ${crawl.length} characters; the limit is ${limitInt(cfg, "crawl_chars")}.")
             if (role != null && !crawl.uppercase(Locale.ROOT).startsWith(role.label)) e += "crawl must begin with ${role.label}."

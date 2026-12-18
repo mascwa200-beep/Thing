@@ -397,6 +397,36 @@ class StoriesTest {
         assertTrue(errors(draft(quote = invented)).any { "not found word for word" in it })
     }
 
+    // A script refused for its number of sentences is told how it was read. A full stop before a capital letter or a
+    // digit ends a sentence for this count, so "Dec. 11" and "Gov. Tamm" each end one, and the writer's retry can
+    // only mend an end it is shown. In production on 2026-12-18 the fault stood alone in 5 of 11 such drafts, and
+    // the refusal said only "broadcast_script must be 2 to 4 sentences."
+    @Test
+    fun aScriptRefusedForItsSentencesIsToldHowItWasRead() {
+        val canned = "Estonia's parliament has approved a pay transparency law. Companies with more than 250 employees must publish " +
+            "the gap between what they pay men and women. The first reports are due in March 2027."
+        fun withScript(script: String) = draft().also { assertTrue(canned in it) }.replace(canned, script)
+        assertEquals(emptyList<String>(), errors(withScript(canned)))
+        val five = "Estonia's parliament has approved a pay transparency law. It passed by 68 votes to 21. Companies with more than " +
+            "250 employees must publish their pay gap. The first reports are due in March 2027. Unions welcomed the vote."
+        assertEquals(
+            listOf(
+                "broadcast_script must be 2 to 4 sentences; it was read as 5: Estonia's parliament has approved a pay transparency law. | " +
+                    "It passed by 68 votes to 21. | Companies with more than 250 employees must publish their pay gap. | " +
+                    "The first reports are due in March 2027. | Unions welcomed the vote.",
+            ),
+            errors(withScript(five)),
+        )
+        // Four sentences that an abbreviation's full stop turns into six, as the count reads them today.
+        val abbreviated = "Estonia's parliament approved a pay transparency law on Dec. 11 by 68 votes to 21. Gov. Tamm signed it. " +
+            "Companies with more than 250 employees must publish their pay gap. The first reports are due in March 2027."
+        val read = errors(withScript(abbreviated)).single()
+        assertTrue(read, read.startsWith("broadcast_script must be 2 to 4 sentences; it was read as 6: "))
+        assertTrue(read, "law on Dec. | 11 by 68 votes to 21. | Gov. | Tamm signed it. | " in read)
+        // One sentence is too few, and is told so the same way.
+        assertTrue(errors(withScript("Estonia's parliament has approved a pay transparency law.")).single().endsWith("it was read as 1: Estonia's parliament has approved a pay transparency law."))
+    }
+
     @Test
     fun ungroundedNumbersNamesAndForbiddenWordsAreRefused() {
         assertTrue(errors(draft(deck = "Companies with more than 300 employees must publish their pay gap.")).any { "300" in it && "not in SOURCES" in it })

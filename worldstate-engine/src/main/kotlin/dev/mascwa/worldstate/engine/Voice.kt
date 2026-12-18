@@ -108,6 +108,8 @@ object Voice {
         "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
         "november", "december", "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
     )
+    /** The months as outlets abbreviate them, which may carry a full stop: "Dec. 23". */
+    private val SHORT_MONTHS = MONTHS.filter { it.length <= 4 && it !in setOf("may", "june", "july") }
     private val SPELLED = mapOf(
         "two" to 2, "three" to 3, "four" to 4, "five" to 5, "six" to 6, "seven" to 7, "eight" to 8, "nine" to 9,
         "ten" to 10, "eleven" to 11, "twelve" to 12, "thirteen" to 13, "fourteen" to 14, "fifteen" to 15,
@@ -255,7 +257,12 @@ object Voice {
             val after = lower.substring(end, minOf(lower.length, end + 12))
             val scaled = m.groupValues[3].isNotEmpty() || m.groupValues[4].isNotEmpty()
             val isYear = raw.length == 4 && !raw.contains(',') && value in 1900.0..2100.0 && m.groupValues[2].isEmpty() && !scaled
-            val besideMonth = MONTHS.any { before.trimEnd().endsWith(it) || after.trimStart().startsWith(it) }
+            // A month abbreviated with its full stop is still a month: "Dec. 23" is a date as "December 23" is. Until
+            // 2026-12-18 the full stop hid the month, and the day was checked as a number. Only an abbreviation takes
+            // the stop: after "in May." a number starts a new sentence and is a number.
+            val beforeNumber = before.trimEnd()
+            val besideMonth = MONTHS.any { beforeNumber.endsWith(it) || after.trimStart().startsWith(it) } ||
+                SHORT_MONTHS.any { beforeNumber.endsWith("$it.") }
             val clock = after.startsWith(":") || before.endsWith(":") || Regex("^\\s*(a\\.m\\.|p\\.m\\.|am\\b|pm\\b)").containsMatchIn(after)
             val ordinal = Regex("^(st|nd|rd|th)\\b").containsMatchIn(lower.substring(end))
             if (isYear || (besideMonth && value <= 31 && !scaled) || clock || ordinal) continue
