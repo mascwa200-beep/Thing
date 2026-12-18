@@ -435,37 +435,39 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       Nemotron Ultra (main tier: stories), each behind the other. Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400 (a test holds the sum). ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC; staging's golden sets use its 400 by midday.
-    - **Production** starts about every two hours: a run takes up to about 65 minutes (merge 8 to 10, gate
-      15, stories 25 and the questions after) and the chain's 55-minute timer (the owner's) starts when it ends.
+    - **Production** starts about every 105 minutes: a run takes about 48 (merge 6 to 10, gate 11 to 15,
+      stories 25) and the chain's 55-minute timer (the owner's) starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 247 of its first 264 merges are one event, 8 wrong, 9 doubtful; about 2,800 pairs wait.
+      pairs first: 290 of its first 309 merges are one event, 8 wrong, 11 doubtful; about 2,900 pairs wait.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state or company (Ghana's producer prices with the United States'; a Minnesota measles warning with
       Philadelphia's): 7 of the 8 wrong merges. No tool
       takes a merge apart yet. Staging cannot show the split rate (`split_check.py`; 41 of 100 before).
-      **Staging's judge is `prompt.merge.v2`** (DEV-22), six pairs a request: golden 0.99/0.94, and 1.00/0.91
-      at 114 of 176 on the live set. Live, 56 of its 60 merges are one event; 4 of the 18 lead-up sides it
-      named are right. **A round-up is the same event as a story in it (U-20).** Both shipped prompts say
-      the opposite, so it takes `prompt.merge.v3`; its sets (`merge-v3`, `merge-live-v3`) hold the owner's two rows.
+      **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
+      **staging's judge is `prompt.merge.v3`** (DEV-24, since 12-18): v2 with that ruling and a narrower
+      lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v2: golden
+      0.99/0.94; live, 56 of 60 merges one event, 4 of 18 sides right. Production moves on the owner's word.
+      Next: show the judge outlets and addresses (the golden sets hold headlines only).
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v2 ended in production at 8 of 53 drafts; v3 stands at 9 of 29 there and 6 of 25 on staging. A
+      apart: v3 stands at 20 of 62 there and 6 of 25 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
-      `stories_per_run`; five until then)**, both read strictly. Production wrote eleven new stories on 12-17 by
-      21:00 UTC. From 15:40 to 18:55 the main model gave no answer and the fast model wrote: 12 askings, 5
-      cut off at 16,000 tokens, 6 passed, in 41 minutes. The main model answered again at 20:35: 10 askings,
-      2 passed, none cut off, in 17 minutes (lengths and refused words). ⚠️ A story from one country's
-      outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The retry at low effort (`b754656`) took 14,108 tokens the one time it
-      ran: the fast model lists no effort levels, so it is a second asking, not less thinking.
+      `stories_per_run`; five until then)**, both read strictly. Production wrote 21 new stories on 12-17
+      (90 in all), five a run once a run gave eight clusters: that evening the main model passed 11 of 33
+      drafts, none cut off (as its stand-in the fast model passed 6 of 12, with 5 cut off at 16,000 tokens).
+      **Staging's writer is the fast model, on trial since 12-18** (`staging.json`
+      `models.main`); production's models move only on what that shows. ⚠️ A story from one country's
+      outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The low-effort retry (`b754656`)
+      is a second asking, not less thinking. ⚠️ The writer takes the cluster with the newest article first.
       The faults under v3, by kind, are in the day's history.
     - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`.
     - **§9.4's single-source hold** is the other narrow place. The owner chose "Ask those first" (U-15), and
       held acts now gain sources at every run. ⚠️ A held round-up draws its pairs to the front.
-    - **The gate's first day** (`docs/history/2026-12-17-gate-first-day.md`): v3 passed 3.6% of the news, v4
-      7.5%. Of 80 passes 15 became stories, 16 joined one, 36 are held as single sources. ⚠️ A cluster the
-      gate turns down cannot join a story, even where it reports the story's act.
+    - **The gate's first day** is `docs/history/2026-12-17-gate-first-day.md`: v4 passed 7.5% of the news, and
+      36 of 80 passes are held as single sources. ⚠️ A cluster the gate turns down cannot join a story, even
+      where it reports the story's act.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
@@ -513,12 +515,12 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-17** — World State U-13: production's first runs on gate v3 showed acts lost at the story stage; the
-  owner's four answers; the gate's labels are the owner's; a story is re-written when the act arrives (DEV-19);
-  the lead-up guard and its review (DEV-20); production merges; four more answers (U-14); gate v4 in
-  production; the second merge prompt on staging (DEV-22); the held acts' pairs first (U-15); "will" where
-  a speaker is named (U-16); production on story prompt v3 (U-17); the number check, the page text and cut-off answers; 25 minutes and eight clusters a run (U-18, U-19). Detail in
-  `docs/history/2026-12-17-world-state-u13.md`.
+- **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), the fast model as staging's
+  writer, and the first runs with eight clusters. Detail in `docs/history/2026-12-18-world-state-u20.md`.
+- **2026-12-17** — World State U-13 to U-20: a story is re-written when the act arrives (DEV-19), the lead-up
+  guard (DEV-20), production merges, gate v4 and story prompt v3 in production, the second merge prompt
+  (DEV-22), the owner's answers (held acts first, "will" with a speaker, 25 minutes, eight clusters, round-ups)
+  and the fixes to the number check and the page text. Detail in `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3 (precision 0.93, recall 0.56), the cluster merge, the
   evidence prefilter and the not-yet story rule; a withdrawn model in the morning and a silent one at midday;
   then production moved to gate v3 on the owner's word, after a review that held merging back. Detail in
