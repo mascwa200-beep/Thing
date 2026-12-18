@@ -803,7 +803,14 @@ class StoryJob(
             if (headline.length > limitInt(cfg, "headline_chars")) form("headline is ${headline.length} characters; the limit is ${limitInt(cfg, "headline_chars")}.")
             if (Voice.wordCount(deck) > limitInt(cfg, "deck_words")) form("deck is ${Voice.wordCount(deck)} words; the limit is ${limitInt(cfg, "deck_words")}.")
             val summaryWords = limitRange(cfg, "summary_words")
-            if (Voice.wordCount(summary) !in summaryWords) form("summary is ${Voice.wordCount(summary)} words; it must be ${summaryWords.first} to ${summaryWords.last}.")
+            val summaryCount = Voice.wordCount(summary)
+            if (summaryCount !in summaryWords) {
+                // Production, 2026-12-18: five of thirteen refusals in an afternoon were a summary of 227 to 235 words,
+                // three of them on the retry, which had been told only the limit. A model counts words roughly, so the
+                // refusal names a mark inside the limit to write to. The limit itself is as it was.
+                val mark = if (summaryCount > summaryWords.last) "Cut it to ${summaryWords.last * 9 / 10} words or fewer." else "Write at least ${summaryWords.first * 11 / 10} words."
+                form("summary is $summaryCount words; it must be ${summaryWords.first} to ${summaryWords.last}. $mark")
+            }
             if (cover != null && Voice.wordCount(cover) > limitInt(cfg, "cover_line_words")) form("cover_line is over ${limitInt(cfg, "cover_line_words")} words.")
             val scriptSentences = limitRange(cfg, "script_sentences")
             // The refusal says how the script was read: a full stop before a capital letter or a digit ends a sentence

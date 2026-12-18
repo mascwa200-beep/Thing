@@ -427,6 +427,23 @@ class StoriesTest {
         assertTrue(errors(withScript("Estonia's parliament has approved a pay transparency law.")).single().endsWith("it was read as 1: Estonia's parliament has approved a pay transparency law."))
     }
 
+    // Production, 2026-12-18: a summary of 227 to 235 words was refused five times in an afternoon, three of them on
+    // the retry, which had been told "it must be 120 to 220" and came back at 227 and 228.
+    @Test
+    fun aSummaryRefusedForItsLengthIsToldWhatToWriteTo() {
+        val padding = " Employers have to publish the figures every year."
+        val long = summary + padding.repeat(14)
+        val words = Voice.wordCount(long)
+        assertTrue("the fixture is over the limit: $words", words > 220)
+        assertEquals(listOf("summary is $words words; it must be 120 to 220. Cut it to 198 words or fewer."), errors(draft(summary = long)))
+        val short = "Lawmakers in Estonia approved a pay transparency law on Thursday by 68 votes to 21."
+        assertEquals(listOf("summary is ${Voice.wordCount(short)} words; it must be 120 to 220. Write at least 132 words."), errors(draft(summary = short)).filter { it.startsWith("summary is") })
+        // At the limit nothing is said, and the limit is where it was.
+        val atLimit = summary + padding.repeat((220 - Voice.wordCount(summary)) / Voice.wordCount(padding))
+        assertTrue("${Voice.wordCount(atLimit)}", Voice.wordCount(atLimit) in 213..220)
+        assertEquals(emptyList<String>(), errors(draft(summary = atLimit)))
+    }
+
     @Test
     fun ungroundedNumbersNamesAndForbiddenWordsAreRefused() {
         assertTrue(errors(draft(deck = "Companies with more than 300 employees must publish their pay gap.")).any { "300" in it && "not in SOURCES" in it })
