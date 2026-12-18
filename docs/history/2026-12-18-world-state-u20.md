@@ -426,6 +426,79 @@ Staging's sixth run (`5aa3276`, 07:07 to 08:25 UTC; 52 requests, 320 of the day'
   From here they are spot-checked, and `split_check.py` is run on production's state after 72 hours.
 - **With 100 stories,** the spot-check of 100 published stories that closes Phase 2 can be drawn (P2.7).
 
+## Production's morning (read at 13:00 UTC)
+
+Five runs since 06:30 UTC (07:58, a run GitHub's cron started at 08:30, 09:44, 10:56 and 12:24), every job
+OK. The cron's run started while the 07:58 run's timer waited; that run's `next` then ended without
+dispatching, so one chain is left. A run now takes 17 to 33 minutes instead of about 48, because the writer
+has little to do.
+
+- **Requests:** 249 of the day's 600 by 12:55 UTC (gate 91, merge 69, story 89).
+- **The gate** passed 19 of 340 verdicts in the five runs and called 60 "not yet".
+- **Stories: 102, twelve of them published on 18 Dec.** Two were written at 08:22 UTC: "Putin orders military
+  buildup near NATO borders citing expansion threat" and "Fiji Parliament passes constitution amendment bill,
+  referendum next". Neither repeats an earlier story. The first Nigeria grid story gained a cluster at 11:20.
+- **None has been written since.** In the four runs after it the gate's passes were mostly single reports
+  (13 held under §9.4 in the five runs) or further reports of a story (6 joined one), so the writer was given
+  three clusters, and all six of its drafts were refused:
+  - a crawl of 94 characters, a quote over 14 words, "25.1 billion", "3.4 billion", "DKK" and "EUR" not in
+    the sources; on the retry "America" not in the sources;
+  - South Korea's National Assembly impeaching the chief justice of its Supreme Court: a script of five
+    sentences (a true five); on the retry "crisis" with no authority's declaration;
+  - the Greater Changhua wind farms entering operation: a crawl of 92 characters and "will" in a sentence
+    that names no speaker; on the retry an answer that was not an object.
+  Such a cluster is held until it grows, and a fault of form alone is tried again at the next three runs.
+  Story prompt v3 stands at 32 of 131 answered drafts in production, 12 of 69 on 18 Dec.
+- No re-write was due, so `rewrites_strayed` has still not appeared.
+- **Merges:** 126 in the five runs. The 24 of the newest run, read by headline and outlet: 22 one event, one
+  doubtful (a case count joined to the first death of the same outbreak) and **one wrong**, of the known
+  kind: "Ruling closes Farmington data center lawsuit" (a Dakota County, Minnesota paper) with "County's
+  insurance to pay for data center lawsuit" (a Cleveland, Tennessee paper). The gate turned the pair down.
+- **The largest clusters are single wire stories, not runaway merges:** Ohio's first measles death in decades
+  (325 articles from 229 outlets) and the Bank of England holding its rate (294). The gate turned both down,
+  the first three times, as "a local health event". It is the largest cluster in the state and has no story,
+  which is the kind of case the test set asked of the owner on U-21 would settle.
+
+## Phase 2's spot-check of the published stories (13:00 to 13:30 UTC)
+
+The plan's done-when for Phase 2 has three parts: the golden-set targets of §21.2, "a spot-check of 100
+published stories [that] finds no ungrounded numbers", and a daily cost under the owner's ceiling. Production
+reached 100 stories this morning, so the spot-check was made for the first time, on all 102.
+
+- **The tool is `tools/worldstate/story_spot_check.py`** (new). It uses none of the engine's own reading, so
+  a fault in `Voice.kt` does not hide in it. `list` prints the pages to fetch; `check` reads them and looks
+  for every number of every story (headline, deck, summary, cover line, script, crawl, world line, quote, key
+  figures, affected groups) in the visible text of the pages its writer read and in its sources' headlines.
+- **Result: 800 numbers in 102 stories. 786 are in a page's visible text or a source's headline. 3 are only in
+  a page's own data** (dw.com's live page keeps its text there; read by hand, they are its text: "30.3
+  billion", "70 billion", "2030"). **None is missing where every page the writer read could be read here.**
+- **11 numbers in four stories could not be checked,** because a page the writer read refused the fetch or
+  failed here (17 of the writer's 291 pages; 274 were read):
+
+  | Story | Numbers not checked | The page that was not read here |
+  |---|---|---|
+  | ICC urges EU to act now against US sanctions | "125 members", "27-nation bloc" (and "nine out of 10", which the tool counted as found on its digits) | standardmedia.co.ke (403) |
+  | Iran says oil exports continue despite US naval blockade | "$35 billion", "$25 billion", "February 28" | middle-east-online.com (500) |
+  | Australian cyberattacks hit 60+ organizations, expose millions' data | "14 million", "335,000", "70,000", "2027" | en.shafaqna.com (no connection) |
+  | British Sign Language adds 100 AI terms including 'deepfake' and 'AI slop' | "about 7,000", "2007" | theguardian.com (403), en.shafaqna.com |
+
+  A second try at those pages, with other headers or from a web archive, was not made: a page that refuses
+  is left alone. The owner can open the four on the phone and look for the figures.
+- **Read by hand as well:** the five numbers that are in a page but beside none of the words they stand beside
+  in the story (`--context`). Three are the page's own sentence with the number in words ("at least five
+  states … saw outages to payment services", "at least seven had pulled portals offline", "up from about
+  2,300 last year"), one is a time of day, and one is the ICC story's "nine out of 10" above.
+- **The check was seen to fail.** On a copy of the state with "433 megawatts" made 434 and "30.3 billion"
+  made million, both were reported and the tool ended with 1; on the state as it is it ends with 0.
+- **Its limits.** It looks for the number, and only those five were read for what the number is said of. The
+  pages are as they are today, not as the writer read them. Its first reading missed four numbers that are
+  there ("433.00MW" for 433, the live page's three), which is why it reads a page's own data apart and says so.
+- **A fault of mine in making it:** the first list of pages held 15 fetches that the engine's robots.txt
+  check had refused. Six of those pages came back; they were deleted unread, and `list` leaves such pages out.
+- **Found on the way:** the engine's fetcher has read two pages of theguardian.com (37 Guardian articles have
+  come in through GDELT; robots.txt allowed the two). The Guardian's API stays off until its terms are read;
+  whether its pages are read like any other outlet's is the owner's to say.
+
 ## Numbers
 
 - Engine tests: 414. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4

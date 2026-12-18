@@ -375,7 +375,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     on no pass of a gate that requires the act and such a gate has passed one of its clusters. The re-write is
     made from what joined after the story was written, with the writer and checks of a new story. What it
     replaces is kept (`story_revision`), and each changed tag writes a `tag_event` (DAT-05). Once a story, two a
-    run, each due story in its turn. A refused re-write is tried three times, then once each time its reports have doubled. One that no model answers does not stop the new stories. **A re-write must still name what the replaced headline named** (a wrong join re-wrote a staging story as another deal).
+    run, each due story in its turn. A refused re-write is tried three times, then once each time its reports have doubled. One that no model answers does not stop the new stories. **A re-write must still name what the replaced headline named**.
   - **A fault of form does not lose a story** (DEV-19, a deviation from §14.13 the owner approved). On the retry
     a faulty quote or cover line is dropped. A draft refused for a length or a count alone is tried again at the
     next three runs. Facts are as strict as ever.
@@ -416,7 +416,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 - **Status.** Phases 0 and 1 are done (Phase 1 on 2026-12-15; production's `ingestion` flag is on; detail in
   `docs/history/2026-12-15-world-state-phase-1.md`). The Guardian stays off until its terms are read.
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
-    the gate's golden set and its runner). The detail of 12-16 and 12-17 is in `docs/history/`.
+    the gate's golden set and its runner).
   - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
@@ -435,8 +435,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       Nemotron Ultra (main tier: stories), each behind the other. Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400 . ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC; staging's golden sets use its 400 by midday.
-    - **Production** starts about every 105 minutes: a run takes about 48 (merge 6 to 10, gate 11 to 15,
-      stories 25) and the chain's 55-minute timer (the owner's) starts when it ends.
+    - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
+      55-minute timer (the owner's) starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
       pairs first: 417 of its first 440 merges are one event, 8 wrong, 15 doubtful; about 3,000 pairs wait.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
@@ -446,10 +446,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 118 of 132 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
       Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ A cluster whose headlines name nothing cannot join a story (a second Nigeria grid story, 12-18).
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v3 stands at 30 of 120 there and 10 of 39 on staging. A
+      apart: v3 stands at 32 of 131 there and 10 of 39 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
-      `stories_per_run`; five until then)**, both read strictly. The main model passed 11 of 33 drafts on the evening of 12-17 and 10 of 59 in the first five runs of 12-18. A script refused for its sentences is told how it was read ("U.S." counts as an end).
+      `stories_per_run`; five until then)**, both read strictly. The main model passed 11 of 33 drafts on the evening of 12-17 and 12 of 69 on 12-18. A refused script is told how it was read.
       **The fast model was tried as staging's writer on 12-18 and dropped:** 19 of its 37 askings were cut off at the cap. ⚠️ A story from one country's
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
     - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
@@ -466,7 +466,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Still the owner's to settle: the pass band (gate v4: 7.5% on its first day); how
       many pairs the merge judge is asked a run; a golden set for the attach judge (120 joins read, none to a
       different event); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
-    - After that: the story golden sets and P2.7.
+    - After that: the story golden sets and P2.7. The stories' spot-check is
+      `tools/worldstate/story_spot_check.py` (12-18: 800 numbers in 102 stories, none missing, 11 not
+      checkable). ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
 ## Open items
 
