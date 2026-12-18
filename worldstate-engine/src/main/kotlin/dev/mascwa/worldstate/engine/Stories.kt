@@ -101,12 +101,23 @@ class StoryJob(
             val written = write(context, client, fetch, extractor, prompt, Fetcher.chooseAmong(store, members.map { it.articleId }, MAX_ARTICLES), gateKind, notStory = due.storyId, now = now)
             when (val answer = written.answer) {
                 is Answer.Ok -> {
-                    val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
-                    StoryRewrite.apply(
-                        store, config, due.storyId, cluster, reports, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited,
-                        answer.model, now, prompt.name,
-                    )
-                    counts.merge("rewritten", 1L) { x, y -> x + y }
+                    // A re-write is of the same event: a cluster joined in error brings the reports of another act,
+                    // and must not be able to replace the story's event with its own (StoryRewrite.strayed).
+                    val strayed = StoryRewrite.strayed(store, due.storyId, answer.value, extractor)
+                    if (strayed.isNotEmpty()) {
+                        val reason = "${StoryRewrite.ANOTHER_EVENT}: it does not name ${strayed.joinToString(", ")}."
+                        StoryRewrite.strayedTry(store, due.storyId, reports.size, reason, now)
+                        context.log("story: the re-write of ${due.storyId} was refused and the story stays as it was: $reason")
+                        counts.merge("rewrites_refused", 1L) { x, y -> x + y }
+                        counts.merge("rewrites_strayed", 1L) { x, y -> x + y }
+                    } else {
+                        val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
+                        StoryRewrite.apply(
+                            store, config, due.storyId, cluster, reports, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited,
+                            answer.model, now, prompt.name,
+                        )
+                        counts.merge("rewritten", 1L) { x, y -> x + y }
+                    }
                 }
                 is Answer.Failed -> {
                     if (waitsForTheNextRun(answer)) {
