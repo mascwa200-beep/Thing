@@ -763,7 +763,7 @@ class StoriesTest {
             val story = store.leadUpStory()
             store.passed("act", "TIER_1", "TIER_2")
             StoryAttach.attach(store, "act", story, now)
-            assertEquals(listOf(GateJob.PROMPT_V3.name, GateJob.PROMPT_V4.name), StoryRewrite.actPrompts())
+            assertEquals(listOf(GateJob.PROMPT_V3.name, GateJob.PROMPT_V4.name, GateJob.PROMPT_V5.name), StoryRewrite.actPrompts())
             assertTrue(StoryRewrite.due(store, definition("spec-1.0"), now).isEmpty())
             assertTrue(StoryRewrite.due(store, definition("u10"), now).isEmpty())
             assertEquals(listOf(story), StoryRewrite.due(store, config, now).map { it.storyId })

@@ -351,6 +351,11 @@ class GateTest {
         assertEquals(listOf("prompt.gate.v3", "prompt.story.v2"), prompts("\"u11\""))
         // U-12's gate v4 (DEV-18) goes with the same story prompt.
         assertEquals(listOf("prompt.gate.v4", "prompt.story.v2"), prompts("\"u12\""))
+        // So does U-21's gate v5, which is a candidate: it names a kind and marks a "not yet" as v4 does, and
+        // neither real profile gates by it (the assertion above holds both at U-12's).
+        assertEquals(listOf("prompt.gate.v5", "prompt.story.v2"), prompts("\"u21\""))
+        assertEquals(listOf(true, true), listOf(GateDefinition.U21.namesKinds, GateDefinition.U21.marksNotYet))
+        assertEquals(GateJob.kinds(GateDefinition.U12), GateJob.kinds(GateDefinition.U21))
         // A value the engine does not know is refused as the configuration is read, whatever its type.
         for (bad in listOf("\"u13\"", "\"U11\"", "[\"u11\"]", "11", "true", "null")) {
             assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(bad)) }
@@ -368,8 +373,23 @@ class GateTest {
                 "prompt.gate.v2" to "2ae7cc11c192209f4472e018db3b508db3079b4576dae72ba636a61f0742bb18",
                 "prompt.gate.v3" to "fc511ee1bebf43dd34e88cf08fcb70235d2de3fccc69a6df2cf49a8647528d01",
                 "prompt.gate.v4" to "2866819d7fa8072fa4618cf2c5aa788bdb8601ee57022882a6115e703ac8100f",
+                "prompt.gate.v5" to "0a46055ee3f260fa6b5ebe288366e620816bda49ba0e1d0d39a768d3b66a1c64",
             ),
-            listOf(GateJob.PROMPT, GateJob.PROMPT_V2, GateJob.PROMPT_V3, GateJob.PROMPT_V4).map { it.name to digest(it) },
+            listOf(GateJob.PROMPT, GateJob.PROMPT_V2, GateJob.PROMPT_V3, GateJob.PROMPT_V4, GateJob.PROMPT_V5).map { it.name to digest(it) },
+        )
+        // Gate v5 is v4 with one passage added and nothing else changed (U-21): the owner's ruling that an act or a
+        // figure of one state, province, county or city passes only when it matters beyond that place, with the two
+        // examples the owner was given. Taken out again, what is left is v4, word for word.
+        val wider = " An act of one state, province, county or city (a law, a rule, an order, a budget), and a figure for " +
+            "one such place, is world-changing only when it matters beyond that place. A state's constitutional " +
+            "amendment does. A county's zoning rule and a state's monthly unemployment rate do not. This holds under " +
+            "every kind."
+        fun flat5(text: String) = text.split(Regex("\\s+")).joinToString(" ")
+        assertTrue(wider in flat5(GateJob.PROMPT_V5.task))
+        assertEquals(flat5(GateJob.PROMPT_V4.task), flat5(GateJob.PROMPT_V5.task).replace(wider, ""))
+        assertEquals(
+            listOf(GateJob.PROMPT_V4.tier, GateJob.PROMPT_V4.maxTokens, GateJob.PROMPT_V4.reasoning),
+            listOf(GateJob.PROMPT_V5.tier, GateJob.PROMPT_V5.maxTokens, GateJob.PROMPT_V5.reasoning),
         )
         // Gate v4 is v3 with three passages added and nothing else changed (DEV-18). Each passage is a ruling the
         // owner gave while reviewing the first golden set. Taken out again, what is left is v3, word for word.
@@ -428,8 +448,8 @@ class GateTest {
     @Test
     fun underU11EveryVerdictSaysWhetherItIsNotYet() {
         // U-11's prompt asks it, and so does every later one: the candidate of U-12 keeps the question.
-        assertEquals(listOf(GateDefinition.U11, GateDefinition.U12), GateDefinition.entries.filter { it.marksNotYet })
-        for (u11 in listOf(GateDefinition.U11, GateDefinition.U12)) {
+        assertEquals(listOf(GateDefinition.U11, GateDefinition.U12, GateDefinition.U21), GateDefinition.entries.filter { it.marksNotYet })
+        for (u11 in listOf(GateDefinition.U11, GateDefinition.U12, GateDefinition.U21)) {
             val ok = GateJob.read(
                 of(answer("a", false, null, JsonPrimitive(true)), answer("b", false, null), answer("c", true, "CHANGE_NOW")),
                 setOf("a", "b", "c"), u11,

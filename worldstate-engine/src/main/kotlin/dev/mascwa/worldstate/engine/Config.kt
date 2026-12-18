@@ -208,13 +208,16 @@ object ConfigLoader {
  *   validated finding is a kind of its own;
  * - `"u12"`: U-11's definition with three rulings written in, each one the owner gave while reviewing the first
  *   golden set (U-12, DEV-18). It is a candidate: staging scores it, and no environment gates by it until the
- *   owner says so.
+ *   owner says so;
+ * - `"u21"`: U-12's definition with the owner's ruling that an act or a figure of one state, province, county or
+ *   city passes only when it matters beyond that place (U-21). A candidate in the same way.
  */
 enum class GateDefinition(val key: String) {
     SPEC_1_0("spec-1.0"),
     U10("u10"),
     U11("u11"),
     U12("u12"),
+    U21("u21"),
     ;
 
     /** The owner's definitions give every world-changing verdict a [ConsequenceKind]; specification 1.0's gives none. */
@@ -225,7 +228,7 @@ enum class GateDefinition(val key: String) {
      * world-changing once the act it reports had happened. Such a cluster is read again as it grows, and its day's
      * pass rate counts clusters and not verdicts ([GateJob]).
      */
-    val marksNotYet: Boolean get() = this == U11 || this == U12
+    val marksNotYet: Boolean get() = this == U11 || this == U12 || this == U21
 }
 
 /**
