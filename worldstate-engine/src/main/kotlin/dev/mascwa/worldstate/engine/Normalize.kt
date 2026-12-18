@@ -201,6 +201,21 @@ class EntityExtractor(private val common: Set<String>, private val neverProper: 
         return out
     }
 
+    /**
+     * The names of a headline, read however they are written: "U.S." is "US" as "U.K." is "UK", and a hyphen
+     * between two words is read as a space as well, so "U.S.-China" and "India-EU" name both.
+     *
+     * [of] reads "U.S." as the letters U and S, which are no name, and "India-EU" as the one name "india-eu".
+     * So a cluster whose headlines write "U.S." shared no name with a story whose headlines write "US" and was
+     * never offered that story: production's second cluster on the life-expectancy report stood at 0.93 to the
+     * story and was given to the writer four times (2026-12-18). Everything [of] reads is kept; these readings
+     * only add to it. The story check still reads a draft with [of], so what it asks of a draft is unchanged.
+     */
+    fun ofHeadline(title: String): Set<String> {
+        val undotted = undotted(title)
+        return of(title, null) + of(undotted, null) + of(HYPHEN_BETWEEN_WORDS.replace(undotted, " "), null)
+    }
+
     fun isEntity(token: String): Boolean {
         if (token.length < 2 || !token[0].isUpperCase()) return false
         val lower = token.lowercase(Locale.ROOT)
@@ -213,6 +228,12 @@ class EntityExtractor(private val common: Set<String>, private val neverProper: 
 
     companion object {
         private val TOKEN = Regex("[\\p{L}\\p{N}]+(?:[-'’][\\p{L}\\p{N}]+)*")
+        private val DOTTED_INITIALS = Regex("(?<![\\p{L}\\p{N}])(?:\\p{Lu}\\.){2,}")
+
+        private val HYPHEN_BETWEEN_WORDS = Regex("(?<=[\\p{L}\\p{N}])-(?=[\\p{L}\\p{N}])")
+
+        /** "U.S." as "US": two or more capital letters, each with its full stop. A lone "St." or "No." is left alone. */
+        fun undotted(text: String): String = DOTTED_INITIALS.replace(text) { it.value.replace(".", "") }
 
         /**
          * Capitalised words that are never an event's entity: dates, and the labels outlets put on

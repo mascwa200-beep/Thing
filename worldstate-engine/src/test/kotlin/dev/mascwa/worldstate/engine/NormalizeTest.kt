@@ -200,4 +200,31 @@ class NormalizeTest {
         assertEquals("es", Languages.iso639("Spanish"))
         assertNull(Languages.iso639("Klingon"))
     }
+
+    // Production, 2026-12-18: "U.S. life expectancy hit another record high in 2025" named nothing, so its cluster
+    // shared no name with the story on the same report, whose headlines write "US". Each value here was read
+    // from the shipped function first.
+    @Test
+    fun aHeadlinesNamesAreReadHoweverTheyAreWritten() {
+        fun single(title: String) = entities.ofHeadline(title).filter { ' ' !in it }.toSet()
+        assertEquals("the plain reading, which the story check keeps", emptySet<String>(), entities.of("U.S. life expectancy hit another record high in 2025", null))
+        assertEquals(setOf("us"), single("U.S. life expectancy hit another record high in 2025"))
+        assertEquals(single("US life expectancy hit another record high in 2025"), single("U.S. life expectancy hit another record high in 2025"))
+        assertEquals(setOf("gaza", "uk", "un"), single("U.K. and U.N. agree on aid for Gaza"))
+        assertEquals(setOf("washington", "dc"), single("Rally in Washington, D.C. draws thousands"))
+        assertEquals(setOf("usa"), single("Made in the U.S.A."))
+        // A hyphen between two words is read as a space as well.
+        assertEquals(setOf("china", "us-china", "us"), single("U.S.-China trade deal signed"))
+        assertEquals(setOf("india-eu", "delhi", "india", "eu"), single("India-EU trade deal signed in Delhi"))
+        assertEquals(setOf("covid-19", "covid", "trump"), single("Covid-19 cases rise as anti-Trump rally grows"))
+        // A lone abbreviation is not initials, and a headline that names nothing still names nothing.
+        val plain = "St. Louis is No. 1 at 9 a.m., e.g. today"
+        assertEquals(entities.of(plain, null), entities.ofHeadline(plain))
+        assertEquals(plain, EntityExtractor.undotted(plain))
+        assertEquals(emptySet<String>(), entities.ofHeadline("Floods displace thousands"))
+        // These readings only add: this holds by how ofHeadline is built, and is stated here for the reader.
+        for (title in listOf("U.S.-China trade deal signed", "India-EU trade deal signed in Delhi", "The U.S. Senate passes a budget")) {
+            assertTrue(title, entities.ofHeadline(title).containsAll(entities.of(title, null)))
+        }
+    }
 }

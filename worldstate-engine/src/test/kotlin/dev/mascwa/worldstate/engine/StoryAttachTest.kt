@@ -322,6 +322,28 @@ class StoryAttachTest {
         }
     }
 
+    // Production, 2026-12-18: the life-expectancy story's headlines write "US" and a second cluster's write "U.S.".
+    // It stood at 0.93 to the story, shared no name as headlines were read then, and went to the writer four times.
+    @Test
+    fun aClusterWhoseHeadlinesWriteANameAnotherWayIsOfferedTheStory() {
+        migratedStore().use { store ->
+            store.article("s1", "US life expectancy hit another record high in 2025", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.article("n1", "U.S. life expectancy hit another record high in 2025", "b.example", "TIER_2", near)
+            store.passed("dotted", "n1")
+            val dotted = StoryAttach.candidates(store, config, "dotted", now, extractor)
+            assertEquals(listOf("st-1" to setOf("us")), dotted.map { it.storyId to it.shared })
+            assertEquals("at the clusterer's own similarity it joins without a question", StoryAttach.Decision.Attach("st-1", false), StoryAttach.free(config, dotted))
+            store.article("h1", "Japan-US trade deal takes effect", "c.example", "TIER_2", gray)
+            store.passed("hyphen", "h1")
+            assertEquals(listOf("st-1" to setOf("us")), StoryAttach.candidates(store, config, "hyphen", now, extractor).map { it.storyId to it.shared })
+            // A headline that names something else is still no candidate, however close.
+            store.article("x1", "U.K. life expectancy hit another record high in 2025", "d.example", "TIER_2", near)
+            store.passed("other", "x1")
+            assertTrue(StoryAttach.candidates(store, config, "other", now, extractor).isEmpty())
+        }
+    }
+
     // Production, 2026-12-13: two clusters on one trade deal stood at 0.58, under the first floor of 0.60, and
     // became two stories. At the floor of 0.50 such a pair reaches the fast model; one at 0.45 still does not.
     @Test

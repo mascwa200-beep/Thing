@@ -80,7 +80,7 @@ object StoryAttach {
     ) { it.getBytes(1) to it.getString(2) }
 
     private fun names(titles: List<String>, extractor: EntityExtractor): Set<String> =
-        titles.flatMap { extractor.of(it, null) }.filter { ' ' !in it }.toSet()
+        titles.flatMap { extractor.ofHeadline(it) }.filter { ' ' !in it }.toSet()
 
     fun candidates(store: Store, config: EffectiveConfig, cluster: String, now: Instant, extractor: EntityExtractor): List<Candidate> {
         val mine = clusterRows(store, cluster)
