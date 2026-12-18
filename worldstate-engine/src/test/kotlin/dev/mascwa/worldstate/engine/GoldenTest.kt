@@ -151,7 +151,7 @@ class GoldenTest {
     fun stagingScoresTheCandidateGateAndNoProfileGatesByIt() {
         val staging = ConfigLoader.load("staging")
         val production = ConfigLoader.load("production")
-        assertEquals(listOf(GateDefinition.U12, GateDefinition.U11, GateDefinition.U21), GoldenGateJob.definitions(staging))
+        assertEquals(listOf(GateDefinition.U12, GateDefinition.U11, GateDefinition.U21, GateDefinition.U21B), GoldenGateJob.definitions(staging))
         assertEquals(listOf(GateDefinition.U12), GoldenGateJob.definitions(production))
         assertEquals(listOf(GateDefinition.U12, GateDefinition.U12), listOf(staging.gateDefinition(), production.gateDefinition()))
         assertEquals(listOf(true, false), listOf(GoldenGateJob.enabled(staging), GoldenGateJob.enabled(production)))

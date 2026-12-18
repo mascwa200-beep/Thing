@@ -518,13 +518,104 @@ class GateJob(private val http: Transport, private val key: String?, private val
             """.trimIndent(),
         )
 
-        /** The prompt of a definition: specification 1.0's [PROMPT], U-10's [PROMPT_V2], U-11's [PROMPT_V3], U-12's [PROMPT_V4] or U-21's [PROMPT_V5]. */
+        /**
+         * [PROMPT_V5] with its passage kept to acts of a government (U-21, DEV-26, 2026-12-18). Nothing else differs
+         * from [PROMPT_V4].
+         *
+         * Gate v5's first scores showed its passage read more widely than it is written. It turned down two right
+         * passes that are a plant in one place: a solar plant inaugurated in Kuppam, the very case v4's sentence on
+         * a plant that is now running was written for, and a company's finished data-centre campus in Abilene,
+         * each as a local thing "with no effect beyond that place". And the city's unemployment rate that the
+         * owner passed by name and then kept passing is turned down by v4 and by v5 alike as "a routine local
+         * statistic". So the passage now says whose acts it is about, says that it is about such acts only, names
+         * what it leaves to the kinds that already judge it, and repeats, inside its sentence on figures, v4's own
+         * example of a rate that a report finds.
+         *
+         * Its wording had these golden rows in view: 071 and 083 of the first set, and 60, 72 and 86 of the second,
+         * so the second set is not a blind test of it on those three rows.
+         *
+         * It is a candidate (DEV-18): staging scores it, and no profile gates by it until the owner's word.
+         *
+         * ⚠️ A shipped prompt version never changes: a change to this text is a new version.
+         */
+        val PROMPT_V6 = Prompt(
+            id = "gate", version = 6, tier = Tier.FAST, maxTokens = 6000, reasoning = "low",
+            task = """
+                TASK
+                For each cluster in CLUSTERS, decide whether its articles describe a world-changing event.
+                Judge consequence, not category: a cluster is world-changing when what it reports plausibly
+                changes how people live, work, are governed or relate to each other, either now or as an
+                early sign of something bigger. You see each article's outlet, source tier, publication time
+                and title only. Judge each cluster by its main news: what most of its titles report.
+                Something has to have happened. However big its subject, a cluster is not world-changing
+                while nothing has happened yet: for example when its main news is a deal that is nearing, a
+                proposal, an intention, a threat, a warning, analysis, an explainer or a press release. None
+                of these is world-changing until the act itself happens.
+                A world-changing cluster is exactly one of these kinds:
+                - CHANGE_NOW: a change with real consequence happening now. National acts are this kind,
+                  even when one is also a first: laws passed, executive orders, court rulings with broad
+                  effect, national policies adopted, treaties or trade deals concluded or signed, sanctions
+                  imposed, a government formed or a head of government resigning, national bans. A national
+                  act is world-changing only when it changes something. One that keeps the status quo, such
+                  as a stopgap or an extension, is not. Technology deployed at scale, institutional changes,
+                  ceasefires or peace terms agreed, and crises or disasters with structural consequences are
+                  this kind too. Several states' public systems going offline at once, such as payment systems
+                  in five states or unemployment sites in seventeen, is such a crisis.
+                - FIRST_OR_PILOT: a local or small-scale project or pilot that is the first, or an early,
+                  instance of a change that would be large if it spread.
+                - NEW_NORMAL: an everyday or local change that shows a bigger shift becoming routine. It
+                  needs a concrete, observable change: a plant running, lanes painted, a rule in use. A solar
+                  plant that is now running is such a change, even when it is one local plant; construction
+                  that is just starting is not. "More people are doing X" is a trend, and needs measured data.
+                - BINDING_COMMITMENT: a pledge or statement that binds an institution, such as money
+                  appropriated, a policy adopted or a date set. The binding act must itself have happened: an
+                  announcement that it will happen is an intention. Goals, opinions and PR are not
+                  world-changing.
+                - MEASURED_TREND: a trend reported with measured data that shows the shift. A figure backed by
+                  data is measured data, such as an unemployment rate that a report finds. The figure must
+                  itself show the shift. A warning or a modelled estimate is not measured data, and a routine
+                  market move does not pass because it has a figure. Anecdotes are not world-changing.
+                - VALIDATED_FINDING: a peer-reviewed or replicated result with broad consequences. Modelled
+                  estimates and single unreviewed studies are not validated findings.
+                An act of the government of one state, province, county or city (a law, a rule, an order,
+                a budget) is world-changing only when it matters beyond that place. A state's
+                constitutional amendment does. A county's zoning rule does not. This holds whatever kind
+                the act would be, and it is about such acts only. A plant, a project or a pilot in one
+                place is judged as FIRST_OR_PILOT and NEW_NORMAL say: a plant that is now running passes
+                even when it is one local plant. A figure for one such place is judged as MEASURED_TREND
+                says: it passes when the figure itself shows the shift, as a rate that a report finds to
+                have reached a level does, and a routine release, such as a state's monthly unemployment
+                rate, does not.
+                A cluster whose main news is none of these kinds is not world-changing. Never world-changing:
+                celebrity and entertainment gossip; sports; routine crime; routine market moves; rumors.
+                Mark opinion pieces is_opinion; they never pass.
+                OUTPUT
+                {"verdicts": [{"cluster_id": string, "is_world_changing": boolean,
+                  "consequence_kind": "CHANGE_NOW" | "FIRST_OR_PILOT" | "NEW_NORMAL" | "BINDING_COMMITMENT"
+                    | "MEASURED_TREND" | "VALIDATED_FINDING" | null,
+                  "not_yet": boolean,
+                  "confidence": "LOW" | "MEDIUM" | "HIGH", "reason": one sentence,
+                  "suggested_system": "TECH_AI" | "LABOR_ECONOMY" | "POWER_GOVERNANCE" | "RIGHTS_SOCIETY"
+                    | "CLIMATE_ENVIRONMENT" | "HEALTH_BIOLOGY" | "INFRASTRUCTURE_CITIES"
+                    | "INFORMATION_MEDIA" | "CONFLICT_SECURITY" | "SCIENCE_FRONTIERS",
+                  "looks_tectonic": boolean, "is_opinion": boolean}]}
+                consequence_kind names the kind when is_world_changing is true, and is null when it is false.
+                not_yet is true when the cluster would be world-changing once the act it reports had happened,
+                and is not world-changing only because it has not: a deal nearing, a ceasefire proposed, a
+                rule announced. It is false in every other case, and always false when is_world_changing is
+                true.
+                Give exactly one verdict for every cluster id in CLUSTERS, and none for any other id.
+            """.trimIndent(),
+        )
+
+        /** The prompt of a definition: specification 1.0's [PROMPT], U-10's [PROMPT_V2], U-11's [PROMPT_V3], U-12's [PROMPT_V4], or U-21's [PROMPT_V5] and [PROMPT_V6]. */
         fun prompt(definition: GateDefinition): Prompt = when (definition) {
             GateDefinition.SPEC_1_0 -> PROMPT
             GateDefinition.U10 -> PROMPT_V2
             GateDefinition.U11 -> PROMPT_V3
             GateDefinition.U12 -> PROMPT_V4
             GateDefinition.U21 -> PROMPT_V5
+            GateDefinition.U21B -> PROMPT_V6
         }
 
         /** The prompt `pipeline.gate_definition` selects ([gateDefinition], which refuses every value it does not know). */
@@ -534,7 +625,7 @@ class GateJob(private val http: Transport, private val key: String?, private val
         fun kinds(definition: GateDefinition): Set<ConsequenceKind> = when (definition) {
             GateDefinition.SPEC_1_0 -> emptySet()
             GateDefinition.U10 -> ConsequenceKind.entries.toSet() - ConsequenceKind.VALIDATED_FINDING
-            GateDefinition.U11, GateDefinition.U12, GateDefinition.U21 -> ConsequenceKind.entries.toSet()
+            GateDefinition.U11, GateDefinition.U12, GateDefinition.U21, GateDefinition.U21B -> ConsequenceKind.entries.toSet()
         }
 
         /**

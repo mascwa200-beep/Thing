@@ -932,7 +932,7 @@ class ClusterMergeTest {
             )
             block(store)
         }
-        assertEquals(listOf("prompt.gate.v3", "prompt.gate.v4", "prompt.gate.v5"), StoryRewrite.actPrompts())
+        assertEquals(listOf("prompt.gate.v3", "prompt.gate.v4", "prompt.gate.v5", "prompt.gate.v6"), StoryRewrite.actPrompts())
         for (act in StoryRewrite.actPrompts()) withAPassBy(act) { store ->
             val record = run(store, judge2(namesTheLeadUp), second())
             assertEquals("$act: ${record.counts}", listOf(null, 1L), listOf("merged", "lead_up_refused").map { record.counts[it] })
