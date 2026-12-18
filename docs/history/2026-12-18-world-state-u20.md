@@ -50,13 +50,32 @@ The owner answered at about 00:23 UTC: an act of a state, county or city passes 
 beyond that place.
 
 - **Gate v5** (`"u21"`, DEV-25, `5408614`): gate v4 with one passage. It is a candidate: no profile gates by it.
-- **Not scored yet.** Four golden rows labelled as passing are figures or events of one place. Row 083 of the
-  first set (New York City's unemployment figure, which the owner passed by name) and row 60 of the second (the
-  Finger Lakes measles count) are plain cases of the rule; row 114 (Texas data centres) and row 86 (Maine's
-  portal) reach further. The owner was asked about the two; staging scores v5 once they are settled.
+- **Four golden rows** labelled as passing are figures or events of one place. Row 083 of the first set (New
+  York City's unemployment figure, which the owner passed by name) and row 60 of the second (the Finger Lakes
+  measles count) looked like plain cases of the rule; row 114 (Texas data centres) and row 86 (Maine's portal)
+  reach further. The owner was asked whether the first two should stop passing, with the recommendation to stop
+  both.
 - 407 tests, 4 rule breaks.
+
+## The owner's second answer: keep both passing, and the passage corrected
+
+The owner answered at 00:32 UTC: **"Keep both passing"**.
+
+- **No label changed.** Rows 083 and 60 are the owner's from here on, and a test pins both.
+- **The passage was wrong, so it was corrected (`40181f1`).** As first pushed it put "a figure for one such place" under
+  the wider-reach rule, which is the reading the owner turned down. Now: an act of one state, province, county or
+  city passes only when it matters beyond that place; a figure for one such place is judged as MEASURED_TREND
+  says, and a routine release, such as a state's monthly unemployment rate, does not pass.
+- **In place, not as a new version.** Nothing had been asked under `prompt.gate.v5`: no pushed profile had named
+  `"u21"`, staging did not score it, and neither state file held a call or a golden run under that name. From its
+  first asking its text is fixed.
+- **The reading is Claude Code's** (the rule is on acts; a figure is judged as any figure is), and the owner was
+  told so.
+- **Staging scores it now:** `golden.also_definitions` names `"u21"`, 30 requests over two runs. The passage had
+  rows 60 and 86 of the second set in view, so that set's score is reported with and without them.
+- 409 tests, 8 rule breaks.
 
 ## Numbers
 
-- Engine tests: 407. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial) and 4
-  (gate v5). Since U-13: 207.
+- Engine tests: 409. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
+  (gate v5) and 8 (its corrected passage). Since U-13: 215.

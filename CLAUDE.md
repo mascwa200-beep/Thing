@@ -420,8 +420,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     the gate's golden set and its runner). The detail of 12-16 and 12-17 is in `docs/history/`.
   - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
-    `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` is `prompt.gate.v5`, a candidate (U-21,
-    DEV-25): an act or figure of one state, county or city passes only when it matters beyond that place. Both profiles write with `prompt.story.v3` (U-17, `pipeline.story_prompt`). One test reads both real profiles
+    `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` is `prompt.gate.v5`, a candidate that staging scores (U-21,
+    DEV-25): an act of one state, county or city passes only when it matters beyond that place. A figure stays under
+    MEASURED_TREND: the owner kept two such rows passing. Both profiles write with `prompt.story.v3` (U-17, `pipeline.story_prompt`). One test reads both real profiles
     (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
@@ -454,7 +455,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
       `stories_per_run`; five until then)**, both read strictly. Production wrote 21 new stories on 12-17
       (90 in all), five a run once a run gave eight clusters: that evening the main model passed 11 of 33
-      drafts, none cut off (as its stand-in the fast model passed 6 of 12, with 5 cut off at 16,000 tokens).
+      drafts, none cut off.
       **Staging's writer is the fast model, on trial since 12-18** (`staging.json`
       `models.main`); production's models move only on what that shows. ⚠️ A story from one country's
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The low-effort retry (`b754656`)
@@ -515,8 +516,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), the fast model as staging's
-  writer, and the first runs with eight clusters. Detail in `docs/history/2026-12-18-world-state-u20.md`.
+- **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), the fast model as staging's writer, and
+  gate v5 as a candidate (U-21, DEV-25). Detail in `docs/history/2026-12-18-world-state-u20.md`.
 - **2026-12-17** — World State U-13 to U-20: a story is re-written when the act arrives (DEV-19), the lead-up
   guard (DEV-20), production merges, gate v4 and story prompt v3 in production, the second merge prompt
   (DEV-22), the owner's answers (held acts first, "will" with a speaker, 25 minutes, eight clusters, round-ups)
