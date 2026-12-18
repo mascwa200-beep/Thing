@@ -421,14 +421,14 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
-    place; v5 read that as anything local. A figure stays under MEASURED_TREND: the owner kept two such rows. Both profiles write with `prompt.story.v3` (U-17, `pipeline.story_prompt`). One test reads both real profiles
+    place; v5 read that as anything local. A figure stays under MEASURED_TREND: the owner kept two such rows. Both profiles write with `prompt.story.v3` (U-17). One test reads both real profiles
     (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
     - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): v3 0.80/0.55 on the owner's 200 and
-      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording had those rows in view) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64 (recall under its target), losing two plants in one place; v6 so far 0.86/0.35 on 70 fresh. ⚠️ Three or four rows in a hundred change between askings. A golden
+      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording had those rows in view) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64 (recall under its target), losing two plants in one place; v6 0.86/0.43, and like v4 on 90 of the 200. ⚠️ Three or four rows in a hundred change between askings. A golden
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
@@ -438,18 +438,18 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Production** starts about every 105 minutes: a run takes about 48 (merge 6 to 10, gate 11 to 15,
       stories 25) and the chain's 55-minute timer (the owner's) starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 394 of its first 416 merges are one event, 8 wrong, 14 doubtful; about 3,000 pairs wait.
+      pairs first: 417 of its first 440 merges are one event, 8 wrong, 15 doubtful; about 3,000 pairs wait.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state or company (Ghana's producer prices with the United States'): 7 of the 8 wrong merges.  
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       **staging's judge is `prompt.merge.v3`** (DEV-24, since 12-18): v2 with that ruling and a narrower
-      lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 98 of 107 one event and 4 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
+      lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 118 of 132 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
       Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ A cluster whose headlines name nothing cannot join a story (a second Nigeria grid story, 12-18).
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v3 stands at 28 of 114 there and 6 of 25 on staging. A
+      apart: v3 stands at 30 of 120 there and 10 of 39 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
-      `stories_per_run`; five until then)**, both read strictly. The main model passed 11 of 33 drafts on the evening of 12-17 and 8 of 53 in the first four runs of 12-18. A script refused for its sentences is told how it was read ("U.S." counts as an end).
+      `stories_per_run`; five until then)**, both read strictly. The main model passed 11 of 33 drafts on the evening of 12-17 and 10 of 59 in the first five runs of 12-18. A script refused for its sentences is told how it was read ("U.S." counts as an end).
       **The fast model was tried as staging's writer on 12-18 and dropped:** 19 of its 37 askings were cut off at the cap. ⚠️ A story from one country's
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
     - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with

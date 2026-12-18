@@ -389,6 +389,43 @@ none of the owner's 200.
   ("france24.com" holds no number the check reads), and was made to fail before it was trusted.
 - 414 tests, 3 rule breaks.
 
+## Gate v6 on the fresh set and 90 of the owner's 200 (read at 08:25 UTC)
+
+Staging's sixth run (`5aa3276`, 07:07 to 08:25 UTC; 52 requests, 320 of the day's 400 used).
+
+| | Gate v4 | Gate v5 | Gate v6 |
+|---|---|---|---|
+| The 96 fresh clusters | 16 passed, 14 rightly: 0.88, 0.50 | 13 passed, 13 rightly: 1.00, 0.46 | 14 passed, 12 rightly: 0.86, 0.43 |
+| The same without rows 60, 72 and 86 | 0.87, 0.52 | 1.00, 0.52 | 0.85, 0.44 |
+| The first 90 of the owner's 200 | 9 passed, 7 rightly: 0.78, 0.70 | 7 passed, 6 rightly: 0.86, 0.60 | 9 passed, 7 rightly: 0.78, 0.70 |
+
+- **Gate v6 gives back what v5 lost to its passage.** The plant in Kuppam and the campus in Abilene pass again,
+  and on the 90 rows of the owner's set it answers exactly as v4 does.
+- **It also gives back v4's wrong passes** that v5 had dropped: the tourist ban, the business commentary, the
+  ceasefire that Trump says Putin agreed to.
+- **Against v4 it loses two right passes** on the fresh set: the Kyrgyz banking rule (the passage, read of a
+  country) and the G20 text (nothing to do with it).
+- **Row 083,** the city's unemployment rate the owner kept, fails under all three.
+- **So on these sets gate v6 is gate v4, a little worse,** and v5 is the more precise and the less complete.
+  None of it measures the rule. The last 110 rows of the owner's set are answered by staging's next run,
+  whenever a push starts one; no run was started for them.
+
+## The sixth runs
+
+- **Staging (third merge prompt):** 25 merges: 20 one event, 2 doubtful, 3 wrong. An Ohio city's data-centre
+  ban was joined to "City approves one-year ban on large data centers" from an Illinois paper; Vietnam's
+  interest-rate outlook to South Africa's; a California county's "Temporary county prohibition set on data
+  centers" to Snohomish County's. Under the third prompt so far: 132 merges, 118 one event, 7 doubtful, 7
+  wrong, and every wrong one is one kind of thing in two places under a headline that names no place.
+  Production's first prompt made 131 merges on 18 Dec, none wrong.
+- **Staging's writer is the main model again:** 14 askings, 4 passed, none cut off.
+- **Production's run of 06:30 UTC** (23 requests, 162 of the day's 600 used): 24 merges, 23 one event and 1
+  doubtful (440 in all: 417 one event, 8 wrong, 15 doubtful); 2 new stories from 6 askings. Production has
+  100 stories, 10 of them published on 18 Dec, and 30 passed of 120 answered under story prompt v3.
+- **The first day of production's merges is read in full** (17 Dec 06:08 to 18 Dec 07:03 UTC, 440 merges).
+  From here they are spot-checked, and `split_check.py` is run on production's state after 72 hours.
+- **With 100 stories,** the spot-check of 100 published stories that closes Phase 2 can be drawn (P2.7).
+
 ## Numbers
 
 - Engine tests: 414. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
