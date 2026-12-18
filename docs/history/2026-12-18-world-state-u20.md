@@ -44,7 +44,19 @@ Production's runs of 21:23 and 23:07 UTC on 17 Dec, engine `779bef9`.
   41 minutes); the main model passed 13 of 43 once it answered again (none cut off). Not measured alike.
 - Production's models are unchanged. They move only on what staging shows, and the owner is told.
 
+## The owner's answer: only with wider reach (U-21), and gate v5
+
+The owner answered at about 00:23 UTC: an act of a state, county or city passes the gate only when it matters
+beyond that place.
+
+- **Gate v5** (`"u21"`, DEV-25, `5408614`): gate v4 with one passage. It is a candidate: no profile gates by it.
+- **Not scored yet.** Four golden rows labelled as passing are figures or events of one place. Row 083 of the
+  first set (New York City's unemployment figure, which the owner passed by name) and row 60 of the second (the
+  Finger Lakes measles count) are plain cases of the rule; row 114 (Texas data centres) and row 86 (Maine's
+  portal) reach further. The owner was asked about the two; staging scores v5 once they are settled.
+- 407 tests, 4 rule breaks.
+
 ## Numbers
 
-- Engine tests: 407. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial). Since
-  U-13: 203.
+- Engine tests: 407. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial) and 4
+  (gate v5). Since U-13: 207.

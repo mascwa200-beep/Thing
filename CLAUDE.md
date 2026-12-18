@@ -420,9 +420,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     the gate's golden set and its runner). The detail of 12-16 and 12-17 is in `docs/history/`.
   - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
-    `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. Both profiles write with `prompt.story.v3` (production since U-17, 12-17;
-    `pipeline.story_prompt`). Tests do not assume which gate a profile deploys: one test reads both real
-    profiles (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
+    `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` is `prompt.gate.v5`, a candidate (U-21,
+    DEV-25): an act or figure of one state, county or city passes only when it matters beyond that place. Both profiles write with `prompt.story.v3` (U-17, `pipeline.story_prompt`). One test reads both real profiles
+    (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
