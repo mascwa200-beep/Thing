@@ -316,6 +316,29 @@ Staging's third run (`1bf3fe0`, 02:59 to 04:15 UTC) took gate v5 to 170 of the o
 - **Stories:** 3 new, 96 in all. One is a round-up, "India finalizes three major trade deals with Canada, US,
   EU", of three deals that each have a story.
 
+## Gate v5 and the third merge prompt, scored in full (read at 05:45 UTC)
+
+Staging's fourth run (`b73b889`, 04:15 to 05:42 UTC; 48 requests, 229 of the day's 400 used) finished both.
+
+| | Gate v3 | Gate v4 | Gate v5 |
+|---|---|---|---|
+| The 96 fresh clusters (28 pass) | 0.81, 0.46 | 16 passed, 14 rightly: 0.88, 0.50 | 13 passed, all rightly: 1.00, 0.46 |
+| The owner's 200 (22 pass) | 0.80, 0.55 | 20 passed, 16 rightly: 0.80, 0.73 | 15 passed, 14 rightly: 0.93, 0.64 |
+
+- **Gate v5 misses the recall target (0.70) on the owner's set, which v4 meets.** It drops three of v4's four wrong
+  passes there and loses two right ones: the solar plant in Kuppam (to its passage) and one of two clusters on
+  the Social Security Administration cutting state connections ("a limited security action"), which is not
+  the passage's doing. Its eight misses are v4's six and those two.
+- **The third merge prompt:** `merge-v3` 0.99 and 0.93; `merge-live-v3` 176 pairs, 150 called one event, all
+  rightly, 16 missed: 1.00 and 0.90. Of the owner's two rows on round-ups, p144 is answered right and L207
+  ("AI-Driven Cyberattack Locks Out Kansas Unemployment System" beside the report of the wave) is kept apart.
+  A lead-up side was named in 12 pairs of the two sets, is labelled in 2, and was right once.
+- **Its merges in this run:** 23, all one event, two of them by the round-up ruling in the judge's own words
+  (a morning recap with the measles case it carries). Under the third prompt so far: 92 merges, 83 one event,
+  5 doubtful, 4 wrong.
+- **The trial writer:** 9 askings, 2 passed, 5 cut off, 2 refused. Over four runs: 28 askings, 10 passed, 13
+  cut off at the cap, 5 refused.
+
 ## Numbers
 
 - Engine tests: 413. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
