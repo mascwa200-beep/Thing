@@ -450,6 +450,26 @@ class StoriesTest {
         assertTrue(errors(draft(deck = "Companies with more than 300 employees must publish their pay gap."), c).any { "300" in it && "not in SOURCES" in it })
     }
 
+    // An outlet is in SOURCES by its address. A draft that says "according to Euronews" was refused for "euronews"
+    // (production, 18 Dec), because the name was looked for in the titles and texts alone.
+    @Test
+    fun aDraftMayNameTheOutletItReportsFrom() {
+        fun reading(outlet: String) = StoryJob.Context(
+            listOf(StorySource(1, "a1", outlet, "TIER_1", "2026-12-13T09:00:00Z", "Estonia approves pay transparency law", text)),
+            setOf("sl-existing"), setOf("st-earlier"), false, config, listOf("Estonia approves pay transparency law", text),
+            EntityExtractor.bundled(),
+        )
+        val attributed = summary.replace("according to the text of the law", "according to Euronews")
+        assertTrue(attributed != summary)
+        assertEquals(emptyList<String>(), errors(draft(summary = attributed), reading("euronews.com")))
+        // An outlet the story has no source from is a name like any other.
+        assertTrue(errors(draft(summary = attributed), reading("wire.example")).single().contains("euronews"))
+        // And an address grounds no number: the outlet "24.kg" does not make 24 a number of the sources.
+        val counted = summary.replace("by 68 votes to 21", "by 68 votes to 24")
+        assertEquals(setOf(24.0), Voice.sourceValues(listOf("24.kg")))
+        assertTrue(errors(draft(summary = counted), reading("24.kg")).any { "24" in it && "not in SOURCES" in it })
+    }
+
     // §9.6: with titles only, no key figure is required, but every other check still runs.
     @Test
     fun titlesOnlyNeedNoFigures() {

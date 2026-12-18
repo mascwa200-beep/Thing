@@ -853,7 +853,10 @@ class StoryJob(
             val figureText = figures.mapNotNull { (it as? JsonObject)?.let { fo -> listOfNotNull(str(fo, "figure"), str(fo, "label")).joinToString(" ") } }
             val ungrounded = (fields.mapNotNull { it.second } + figureText).flatMap { Voice.ungroundedNumbers(it, values) }.distinct()
             if (ungrounded.isNotEmpty()) e += "These numbers are not in SOURCES: ${ungrounded.joinToString(", ")} (§9.8)."
-            val names = Voice.ungroundedEntities(summary, c.sourceTexts, c.extractor)
+            // An outlet is in SOURCES by its address, which is how the writer is shown it: "according to Euronews" names
+            // nothing the sources do not hold. Until 2026-12-18 the name was looked for in the titles and texts alone,
+            // and an article does not name its own outlet. The addresses ground names only, never a number.
+            val names = Voice.ungroundedEntities(summary, c.sourceTexts + c.sources.map { it.outlet }, c.extractor)
             if (names.isNotEmpty()) e += "The summary names what SOURCES do not: ${names.joinToString(", ")} (§9.8)."
 
             if (e.isNotEmpty() || role == null || system == null) {
