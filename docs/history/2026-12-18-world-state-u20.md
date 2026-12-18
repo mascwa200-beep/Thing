@@ -240,8 +240,84 @@ so it answered the 96 fresh clusters and the first 30 of the owner's 200.
   after "in May." a number starts a sentence and is a number.
 - 412 tests, 4 rule breaks, and the suite on an export.
 
+## Gate v5 on the owner's 200, and gate v6 (`b41343b`, DEV-26)
+
+Staging's third run (`1bf3fe0`, 02:59 to 04:15 UTC) took gate v5 to 170 of the owner's 200.
+
+| | Gate v4 | Gate v5 |
+|---|---|---|
+| The 96 fresh clusters | 16 passed, 14 rightly: 0.88, 0.50 | 13 passed, all rightly: 1.00, 0.46 |
+| 170 of the owner's 200 | 18 passed, 14 rightly: 0.78, 0.74 | 14 passed, 13 rightly: 0.93, 0.68 |
+
+- **What v5 drops rightly:** three of v4's four wrong passes on those 170 (a ceasefire that Trump says Putin
+  agreed to; an executive order giving federal workers a holiday; a step that clears the path to a census rule).
+- **What it loses wrongly:** "Andhra CM Naidu inaugurates ₹550-crore solar power project in Kuppam", as "a
+  single state-level solar plant inauguration … with no reported broader shift beyond the locality". That is the
+  plant gate v4's sentence on a plant that is now running was written for. With the data-centre campus on the
+  fresh set, both of v5's losses to its passage are a plant in one place.
+- **The rows the owner kept:** the New York City unemployment rate (083) is turned down by v4 and v5 alike, v5
+  as "a routine local statistic". The Texas data centres (114) fail under both as well.
+- **How v5 uses the passage elsewhere:** rightly on a school district's referendum, a county's mobile pharmacy,
+  a city's optional fee, one state's legal-services scheme. It also calls national figures "a routine release"
+  (India's wholesale inflation, the year's wildfire emissions), rows v4 misses too.
+- **Gate v6** (`"u21b"`, `prompt.gate.v6`) is gate v4 with the passage rewritten: the rule is about acts of a
+  government and about such acts only; a plant, a project or a pilot in one place is left to the kinds that
+  judge it; and the sentence on figures repeats v4's example of a rate that a report finds. Its wording had
+  rows 071 and 083 of the first set and 60, 72 and 86 of the second in view. A candidate: staging scores it
+  over its next two runs, and no profile gates by it.
+- 413 tests, 6 rule breaks.
+
+## A staging story re-written as another event, and the guard (`b736087`)
+
+- **What happened (staging only).** One article on a Canada–Singapore partnership, headed "Canada's Mark Carney
+  Secures 'Christmas Miracle' Trade Deal", was joined to the story of the Canada–India trade deal: the headline
+  does not name the other country. Gate v4 passed it as an act, so the story came due for its re-write (§9.3
+  step 4, DEV-19). The re-write is made from what joined after the story was written, and so "Canada and India
+  complete trade negotiations, cut tariffs on most trade" became "Canada and Singapore sign economic
+  partnership", with that one article as its only source. The story it replaced is kept in `story_revision`.
+- **Production is clean.** Its six re-writes each name every named word of the headline they replaced: India
+  and the EU; Maryland; Trump, Vietnam, Miami and the G20; the US, India and Vietnam; the EU and Russia; and
+  one headline that named nothing.
+- **The guard.** A re-write is refused when its headline and summary no longer hold a named word of the headline
+  it would replace. The story stays exactly as it was. No further draft from the same reports mends a wrong
+  join, so its tries are used up at once and it is tried again only when its reports have doubled. The run
+  counts it (`rewrites_strayed`).
+- **Tried on real data:** on a copy of production's state with one story made due and a canned draft about
+  something else, the re-write is refused ("it does not name eu, russia"), the story, its ten sources and its
+  revisions are untouched, and the file passes its integrity and foreign-key checks.
+- **Not changed:** the join itself. It was the judge's, from a headline that does not name the other party.
+- 413 tests, 4 rule breaks.
+
+## The third runs of 18 Dec
+
+**Staging** (`1bf3fe0`, 50 requests; 181 of the day's 400 used).
+- **Merges under the third prompt:** 22: 19 one event, 1 doubtful, 2 wrong. Australia's "Unemployment rate
+  drops" was joined to India's, and Hawaii County's "County Council passes ban on data centers" to Snohomish
+  County's. Under `prompt.merge.v3` so far: 69 merges, 60 one event, 5 doubtful, 4 wrong, and all four are one
+  kind of thing in two places under a headline that names no place. Production's first prompt made no wrong
+  merge in its four runs of the day (108 merges). Staging asks again the pairs an earlier prompt kept apart,
+  which is where such pairs sit, so the two are not like for like; but it is a reason not to move production
+  to the third prompt before the judge is shown the outlets.
+- **Golden:** `merge-live-v3` stands at 114 of 176: no wrong merge, 9 missed (1.00, 0.92). A lead-up side has
+  been named in 9 pairs of the two sets and was right in none.
+- **The trial writer:** 3 askings, 3 passed. Over three runs: 19 askings, 8 passed, 8 cut off, 3 refused.
+
+**Production's run of 03:17 UTC** (the first with the reading fixes; 31 requests, 109 of the day's 600 used).
+- **Merges:** 26: 25 one event, 1 doubtful. In all: 391 merges, 369 one event, 8 wrong, 14 doubtful.
+- **Gate v4:** 120 read, 4 passed, 27 "not yet".
+- **The writer:** 11 askings, 3 passed. Under story prompt v3 production stands at 26 passed of 104 answered.
+- **What the new refusal shows.** Three drafts were refused for the script's sentences. Two had five sentences.
+  The third had four, read as five: "The U.S. | Supreme Court ruled unanimously…". Two of the three passed on
+  the retry, which now sees how the script was read. So the count does misread an abbreviation, about one time
+  in three here, and the retry mends it; the count is left as it is for now, since story prompt v3 tells the
+  writer how it counts.
+- **A name with accents:** a draft was refused for "ávila, niño". Fixed (`7cb5f65`): a name is compared
+  without its accents, whichever side dropped them.
+- **Stories:** 3 new, 96 in all. One is a round-up, "India finalizes three major trade deals with Canada, US,
+  EU", of three deals that each have a story.
+
 ## Numbers
 
-- Engine tests: 412. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
-  (gate v5), 8 (its corrected passage), 11 (the two reading faults) and 4 (the script refusal and the date).
-  Since U-13: 230.
+- Engine tests: 413. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
+  (gate v5), 8 (its corrected passage), 11 (the two reading faults), 4 (the script refusal and the date), 4 (the
+  guard on re-writes) and 8 (gate v6 and the accents). Since U-13: 242.
