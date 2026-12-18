@@ -75,7 +75,79 @@ The owner answered at 00:32 UTC: **"Keep both passing"**.
   rows 60 and 86 of the second set in view, so that set's score is reported with and without them.
 - 409 tests, 8 rule breaks.
 
+## The first runs of 18 Dec, read at 01:40 UTC
+
+**Staging's first run under the third merge prompt** (`d019ab3`, 00:19 to 01:36 UTC, 77 minutes, 60 requests).
+- **Merges under `prompt.merge.v3`:** 13, with 43 pairs kept apart, in 12 requests. All 150 pairs the second prompt
+  called different are due again, and 54 pairs of held acts went first. Read by headline, outlet and address, 12
+  are one event and 1 is wrong by its outlet: a Romanian outlet's "Banking sector demonstrates good resilience…"
+  joined to Spain's central bank on Spanish banks. The headline names no country, which is the known kind.
+- **The round-up ruling at work (U-20):** three one-state reports (Maine's system, Connecticut's relaunch, the
+  National Guard called out) joined the cluster of the wave of cyberattacks on state unemployment systems.
+- **Lead-up sides:** two named. One is right: reports of 15 and 16 Dec that the Federal Reserve signals more rate
+  rises, merged with the rise; the gate had already marked both as reports of the lead-up. One is wrong, and the
+  guard refused it: "Albanese confirms Australia-EU trade deal will be signed by March" named as the lead-up to
+  "Australia signs trade deal with EU". The pair stays apart, so that event stays in two clusters.
+- **The largest merge:** 52 articles on the reply to Rahul Gandhi's questions on the India–US deal, into the
+  cluster of the questions (111 articles together).
+- **Golden, so far:** 90 of `merge-v3`'s 149 pairs are answered, with no wrong merge and 7 missed (precision 1.00,
+  recall 0.92). A lead-up side was named in 4 pairs, is labelled in 1, and was right in none. The owner's row
+  p144 is not answered yet, and `merge-live-v3` has not started. Both finish in two more runs.
+- **Gate v4:** 120 clusters read, 11 passed, 25 "not yet". Five of the passes are five clusters of one Census
+  release. One is a state's act, "Mayer's religious bill signed into law by Hochul", passed at high confidence:
+  the kind gate v5 is for.
+- **The trial writer (the fast model):** 11 askings in the job's 25 minutes: 3 passed, 2 were refused by the
+  checks, and 6 were cut off at the 16,000-token cap (a draft took 10,406 to 16,000 tokens). With production's
+  afternoon of 17 Dec that is 23 askings, 9 passed and 11 cut off. The main model has not been cut off once in
+  production. The trial runs for the day's other runs; so far it says to keep production's writer.
+
+**Production's run of 00:50 UTC** (head `5109587`, 42 requests).
+- **Merges (first prompt):** 26 in 8 requests, all 26 one event by headline and outlet. In all: 335 merges, 316
+  one event, 8 wrong, 11 doubtful; 2,949 pairs wait.
+- **Gate v4:** 120 read, 5 passed, 21 "not yet".
+- **Stories:** 2 new: "US life expectancy reaches record 79.3 years in 2025, CDC reports" (the 138-article cluster
+  that had been held with a refused draft) and "Ireland completes main National Broadband Plan rollout in County
+  Mayo". 3 clusters joined a story, 6 were held, and one re-write was refused. 92 stories.
+- **The writer:** 18 askings, 2 passed, 16 refused, none cut off. Under story prompt v3 production's writers have
+  now been asked 88 times: 22 drafts passed, 57 were refused, 3 came back empty at the cap and 6 got no answer.
+- **GitHub's cron** queued a run at 01:34 UTC behind that one, and it started at 01:38 without the chain's wait.
+
+## Two reading faults in the story checks, fixed (`1bf3fe0`)
+
+The 76 drafts refused under story prompt v3 so far (both environments, cut-off answers aside), by kind of fault:
+
+| Fault | Drafts | Alone |
+|---|---|---|
+| A forecast or judgment word | 29 | 12 |
+| A name not in SOURCES | 18 | 8 |
+| A number not in SOURCES | 17 | 7 |
+| The summary's length | 16 | 6 |
+| The crawl's length | 11 | 2 |
+| The script's length | 9 | 3 |
+
+Two of these were the check misreading a correct draft, as "838MW" was on 17 Dec.
+
+- **A number in words was read word by word.** "Four hundred seventy" was 4, 100 and 70. A script that wrote a
+  source's 470 for the ear was refused for numbers the sources did not hold ("These numbers are not in SOURCES:
+  Four, hundred, seventy, ninety, eight, hundred", 01:24 UTC), and a source's "ninety-eight" grounded a draft's 90
+  and its 8. Now a number in words is read whole, in a draft and in the sources. Unchanged: counting starts at
+  two ("one" alone and "one million" are not read), one scale is read with the number and without it, and words
+  that only stand side by side are separate numbers. Not read: a decimal in words ("point nine").
+- **A name joined to another word by a hyphen was one unknown name.** Drafts were refused for "indonesia-eu"
+  (alone, 01:25 UTC) and "reagan-era" (alone, 17 Dec). Now a hyphen between words is read as a space: the
+  compound is grounded when the sources write it whole, or when every part of it that is a name is in the
+  sources. Written with a space the same words already passed, so nothing passes that a space did not let
+  through. Initials are the same name with their full stops or without them: a source's "U.S." grounds "US".
+- **Measured on real text:** over production's 16,475 headline and lead lines and the 716 text fields of its 92
+  stories, no number in words reads differently from before, because none of them holds a compound in words.
+  The change shows only where a draft or a page spells one out.
+- **Not changed, and still refused:** an abbreviation the sources only spell out ("EU" from "European Union";
+  nine abbreviations were refused, among them EU, US, UN, NYU, MIT and LNG, and the page text is not kept, so
+  how many the sources spelled out cannot be told); another form of a name ("Europe" for "European", "Korean"
+  for "Korea"); and the country of a story told by its own outlets ("India", four times).
+- 411 tests, 11 rule breaks, and the suite on an export.
+
 ## Numbers
 
-- Engine tests: 409. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
-  (gate v5) and 8 (its corrected passage). Since U-13: 215.
+- Engine tests: 411. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
+  (gate v5), 8 (its corrected passage) and 11 (the two reading faults). Since U-13: 226.

@@ -397,9 +397,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **What the attach judge can settle does not wait behind the writer** (U-14, fixed forward 12-17). After the
     slow work up to twelve waiting clusters a run are put to the judge, closest first
     (`pipeline.attach_asks_per_run`). An unusable answer settles nothing. Read each run's joins by headline.
-  - **A number is read whatever is written against it.** "838MW" is 838 and "$920m" is 920 million, in the
-    sources and in a draft; a name with a digit in it ("G20") is not a number. Until 12-17 such numbers went
-    unread and correct drafts were refused for them, so story pass rates before then were measured with that fault.
+  - **A number and a name are read however they are written.** "838MW" is 838, "$920m" is 920 million and "four
+    hundred seventy" is 470, in the sources and in a draft; "G20" is a name. A hyphen between words is read as a
+    space ("Indonesia-EU" names both), and "U.S." grounds "US"; "EU" from "European Union" is still refused. Pass
+    rates before 12-17 had the first fault.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
@@ -439,7 +440,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Production** starts about every 105 minutes: a run takes about 48 (merge 6 to 10, gate 11 to 15,
       stories 25) and the chain's 55-minute timer (the owner's) starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 290 of its first 309 merges are one event, 8 wrong, 11 doubtful; about 2,900 pairs wait.
+      pairs first: 316 of its first 335 merges are one event, 8 wrong, 11 doubtful; about 2,950 pairs wait.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state or company (Ghana's producer prices with the United States'; a Minnesota measles warning with
       Philadelphia's): 7 of the 8 wrong merges. No tool
@@ -450,14 +451,13 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       0.99/0.94; live, 56 of 60 merges one event, 4 of 18 sides right. Production moves on the owner's word.
       Next: show the judge outlets and addresses (the golden sets hold headlines only).
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v3 stands at 20 of 62 there and 6 of 25 on staging. A
+      apart: v3 stands at 22 of 79 there and 6 of 25 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
-      `stories_per_run`; five until then)**, both read strictly. Production wrote 21 new stories on 12-17
-      (90 in all), five a run once a run gave eight clusters: that evening the main model passed 11 of 33
-      drafts, none cut off.
+      `stories_per_run`; five until then)**, both read strictly. Production wrote 21 new stories on 12-17:
+      the main model passed 11 of 33 drafts, none cut off.
       **Staging's writer is the fast model, on trial since 12-18** (`staging.json`
-      `models.main`); production's models move only on what that shows. ⚠️ A story from one country's
+      `models.main`; first run: 3 of 11 passed, 6 cut off); production's models move only on what that shows. ⚠️ A story from one country's
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The low-effort retry (`b754656`)
       is a second asking, not less thinking. ⚠️ The writer takes the cluster with the newest article first.
       The faults under v3, by kind, are in the day's history.
