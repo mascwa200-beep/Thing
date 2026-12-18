@@ -145,8 +145,10 @@ class GoldenMergeTest {
             assertFalse(new.reviewed)
         }
         assertEquals(listOf(110, 166), listOf(MergeSet.MERGE_V3, MergeSet.MERGE_LIVE_V3).map { name -> MergeSet.bundled(name)!!.cases.count { it.same } })
-        // The third prompt is not in the engine yet, so no profile runs these sets.
+        // They score the third prompt and no other, and staging deploys it.
         for (v in listOf("v1", "v2")) assertTrue(GoldenMergeJob.load(staging(v)).none { it.name == MergeSet.MERGE_V3 || it.name == MergeSet.MERGE_LIVE_V3 })
+        assertEquals(listOf(MergeSet.MERGE_V3, MergeSet.MERGE_LIVE_V3), GoldenMergeJob.load(staging("v3")).map { it.name })
+        assertEquals(listOf(MergeSet.MERGE_V3, MergeSet.MERGE_LIVE_V3), GoldenMergeJob.load(ConfigLoader.load("staging")).map { it.name })
     }
 
     // The run keeps the side the judge named beside its answer, and counts it against the pairs labelled with one.

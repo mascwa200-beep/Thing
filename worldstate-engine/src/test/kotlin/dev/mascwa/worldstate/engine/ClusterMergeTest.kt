@@ -752,6 +752,42 @@ class ClusterMergeTest {
         assertEquals("989aa72cdd4815f785706801f4e734facb88e523ef28fe69b545e830c464dd0a", digest(ClusterMerge.PROMPT))
         assertEquals("prompt.merge.v2", ClusterMerge.PROMPT_V2.name)
         assertEquals("d6c3466e8b0aec0fdbb381a526572af04af3cac3b0046b6d6daae8f73c1bf480", digest(ClusterMerge.PROMPT_V2))
+        assertEquals("prompt.merge.v3", ClusterMerge.PROMPT_V3.name)
+        assertEquals("73e5a4778d5f1c67950f190d9c2336939b332ce103fb44674a90431679000789", digest(ClusterMerge.PROMPT_V3))
+    }
+
+    // U-20: the owner ruled that a roundup of several stories is the same event as a story in it. The third prompt is
+    // the second with that sentence turned to the owner's, its other half, and a narrower lead-up side. Sentence by
+    // sentence, nothing else in it differs, and it is the same judge otherwise: tier, room, effort, answer.
+    @Test
+    fun theThirdPromptIsTheSecondWithTheOwnersRulingOnRoundups() {
+        fun sentences(p: Prompt) = p.task.replace(Regex("\\s+"), " ").split(Regex("(?<=\\.) (?=[A-Z])")).toSet()
+        val second = sentences(ClusterMerge.PROMPT_V2)
+        val third = sentences(ClusterMerge.PROMPT_V3)
+        assertEquals(
+            setOf(
+                "A roundup or digest of several stories is not the same event as any one of them.",
+                "In every other case lead_up is null: when every headline of both clusters reports the thing as still to come, " +
+                    "when each cluster shows a headline that reports how it came out, and when same_event is false.",
+            ),
+            second - third,
+        )
+        assertEquals(
+            setOf(
+                "A roundup or digest of several stories is the same event as a story in it: a report of one happening and a roundup " +
+                    "that carries that happening are one event.",
+                "A roundup or digest is not the same event as a story it does not carry.",
+                "A lead-up comes before the thing it leads up to: a cluster that reports what is expected to follow a thing that has " +
+                    "already happened is not the lead-up to that thing.",
+                "In every other case lead_up is null: when every headline of both clusters reports the thing as still to come, " +
+                    "when each cluster shows a headline that reports how it came out, when one cluster is a roundup or digest, and when " +
+                    "same_event is false.",
+            ),
+            third - second,
+        )
+        val (v2, v3) = ClusterMerge.PROMPT_V2 to ClusterMerge.PROMPT_V3
+        assertEquals(listOf(v2.tier, v2.maxTokens, v2.reasoning, v2.task.substringAfter("OUTPUT")), listOf(v3.tier, v3.maxTokens, v3.reasoning, v3.task.substringAfter("OUTPUT")))
+        assertTrue(ClusterMerge.namesLeadUp(v3) && ClusterMerge.namesLeadUp(v2) && !ClusterMerge.namesLeadUp(ClusterMerge.PROMPT))
     }
 
     // Only where the switch is on. Both environments have it on since U-13. With production's taken out again, which
@@ -1041,16 +1077,21 @@ class ClusterMergeTest {
         assertTrue(read(answer(true, Unit), sides = false).passed)
     }
 
-    // Staging's judge is the second prompt; production's is the first until the owner says otherwise (U-14).
+    // Staging's judge is the third prompt (U-20); production's is the first until the owner says otherwise (U-14).
+    // A later version reads an earlier one's "different" again, and never the other way.
     @Test
     fun eachProfileDeploysItsOwnJudge() {
         val staging = ConfigLoader.load("staging")
         val production = ConfigLoader.load("production")
-        assertTrue(ClusterMerge.prompt(staging) === ClusterMerge.PROMPT_V2)
+        assertTrue(ClusterMerge.prompt(staging) === ClusterMerge.PROMPT_V3)
         assertTrue(ClusterMerge.prompt(production) === ClusterMerge.PROMPT)
+        assertTrue(ClusterMerge.prompt(config("merge_prompt" to JsonPrimitive("v2"))) === ClusterMerge.PROMPT_V2)
         assertEquals(listOf(1, 0), listOf(staging, production).map { MergeRules.from(it).oldestRequests })
-        assertEquals(listOf(listOf("prompt.merge.v1"), emptyList()), listOf(ClusterMerge.PROMPT_V2, ClusterMerge.PROMPT).map { ClusterMerge.earlier(it) })
-        assertThrows(ConfigError::class.java) { config("merge_prompt" to JsonPrimitive("v3")) }
+        assertEquals(
+            listOf(listOf("prompt.merge.v1", "prompt.merge.v2"), listOf("prompt.merge.v1"), emptyList()),
+            listOf(ClusterMerge.PROMPT_V3, ClusterMerge.PROMPT_V2, ClusterMerge.PROMPT).map { ClusterMerge.earlier(it) },
+        )
+        assertThrows(ConfigError::class.java) { config("merge_prompt" to JsonPrimitive("v4")) }
         assertThrows(ConfigError::class.java) { config("merge_prompt" to JsonPrimitive(2)) }
         assertThrows(ConfigError::class.java) { MergeRules.from(config("merge_oldest_requests" to JsonPrimitive(11))) }
         assertThrows(ConfigError::class.java) { MergeRules.from(config("merge_oldest_requests" to JsonPrimitive(-1))) }

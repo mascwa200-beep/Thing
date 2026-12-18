@@ -256,12 +256,13 @@ fun EffectiveConfig.storyPrompt(): String {
 
 /**
  * `pipeline.merge_prompt`: which version of the merge judge's prompt is deployed, "v1" (also what an absent value
- * means) or "v2" (U-12, U-13). Any other value is refused, so a mistyped one can never quietly run another prompt.
+ * means), "v2" (U-12, U-13) or "v3" (U-20). Any other value is refused, so a mistyped one can never quietly run
+ * another prompt.
  */
 fun EffectiveConfig.mergePrompt(): String {
     val d = at("pipeline", "merge_prompt") ?: return "v1"
     val name = (d as? JsonPrimitive)?.takeIf { it.isString }?.content
-    if (name != "v1" && name != "v2") throw ConfigError("pipeline.merge_prompt must be \"v1\" or \"v2\", not $d.")
+    if (name != "v1" && name != "v2" && name != "v3") throw ConfigError("pipeline.merge_prompt must be \"v1\", \"v2\" or \"v3\", not $d.")
     return name
 }
 

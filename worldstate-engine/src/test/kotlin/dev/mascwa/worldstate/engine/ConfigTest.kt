@@ -117,6 +117,22 @@ class ConfigTest {
         }
     }
 
+    // A model is tried on staging first. Since 2026-12-18 staging's stories are written by the fast model, on
+    // purpose, with the owner's main model behind it. Production's writer is the owner's main model, and stays so
+    // until that trial is read.
+    @Test
+    fun stagingTriesTheFastModelAsItsWriterAndProductionDoesNot() {
+        val staging = ConfigLoader.load("staging")
+        val production = ConfigLoader.load("production")
+        val fast = production.models().getValue("fast")
+        val main = production.models().getValue("main")
+        assertTrue(fast != main)
+        assertEquals(listOf(main, fast), ModelClient.chain(production, Tier.MAIN))
+        assertEquals(listOf(fast, main), ModelClient.chain(staging, Tier.MAIN))
+        assertEquals(listOf(fast, main), ModelClient.chain(staging, Tier.FAST))
+        assertEquals(listOf(fast, main), ModelClient.chain(production, Tier.FAST))
+    }
+
     @Test
     fun notesAreDroppedAtEveryDepth() {
         val noted = Json.parseToJsonElement("""{"_a":1,"b":{"_c":2,"d":3},"e":[{"_f":4,"g":5}]}""")
