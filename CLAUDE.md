@@ -428,7 +428,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
     - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): v3 0.80/0.55 on the owner's 200 and
-      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording had those rows in view) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64 (recall under its target), losing two plants in one place; v6 0.86/0.43, and like v4 on 90 of the 200. ⚠️ Three or four rows in a hundred change between askings. A golden
+      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording had those rows in view) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64 (recall under its target), losing two plants in one place; v6 0.86/0.43 and 0.83/0.68. ⚠️ Three or four rows in a hundred change between askings. A golden
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
@@ -443,7 +443,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       state or company (Ghana's producer prices with the United States'): 7 of the 8 wrong merges.  
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       **staging's judge is `prompt.merge.v3`** (DEV-24, since 12-18): v2 with that ruling and a narrower
-      lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 118 of 132 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
+      lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
       Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ A cluster whose headlines name nothing cannot join a story (a second Nigeria grid story, 12-18).
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart: v3 stands at 32 of 131 there and 10 of 39 on staging. A

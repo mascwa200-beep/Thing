@@ -499,6 +499,30 @@ reached 100 stories this morning, so the spot-check was made for the first time,
   come in through GDELT; robots.txt allowed the two). The Guardian's API stays off until its terms are read;
   whether its pages are read like any other outlet's is the owner's to say.
 
+## Gate v6 scored in full, and staging's seventh run (read at 14:07 UTC)
+
+Pushing the spot-check tool started a staging run (`57f9c1a`, 13:14 to 14:06 UTC, every job OK, 35 requests;
+staging has used 352 of the day's 400).
+
+- **Gate v6 on all 200 of the owner's set: 18 passed, 15 right (precision 0.83, recall 0.68),** against 20
+  and 16 for v4 (0.80, 0.73) and 15 and 14 for v5 (0.93, 0.64). Without rows 071 and 083, which its wording
+  had in view: 0.82 and 0.70. On the 96 fresh clusters, as before: 0.86 and 0.43.
+- **Where v6 and v4 differ on the 200:** v6 rightly turns down row 120 (an executive order "framed as a
+  holiday gift"), and it loses row 138, "Japan commits $260 million to accelerate pandemic vaccine
+  development" ("a single program's funding does not by itself constitute a broad structural change"), of
+  which its passage says nothing. Rows 071 and 196 pass under v6 as under v4, and row 083 fails under all
+  three.
+- **So v6 is gate v4 within what two askings differ by:** a little more precise, just under the recall target
+  on the owner's set, and lower on the fresh one. Neither candidate is a reason to move a profile, and the
+  sets still hold almost no act of a state or a county.
+- **The third merge prompt, live:** 14 merges in the run, each read by headline and outlet, all one event
+  (among them the Korea University students' resolution with the impeachment it condemns, and Ohio's
+  data-centre bill revived and then sent to the governor). Its live tally is 146 merges: 132 one event, 7
+  doubtful, 7 wrong. One batch was refused, and the guard refused one lead-up side.
+- **The writer on staging:** three askings, one story ("Nearly half of EU residents used generative AI in
+  2026, Eurostat says"). The main model stands at 11 of 42 answered drafts under story prompt v3 there.
+- Both merge golden sets are answered in full (325 and 176 pairs) and their scores are unchanged.
+
 ## Numbers
 
 - Engine tests: 414. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
