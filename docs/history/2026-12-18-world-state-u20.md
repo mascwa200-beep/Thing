@@ -595,8 +595,22 @@ job OK. Each cron run started while a run's timer waited and took the chain over
 - **Staging:** the push started a run with 48 of the day's 400 requests left, so that run reaches the ceiling
   and reads DEGRADED. Nothing in it is under test: the change needs no model.
 
+## A summary refused for its length is told what to write to (`2542e3f`)
+
+- **What the afternoon showed.** Five of the thirteen refused drafts had a summary of 227 to 235 words against
+  the limit of 220, and three of the five were retries: the refusal said only "it must be 120 to 220", and the
+  writer came back at 227 and 228.
+- **The change.** The refusal names a mark inside the limit: "Cut it to 198 words or fewer", or "Write at least
+  132 words" for one that is too short. A model counts words roughly, and a mark a tenth inside leaves room for
+  that. The limit is where it was: 213 to 220 words pass and 221 is refused. No prompt's text changes; this is
+  the fault a retry is shown, as with the script's sentences this morning. The same sentence appears in the
+  owner's hold queue as the reason a draft was refused twice.
+- **Checked:** 417 tests (one new); three rule breaks on a copy of the engine, each seen to fail, one of them
+  moving the limit itself; the suite on an export of the commit.
+- **Not known yet:** whether retries now land inside the limit. That is read from the next day's drafts.
+
 ## Numbers
 
-- Engine tests: 416. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
+- Engine tests: 417. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
   (gate v5), 8 (its corrected passage), 11 (the two reading faults), 4 (the script refusal and the date), 4 (the
   guard on re-writes), 8 (gate v6 and the accents) and 3 (the trial's end and the outlet's name). Since U-13: 245.
