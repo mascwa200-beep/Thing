@@ -147,7 +147,101 @@ Two of these were the check misreading a correct draft, as "838MW" was on 17 Dec
   for "Korea"); and the country of a story told by its own outlets ("India", four times).
 - 411 tests, 11 rule breaks, and the suite on an export.
 
+## Gate v5's first scores, read at 03:00 UTC
+
+Staging's run `40181f1` (01:36 to 02:59 UTC) was the first to ask anything under `prompt.gate.v5`: its first call
+is at 02:19 UTC, after the corrected passage went out at 00:46. The golden job's 20 minutes gave it 15 requests,
+so it answered the 96 fresh clusters and the first 30 of the owner's 200.
+
+| | Gate v4 | Gate v5 |
+|---|---|---|
+| The 96 fresh clusters (28 pass in the reference) | 16 passed, 14 rightly: precision 0.88, recall 0.50 | 13 passed, all rightly: precision 1.00, recall 0.46 |
+| The same without rows 60 and 86 | 0.88, 0.54 | 1.00, 0.50 |
+| The first 30 of the owner's 200 | 4 passed, all rightly | the same 4 |
+
+- **Where the two differ on the fresh set (five rows).** Gate v5 drops two of v4's wrong passes (a business
+  commentary on the US–India deal; the EU dropping a tourist ban from a sanctions package) and gains one right
+  pass (India on the purchases under its US deal). It loses two right passes: "Australia news live updates:
+  Donald Trump and Narendra Modi finalise $775 billion US India trade deal" (read as not yet concluded), and
+  "Oracle announces completion of gigawatt-scale AI data center campus in Abilene".
+- **The second loss is the passage's doing.** Its reason: "A single completed data center campus in one city is
+  a local project with no stated effect beyond that place." A company's plant in one city is not an act of a
+  city, and gate v4's own sentence says a plant that is now running passes even when it is one local plant.
+  The passage is read more widely than it is written.
+- **Rows 60 and 86** (the Finger Lakes measles count, which the owner kept passing, and Maine's portal) are
+  turned down by both prompts, v5 with the words "routine disease reporting … beyond that area".
+- **Rows 083 and 114 of the owner's 200 are not reached yet.** The run in progress answers about 150 more rows
+  and the one after it the last 20.
+- **What the golden sets cannot show.** They hold almost no case of the rule itself. In this same run staging's
+  gate v4 passed, and its writer wrote, "Oregon unemployment rate falls to 4.7% in November", and the run
+  before it passed "Mayer's religious bill signed into law by Hochul". What v5 does with such clusters is seen
+  only when a profile gates by it, which waits for the owner's word (DEV-18).
+- **So far:** not ready to recommend. If the rest of the 200 shows the same over-reach, the passage needs a
+  sentence that keeps it to acts of a government, and that is a new version.
+
+## The second runs of 18 Dec
+
+**Staging's second run under the third merge prompt** (`40181f1`, 71 requests; 131 of the day's 400 used).
+- **Merges:** 34 in 11 requests. 29 are one event, 4 are doubtful (two company announcements whose titles name
+  no company, the weekly jobless claims joined to the cyberattack wave, two opinion pieces making one point) and
+  1 is wrong: Ghana's "Producer Price Inflation drops to 4.9% in November" joined to the United States' producer
+  prices, the same wrong merge production made under the first prompt. Under `prompt.merge.v3` so far: 47
+  merges, 41 one event, 2 wrong, 4 doubtful. Both wrong ones are one kind of figure in two countries under a
+  headline that does not name its country.
+- **Golden, `merge-v3` finished:** 149 pairs, 103 called one event, 102 rightly, and 8 missed: precision 0.99,
+  recall 0.93 (the second prompt on its own set: 0.99 and 0.94). The owner's row p144, a round-up and a story in
+  it, is answered right. The lead-up side was named in 5 pairs, is labelled in 1, and was right in none.
+  `merge-live-v3` stands at 60 of 176: no wrong merge, 5 missed.
+- **The trial writer:** 5 askings, 2 passed, 2 cut off, 1 refused. Over both runs: 16 askings, 5 passed, 8 cut
+  off at the cap, 3 refused.
+
+**Production's run of 01:38 UTC** (started by GitHub's cron; 36 requests, 78 of the day's 600 used).
+- **One chain is left.** The 00:50 run's `next` job ended at 02:33 without starting a run; the cron run's own
+  `next` dispatches the next one at about 03:17 UTC, the first with the reading fixes.
+- **Merges (first prompt):** 30, of which 28 are one event and 2 are doubtful. In all: 365 merges, 344 one event,
+  8 wrong, 13 doubtful.
+- **Gate v4:** 100 read, 8 passed, 17 "not yet".
+- **The writer:** 14 askings, 1 passed, 13 refused, none cut off. The script's sentence count was at fault in
+  5 and alone in 2; the summary's length in 4; the crawl's length in 4. The main model passed 3 of 32 drafts
+  in the day's first two runs, against 11 of 33 the evening before. Under story prompt v3 production stands at
+  23 passed of 93 answered drafts.
+- **The one new story is a duplicate.** "Nigeria national grid collapses, generation drops to zero" reports the
+  collapse of 16 Dec that "Nigeria nationwide blackout after national grid collapses" has covered since 17 Dec.
+  93 stories.
+
+## Why the Nigeria story was written twice
+
+- **The fragment's headlines name nothing.** Its two articles are from Nigerian outlets: "National grid
+  collapse: Blackout as generation drops to zero" and "Blackout as national grid suffers another collapse".
+  The extractor finds no named word in either.
+- **A cluster joins a story only where it shares a named word with it** (DEV-11), so this one had no candidate
+  story at all, although it stands at 0.74 from the first story. No question was put to the judge.
+- **The same rule keeps such articles out of the first cluster,** since the clusterer asks for a shared name
+  too (§9.3 step 3). The merge judge joined the two fragments to each other in this run, the gate passed the
+  pair, and the writer wrote it. It did put the story in the first one's storyline.
+- **How common:** among production's clusters that passed a gate or have a story, those whose headlines name
+  nothing include an explainer at 0.80 from a story, a second report of one paediatric guidance at 0.84, and a
+  court hearing at 0.58 from the story of the same case.
+- **Not fixed here.** Letting a nameless cluster reach the judge on closeness alone would also bring it the
+  wrong kind: Ghana's producer prices beside the United States' are close and nameless. The judge needs the
+  outlets to tell them apart, and it sees headlines only. So this belongs with the next merge prompt: both
+  judges shown the outlets and addresses.
+
+## Two small fixes to the story checks (`b73b889`)
+
+- **A script refused for its sentences is told how it was read.** The refusal said only "broadcast_script must
+  be 2 to 4 sentences". It now gives the count and where each sentence was read to end. A full stop before a
+  capital letter or a digit ends a sentence for this count, so "Dec. 11" and "Gov. Tamm" each end one, and story
+  prompt v3 tells the writer so. The fault stood in 11 of production's refused drafts and alone in 5, with no
+  way to tell a script that ran long from one whose abbreviations were counted. The count is unchanged; the
+  next runs' refusals will show which it is. Of the 93 published scripts 61 have three sentences and 31 four.
+- **"Dec. 23" is a date.** A day beside a month is exempt from the number check (§9.8), but a month abbreviated
+  with its full stop hid from it, and the day was checked as a number. Only an abbreviation takes the stop:
+  after "in May." a number starts a sentence and is a number.
+- 412 tests, 4 rule breaks, and the suite on an export.
+
 ## Numbers
 
-- Engine tests: 411. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
-  (gate v5), 8 (its corrected passage) and 11 (the two reading faults). Since U-13: 226.
+- Engine tests: 412. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
+  (gate v5), 8 (its corrected passage), 11 (the two reading faults) and 4 (the script refusal and the date).
+  Since U-13: 230.
