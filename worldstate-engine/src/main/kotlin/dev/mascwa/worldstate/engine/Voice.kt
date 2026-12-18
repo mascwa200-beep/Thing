@@ -146,7 +146,94 @@ object Voice {
     /** The scale a match of [NUMBER] carries, in words or in letters; 1 when it carries none. */
     private fun scaleOf(m: MatchResult): Double =
         SCALE[m.groupValues[3].lowercase(Locale.ROOT)] ?: ATTACHED[m.groupValues[4].lowercase(Locale.ROOT)] ?: 1.0
-    private val SPELLED_NUMBER = Regex("\\b(${SPELLED.keys.joinToString("|")})(?:\\s+(thousand|million|billion|trillion))?\\b", RegexOption.IGNORE_CASE)
+
+    /** The words a number below a hundred is written in. "one" counts only inside a longer number. */
+    private val UNITS = mapOf("one" to 1) + SPELLED.filterValues { it < 20 }
+    private val TENS = SPELLED.filterValues { it in 20..90 }
+    private val NUMBER_WORD = Regex(
+        "(?<![\\p{L}\\d])(?:${(UNITS.keys + TENS.keys + "hundred" + SCALE.keys).joinToString("|")})(?![\\p{L}\\d])",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** What may stand between two words of one number: a hyphen, a space, or "and" ("four hundred and seventy"). */
+    private val WITHIN_NUMBER = Regex("-|\\s+(?:and\\s+)?")
+
+    /**
+     * Every number written in words, read as the number it is: "ninety-eight" is 98, "four hundred and seventy"
+     * is 470, and "thirteen thousand six hundred twenty-five" is 13,625.
+     *
+     * Until 2026-12-18 each word was read alone, so "four hundred seventy" was 4, 100 and 70. A draft that wrote
+     * a source's 470 in words, as a script for the ear does, was refused for three numbers the sources did not
+     * hold, and a source's "ninety-eight" grounded a draft's 90 and its 8. It is the fault of "838MW" again: a
+     * number the check could not read.
+     *
+     * Unchanged: a number in words starts counting at two. "one" alone is a pronoun far more often than a count,
+     * so "one", "one million" and a scale alone are not read; "one hundred" and "twenty-one" are. Words that only
+     * stand side by side are separate numbers ("two and three", "fifty-fifty", "two hundred and three hundred").
+     * A number followed by one scale is read with the scale and without it, as a number in digits is.
+     * Not read: a decimal in words ("thirty-seven point nine" is 37 and 9).
+     */
+    private fun spelled(text: String): List<Figure> {
+        val out = ArrayList<Figure>()
+        val words = NUMBER_WORD.findAll(text).toList()
+        var i = 0
+        while (i < words.size) {
+            // The longest chain of number words with nothing but a hyphen, a space or "and" between them.
+            var end = i
+            while (end + 1 < words.size && WITHIN_NUMBER.matches(text.substring(words[end].range.last + 1, words[end + 1].range.first))) end++
+            val chain = words.subList(i, end + 1).map { it.value.lowercase(Locale.ROOT) }
+            var k = 0
+            while (k < chain.size) {
+                val from = k
+                var total = 0.0
+                var lastScale = Double.POSITIVE_INFINITY
+                var bare: Double? = null
+                while (k < chain.size) {
+                    val groupStart = k
+                    // A number below a hundred. After "hundred", a unit that another "hundred" follows starts the next number.
+                    fun below100(afterHundred: Boolean): Double? {
+                        val word = chain.getOrNull(k) ?: return null
+                        val tens = TENS[word]
+                        if (tens != null) {
+                            k++
+                            val unit = chain.getOrNull(k)?.let { UNITS[it] }?.takeIf { it < 10 }
+                            if (unit == null || (afterHundred && chain.getOrNull(k + 1) == "hundred")) return tens.toDouble()
+                            k++
+                            return (tens + unit).toDouble()
+                        }
+                        val unit = UNITS[word] ?: return null
+                        if (afterHundred && chain.getOrNull(k + 1) == "hundred") return null
+                        k++
+                        return unit.toDouble()
+                    }
+                    var group = below100(afterHundred = false)
+                    if (chain.getOrNull(k) == "hundred") {
+                        k++
+                        group = (group ?: 1.0) * 100 + (below100(afterHundred = true) ?: 0.0)
+                    }
+                    val scale = chain.getOrNull(k)?.let { SCALE[it] }
+                    if (scale != null && scale < lastScale) {
+                        // "two million", or the thousands of "thirteen thousand six hundred": more may follow a scale.
+                        bare = if (lastScale == Double.POSITIVE_INFINITY) group ?: 1.0 else null
+                        total += (group ?: 1.0) * scale
+                        lastScale = scale
+                        k++
+                        continue
+                    }
+                    // A scale that is not smaller than the last belongs, with its number, to the next one: "two million three million".
+                    if (scale != null) k = groupStart else if (group != null) { total += group; bare = null }
+                    break
+                }
+                val span = chain.subList(from, k)
+                if (span.any { it in SPELLED }) {
+                    val written = text.substring(words[i + from].range.first, words[i + k - 1].range.last + 1)
+                    out += Figure(written, setOfNotNull(total, bare))
+                }
+            }
+            i = end + 1
+        }
+        return out
+    }
 
     /** A number as written, and the value it stands for after normalisation (3,200 = 3200; 1.5 million = 1500000). */
     class Figure(val written: String, val values: Set<Double>)
@@ -174,11 +261,7 @@ object Voice {
             if (isYear || (besideMonth && value <= 31 && !scaled) || clock || ordinal) continue
             out += Figure(m.value.trim(), setOf(value, value * scaleOf(m)))
         }
-        for (m in SPELLED_NUMBER.findAll(text)) {
-            val value = SPELLED.getValue(m.groupValues[1].lowercase(Locale.ROOT)).toDouble()
-            val scale = SCALE[m.groupValues[2].lowercase(Locale.ROOT)] ?: 1.0
-            out += Figure(m.value.trim(), setOf(value, value * scale))
-        }
+        out += spelled(text)
         return out
     }
 
@@ -192,11 +275,7 @@ object Voice {
             val value = m.groupValues[1].replace(",", "").toDoubleOrNull() ?: continue
             out += value; out += value * scaleOf(m)
         }
-        for (m in SPELLED_NUMBER.findAll(text)) {
-            val value = SPELLED.getValue(m.groupValues[1].lowercase(Locale.ROOT)).toDouble()
-            val scale = SCALE[m.groupValues[2].lowercase(Locale.ROOT)] ?: 1.0
-            out += value; out += value * scale
-        }
+        spelled(text).forEach { out += it.values }
         return out
     }
 
@@ -207,16 +286,38 @@ object Voice {
 
     // ── Entities ─────────────────────────────────────────────────────────────────────────────────────────
 
+    /** Initials written with full stops: "U.S.", "U.N.". */
+    private val DOTTED = Regex("(?<![\\p{L}\\d])(?:\\p{L}\\.){2,}")
+
     /**
      * §9.8 entity grounding: every named organisation, place and person in [summary] must appear in the
      * sources by name. Names come from Phase 1's [EntityExtractor] (capitalised words that are not plain
      * English, acronyms and codes, with their runs), and each must occur as a whole word in the sources.
+     *
+     * A name is read however it is joined or dotted (2026-12-18):
+     * - **A hyphen between a name and another word is read as a space.** "Indonesia-EU" names Indonesia and the
+     *   EU, and "Reagan-era" names Reagan: the compound is grounded when the sources write it whole, or when
+     *   every part of it that is a name is in the sources. Until then the compound was one name of its own, and
+     *   a draft was refused for "indonesia-eu" from sources that named both. Written with a space the same
+     *   words passed, so nothing is let through that a space did not already let through.
+     * - **Initials are the same name with their full stops or without them:** a source's "U.S." grounds "US".
+     *
+     * Not read, and still refused: an abbreviation the sources only spell out ("EU" from "European Union"),
+     * and a name the sources never write (the country of a story told by its own outlets).
      */
     fun ungroundedEntities(summary: String, sources: List<String>, extractor: EntityExtractor): List<String> {
-        val haystack = sources.joinToString("\n").lowercase(Locale.ROOT).replace('’', '\'')
+        val text = sources.joinToString("\n").lowercase(Locale.ROOT).replace('’', '\'')
+        val haystack = text + "\n" + DOTTED.findAll(text).joinToString(" ") { it.value.replace(".", "") }
+        fun found(name: String) = Regex("(?<![\\p{L}\\d])${Regex.escape(name)}(?![\\p{L}\\d])").containsMatchIn(haystack)
+        // The parts of a hyphen-joined name as the summary writes them, since only a capitalised part can be a name.
+        fun partsFound(name: String): Boolean {
+            if ('-' !in name) return false
+            val written = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(name)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+                .findAll(summary.replace('’', '\'')).map { it.value }.toList()
+            return written.isNotEmpty() && written.all { w -> w.split('-').filter { extractor.isEntity(it) }.all { found(it.lowercase(Locale.ROOT)) } }
+        }
         // Each named word must occur somewhere in the sources. A run ("mark carney") is then grounded when
         // all its words are, which is how a source naming "Carney" and "Mark Carney" elsewhere is read.
-        return extractor.of(summary, null).filter { ' ' !in it }
-            .filterNot { Regex("(?<![\\p{L}\\d])${Regex.escape(it)}(?![\\p{L}\\d])").containsMatchIn(haystack) }
+        return extractor.of(summary, null).filter { ' ' !in it }.filterNot { found(it) || partsFound(it) }
     }
 }

@@ -185,11 +185,79 @@ class VoiceTest {
         assertEquals(listOf("Seven"), Voice.ungroundedNumbers("Seven countries signed.", sources))
     }
 
+    // A number in words is the number it is. Until 2026-12-18 each word was read alone, so "four hundred seventy" was
+    // 4, 100 and 70: a draft that wrote a source's 470 in words, as a script for the ear does, was refused for
+    // numbers the sources did not hold ("These numbers are not in SOURCES: Four, hundred, seventy, ninety, eight,
+    // hundred", production, 18 Dec), and a source's "ninety-eight" grounded a draft's 90 and its 8.
+    @Test
+    fun aNumberInWordsIsReadWhole() {
+        fun read(text: String) = Voice.figures(text).map { it.written to it.values }
+        assertEquals(listOf("ninety-eight" to setOf(98.0)), read("It removes duties on ninety-eight percent of tariff lines."))
+        assertEquals(listOf("Four hundred seventy" to setOf(470.0)), read("Four hundred seventy megawatts were lost."))
+        assertEquals(listOf("four hundred and seventy" to setOf(470.0)), read("A loss of four hundred and seventy megawatts."))
+        assertEquals(
+            listOf("thirteen thousand six hundred twenty-five" to setOf(13625.0)),
+            read("Capacity is thirteen thousand six hundred twenty-five megawatts."),
+        )
+        assertEquals(listOf("five million two hundred thousand" to setOf(5.2e6)), read("About five million two hundred thousand people."))
+        assertEquals(listOf("Twenty-three hundred" to setOf(2300.0)), read("Twenty-three hundred people came."))
+        // As before: one scale after the number is read with it and without it, and a word alone is itself.
+        assertEquals(listOf("two million" to setOf(2e6, 2.0)), read("About two million people."))
+        assertEquals(listOf("hundred million" to setOf(1e8, 100.0)), read("A hundred million people."))
+        assertEquals(listOf("hundred" to setOf(100.0)), read("A hundred people came."))
+        assertEquals(listOf("Seven" to setOf(7.0)), read("Seven countries signed."))
+        // As before: counting starts at two. "one" is read only inside a longer number.
+        assertEquals(emptyList<Pair<String, Set<Double>>>(), read("No one came; one million stayed away, and millions more."))
+        assertEquals(listOf("one hundred" to setOf(100.0), "twenty-one" to setOf(21.0)), read("Of one hundred people, twenty-one stayed."))
+        // Words that only stand side by side are separate numbers.
+        assertEquals(listOf(setOf(7.0), setOf(8.0)), Voice.figures("Seven, eight or more.").map { it.values })
+        assertEquals(listOf(setOf(2.0), setOf(3.0)), Voice.figures("Two and three make it.").map { it.values })
+        assertEquals(listOf(setOf(200.0), setOf(300.0)), Voice.figures("Between two hundred and three hundred came.").map { it.values })
+        assertEquals(listOf(setOf(50.0), setOf(50.0)), Voice.figures("A fifty-fifty split.").map { it.values })
+        assertEquals(listOf(setOf(2e6, 2.0), setOf(3e6, 3.0)), Voice.figures("From two million three million grew.").map { it.values })
+        assertEquals(listOf(setOf(2.0), setOf(24.0)), Voice.figures("Two-thirds of the twenty-four-hour shift.").map { it.values })
+        // Against the sources, both ways round.
+        val digits = Voice.sourceValues(listOf("The deal removes duties on 98 percent of tariff lines.", "The fault cut 470MW."))
+        val draft = "Duties go on ninety-eight percent of lines, and four hundred seventy megawatts were lost."
+        assertEquals(emptyList<String>(), Voice.ungroundedNumbers(draft, digits))
+        assertEquals(listOf("ninety-seven"), Voice.ungroundedNumbers("Duties go on ninety-seven percent of lines.", digits))
+        val words = Voice.sourceValues(listOf("Ninety-eight nations signed, and four hundred and seventy people came."))
+        assertEquals(emptyList<String>(), Voice.ungroundedNumbers("In all 98 nations signed and 470 people came.", words))
+        // A source's number in words no longer grounds its parts.
+        assertEquals(listOf("90", "8", "4", "100", "70"), Voice.ungroundedNumbers("Of 90 nations, 8 signed; 4 of 100 came, and 70 left.", words))
+    }
+
     @Test
     fun everyNamedWordMustAppearInTheSources() {
         val extractor = EntityExtractor.bundled()
         val sources = listOf("Erdogan hosted Zelenskyy in Ankara on Friday.", "Talks in Ankara: Zelenskyy and Erdogan")
         assertEquals(emptyList<String>(), Voice.ungroundedEntities("Zelenskyy met Erdogan in Ankara.", sources, extractor))
         assertEquals(listOf("lula"), Voice.ungroundedEntities("Zelenskyy met Erdogan and Lula in Ankara.", sources, extractor))
+    }
+
+    // A name is read however it is joined or dotted. Until 2026-12-18 a name joined to another word by a hyphen was one
+    // name of its own, so a draft was refused for "indonesia-eu" from sources that named Indonesia and the EU, and
+    // for "reagan-era" (production, 17 and 18 Dec). Written with a space the same words passed.
+    @Test
+    fun aNameJoinedByAHyphenIsReadAsItsParts() {
+        val extractor = EntityExtractor.bundled()
+        val sources = listOf(
+            "Indonesia and the EU concluded the agreement.",
+            "Tax rules set under Reagan were kept. The U.S. and the U.N. welcomed it. Rolls-Royce built the engine.",
+        )
+        fun ungrounded(summary: String) = Voice.ungroundedEntities(summary, sources, extractor)
+        assertEquals(emptyList<String>(), ungrounded("The Indonesia-EU agreement keeps Reagan-era tax rules."))
+        assertEquals(emptyList<String>(), ungrounded("The EU-Indonesia agreement was concluded."))
+        // Every name in the compound still has to be in the sources.
+        assertEquals(listOf("vietnam-eu"), ungrounded("The Vietnam-EU agreement was concluded."))
+        assertEquals(listOf("thatcher-era"), ungrounded("Thatcher-era tax rules were kept."))
+        assertEquals(listOf("rolls-bentley"), ungrounded("A Rolls-Bentley engine."))
+        // A compound the sources write is found whole, as before, and one with no name in it is not a name.
+        assertEquals(emptyList<String>(), ungrounded("A Rolls-Royce engine, and well-known rules. Well-known rules were kept."))
+        // Initials are the same name with their full stops or without them.
+        assertEquals(emptyList<String>(), ungrounded("The US and the UN welcomed the US-led agreement."))
+        assertEquals(listOf("uk"), ungrounded("The UK welcomed it."))
+        // Still refused: an abbreviation the sources only spell out. Whether that should pass is the owner's to say.
+        assertEquals(listOf("eu"), Voice.ungroundedEntities("The EU welcomed it.", listOf("The European Union welcomed it."), extractor))
     }
 }
