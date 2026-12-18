@@ -523,8 +523,80 @@ staging has used 352 of the day's 400).
   2026, Eurostat says"). The main model stands at 11 of 42 answered drafts under story prompt v3 there.
 - Both merge golden sets are answered in full (325 and 176 pairs) and their scores are unchanged.
 
+## Production's afternoon and evening (read at 21:30 UTC)
+
+Seven runs since 12:24 UTC (13:51, 15:40, the cron's 15:51, 17:47, 19:04, 20:26 and the cron's 20:38), every
+job OK. Each cron run started while a run's timer waited and took the chain over.
+
+- **Requests:** 411 of the day's 600 by 21:21 UTC (gate 163, merge 115, story 133). 390 were answered, 13 came
+  back cut off at the token limit and 8 got no answer.
+- **The gate** passed 33 of 605 verdicts in the seven runs.
+- **Stories: 112, 22 of them published on 18 Dec.** Ten were written since 13:00 UTC: "Nearly 1.5 million
+  Afghans returned home in 11 months, IOM says", "EU Parliament ratifies Indonesia trade deal, removes most
+  tariffs", "Ørsted's Hornsea 3 offshore wind farm starts generating power", "UK sanctions four South Sudanese
+  officials, freezes assets", "Alberta government confirms cyberattack exposed residents' personal data", "EU
+  sanctions Kyrgyz banks and crypto providers over Russia war", "Pakistan, ADB sign $750 million agreements for
+  pensions and partnerships", "Power Grid launches ₹440 crore sovereign data centre in Manesar", "US expands
+  Iran sanctions on 12 firms, 4 people; delists 9 tankers" and "El Niño flooding submerges Paraguayan village,
+  displaces 32,830 families nationwide". None repeats an earlier story.
+- **The writer:** 31 askings since 13:00 UTC: 10 stories, 13 drafts refused, 5 with no answer and 3 cut off.
+  The main model gave no answer five times between 14:16 and 16:48 UTC, and the fast model behind it wrote
+  instead, which is where the three cut-off answers come from. Story prompt v3 stands at 42 of 154 answered
+  drafts in production, 22 of 92 on 18 Dec. The 13 refusals: a summary of 227 to 235 words five times (the
+  limit is 220), a script of five or six sentences four times, a quote not word for word twice, and once each
+  an unknown system with a name not in the sources ("Gurugram"), a number not in the sources ("6.2 million"),
+  "will", and an affected group not in the list. **Four of the 13 were one cluster that should never have
+  reached the writer** (the next section).
+- **The two clusters of the morning.** The Greater Changhua wind farms have no story: the cluster is held until
+  it gains reports. Nor has the Korean impeachment, and what I wrote of it at 13:00 was too strong: the cluster
+  the gate passed holds eight reports of students' and judges' reactions to the impeachment, none newer than
+  10:45 UTC, and production's other clusters on it report the Constitutional Court's hearings, which the gate
+  rightly calls "not yet". The draft described the impeachment itself from those reports.
+- No re-write was due, so `rewrites_strayed` has still not appeared.
+- **Merges:** 155 in the seven runs. The 16 newest, read by headline and outlet: 15 one event, one doubtful (two
+  sides of one political quarrel over the India–US deal), none wrong. The run's largest merge moved 153
+  articles on Pennsylvania's measles outbreak onto a report of the same outbreak.
+
+## A cluster was not offered its story: "U.S." and "US" (`a3bf796`)
+
+- **What happened.** At 19:13 UTC the gate passed a second cluster on the CDC's life-expectancy report (four
+  articles, among them "U.S. life expectancy hit another record high in 2025"). Production already has "US life
+  expectancy reaches record 79.3 years in 2025, CDC reports". The cluster stands at 0.93 to that story, well
+  over the clusterer's own 0.82, and it was still given to the writer, at 19:29, 19:31, 20:57 and 20:58 UTC.
+  All four drafts were refused, for a summary of 227 to 230 words and a script of five sentences. Only that
+  kept a second story on the same report from being published.
+- **The cause is a reading fault.** A cluster is offered a story only where their headlines share a name
+  (DEV-11). The extractor reads "U.S." as the letters U and S, and a single letter is no name. The cluster's
+  headlines write "U.S." and "America"; the story's 166 headlines write "US" and "CDC". So they shared nothing,
+  the cluster had no candidate, and no question was put to the judge. A hyphen does the same: "India-EU" was
+  the one name "india-eu", which a headline that writes "India and EU" does not hold.
+- **The fix.** `EntityExtractor.ofHeadline` reads initials with or without their full stops ("U.S.", "U.K.",
+  "D.C.") and reads a hyphen between two words as a space as well. Everything the plain reading gives is kept,
+  so a headline can only gain names. `StoryAttach` uses it, and nothing else does: the story check reads a
+  draft as before (so "U.S." in a draft is still not looked for in the sources, and nothing more is asked of
+  the writer), and so does the clusterer.
+- **Checked before the push:** 416 tests, two of them new, with their expected values read from the shipped
+  function first; three rule breaks on a copy of the engine, each seen to fail, the copy intact afterwards; the
+  suite again on an export of the commit.
+- **Dry run on a copy of production's state after its run of 21:01 UTC.** Of 423 passed clusters with no story
+  one is waiting, and it is this one: it joins its story with no model request, the story gains four sources
+  (three of them independent outlets, so it stops being "Unconfirmed"), integrity and foreign keys hold and the
+  schema is unchanged. Among the 422 held clusters, which are read again only when they gain reports, six would
+  now be put to the judge where they had no candidate at all, and three more would join at similarity, each
+  the same event by its headline ("U.S. pediatricians expand early measles vaccine guidance…" with "US
+  pediatricians urge early measles shots for babies in outbreak areas"; two reports that the India–Canada talks
+  concluded with the story on it).
+- **Not done: the clusterer.** It reads headlines the plain way too, which is one way a single event is split
+  when it is first clustered. Measured on production's 18,780 articles: 450 headlines write initials with full
+  stops, and 2,278 would gain a name from the new reading, nearly all of them from a hyphen; 55 name nothing
+  today and would name something, 21 of them alone in a cluster of one. So the full stops are a small part of
+  the splitting, and reading hyphens there would change which of an eighth of all articles may join. That
+  needs its own measurement on a day of files before it is changed.
+- **Staging:** the push started a run with 48 of the day's 400 requests left, so that run reaches the ceiling
+  and reads DEGRADED. Nothing in it is under test: the change needs no model.
+
 ## Numbers
 
-- Engine tests: 414. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
+- Engine tests: 416. Rule breaks seen to fail on 18 Dec: 8 (the third merge prompt and the writer trial), 4
   (gate v5), 8 (its corrected passage), 11 (the two reading faults), 4 (the script refusal and the date), 4 (the
   guard on re-writes), 8 (gate v6 and the accents) and 3 (the trial's end and the outlet's name). Since U-13: 245.

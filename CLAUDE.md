@@ -398,7 +398,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     (`pipeline.attach_asks_per_run`). An unusable answer settles nothing. Read each run's joins by headline.
   - **A number and a name are read however they are written.** "838MW" is 838, "$920m" is 920 million and "four
     hundred seventy" is 470, in the sources and in a draft; "G20" is a name. A hyphen between words is read as a
-    space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused.
+    space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too (`ofHeadline`); the clusterer does not yet.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
@@ -407,8 +407,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     keeps its state on `world-state-data`.
     - Its `next` job waits on the `world-state-hourly2` environment's 55-minute timer, then dispatches the
       workflow again. A manual dispatch starts the chain. 
-    - ⚠️ GitHub's `schedule:` fires rarely and late for this repo (twice by 12-17), so the cron is only a
-      backstop. A scheduled run that starts while the chain waits takes the chain over, so production can
+    - ⚠️ GitHub's `schedule:` fires a few times a day for this repo, so the cron is only a backstop. A scheduled run that starts while the chain waits takes the chain over, so production can
       start sooner than 55 minutes after its last run, and before staging has finished a push.
     - A change to that file may carry `[skip ci]`; without the skip, android-build builds `main`.
     - This session's proxy refuses the environments API.
@@ -428,7 +427,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
     - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): v3 0.80/0.55 on the owner's 200 and
-      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording had those rows in view) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64 (recall under its target), losing two plants in one place; v6 0.86/0.43 and 0.83/0.68. ⚠️ Three or four rows in a hundred change between askings. A golden
+      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording saw those rows) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64 (recall under its target), losing two plants in one place; v6 0.86/0.43 and 0.83/0.68. ⚠️ Three or four rows in a hundred change between askings. A golden
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
@@ -446,10 +445,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
       Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ A cluster whose headlines name nothing cannot join a story (a second Nigeria grid story, 12-18).
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v3 stands at 32 of 131 there and 10 of 39 on staging. A
+      apart: v3 stands at 42 of 154 there and 10 of 39 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
-      `stories_per_run`; five until then)**, both read strictly. The main model passed 11 of 33 drafts on the evening of 12-17 and 12 of 69 on 12-18. A refused script is told how it was read.
+      `stories_per_run`)**, both read strictly. The main model passed 22 of 92 drafts on 12-18. A refused script is told how it was read.
       **The fast model was tried as staging's writer on 12-18 and dropped:** 19 of its 37 askings were cut off at the cap. ⚠️ A story from one country's
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
     - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
