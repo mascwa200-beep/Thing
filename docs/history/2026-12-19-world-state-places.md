@@ -88,6 +88,15 @@ Seven runs, every job OK; the state file passes its integrity and foreign-key ch
 - 421 tests (one new, two pinned wordings updated); four rule breaks, each seen to fail, two of them moving a
   limit itself.
 
+## The judges and the outlets: step one
+
+Both judges compare headlines, and a headline does not say which country, state or company it is about; that
+is every wrong merge read so far. Showing them the outlets needs the golden pairs' articles found again.
+Measured on production's and staging's state files: every headline of both merge sets is found by its title and
+minute, 599 of 599 in `merge-v3` (149 pairs) and 685 of 685 in `merge-live-v3` (176 pairs). 38 and 59 of them
+stand under several outlets at once (syndicated copies). The articles of 12 Dec leave the state on 27 Dec
+(retention is 15 days), so the outlets have to be written into the sets before then. No prompt is written yet.
+
 ## Open with the owner
 
 - "certain" where it means "some" (ten refusals now, all of that sense). Nothing is changed.
