@@ -344,6 +344,26 @@ class StoryAttachTest {
         }
     }
 
+    // Production, 2026-12-19: "Cuba's GDP collapses, US imposes new sanctions" and "United States Expands Sanctions
+    // Targeting Cuban Regime" stood at 0.83 to each other, shared no name as headlines were read then, and were
+    // written as two stories in one run.
+    @Test
+    fun aClusterThatNamesAPlaceByItsAdjectiveIsOfferedTheStory() {
+        migratedStore().use { store ->
+            store.article("s1", "United States Expands Sanctions Targeting Cuban Regime, Including State and Private Enterprises", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.article("n1", "Cuba's GDP collapses, US imposes new sanctions: What we know", "b.example", "TIER_2", near)
+            store.passed("cuba", "n1")
+            val candidates = StoryAttach.candidates(store, config, "cuba", now, extractor)
+            assertEquals(listOf("st-1" to setOf("cuba", "us")), candidates.map { it.storyId to it.shared })
+            assertEquals(StoryAttach.Decision.Attach("st-1", false), StoryAttach.free(config, candidates))
+            // The same kind of thing in another place is still no candidate, however close.
+            store.article("x1", "Haiti's GDP collapses, EU imposes new sanctions: What we know", "c.example", "TIER_2", near)
+            store.passed("haiti", "x1")
+            assertTrue(StoryAttach.candidates(store, config, "haiti", now, extractor).isEmpty())
+        }
+    }
+
     // Production, 2026-12-13: two clusters on one trade deal stood at 0.58, under the first floor of 0.60, and
     // became two stories. At the floor of 0.50 such a pair reaches the fast model; one at 0.45 still does not.
     @Test
