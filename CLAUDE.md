@@ -398,7 +398,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     (`pipeline.attach_asks_per_run`). An unusable answer settles nothing. Read each run's joins by headline.
   - **A number and a name are read however they are written.** "838MW" is 838, "$920m" is 920 million and "four
     hundred seventy" is 470, in the sources and in a draft; "G20" is a name. A hyphen between words is read as a
-    space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too (`ofHeadline`); the clusterer does not yet.
+    space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too, and a place by any of its names (`ofHeadline`, `places.txt`); the clusterer does not yet.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
@@ -412,8 +412,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - A change to that file may carry `[skip ci]`; without the skip, android-build builds `main`.
     - This session's proxy refuses the environments API.
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
-- **Status.** Phases 0 and 1 are done (Phase 1 on 2026-12-15; production's `ingestion` flag is on; detail in
-  `docs/history/2026-12-15-world-state-phase-1.md`). The Guardian stays off until its terms are read.
+- **Status.** Phases 0 and 1 are done (Phase 1 on 2026-12-15; production's `ingestion` flag is on). The Guardian stays off until its terms are read.
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
     the gate's golden set and its runner).
   - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
@@ -435,7 +434,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       production's ceiling is 600 and staging's 400 . ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC; staging's golden sets use its 400 by midday.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
-      55-minute timer (the owner's) starts when it ends.
+      55-minute timer starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
       pairs first: 417 of its first 440 merges are one event, 8 wrong, 15 doubtful; about 3,000 pairs wait.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
@@ -443,13 +442,13 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       **staging's judge is `prompt.merge.v3`** (DEV-24, since 12-18): v2 with that ruling and a narrower
       lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
-      Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ A cluster whose headlines name nothing cannot join a story (a second Nigeria grid story, 12-18).
+      Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ A cluster whose headlines name nothing cannot join a story (a second Nigeria grid story, 12-18); nothing folds two stories into one.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v3 stands at 42 of 154 there and 10 of 39 on staging. A
+      apart: v3 stands at 47 of 179 there and 10 of 39 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
-      `stories_per_run`)**, both read strictly. The main model passed 22 of 92 drafts on 12-18. A refused script is told how it was read.
-      **The fast model was tried as staging's writer on 12-18 and dropped:** 19 of its 37 askings were cut off at the cap. ⚠️ A story from one country's
+      `stories_per_run`)**, both read strictly. A refused script is told how it was read, and a length what to cut it to.
+      The fast model as writer was tried and dropped (12-18: half cut off). ⚠️ A story from one country's
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
     - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
@@ -508,6 +507,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
+- **2026-12-19** — World State: a place is one name when a cluster looks for its story. Detail in
+  `docs/history/2026-12-19-world-state-places.md`.
 - **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), gates v5 and v6 as candidates
   (U-21, DEV-25, DEV-26), the reading fixes in the story checks and the guard on re-writes. Detail in `docs/history/2026-12-18-world-state-u20.md`.
 - **2026-12-17** — World State U-13 to U-20: the re-write when the act arrives (DEV-19), the lead-up guard
@@ -525,7 +526,6 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - The repo is public, so World State keeps headlines only.
   - 52 crash reports carrying tool or chat text were purged, and `ReportRedaction` was added.
   - This file was cut from 1.3 MB.
-- **2026-11-29** — World State Phase 0: spec, plan, decisions, engine, staging (`a4925be`).
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
 - **Merged to `main` before that** (all in the archive):
   - keyboard K1–K5 (#481);
