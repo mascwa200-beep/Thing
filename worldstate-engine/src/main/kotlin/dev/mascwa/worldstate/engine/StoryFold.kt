@@ -50,11 +50,12 @@ object StoryFold {
 
     /**
      * How close two stories' own headlines have to stand for the judge to be asked. Measured on production's 119
-     * stories of 19 December (MiniLM, as the articles are embedded): the ten pairs that tell one event twice stand
-     * at 0.79 to 0.97; between 0.70 and 0.79 a lead-up beside its outcome, two reports of one wave of attacks and
-     * two different bills on one company's chips stand together, which is the judge's to tell apart; and under 0.70
-     * a story's follow-ups begin (a reaction, an analysis, a deal's effect on one industry), which the
-     * specification keeps as stories of their own. Seventeen pairs stood at 0.70 or more.
+     * stories of 19 December (MiniLM, as the articles are embedded), where seventeen pairs stood at 0.70 or more.
+     * The eight that plainly tell one event twice stand at 0.79 to 0.97. Between 0.70 and 0.79 stand what the
+     * judge has to tell apart: a lead-up beside its outcome, two reports of one wave of attacks, a bill on a
+     * company's chips beside that company's own decision. Under 0.70 the round-ups and follow-ups begin (a deal
+     * beside three deals, a deal beside what one side says of it), which the specification keeps as stories of
+     * their own.
      */
     const val HEADLINE_FLOOR = 0.70
 
