@@ -66,6 +66,8 @@ class StoryJob(
         val passed = waiting(store, config, now)
         val extractor = EntityExtractor.bundled()
         val counts = sortedMapOf("waiting" to passed.size.toLong(), "attached" to 0L, "written" to 0L, "held" to 0L, "unconfirmed" to 0L, "corroboration_holds" to 0L)
+        // What the run gave this job, so its record says which limit it ran under (U-18).
+        counts["minutes"] = (Duration.between(now, context.deadline).seconds + 30) / 60
 
         // U-14: what costs no request does not wait behind the slow work. In production two re-writes and one
         // cluster used the job's twelve minutes while 51 clusters waited, most of them needing no model at all.
@@ -99,12 +101,23 @@ class StoryJob(
             val written = write(context, client, fetch, extractor, prompt, Fetcher.chooseAmong(store, members.map { it.articleId }, MAX_ARTICLES), gateKind, notStory = due.storyId, now = now)
             when (val answer = written.answer) {
                 is Answer.Ok -> {
-                    val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
-                    StoryRewrite.apply(
-                        store, config, due.storyId, cluster, reports, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited,
-                        answer.model, now, prompt.name,
-                    )
-                    counts.merge("rewritten", 1L) { x, y -> x + y }
+                    // A re-write is of the same event: a cluster joined in error brings the reports of another act,
+                    // and must not be able to replace the story's event with its own (StoryRewrite.strayed).
+                    val strayed = StoryRewrite.strayed(store, due.storyId, answer.value, extractor)
+                    if (strayed.isNotEmpty()) {
+                        val reason = "${StoryRewrite.ANOTHER_EVENT}: it does not name ${strayed.joinToString(", ")}."
+                        StoryRewrite.strayedTry(store, due.storyId, reports.size, reason, now)
+                        context.log("story: the re-write of ${due.storyId} was refused and the story stays as it was: $reason")
+                        counts.merge("rewrites_refused", 1L) { x, y -> x + y }
+                        counts.merge("rewrites_strayed", 1L) { x, y -> x + y }
+                    } else {
+                        val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
+                        StoryRewrite.apply(
+                            store, config, due.storyId, cluster, reports, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited,
+                            answer.model, now, prompt.name,
+                        )
+                        counts.merge("rewritten", 1L) { x, y -> x + y }
+                    }
                 }
                 is Answer.Failed -> {
                     if (waitsForTheNextRun(answer)) {
@@ -127,12 +140,12 @@ class StoryJob(
             }
         }
 
-        // U-14: the five a run (`pipeline.stories_per_run`) are the clusters given to the writer. One that is
-        // attached to a story, or held as a single source, costs little and uses none of them. Taking five
-        // clusters of any outcome left the queue growing while most of the five never reached the writer (26 of
-        // the first 34 under gate v3). The loop ends before it asks anything about a sixth, so no request is
-        // spent on a cluster that cannot be written in this run.
-        val perRun = setting(config, "stories_per_run", 5)
+        // U-14: a run's number (`pipeline.stories_per_run`: eight since U-19, five before) are the clusters given
+        // to the writer. One that is attached to a story, or held as a single source, costs little and uses none
+        // of them. Taking five clusters of any outcome left the queue growing while most of the five never
+        // reached the writer (26 of the first 34 under gate v3). The loop ends before it asks anything about one
+        // more, so no request is spent on a cluster that cannot be written in this run.
+        val perRun = perRun(config)
         var toWriter = 0
         for (cluster in waiting) {
             if (stopped || context.expired() || toWriter >= perRun) break
@@ -175,7 +188,9 @@ class StoryJob(
                         context.log("story: $cluster waits for the next run: ${answer.reason}")
                         break
                     }
-                    hold(store, cluster, size, "HOLD", answer.reason, null, now, formOnly = written.formOnly)
+                    // A draft the model could not finish is no fault of the cluster's: like a fault of form it is
+                    // tried again at the next runs and not held until the cluster grows (DEV-19).
+                    hold(store, cluster, size, "HOLD", answer.reason, null, now, formOnly = written.formOnly || answer.reason.startsWith(ModelClient.CUT_OFF))
                     counts.merge("held", 1L, { a, b -> a + b })
                 }
             }
@@ -184,8 +199,10 @@ class StoryJob(
         // story at similarity, and one with no story to join that rests on a single Tier 3 source is held (§9.4).
         // After the slow work, not before it: such a cluster can still join a story written in this run, and a
         // held cluster is taken up again only when it grows. The time limit does not end this pass, which asks
-        // nothing. A cluster the fast model has to be asked about waits for its turn.
-        counts["still_waiting"] = settleUnasked(store, config, waiting(store, config, now), now, extractor, counts, holds = true).size.toLong()
+        // nothing.
+        val unasked = settleUnasked(store, config, waiting(store, config, now), now, extractor, counts, holds = true)
+        // Then what the fast model can settle, which its own count bounds and not the time limit.
+        counts["still_waiting"] = settleAsked(store, config, unasked, now, extractor, client, counts).size.toLong()
         counts["requests"] = client.requests
         return JobResult(counts)
     }
@@ -214,6 +231,57 @@ class StoryJob(
             }
             else -> true
         }
+    }
+
+    /**
+     * U-14, fixed forward on 2026-12-17: what the fast model can settle does not wait behind the writer either.
+     *
+     * In production's run of 11:48 UTC that day two re-writes took eleven of the job's twelve minutes, one cluster
+     * reached the writer and 17 were left waiting. Nine of the 17 were further reports of two trade deals that
+     * already had stories. The attach judge settles such a cluster in seconds, but it was asked only when the loop
+     * reached the cluster. So after the slow work every cluster still waiting that has a story to be compared with is put
+     * to the judge, the one closest to a story first, up to `pipeline.attach_asks_per_run` questions. One the
+     * judge calls the same event joins that story. One it calls new is held if it rests on a single Tier 3 source
+     * (§9.4) and otherwise waits for the writer, as in the loop. After the slow work for the reason the holds
+     * are: a cluster can still join a story written in this run.
+     *
+     * An answer that cannot be used settles nothing and ends the pass. A cluster the judge calls new is asked
+     * about again at the next run if it is still waiting: no record of the answer is kept, and by then there may
+     * be another story to compare it with.
+     */
+    private fun settleAsked(
+        store: Store, config: EffectiveConfig, clusters: List<String>, now: Instant, extractor: EntityExtractor,
+        client: ModelClient, counts: MutableMap<String, Long>,
+    ): List<String> {
+        val limit = setting(config, "attach_asks_per_run", ASKS_PER_RUN)
+        // A cluster with no candidate story has nothing to be asked about and waits for the writer. The closest
+        // first, as the likeliest to join; the sort is stable, so equals keep the queue's order.
+        val closest = clusters
+            .mapNotNull { c -> StoryAttach.candidates(store, config, c, now, extractor).maxOfOrNull { it.cosine }?.let { c to it } }
+            .sortedByDescending { it.second }.map { it.first }
+        val settled = HashSet<String>()
+        var asked = 0
+        for (cluster in closest) {
+            // Read again at its turn: a cluster that joined a moment ago has moved its story's centre.
+            val candidates = StoryAttach.candidates(store, config, cluster, now, extractor)
+            var decision = StoryAttach.free(config, candidates)
+            if (decision == null) {
+                if (asked >= limit) break
+                asked++
+                decision = StoryAttach.ask(store, cluster, candidates, client) ?: break
+            }
+            if (decision is StoryAttach.Decision.Attach) {
+                StoryAttach.attach(store, cluster, decision.storyId, now)
+                counts.merge("attached", 1L) { a, b -> a + b }
+                settled += cluster
+            } else if (singleSource(store, cluster)) {
+                holdSingleSource(store, cluster, now)
+                counts.merge("corroboration_holds", 1L) { a, b -> a + b }
+                settled += cluster
+            }
+        }
+        if (asked > 0) counts["joins_asked"] = asked.toLong()
+        return clusters.filterNot { it in settled }
     }
 
     /** §9.4, as the loop applies it: the reports a story of this cluster would rest on are a single Tier 3 source. */
@@ -278,8 +346,54 @@ class StoryJob(
 
     companion object {
         const val NAME = "story"
+
+        /** The job's time where `pipeline.story_minutes` is not set. */
         val TIMEOUT: Duration = Duration.ofMinutes(12)
+
+        /** What `pipeline.story_minutes` may be. A run's other jobs and the workflow's two hours are its ceiling. */
+        val MINUTES = 1..45
+
+        /**
+         * How long the job may go on starting work (`pipeline.story_minutes`, U-18). The owner gave it 25 minutes:
+         * a draft takes two to five, so twelve held three or four, and in three runs running two re-writes took
+         * them all while about twenty clusters waited. It is the time for starting a cluster or a re-write: a
+         * draft in flight is finished, and the questions after the slow work have their own count
+         * ([ASKS_PER_RUN]). A value that is not a whole number of minutes in [MINUTES] is refused when the
+         * configuration is read, so a slip cannot run a job past the workflow's own limit.
+         */
+        fun timeout(config: EffectiveConfig): Duration {
+            val e = config.at("pipeline", "story_minutes") ?: return TIMEOUT
+            val minutes = (e as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it in MINUTES }
+                ?: throw ConfigError("pipeline.story_minutes must be a whole number from ${MINUTES.first} to ${MINUTES.last}, not $e.")
+            return Duration.ofMinutes(minutes.toLong())
+        }
+
         const val MAX_ARTICLES = 3
+
+        /** The clusters a run gives the writer where `pipeline.stories_per_run` is not set. */
+        const val PER_RUN = 5
+
+        /** What `pipeline.stories_per_run` may be. Each cluster is a model request, or two with its retry. */
+        val PER_RUN_RANGE = 1..20
+
+        /**
+         * How many clusters a run gives the writer (`pipeline.stories_per_run`; U-14, U-19). The owner raised it
+         * from five to eight when the job got 25 minutes (U-18): with that time a run reached its five, so the
+         * five and not the clock ended a run's writing, and 25 minutes hold about eight drafts. Read strictly,
+         * as [timeout] is.
+         */
+        fun perRun(config: EffectiveConfig): Int {
+            val e = config.at("pipeline", "stories_per_run") ?: return PER_RUN
+            return (e as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it in PER_RUN_RANGE }
+                ?: throw ConfigError("pipeline.stories_per_run must be a whole number from ${PER_RUN_RANGE.first} to ${PER_RUN_RANGE.last}, not $e.")
+        }
+
+        /**
+         * How many waiting clusters a run puts to the attach judge after its slow work (`pipeline.attach_asks_per_run`).
+         * In production's first run with them a question took the fast model about 36 seconds (two were cut off at
+         * the token limit and asked again), so twelve took seven minutes.
+         */
+        const val ASKS_PER_RUN = 12
 
         /** DEV-19: how often a draft that was refused for form alone is tried again, at later runs. */
         const val FORM_RETRIES = 3
@@ -569,9 +683,9 @@ class StoryJob(
             max,
         ) { Triple(it.getString(1), it.getString(2), it.getString(3)) }
 
-        /** Recent stories a FALLOUT or REVERSAL may name: (id, date, headline, role). */
+        /** Recent stories a FALLOUT or REVERSAL may name: (id, date, headline, role). Never one folded into another (U-23). */
         fun candidates(store: Store, max: Int = 12): List<List<String>> = store.query(
-            "SELECT id, first_reported_at, headline, primary_role FROM story WHERE status = 'LIVE' ORDER BY first_reported_at DESC, id LIMIT ?",
+            "SELECT id, first_reported_at, headline, primary_role FROM story WHERE ${StoryFold.standing()} ORDER BY first_reported_at DESC, id LIMIT ?",
             max,
         ) { listOf(it.getString(1), it.getString(2), it.getString(3), it.getString(4)) }
 
@@ -686,15 +800,35 @@ class StoryJob(
                 dropOptional && (Voice.wordCount(it) > limitInt(cfg, "cover_line_words") || sensitiveFlags.isNotEmpty() ||
                     Voice.words("cover_line", it).isNotEmpty() || Voice.ungroundedNumbers(it, values).isNotEmpty())
             }
-            if (headline.length > limitInt(cfg, "headline_chars")) form("headline is ${headline.length} characters; the limit is ${limitInt(cfg, "headline_chars")}.")
+            // A length that is refused names a mark inside the limit to write to, as the summary's does (2026-12-18):
+            // on 2026-12-19 a crawl of 99 characters came back from its retry at 93. The limits are as they were.
+            val headlineChars = limitInt(cfg, "headline_chars")
+            if (headline.length > headlineChars) form("headline is ${headline.length} characters; the limit is $headlineChars. Cut it to ${headlineChars * 9 / 10} or fewer.")
             if (Voice.wordCount(deck) > limitInt(cfg, "deck_words")) form("deck is ${Voice.wordCount(deck)} words; the limit is ${limitInt(cfg, "deck_words")}.")
             val summaryWords = limitRange(cfg, "summary_words")
-            if (Voice.wordCount(summary) !in summaryWords) form("summary is ${Voice.wordCount(summary)} words; it must be ${summaryWords.first} to ${summaryWords.last}.")
+            val summaryCount = Voice.wordCount(summary)
+            if (summaryCount !in summaryWords) {
+                // Production, 2026-12-18: five of thirteen refusals in an afternoon were a summary of 227 to 235 words,
+                // three of them on the retry, which had been told only the limit. A model counts words roughly, so the
+                // refusal names a mark inside the limit to write to. The limit itself is as it was.
+                val mark = if (summaryCount > summaryWords.last) "Cut it to ${summaryWords.last * 9 / 10} words or fewer." else "Write at least ${summaryWords.first * 11 / 10} words."
+                form("summary is $summaryCount words; it must be ${summaryWords.first} to ${summaryWords.last}. $mark")
+            }
             if (cover != null && Voice.wordCount(cover) > limitInt(cfg, "cover_line_words")) form("cover_line is over ${limitInt(cfg, "cover_line_words")} words.")
             val scriptSentences = limitRange(cfg, "script_sentences")
-            if (Voice.sentences(script).size !in scriptSentences) form("broadcast_script must be ${scriptSentences.first} to ${scriptSentences.last} sentences.")
+            // The refusal says how the script was read: a full stop before a capital letter or a digit ends a sentence
+            // for this count ("Dec. 23", "Gov. Smith"), and the writer's retry can only mend an end it is shown. It
+            // also lets the refusals be read: in production on 2026-12-18 this fault stood alone in 5 of 11 drafts.
+            val scriptRead = Voice.sentences(script)
+            if (scriptRead.size !in scriptSentences) {
+                form(
+                    "broadcast_script must be ${scriptSentences.first} to ${scriptSentences.last} sentences; it was read as ${scriptRead.size}: " +
+                        scriptRead.joinToString(" | ") { if (it.length > 120) it.take(119) + "…" else it }.take(700),
+                )
+            }
             if (Voice.wordCount(script) > limitInt(cfg, "script_words")) form("broadcast_script is over ${limitInt(cfg, "script_words")} words.")
-            if (crawl.length > limitInt(cfg, "crawl_chars")) form("crawl is ${crawl.length} characters; the limit is ${limitInt(cfg, "crawl_chars")}.")
+            val crawlChars = limitInt(cfg, "crawl_chars")
+            if (crawl.length > crawlChars) form("crawl is ${crawl.length} characters; the limit is $crawlChars. Cut it to ${crawlChars * 9 / 10} or fewer, counting its role label.")
             if (role != null && !crawl.uppercase(Locale.ROOT).startsWith(role.label)) e += "crawl must begin with ${role.label}."
             if (sensitiveFlags.isNotEmpty() && cover != null) e += "A sensitive story has no cover_line (§18.1)."
 
@@ -730,7 +864,10 @@ class StoryJob(
             val figureText = figures.mapNotNull { (it as? JsonObject)?.let { fo -> listOfNotNull(str(fo, "figure"), str(fo, "label")).joinToString(" ") } }
             val ungrounded = (fields.mapNotNull { it.second } + figureText).flatMap { Voice.ungroundedNumbers(it, values) }.distinct()
             if (ungrounded.isNotEmpty()) e += "These numbers are not in SOURCES: ${ungrounded.joinToString(", ")} (§9.8)."
-            val names = Voice.ungroundedEntities(summary, c.sourceTexts, c.extractor)
+            // An outlet is in SOURCES by its address, which is how the writer is shown it: "according to Euronews" names
+            // nothing the sources do not hold. Until 2026-12-18 the name was looked for in the titles and texts alone,
+            // and an article does not name its own outlet. The addresses ground names only, never a number.
+            val names = Voice.ungroundedEntities(summary, c.sourceTexts + c.sources.map { it.outlet }, c.extractor)
             if (names.isNotEmpty()) e += "The summary names what SOURCES do not: ${names.joinToString(", ")} (§9.8)."
 
             if (e.isNotEmpty() || role == null || system == null) {

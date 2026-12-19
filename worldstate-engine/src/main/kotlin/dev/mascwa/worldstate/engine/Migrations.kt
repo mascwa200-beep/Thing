@@ -587,8 +587,59 @@ object Migrations {
         down = listOf("DROP TABLE lead_up_report"),
     )
 
+    /**
+     * V13: two stories of one event become one (U-23, DEV-28).
+     *
+     * `story_fold` is one row for each story that was folded into another on the judge's word. The folded story's
+     * own row, text and sources are left exactly as they were, so nothing of it is lost and a fold can be taken
+     * apart; it is the row here that takes it out of every reader's sight ([StoryFold.standing]). A status would
+     * have been a change to the `story` table, which no step makes (ARC-18), and `RETRACTED` is §7.5's word for an
+     * error that stays visible, which a second telling of one event is not.
+     *
+     * `moved` is what the fold changed elsewhere, as JSON: the clusters it gave the surviving story, the sources it
+     * added to it and the stories it pointed from the folded one to the survivor. `story_apart` is each pair the
+     * judge called two events, so that the question is not put again. `headlines` and `sources` are how close the
+     * two stood, by their own headlines and by the articles they rest on.
+     */
+    private val V13 = Migration(
+        version = 13,
+        name = "story_fold",
+        up = listOf(
+            """
+            CREATE TABLE story_fold (
+              folded_id TEXT PRIMARY KEY REFERENCES story(id) ON DELETE CASCADE,
+              into_id   TEXT NOT NULL REFERENCES story(id) ON DELETE CASCADE,
+              at        TEXT NOT NULL,
+              headlines REAL NOT NULL,
+              sources   REAL,
+              prompt    TEXT NOT NULL,
+              model     TEXT NOT NULL,
+              reason    TEXT NOT NULL,
+              moved     TEXT NOT NULL,
+              CHECK (folded_id <> into_id)
+            )
+            """,
+            "CREATE INDEX story_fold_into ON story_fold (into_id)",
+            """
+            CREATE TABLE story_apart (
+              a_id      TEXT NOT NULL REFERENCES story(id) ON DELETE CASCADE,
+              b_id      TEXT NOT NULL REFERENCES story(id) ON DELETE CASCADE,
+              at        TEXT NOT NULL,
+              headlines REAL NOT NULL,
+              sources   REAL,
+              prompt    TEXT NOT NULL,
+              model     TEXT NOT NULL,
+              reason    TEXT NOT NULL,
+              PRIMARY KEY (a_id, b_id),
+              CHECK (a_id < b_id)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE story_apart", "DROP TABLE story_fold"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13)
 
     val LATEST: Int get() = ALL.last().version
 

@@ -80,7 +80,7 @@ object StoryRewrite {
             """
             SELECT c.story_id, c.id
             FROM event_cluster c JOIN story s ON s.id = c.story_id
-            WHERE s.status = 'LIVE' AND NOT EXISTS (SELECT 1 FROM story_act a WHERE a.story_id = s.id)
+            WHERE ${StoryFold.standing("s")} AND NOT EXISTS (SELECT 1 FROM story_act a WHERE a.story_id = s.id)
               AND (SELECT g.passed FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) = 1
               AND (SELECT g.prompt FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) IN ($marks)
             ORDER BY c.last_seen_at DESC, c.id
@@ -256,6 +256,42 @@ object StoryRewrite {
             }
             store.execute("INSERT INTO story_act (story_id, cluster_id, at) VALUES (?, ?, ?)", storyId, cluster, now)
             store.execute("DELETE FROM story_try WHERE story_id = ?", storyId)
+        }
+    }
+
+    /** What a re-write that [strayed] is refused with; the names it lacks follow. */
+    const val ANOTHER_EVENT = "The re-write is about another event than the story it would replace"
+
+    /**
+     * A re-write is of the same event, so it still names what the story it replaces was about. These are the named
+     * words of that story's headline which the new headline and summary do not hold; none, and the re-write stands.
+     *
+     * Staging, 2026-12-18: one article on a Canada–Singapore partnership, headed "Canada's Mark Carney Secures
+     * 'Christmas Miracle' Trade Deal", was joined to the story of the Canada–India trade deal. The gate passed it
+     * as an act, the story came due, and the re-write, made as it should be from what had joined since, turned
+     * "Canada and India complete trade negotiations, cut tariffs on most trade" into "Canada and Singapore sign
+     * economic partnership", with that one article as its only source. A join made in error must not be able to
+     * replace a story's event. Production's six re-writes up to that day each name every named word of the
+     * headline they replaced.
+     *
+     * A headline that names nothing gives the check nothing to hold, and its re-write stands.
+     */
+    fun strayed(store: Store, storyId: String, d: StoryDraft, extractor: EntityExtractor): List<String> {
+        val was = store.query("SELECT headline FROM story WHERE id = ?", storyId) { it.getString(1) }.firstOrNull() ?: return emptyList()
+        return Voice.ungroundedEntities(was, listOf(d.headline, d.summary), extractor)
+    }
+
+    /**
+     * A re-write that [strayed]: the story stays as it was. No further draft from the same reports mends a join
+     * made in error, so its tries are used up at once, and it is tried again only when its reports have doubled.
+     */
+    fun strayedTry(store: Store, storyId: String, reports: Int, reason: String, now: Instant) {
+        store.transaction {
+            store.execute("DELETE FROM story_try WHERE story_id = ?", storyId)
+            store.execute(
+                "INSERT INTO story_try (story_id, tries, reports, at, reason) VALUES (?, ?, ?, ?, ?)",
+                storyId, MAX_TRIES, reports, now, reason.take(1000),
+            )
         }
     }
 

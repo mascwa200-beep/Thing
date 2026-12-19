@@ -117,6 +117,23 @@ class ConfigTest {
         }
     }
 
+    // Staging tried the fast model as its writer from 00:19 UTC on 2026-12-18 and ended the trial the same day: of 37
+    // askings 19 were cut off at the 16,000-token cap, 11 passed and 7 were refused, and the owner's main model is
+    // never cut off. Both profiles write with the owner's main model, with the fast model behind it.
+    @Test
+    fun theWriterTrialHasEndedAndBothProfilesWriteWithTheOwnersMainModel() {
+        val staging = ConfigLoader.load("staging")
+        val production = ConfigLoader.load("production")
+        val fast = production.models().getValue("fast")
+        val main = production.models().getValue("main")
+        assertTrue(fast != main)
+        assertEquals(production.models(), staging.models())
+        for (profile in listOf(staging, production)) {
+            assertEquals(listOf(main, fast), ModelClient.chain(profile, Tier.MAIN))
+            assertEquals(listOf(fast, main), ModelClient.chain(profile, Tier.FAST))
+        }
+    }
+
     @Test
     fun notesAreDroppedAtEveryDepth() {
         val noted = Json.parseToJsonElement("""{"_a":1,"b":{"_c":2,"d":3},"e":[{"_f":4,"g":5}]}""")

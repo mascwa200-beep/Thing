@@ -1,4 +1,8 @@
-# Draft: prompt.merge.v2 (not in the engine yet)
+# Draft: prompt.merge.v2 (shipped to staging on 2026-12-17)
+
+> **Shipped.** `prompt.merge.v2` is in the engine since 2026-12-17 and staging deploys it (`DECISIONS.md` DEV-22).
+> The text that runs is `ClusterMerge.PROMPT_V2`, pinned by its digest. What follows is the draft as it stood
+> before that, kept because the log refers to it. Where the two differ, the engine and DEV-22 are right.
 
 U-12, 2026-12-16: asked whether a report that something is coming should sit in the same cluster as the report
 that it happened, the owner chose "One cluster". This file holds what was written and why it has not shipped,

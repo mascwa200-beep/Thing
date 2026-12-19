@@ -41,10 +41,13 @@ class RunTest {
     private var gdelt: Transport = NoNetwork
     /** OpenRouter for the run in hand; NoNetwork until a test says otherwise. No run reaches it without a key. */
     private var openrouter: Transport = NoNetwork
+    /** The outlets' own pages for the run in hand; NoNetwork until a test says otherwise. Only the story job reads them. */
+    private var pages: Transport = NoNetwork
     private val net = Transport { call ->
         when {
             call.url.startsWith(GdeltFeed.BASE) -> gdelt.send(call)
             call.url.startsWith("https://openrouter.ai/") -> openrouter.send(call)
+            call.url.startsWith("https://www.reuters.com/") || call.url.startsWith("https://www.cnbc.com/") -> pages.send(call)
             else -> github.net.send(call)
         }
     }
@@ -132,8 +135,8 @@ class RunTest {
         assertTrue(github.log.last(), github.log.last().endsWith("-> $MANIFEST_NAME"))
 
         val manifest = payload(MANIFEST_NAME)
-        // The console's view of the pipeline rides in the manifest; staging's ceiling is 300 requests a day.
-        assertEquals(300, manifest["pipeline"]!!.jsonObject["models"]!!.jsonObject["ceiling"]!!.jsonPrimitive.int)
+        // The console's view of the pipeline rides in the manifest; staging's ceiling is 400 requests a day.
+        assertEquals(400, manifest["pipeline"]!!.jsonObject["models"]!!.jsonObject["ceiling"]!!.jsonPrimitive.int)
         assertEquals(listOf(FLAGS_NAME, CLUSTERS_NAME, STORIES_NAME, TICKER_NAME), manifest["payloads"]!!.jsonArray.map { it.jsonPrimitive.content })
         val state = manifest["state"]!!.jsonObject
         assertEquals(data, state["release_tag"]!!.jsonPrimitive.content)
@@ -145,7 +148,7 @@ class RunTest {
         assertEquals(github.asset(data, StateCarrier.STATE).bytes.size, state["saved_bytes"]!!.jsonPrimitive.int)
         val jobs = manifest["jobs"]!!.jsonArray.map { it.jsonObject }.associateBy { it["name"]!!.jsonPrimitive.content }
         assertEquals(
-            setOf("ingest_gdelt", "ingest_guardian", "embed", "cluster", "merge", "gate", "story", "golden_gate", "golden_merge", "retention_cleanup"),
+            setOf("ingest_gdelt", "ingest_guardian", "embed", "cluster", "merge", "gate", "story", "fold", "golden_gate", "golden_merge", "retention_cleanup"),
             jobs.keys,
         )
         // No OPENROUTER_API_KEY here, so the gate says so and sends nothing (the fake network would fail it).
@@ -216,6 +219,74 @@ class RunTest {
         assertTrue(lines.toString(), lines.any { it.startsWith("World State staging: DEGRADED, ") })
         // A run that asks no model says nothing about them: the first run had no key.
         assertTrue(lines.none { "no key" in it && ModelAnswers.NAME in it })
+    }
+
+    // U-18: a run gives the story job the minutes the owner's file names, and the job's record says how many. The
+    // first run's cluster is given a pass of the deployed gate in the saved state, as a run of the gate would have
+    // left it, so that the story job has work. The outlets' pages are not found and no model answers, so it writes
+    // nothing and still reports.
+    // Until 2026-12-19 a provider's refusal was kept with the account it named, and the state file is published.
+    // The first run that finds such a note cleans it, on a day when the daily clean-up is not due, and the file it
+    // saves no longer holds the id anywhere.
+    @Test
+    fun aRunTakesAnAccountOutOfTheNotesItFinds() {
+        firstRun()
+        val account = listOf("user_", "3Fx9Qa", "Zk81Lm", "P0tYv2", "Gh7").joinToString("")
+        val db = Files.createTempDirectory("ws-notes").resolve("worldstate.db")
+        Files.write(db, StateCarrier.gunzip(github.asset(data, StateCarrier.STATE).bytes))
+        Store.open(db).use { store ->
+            store.execute(
+                "INSERT INTO model_call (at, job, prompt, model, http_status, outcome, cost_usd, note) VALUES (?, 'story', 'prompt.story.v3', 'm:free', 400, 'REFUSED', 0, ?)",
+                Utc.format(Instant.now(clock)), "{\"error\":{\"message\":\"Provider returned error\"},\"user_id\":\"$account\"}",
+            )
+        }
+        github.releases.getValue(data).assets.removeIf { it.name == StateCarrier.STATE }
+        github.put(data, StateCarrier.STATE, StateCarrier.gzip(Files.readAllBytes(db)))
+        assertTrue("the fixture holds the id", account in String(StateCarrier.gunzip(github.asset(data, StateCarrier.STATE).bytes), Charsets.ISO_8859_1))
+        clock.advance(Duration.ofHours(1))
+        gdelt = gdelt("20261212104500", emptyMap())
+        val (code, lines) = run()
+        assertEquals(err, 0, code)
+        assertTrue(lines.toString(), "model notes: 1 named an account and were cleaned." in lines)
+        assertTrue(lines.toString(), "retention_cleanup: not due; it runs once a day." in lines)
+        assertEquals(listOf("{\"error\":{\"message\":\"Provider returned error\"},\"user_id\":\"[removed]\"}"), saved { it.query("SELECT note FROM model_call WHERE outcome = 'REFUSED'") { r -> r.getString(1) } })
+        val bytes = String(StateCarrier.gunzip(github.asset(data, StateCarrier.STATE).bytes), Charsets.ISO_8859_1)
+        assertFalse("the saved file holds no part of it", account in bytes || "3Fx9Qa" in bytes)
+        // A run that finds nothing says nothing.
+        clock.advance(Duration.ofHours(1))
+        gdelt = gdelt("20261212114500", emptyMap())
+        assertTrue(run().second.none { it.startsWith("model notes:") })
+    }
+
+    @Test
+    fun aRunGivesTheStoryJobTheOwnersMinutes() {
+        firstRun()
+        val staging = ConfigLoader.load("staging")
+        val db = Files.createTempDirectory("ws-passed").resolve("worldstate.db")
+        Files.write(db, StateCarrier.gunzip(github.asset(data, StateCarrier.STATE).bytes))
+        Store.open(db).use { store ->
+            store.execute(
+                "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                    "SELECT id, ?, (SELECT COUNT(*) FROM cluster_member WHERE cluster_id = event_cluster.id), 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free' " +
+                    "FROM event_cluster",
+                Utc.format(Instant.now(clock)), GateJob.prompt(staging).name,
+            )
+        }
+        github.releases.getValue(data).assets.removeIf { it.name == StateCarrier.STATE }
+        github.put(data, StateCarrier.STATE, StateCarrier.gzip(Files.readAllBytes(db)))
+        clock.advance(Duration.ofHours(2))
+        gdelt = gdelt("20261212114500", emptyMap())
+        openrouter = FakeTransport { HttpAnswer(503, body = "{\"error\":{\"message\":\"no instances\"}}".toByteArray()) }
+        pages = FakeTransport { HttpAnswer(404) }
+        val key = listOf("sk", "or", "v1", "a1b2c3d4e5f60718".repeat(4)).joinToString("-")
+        val (code, lines) = run(env + ("OPENROUTER_API_KEY" to key))
+        assertEquals(err, 0, code)
+        val story = payload(MANIFEST_NAME)["jobs"]!!.jsonArray.map { it.jsonObject }.single { it["name"]!!.jsonPrimitive.content == "story" }
+        assertEquals(lines.toString(), "ok", story["status"]!!.jsonPrimitive.content)
+        val counts = story["counts"]!!.jsonObject
+        assertEquals(story.toString(), "1", counts["waiting"]!!.jsonPrimitive.content)
+        assertEquals(story.toString(), StoryJob.timeout(staging).toMinutes(), counts["minutes"]!!.jsonPrimitive.content.toLong())
+        assertEquals(25L, StoryJob.timeout(staging).toMinutes())
     }
 
     @Test

@@ -39,8 +39,12 @@ class ClusterMergeTest {
      * and no request goes to the oldest pairs unless a test says otherwise: most of these tests hold the rules of
      * the merge itself, whichever prompt a profile deploys.
      */
-    private fun config(vararg pipeline: Pair<String, JsonPrimitive>): EffectiveConfig =
-        stagingWithTestModels(pipeline = mapOf("merge_prompt" to JsonPrimitive("v1"), "merge_oldest_requests" to JsonPrimitive(0)) + pipeline.toMap())
+    private fun config(vararg pipeline: Pair<String, JsonPrimitive>): EffectiveConfig = stagingWithTestModels(
+        pipeline = mapOf(
+            "merge_prompt" to JsonPrimitive("v1"), "merge_oldest_requests" to JsonPrimitive(0), "merge_pairs_per_request" to JsonPrimitive(10),
+            "merge_held_first" to JsonPrimitive(false),
+        ) + pipeline.toMap(),
+    )
 
     /** A unit vector at cosine [c] to [base], leaning along axis [axis] so that two such vectors can differ. */
     private fun at(c: Float, axis: Int = 1): FloatArray = FloatArray(8).also { it[0] = c; it[axis] = sqrt(1 - c * c) }
@@ -747,7 +751,43 @@ class ClusterMergeTest {
         assertEquals("prompt.merge.v1", ClusterMerge.PROMPT.name)
         assertEquals("989aa72cdd4815f785706801f4e734facb88e523ef28fe69b545e830c464dd0a", digest(ClusterMerge.PROMPT))
         assertEquals("prompt.merge.v2", ClusterMerge.PROMPT_V2.name)
-        assertEquals("43111a72cd74b048d50ada08337c5ca26e1a04d30bb25a77f189d19620a59157", digest(ClusterMerge.PROMPT_V2))
+        assertEquals("d6c3466e8b0aec0fdbb381a526572af04af3cac3b0046b6d6daae8f73c1bf480", digest(ClusterMerge.PROMPT_V2))
+        assertEquals("prompt.merge.v3", ClusterMerge.PROMPT_V3.name)
+        assertEquals("73e5a4778d5f1c67950f190d9c2336939b332ce103fb44674a90431679000789", digest(ClusterMerge.PROMPT_V3))
+    }
+
+    // U-20: the owner ruled that a roundup of several stories is the same event as a story in it. The third prompt is
+    // the second with that sentence turned to the owner's, its other half, and a narrower lead-up side. Sentence by
+    // sentence, nothing else in it differs, and it is the same judge otherwise: tier, room, effort, answer.
+    @Test
+    fun theThirdPromptIsTheSecondWithTheOwnersRulingOnRoundups() {
+        fun sentences(p: Prompt) = p.task.replace(Regex("\\s+"), " ").split(Regex("(?<=\\.) (?=[A-Z])")).toSet()
+        val second = sentences(ClusterMerge.PROMPT_V2)
+        val third = sentences(ClusterMerge.PROMPT_V3)
+        assertEquals(
+            setOf(
+                "A roundup or digest of several stories is not the same event as any one of them.",
+                "In every other case lead_up is null: when every headline of both clusters reports the thing as still to come, " +
+                    "when each cluster shows a headline that reports how it came out, and when same_event is false.",
+            ),
+            second - third,
+        )
+        assertEquals(
+            setOf(
+                "A roundup or digest of several stories is the same event as a story in it: a report of one happening and a roundup " +
+                    "that carries that happening are one event.",
+                "A roundup or digest is not the same event as a story it does not carry.",
+                "A lead-up comes before the thing it leads up to: a cluster that reports what is expected to follow a thing that has " +
+                    "already happened is not the lead-up to that thing.",
+                "In every other case lead_up is null: when every headline of both clusters reports the thing as still to come, " +
+                    "when each cluster shows a headline that reports how it came out, when one cluster is a roundup or digest, and when " +
+                    "same_event is false.",
+            ),
+            third - second,
+        )
+        val (v2, v3) = ClusterMerge.PROMPT_V2 to ClusterMerge.PROMPT_V3
+        assertEquals(listOf(v2.tier, v2.maxTokens, v2.reasoning, v2.task.substringAfter("OUTPUT")), listOf(v3.tier, v3.maxTokens, v3.reasoning, v3.task.substringAfter("OUTPUT")))
+        assertTrue(ClusterMerge.namesLeadUp(v3) && ClusterMerge.namesLeadUp(v2) && !ClusterMerge.namesLeadUp(ClusterMerge.PROMPT))
     }
 
     // Only where the switch is on. Both environments have it on since U-13. With production's taken out again, which
@@ -792,7 +832,7 @@ class ClusterMergeTest {
 
     @Test
     fun theMergeNumbersAreReadStrictly() {
-        assertEquals(MergeRules(), MergeRules.from(ConfigLoader.load("production")))
+        assertEquals(MergeRules(heldFirst = true), MergeRules.from(ConfigLoader.load("production")))
         assertEquals(0.6f, MergeRules.from(config("merge_floor" to JsonPrimitive(0.6))).floor, 1e-6f)
         for (bad in listOf("merge_floor" to JsonPrimitive(1.5), "merge_floor" to JsonPrimitive("high"), "merge_requests_per_run" to JsonPrimitive(0), "merge_tries" to JsonPrimitive(1.5))) {
             assertThrows(bad.toString(), ConfigError::class.java) { MergeRules.from(config(bad)) }
@@ -892,7 +932,7 @@ class ClusterMergeTest {
             )
             block(store)
         }
-        assertEquals(listOf("prompt.gate.v3", "prompt.gate.v4"), StoryRewrite.actPrompts())
+        assertEquals(listOf("prompt.gate.v3", "prompt.gate.v4", "prompt.gate.v5", "prompt.gate.v6"), StoryRewrite.actPrompts())
         for (act in StoryRewrite.actPrompts()) withAPassBy(act) { store ->
             val record = run(store, judge2(namesTheLeadUp), second())
             assertEquals("$act: ${record.counts}", listOf(null, 1L), listOf("merged", "lead_up_refused").map { record.counts[it] })
@@ -1037,18 +1077,80 @@ class ClusterMergeTest {
         assertTrue(read(answer(true, Unit), sides = false).passed)
     }
 
-    // Staging's judge is the second prompt; production's is the first until the owner says otherwise (U-14).
+    // Staging's judge is the third prompt (U-20); production's is the first until the owner says otherwise (U-14).
+    // A later version reads an earlier one's "different" again, and never the other way.
     @Test
     fun eachProfileDeploysItsOwnJudge() {
         val staging = ConfigLoader.load("staging")
         val production = ConfigLoader.load("production")
-        assertTrue(ClusterMerge.prompt(staging) === ClusterMerge.PROMPT_V2)
+        assertTrue(ClusterMerge.prompt(staging) === ClusterMerge.PROMPT_V3)
         assertTrue(ClusterMerge.prompt(production) === ClusterMerge.PROMPT)
+        assertTrue(ClusterMerge.prompt(config("merge_prompt" to JsonPrimitive("v2"))) === ClusterMerge.PROMPT_V2)
         assertEquals(listOf(1, 0), listOf(staging, production).map { MergeRules.from(it).oldestRequests })
-        assertEquals(listOf(listOf("prompt.merge.v1"), emptyList()), listOf(ClusterMerge.PROMPT_V2, ClusterMerge.PROMPT).map { ClusterMerge.earlier(it) })
-        assertThrows(ConfigError::class.java) { config("merge_prompt" to JsonPrimitive("v3")) }
+        assertEquals(
+            listOf(listOf("prompt.merge.v1", "prompt.merge.v2"), listOf("prompt.merge.v1"), emptyList()),
+            listOf(ClusterMerge.PROMPT_V3, ClusterMerge.PROMPT_V2, ClusterMerge.PROMPT).map { ClusterMerge.earlier(it) },
+        )
+        assertThrows(ConfigError::class.java) { config("merge_prompt" to JsonPrimitive("v4")) }
         assertThrows(ConfigError::class.java) { config("merge_prompt" to JsonPrimitive(2)) }
         assertThrows(ConfigError::class.java) { MergeRules.from(config("merge_oldest_requests" to JsonPrimitive(11))) }
         assertThrows(ConfigError::class.java) { MergeRules.from(config("merge_oldest_requests" to JsonPrimitive(-1))) }
+    }
+
+    // ── U-15: the pairs of a held act are asked first.
+
+    /** [cluster] as the story job leaves a passed cluster that rests on one Tier 3 source: a pass, and an open hold. */
+    private fun Store.heldAct(cluster: String, prompt: String = GateJob.prompt(ConfigLoader.load("staging")).name, kind: String = "CORROBORATION") {
+        execute(
+            "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                "VALUES (?, ?, 1, 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free')",
+            cluster, ago(2), prompt,
+        )
+        execute(
+            "INSERT INTO review_task (kind, cluster_id, members, created_at, reason, draft, status) VALUES (?, ?, 1, ?, 'Held.', NULL, 'OPEN')",
+            kind, cluster, ago(1),
+        )
+    }
+
+    // The owner's "Ask those first". Three questions wait and a run asks one. The closest pair is two ordinary
+    // clusters; the farthest is the one that could give a held act its second source. With the switch on, that
+    // one is asked; with it off, the closest is, as before. And a held act is exactly this: no story, a hold as a
+    // single source, and the gate's latest word a pass by a gate that requires the act.
+    @Test
+    fun aPairThatCouldGiveAHeldActItsSecondSourceIsAskedFirst() {
+        fun asked(heldFirst: Boolean = true, prepare: (Store) -> Unit = { it.heldAct("H") }): Pair<List<Set<String>>, Long?> = migratedStore().use { store ->
+            for ((i, c) in listOf("A", "B", "C", "D", "H", "P").withIndex()) {
+                store.article("${c.lowercase()}1", "Headline $c", at(0.1f, axis = i + 1)); store.cluster(c, "${c.lowercase()}1"); store.searched(c)
+            }
+            store.pair("A", "B", "PENDING", "a1", "b1", "A", similarity = 0.90)
+            store.pair("C", "D", "PENDING", "c1", "d1", "C", similarity = 0.80)
+            store.pair("H", "P", "PENDING", "h1", "p1", "P", similarity = 0.61)
+            prepare(store)
+            val net = judge { _, _ -> false }
+            val record = run(store, net, config("merge_requests_per_run" to JsonPrimitive(1), "merge_pairs_per_request" to JsonPrimitive(1), "merge_held_first" to JsonPrimitive(heldFirst)))
+            assertEquals(record.error, JobStatus.OK, record.status)
+            net.calls.map { call -> pairsOf(call).single().let { (it.second + it.third).toSet() } } to record.counts["held_first"]
+        }
+        val theHeldActs = listOf(setOf("Headline H", "Headline P"))
+        val theClosest = listOf(setOf("Headline A", "Headline B"))
+        assertEquals(theHeldActs to 1L, asked())
+        assertEquals("with the switch off the closest pair is asked, as before", theClosest to null, asked(heldFirst = false))
+        assertEquals("a hold on a refused draft is not a want of sources", theClosest to null, asked { it.heldAct("H", kind = "HOLD") })
+        assertEquals("the first gates pass what is only coming", theClosest to null, asked { it.heldAct("H", prompt = GateJob.prompt(GateDefinition.SPEC_1_0).name) })
+        assertEquals("the gate has since taken its pass back", theClosest to null, asked { it.heldAct("H"); it.verdict("H", passed = false, at = ago(0)) })
+        assertEquals("a cluster that has its story waits for nothing", theClosest to null, asked { it.heldAct("H"); it.execute("UPDATE event_cluster SET story_id = 'st-1' WHERE id = 'H'") })
+        assertEquals(setOf("H"), migratedStore().use { store ->
+            for (c in listOf("H", "P")) { store.article("${c.lowercase()}1", "Headline $c", base); store.cluster(c, "${c.lowercase()}1") }
+            store.heldAct("H")
+            ClusterMerge.heldActs(store)
+        })
+    }
+
+    // Staging has the switch first; production's profile gets it once staging's run is read (U-15).
+    @Test
+    fun theHeldFirstSwitchIsReadStrictlyAndBothProfilesHaveIt() {
+        assertEquals(listOf(true, true), listOf("staging", "production").map { MergeRules.from(ConfigLoader.load(it)).heldFirst })
+        assertEquals(false, MergeRules.from(config()).heldFirst)
+        assertThrows(ConfigError::class.java) { MergeRules.from(config("merge_held_first" to JsonPrimitive("yes"))) }
     }
 }

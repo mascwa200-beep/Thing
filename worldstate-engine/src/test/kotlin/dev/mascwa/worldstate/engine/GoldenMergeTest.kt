@@ -24,11 +24,15 @@ class GoldenMergeTest {
     private val now = Instant.parse("2026-12-16T12:00:00Z")
     private val clock = MutableClock(now)
     private val key = listOf("sk", "or", "v1", "13579bdf02468ace".repeat(4)).joinToString("-")
-    /** Staging with the judge's prompt named: a set scores one version of the prompt, whichever staging deploys. */
-    private fun staging(merge: String): EffectiveConfig {
+    /**
+     * Staging with the judge's prompt named, ten pairs a request and [golden] requests a run where given: a set
+     * scores one version of the prompt, and these tests count requests, whatever staging's own numbers are.
+     */
+    private fun staging(merge: String, golden: Int? = null): EffectiveConfig {
         val file = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
-        val pipeline = JsonObject(file["pipeline"]!!.jsonObject + ("merge_prompt" to JsonPrimitive(merge)))
-        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(file + ("pipeline" to pipeline)).toString()))
+        val pipeline = JsonObject(file["pipeline"]!!.jsonObject + ("merge_prompt" to JsonPrimitive(merge)) + ("merge_pairs_per_request" to JsonPrimitive(10)))
+        val runs = if (golden == null) file["golden"]!! else JsonObject(file["golden"]!!.jsonObject + ("requests_per_run" to JsonPrimitive(golden)))
+        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(file + ("pipeline" to pipeline) + ("golden" to runs)).toString()))
     }
 
     private val staging = staging("v1")
@@ -123,6 +127,30 @@ class GoldenMergeTest {
         assertTrue(sides.flatMap { it.headlines }.all { it.title.length < 300 && '\n' !in it.title && it.published.startsWith("2026-12-1") })
     }
 
+    // U-20: the owner ruled that a round-up of several stories is the same event as a story in it, and said of the
+    // two pairs that plainly are one: "Relabel the two". The third prompt's sets are the second's with those two rows
+    // changed, fixed before that prompt is written. Nothing else differs, and the second prompt's sets stand as they
+    // were: they score that prompt by the rule it states.
+    @Test
+    fun theThirdPromptsSetsAreTheSecondsWithTheOwnersTwoRows() {
+        for ((third, second, row) in listOf(Triple(MergeSet.MERGE_V3, MergeSet.MERGE_V2, "p144"), Triple(MergeSet.MERGE_LIVE_V3, MergeSet.MERGE_LIVE_V2, "L207"))) {
+            val new = MergeSet.bundled(third)!!
+            val old = MergeSet.bundled(second)!!
+            assertEquals(third, new.name)
+            fun questions(set: MergeSet) = set.cases.associate { it.id to ClusterMerge.inputOf(listOf(it.question)) }
+            assertEquals(questions(old), questions(new))
+            assertEquals(old.cases.map { it.id to it.leadUp }, new.cases.map { it.id to it.leadUp })
+            assertEquals("$third against $second", mapOf(row to true), new.reference.filter { (id, same) -> old.reference[id] != same })
+            assertEquals(false, old.reference[row])
+            assertFalse(new.reviewed)
+        }
+        assertEquals(listOf(110, 166), listOf(MergeSet.MERGE_V3, MergeSet.MERGE_LIVE_V3).map { name -> MergeSet.bundled(name)!!.cases.count { it.same } })
+        // They score the third prompt and no other, and staging deploys it.
+        for (v in listOf("v1", "v2")) assertTrue(GoldenMergeJob.load(staging(v)).none { it.name == MergeSet.MERGE_V3 || it.name == MergeSet.MERGE_LIVE_V3 })
+        assertEquals(listOf(MergeSet.MERGE_V3, MergeSet.MERGE_LIVE_V3), GoldenMergeJob.load(staging("v3")).map { it.name })
+        assertEquals(listOf(MergeSet.MERGE_V3, MergeSet.MERGE_LIVE_V3), GoldenMergeJob.load(ConfigLoader.load("staging")).map { it.name })
+    }
+
     // The run keeps the side the judge named beside its answer, and counts it against the pairs labelled with one.
     @Test
     fun underTheSecondPromptTheRunKeepsTheSideTheJudgeNamed() {
@@ -212,8 +240,7 @@ class GoldenMergeTest {
     @Test
     fun theSetsShareTheRunsAllowanceInOrder() {
         migratedStore().use { store ->
-            val doc = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
-            val four = ConfigLoader.load("staging", layers("staging.json" to JsonObject(doc + ("golden" to JsonObject(doc["golden"]!!.jsonObject + ("requests_per_run" to JsonPrimitive(4))))).toString()))
+            val four = staging("v1", golden = 4)
             val first = set(30)
             val second = MergeSet("test-live", false, set(20).cases)
             val net = judge()

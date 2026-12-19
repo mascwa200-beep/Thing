@@ -32,9 +32,9 @@ enum class FetchOutcome { TEXT, ROBOTS_DISALLOW, HTTP_ERROR, NO_ANSWER, NOT_HTML
  *   else of `*`; the longest matching path wins and Allow wins a tie; a robots.txt that answers 4xx allows
  *   everything, and one that cannot be read (5xx or no answer) disallows everything. Read once per host per
  *   run.
- * - **The main text** is the `article` element when the page has one, otherwise the block with the most
- *   paragraph text; navigation, scripts, forms and asides are dropped. It is capped at
- *   `pipeline.max_words_per_article` (B.3: 6,000).
+ * - **The main text** is the first `article` element that holds an article, otherwise the block with the most
+ *   paragraph text together with the blocks beside it that look like it ([Fetcher.mainText]); navigation,
+ *   scripts, forms and asides are dropped. It is capped at `pipeline.max_words_per_article` (B.3: 6,000).
  * - **When no text is had** (refused, paywalled, not HTML), the story is written from titles and flagged
  *   `limited_source_text`, and figures are left out unless a title carries them (§9.6).
  */
@@ -82,19 +82,52 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
 
         private val DROP = listOf("script", "style", "noscript", "nav", "header", "footer", "aside", "form", "figure", "iframe", "svg", "button")
 
+        /** How far above the best block the blocks that look like it may hang: on the pages measured, three levels at most. */
+        private const val NEAR = 3
+
+        /**
+         * The article's text, or null when the page holds none.
+         *
+         * Until 2026-12-17 this was the first `article` element, or else the one block whose own paragraphs held the
+         * most text. On real pages that lost articles: a page whose first `article` is an empty card (jpost.com gave
+         * 101 words of 428), a page whose `article` elements are all cards beside the body (orissapost.com gave
+         * nothing of 828), and a page with no `article` whose body is split across blocks (smh.com.au gave 132 words
+         * of 860; gulfnews.com nothing of 244; newindianexpress.com 401 of 1,411). A draft on the conviction of the
+         * Philippine vice-president was refused for "15", the votes to convict: the tally stood in the part of
+         * smh.com.au's page that was not read.
+         *
+         * So: the first `article` element whose paragraphs make an article ([MIN_WORDS]), in the page's order,
+         * because where a page holds several articles the first is the one that was asked for. Otherwise the best
+         * block together with the blocks of the same tag and class that hang within [NEAR] levels of it: a body in
+         * pieces is pieces that look alike and stand together, and cards elsewhere on the page do not. A block
+         * with no class is known by nothing and stands alone.
+         */
         fun mainText(doc: Document, maxWords: Int): String? {
             doc.select(DROP.joinToString(",")).remove()
-            val root: Element = doc.selectFirst("article") ?: bestBlock(doc) ?: return null
-            val paragraphs = root.select("p").map { it.text().trim() }.filter { it.isNotEmpty() }
-            val text = (if (paragraphs.isNotEmpty()) paragraphs.joinToString("\n\n") else root.text()).trim()
-            if (wordCount(text) < MIN_WORDS) return null
+            val text = firstArticle(doc) ?: blocks(doc)
+                // An article element that has no paragraphs at all is read as it stands, as it always was.
+                ?: doc.selectFirst("article")?.takeIf { paragraphs(listOf(it)).isEmpty() }?.text()?.trim()?.takeIf { wordCount(it) >= MIN_WORDS }
+                ?: return null
             return capWords(text, maxWords)
         }
 
-        /** The element whose direct paragraphs hold the most text: the usual shape of an article body. */
-        private fun bestBlock(doc: Document): Element? =
-            doc.select("p").mapNotNull { it.parent() }.distinct()
-                .maxByOrNull { block -> block.children().filter { it.tagName() == "p" }.sumOf { it.text().length } }
+        private fun paragraphs(roots: List<Element>): List<String> =
+            roots.flatMap { it.select("p") }.distinct().map { it.text().trim() }.filter { it.isNotEmpty() }
+
+        private fun article(parts: List<String>): String? = parts.joinToString("\n\n").takeIf { wordCount(it) >= MIN_WORDS }
+
+        private fun firstArticle(doc: Document): String? = doc.select("article").firstNotNullOfOrNull { article(paragraphs(listOf(it))) }
+
+        private fun blocks(doc: Document): String? {
+            val all = doc.select("p").mapNotNull { it.parent() }.distinct()
+            // The element whose direct paragraphs hold the most text: the usual shape of an article body.
+            val best = all.maxByOrNull { block -> block.children().filter { it.tagName() == "p" }.sumOf { it.text().length } } ?: return null
+            val around = generateSequence(best) { it.parent() }.elementAtOrNull(NEAR) ?: generateSequence(best) { it.parent() }.last()
+            val alike = if (best.className().isBlank()) listOf(best) else all.filter { block ->
+                block.tagName() == best.tagName() && block.className() == best.className() && generateSequence(block) { it.parent() }.any { it === around }
+            }
+            return article(paragraphs(alike))
+        }
 
         fun capWords(text: String, maxWords: Int): String {
             var count = 0

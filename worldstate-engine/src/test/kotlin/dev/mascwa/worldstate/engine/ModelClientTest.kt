@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
@@ -100,6 +101,32 @@ class ModelClientTest {
             val c = client(store, net, cfg)
             repeat(3) { assertTrue(c.ask(prompt, "x", greeting) is Answer.Ok) }
             assertEquals(listOf(main, fast, fast, fast), net.calls.map { modelOf(it) })
+        }
+    }
+
+    // OpenRouter's refusals name the account they were sent from. The state file is published, so a note is kept
+    // without it. From 2026-12-16 to 2026-12-19 it was not: 16 notes in production and 19 on staging held one.
+    @Test
+    fun aRefusalIsKeptWithoutTheAccountItNames() {
+        migratedStore().use { store ->
+            val account = listOf("user_", "3Fx9Qa", "Zk81Lm", "P0tYv2", "Gh7").joinToString("")
+            val body = "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"status\\\":400," +
+                "\\\"detail\\\":\\\"DEGRADED function cannot be invoked\\\"}\",\"provider_name\":\"Nvidia\"}},\"user_id\":\"$account\"}"
+            val c = client(store, FakeTransport { json(400, body) })
+            assertTrue(c.ask(prompt, "x", greeting) is Answer.Failed)
+            val notes = store.query("SELECT note FROM model_call") { it.getString(1) }
+            assertTrue(notes.toString(), notes.isNotEmpty() && notes.all { "DEGRADED function cannot be invoked" in it && "\"user_id\":\"[removed]\"" in it })
+            assertTrue(notes.toString(), notes.none { account in it || "3Fx9Qa" in it })
+            // Cut short, written inside another string, or standing alone: no form of it is kept.
+            assertEquals("\"user_id\":\"[removed]", withoutAccountIds("\"user_id\":\"${account.take(11)}…"))
+            assertEquals("{\\\"user_id\\\":\\\"[removed]\\\"}", withoutAccountIds("{\\\"user_id\\\":\\\"$account\\\"}"))
+            assertEquals("sent by user_[removed] today", withoutAccountIds("sent by $account today"))
+            assertEquals("a user_agent and a user_message", withoutAccountIds("a user_agent and a user_message"))
+            assertEquals("doing it twice changes nothing", withoutAccountIds(body), withoutAccountIds(withoutAccountIds(body)))
+            // It goes before the text is cut to length, so no part of one is left at the cut.
+            val long = "x".repeat(285) + " \"user_id\":\"$account\""
+            val cut = excerpt(long, null, 300)
+            assertTrue(cut, cut.endsWith(" \"user_id\":\"[re…") && "user_3" !in cut)
         }
     }
 
@@ -273,6 +300,69 @@ class ModelClientTest {
         }
     }
 
+    // Where there is no more room to give, a model that thought through its whole budget is not asked again the
+    // same way: the second asking would end as the first did. In production on 2026-12-17 it did, twice, four
+    // minutes each time. What can still be given is less to think, so the one retry asks for low effort; a model
+    // already at low effort is not asked again. And an answer cut off twice is not "refused twice": nothing that
+    // was in it was refused.
+    @Test
+    fun aCutOffAnswerThatCannotBeGivenMoreRoomIsAskedOnceToThinkLess() {
+        migratedStore().use { store ->
+            val thoughtful = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", ModelClient.MAX_BUDGET, "medium")
+            var n = 0
+            val net = FakeTransport { n++; if (n == 1) json(200, "{\"choices\":[{\"message\":{\"content\":\"\"},\"finish_reason\":\"length\"}]}") else completion("{\"greeting\": \"hello\"}") }
+            val answer = client(store, net).ask(thoughtful, "x", greeting) as Answer.Ok
+            assertEquals(listOf(2, 2), listOf(answer.attempts, net.calls.size))
+            assertEquals(listOf("medium", "low"), net.calls.map { effortOf(it) })
+            assertEquals(listOf(ModelClient.MAX_BUDGET, ModelClient.MAX_BUDGET), net.calls.map { body(it)["max_tokens"]!!.jsonPrimitive.content.toInt() })
+        }
+        // Where there was room to give, the retry gets the room and thinks as much as before.
+        migratedStore().use { store ->
+            val small = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", 100, "medium")
+            var n = 0
+            val net = FakeTransport { n++; if (n == 1) json(200, "{\"choices\":[{\"message\":{\"content\":\"\"},\"finish_reason\":\"length\"}]}") else completion("{\"greeting\": \"hello\"}") }
+            client(store, net).ask(small, "x", greeting) as Answer.Ok
+            assertEquals(listOf("medium", "medium"), net.calls.map { effortOf(it) })
+        }
+        notAskedAgain()
+    }
+
+    private fun effortOf(call: HttpCall) = body(call)["reasoning"]?.jsonObject?.get("effort")?.jsonPrimitive?.content
+
+    private fun notAskedAgain() {
+        fun spentEverything(budget: Int) = json(200, buildJsonObject {
+            put("choices", buildJsonArray {
+                add(buildJsonObject { put("message", buildJsonObject { put("role", "assistant"); put("content", "") }); put("finish_reason", "length") })
+            })
+            put("usage", buildJsonObject { put("prompt_tokens", 120); put("completion_tokens", budget); put("cost", 0) })
+        }.toString())
+        migratedStore().use { store ->
+            val atTheCap = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", ModelClient.MAX_BUDGET, ModelClient.LESS_THOUGHT)
+            val net = FakeTransport { spentEverything(ModelClient.MAX_BUDGET) }
+            val failed = client(store, net).ask(atTheCap, "x", greeting) as Answer.Failed
+            assertTrue(failed.reason, failed.reason.startsWith(ModelClient.CUT_OFF))
+            assertEquals(listOf(1, 1), listOf(failed.attempts, net.calls.size))
+        }
+        migratedStore().use { store ->
+            val net = FakeTransport { call -> spentEverything(body(call)["max_tokens"]!!.jsonPrimitive.content.toInt()) }
+            val failed = client(store, net).ask(prompt, "x", greeting) as Answer.Failed
+            assertTrue(failed.reason, failed.reason.startsWith(ModelClient.CUT_OFF))
+            assertEquals(listOf(2, 2), listOf(failed.attempts, net.calls.size))
+            assertEquals(listOf(100, 200), net.calls.map { body(it)["max_tokens"]!!.jsonPrimitive.content.toInt() })
+        }
+        // An answer that was cut off but holds something to read is read, and what it is refused for goes back to
+        // the model as ever: only an answer with nothing in it ends the asking.
+        migratedStore().use { store ->
+            val atTheCap = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", ModelClient.MAX_BUDGET)
+            var n = 0
+            val net = FakeTransport { n++; if (n == 1) completion("{\"greeting\": \"\"}", finish = "length") else completion("{\"greeting\": \"hello\"}") }
+            val answer = client(store, net).ask(atTheCap, "x", greeting) as Answer.Ok
+            assertEquals(listOf(2, 2), listOf(answer.attempts, net.calls.size))
+            assertTrue(userOf(net.calls[1]).contains("greeting is missing"))
+            assertEquals("and it is asked to think as before", listOf(null, null), net.calls.map { effortOf(it) })
+        }
+    }
+
     // How much a model thinks is the model's, so the room follows the model's configuration and not the prompt.
     @Test
     fun theBudgetFactorGivesEveryRequestMoreRoom() {
@@ -442,5 +532,15 @@ class ModelClientTest {
             assertEquals(listOf(m["main"], m["fast"], m["strongest"]), c.chain(Tier.MAIN))
             assertEquals(listOf(m["strongest"], m["fast"], m["main"]), c.chain(Tier.STRONGEST))
         }
+    }
+
+    // The two environments share one key, and OpenRouter allows the account 1,000 free requests a day. Each
+    // profile's ceiling is its share, so the shares together must fit: one that grew alone would let the other
+    // be refused by the provider in the middle of a run.
+    @Test
+    fun theTwoCeilingsTogetherFitTheAccountsAllowance() {
+        fun ceiling(environment: String) = ConfigLoader.load(environment).at("models", "daily_request_ceiling")!!.jsonPrimitive.int
+        assertEquals(listOf(600, 400), listOf(ceiling("production"), ceiling("staging")))
+        assertTrue(ceiling("production") + ceiling("staging") <= 1000)
     }
 }

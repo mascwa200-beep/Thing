@@ -19,6 +19,36 @@ class StoryRewriteTest : StoryFixtures() {
         return story
     }
 
+    // A re-write is of the same event. Staging, 2026-12-18: one article on a Canada–Singapore partnership was joined to
+    // the story of the Canada–India trade deal, the gate passed it as an act, and the re-write turned "Canada and India
+    // complete trade negotiations" into "Canada and Singapore sign economic partnership". Here the story is about
+    // Estonia and Latvia and the act's reports, and so the draft, are about Estonia alone.
+    @Test
+    fun aRewriteThatNoLongerNamesWhatTheStoryWasAboutIsRefused() {
+        migratedStore().use { store ->
+            val story = store.storyWithAnActAttached()
+            store.execute("UPDATE story SET headline = 'Estonia and Latvia to vote on pay transparency laws on Thursday' WHERE id = ?", story)
+            val before = whole(store)
+            val net = network(draft())
+            val record = run(store, net)
+            assertEquals("counts ${record.counts}", listOf(null, 1L, 1L), listOf("rewritten", "rewrites_refused", "rewrites_strayed").map { record.counts[it] })
+            // The story stands exactly as it was, but for the record of the try.
+            assertEquals(before.filterNot { it.startsWith("story_try=") }, whole(store).filterNot { it.startsWith("story_try=") })
+            val tried = store.query("SELECT tries, reason FROM story_try WHERE story_id = ?", story) { it.getInt(1) to it.getString(2) }.single()
+            assertEquals(StoryRewrite.MAX_TRIES, tried.first)
+            assertEquals("${StoryRewrite.ANOTHER_EVENT}: it does not name latvia.", tried.second)
+            // No further draft from the same reports mends a join made in error: it is not asked about again.
+            val asked = asked(net)
+            assertEquals(null, run(store, net).counts["rewrites_refused"])
+            assertEquals(asked, asked(net))
+        }
+        // The same draft re-writes a story it still names: the control.
+        migratedStore().use { store ->
+            store.storyWithAnActAttached()
+            assertEquals(1L, run(store, network(draft())).counts["rewritten"])
+        }
+    }
+
     // Rule 5: a LIVE story is never left half-written. The last statement but one of the re-write is made to fail.
     @Test
     fun aRewriteThatFailsHalfWayLeavesTheStoryExactlyAsItWas() {

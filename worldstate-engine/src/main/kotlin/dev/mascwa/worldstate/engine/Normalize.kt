@@ -201,6 +201,24 @@ class EntityExtractor(private val common: Set<String>, private val neverProper: 
         return out
     }
 
+    /**
+     * The names of a headline, read however they are written: "U.S." is "US" as "U.K." is "UK", and a hyphen
+     * between two words is read as a space as well, so "U.S.-China" and "India-EU" name both.
+     *
+     * [of] reads "U.S." as the letters U and S, which are no name, and "India-EU" as the one name "india-eu".
+     * So a cluster whose headlines write "U.S." shared no name with a story whose headlines write "US" and was
+     * never offered that story: production's second cluster on the life-expectancy report stood at 0.93 to the
+     * story and was given to the writer four times (2026-12-18). Everything [of] reads is kept; these readings
+     * only add to it. The story check still reads a draft with [of], so what it asks of a draft is unchanged.
+     *
+     * A place is read as one name however the headline names it ([Places]): "Cuba", "Cuban" and "Cubans" are
+     * "cuba", and "US", "United States" and "American" are "us".
+     */
+    fun ofHeadline(title: String): Set<String> {
+        val undotted = undotted(title)
+        return of(title, null) + of(undotted, null) + of(HYPHEN_BETWEEN_WORDS.replace(undotted, " "), null) + Places.named(undotted)
+    }
+
     fun isEntity(token: String): Boolean {
         if (token.length < 2 || !token[0].isUpperCase()) return false
         val lower = token.lowercase(Locale.ROOT)
@@ -213,6 +231,12 @@ class EntityExtractor(private val common: Set<String>, private val neverProper: 
 
     companion object {
         private val TOKEN = Regex("[\\p{L}\\p{N}]+(?:[-'’][\\p{L}\\p{N}]+)*")
+        private val DOTTED_INITIALS = Regex("(?<![\\p{L}\\p{N}])(?:\\p{Lu}\\.){2,}")
+
+        private val HYPHEN_BETWEEN_WORDS = Regex("(?<=[\\p{L}\\p{N}])-(?=[\\p{L}\\p{N}])")
+
+        /** "U.S." as "US": two or more capital letters, each with its full stop. A lone "St." or "No." is left alone. */
+        fun undotted(text: String): String = DOTTED_INITIALS.replace(text) { it.value.replace(".", "") }
 
         /**
          * Capitalised words that are never an event's entity: dates, and the labels outlets put on
@@ -238,6 +262,91 @@ class EntityExtractor(private val common: Set<String>, private val neverProper: 
                 ?: error("$name is missing from the engine's resources")
             return text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.toHashSet()
         }
+    }
+}
+
+/**
+ * Places as headlines name them (`worldstate/places.txt`): a country by its name, its adjective or its people.
+ *
+ * A cluster is offered a story only where their headlines share a name (DEV-11). "Cuba's GDP collapses, US imposes
+ * new sanctions" names "cuba" and "us"; "United States Expands Sanctions Targeting Cuban Regime" named only
+ * "cuban". The two clusters stood at 0.83 to each other, shared no name, and production wrote the story twice in
+ * one run (2026-12-19). Here both name the places "cuba" and "us".
+ *
+ * A name is matched as the file writes it, capitals included: "US" is the country and "us" is not. Where one name
+ * holds another the longer is read, so "South Sudanese" is not Sudan and "Latin American" is not the United States.
+ * A plural in "s" is read as its singular. Used only by [EntityExtractor.ofHeadline].
+ */
+object Places {
+    private class Name(val words: List<String>, val id: String)
+
+    private val WORD = Regex("[\\p{L}\\p{N}]+")
+    private val ID = Regex("[a-z]+(?:_[a-z]+)*")
+
+    /** What may stand between two words of one name: "Guinea-Bissau", "Côte d'Ivoire", "St. Kitts". */
+    private val GAP = Regex("[ \\-'’.]{1,2}")
+
+    private val table: Map<String, String> by lazy {
+        parse(
+            Places::class.java.getResourceAsStream("/worldstate/places.txt")?.use { it.readBytes().toString(Charsets.UTF_8) }
+                ?: error("places.txt is missing from the engine's resources"),
+        )
+    }
+    private val byFirstWord: Map<String, List<Name>> by lazy {
+        table.map { (written, id) -> Name(written.split(' '), id) }.groupBy { key(it.words.first()) }
+            .mapValues { (_, names) -> names.sortedByDescending { it.words.size } }
+    }
+
+    /** What makes two words the same word: every letter and its case. "US" is the country; "us" and "Us" are not. */
+    private fun key(word: String): String = word
+
+    /** Every name of the file, its words joined by single spaces, with its place's id. */
+    fun table(): Map<String, String> = table
+
+    /** The ids of the places [text] names, in the order it names them. */
+    fun named(text: String): Set<String> {
+        val tokens = WORD.findAll(text).toList()
+        val out = LinkedHashSet<String>()
+        var i = 0
+        while (i < tokens.size) {
+            val word = tokens[i].value
+            val name = byFirstWord[key(word)]?.firstOrNull { fits(it, tokens, i, text) }
+                ?: word.takeIf { it.length > 3 && it.endsWith('s') }?.let { byFirstWord[key(it.dropLast(1))] }?.firstOrNull { it.words.size == 1 }
+            if (name == null) { i++; continue }
+            out += name.id
+            i += name.words.size
+        }
+        return out
+    }
+
+    private fun fits(name: Name, tokens: List<MatchResult>, at: Int, text: String): Boolean {
+        if (at + name.words.size > tokens.size) return false
+        for (k in name.words.indices) {
+            val token = tokens[at + k]
+            val last = k == name.words.lastIndex
+            val same = key(token.value) == key(name.words[k])
+            val plural = last && k > 0 && key(token.value) == key(name.words[k] + "s")
+            if (!same && !plural) return false
+            if (k > 0 && !GAP.matches(text.substring(tokens[at + k - 1].range.last + 1, token.range.first))) return false
+        }
+        return true
+    }
+
+    /** Reads the file's text, and refuses a line that is not "id = name, name" and a name that is listed twice. */
+    internal fun parse(text: String): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
+        for (line in text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }) {
+            val id = line.substringBefore('=').trim()
+            require('=' in line && ID.matches(id)) { "places.txt: not \"id = name, name\": $line" }
+            val names = line.substringAfter('=').split(',').map { it.trim() }
+            require(names.none { it.isEmpty() }) { "places.txt: a name is missing in: $line" }
+            for (written in names) {
+                val words = WORD.findAll(written).map { it.value }.toList()
+                require(words.isNotEmpty()) { "places.txt: \"$written\" holds no word" }
+                require(out.put(words.joinToString(" "), id) == null) { "places.txt: \"$written\" is listed twice" }
+            }
+        }
+        return out
     }
 }
 

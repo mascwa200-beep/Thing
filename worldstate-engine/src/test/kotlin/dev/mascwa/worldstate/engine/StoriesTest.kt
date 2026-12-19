@@ -166,7 +166,7 @@ class StoriesTest {
     }
 
     private fun job(net: Transport, k: String? = key) = StoryJob(net, k, {}) { Fetcher(net, "world-state-engine/1", 6000) }
-    private fun run(store: Store, net: Transport, k: String? = key) = JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net, k))
+    private fun run(store: Store, net: Transport, k: String? = key) = JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.timeout(config), job(net, k))
 
     private fun storyRow(store: Store) = store.query("SELECT status, primary_role, magnitude, unconfirmed, crawl, storyline_id, headline FROM story") {
         listOf(it.getString(1), it.getString(2), it.getString(3), it.getInt(4), it.getString(5), it.getString(6), it.getString(7))
@@ -397,11 +397,107 @@ class StoriesTest {
         assertTrue(errors(draft(quote = invented)).any { "not found word for word" in it })
     }
 
+    // A script refused for its number of sentences is told how it was read. A full stop before a capital letter or a
+    // digit ends a sentence for this count, so "Dec. 11" and "Gov. Tamm" each end one, and the writer's retry can
+    // only mend an end it is shown. In production on 2026-12-18 the fault stood alone in 5 of 11 such drafts, and
+    // the refusal said only "broadcast_script must be 2 to 4 sentences."
+    @Test
+    fun aScriptRefusedForItsSentencesIsToldHowItWasRead() {
+        val canned = "Estonia's parliament has approved a pay transparency law. Companies with more than 250 employees must publish " +
+            "the gap between what they pay men and women. The first reports are due in March 2027."
+        fun withScript(script: String) = draft().also { assertTrue(canned in it) }.replace(canned, script)
+        assertEquals(emptyList<String>(), errors(withScript(canned)))
+        val five = "Estonia's parliament has approved a pay transparency law. It passed by 68 votes to 21. Companies with more than " +
+            "250 employees must publish their pay gap. The first reports are due in March 2027. Unions welcomed the vote."
+        assertEquals(
+            listOf(
+                "broadcast_script must be 2 to 4 sentences; it was read as 5: Estonia's parliament has approved a pay transparency law. | " +
+                    "It passed by 68 votes to 21. | Companies with more than 250 employees must publish their pay gap. | " +
+                    "The first reports are due in March 2027. | Unions welcomed the vote.",
+            ),
+            errors(withScript(five)),
+        )
+        // Four sentences that an abbreviation's full stop turns into six, as the count reads them today.
+        val abbreviated = "Estonia's parliament approved a pay transparency law on Dec. 11 by 68 votes to 21. Gov. Tamm signed it. " +
+            "Companies with more than 250 employees must publish their pay gap. The first reports are due in March 2027."
+        val read = errors(withScript(abbreviated)).single()
+        assertTrue(read, read.startsWith("broadcast_script must be 2 to 4 sentences; it was read as 6: "))
+        assertTrue(read, "law on Dec. | 11 by 68 votes to 21. | Gov. | Tamm signed it. | " in read)
+        // One sentence is too few, and is told so the same way.
+        assertTrue(errors(withScript("Estonia's parliament has approved a pay transparency law.")).single().endsWith("it was read as 1: Estonia's parliament has approved a pay transparency law."))
+    }
+
+    // Production, 2026-12-18: a summary of 227 to 235 words was refused five times in an afternoon, three of them on
+    // the retry, which had been told "it must be 120 to 220" and came back at 227 and 228.
+    @Test
+    fun aSummaryRefusedForItsLengthIsToldWhatToWriteTo() {
+        val padding = " Employers have to publish the figures every year."
+        val long = summary + padding.repeat(14)
+        val words = Voice.wordCount(long)
+        assertTrue("the fixture is over the limit: $words", words > 220)
+        assertEquals(listOf("summary is $words words; it must be 120 to 220. Cut it to 198 words or fewer."), errors(draft(summary = long)))
+        val short = "Lawmakers in Estonia approved a pay transparency law on Thursday by 68 votes to 21."
+        assertEquals(listOf("summary is ${Voice.wordCount(short)} words; it must be 120 to 220. Write at least 132 words."), errors(draft(summary = short)).filter { it.startsWith("summary is") })
+        // At the limit nothing is said, and the limit is where it was.
+        val atLimit = summary + padding.repeat((220 - Voice.wordCount(summary)) / Voice.wordCount(padding))
+        assertTrue("${Voice.wordCount(atLimit)}", Voice.wordCount(atLimit) in 213..220)
+        assertEquals(emptyList<String>(), errors(draft(summary = atLimit)))
+    }
+
+    // Production, 2026-12-19: a crawl over its 90 characters was refused five times in a night, and one of 99 came
+    // back from its retry at 93, having been told only the limit.
+    @Test
+    fun aCrawlOrHeadlineRefusedForItsLengthIsToldWhatToCutItTo() {
+        val label = "ESCALATION: "
+        fun crawlOf(length: Int) = (label + "Estonia approves pay transparency law, 68 votes to 21 " + "and the vote was not close at all".repeat(3)).take(length).trimEnd().padEnd(length, 'x')
+        assertEquals(emptyList<String>(), errors(draft(crawl = crawlOf(90))))
+        assertEquals(listOf("crawl is 91 characters; the limit is 90. Cut it to 81 or fewer, counting its role label."), errors(draft(crawl = crawlOf(91))))
+        fun headlineOf(length: Int) = "Estonia passes pay transparency law for large employers and for the public sector as well, lawmakers say".take(length).trimEnd().padEnd(length, 'x')
+        assertEquals(emptyList<String>(), errors(draft(headline = headlineOf(90))))
+        assertEquals(listOf("headline is 91 characters; the limit is 90. Cut it to 81 or fewer."), errors(draft(headline = headlineOf(91))))
+    }
+
     @Test
     fun ungroundedNumbersNamesAndForbiddenWordsAreRefused() {
         assertTrue(errors(draft(deck = "Companies with more than 300 employees must publish their pay gap.")).any { "300" in it && "not in SOURCES" in it })
         assertTrue(errors(draft(summary = summary.replace("Estonia stood", "Latvia stood"))).any { "latvia" in it })
         assertTrue(errors(draft(deck = "A historic law makes companies with more than 250 employees publish their pay gap.")).any { "\"historic\"" in it })
+    }
+
+    // The sources write a unit or a scale against the number ("€20k", "17pc") and the draft writes it out. Until
+    // 2026-12-17 the check could not read such a number in the sources, and refused the draft for it.
+    @Test
+    fun aDraftIsNotRefusedForANumberTheSourcesWriteWithItsUnit() {
+        val attached = text.replace("up to 20,000 euros", "up to €20k").replace("stood at 17 percent", "stood at 17pc")
+        assertTrue("20,000" !in attached && "17 percent" !in attached && "€20k" in attached && "17pc" in attached)
+        val c = StoryJob.Context(
+            listOf(StorySource(1, "a1", "wire.example", "TIER_1", "2026-12-13T09:00:00Z", "Estonia approves pay transparency law", attached)),
+            setOf("sl-existing"), setOf("st-earlier"), false, config, listOf("Estonia approves pay transparency law", attached),
+            EntityExtractor.bundled(),
+        )
+        assertEquals(emptyList<String>(), errors(draft(), c))
+        // The check is no looser for it: a number the sources do not hold is refused as before.
+        assertTrue(errors(draft(deck = "Companies with more than 300 employees must publish their pay gap."), c).any { "300" in it && "not in SOURCES" in it })
+    }
+
+    // An outlet is in SOURCES by its address. A draft that says "according to Euronews" was refused for "euronews"
+    // (production, 18 Dec), because the name was looked for in the titles and texts alone.
+    @Test
+    fun aDraftMayNameTheOutletItReportsFrom() {
+        fun reading(outlet: String) = StoryJob.Context(
+            listOf(StorySource(1, "a1", outlet, "TIER_1", "2026-12-13T09:00:00Z", "Estonia approves pay transparency law", text)),
+            setOf("sl-existing"), setOf("st-earlier"), false, config, listOf("Estonia approves pay transparency law", text),
+            EntityExtractor.bundled(),
+        )
+        val attributed = summary.replace("according to the text of the law", "according to Euronews")
+        assertTrue(attributed != summary)
+        assertEquals(emptyList<String>(), errors(draft(summary = attributed), reading("euronews.com")))
+        // An outlet the story has no source from is a name like any other.
+        assertTrue(errors(draft(summary = attributed), reading("wire.example")).single().contains("euronews"))
+        // And an address grounds no number: the outlet "24.kg" does not make 24 a number of the sources.
+        val counted = summary.replace("by 68 votes to 21", "by 68 votes to 24")
+        assertEquals(setOf(24.0), Voice.sourceValues(listOf("24.kg")))
+        assertTrue(errors(draft(summary = counted), reading("24.kg")).any { "24" in it && "not in SOURCES" in it })
     }
 
     // §9.6: with titles only, no key figure is required, but every other check still runs.
@@ -477,7 +573,7 @@ class StoriesTest {
             store.passed("c1", "TIER_1", "TIER_2", under = specOne)
             store.execute("INSERT INTO gate_kind (verdict_id, kind) SELECT id, 'FIRST_OR_PILOT' FROM gate_verdict WHERE cluster_id = 'c1'")
             val net = network(draft())
-            val record = JobRunner(store, specOne, clock, null).run(StoryJob.NAME, StoryJob.TIMEOUT, job(net))
+            val record = JobRunner(store, specOne, clock, null).run(StoryJob.NAME, StoryJob.timeout(specOne), job(net))
             assertEquals("the escalation draft is written at the first request", listOf(1L, 1L), listOf(record.counts["written"], record.counts["requests"]))
             assertEquals(
                 listOf("ESCALATION", "prompt.story.v1"),
@@ -747,7 +843,7 @@ class StoriesTest {
             val story = store.leadUpStory()
             store.passed("act", "TIER_1", "TIER_2")
             StoryAttach.attach(store, "act", story, now)
-            assertEquals(listOf(GateJob.PROMPT_V3.name, GateJob.PROMPT_V4.name), StoryRewrite.actPrompts())
+            assertEquals(listOf(GateJob.PROMPT_V3.name, GateJob.PROMPT_V4.name, GateJob.PROMPT_V5.name, GateJob.PROMPT_V6.name), StoryRewrite.actPrompts())
             assertTrue(StoryRewrite.due(store, definition("spec-1.0"), now).isEmpty())
             assertTrue(StoryRewrite.due(store, definition("u10"), now).isEmpty())
             assertEquals(listOf(story), StoryRewrite.due(store, config, now).map { it.storyId })
@@ -910,6 +1006,37 @@ class StoriesTest {
         }
     }
 
+    // A draft the model could not finish: it thought through the whole budget, which was already the most a request
+    // may have, and returned nothing. That is no fault of the cluster's. It is asked once more to think less, and
+    // when that ends the same way the cluster is tried again at the next runs like one refused for form alone,
+    // where a hold for a fault of fact waits for the cluster to grow. On 2026-12-17 production's main model gave no answer and its stand-in ran out
+    // of room: every new event would have been held for it.
+    @Test
+    fun aDraftTheModelCouldNotFinishIsTriedAgainAtLaterRuns() {
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            val net = FakeTransport { call ->
+                when {
+                    call.url.endsWith("/robots.txt") -> HttpAnswer(404)
+                    call.url == ModelClient.CHAT_URL -> json(200, buildJsonObject {
+                        put("choices", buildJsonArray { add(buildJsonObject { put("message", buildJsonObject { put("content", "") }); put("finish_reason", "length") }) })
+                    }.toString())
+                    call.url.contains("wire.example") -> page(text)
+                    else -> HttpAnswer(404)
+                }
+            }
+            val first = run(store, net)
+            assertEquals(first.error, JobStatus.OK, first.status)
+            assertEquals("counts ${first.counts}", listOf(1L, 2L, 0L), listOf(first.counts["held"], first.counts["requests"], first.counts["written"]))
+            val efforts = net.calls.filter { it.url == ModelClient.CHAT_URL }.map { Json.parseToJsonElement(String(it.body!!)).jsonObject["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content }
+            assertEquals("the writer thinks at medium effort, and the retry asks for less", listOf("medium", ModelClient.LESS_THOUGHT), efforts)
+            val reason = store.string("SELECT reason FROM review_task WHERE status = 'OPEN'")!!
+            assertTrue(reason, reason.startsWith(ModelClient.CUT_OFF))
+            assertEquals(1L, store.long("SELECT COUNT(*) FROM review_form f JOIN review_task t ON t.id = f.task_id WHERE t.status = 'OPEN' AND t.kind = 'HOLD'"))
+            assertEquals("it has not grown, and it waits again", listOf("c1"), StoryJob.waiting(store, config, now))
+        }
+    }
+
     // A draft refused twice for form alone is held, as §14.13 says, and tried again at the next three runs without
     // waiting for its cluster to grow. A hold for any other fault waits for the cluster to grow, as before.
     @Test
@@ -920,7 +1047,7 @@ class StoriesTest {
             val net = network(long)
             val first = run(store, net)
             assertEquals(listOf(1L, 2L), listOf(first.counts["held"], first.counts["requests"]))
-            assertEquals("Refused twice: crawl is 101 characters; the limit is 90.", store.string("SELECT reason FROM review_task WHERE status = 'OPEN'"))
+            assertEquals("Refused twice: crawl is 101 characters; the limit is 90. Cut it to 81 or fewer, counting its role label.", store.string("SELECT reason FROM review_task WHERE status = 'OPEN'"))
             assertEquals(1L, store.long("SELECT COUNT(*) FROM review_form f JOIN review_task t ON t.id = f.task_id WHERE t.status = 'OPEN' AND t.kind = 'HOLD'"))
             assertEquals("it has not grown, and it waits again", listOf("c1"), StoryJob.waiting(store, config, now))
             repeat(StoryJob.FORM_RETRIES) { run(store, net) }

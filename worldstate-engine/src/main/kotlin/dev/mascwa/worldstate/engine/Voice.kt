@@ -26,15 +26,64 @@ object Voice {
         "predicts that", "no chance", "can't fail",
     )
 
+    /**
+     * U-16 (DEV-23, the owner: "Allow it when attributed"): the three forecast words that are allowed in a sentence
+     * that says who said it. "The minister said the law will take effect in March" states that the minister said
+     * so, not that it is going to happen (G-02), and house rule 7 asks for exactly that: announced steps as
+     * announcements, attributed to whoever announced them. Every other forecast word, and every judgment word,
+     * is refused outside quotes as before.
+     */
+    val ATTRIBUTABLE: Set<String> = setOf("will", "won't", "going to")
+
+    /**
+     * Words of saying. A sentence that holds one, outside quotes, reports what someone said. The list is kept to
+     * words that are rarely anything else: "states" and "claims" are left out because they are nouns as often as
+     * verbs ("several states will ban", "jobless claims will rise"), and so is "adds".
+     */
+    val ATTRIBUTIONS: List<String> = listOf(
+        "said", "says", "say", "saying", "told", "tells", "announced", "announces", "declared", "declares",
+        "warned", "warns", "pledged", "pledges", "promised", "promises", "vowed", "vows", "insisted", "insists",
+        "argued", "argues", "confirmed", "confirms", "wrote", "writes", "according to", "in a statement",
+    )
+
     /** Text with every direct quotation taken out: the word rules apply outside quotes only (§17.1). */
     fun outsideQuotes(text: String): String = text.replace(Regex("[\"“][^\"”]*[\"”]"), " ")
 
-    /** §17.1 and §17.3 over one field of the draft. */
+    /** The longest sentence a refusal gives back. */
+    private const val SENTENCE_MAX = 240
+
+    /** What to write in place of a refused word. The writer reads this with the refusal, on its one retry. */
+    private fun instead(word: String): String = when {
+        word == "certain" -> "Of a kind of thing write \"some\"; of what is to come, write what was announced and by whom."
+        word in ATTRIBUTABLE -> "Say in the same sentence who said it, or write what is scheduled or planned in the present tense with its date."
+        word in FORECAST_WORDS -> "Write what was announced, scheduled or planned, and by whom, or the present tense with its date."
+        else -> "State the fact and leave the judgment out."
+    }
+
+    /**
+     * §17.1 and §17.3 over one field of the draft. Each refusal gives the sentence back and says what to write
+     * instead: told only the word, the writer kept it on its retry, and "will" in a broadcast script was the one
+     * fault left in most refused drafts (staging and production, 2026-12-17).
+     *
+     * U-16: a word of [ATTRIBUTABLE] is a fault only in a sentence that holds no word of [ATTRIBUTIONS].
+     */
     fun words(field: String, text: String?): List<String> {
         if (text.isNullOrBlank()) return emptyList()
-        val plain = outsideQuotes(text).lowercase(Locale.ROOT).replace('’', '\'')
-        val found = (FORBIDDEN_WORDS + FORECAST_WORDS).filter { w -> Regex("(?<![\\p{L}'-])${Regex.escape(w)}(?![\\p{L}'-])").containsMatchIn(plain) }
-        val errors = found.map { "$field uses \"$it\", which the house voice does not allow (§17.1, §17.3)." }.toMutableList()
+        val outside = outsideQuotes(text)
+        fun plain(s: String) = s.lowercase(Locale.ROOT).replace('’', '\'')
+        fun whole(w: String) = Regex("(?<![\\p{L}'-])${Regex.escape(w)}(?![\\p{L}'-])")
+        val all = sentences(outside)
+        fun attributed(sentence: String) = ATTRIBUTIONS.any { whole(it).containsMatchIn(plain(sentence)) }
+        val errors = ArrayList<String>()
+        for (w in FORBIDDEN_WORDS + FORECAST_WORDS) {
+            if (!whole(w).containsMatchIn(plain(outside))) continue
+            val holding = all.filter { whole(w).containsMatchIn(plain(it)) }
+            val faulty = if (w in ATTRIBUTABLE) holding.filterNot(::attributed) else holding
+            // Every sentence that holds the word says who said it: nothing is stated as going to happen.
+            if (w in ATTRIBUTABLE && holding.isNotEmpty() && faulty.isEmpty()) continue
+            val sentence = faulty.firstOrNull()?.take(SENTENCE_MAX)
+            errors += "$field uses \"$w\", which the house voice does not allow (§17.1, §17.3)" + (sentence?.let { ", in “$it”" } ?: ".") + " " + instead(w)
+        }
         // "crisis" only when an authority has formally declared one, attributed (§17.1 rule 5).
         for (sentence in sentences(outsideQuotes(text))) {
             val s = sentence.lowercase(Locale.ROOT)
@@ -59,6 +108,8 @@ object Voice {
         "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
         "november", "december", "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
     )
+    /** The months as outlets abbreviate them, which may carry a full stop: "Dec. 23". */
+    private val SHORT_MONTHS = MONTHS.filter { it.length <= 4 && it !in setOf("may", "june", "july") }
     private val SPELLED = mapOf(
         "two" to 2, "three" to 3, "four" to 4, "five" to 5, "six" to 6, "seven" to 7, "eight" to 8, "nine" to 9,
         "ten" to 10, "eleven" to 11, "twelve" to 12, "thirteen" to 13, "fourteen" to 14, "fifteen" to 15,
@@ -67,12 +118,124 @@ object Voice {
         "hundred" to 100,
     )
     private val SCALE = mapOf("thousand" to 1e3, "million" to 1e6, "billion" to 1e9, "trillion" to 1e12)
+
+    /** A scale written against the number, as outlets do: "$920m", "£2bn", "$27T", "350K". */
+    private val ATTACHED = mapOf(
+        "k" to 1e3, "m" to 1e6, "mn" to 1e6, "mln" to 1e6, "mil" to 1e6, "b" to 1e9, "bn" to 1e9, "bln" to 1e9,
+        "t" to 1e12, "tn" to 1e12, "trn" to 1e12,
+    )
+
+    /**
+     * A number, with what may stand against it: a percent sign, a scale in words, or a scale in letters.
+     *
+     * A number is read whatever follows it. Until 2026-12-17 one with a letter straight after it was not read at
+     * all, so "838MW", "$920m" and "£2bn" in a source did not exist for the check, and a draft's correct
+     * "838 megawatts" was refused as "not in SOURCES": the same six figures of megawatts were refused in draft
+     * after draft, under two prompts, in both environments. The same gap left a draft's own "950MW" unchecked.
+     * Letters that are not a scale ("MW", "km", "C") are a unit and change nothing: "838MW" is 838. A word that
+     * only begins like a scale or a percentage ("12 millionaires", "5 percentage points") is not one.
+     *
+     * Still not read: a number with letters in front of it. That keeps "G20", "A320" and "H5N1" names, and it
+     * leaves a currency code written against the number ("Sh3bn", "N70,000") unread: 10 of production's 14,190
+     * headlines on 2026-12-17, against 315 with a unit or a scale behind the number.
+     */
     private val NUMBER = Regex(
-        "(?<![\\p{L}\\d.,])(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)(?:\\s*(%|percent|per cent))?" +
-            "(?:\\s+(thousand|million|billion|trillion))?(?![\\p{L}\\d])",
+        "(?<![\\p{L}\\d.,])(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)(?:\\s*(%|(?:percent|per cent)(?![\\p{L}\\d])))?" +
+            "(?:\\s+(thousand|million|billion|trillion)(?![\\p{L}\\d])|(trn|tn|bln|bn|mln|mil|mn|k|m|b|t)(?![\\p{L}\\d]))?(?!\\d)",
         RegexOption.IGNORE_CASE,
     )
-    private val SPELLED_NUMBER = Regex("\\b(${SPELLED.keys.joinToString("|")})(?:\\s+(thousand|million|billion|trillion))?\\b", RegexOption.IGNORE_CASE)
+
+    /** The scale a match of [NUMBER] carries, in words or in letters; 1 when it carries none. */
+    private fun scaleOf(m: MatchResult): Double =
+        SCALE[m.groupValues[3].lowercase(Locale.ROOT)] ?: ATTACHED[m.groupValues[4].lowercase(Locale.ROOT)] ?: 1.0
+
+    /** The words a number below a hundred is written in. "one" counts only inside a longer number. */
+    private val UNITS = mapOf("one" to 1) + SPELLED.filterValues { it < 20 }
+    private val TENS = SPELLED.filterValues { it in 20..90 }
+    private val NUMBER_WORD = Regex(
+        "(?<![\\p{L}\\d])(?:${(UNITS.keys + TENS.keys + "hundred" + SCALE.keys).joinToString("|")})(?![\\p{L}\\d])",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** What may stand between two words of one number: a hyphen, a space, or "and" ("four hundred and seventy"). */
+    private val WITHIN_NUMBER = Regex("-|\\s+(?:and\\s+)?")
+
+    /**
+     * Every number written in words, read as the number it is: "ninety-eight" is 98, "four hundred and seventy"
+     * is 470, and "thirteen thousand six hundred twenty-five" is 13,625.
+     *
+     * Until 2026-12-18 each word was read alone, so "four hundred seventy" was 4, 100 and 70. A draft that wrote
+     * a source's 470 in words, as a script for the ear does, was refused for three numbers the sources did not
+     * hold, and a source's "ninety-eight" grounded a draft's 90 and its 8. It is the fault of "838MW" again: a
+     * number the check could not read.
+     *
+     * Unchanged: a number in words starts counting at two. "one" alone is a pronoun far more often than a count,
+     * so "one", "one million" and a scale alone are not read; "one hundred" and "twenty-one" are. Words that only
+     * stand side by side are separate numbers ("two and three", "fifty-fifty", "two hundred and three hundred").
+     * A number followed by one scale is read with the scale and without it, as a number in digits is.
+     * Not read: a decimal in words ("thirty-seven point nine" is 37 and 9).
+     */
+    private fun spelled(text: String): List<Figure> {
+        val out = ArrayList<Figure>()
+        val words = NUMBER_WORD.findAll(text).toList()
+        var i = 0
+        while (i < words.size) {
+            // The longest chain of number words with nothing but a hyphen, a space or "and" between them.
+            var end = i
+            while (end + 1 < words.size && WITHIN_NUMBER.matches(text.substring(words[end].range.last + 1, words[end + 1].range.first))) end++
+            val chain = words.subList(i, end + 1).map { it.value.lowercase(Locale.ROOT) }
+            var k = 0
+            while (k < chain.size) {
+                val from = k
+                var total = 0.0
+                var lastScale = Double.POSITIVE_INFINITY
+                var bare: Double? = null
+                while (k < chain.size) {
+                    val groupStart = k
+                    // A number below a hundred. After "hundred", a unit that another "hundred" follows starts the next number.
+                    fun below100(afterHundred: Boolean): Double? {
+                        val word = chain.getOrNull(k) ?: return null
+                        val tens = TENS[word]
+                        if (tens != null) {
+                            k++
+                            val unit = chain.getOrNull(k)?.let { UNITS[it] }?.takeIf { it < 10 }
+                            if (unit == null || (afterHundred && chain.getOrNull(k + 1) == "hundred")) return tens.toDouble()
+                            k++
+                            return (tens + unit).toDouble()
+                        }
+                        val unit = UNITS[word] ?: return null
+                        if (afterHundred && chain.getOrNull(k + 1) == "hundred") return null
+                        k++
+                        return unit.toDouble()
+                    }
+                    var group = below100(afterHundred = false)
+                    if (chain.getOrNull(k) == "hundred") {
+                        k++
+                        group = (group ?: 1.0) * 100 + (below100(afterHundred = true) ?: 0.0)
+                    }
+                    val scale = chain.getOrNull(k)?.let { SCALE[it] }
+                    if (scale != null && scale < lastScale) {
+                        // "two million", or the thousands of "thirteen thousand six hundred": more may follow a scale.
+                        bare = if (lastScale == Double.POSITIVE_INFINITY) group ?: 1.0 else null
+                        total += (group ?: 1.0) * scale
+                        lastScale = scale
+                        k++
+                        continue
+                    }
+                    // A scale that is not smaller than the last belongs, with its number, to the next one: "two million three million".
+                    if (scale != null) k = groupStart else if (group != null) { total += group; bare = null }
+                    break
+                }
+                val span = chain.subList(from, k)
+                if (span.any { it in SPELLED }) {
+                    val written = text.substring(words[i + from].range.first, words[i + k - 1].range.last + 1)
+                    out += Figure(written, setOfNotNull(total, bare))
+                }
+            }
+            i = end + 1
+        }
+        return out
+    }
 
     /** A number as written, and the value it stands for after normalisation (3,200 = 3200; 1.5 million = 1500000). */
     class Figure(val written: String, val values: Set<Double>)
@@ -92,19 +255,20 @@ object Voice {
             val value = raw.replace(",", "").toDoubleOrNull() ?: continue
             val before = lower.substring(maxOf(0, start - 12), start)
             val after = lower.substring(end, minOf(lower.length, end + 12))
-            val isYear = raw.length == 4 && !raw.contains(',') && value in 1900.0..2100.0 && m.groupValues[2].isEmpty() && m.groupValues[3].isEmpty()
-            val besideMonth = MONTHS.any { before.trimEnd().endsWith(it) || after.trimStart().startsWith(it) }
+            val scaled = m.groupValues[3].isNotEmpty() || m.groupValues[4].isNotEmpty()
+            val isYear = raw.length == 4 && !raw.contains(',') && value in 1900.0..2100.0 && m.groupValues[2].isEmpty() && !scaled
+            // A month abbreviated with its full stop is still a month: "Dec. 23" is a date as "December 23" is. Until
+            // 2026-12-18 the full stop hid the month, and the day was checked as a number. Only an abbreviation takes
+            // the stop: after "in May." a number starts a new sentence and is a number.
+            val beforeNumber = before.trimEnd()
+            val besideMonth = MONTHS.any { beforeNumber.endsWith(it) || after.trimStart().startsWith(it) } ||
+                SHORT_MONTHS.any { beforeNumber.endsWith("$it.") }
             val clock = after.startsWith(":") || before.endsWith(":") || Regex("^\\s*(a\\.m\\.|p\\.m\\.|am\\b|pm\\b)").containsMatchIn(after)
             val ordinal = Regex("^(st|nd|rd|th)\\b").containsMatchIn(lower.substring(end))
-            if (isYear || (besideMonth && value <= 31 && m.groupValues[3].isEmpty()) || clock || ordinal) continue
-            val scale = SCALE[m.groupValues[3].lowercase(Locale.ROOT)] ?: 1.0
-            out += Figure(m.value.trim(), setOf(value, value * scale))
+            if (isYear || (besideMonth && value <= 31 && !scaled) || clock || ordinal) continue
+            out += Figure(m.value.trim(), setOf(value, value * scaleOf(m)))
         }
-        for (m in SPELLED_NUMBER.findAll(text)) {
-            val value = SPELLED.getValue(m.groupValues[1].lowercase(Locale.ROOT)).toDouble()
-            val scale = SCALE[m.groupValues[2].lowercase(Locale.ROOT)] ?: 1.0
-            out += Figure(m.value.trim(), setOf(value, value * scale))
-        }
+        out += spelled(text)
         return out
     }
 
@@ -116,14 +280,9 @@ object Voice {
         val out = ArrayList<Double>()
         for (m in NUMBER.findAll(text)) {
             val value = m.groupValues[1].replace(",", "").toDoubleOrNull() ?: continue
-            val scale = SCALE[m.groupValues[3].lowercase(Locale.ROOT)] ?: 1.0
-            out += value; out += value * scale
+            out += value; out += value * scaleOf(m)
         }
-        for (m in SPELLED_NUMBER.findAll(text)) {
-            val value = SPELLED.getValue(m.groupValues[1].lowercase(Locale.ROOT)).toDouble()
-            val scale = SCALE[m.groupValues[2].lowercase(Locale.ROOT)] ?: 1.0
-            out += value; out += value * scale
-        }
+        spelled(text).forEach { out += it.values }
         return out
     }
 
@@ -134,16 +293,43 @@ object Voice {
 
     // ── Entities ─────────────────────────────────────────────────────────────────────────────────────────
 
+    /** [text] without its accents: "niño" and "nino" are one name. Letters that are not a base and a mark ("ø", "ß") stay. */
+    private fun unaccented(text: String): String = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+
+    /** Initials written with full stops: "U.S.", "U.N.". */
+    private val DOTTED = Regex("(?<![\\p{L}\\d])(?:\\p{L}\\.){2,}")
+
     /**
      * §9.8 entity grounding: every named organisation, place and person in [summary] must appear in the
      * sources by name. Names come from Phase 1's [EntityExtractor] (capitalised words that are not plain
      * English, acronyms and codes, with their runs), and each must occur as a whole word in the sources.
+     *
+     * A name is read however it is joined or dotted (2026-12-18):
+     * - **A hyphen between a name and another word is read as a space.** "Indonesia-EU" names Indonesia and the
+     *   EU, and "Reagan-era" names Reagan: the compound is grounded when the sources write it whole, or when
+     *   every part of it that is a name is in the sources. Until then the compound was one name of its own, and
+     *   a draft was refused for "indonesia-eu" from sources that named both. Written with a space the same
+     *   words passed, so nothing is let through that a space did not already let through.
+     * - **Initials are the same name with their full stops or without them:** a source's "U.S." grounds "US".
+     * - **A name is the same with its accents or without them:** a source's "El Nino" grounds "El Niño". Outlets
+     *   in English drop them and a writer puts them back; a draft was refused for "ávila, niño" (production).
+     *
+     * Not read, and still refused: an abbreviation the sources only spell out ("EU" from "European Union"),
+     * and a name the sources never write (the country of a story told by its own outlets).
      */
     fun ungroundedEntities(summary: String, sources: List<String>, extractor: EntityExtractor): List<String> {
-        val haystack = sources.joinToString("\n").lowercase(Locale.ROOT).replace('’', '\'')
+        val text = unaccented(sources.joinToString("\n").lowercase(Locale.ROOT).replace('’', '\''))
+        val haystack = text + "\n" + DOTTED.findAll(text).joinToString(" ") { it.value.replace(".", "") }
+        fun found(name: String) = Regex("(?<![\\p{L}\\d])${Regex.escape(unaccented(name))}(?![\\p{L}\\d])").containsMatchIn(haystack)
+        // The parts of a hyphen-joined name as the summary writes them, since only a capitalised part can be a name.
+        fun partsFound(name: String): Boolean {
+            if ('-' !in name) return false
+            val written = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(name)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+                .findAll(summary.replace('’', '\'')).map { it.value }.toList()
+            return written.isNotEmpty() && written.all { w -> w.split('-').filter { extractor.isEntity(it) }.all { found(it.lowercase(Locale.ROOT)) } }
+        }
         // Each named word must occur somewhere in the sources. A run ("mark carney") is then grounded when
         // all its words are, which is how a source naming "Carney" and "Mark Carney" elsewhere is read.
-        return extractor.of(summary, null).filter { ' ' !in it }
-            .filterNot { Regex("(?<![\\p{L}\\d])${Regex.escape(it)}(?![\\p{L}\\d])").containsMatchIn(haystack) }
+        return extractor.of(summary, null).filter { ' ' !in it }.filterNot { found(it) || partsFound(it) }
     }
 }
