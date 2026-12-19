@@ -444,6 +444,19 @@ class StoriesTest {
         assertEquals(emptyList<String>(), errors(draft(summary = atLimit)))
     }
 
+    // Production, 2026-12-19: a crawl over its 90 characters was refused five times in a night, and one of 99 came
+    // back from its retry at 93, having been told only the limit.
+    @Test
+    fun aCrawlOrHeadlineRefusedForItsLengthIsToldWhatToCutItTo() {
+        val label = "ESCALATION: "
+        fun crawlOf(length: Int) = (label + "Estonia approves pay transparency law, 68 votes to 21 " + "and the vote was not close at all".repeat(3)).take(length).trimEnd().padEnd(length, 'x')
+        assertEquals(emptyList<String>(), errors(draft(crawl = crawlOf(90))))
+        assertEquals(listOf("crawl is 91 characters; the limit is 90. Cut it to 81 or fewer, counting its role label."), errors(draft(crawl = crawlOf(91))))
+        fun headlineOf(length: Int) = "Estonia passes pay transparency law for large employers and for the public sector as well, lawmakers say".take(length).trimEnd().padEnd(length, 'x')
+        assertEquals(emptyList<String>(), errors(draft(headline = headlineOf(90))))
+        assertEquals(listOf("headline is 91 characters; the limit is 90. Cut it to 81 or fewer."), errors(draft(headline = headlineOf(91))))
+    }
+
     @Test
     fun ungroundedNumbersNamesAndForbiddenWordsAreRefused() {
         assertTrue(errors(draft(deck = "Companies with more than 300 employees must publish their pay gap.")).any { "300" in it && "not in SOURCES" in it })
@@ -1034,7 +1047,7 @@ class StoriesTest {
             val net = network(long)
             val first = run(store, net)
             assertEquals(listOf(1L, 2L), listOf(first.counts["held"], first.counts["requests"]))
-            assertEquals("Refused twice: crawl is 101 characters; the limit is 90.", store.string("SELECT reason FROM review_task WHERE status = 'OPEN'"))
+            assertEquals("Refused twice: crawl is 101 characters; the limit is 90. Cut it to 81 or fewer, counting its role label.", store.string("SELECT reason FROM review_task WHERE status = 'OPEN'"))
             assertEquals(1L, store.long("SELECT COUNT(*) FROM review_form f JOIN review_task t ON t.id = f.task_id WHERE t.status = 'OPEN' AND t.kind = 'HOLD'"))
             assertEquals("it has not grown, and it waits again", listOf("c1"), StoryJob.waiting(store, config, now))
             repeat(StoryJob.FORM_RETRIES) { run(store, net) }

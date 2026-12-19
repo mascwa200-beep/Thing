@@ -800,7 +800,10 @@ class StoryJob(
                 dropOptional && (Voice.wordCount(it) > limitInt(cfg, "cover_line_words") || sensitiveFlags.isNotEmpty() ||
                     Voice.words("cover_line", it).isNotEmpty() || Voice.ungroundedNumbers(it, values).isNotEmpty())
             }
-            if (headline.length > limitInt(cfg, "headline_chars")) form("headline is ${headline.length} characters; the limit is ${limitInt(cfg, "headline_chars")}.")
+            // A length that is refused names a mark inside the limit to write to, as the summary's does (2026-12-18):
+            // on 2026-12-19 a crawl of 99 characters came back from its retry at 93. The limits are as they were.
+            val headlineChars = limitInt(cfg, "headline_chars")
+            if (headline.length > headlineChars) form("headline is ${headline.length} characters; the limit is $headlineChars. Cut it to ${headlineChars * 9 / 10} or fewer.")
             if (Voice.wordCount(deck) > limitInt(cfg, "deck_words")) form("deck is ${Voice.wordCount(deck)} words; the limit is ${limitInt(cfg, "deck_words")}.")
             val summaryWords = limitRange(cfg, "summary_words")
             val summaryCount = Voice.wordCount(summary)
@@ -824,7 +827,8 @@ class StoryJob(
                 )
             }
             if (Voice.wordCount(script) > limitInt(cfg, "script_words")) form("broadcast_script is over ${limitInt(cfg, "script_words")} words.")
-            if (crawl.length > limitInt(cfg, "crawl_chars")) form("crawl is ${crawl.length} characters; the limit is ${limitInt(cfg, "crawl_chars")}.")
+            val crawlChars = limitInt(cfg, "crawl_chars")
+            if (crawl.length > crawlChars) form("crawl is ${crawl.length} characters; the limit is $crawlChars. Cut it to ${crawlChars * 9 / 10} or fewer, counting its role label.")
             if (role != null && !crawl.uppercase(Locale.ROOT).startsWith(role.label)) e += "crawl must begin with ${role.label}."
             if (sensitiveFlags.isNotEmpty() && cover != null) e += "A sensitive story has no cover_line (§18.1)."
 

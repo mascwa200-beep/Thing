@@ -21,7 +21,7 @@ class StoryRefusalTest : StoryFixtures() {
             assertEquals("counts ${record.counts}", 1L, record.counts["held"])
             val reason = store.string("SELECT reason FROM review_task WHERE status = 'OPEN'")!!
             val faults = listOf(
-                "crawl is 101 characters; the limit is 90.",
+                "crawl is 101 characters; the limit is 90. Cut it to 81 or fewer, counting its role label.",
                 "headline uses \"historic\", which the house voice does not allow (§17.1, §17.3), in “Estonia will make large employers publish pay gaps under historic law” " +
                     "State the fact and leave the judgment out.",
                 "headline uses \"will\", which the house voice does not allow (§17.1, §17.3), in “Estonia will make large employers publish pay gaps under historic law” " +
