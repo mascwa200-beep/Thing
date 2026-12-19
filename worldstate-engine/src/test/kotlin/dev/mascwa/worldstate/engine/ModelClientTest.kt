@@ -104,6 +104,32 @@ class ModelClientTest {
         }
     }
 
+    // OpenRouter's refusals name the account they were sent from. The state file is published, so a note is kept
+    // without it. From 2026-12-16 to 2026-12-19 it was not: 16 notes in production and 19 on staging held one.
+    @Test
+    fun aRefusalIsKeptWithoutTheAccountItNames() {
+        migratedStore().use { store ->
+            val account = listOf("user_", "3Fx9Qa", "Zk81Lm", "P0tYv2", "Gh7").joinToString("")
+            val body = "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"status\\\":400," +
+                "\\\"detail\\\":\\\"DEGRADED function cannot be invoked\\\"}\",\"provider_name\":\"Nvidia\"}},\"user_id\":\"$account\"}"
+            val c = client(store, FakeTransport { json(400, body) })
+            assertTrue(c.ask(prompt, "x", greeting) is Answer.Failed)
+            val notes = store.query("SELECT note FROM model_call") { it.getString(1) }
+            assertTrue(notes.toString(), notes.isNotEmpty() && notes.all { "DEGRADED function cannot be invoked" in it && "\"user_id\":\"[removed]\"" in it })
+            assertTrue(notes.toString(), notes.none { account in it || "3Fx9Qa" in it })
+            // Cut short, written inside another string, or standing alone: no form of it is kept.
+            assertEquals("\"user_id\":\"[removed]", withoutAccountIds("\"user_id\":\"${account.take(11)}…"))
+            assertEquals("{\\\"user_id\\\":\\\"[removed]\\\"}", withoutAccountIds("{\\\"user_id\\\":\\\"$account\\\"}"))
+            assertEquals("sent by user_[removed] today", withoutAccountIds("sent by $account today"))
+            assertEquals("a user_agent and a user_message", withoutAccountIds("a user_agent and a user_message"))
+            assertEquals("doing it twice changes nothing", withoutAccountIds(body), withoutAccountIds(withoutAccountIds(body)))
+            // It goes before the text is cut to length, so no part of one is left at the cut.
+            val long = "x".repeat(285) + " \"user_id\":\"$account\""
+            val cut = excerpt(long, null, 300)
+            assertTrue(cut, cut.endsWith(" \"user_id\":\"[re…") && "user_3" !in cut)
+        }
+    }
+
     // Free models come and go. OpenRouter answers 404 for one it no longer serves, and asking it again would
     // cost a request every time, so it is left out for the rest of the job, even when every other model is busy.
     @Test

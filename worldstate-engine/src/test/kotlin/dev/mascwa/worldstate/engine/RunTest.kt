@@ -225,6 +225,39 @@ class RunTest {
     // first run's cluster is given a pass of the deployed gate in the saved state, as a run of the gate would have
     // left it, so that the story job has work. The outlets' pages are not found and no model answers, so it writes
     // nothing and still reports.
+    // Until 2026-12-19 a provider's refusal was kept with the account it named, and the state file is published.
+    // The first run that finds such a note cleans it, on a day when the daily clean-up is not due, and the file it
+    // saves no longer holds the id anywhere.
+    @Test
+    fun aRunTakesAnAccountOutOfTheNotesItFinds() {
+        firstRun()
+        val account = listOf("user_", "3Fx9Qa", "Zk81Lm", "P0tYv2", "Gh7").joinToString("")
+        val db = Files.createTempDirectory("ws-notes").resolve("worldstate.db")
+        Files.write(db, StateCarrier.gunzip(github.asset(data, StateCarrier.STATE).bytes))
+        Store.open(db).use { store ->
+            store.execute(
+                "INSERT INTO model_call (at, job, prompt, model, http_status, outcome, cost_usd, note) VALUES (?, 'story', 'prompt.story.v3', 'm:free', 400, 'REFUSED', 0, ?)",
+                Utc.format(Instant.now(clock)), "{\"error\":{\"message\":\"Provider returned error\"},\"user_id\":\"$account\"}",
+            )
+        }
+        github.releases.getValue(data).assets.removeIf { it.name == StateCarrier.STATE }
+        github.put(data, StateCarrier.STATE, StateCarrier.gzip(Files.readAllBytes(db)))
+        assertTrue("the fixture holds the id", account in String(StateCarrier.gunzip(github.asset(data, StateCarrier.STATE).bytes), Charsets.ISO_8859_1))
+        clock.advance(Duration.ofHours(1))
+        gdelt = gdelt("20261212104500", emptyMap())
+        val (code, lines) = run()
+        assertEquals(err, 0, code)
+        assertTrue(lines.toString(), "model notes: 1 named an account and were cleaned." in lines)
+        assertTrue(lines.toString(), "retention_cleanup: not due; it runs once a day." in lines)
+        assertEquals(listOf("{\"error\":{\"message\":\"Provider returned error\"},\"user_id\":\"[removed]\"}"), saved { it.query("SELECT note FROM model_call WHERE outcome = 'REFUSED'") { r -> r.getString(1) } })
+        val bytes = String(StateCarrier.gunzip(github.asset(data, StateCarrier.STATE).bytes), Charsets.ISO_8859_1)
+        assertFalse("the saved file holds no part of it", account in bytes || "3Fx9Qa" in bytes)
+        // A run that finds nothing says nothing.
+        clock.advance(Duration.ofHours(1))
+        gdelt = gdelt("20261212114500", emptyMap())
+        assertTrue(run().second.none { it.startsWith("model notes:") })
+    }
+
     @Test
     fun aRunGivesTheStoryJobTheOwnersMinutes() {
         firstRun()

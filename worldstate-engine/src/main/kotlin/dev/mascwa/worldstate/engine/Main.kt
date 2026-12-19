@@ -104,6 +104,13 @@ class Cli(
         val collected = try {
             Store.open(db).use { store ->
                 Migrations.migrate(store)
+                // Notes kept before 2026-12-19 can name the provider's account. The state file is published, so the
+                // first run that finds one cleans it and rebuilds the file, without waiting for the daily clean-up.
+                val named = store.transaction { RetentionCleanup.scrubNotes(store) }
+                if (named > 0) {
+                    store.execute("VACUUM")
+                    out.println("model notes: $named named an account and were cleaned.")
+                }
                 val runner = JobRunner(store, config, clock, env["GITHUB_RUN_ID"], secrets()) { out.println(it) }
                 val began = Instant.now(clock)
                 collect(runner, config)

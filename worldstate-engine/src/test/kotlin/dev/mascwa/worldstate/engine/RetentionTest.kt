@@ -43,7 +43,7 @@ class RetentionTest {
             assertEquals(
                 mapOf(
                     "articles" to 2L, "clusters" to 1L, "job_runs" to 0L, "source_fetches" to 0L, "review_tasks" to 0L,
-                    "gate_verdicts" to 0L, "model_calls" to 0L, "cluster_pairs" to 0L, "cluster_merges" to 0L,
+                    "gate_verdicts" to 0L, "model_calls" to 0L, "cluster_pairs" to 0L, "cluster_merges" to 0L, "notes_scrubbed" to 0L,
                 ),
                 record.counts,
             )
@@ -80,6 +80,36 @@ class RetentionTest {
     }
 
     // The file is carried by every run, so what a cleanup frees is given back rather than kept inside it.
+    // Until 2026-12-19 a provider's refusal was kept with the account it named. The clean-up takes it out of the
+    // notes already stored, once, and the file is rebuilt so that the old text is not left in it.
+    @Test
+    fun storedNotesLoseTheAccountTheyNamed() {
+        migratedStore().use { store ->
+            val account = listOf("user_", "3Fx9Qa", "Zk81Lm", "P0tYv2", "Gh7").joinToString("")
+            fun call(id: Int, note: String?) = store.execute(
+                "INSERT INTO model_call (id, at, job, prompt, model, http_status, outcome, cost_usd, note) VALUES (?, '2026-12-12T09:00:00Z', 'story', 'prompt.story.v3', 'm:free', 400, 'REFUSED', 0, ?)",
+                id, note,
+            )
+            call(1, "{\"error\":{\"message\":\"Provider returned error\"},\"user_id\":\"$account\"}")
+            call(2, "{\"error\":{\"message\":\"No endpoints found.\"},\"user_id\":\"${account.take(12)}…")
+            call(3, "OpenRouter did not answer (HttpTimeoutException): the user closed nothing.")
+            call(4, null)
+            assertEquals(2L, cleanup(store).counts["notes_scrubbed"])
+            val notes = store.query("SELECT note FROM model_call ORDER BY id") { it.getString(1) }
+            assertEquals(
+                listOf(
+                    "{\"error\":{\"message\":\"Provider returned error\"},\"user_id\":\"[removed]\"}",
+                    "{\"error\":{\"message\":\"No endpoints found.\"},\"user_id\":\"[removed]",
+                    "OpenRouter did not answer (HttpTimeoutException): the user closed nothing.",
+                    null,
+                ),
+                notes,
+            )
+            assertEquals(0L, store.long("PRAGMA freelist_count"))
+            assertEquals("a second run finds nothing to do", 0L, cleanup(store).counts["notes_scrubbed"])
+        }
+    }
+
     @Test
     fun theFileGivesBackWhatTheCleanupFreed() {
         migratedStore().use { store ->

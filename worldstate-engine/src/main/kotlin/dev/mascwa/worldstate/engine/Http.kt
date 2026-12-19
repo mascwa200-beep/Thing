@@ -73,5 +73,22 @@ class JdkTransport(private val timeout: Duration = Duration.ofSeconds(60)) : Tra
 internal fun excerpt(text: String, token: String?, limit: Int = 300): String {
     var s = text.replace(Regex("\\s+"), " ").trim()
     if (!token.isNullOrEmpty()) s = s.replace(token, "[redacted]")
+    s = withoutAccountIds(s)
     return if (s.length <= limit) s else s.take(limit) + "…"
 }
+
+private val ACCOUNT_FIELD = Regex("(\\\\?\")user_id(\\\\?\")\\s*:\\s*(\\\\?\")[^\"\\\\]*")
+private val ACCOUNT_ID = Regex("\\buser_[A-Za-z0-9]{16,}")
+
+/**
+ * [text] without the account a provider's error names. OpenRouter ends a refusal with `"user_id":"user_…"`: that
+ * is no key, but the state file that keeps these notes is published, and an account's id does not belong in it.
+ * Refusals were kept with it from 2026-12-16 until 2026-12-19. The field is emptied in whatever form it stands
+ * (cut short, or written inside another string), and an id standing alone goes too. It is taken out before the
+ * text is cut to length, so no part of one is left at the cut.
+ */
+internal fun withoutAccountIds(text: String): String =
+    ACCOUNT_ID.replace(
+        ACCOUNT_FIELD.replace(text) { "${it.groupValues[1]}user_id${it.groupValues[2]}:${it.groupValues[3]}[removed]" },
+        "user_[removed]",
+    )

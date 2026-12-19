@@ -76,6 +76,10 @@ class RetentionCleanup : Job {
                     "DELETE FROM cluster_pair WHERE a_id NOT IN (SELECT id FROM event_cluster) OR b_id NOT IN (SELECT id FROM event_cluster)",
                 ).toLong(),
                 "cluster_merges" to store.execute("DELETE FROM cluster_merge WHERE at < ?", runsBefore).toLong(),
+                // Until 2026-12-19 a provider's refusal was kept with the account it named (withoutAccountIds).
+                // Notes written since are stored without it; these are the ones stored before. The VACUUM below
+                // then takes the old text out of the file as well.
+                "notes_scrubbed" to scrubNotes(store),
             )
         }
         if (counts.values.any { it > 0 }) store.execute("VACUUM")
@@ -84,6 +88,18 @@ class RetentionCleanup : Job {
 
     companion object {
         const val NAME = "retention_cleanup"
+
+        /**
+         * Takes the account a provider's refusal named out of the notes already stored, and says how many it changed.
+         * A run does this at its start as well as here, since the state file is published: the first run that finds
+         * such a note cleans it, whatever the hour. The caller holds the transaction and rebuilds the file.
+         */
+        fun scrubNotes(store: Store): Long =
+            store.query("SELECT id, note FROM model_call WHERE note LIKE '%user%'") { it.getLong(1) to it.getString(2) }
+                .count { (id, note) ->
+                    val clean = withoutAccountIds(note)
+                    clean != note && store.execute("UPDATE model_call SET note = ? WHERE id = ?", clean, id) > 0
+                }.toLong()
 
         /** Model requests are kept five weeks: long enough to read a month of free-tier use back. */
         val MODEL_LOG_RETENTION: Duration = Duration.ofDays(35)
