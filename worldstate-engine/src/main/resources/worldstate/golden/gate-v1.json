@@ -1,0 +1,3539 @@
+{
+ "_about": "The gate's golden set (§21.2, TST-02): 200 clusters, each with the articles the gate reads (outlet, tier, time and title of the newest eight; headlines only, F-02) and the reference verdict. Drawn on 2026-12-13 from staging's state file: a seeded random sample (seed 20261213) of the 505 clusters the gate had judged by then. History of the labels. (1) Re-labelled on 2026-12-16 under the owner's consequence definition (U-10): two blind labelers per batch of 50 agreed on 198 of 200 verdicts, and Claude Code ruled the splits. (2) The owner reviewed the 29 clusters where gate v2 and those labels disagreed, plus 10 seeded-random agreements, and changed five: 026, 027, 039 and 160 to not world-changing (the stopgap bill, which keeps things as they were), and 174 to world-changing (a change now). \"I'd leave the rest as labeled, including the close calls.\" (3) The same day the owner tightened the definition (U-11): something has to have happened; a national act passes only when it changes something; a new normal needs a concrete, observable change; a validated finding is a sixth kind. Those rules contradict some labels the owner had not seen. So the 62 clusters that these labels, gate v1 or gate v2 pass, plus 30 seeded-random others (seed 20261216), were labelled again from the owner's words alone by two blind labelers (Claude Code subagents, who saw no earlier label and no model answer) and by Claude Code. The two labelers agreed on 90 of the 92 verdicts. Where all three disagreed with a label the owner had not seen, the label flipped: 019, 033, 059, 061, 096, 120 and 157, all to not world-changing, each with its reason in 'note'. No row the owner reviewed was changed by this. Four rows where the three split are kept as labelled and say so in 'note': 056, 069, 074 and 114. These labels were committed before gate v3's answers existed. 'kind' names why a world-changing cluster passes. 'note' gives the reasoning on close calls and every change. The set carries no 'not_yet' labels yet: the labellers marked \"not yet\" by the form of the news (a proposal, a warning, analysis), and the prompt that shipped defines it by the act (the cluster would be world-changing once the act it reports had happened), so their marks would score the wrong question. (5) On 2026-12-17 the owner saw the seven rule-driven flips and ruled on the four open rows (U-13): 056, 069 and 074 are not world-changing, each as \"not yet\", and 114 stays world-changing. 22 of the 200 pass. 'reviewed' has been true since then: a row changes now only on the owner's word.",
+ "set": "gate-v1",
+ "definition": "U-11",
+ "reviewed": true,
+ "cases": [
+  {
+   "id": "00d21fbc-6486-427d-a00e-ccf6c7dcf28a",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "This is a count milestone, but its scale (DRC's worst Ebola epidemic, near 50% fatality) makes it a crisis with structural consequences.",
+   "articles": [
+    {
+     "outlet": "kenya-today.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:53:00Z",
+     "title": "DR Congo Ebola Outbreak Tops 13,000 Cases, Near 50% Fatality Rate"
+    },
+    {
+     "outlet": "timesofoman.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:15:00Z",
+     "title": "DR Congo's worst Ebola outbreak surpasses 13,000 confirmed cases"
+    },
+    {
+     "outlet": "eptrail.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-11T14:52:00Z",
+     "title": "Ebola outbreak in Congo tops 13,000 confirmed cases"
+    }
+   ]
+  },
+  {
+   "id": "01c33679-048c-42b5-a17e-fb519f29182c",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "english.wafa.ps",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:30:00Z",
+     "title": "Four Palestinians injured in Israeli drone attacks in northern Gaza"
+    }
+   ]
+  },
+  {
+   "id": "0270b2a9-e853-441c-80a2-7533a756dfce",
+   "world_changing": false,
+   "note": "Written before the vote; the shutdown was not yet averted.",
+   "articles": [
+    {
+     "outlet": "wbur.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-11T17:02:00Z",
+     "title": "Lawmakers race to avert government shutdown, 2028 presidential race starts to take shape"
+    }
+   ]
+  },
+  {
+   "id": "0273fcbe-717f-496b-b48f-514b3a8341a8",
+   "world_changing": false,
+   "note": "An MoU is a non-binding statement of intent, not appropriated money or an adopted policy.",
+   "articles": [
+    {
+     "outlet": "trend.az",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:40:00Z",
+     "title": "Azerbaijan, IonQ sign memorandum on national quantum computing hub"
+    }
+   ]
+  },
+  {
+   "id": "0324c829-2a73-461e-a45d-a74328a66e6f",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "newzealandstar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:00:00Z",
+     "title": "AICC spokesperson Rathore seeks 100% duty on apple imports, urges Centre to review EU, NZ trade deals"
+    },
+    {
+     "outlet": "heraldglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:30:00Z",
+     "title": "AICC spokesperson Rathore seeks 100% duty on apple imports, urges Centre to review EU, NZ trade deals"
+    },
+    {
+     "outlet": "russiaherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:15:00Z",
+     "title": "AICC spokesperson Rathore seeks 100% duty on apple imports, urges Centre to review EU, NZ trade deals"
+    },
+    {
+     "outlet": "indiagazette.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:30:00Z",
+     "title": "AICC spokesperson Rathore seeks 100% duty on apple imports, urges Centre to review EU, NZ trade deals"
+    },
+    {
+     "outlet": "europesun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:15:00Z",
+     "title": "AICC spokesperson Rathore seeks 100% duty on apple imports, urges Centre to review EU, NZ trade deals"
+    },
+    {
+     "outlet": "mexicostar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:45:00Z",
+     "title": "AICC spokesperson Rathore seeks 100% duty on apple imports, urges Centre to review EU, NZ trade deals"
+    },
+    {
+     "outlet": "austinglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:30:00Z",
+     "title": "AICC spokesperson Rathore seeks 100% duty on apple imports, urges Centre to review EU, NZ trade deals"
+    },
+    {
+     "outlet": "batonrougepost.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:30:00Z",
+     "title": "AICC spokesperson Rathore seeks 100% duty on apple imports, urges Centre to review EU, NZ trade deals"
+    }
+   ]
+  },
+  {
+   "id": "05a25cf6-7e67-46c6-8790-1f66013fcb97",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "dailyrecord.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:43:00Z",
+     "title": "Data breach advice and steps to help protect yourself when companies are hit"
+    }
+   ]
+  },
+  {
+   "id": "0608903a-4877-48c5-9138-2bcc3d53b731",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "nt.am",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:15:00Z",
+     "title": "The Human Rights Defender of the Republic of Armenia answered the questions of Hrazdan High School students during a podcast"
+    }
+   ]
+  },
+  {
+   "id": "06648a40-ced9-4531-bb36-b986b4b05c28",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "blogforiowa.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:45:00Z",
+     "title": "rigging the census"
+    },
+    {
+     "outlet": "blogforiowa.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:00:00Z",
+     "title": "Rigging The Census"
+    }
+   ]
+  },
+  {
+   "id": "09d56a16-f4bd-42f9-bb12-c7ff15f489d8",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "wcbm.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:30:00Z",
+     "title": "NPR Host Melts Down Over Stephen A. Smith's Take on Kyrie Irving and COVID Vaccines"
+    },
+    {
+     "outlet": "townhall.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:50:00Z",
+     "title": "NPR Host Melts Down Over Stephen A. Smith's Take on Kyrie Irving and COVID Vaccines"
+    }
+   ]
+  },
+  {
+   "id": "0b403bb2-c85d-442b-b1a4-68f309f796a7",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "en.people.cn",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:15:00Z",
+     "title": "UN Security Council should respect Sudan's sovereignty in adjusting sanctions regime: Chinese envoy"
+    }
+   ]
+  },
+  {
+   "id": "0bac8366-18ed-4561-a2e6-0f6928cfff7a",
+   "world_changing": false,
+   "note": "A hedged 'may' estimate, probably from a modelling study, is neither a validated result nor a measured shift.",
+   "articles": [
+    {
+     "outlet": "nypost.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-12T16:30:00Z",
+     "title": "AI data centers may be responsible for hundreds of premature deaths"
+    }
+   ]
+  },
+  {
+   "id": "0cc0162d-8736-4607-ab7b-c70d6cb0dd81",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "articles": [
+    {
+     "outlet": "blackenterprise.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:40:00Z",
+     "title": "Trump's Signs Executive Order To Prosecute Minors As Adults For Violent Crimes"
+    }
+   ]
+  },
+  {
+   "id": "0d1c07d5-876c-4c80-8b52-f05d8874b4a7",
+   "world_changing": false,
+   "note": "It reads as a routine deportation batch, and no new policy is reported.",
+   "articles": [
+    {
+     "outlet": "en.shafaqna.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:30:00Z",
+     "title": "Nearly 1,500 Myanmar migrants returned from Malaysia amid human rights concerns"
+    }
+   ]
+  },
+  {
+   "id": "0d5ea7e1-9e30-4c8d-acf7-3be215e14a06",
+   "world_changing": false,
+   "note": "A refused offer; nothing changes on the ground.",
+   "articles": [
+    {
+     "outlet": "timesofindia.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:15:00Z",
+     "title": "Iran: Iran snubs Trump's $300 million medicine offer amid shortages and flu outbreak"
+    }
+   ]
+  },
+  {
+   "id": "10188d36-8d00-44ca-b6f9-64e9302c0a55",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "adn.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:45:00Z",
+     "title": "Health officials found 'major' irregularities at plant linked to cyclospora outbreak"
+    }
+   ]
+  },
+  {
+   "id": "109ee4b3-b74e-46dd-ab50-26c7fe89a2c4",
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "note": "Close call: inflation data from several economies show a war-driven rise in living costs, but monthly price figures can read as routine economic reporting.",
+   "articles": [
+    {
+     "outlet": "garoweonline.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T07:29:00Z",
+     "title": "Food and Fuel Push Inflation Higher From Cairo to Kampala as War Costs Linger"
+    }
+   ]
+  },
+  {
+   "id": "124ef094-cf5b-4d0e-963a-035cf874ce34",
+   "world_changing": true,
+   "kind": "FIRST_OR_PILOT",
+   "articles": [
+    {
+     "outlet": "ecoportal.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:55:00Z",
+     "title": "Japan opens its first commercial floating wind farm with eight turbines using innovative steel-and-concrete spar foundations"
+    }
+   ]
+  },
+  {
+   "id": "138a63a6-c5f2-4336-90ab-5ff1af798218",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "wvgazettemail.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:00:00Z",
+     "title": "Nscale denies eyeing Monarch data center campus site sale | Energy and Environment"
+    }
+   ]
+  },
+  {
+   "id": "144ca78b-759e-47fd-afa9-32206b6f2ed0",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 3: an extension of sanctions already in force keeps the status quo. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: Close call: this renews sanctions rather than imposing new ones, but it is a binding Security Council act that keeps the regime in force.",
+   "articles": [
+    {
+     "outlet": "africanews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:15:00Z",
+     "title": "United Nations Security Council votes unanimously to extend sanctions on Sudan"
+    }
+   ]
+  },
+  {
+   "id": "1498bc66-7241-46b5-b34a-736cd7a24c6e",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "trend.az",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:08:00Z",
+     "title": "Azerbaijani Central Bank opens tender for procurement of outsourcing services"
+    }
+   ]
+  },
+  {
+   "id": "159c15e5-49f7-4066-a3c5-f41bcf4fa9d1",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Close call: a federal agency cutting state data links during a wave of attacks is an institutional consequence, not a single breach.",
+   "articles": [
+    {
+     "outlet": "cnbc.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-12T20:42:00Z",
+     "title": "Social Security cuts off some state connections amid cyberattacks"
+    },
+    {
+     "outlet": "wokv.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:26:00Z",
+     "title": "Social Security cuts off some state connections amid cyberattacks"
+    },
+    {
+     "outlet": "wgauradio.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:26:00Z",
+     "title": "Social Security cuts off some state connections amid cyberattacks"
+    },
+    {
+     "outlet": "wdbo.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:26:00Z",
+     "title": "Social Security cuts off some state connections amid cyberattacks"
+    }
+   ]
+  },
+  {
+   "id": "1752bc23-2cd5-4e3a-96ed-1f89dabb9e5b",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "wnd.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:28:00Z",
+     "title": "Vance cheers free-speech win, but censorship of Christians is far from over * WorldNetDaily * by Lois McLatchie Miller, Real Clear Wire"
+    }
+   ]
+  },
+  {
+   "id": "176df68e-c872-46ab-bd55-24d455554d21",
+   "world_changing": false,
+   "note": "Sanctions are only signalled as possible.",
+   "articles": [
+    {
+     "outlet": "article.wn.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:15:00Z",
+     "title": "Europe signals possible sanctions against Eisenkot-led government over settlement expansion and Gaza aid restrictions"
+    }
+   ]
+  },
+  {
+   "id": "17c86c0d-f16e-410e-8a4b-d331f80ec8e8",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "china.org.cn",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:45:00Z",
+     "title": "China urges US automakers to safeguard stable global supply chains"
+    },
+    {
+     "outlet": "english.news.cn",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:30:00Z",
+     "title": "China urges U.S. automakers to safeguard stable global supply chains-Xinhua"
+    }
+   ]
+  },
+  {
+   "id": "17daeb8e-d5be-4236-8c52-5af1bbcadaca",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "mountaineagle.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T05:00:00Z",
+     "title": "Headwaters answers data center questions on website"
+    }
+   ]
+  },
+  {
+   "id": "18c688bc-ca30-4b0e-adef-5f8b9dc75172",
+   "world_changing": false,
+   "note": "The owner's review (U-11): not world-changing. \"All four are the stopgap bill that avoided the government shutdown\", which keeps things as they were. The U-10 draft had passed it as a national act: Close call: an analysis piece on a funding law that probably only keeps the status quo, but a law passed counts as a national act.",
+   "articles": [
+    {
+     "outlet": "morningstar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:23:00Z",
+     "title": "Congress avoided a government shutdown - but get ready for new budget battles next year"
+    }
+   ]
+  },
+  {
+   "id": "1908e7d4-b0f9-4d48-8489-ccaf4b559136",
+   "world_changing": false,
+   "note": "The owner's review (U-11): not world-changing. \"All four are the stopgap bill that avoided the government shutdown\", which keeps things as they were. The U-10 draft had passed it as a national act: Close call: the funding law probably only keeps the status quo, but a law passed counts as a national act.",
+   "articles": [
+    {
+     "outlet": "wcvb.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:30:00Z",
+     "title": "Congress averts government shutdown, but major legislative battles remain"
+    },
+    {
+     "outlet": "wlwt.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:45:00Z",
+     "title": "Congress averts government shutdown, but major legislative battles remain"
+    },
+    {
+     "outlet": "kmbc.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:30:00Z",
+     "title": "Congress averts government shutdown, but major legislative battles remain"
+    },
+    {
+     "outlet": "kcci.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:30:00Z",
+     "title": "Congress averts government shutdown, but major legislative battles remain"
+    },
+    {
+     "outlet": "mynbc5.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:15:00Z",
+     "title": "Congress averts government shutdown, but major legislative battles remain"
+    },
+    {
+     "outlet": "wesh.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:00:00Z",
+     "title": "Congress averts government shutdown, but major legislative battles remain"
+    },
+    {
+     "outlet": "wmtw.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:00:00Z",
+     "title": "Congress averts government shutdown, but major legislative battles remain"
+    },
+    {
+     "outlet": "wtae.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:00:00Z",
+     "title": "Congress averts government shutdown, but major legislative battles remain"
+    }
+   ]
+  },
+  {
+   "id": "1926a036-2e69-42b8-bede-c26542bb0c76",
+   "world_changing": false,
+   "note": "An opinion blog, and one company dropping one type of wood is weak evidence of a wider shift.",
+   "articles": [
+    {
+     "outlet": "thepiratescove.us",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:45:00Z",
+     "title": "Your Fault: 'Climate Change' Causing Fender To Stop Using Ash Wood » Pirate's Cove"
+    }
+   ]
+  },
+  {
+   "id": "195fffbf-1ba7-460e-a252-91990483360d",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "postandcourier.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T10:05:00Z",
+     "title": "Legislative leaders should treat data centers like NextEra."
+    }
+   ]
+  },
+  {
+   "id": "1a4e3eac-de14-45d1-87a6-7e80e6e6267b",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "americanthinker.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:45:00Z",
+     "title": "The Democrats' newest crackpot idea: a $25 national minimum wage"
+    }
+   ]
+  },
+  {
+   "id": "1a7543d8-060e-4199-9837-aee03d04b049",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "ghanamma.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:15:00Z",
+     "title": "MTN showcases home broadband solutions at Republic Bank–JOYNEWS Habitat Fair"
+    },
+    {
+     "outlet": "myjoyonline.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:01:00Z",
+     "title": "MTN showcases home broadband solutions at Republic Bank–JOYNEWS Habitat Fair"
+    }
+   ]
+  },
+  {
+   "id": "1b49e66c-48aa-45c4-826f-c38680ff0665",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Close call: a federal agency cutting connections during a wave of attacks is an institutional consequence, not a single breach.",
+   "articles": [
+    {
+     "outlet": "nbcphiladelphia.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:17:00Z",
+     "title": "Social Security Administration cuts off some connections amid cyberattacks – NBC10 Philadelphia"
+    }
+   ]
+  },
+  {
+   "id": "1cf84d15-5eac-4db1-8abc-1bdbd8635e22",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 1: the deal is to be signed, and the signing has not happened. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: A concluded deal with its signing date set by the White House: 'a date set' is U-10's own example (labelers agreed it passes; kind ruled by Claude Code).",
+   "articles": [
+    {
+     "outlet": "business-standard.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T04:00:00Z",
+     "title": "Trump to sign trade deal with Vietnam during G20 summit: White House"
+    },
+    {
+     "outlet": "livemint.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:45:00Z",
+     "title": "Trump to meet China's Xi Jinping, sign Vietnam trade deal during two-day G20 Leaders' Summit in Florida"
+    },
+    {
+     "outlet": "article.wn.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:45:00Z",
+     "title": "White House reports Trump will sign trade deal with Vietnam during G20 summit"
+    },
+    {
+     "outlet": "en.apa.az",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:30:00Z",
+     "title": "Trump to sign trade deal with Vietnam during G20 summit, White House says"
+    },
+    {
+     "outlet": "nypost.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-12T21:15:00Z",
+     "title": "Trump to sign Vietnam trade deal at Miami G20 after Trump Tower announcement"
+    },
+    {
+     "outlet": "inquisitr.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:48:00Z",
+     "title": "Trump to sign Vietnam trade deal with To Lam at G20 summit"
+    },
+    {
+     "outlet": "cnbc.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-12T20:28:00Z",
+     "title": "Trump expected to sign Vietnam trade deal, meet Xi at G20 summit"
+    },
+    {
+     "outlet": "al-monitor.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:15:00Z",
+     "title": "Trump to sign trade deal with Vietnam during G20 summit, White House says"
+    }
+   ]
+  },
+  {
+   "id": "1e44e9af-0e0e-419a-8f9a-2c4707c1b935",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "tribune.net.ph",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:45:00Z",
+     "title": "Philippine Movement for Climate Change Justice"
+    }
+   ]
+  },
+  {
+   "id": "2008029a-a993-4c80-9d39-98f077dd338d",
+   "world_changing": false,
+   "note": "A basic-science finding whose broad consequence is only speculated ('could').",
+   "articles": [
+    {
+     "outlet": "timesofindia.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T03:15:00Z",
+     "title": "Meet the 'immortal' jellyfish: Scientists discover how they escape death and reverse aging; could it hold clues to longevity?"
+    }
+   ]
+  },
+  {
+   "id": "247993f9-baac-476f-8a11-5deef09375f2",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "homelandsecuritynewswire.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T00:00:00Z",
+     "title": "AI, encryption, quantum encryption"
+    }
+   ]
+  },
+  {
+   "id": "2609ce1b-45f3-46c5-8b11-132a6c5d5379",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "fox8live.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:45:00Z",
+     "title": "Storms, flooding threat tonight before a cold front brings freezing temperatures to southeast Louisiana"
+    }
+   ]
+  },
+  {
+   "id": "287a83b1-2bc6-4f60-bbed-1fd045ad1971",
+   "world_changing": false,
+   "note": "One state's cyberattack, and the headline shows no consequence or wider change.",
+   "articles": [
+    {
+     "outlet": "thepeninsulaqatar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:43:00Z",
+     "title": "Australian state of Tasmania hit by cyberattack"
+    }
+   ]
+  },
+  {
+   "id": "2a729185-1c6d-4b0d-904a-c272fbec95b6",
+   "world_changing": false,
+   "note": "The owner's review (U-11): not world-changing. \"All four are the stopgap bill that avoided the government shutdown\", which keeps things as they were. The U-10 draft had passed it as a national act: Close call: a winners-and-losers analysis of a funding law that keeps the status quo, but a law passed counts as a national act.",
+   "articles": [
+    {
+     "outlet": "aol.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T10:05:00Z",
+     "title": "A government shutdown was averted. Here are the winners and losers"
+    }
+   ]
+  },
+  {
+   "id": "2b3bc0a2-ac93-4f30-9665-ae5669dbbfbc",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "theadvocate.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:15:00Z",
+     "title": "Follow election results live in Louisiana | Elections"
+    },
+    {
+     "outlet": "nola.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:15:00Z",
+     "title": "Follow election results live in Louisiana | Local Elections"
+    }
+   ]
+  },
+  {
+   "id": "2ba08dec-3986-4981-a8d5-806c10ef0616",
+   "world_changing": false,
+   "note": "An exchange of rhetoric; the blackouts are background, not the news.",
+   "articles": [
+    {
+     "outlet": "aljazeera.com",
+     "tier": "TIER_1",
+     "published_at": "2026-12-12T15:15:00Z",
+     "title": "Tehran hits back after US taunts Iran over energy shortages and blackouts"
+    }
+   ]
+  },
+  {
+   "id": "30aefb0d-0c45-4172-8a3e-797fb56c1443",
+   "world_changing": false,
+   "note": "Committees to assess relief; no relief money or policy adopted yet.",
+   "articles": [
+    {
+     "outlet": "timesofindia.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:45:00Z",
+     "title": "Special committees formed to assess drought relief, crop damage in Tamil Nadu: Minister Sengottaiyan"
+    }
+   ]
+  },
+  {
+   "id": "312b6b22-86c3-4337-b847-a6fbcfcf4cc3",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "floridastatesman.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T03:45:00Z",
+     "title": "Indian ambassador to US Vinay Kwatra outlines India's Miami G20 agenda, says trade deal talks are"
+    },
+    {
+     "outlet": "asiabulletin.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T03:00:00Z",
+     "title": "Indian ambassador to US Vinay Kwatra outlines India's Miami G20 agenda, says trade deal talks are"
+    },
+    {
+     "outlet": "calcuttanews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:30:00Z",
+     "title": "Indian ambassador to US Vinay Kwatra outlines India's Miami G20 agenda, says trade deal talks are"
+    },
+    {
+     "outlet": "bignewsnetwork.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:30:00Z",
+     "title": "Indian ambassador to US Vinay Kwatra outlines India's Miami G20 agenda, says trade deal talks are"
+    },
+    {
+     "outlet": "orlandoecho.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:15:00Z",
+     "title": "Indian ambassador to US Vinay Kwatra outlines India's Miami G20 agenda, says trade deal talks are"
+    }
+   ]
+  },
+  {
+   "id": "31d614d2-4e2b-4ac3-b64b-d86eef006a8e",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "london-now.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T09:46:00Z",
+     "title": "Lambeth warns against misinformation after kidnap arrest"
+    }
+   ]
+  },
+  {
+   "id": "32b83051-196c-445e-956a-3fa19ed18d50",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "vernonmorningstar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:00:00Z",
+     "title": "Vernon company offering $15K discount to Okanagan residents rebuilding from wildfires"
+    }
+   ]
+  },
+  {
+   "id": "34222277-ff5f-4c9d-a882-9aac2aec4531",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "wdbo.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:17:00Z",
+     "title": "Carney seeks trade deal with India, moving past Trudeau's diplomacy"
+    },
+    {
+     "outlet": "newindianexpress.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:45:00Z",
+     "title": "Carney sees predecessor's diplomacy as 'preachy,' ex-adviser says as Canada-India trade deal nears"
+    },
+    {
+     "outlet": "abcnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:30:00Z",
+     "title": "Carney sees predecessor's diplomacy as 'preachy,' ex-adviser says, as Canada-India trade deal nears"
+    },
+    {
+     "outlet": "wsbradio.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:37:00Z",
+     "title": "Carney aims to be less 'preachy,' ex-adviser says, as Canada-India trade deal nears"
+    },
+    {
+     "outlet": "wgauradio.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:37:00Z",
+     "title": "Carney aims to be less 'preachy,' ex-adviser says, as Canada-India trade deal nears"
+    },
+    {
+     "outlet": "wokv.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:37:00Z",
+     "title": "Carney aims to be less 'preachy,' ex-adviser says, as Canada-India trade deal nears"
+    },
+    {
+     "outlet": "wdtimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:10:00Z",
+     "title": "Carney sees predecessor's diplomacy as 'preachy,' ex-adviser says, as Canada-India trade deal nears | News"
+    },
+    {
+     "outlet": "leadertelegram.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:10:00Z",
+     "title": "Carney sees predecessor's diplomacy as 'preachy,' ex-adviser says, as Canada-India trade deal nears | World"
+    }
+   ]
+  },
+  {
+   "id": "3740a35c-99d9-4c70-b088-a517f06ba803",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "bdnews24.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:30:00Z",
+     "title": "Negotiation team presses KNF to release three hostages by Saturday"
+    }
+   ]
+  },
+  {
+   "id": "397cb708-6ce2-476e-b228-ae5755c9a2e7",
+   "world_changing": false,
+   "note": "The visit aims to seal a deal that is not yet concluded ('eyes').",
+   "articles": [
+    {
+     "outlet": "channelnewsasia.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:45:00Z",
+     "title": "India PM in Ottawa for Carney talks, eyes Canada trade deal"
+    },
+    {
+     "outlet": "freemalaysiatoday.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:47:00Z",
+     "title": "Indian PM meets Carney in Ottawa to seal Canada trade deal"
+    }
+   ]
+  },
+  {
+   "id": "42bd4b57-9d45-48e6-a6d7-d6c16c34af48",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "'Suspected' qualifies only the AI attribution; the outages in 17 states are reported as fact.",
+   "articles": [
+    {
+     "outlet": "cbc.bb",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:43:00Z",
+     "title": "Suspected AI cyberattacks take unemployment websites offline in 17 US states"
+    }
+   ]
+  },
+  {
+   "id": "442aae3c-e0ab-4f26-bc77-39998379d566",
+   "world_changing": false,
+   "note": "An added death count with no scale or structural consequence shown.",
+   "articles": [
+    {
+     "outlet": "bdnews24.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:30:00Z",
+     "title": "Bangladesh records five more deaths with measles symptoms"
+    }
+   ]
+  },
+  {
+   "id": "4509b17e-3bec-4ee2-a446-8c88b923f99c",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "omanobserver.om",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:33:00Z",
+     "title": "Oman's renewable energy expansion could unlock greater value from natural gas"
+    }
+   ]
+  },
+  {
+   "id": "458907c5-eacb-410a-8014-8b8949ac7a60",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "kyuk.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:00:00Z",
+     "title": "Data centers are eyesores. Better design could help more than just their looks"
+    },
+    {
+     "outlet": "kenw.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:00:00Z",
+     "title": "Data centers are eyesores. Better design could help more than just their looks"
+    },
+    {
+     "outlet": "kedm.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:45:00Z",
+     "title": "Data centers are eyesores. Better design could help more than just their looks"
+    },
+    {
+     "outlet": "wboi.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:30:00Z",
+     "title": "Data centers are eyesores. Better design could help more than just their looks"
+    },
+    {
+     "outlet": "kmxt.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:15:00Z",
+     "title": "Data centers are eyesores. Better design could help more than just their looks"
+    },
+    {
+     "outlet": "wamc.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:00:00Z",
+     "title": "Data centers are eyesores. Better design could help more than just their looks"
+    },
+    {
+     "outlet": "wclk.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:45:00Z",
+     "title": "Data centers are eyesores. Better design could help more than just their looks"
+    },
+    {
+     "outlet": "northcountrypublicradio.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:45:00Z",
+     "title": "Data centers are eyesores. Better design could help more than just their looks"
+    }
+   ]
+  },
+  {
+   "id": "4769367c-1e41-4996-a74b-ea9015740a53",
+   "world_changing": false,
+   "note": "Private business deals, not a state trade agreement.",
+   "articles": [
+    {
+     "outlet": "centralasiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:30:00Z",
+     "title": "Afghan, Kyrgyz entrepreneurs sign trade deals to bolster bilateral ties"
+    },
+    {
+     "outlet": "afghanistannews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:45:00Z",
+     "title": "Afghan, Kyrgyz entrepreneurs sign trade deals to bolster bilateral ties"
+    },
+    {
+     "outlet": "english.news.cn",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:15:00Z",
+     "title": "Afghan, Kyrgyz entrepreneurs sign trade deals to bolster bilateral ties-Xinhua"
+    },
+    {
+     "outlet": "english.news.cn",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:15:00Z",
+     "title": "Afghan, Kyrgyz entrepreneurs sign trade deals to bolster bilateral ties-Xinhua"
+    }
+   ]
+  },
+  {
+   "id": "4918fc16-db5f-4959-af30-1d4f8339eeb8",
+   "world_changing": false,
+   "note": "Retaliation is only being drawn up, not adopted.",
+   "articles": [
+    {
+     "outlet": "en.mercopress.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:45:00Z",
+     "title": "UK draws up retaliation plans against Argentina over Falklands oil sanctions"
+    }
+   ]
+  },
+  {
+   "id": "4a379d49-6a87-4dc8-ae99-a0c27add7f91",
+   "world_changing": false,
+   "note": "An analyst's projection; no deal signing is reported.",
+   "articles": [
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:00:00Z",
+     "title": "India, Canada trade deal to boost access to critical minerals, energy resources: CRF"
+    }
+   ]
+  },
+  {
+   "id": "4d7a4810-e434-41dd-9f13-eed93776ccbb",
+   "world_changing": false,
+   "note": "The owner ruled on 2026-12-17 (U-13): not yet. \"US to require\" is a rule announced, which the owner's U-11 names among what is still to come. Before the ruling: Open under U-11: two blind labelers read \"US to require\" as a rule announced, so not yet (both with low confidence); Claude Code reads a requirement imposed. Kept as labelled until the owner rules. Earlier note: An announced export-licence rule counts as national policy adopted.",
+   "articles": [
+    {
+     "outlet": "taipeitimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:15:00Z",
+     "title": "US to require export licenses for quantum-related tech amid encryption fears"
+    }
+   ]
+  },
+  {
+   "id": "4f090720-e94c-49cf-b0b4-9b8f2ca6bd64",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "247wallst.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:31:00Z",
+     "title": "Bill Gates Says AI Can Break Bitcoin's Encryption. Is He Right?"
+    }
+   ]
+  },
+  {
+   "id": "52ef27b3-5132-443a-9c1d-72ce23b511a4",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "komu.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:40:00Z",
+     "title": "Second case of measles confirmed in Springfield | Health"
+    },
+    {
+     "outlet": "kfvs12.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:45:00Z",
+     "title": "Another measles case reported at Mercy Springfield, health officials say"
+    },
+    {
+     "outlet": "ky3.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:15:00Z",
+     "title": "Another measles case reported at Mercy Springfield, health officials say"
+    }
+   ]
+  },
+  {
+   "id": "530c12f0-d410-4979-9c7e-b8108ea92d34",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 1: backing a proposal while a swap nears is not the act itself. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: Temporary holiday truce, but Ukraine's backing means a ceasefire agreed.",
+   "articles": [
+    {
+     "outlet": "dailytimes.com.pk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T07:50:00Z",
+     "title": "Zelenskyy backs Trump holiday ceasefires in Ukraine as prisoner swap nears"
+    }
+   ]
+  },
+  {
+   "id": "53104e4f-4a99-4061-8829-4989fd015c43",
+   "world_changing": false,
+   "note": "Ongoing-crisis feature with no measured data or new change in the headline.",
+   "articles": [
+    {
+     "outlet": "southeastasiapost.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:45:00Z",
+     "title": "Pakistan's cost-of-living crisis deepens as inflation erodes workers' purchasing power"
+    },
+    {
+     "outlet": "heraldglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:00:00Z",
+     "title": "Pakistan's cost-of-living crisis deepens as inflation erodes workers' purchasing power"
+    },
+    {
+     "outlet": "russiaherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:15:00Z",
+     "title": "Pakistan's cost-of-living crisis deepens as inflation erodes workers' purchasing power"
+    },
+    {
+     "outlet": "austinglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:00:00Z",
+     "title": "Pakistan's cost-of-living crisis deepens as inflation erodes workers' purchasing power"
+    },
+    {
+     "outlet": "batonrougepost.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:45:00Z",
+     "title": "Pakistan's cost-of-living crisis deepens as inflation erodes workers' purchasing power"
+    },
+    {
+     "outlet": "pakistantelegraph.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:15:00Z",
+     "title": "Pakistan's cost-of-living crisis deepens as inflation erodes workers' purchasing power"
+    }
+   ]
+  },
+  {
+   "id": "54dc4c15-b5d6-440f-a44c-23d5235f3169",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 3: the stopgap bill keeps the status quo, as the owner ruled of the same bill in four other clusters. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: A stopgap that keeps funding as is, but a national law signed with a March deadline.",
+   "articles": [
+    {
+     "outlet": "ibtimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:10:00Z",
+     "title": "Trump Signs Stopgap Bill To Prevent Government Shutdown. Lawmakers Have Until March To Agree The Next Deal."
+    },
+    {
+     "outlet": "kasu.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:45:00Z",
+     "title": "Senate passes stopgap bill, narrowly averting government shutdown"
+    },
+    {
+     "outlet": "spokanepublicradio.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:30:00Z",
+     "title": "Senate passes stopgap bill, narrowly averting government shutdown"
+    },
+    {
+     "outlet": "wknofm.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:00:00Z",
+     "title": "Senate passes stopgap bill, narrowly averting government shutdown"
+    },
+    {
+     "outlet": "wnmufm.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:45:00Z",
+     "title": "Senate passes stopgap bill, narrowly averting government shutdown"
+    },
+    {
+     "outlet": "publicradioeast.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:00:00Z",
+     "title": "Senate passes stopgap bill, narrowly averting government shutdown"
+    },
+    {
+     "outlet": "klcc.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:30:00Z",
+     "title": "Senate passes stopgap bill, narrowly averting government shutdown"
+    },
+    {
+     "outlet": "krcu.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:15:00Z",
+     "title": "Senate passes stopgap bill, narrowly averting government shutdown"
+    }
+   ]
+  },
+  {
+   "id": "57467fc8-9fd5-4d22-8493-ff041d768a21",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "vice.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:35:00Z",
+     "title": "Are We in a 'Happiness Recession'? We Asked a Therapist What's Actually Going On."
+    }
+   ]
+  },
+  {
+   "id": "585e4e3d-804e-430d-9ae3-076fdad00799",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "taylorvilledailynews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:30:00Z",
+     "title": "Musk Building Massive Wall For Data Center Noise Control"
+    }
+   ]
+  },
+  {
+   "id": "5bb4374f-93f8-4a56-8fd4-ce1592354e7b",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "alternet.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:15:00Z",
+     "title": "Hit the henchmen first: Expert breaks down the top impeachment targets"
+    }
+   ]
+  },
+  {
+   "id": "5d50f108-47e5-48b2-b7c5-9fa2860f3606",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "finanznachrichten.de",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:02:00Z",
+     "title": "Plentisoft: Hue.AI Launches a New Creative Studio Built Around Competing AI Models"
+    }
+   ]
+  },
+  {
+   "id": "5d818df4-6d66-48fe-a870-97968e7d27de",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "dailykos.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:24:00Z",
+     "title": "AI and Nuclear Weapons"
+    }
+   ]
+  },
+  {
+   "id": "5f47c7ee-8686-4c53-9a5f-69ed9095e73b",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "fltimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:00:00Z",
+     "title": "GUEST APPEARANCE: Invasion of the traffic lights"
+    }
+   ]
+  },
+  {
+   "id": "6062d29d-65ff-4401-8764-b146c19bd596",
+   "world_changing": false,
+   "note": "Fears and impressions; no measured data in the headline.",
+   "articles": [
+    {
+     "outlet": "araratadvertiser.com.au",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:00:00Z",
+     "title": "Fears cyberattacks 'here to stay' as hacks deepen | West Vic News | Ararat & Stawell, Grampians to the Pyrenees. Ararat Advocate, Advertiser, Stawell Times-News."
+    },
+    {
+     "outlet": "stawelltimes.com.au",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:00:00Z",
+     "title": "Fears cyberattacks 'here to stay' as hacks deepen | West Vic News | Ararat & Stawell, Grampians to the Pyrenees. Ararat Advocate, Advertiser, Stawell Times-News."
+    }
+   ]
+  },
+  {
+   "id": "60e8d8f9-361e-4d85-ae2d-494378acd0b3",
+   "world_changing": false,
+   "note": "The owner ruled on 2026-12-17 (U-13): not yet. The owner had called this ceasefire a proposal (U-11, point 6), and one Tier 3 headline saying that an agreement was reached does not make it the act. Before the ruling: Open under U-11: two blind labelers read this as the holiday ceasefire still proposed, so not yet (both with low confidence); Claude Code reads \"agreement reached\" as the act. Kept as labelled until the owner rules. Earlier note: Single tier-3 source, but it reports a ceasefire agreement reached.",
+   "articles": [
+    {
+     "outlet": "almontasaf.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:30:00Z",
+     "title": "Trump-Zelensky Call Tense; Ceasefire Agreement Reached"
+    }
+   ]
+  },
+  {
+   "id": "62634dd2-e75a-4045-a925-32aa1f81067d",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "ianslive.in",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:15:00Z",
+     "title": "Trump says India trade deal 'going fine'"
+    },
+    {
+     "outlet": "prokerala.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:15:00Z",
+     "title": "Trump says India trade deal 'going fine'"
+    },
+    {
+     "outlet": "heraldglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:00:00Z",
+     "title": "Trump says trade deal with India"
+    },
+    {
+     "outlet": "floridastatesman.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:00:00Z",
+     "title": "Trump says trade deal with India"
+    },
+    {
+     "outlet": "batonrougepost.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:30:00Z",
+     "title": "Trump says trade deal with India"
+    },
+    {
+     "outlet": "indiagazette.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:15:00Z",
+     "title": "Trump says trade deal with India"
+    },
+    {
+     "outlet": "orlandoecho.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:15:00Z",
+     "title": "Trump says trade deal with India"
+    },
+    {
+     "outlet": "kenyastar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:30:00Z",
+     "title": "Trump says trade deal with India"
+    }
+   ]
+  },
+  {
+   "id": "632830ee-cb76-4aa7-b5c4-8d763054702f",
+   "world_changing": true,
+   "kind": "NEW_NORMAL",
+   "note": "One regional solar plant going live; passes as clean power becoming routine.",
+   "articles": [
+    {
+     "outlet": "thehindu.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:25:00Z",
+     "title": "Andhra CM Naidu inaugurates ₹550-crore solar power project in Kuppam"
+    }
+   ]
+  },
+  {
+   "id": "63d5abfd-d664-42f1-8c7e-23bed1c427f3",
+   "world_changing": false,
+   "note": "One state's response to an attack; a single incident.",
+   "articles": [
+    {
+     "outlet": "arkansasonline.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T03:27:00Z",
+     "title": "Maryland responds to cyberattack | The Arkansas Democrat-Gazette - Arkansas' Best News Source"
+    }
+   ]
+  },
+  {
+   "id": "6500c3f5-d7c2-4fd1-9535-05cad96970c4",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "cubaheadlines.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:30:00Z",
+     "title": "Cuba Proposes New International Treaties Law Without Ratifying Key UN Human Rights Pacts"
+    }
+   ]
+  },
+  {
+   "id": "652d113c-c9e8-4393-bb3e-4b9ddef27caf",
+   "world_changing": false,
+   "note": "The owner ruled on 2026-12-17 (U-13): not yet, as both blind labelers read it: an agreement reported on one side's word. The label put to the owner kept it a pass, and the owner flipped it. Before the ruling: Open under U-11: two blind labelers read this as the holiday ceasefire still proposed, partly on Trump's word, so not yet (both with low confidence); Claude Code reads \"agree\" as the act. Kept as labelled until the owner rules. Earlier note: Temporary holiday truces, but a ceasefire and prisoner swap agreed.",
+   "articles": [
+    {
+     "outlet": "manilatimes.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:03:00Z",
+     "title": "Trump says Putin agreed to Ukraine holiday ceasefires, prisoner swap"
+    },
+    {
+     "outlet": "independent.co.uk",
+     "tier": "TIER_1",
+     "published_at": "2026-12-11T18:18:00Z",
+     "title": "Trump and Putin agree to Ukraine war holiday ceasefires and major prisoner swap"
+    }
+   ]
+  },
+  {
+   "id": "6798e95f-8a52-43dd-9988-69818e5581e2",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "gazette.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:22:00Z",
+     "title": "Tariffs haven't changed anything | Tatiana Bailey"
+    }
+   ]
+  },
+  {
+   "id": "6b5e59ee-4681-4f9d-8004-aef673946235",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "newswire.co.nz",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:15:00Z",
+     "title": "Fathers with 50-50 care take New Zealand benefit rule to the Human Rights Review Tribunal"
+    }
+   ]
+  },
+  {
+   "id": "6feae2d6-942c-49ea-a47f-3b0d11a58999",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "lethbridgeherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:00:00Z",
+     "title": "Police educates public on their rights when interacting with officers during International Human Rights Day Thursday"
+    }
+   ]
+  },
+  {
+   "id": "7173471a-63f6-4caa-b96b-05c1eeed75b8",
+   "world_changing": false,
+   "note": "Mass-casualty strike, but a single incident with no wider shift shown.",
+   "articles": [
+    {
+     "outlet": "business-standard.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T04:00:00Z",
+     "title": "55 killed, 27 injured in Saudi airstrikes on Yemen detention facility"
+    },
+    {
+     "outlet": "thedailystar.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:00:00Z",
+     "title": "Saudi Airstrike in Yemen | 55 killed in Saudi strike on detention facility in Yemen"
+    },
+    {
+     "outlet": "english.news.cn",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:30:00Z",
+     "title": "Yemen's Houthis say death toll from Saudi airstrike on prison rises to 55-Xinhua"
+    },
+    {
+     "outlet": "timesofindia.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:30:00Z",
+     "title": "Bombed behind bars: Houthis claim over 50 killed in Saudi airstrike on prison"
+    }
+   ]
+  },
+  {
+   "id": "72d56214-f88e-4bf7-ae9a-bc63a1bbea8a",
+   "world_changing": false,
+   "note": "Warnings and a vague deadline claim; no adopted policy or set date.",
+   "articles": [
+    {
+     "outlet": "thestar.com.my",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T03:00:00Z",
+     "title": "AI accelerates encryption deadlines as US lawmakers warn of Chinese cyber threats"
+    }
+   ]
+  },
+  {
+   "id": "72e50a2c-e0f9-404f-b8cd-6621f251f8fb",
+   "world_changing": false,
+   "note": "A procedural step on a proposal, not an approval.",
+   "articles": [
+    {
+     "outlet": "wyomingnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:00:00Z",
+     "title": "Natrona County advances massive data center proposal"
+    }
+   ]
+  },
+  {
+   "id": "7654a05d-a412-4ed3-b8c6-c622e0d3a1ad",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Feature angle, but it reports a new Israeli government sworn in.",
+   "articles": [
+    {
+     "outlet": "cyprusnews.eu",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:38:00Z",
+     "title": "In Israel's Hostages Square, a place of mourning becomes a site of celebration after new government sworn in"
+    }
+   ]
+  },
+  {
+   "id": "76723136-0756-46f2-81ab-b186d0c99775",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "bbc.co.uk",
+     "tier": "TIER_1",
+     "published_at": "2026-12-12T12:18:00Z",
+     "title": "Burst water main causes flooding and road closure in Rutherglen"
+    },
+    {
+     "outlet": "glasgowtimes.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T10:04:00Z",
+     "title": "Rutherglen road closed after burst main causes major flooding"
+    }
+   ]
+  },
+  {
+   "id": "769fc498-ce0f-44cf-b327-b316c4f4d8b5",
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "note": "Measured figure; 'reaches' implies a rise, though no baseline is given.",
+   "articles": [
+    {
+     "outlet": "bkreader.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:00:00Z",
+     "title": "NYC Black Unemployment Rate Reaches 7.3%, Economic Report Finds"
+    }
+   ]
+  },
+  {
+   "id": "7771cc33-3711-445e-8513-b6457b552940",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "kyivpost.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:54:00Z",
+     "title": "Russian Drone Attack on Dnipro Parking Lot Injures 3, Destroys 4 Trucks"
+    }
+   ]
+  },
+  {
+   "id": "78c74619-ecca-4f53-bdfe-344778a986a8",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "arkansasonline.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T02:37:00Z",
+     "title": "Arkansas' supply-chain strength is a national security advantage | The Arkansas Democrat-Gazette"
+    }
+   ]
+  },
+  {
+   "id": "78f502d8-4cdf-449b-a4f1-7b1df11f1c5e",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "newindianexpress.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:30:00Z",
+     "title": "India-US trade deal 'as close as it's ever been', announcement likely at G20: Sergio Gor"
+    }
+   ]
+  },
+  {
+   "id": "7ba0c2b4-13a7-4048-bccc-1fcf32f9ba84",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "newser.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:15:00Z",
+     "title": "Musk's Solution for Data Center Noise: a Colossal Wall"
+    }
+   ]
+  },
+  {
+   "id": "7be95b18-b946-49ed-89c6-9a1092cade6a",
+   "world_changing": false,
+   "note": "A CM's praise and forecast; no deployment or commitment shown.",
+   "articles": [
+    {
+     "outlet": "oneindia.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:43:00Z",
+     "title": "K'taka's KA01 Renewable Energy Project a 'Milestone', Will Boost Industrial Growth: CM Shivakumar"
+    }
+   ]
+  },
+  {
+   "id": "7e74b9fb-7235-4eb6-bab5-ba6d20701727",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "jns.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:06:00Z",
+     "title": "Los Angeles man gets 12 months in prison for sending $2.3 million to Iranians despite US sanctions"
+    },
+    {
+     "outlet": "clevelandjewishnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:06:00Z",
+     "title": "Los Angeles man gets 12 months in prison for sending $2.3 million to Iranians despite US sanctions"
+    }
+   ]
+  },
+  {
+   "id": "7f7aaf15-d3d4-44b2-a0d0-93e582e56adb",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "thehindu.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:15:00Z",
+     "title": "Delhi Police issue fresh notices to Anjali Bhardwaj, two activists over Human Rights Day protest against delimitation, SIR"
+    }
+   ]
+  },
+  {
+   "id": "7fb63178-10f0-430a-846d-e92582d7e487",
+   "world_changing": false,
+   "note": "A revised count after a dispute; no shift shown in the headline.",
+   "articles": [
+    {
+     "outlet": "komu.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:55:00Z",
+     "title": "After months of conflict, CDC changes US measles death total"
+    }
+   ]
+  },
+  {
+   "id": "8019e339-cc62-4ecc-af0d-9def1fc71a28",
+   "world_changing": false,
+   "note": "Local weather feature with no structural consequence shown.",
+   "articles": [
+    {
+     "outlet": "muskokaregion.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:00:00Z",
+     "title": "Muskoka's snowless winter and what climate change means"
+    }
+   ]
+  },
+  {
+   "id": "8212dff4-4fd8-4b96-9d60-5290fa563e7d",
+   "world_changing": false,
+   "note": "Another breach in a series; no structural change shown.",
+   "articles": [
+    {
+     "outlet": "manchestereveningnews.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:37:00Z",
+     "title": "Virgin Atlantic latest airline to confirmed data breach"
+    }
+   ]
+  },
+  {
+   "id": "826c8704-14ff-495c-94b8-029a89987ed8",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "truthout.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:29:00Z",
+     "title": "The Department of Health Once Fought Misinformation. Now It Spreads It."
+    }
+   ]
+  },
+  {
+   "id": "89d72e7d-affd-4429-89cd-1f915195ea18",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Single tier-3 source, but it reports multi-state disruption of public services.",
+   "articles": [
+    {
+     "outlet": "sana.sy",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:37:00Z",
+     "title": "AI-Driven Cyberattacks Disrupt State Services Across US"
+    }
+   ]
+  },
+  {
+   "id": "89dd1ae9-528b-4de2-b5b5-a65d68f4cd4e",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 3: a vote for the same stopgap (a continuing resolution), which keeps the status quo. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: Local angle on the same stopgap law the Senate passed.",
+   "articles": [
+    {
+     "outlet": "wgmd.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:25:00Z",
+     "title": "Delaware Senators Vote to Pass Continuing Resolution to Avoid Government Shutdown"
+    }
+   ]
+  },
+  {
+   "id": "8a724ee3-2b84-4bfc-a57e-b74e245bbbf7",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "jalopnik.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:45:00Z",
+     "title": "10 Inconspicuous Classic Coupes That Might Look Boring, But Are Worth A Surprising Amount Of Money"
+    }
+   ]
+  },
+  {
+   "id": "8b4f6805-6f12-486c-8dba-40c8ee2e943f",
+   "world_changing": false,
+   "note": "One farmer's loss; anecdote without measured data.",
+   "articles": [
+    {
+     "outlet": "thehindu.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:41:00Z",
+     "title": "Agrarian distress deepens in Yadgir district as drought forces farmer to flatten two acres of standing chilli crop"
+    }
+   ]
+  },
+  {
+   "id": "8c72b8dd-07b0-48dd-a76b-00db1d1f2083",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "cool987fm.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:06:00Z",
+     "title": "Bird Flu Warning For BisMan Residents After Sick Goose Found"
+    },
+    {
+     "outlet": "hot975fm.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:06:00Z",
+     "title": "Bird Flu Warning For BisMan Residents After Sick Goose Found"
+    },
+    {
+     "outlet": "supertalk1270.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:06:00Z",
+     "title": "Bird Flu Warning For BisMan Residents After Sick Goose Found"
+    },
+    {
+     "outlet": "us1033.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:05:00Z",
+     "title": "Bird Flu Warning For BisMan Residents After Sick Goose Found"
+    }
+   ]
+  },
+  {
+   "id": "8cba05b1-d56c-40c7-9a3b-6f077d817c02",
+   "world_changing": false,
+   "note": "A trend feature with no measured data in its headline: U-10's trend rule asks for measured data (labelers split; ruled by Claude Code).",
+   "articles": [
+    {
+     "outlet": "inquirer.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:45:00Z",
+     "title": "With interest rates high, more families are rethinking their homes to fit multiple generations"
+    }
+   ]
+  },
+  {
+   "id": "8d6a655e-6c31-4555-a3cc-28e79838af47",
+   "world_changing": false,
+   "note": "An ultimatum is a threat, not an act; the tabloid headline reports no move made.",
+   "articles": [
+    {
+     "outlet": "express.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:03:00Z",
+     "title": "Donald Trump issues 'flee or face invasion' ultimatum to major island | World | News"
+    }
+   ]
+  },
+  {
+   "id": "8fb22f96-599d-4b45-bc47-ec3a675cbd6d",
+   "world_changing": false,
+   "note": "A routine approval poll measures opinion of a leader, not a shift in how people live.",
+   "articles": [
+    {
+     "outlet": "econotimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:25:00Z",
+     "title": "Trump's Inflation Disapproval Gap Widens to 49 Points in Dec. Poll"
+    }
+   ]
+  },
+  {
+   "id": "8fd12eb2-7732-453e-a948-c44d9eabfeda",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "thesun.ng",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:01:00Z",
+     "title": "Bodex Media commits ₦4.4m to student prizes, urges youths to reject misinformation"
+    }
+   ]
+  },
+  {
+   "id": "942e9f67-8f79-4ebb-a044-67d254fd1b4a",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "fool.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:32:00Z",
+     "title": "Quantum Computing Is Heading Into a Make-or-Break 2027. If You Could Only Buy 1 Stock Before It Starts, This Is It."
+    },
+    {
+     "outlet": "fool.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:32:00Z",
+     "title": "Quantum Computing Is Heading Into a Make-or-Break 2027. If You Could Only Buy 1 Stock Before It Starts, This Is It."
+    }
+   ]
+  },
+  {
+   "id": "949d7c04-0855-486d-8c19-8d11cfb668b2",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "cleantechnica.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:35:00Z",
+     "title": "Why Is Anti-Renewable Energy A Conservative Principle?"
+    }
+   ]
+  },
+  {
+   "id": "965fd9dc-7ea0-4cdf-a3ac-a702bb542517",
+   "world_changing": false,
+   "note": "Local outbreaks in two counties; the headline shows no wider shift.",
+   "articles": [
+    {
+     "outlet": "wsbt.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-11T17:58:00Z",
+     "title": "Measles outbreaks confirmed in Branch, Van Buren counties; officials urge vaccinations"
+    }
+   ]
+  },
+  {
+   "id": "97dbaee8-6d3f-4c15-8492-f982372b4655",
+   "world_changing": false,
+   "note": "'Aims to' states an intention; no adopted rule or order is reported.",
+   "articles": [
+    {
+     "outlet": "pjmedia.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:06:00Z",
+     "title": "Election Reform: Trump Administration Aims to Remove Illegal Aliens From Census"
+    }
+   ]
+  },
+  {
+   "id": "97e856d3-7d06-4e9e-bc93-a542777636b5",
+   "world_changing": false,
+   "note": "A routine approval poll measures opinion of a leader, not a shift in how people live.",
+   "articles": [
+    {
+     "outlet": "politicalwire.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:15:00Z",
+     "title": "Trump Inflation Approval Hits New Low"
+    },
+    {
+     "outlet": "cnbc.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-12T13:01:00Z",
+     "title": "Trump inflation approval hits new low, CNBC survey shows"
+    }
+   ]
+  },
+  {
+   "id": "97f74aae-6ff6-4f09-a7b3-da4b1d447275",
+   "world_changing": false,
+   "note": "Breach incidents; the count is of victims, not a trend.",
+   "articles": [
+    {
+     "outlet": "winnipegfreepress.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:07:00Z",
+     "title": "Airlines say data from over half a million customers has been compromised in data breaches"
+    },
+    {
+     "outlet": "wdtimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:05:00Z",
+     "title": "Airlines say data from over half a million customers has been compromised in data breaches"
+    },
+    {
+     "outlet": "leadertelegram.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:05:00Z",
+     "title": "Airlines say data from over half a million customers has been compromised in data breaches"
+    }
+   ]
+  },
+  {
+   "id": "996e4da3-4255-4ceb-ad68-00b603eceda5",
+   "world_changing": false,
+   "note": "One side backing a proposed holiday truce is not a ceasefire agreed.",
+   "articles": [
+    {
+     "outlet": "athens-times.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T09:24:00Z",
+     "title": "Zelenskyy Backs Trump Christmas–New Year Ceasefire Proposal"
+    }
+   ]
+  },
+  {
+   "id": "9c1345ad-e41c-4e03-851f-c7792a06f34d",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "breitbart.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:02:00Z",
+     "title": "Durbin on if He Backs Impeachments: We Promised Voters We'd Deal With Costs, That Must Be 'Highest Priority'"
+    },
+    {
+     "outlet": "breitbart.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:02:00Z",
+     "title": "Durbin on if He Backs Impeachments: We Promised Voters We'd Deal With Costs, That Must Be 'Highest Priority'"
+    }
+   ]
+  },
+  {
+   "id": "9cd82b47-d3e0-4227-bdba-bfca492085e1",
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "note": "'Record low' implies a measured press-freedom index, though the syndicated headline names none.",
+   "articles": [
+    {
+     "outlet": "chinanationalnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:00:00Z",
+     "title": "Hong Kong press freedom hits record low amid growing Beijing-backed media control"
+    },
+    {
+     "outlet": "shanghaisun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:45:00Z",
+     "title": "Hong Kong press freedom hits record low amid growing Beijing-backed media control"
+    },
+    {
+     "outlet": "shanghainews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:30:00Z",
+     "title": "Hong Kong press freedom hits record low amid growing Beijing-backed media control"
+    },
+    {
+     "outlet": "beijingbulletin.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:15:00Z",
+     "title": "Hong Kong press freedom hits record low amid growing Beijing-backed media control"
+    },
+    {
+     "outlet": "hongkongherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:30:00Z",
+     "title": "Hong Kong press freedom hits record low amid growing Beijing-backed media control"
+    },
+    {
+     "outlet": "massachusettssun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:15:00Z",
+     "title": "Hong Kong press freedom hits record low amid growing Beijing-backed media control"
+    },
+    {
+     "outlet": "news.webindia123.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:15:00Z",
+     "title": "Hong Kong press freedom hits record low amid growing Beijing-backed media control"
+    }
+   ]
+  },
+  {
+   "id": "9e18274b-9d9f-4e33-b9b6-53d3416840ec",
+   "world_changing": false,
+   "note": "Warnings and impressions about AI content, with no measured data.",
+   "articles": [
+    {
+     "outlet": "bangaloremirror.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:45:00Z",
+     "title": "AI Slop Is Taking Over Social Media: Artists and Viewers Warn of Deepfakes, Repetitive Content and Job Losses"
+    }
+   ]
+  },
+  {
+   "id": "9ed0f410-75cc-418c-b3ff-a20e3b47d07a",
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "note": "Close under U-11: one blind labeler read the figure as a warned risk, so not yet; the other and Claude Code read a measured trend. Kept as labelled. Earlier note: A measured share of speculative data-center projects; the hit to power bills is still a risk.",
+   "articles": [
+    {
+     "outlet": "tomshardware.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:30:00Z",
+     "title": "Two-thirds of planned Texas data centers don't have customers yet as 'phantom' AI projects increase — power requests risk driving homeowner's utility prices much higher"
+    }
+   ]
+  },
+  {
+   "id": "a1596a0a-96da-444f-9acd-e78b86ae5f86",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "navhindtimes.in",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:30:00Z",
+     "title": "Goan scientist detects possible stellar eclipse in NASA's Roman Space Telescope data"
+    }
+   ]
+  },
+  {
+   "id": "a16cc38e-9dbb-4ff8-8ed7-a485fe2b175a",
+   "world_changing": false,
+   "note": "'Eye a trade deal' is a prospect, not a concluded deal.",
+   "articles": [
+    {
+     "outlet": "arabnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:58:00Z",
+     "title": "Arab News | Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says"
+    },
+    {
+     "outlet": "sitkasentinel.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:00:00Z",
+     "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says"
+    },
+    {
+     "outlet": "newindianexpress.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:30:00Z",
+     "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says"
+    },
+    {
+     "outlet": "kdhnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:12:00Z",
+     "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says"
+    },
+    {
+     "outlet": "isp.netscape.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:00:00Z",
+     "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says"
+    },
+    {
+     "outlet": "isp.netscape.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:00:00Z",
+     "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says"
+    },
+    {
+     "outlet": "mymotherlode.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:00:00Z",
+     "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says"
+    },
+    {
+     "outlet": "2news.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:33:00Z",
+     "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says | World News"
+    }
+   ]
+  },
+  {
+   "id": "a2146be6-21ef-4771-b182-88cd3eac951c",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "theguardian.com",
+     "tier": "TIER_1",
+     "published_at": "2026-12-13T02:30:00Z",
+     "title": "Back-to-back Australia-wide heatwaves prompt warnings of 'dangerous and life-threatening' conditions | Australia weather"
+    },
+    {
+     "outlet": "aol.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:13:00Z",
+     "title": "Back-to-back Australia-wide heatwaves prompt warnings of 'dangerous and life-threatening' conditions"
+    }
+   ]
+  },
+  {
+   "id": "a5a454f7-2ba9-4b4b-beb2-79d50a93913b",
+   "world_changing": false,
+   "note": "A bill someone will push, not one that has passed.",
+   "articles": [
+    {
+     "outlet": "herald-dispatch.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T10:30:00Z",
+     "title": "WV Senate Health chair will push bill allowing religious exemptions for school vaccine requirements"
+    }
+   ]
+  },
+  {
+   "id": "a611b192-b59a-4353-b5d3-760c24745f64",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "fijivillage.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:00:00Z",
+     "title": "72 million litres of water supplied to drought-affected communities"
+    }
+   ]
+  },
+  {
+   "id": "a7466042-8ae2-4139-abaa-5cc3f76a0b1f",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 3: the order is a one-off gift to federal workers, and the headlines name nothing it changes. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: An executive order passes as a national act, though an extra holiday is of modest consequence.",
+   "articles": [
+    {
+     "outlet": "thenews.com.pk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:27:00Z",
+     "title": "Trump gives federal workers an early Christmas gift with new executive order"
+    },
+    {
+     "outlet": "nypost.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-12T11:15:00Z",
+     "title": "Trump plays Santa, gives federal workers an early Christmas present with executive order"
+    }
+   ]
+  },
+  {
+   "id": "a75bcd7f-0b50-487c-9966-01d238b152f1",
+   "world_changing": false,
+   "note": "A tally of abuses in an ongoing conflict, with no measured shift shown.",
+   "articles": [
+    {
+     "outlet": "khabaragency.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:15:00Z",
+     "title": "Human Rights Report Documents 72 Houthi Attacks on Yemeni Displacement Camps"
+    }
+   ]
+  },
+  {
+   "id": "a9cb94cf-5973-436c-af6a-615b40c64e97",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "newstalkflorida.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:17:00Z",
+     "title": "Florida Weather Alert: Up to 8 Inches of Rain, Flooding, and Tornadoes Threaten Multiple States Starting Sunday"
+    }
+   ]
+  },
+  {
+   "id": "a9e2dbc5-d021-4ddb-9b68-69f12f47d691",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "kspress.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:00:00Z",
+     "title": "Opinion: AI cyberattacks have quickly become the norm — how they work and what can be done about them"
+    }
+   ]
+  },
+  {
+   "id": "a9ee13b3-6a22-46da-aef2-5e1c897ecec6",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "prokerala.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:45:00Z",
+     "title": "US sees 'good chance' of India trade deal update"
+    }
+   ]
+  },
+  {
+   "id": "aee7b808-4379-49e3-aff4-721869f11a86",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "article.wn.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:15:00Z",
+     "title": "Bus strikes kill 25 in Ukraine, hours ahead of holiday ceasefire discussion"
+    }
+   ]
+  },
+  {
+   "id": "b10cfa5f-58f2-4f0e-905d-c09828f170ec",
+   "world_changing": false,
+   "note": "A press-release outlet promoting a company's project.",
+   "articles": [
+    {
+     "outlet": "briefingwire.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T00:00:00Z",
+     "title": "Accelerating the Energy Transition, IMIP Develops Large-Scale Solar Power Plant in Southeast Asia"
+    }
+   ]
+  },
+  {
+   "id": "b2f3b9b9-7f37-48fa-9559-6949077c7ff6",
+   "world_changing": false,
+   "note": "An incremental model release plus a prediction; no structural change shown.",
+   "articles": [
+    {
+     "outlet": "bravenewcoin.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T09:33:00Z",
+     "title": "OpenAI Launches GPT-6.3 Astra as Bill Gates Warns of Weekly Cyberattacks by 2027"
+    }
+   ]
+  },
+  {
+   "id": "b42392e1-6856-45e1-a90d-4a9c77c35ea2",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Carney announced the agreement; it may be in principle rather than signed.",
+   "articles": [
+    {
+     "outlet": "torontosun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:45:00Z",
+     "title": "Canada, India agree to slash or eliminate most tariffs: Carney"
+    },
+    {
+     "outlet": "manilatimes.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:37:00Z",
+     "title": "Canada, India agree to slash or eliminate most tariffs — Carney"
+    },
+    {
+     "outlet": "rte.ie",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:23:00Z",
+     "title": "Canada, India agree to slash or eliminate most tariffs"
+    }
+   ]
+  },
+  {
+   "id": "b4fbf020-b863-412c-852d-835d61acfd9d",
+   "world_changing": false,
+   "note": "Local drought damage and fears for future seasons, with no measured shift.",
+   "articles": [
+    {
+     "outlet": "cbc.ca",
+     "tier": "TIER_1",
+     "published_at": "2026-12-12T13:00:00Z",
+     "title": "Drought kills off some Christmas trees in Interior B.C., raising fears for future seasons"
+    }
+   ]
+  },
+  {
+   "id": "b577acab-72e7-4892-a2ff-f6dd7771adbb",
+   "world_changing": false,
+   "note": "An assurance that prices stay unchanged; no new act is reported.",
+   "articles": [
+    {
+     "outlet": "english.republika.mk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:29:00Z",
+     "title": "Despite the global price spikes, energy prices in Macedonia will remain stabilized"
+    }
+   ]
+  },
+  {
+   "id": "b5e73d2c-1500-4b35-a754-5a4c0466d439",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "pragativadi.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:05:00Z",
+     "title": "Artificial Intelligence in Litigation: A New Era - Pragativadi I Latest Odisha News in English I Breaking News"
+    }
+   ]
+  },
+  {
+   "id": "b662551e-9fea-43fc-beea-618203976a8b",
+   "world_changing": false,
+   "note": "A state legal-aid authority's scheme of minor, routine scope.",
+   "articles": [
+    {
+     "outlet": "livelaw.in",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:30:00Z",
+     "title": "MPSLSA Releases Cyber Suraksha Scheme, 2026 On Human Rights Day"
+    }
+   ]
+  },
+  {
+   "id": "b6fa04c5-bc89-40d3-8cfa-52bff3aaccc8",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "kimt.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:30:00Z",
+     "title": "Court upholds Mason City man's conviction in pandemic fraud plot involving Cuban immigrants"
+    }
+   ]
+  },
+  {
+   "id": "b8b9b4cf-3f8f-4cee-a47e-c2e52e411e1f",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "heraldpalladium.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:00:00Z",
+     "title": "Trump's actions call for impeachment"
+    }
+   ]
+  },
+  {
+   "id": "bb2fe57d-e281-46bf-bcec-b9d2b454b483",
+   "world_changing": false,
+   "note": "An analysis of risks, not an act or a measured shift.",
+   "articles": [
+    {
+     "outlet": "chinanationalnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:00:00Z",
+     "title": "China's expanding economic retaliation toolkit raises risks for US supply chains: Report"
+    },
+    {
+     "outlet": "shanghaisun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:45:00Z",
+     "title": "China's expanding economic retaliation toolkit raises risks for US supply chains: Report"
+    },
+    {
+     "outlet": "shanghainews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:30:00Z",
+     "title": "China's expanding economic retaliation toolkit raises risks for US supply chains: Report"
+    },
+    {
+     "outlet": "heraldglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:30:00Z",
+     "title": "China's expanding economic retaliation toolkit raises risks for US supply chains: Report"
+    },
+    {
+     "outlet": "beijingbulletin.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:15:00Z",
+     "title": "China's expanding economic retaliation toolkit raises risks for US supply chains: Report"
+    },
+    {
+     "outlet": "indiagazette.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:30:00Z",
+     "title": "China's expanding economic retaliation toolkit raises risks for US supply chains: Report"
+    },
+    {
+     "outlet": "asiabulletin.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:15:00Z",
+     "title": "China's expanding economic retaliation toolkit raises risks for US supply chains: Report"
+    },
+    {
+     "outlet": "austinglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:30:00Z",
+     "title": "China's expanding economic retaliation toolkit raises risks for US supply chains: Report"
+    }
+   ]
+  },
+  {
+   "id": "bba0013b-6b07-4a2e-9768-89dacfb69cf0",
+   "world_changing": false,
+   "note": "A local devolution dispute; no change in governance is adopted.",
+   "articles": [
+    {
+     "outlet": "salisburyjournal.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T09:24:00Z",
+     "title": "Wessex mayor referendum ruled out as £460m warning is made"
+    }
+   ]
+  },
+  {
+   "id": "bbbc23c7-cf25-4de1-a875-59ff979f8ce0",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "thenews.com.pk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:27:00Z",
+     "title": "Airline data breaches expose passenger information in separate cyberattacks"
+    }
+   ]
+  },
+  {
+   "id": "bc449984-e293-4a15-ad5d-092074708820",
+   "world_changing": true,
+   "kind": "BINDING_COMMITMENT",
+   "note": "A government funding pledge, treated as money committed.",
+   "articles": [
+    {
+     "outlet": "digitaljournal.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:24:00Z",
+     "title": "Japan commits $260 million to accelerate pandemic vaccine development"
+    }
+   ]
+  },
+  {
+   "id": "bd9804aa-0203-4437-8d2e-3a4e4fe8f057",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "Reported as an agreed free trade deal; the formal signing may still be pending.",
+   "articles": [
+    {
+     "outlet": "aol.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:35:00Z",
+     "title": "Mark Carney beats Donald Trump to landmark free trade deal with India"
+    },
+    {
+     "outlet": "newsweek.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-12T21:58:00Z",
+     "title": "Mark Carney Beats Donald Trump to Landmark Free Trade Deal With India"
+    }
+   ]
+  },
+  {
+   "id": "c0e84b2d-f3df-461f-92da-a7a3967b5d34",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "en.apa.az",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:45:00Z",
+     "title": "Azerbaijan's Mission to NATO honors memory of National Leader Heydar Aliyev"
+    }
+   ]
+  },
+  {
+   "id": "c1e19b59-f637-44f4-badb-86587441ee50",
+   "world_changing": false,
+   "note": "Controversy over a single alert, with no lasting change reported.",
+   "articles": [
+    {
+     "outlet": "watfordobserver.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T10:14:00Z",
+     "title": "UK emergency alert over wildfires sparks Government backlash"
+    }
+   ]
+  },
+  {
+   "id": "c253ca5b-bfe6-4d4d-898a-7e5ea8947180",
+   "world_changing": false,
+   "note": "A routine interim appointment; the review is only planned.",
+   "articles": [
+    {
+     "outlet": "mywestnipissingnow.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T08:20:00Z",
+     "title": "B.C. appoints interim chair of Human Rights Tribunal as government plans review"
+    }
+   ]
+  },
+  {
+   "id": "c4f829a2-443d-4551-b2f9-c1a4fb77b2d2",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "malawi24.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:45:00Z",
+     "title": "Supply Chain Management Coordinator at World Vision International"
+    }
+   ]
+  },
+  {
+   "id": "c59c9d6a-13cb-4755-9c12-338d2f905485",
+   "world_changing": false,
+   "note": "A state election whose results are not yet reported.",
+   "articles": [
+    {
+     "outlet": "thestar.com.my",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:15:00Z",
+     "title": "Sarawak polls: GPS leaders gather at BCCK for election results"
+    }
+   ]
+  },
+  {
+   "id": "c5d2f7fa-9ee8-4383-96d6-61b6fc8cb6c2",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "radio.gov.pk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:45:00Z",
+     "title": "President, PM strongly condemn terrorist attack on anti-polio team in Bajaur"
+    }
+   ]
+  },
+  {
+   "id": "c76e8449-b2d1-4964-b67b-68d8aa64db90",
+   "world_changing": false,
+   "note": "A syndicated opinion column, though it describes a new response plan.",
+   "articles": [
+    {
+     "outlet": "cedarnews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T04:11:00Z",
+     "title": "The measles outbreak is getting a new plan — just not from the CDC"
+    },
+    {
+     "outlet": "timesleader.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:30:00Z",
+     "title": "Lisa Jarvis: The measles outbreak is getting a new plan — just not from the CDC"
+    },
+    {
+     "outlet": "dailyrecordnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:00:00Z",
+     "title": "GUEST VIEWPOINT: The measles outbreak is getting a new plan — just not from the CDC"
+    },
+    {
+     "outlet": "hawaiitribune-herald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T10:05:00Z",
+     "title": "The measles outbreak is getting a new plan — just not from the CDC"
+    },
+    {
+     "outlet": "citizensvoice.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T10:00:00Z",
+     "title": "Lisa Jarvis: The measles outbreak is getting a new plan — just not from the CDC"
+    }
+   ]
+  },
+  {
+   "id": "c901f909-e92a-485a-923f-6cafb4df2457",
+   "world_changing": false,
+   "note": "Concluding a round of talks is not concluding a trade deal.",
+   "articles": [
+    {
+     "outlet": "livemint.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:00:00Z",
+     "title": "India and Israel conclude third round of FTA talks: What are key negotiation hurdles and what could a trade deal unlock?"
+    },
+    {
+     "outlet": "onlineindiannews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T08:35:00Z",
+     "title": "India Israel FTA Talks: Latest Trade Deal Update 2026"
+    }
+   ]
+  },
+  {
+   "id": "c9eb27fd-aee3-48c5-a741-6b04fa4594b1",
+   "world_changing": false,
+   "note": "A reported row on a phone call, with no agreement or act.",
+   "articles": [
+    {
+     "outlet": "hindustantimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:49:00Z",
+     "title": "Trump raises voice at Zelensky in tense call after Putin ceasefire announcement, clashes over Ukraine war claims"
+    },
+    {
+     "outlet": "express.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:10:00Z",
+     "title": "Trump yells at Zelensky in explosive phone call as Ukraine peace talks in tatters | World | News"
+    },
+    {
+     "outlet": "aol.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:10:00Z",
+     "title": "Trump yells at Zelensky in explosive phone call as Ukraine peace talks in tatters"
+    }
+   ]
+  },
+  {
+   "id": "cb2c47a3-2001-4f91-a8d6-16ff1b9a53d1",
+   "world_changing": false,
+   "note": "A wave of attacks, but no measured trend or structural consequence is reported.",
+   "articles": [
+    {
+     "outlet": "smh.com.au",
+     "tier": "TIER_1",
+     "published_at": "2026-12-12T22:45:00Z",
+     "title": "Aussie retailers, government agencies battle cyberattacks"
+    },
+    {
+     "outlet": "brisbanetimes.com.au",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:00:00Z",
+     "title": "Aussie retailers, government agencies battle cyberattacks"
+    },
+    {
+     "outlet": "theage.com.au",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:30:00Z",
+     "title": "Aussie retailers, government agencies battle cyberattacks"
+    }
+   ]
+  },
+  {
+   "id": "cb6ee7da-dc3e-4d9f-90fe-3975897636c5",
+   "world_changing": false,
+   "note": "Investment-site commentary with no measured data.",
+   "articles": [
+    {
+     "outlet": "fool.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:08:00Z",
+     "title": "The Space Launch Deficit Is Getting Bad, and Satellite Customers Are Getting Desperate"
+    },
+    {
+     "outlet": "fool.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:08:00Z",
+     "title": "The Space Launch Deficit Is Getting Bad, and Satellite Customers Are Getting Desperate"
+    }
+   ]
+  },
+  {
+   "id": "cbe8933c-e7a4-4607-bc0b-d77f54147bc8",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "universitytimes.ie",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:15:00Z",
+     "title": "Former SU President László Molnárfi Added to Ukrainian Database Condemned by Human Rights Groups for Doxxing Journalists"
+    }
+   ]
+  },
+  {
+   "id": "cc82c562-0704-4df7-850e-ec4e5436edde",
+   "world_changing": false,
+   "note": "An update that an outbreak is easing reports no new change, though the record hints at a trend.",
+   "articles": [
+    {
+     "outlet": "cbs12.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:52:00Z",
+     "title": "Florida's record dengue outbreak slows: What it means for Palm Beach, Treasure Coast"
+    },
+    {
+     "outlet": "wgcu.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T06:11:00Z",
+     "title": "Florida's record dengue outbreak is easing, but the threat remains | WGCU News"
+    }
+   ]
+  },
+  {
+   "id": "ccd4c5c9-cc5d-4117-b049-1f07a818a8f3",
+   "world_changing": false,
+   "note": "A large project in an established buildout, so not a first or early instance, U-10's rule for local projects (labelers split; ruled by Claude Code).",
+   "articles": [
+    {
+     "outlet": "timesofindia.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:15:00Z",
+     "title": "DKS launches work on Rs 11,400-crore Greenko renewable energy project at Karlakatti village in Savadatti taluk in Karnataka"
+    }
+   ]
+  },
+  {
+   "id": "cd9fdcda-04d4-4842-a386-8cec028e1633",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "netnewsledger.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-11T11:22:00Z",
+     "title": "NetNewsLedger - A Practical Way to Make America's Power Grid More Reliable"
+    }
+   ]
+  },
+  {
+   "id": "cdf143a1-0fa0-4dca-8af1-4b5a0261776d",
+   "world_changing": false,
+   "note": "A planetary-science finding with no broad consequence for how people live.",
+   "articles": [
+    {
+     "outlet": "dailygalaxy.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:15:00Z",
+     "title": "Asteroid Ryugu Once Harbored Water That Could Have Helped Create The Building Blocks Of Life"
+    }
+   ]
+  },
+  {
+   "id": "cf0f6692-9281-4898-9343-d06ca4de44e8",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "articles": [
+    {
+     "outlet": "dailymirror.lk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T20:45:00Z",
+     "title": "Belgium's prime minister resigns after failed budget negotiations - International"
+    },
+    {
+     "outlet": "the-star.co.ke",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:15:00Z",
+     "title": "Belgium's prime minister resigns after failed budget negotiations"
+    },
+    {
+     "outlet": "ksl.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:00:00Z",
+     "title": "Belgium's prime minister resigns after failing to break budget deadlock"
+    },
+    {
+     "outlet": "wral.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:30:00Z",
+     "title": "Belgium's prime minister resigns after failing to break budget deadlock"
+    },
+    {
+     "outlet": "abcnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:15:00Z",
+     "title": "Belgium's prime minister resigns after failing to break budget deadlock"
+    },
+    {
+     "outlet": "thefrontierpost.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:45:00Z",
+     "title": "Belgium's prime minister resigns after failing to break budget deadlock"
+    },
+    {
+     "outlet": "isp.netscape.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:00:00Z",
+     "title": "Belgium's prime minister resigns after failing to break budget deadlock"
+    },
+    {
+     "outlet": "isp.netscape.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:00:00Z",
+     "title": "Belgium's prime minister resigns after failing to break budget deadlock"
+    }
+   ]
+  },
+  {
+   "id": "d110859b-8b1b-472d-aba5-5fcd3ed555ea",
+   "world_changing": false,
+   "note": "Flipped under U-11 by its point 1: the opinion clears a path, and the exclusion itself has not happened. Two blind labelers and Claude Code each reached this from the owner's words alone; the owner has not seen this row. The U-10 draft had passed it: A national DOJ act that enables census exclusion, though the exclusion itself is still to come.",
+   "articles": [
+    {
+     "outlet": "westhawaiitoday.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T10:05:00Z",
+     "title": "Trump's DOJ clears path to exclude migrants without legal status from US census"
+    }
+   ]
+  },
+  {
+   "id": "d151d52b-bef7-40ff-ade0-d2cba1e6514c",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "articles": [
+    {
+     "outlet": "barandbench.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:45:00Z",
+     "title": "President grants assent to Delimitation Act and Constitutional Amendment Act to raise Lok Sabha strength to 850"
+    }
+   ]
+  },
+  {
+   "id": "d24853b1-c24d-4eb9-9413-e13175a07720",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "postandcourier.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:15:00Z",
+     "title": "SC water regs need updating due to growth, data centers"
+    }
+   ]
+  },
+  {
+   "id": "d3606a6b-f9c9-4513-af98-e161e1d44469",
+   "world_changing": false,
+   "note": "The owner's review (U-11): not world-changing. \"All four are the stopgap bill that avoided the government shutdown\", which keeps things as they were. The U-10 draft had passed it as a national act: A stopgap funding law mostly keeps the status quo, but a signed national law passes by rule.",
+   "articles": [
+    {
+     "outlet": "gdnonline.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T04:30:00Z",
+     "title": "World News: Trump signs bill to avert government shutdown"
+    },
+    {
+     "outlet": "straitstimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T03:15:00Z",
+     "title": "Trump signs bill to avert US government shutdown"
+    },
+    {
+     "outlet": "koreaherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:15:00Z",
+     "title": "Trump signs bill to avert government shutdown"
+    },
+    {
+     "outlet": "japantoday.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:00:00Z",
+     "title": "Trump signs bill to avert government shutdown"
+    },
+    {
+     "outlet": "gdnonline.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:30:00Z",
+     "title": "World News: Trump signs bill to avert government shutdown"
+    },
+    {
+     "outlet": "theepochtimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:30:00Z",
+     "title": "Trump Signs Funding Bill to Avoid Government Shutdown"
+    },
+    {
+     "outlet": "kmbc.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:15:00Z",
+     "title": "Trump signs funding bill to avert government shutdown"
+    },
+    {
+     "outlet": "kcci.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:45:00Z",
+     "title": "Trump signs funding bill to avert government shutdown"
+    }
+   ]
+  },
+  {
+   "id": "d44d4d1d-eea7-4970-8b12-5f0bc9b34daa",
+   "world_changing": false,
+   "note": "One airline data breach is an incident with no lasting change reported.",
+   "articles": [
+    {
+     "outlet": "wlrfm.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T11:51:00Z",
+     "title": "Half a million Ryanair passengers hit by cyberattack — here's what may have been exposed"
+    }
+   ]
+  },
+  {
+   "id": "d731a3d5-de90-4308-a56b-e7cfc7366c6d",
+   "world_changing": false,
+   "note": "An optional small-town fee is too minor, and too familiar, to show a shift.",
+   "articles": [
+    {
+     "outlet": "stgeorgeutah.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:00:00Z",
+     "title": "Springdale to implement optional $4 renewable energy fee in 2027 as part of clean energy goals"
+    }
+   ]
+  },
+  {
+   "id": "d8671ee5-8825-4934-bec9-d980b629ded7",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:00:00Z",
+     "title": "AI cyberattacks on US infrastructure: One of tech's most powerful executives just put a 60-day clock on an AI attack on water, food or power. What that means for your home"
+    }
+   ]
+  },
+  {
+   "id": "da705f80-7ef0-4ee1-b40b-2d158694847e",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "progressive-charlestown.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:45:00Z",
+     "title": "Progressive Charlestown: What mRNA Cancer Vaccines Mean for the Future of Cancer Treatment"
+    }
+   ]
+  },
+  {
+   "id": "db7c7b3c-0ead-4e26-96b5-141fdd0e1a7d",
+   "world_changing": false,
+   "note": "A lawsuit filed, not a ruling.",
+   "articles": [
+    {
+     "outlet": "readwrite.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T10:48:00Z",
+     "title": "Polymarket US sues Utah, arguing its prediction market prices are free speech"
+    }
+   ]
+  },
+  {
+   "id": "dc6bbc25-2710-483d-b227-22931bc6e9f5",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "redstate.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:11:00Z",
+     "title": "The Glamorous Life? Rock Star's Wife Forced to Leap From Window With Baby During LA Home Invasion"
+    }
+   ]
+  },
+  {
+   "id": "dedeae97-f5a2-4687-be00-b7cc14d54991",
+   "world_changing": false,
+   "note": "A ceasefire proposal, not an agreed ceasefire.",
+   "articles": [
+    {
+     "outlet": "newstodaynet.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T07:50:00Z",
+     "title": "Trump-Putin talks yield holiday ceasefire proposal"
+    }
+   ]
+  },
+  {
+   "id": "e14ee481-863e-4a37-ae58-4634cdde2dfc",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "fool.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:06:00Z",
+     "title": "Prediction: This Artificial Intelligence (AI) Stock Will Beat Nvidia and AMD in 2027"
+    },
+    {
+     "outlet": "fool.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:06:00Z",
+     "title": "Prediction: This Artificial Intelligence (AI) Stock Will Beat Nvidia and AMD in 2027"
+    }
+   ]
+  },
+  {
+   "id": "e4c16345-c9ea-4248-aa98-78966bedc582",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "A federal agency cutting state data links changes how services run, though it may prove temporary.",
+   "articles": [
+    {
+     "outlet": "fox29.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:31:00Z",
+     "title": "Social Security Administration cuts some access for states amid cyberattacks"
+    }
+   ]
+  },
+  {
+   "id": "e51a952f-a9a0-402c-ad05-68b651a37cfb",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "zerohedge.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:20:00Z",
+     "title": "Trump Grew Irate In Phone Call With Zelensky, Who Pushed Back Over Holiday Ceasefire Length"
+    }
+   ]
+  },
+  {
+   "id": "e66bcad8-75bf-4461-bc5f-629e2aad7c69",
+   "world_changing": false,
+   "note": "Talks ahead of a deal, not the deal itself.",
+   "articles": [
+    {
+     "outlet": "thehindu.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:55:00Z",
+     "title": "PM Modi, Carney hold high-stakes talks in Canada; all eyes on trade deal"
+    }
+   ]
+  },
+  {
+   "id": "e774bf74-aebb-42d5-9008-fb8a1a5a9a67",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "timesofindia.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:45:00Z",
+     "title": "Wildfire destroys cardamom, pepper crops in five acres in Rajakumari"
+    }
+   ]
+  },
+  {
+   "id": "e7c129e5-0d50-4ac0-8d30-cc7d97e866c8",
+   "world_changing": false,
+   "note": "Analysis of an unresolved problem; the new trifecta is context.",
+   "articles": [
+    {
+     "outlet": "timesleader.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:45:00Z",
+     "title": "Funding public transit has bedeviled Pa. lawmakers; Can the new Democratic trifecta figure it out?"
+    },
+    {
+     "outlet": "statecollege.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T06:20:00Z",
+     "title": "Funding Public Transit Has Bedeviled Pa. Lawmakers. Can the New Democratic Trifecta Figure It Out?"
+    }
+   ]
+  },
+  {
+   "id": "e80818cd-8968-4906-a839-a62fd2b977ae",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "The owner's review (U-11): world-changing, a change now. \"Five states' payment systems going offline is the same kind of event as 049, where unemployment sites in seventeen states went offline\". The U-10 draft had rejected it: One attack's outage across five states, with no lasting change reported.",
+   "articles": [
+    {
+     "outlet": "redstate.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:20:00Z",
+     "title": "One Contractor, Five States: Cyberattack Knocks Government Payment Systems Offline"
+    }
+   ]
+  },
+  {
+   "id": "e8f480a4-8551-45a4-8529-f8c3b6dcb0a8",
+   "world_changing": false,
+   "note": "A warning about an ongoing crisis, not a new change.",
+   "articles": [
+    {
+     "outlet": "arabnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:44:00Z",
+     "title": "Arab News | UN warns Gaza flooding threatens displaced Palestinians amid Israeli aid restrictions"
+    }
+   ]
+  },
+  {
+   "id": "eae8f7e7-8446-40f8-bf73-df1908078acc",
+   "world_changing": false,
+   "note": "An advice explainer about an existing state law, not a report of a new act.",
+   "articles": [
+    {
+     "outlet": "apnewscorner.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T12:29:00Z",
+     "title": "Utah VPN Age Verification Law: Users Need to Know in 2026"
+    }
+   ]
+  },
+  {
+   "id": "ed0fe833-3d9c-4d0d-af8e-9c0fbbd54240",
+   "world_changing": false,
+   "note": "Urging talks, no agreement reached.",
+   "articles": [
+    {
+     "outlet": "gdnonline.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T04:30:00Z",
+     "title": "World News: Trump urges Zelenskiy to go to Moscow for peace talks"
+    },
+    {
+     "outlet": "gdnonline.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T04:30:00Z",
+     "title": "World News: Trump urges Zelenskiy to go to Moscow for peace talks"
+    },
+    {
+     "outlet": "japantoday.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:00:00Z",
+     "title": "Trump urges Zelenskyy to go to Moscow for peace talks, FT reports"
+    },
+    {
+     "outlet": "arabnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:33:00Z",
+     "title": "Arab News | Trump urges Zelensky to go to Moscow for peace talks, FT reports"
+    },
+    {
+     "outlet": "channelnewsasia.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:45:00Z",
+     "title": "Trump urges Zelenskyy to go to Moscow for peace talks, FT reports"
+    },
+    {
+     "outlet": "thefrontierpost.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:30:00Z",
+     "title": "Trump urges Zelenskiy to go to Moscow for peace talks, FT reports"
+    },
+    {
+     "outlet": "whbl.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:59:00Z",
+     "title": "Trump urges Zelenskiy to go to Moscow for peace talks, FT reports"
+    }
+   ]
+  },
+  {
+   "id": "ed6022b9-d04f-426f-adf7-a2c70f308965",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "orlandosentinel.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:13:00Z",
+     "title": "Severe storms and flooding threaten Central Florida"
+    },
+    {
+     "outlet": "wesh.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:00:00Z",
+     "title": "El Niño-driven storms could bring flooding to Central Florida"
+    }
+   ]
+  },
+  {
+   "id": "f0dd3822-7824-409f-925f-5c91adbcac16",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "tribune.com.pk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:15:00Z",
+     "title": "MQM-P stages rallies in Karachi in support of new provinces, calls them 'public referendum'"
+    }
+   ]
+  },
+  {
+   "id": "f1862592-370d-49f7-907c-ec2734a5ba6d",
+   "world_changing": false,
+   "note": "An official's comment; the headline does not show a ceasefire agreed.",
+   "articles": [
+    {
+     "outlet": "kyivpost.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:15:00Z",
+     "title": "US Ambassador to NATO Calls Holiday Ceasefire 'Good News' for Broader Deal"
+    }
+   ]
+  },
+  {
+   "id": "f298c55a-7fb5-4164-8267-c7445d4fa7f1",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "dailyrecordnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T13:00:00Z",
+     "title": "WHAT'S UP IN THE SKY: Leftovers from Asteroid 3200 Phaethon"
+    }
+   ]
+  },
+  {
+   "id": "f415eedf-aa02-44ec-ba87-26daa51e240b",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "jamaica-gleaner.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:49:00Z",
+     "title": "Human rights watchdog still in limbo as UN renews call for action"
+    }
+   ]
+  },
+  {
+   "id": "f4a0f36f-32a1-43a7-8f1d-1d3c15b555ce",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "fool.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:15:00Z",
+     "title": "NVIDIA vs. Taiwan Semiconductor Manufacturing: Which Artificial Intelligence Stock Is a Better Buy for 2027?"
+    },
+    {
+     "outlet": "fool.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T21:15:00Z",
+     "title": "NVIDIA vs. Taiwan Semiconductor Manufacturing: Which Artificial Intelligence Stock Is a Better Buy for 2027?"
+    }
+   ]
+  },
+  {
+   "id": "f594bf4f-c127-4679-85e8-7f243c1bf15c",
+   "world_changing": false,
+   "note": "A minister's target for the deal is an aspiration, not new terms.",
+   "articles": [
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T01:45:00Z",
+     "title": "India-Canada trade deal: 70 billion Canadian dollars only our first benchmark, says Piyush Goyal"
+    }
+   ]
+  },
+  {
+   "id": "f89b051f-6c5c-4952-b7eb-1393783c3ee5",
+   "world_changing": false,
+   "note": "Arrests in one fraud case are routine enforcement despite the AI angle.",
+   "articles": [
+    {
+     "outlet": "nyoooz.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T04:00:00Z",
+     "title": "CBI arrests three in probe into AI-assisted fintech cyberattack"
+    },
+    {
+     "outlet": "tribuneindia.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T19:30:00Z",
+     "title": "CBI conducts raids across 9 states in AI-enabled cyberattack case, arrests 3"
+    },
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:15:00Z",
+     "title": "CBI arrests 3 in AI-enabled cyberattack on fintech firm; searches across 9 states"
+    },
+    {
+     "outlet": "dailypioneer.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:30:00Z",
+     "title": "CBI Cracks ₹26 Crore AI-Enabled Cyberattack Case: Arrests Three, Searches Nine States"
+    }
+   ]
+  },
+  {
+   "id": "f9026bd0-4a7e-4997-a88d-60be978d3afb",
+   "world_changing": false,
+   "note": "The news is Egypt's appeal; the Israeli election appears only as context.",
+   "articles": [
+    {
+     "outlet": "middleeaststar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:30:00Z",
+     "title": "Egypt President El-Sisi urges Gaza ceasefire, reconstruction after Eisenkot's election as Israeli PM"
+    },
+    {
+     "outlet": "israelherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T18:15:00Z",
+     "title": "Egypt President El-Sisi urges Gaza ceasefire, reconstruction after Eisenkot's election as Israeli PM"
+    },
+    {
+     "outlet": "greekherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:45:00Z",
+     "title": "Egypt President El-Sisi urges Gaza ceasefire, reconstruction after Eisenkot's election as Israeli PM"
+    },
+    {
+     "outlet": "iranherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:00:00Z",
+     "title": "Egypt President El-Sisi urges Gaza ceasefire, reconstruction after Eisenkot's election as Israeli PM"
+    },
+    {
+     "outlet": "bignewsnetwork.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:15:00Z",
+     "title": "Egypt President El-Sisi urges Gaza ceasefire, reconstruction after Eisenkot's election as Israeli PM"
+    },
+    {
+     "outlet": "news.webindia123.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:00:00Z",
+     "title": "Egypt President El-Sisi urges Gaza ceasefire, reconstruction after Eisenkot's election as Israeli PM"
+    },
+    {
+     "outlet": "arabherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:45:00Z",
+     "title": "Egypt President El-Sisi urges Gaza ceasefire, reconstruction after Eisenkot's election as Israeli PM"
+    }
+   ]
+  },
+  {
+   "id": "f9bb7307-da20-4a37-9c0e-c233eadda58f",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "wnypapers.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T00:00:00Z",
+     "title": "Erie County Department of Health confirms two new measles cases"
+    }
+   ]
+  },
+  {
+   "id": "f9c497d4-9290-4e49-8a92-b6a23098fcc9",
+   "world_changing": false,
+   "note": "A damages order in one case, without broad legal effect.",
+   "articles": [
+    {
+     "outlet": "cinaradio.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:01:00Z",
+     "title": "2 Washington residents ordered to pay around $3.5M for sparking 2023 wildfire that spread to B.C.'s Okanagan"
+    },
+    {
+     "outlet": "cbc.ca",
+     "tier": "TIER_1",
+     "published_at": "2026-12-12T17:01:00Z",
+     "title": "2 Washington residents ordered to pay around $3.5M for sparking 2023 wildfire that spread to B.C.'s Okanagan"
+    }
+   ]
+  },
+  {
+   "id": "fa85fc94-0e15-4d77-8084-94c8d0e53ddd",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "manilatimes.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:05:00Z",
+     "title": "Fed policymakers worry about inflation path"
+    }
+   ]
+  },
+  {
+   "id": "fba7d583-8aec-4f85-b66b-474a2beaf731",
+   "world_changing": false,
+   "note": "A court challenge filed, not a ruling.",
+   "articles": [
+    {
+     "outlet": "timeslive.co.za",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:00:00Z",
+     "title": "AfriForum asks court to set aside new Joburg water tariffs"
+    }
+   ]
+  },
+  {
+   "id": "fbfe6ae2-4824-4a55-a691-ff5c17b9ee74",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "econotimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:04:00Z",
+     "title": "Richmond Fed's Barkin Warns U.S. Inflation May Rebound in Early 2027"
+    }
+   ]
+  },
+  {
+   "id": "fd4e4904-98f2-41f0-9d6b-bd096d080470",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "articles": [
+    {
+     "outlet": "gulfnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T04:30:00Z",
+     "title": "Canada and India Strike Historic Deal to Slash Tariffs on 95% of Trade"
+    },
+    {
+     "outlet": "business-standard.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T03:00:00Z",
+     "title": "India, Canada conclude trade deal talks, Ottawa to cut tariffs on 98% lines"
+    },
+    {
+     "outlet": "irishexaminer.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:00:00Z",
+     "title": "Canada and India conclude talks to cut or eliminate tariffs on 95% of trade"
+    },
+    {
+     "outlet": "cedarnews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T23:02:00Z",
+     "title": "Canada and India conclude talks to cut or eliminate tariffs on 95% of trade"
+    },
+    {
+     "outlet": "thewestmorlandgazette.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:31:00Z",
+     "title": "Canada and India conclude talks to cut or eliminate tariffs on 95% of trade"
+    },
+    {
+     "outlet": "echo-news.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:31:00Z",
+     "title": "Canada and India conclude talks to cut or eliminate tariffs on 95% of trade"
+    },
+    {
+     "outlet": "wiltsglosstandard.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:31:00Z",
+     "title": "Canada and India conclude talks to cut or eliminate tariffs on 95% of trade"
+    },
+    {
+     "outlet": "clydebankpost.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T22:31:00Z",
+     "title": "Canada and India conclude talks to cut or eliminate tariffs on 95% of trade"
+    }
+   ]
+  },
+  {
+   "id": "fd66611f-2559-45b7-a23c-8dbe3815da1a",
+   "world_changing": false,
+   "note": "Airline data breaches are incidents with no lasting change reported.",
+   "articles": [
+    {
+     "outlet": "azernews.az",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:15:00Z",
+     "title": "Cyberattacks expose personal data of more than 575,000 passengers at European airlines"
+    }
+   ]
+  },
+  {
+   "id": "fd8bcbb5-5dd0-4e8a-806a-a64fa5a3596b",
+   "world_changing": false,
+   "note": "Analysis of one stalled project is interpretation, not a measured shift.",
+   "articles": [
+    {
+     "outlet": "fortune.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-12T10:00:00Z",
+     "title": "Nscale's Anthropic data center stall exposes the weakest link in Nvidia's AI financing empire"
+    }
+   ]
+  },
+  {
+   "id": "fdb1fafe-81e5-43a0-8002-4125efc40300",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "spencerdailyreporter.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T16:15:00Z",
+     "title": "What the science says about flooding in the Iowa Great Lakes watershed in 2024"
+    }
+   ]
+  },
+  {
+   "id": "fe76dd41-36e9-4c0b-8dcb-c5acfde8c8ef",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "note": "A federal agency cutting state data links changes how services run, though it may prove temporary.",
+   "articles": [
+    {
+     "outlet": "nypost.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-13T01:00:00Z",
+     "title": "SSA cuts off some computer connections from states amid cyberattacks"
+    }
+   ]
+  },
+  {
+   "id": "ff444274-7e81-41b5-b14f-a78480463313",
+   "world_changing": false,
+   "note": "A local celebration; the new Florida law is only mentioned in passing.",
+   "articles": [
+    {
+     "outlet": "news.wfsu.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T17:34:00Z",
+     "title": "Tallahassee celebrates the Universal Declaration of Human Rights, recognized by the U.S. and 47 other countries, even as a new Florida law raises concerns"
+    }
+   ]
+  },
+  {
+   "id": "ff9e4af1-9fe6-4cef-ba20-5ecc2df16d87",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "hawkesburygazette.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T15:45:00Z",
+     "title": "Slater and Gordon weighs class action over Woolworths data breach"
+    }
+   ]
+  },
+  {
+   "id": "ffdf276b-156b-41a7-82a2-d13408568b01",
+   "world_changing": false,
+   "articles": [
+    {
+     "outlet": "ianslive.in",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T03:45:00Z",
+     "title": "India, US closest ever to trade deal, says Gor"
+    },
+    {
+     "outlet": "prokerala.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-13T02:30:00Z",
+     "title": "India, US closest ever to trade deal, says Gor"
+    }
+   ]
+  },
+  {
+   "id": "fffb1e82-3cda-4f85-bde5-136fda13c6cd",
+   "world_changing": false,
+   "note": "One company's share slide is a market move, not a structural change.",
+   "articles": [
+    {
+     "outlet": "inforum.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-12T14:30:00Z",
+     "title": "Stock for Applied Digital, the data center company expanding in North Dakota, dropped nearly 75% in 6 months"
+    }
+   ]
+  }
+ ]
+}

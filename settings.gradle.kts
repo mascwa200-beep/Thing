@@ -53,6 +53,11 @@ include(":nutrition")
 // makes no network request at all.
 include(":sky")
 
+// The World State backend (docs/world-state/PLAN.md): a command-line application run by the
+// `world-state` workflow, not by any app. Nothing depends on it, so `android-build.yml` ignores its
+// directory; registering it here is a one-time change that every app build re-verifies.
+include(":worldstate-engine")
+
 // Windows desktop companion (Kotlin/JVM + Compose Multiplatform) — a structurally separate module, no
 // dependency on :app/:core:* on this first pass (see desktop/build.gradle.kts), so it never touches the
 // Android build's plugin/SDK requirements.

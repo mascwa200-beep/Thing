@@ -74,7 +74,7 @@ class DeviceSpeechRecognizer(context: Context) {
                 if (done) return
                 done = true
                 val text = topResult(results).orEmpty()
-                Log.i(TAG, "on-device result: \"$text\"")
+                Log.i(TAG, "on-device result (${text.length} characters; the words are not logged)")
                 cleanup()
                 if (text.isBlank()) listener.onTimeout() else listener.onFinal(text)
             }

@@ -1,0 +1,1447 @@
+{
+ "part": "Engine: Ch9 pipeline, Ch10 taxonomy, Ch11 forecast engine, Ch13 schema, Ch14 prompts, App D seed futures",
+ "summary": "I read all six ranges in full: Ch9 (2914-3245), Ch10 (3246-3488), Ch11 (3489-4034), Ch13 (4398-4984), Ch14 (4985-5551) and App D (7467-7559). They define 122 requirement IDs: PIP x30 (PIP-09, 13, 14, 19, 23, 24 and 26-29 are not defined), TAX x17, ENG-01..60, DAT-01..20 and LLM-01..15. App D defines no IDs. It only references FUT-29, FUT-05 and ENG-37.\n\nThe spec assumes a Postgres+pgvector backend that runs all the time. It calls the Anthropic API directly and depends on Message Batches, prompt caching and output_config json_schema. Its cost estimate is about US$6.26 a day (about $190 a month). The rules are multi-user (accounts, calls, community, push devices).\n\nPulse has none of these. It has no server and calls OpenRouter from the phone with the owner's key, stored encrypted at rest by SecretCrypto in the settings blob. No code uses structured output; NewsAnalysisEngine reads its answer back line by line. There is no record of LLM cost. The news feed comes from Google News RSS (whose links Readability documents as unreadable), plus NewsAPI with a key and Hacker News. None of the spec's sources (GDELT, Guardian, Bluesky, Wikimedia, FRED client, Hiring Lab, Polymarket, Kalshi, Manifold, Metaculus) are called today. A FRED key field exists in settings, but nothing uses it.\n\nWhat can be reused:\n- HttpClient (getTextCapped), DiskCache and the Semaphore + backoff patterns from MarketsRepository and WorldBankClient.\n- Readability and ReaderRepository for main-text extraction, which needs a robots.txt check added.\n- LexicalEmbedder (256-dim, lexical) and MemoryStream.cosine for similarity. The 0.82/0.75/0.85 thresholds were chosen for a semantic 384-dim model, so they need re-calibrating.\n- StoryLedger.identity as a dedup pre-key; FeedDate for parsing dates.\n- CloudInferenceEngine as the transport, after adding a non-streaming JSON-schema call that also reads token usage.\n- Room in core/database. Today's only DB uses fallbackToDestructiveMigration, so a new WorldState DB with real migrations is needed.\n- WorkManager (minimum 15 minutes) for scheduling.\n\nThe engine maths (log-odds update, daily cap, hazard decay, pooling, 20k-sample simulation, fog, Brier) is pure and belongs in :core:telemetry with unit tests. Expected values are in key_rules.",
+ "requirements": [
+  {
+   "id": "PIP-01",
+   "level": "MUST",
+   "gist": "Ingestion per 9.2 every 15 minutes with throttling and backoff",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "PIP-02",
+   "level": "MUST",
+   "gist": "Query sets per world system and per active storyline live in configuration",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "PIP-03",
+   "level": "MUST",
+   "gist": "Every article normalized to a source_article with a license class",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "PIP-04",
+   "level": "MUST",
+   "gist": "URL canonicalization per 9.3 step 1",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "PIP-05",
+   "level": "MUST",
+   "gist": "SimHash copy detection; copies count as one source",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "PIP-06",
+   "level": "MUST",
+   "gist": "Event clustering: similarity, window, shared-entity rules; model tie-break in gray band",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "PIP-07",
+   "level": "MUST",
+   "gist": "Developing stories attach within 7 days and re-write on material change",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "PIP-08",
+   "level": "MUST",
+   "gist": "Independence defined per 9.3 step 5",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "PIP-10",
+   "level": "MUST",
+   "gist": "Gate runs on every new cluster with the 9.5 rubric",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-11",
+   "level": "MUST",
+   "gist": "Gate pass rate charted; alert outside 5-20% for 3 consecutive days",
+   "layer": "both",
+   "phase": 2
+  },
+  {
+   "id": "PIP-12",
+   "level": "MUST",
+   "gist": "Opinion and editorial content never used as a source of fact",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-15",
+   "level": "MUST",
+   "gist": "Source text fetched only where licensed or permitted by robots.txt and terms",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-16",
+   "level": "MUST",
+   "gist": "At most 3 articles and 6,000 words each per story",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-17",
+   "level": "MUST",
+   "gist": "Fetched text deleted after 72 hours",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-18",
+   "level": "MUST",
+   "gist": "No-source-text stories flagged; omit key figures not present in lead",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-20",
+   "level": "MUST",
+   "gist": "Owner maintains tier list; unknown domains default to Tier 3",
+   "layer": "both",
+   "phase": 2
+  },
+  {
+   "id": "PIP-21",
+   "level": "MUST",
+   "gist": "Publish, Unconfirmed and Hold outcomes follow 9.4",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-22",
+   "level": "MUST",
+   "gist": "TURNING_POINT/TECTONIC need two independent sources including one Tier 1 or primary",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-25",
+   "level": "MUST",
+   "gist": "Classify and write use Chapter 14 schemas with static context cached",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-30",
+   "level": "MUST",
+   "gist": "Every generated story passes schema, length, forbidden-word checks before publishing",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-31",
+   "level": "MUST",
+   "gist": "Numeric grounding per 9.8",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-32",
+   "level": "MUST",
+   "gist": "Entity grounding per 9.8",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-33",
+   "level": "MUST",
+   "gist": "One retry with failures listed; second failure HOLDs the story",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-34",
+   "level": "MUST",
+   "gist": "Held stories shown in owner console with failure reasons, sources and draft",
+   "layer": "both",
+   "phase": 2
+  },
+  {
+   "id": "PIP-35",
+   "level": "MUST",
+   "gist": "Publishing computes ticker base score and enqueues linking",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-36",
+   "level": "MUST",
+   "gist": "Board edges carry type, confidence, justification and source",
+   "layer": "backend",
+   "phase": 5
+  },
+  {
+   "id": "PIP-37",
+   "level": "MUST",
+   "gist": "Node evidence computed for top 12 candidate nodes per story",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "PIP-38",
+   "level": "MUST",
+   "gist": "Urgent path processes likely TECTONIC stories synchronously",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "PIP-39",
+   "level": "MUST",
+   "gist": "Budget alert and stop thresholds with 9.11 degradation order",
+   "layer": "ops",
+   "phase": 2
+  },
+  {
+   "id": "PIP-40",
+   "level": "MUST",
+   "gist": "Every pipeline stage records counts, timings, failures and cost per run",
+   "layer": "ops",
+   "phase": 1
+  },
+  {
+   "id": "TAX-01",
+   "level": "MUST",
+   "gist": "Stories categorized by plot role, world system, magnitude and futures fed",
+   "layer": "both",
+   "phase": 2
+  },
+  {
+   "id": "TAX-02",
+   "level": "MUST",
+   "gist": "Seven plot roles and stored values exactly as 10.1",
+   "layer": "both",
+   "phase": 2
+  },
+  {
+   "id": "TAX-03",
+   "level": "MUST",
+   "gist": "One primary role and at most one secondary role per story",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "TAX-04",
+   "level": "MUST",
+   "gist": "FALLOUT and REVERSAL stories link to the story they follow or undo",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "TAX-05",
+   "level": "MUST",
+   "gist": "TURNING_POINT tags always start PROVISIONAL",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "TAX-06",
+   "level": "MUST",
+   "gist": "Role icons use platform system icon set, not game or film icons",
+   "layer": "client",
+   "phase": 3
+  },
+  {
+   "id": "TAX-10",
+   "level": "MUST",
+   "gist": "Ten world systems and stored values exactly as 10.2",
+   "layer": "both",
+   "phase": 2
+  },
+  {
+   "id": "TAX-11",
+   "level": "MUST",
+   "gist": "One primary system and at most two secondary systems",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "TAX-15",
+   "level": "MUST",
+   "gist": "Magnitude uses three-dimension rubric and class rules of 10.3",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "TAX-16",
+   "level": "MUST",
+   "gist": "TECTONIC requires breadth>=2 and durability>=2 as well as M>=7",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "TAX-17",
+   "level": "MUST",
+   "gist": "Velocity stored separately, shown as text on story screen only",
+   "layer": "client",
+   "phase": 4
+  },
+  {
+   "id": "TAX-20",
+   "level": "MUST",
+   "gist": "Groups, player kinds, places, sectors use 10.4 vocabularies",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "TAX-21",
+   "level": "MUST",
+   "gist": "Private individuals never become power players",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "TAX-22",
+   "level": "MUST",
+   "gist": "Places use ISO 3166 codes",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "TAX-25",
+   "level": "MUST",
+   "gist": "Story-node links store relevance, direction, allowed LR consistent with direction",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "TAX-26",
+   "level": "MUST",
+   "gist": "Feeds defined as in 10.5",
+   "layer": "both",
+   "phase": 6
+  },
+  {
+   "id": "TAX-30",
+   "level": "MUST",
+   "gist": "Vocabulary changes versioned; existing tags keep their assigned version",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "ENG-01",
+   "level": "MUST",
+   "gist": "Algorithm generates futures and odds from history and online reaction, honestly",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-02",
+   "level": "MUST",
+   "gist": "Futures, nodes and dependencies follow 11.2",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-03",
+   "level": "MUST",
+   "gist": "Dependencies are REQUIRES, EXCLUDES or ENABLES with 11.2 effects",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-04",
+   "level": "MUST",
+   "gist": "Dependency graph acyclic; violations block activation",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-05",
+   "level": "MUST",
+   "gist": "REQUIRES parent's deadline not later than its child's",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-06",
+   "level": "MUST",
+   "gist": "Every node passes 11.2 quality rules before activation",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-07",
+   "level": "MUST",
+   "gist": "No node on deaths, violence, casualties, individual health, electoral outcomes",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-08",
+   "level": "MUST",
+   "gist": "Node statements at most 120 characters",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-09",
+   "level": "MUST",
+   "gist": "Nodes store type, timing model, scheduled date for SCHEDULED",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-10",
+   "level": "MUST",
+   "gist": "Signals classified with 11.3 weights and caps, from configuration",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-11",
+   "level": "MUST",
+   "gist": "Engine stores conditional probability and log-odds per pending node",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-12",
+   "level": "MUST",
+   "gist": "Priors: anchors, then model base rates with reasoning, then type defaults; clamp [0.03,0.97]",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-13",
+   "level": "MUST",
+   "gist": "Model-estimated priors labeled as such in node sheet",
+   "layer": "client",
+   "phase": 6
+  },
+  {
+   "id": "ENG-14",
+   "level": "MUST",
+   "gist": "Evidence updates follow 11.4(c), LRs from allowed set only",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-15",
+   "level": "MUST",
+   "gist": "One evidence record per story per node; repeats get LR=1",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-16",
+   "level": "MUST",
+   "gist": "Daily cap +-1.2 log-odds per node with carry-over, excluding primary/resolution",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-17",
+   "level": "MUST",
+   "gist": "HAZARD nodes decay daily by 11.4(e) formula",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-18",
+   "level": "MUST",
+   "gist": "SCHEDULED nodes never decay; trigger resolution check after scheduled date",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-19",
+   "level": "MUST",
+   "gist": "Anchors pooled in log-odds with alpha by criteria match per 11.4(f)",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "ENG-20",
+   "level": "MUST",
+   "gist": "LOOSE and unmatched anchors shown for reference, never pooled",
+   "layer": "both",
+   "phase": 8
+  },
+  {
+   "id": "ENG-21",
+   "level": "MUST",
+   "gist": "Engine's unpooled estimate stored alongside displayed one",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "ENG-22",
+   "level": "MUST",
+   "gist": "Isotonic calibration activates at 200 resolved nodes, refits monthly",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "ENG-23",
+   "level": "MUST",
+   "gist": "Overall/arrival odds from 20,000-sample simulation, fixed seeds per future and version",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-24",
+   "level": "MUST",
+   "gist": "EXCLUDES groups one categorical draw; probabilities never sum above 0.98",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-25",
+   "level": "MUST",
+   "gist": "Readouts computed exactly as 11.4(i) and Chapter 5.5",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-26",
+   "level": "MUST",
+   "gist": "Movements under 1 point not displayed as movement",
+   "layer": "both",
+   "phase": 6
+  },
+  {
+   "id": "ENG-27",
+   "level": "MUST",
+   "gist": "Every probability change writes snapshot with reason and engine version",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-28",
+   "level": "MUST",
+   "gist": "Every recompute writes future snapshots",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-29",
+   "level": "MUST",
+   "gist": "Reader calls and displayed odds never engine inputs",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-30",
+   "level": "MUST",
+   "gist": "All 11.3-11.6 constants in configuration, versioned by engine.version",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-31",
+   "level": "MUST",
+   "gist": "Online reaction from Bluesky Jetstream aggregates; X only with owner approval",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "ENG-32",
+   "level": "MUST",
+   "gist": "Online reaction moves only reaction/adoption/backlash nodes, weight 0.25 cap 0.2",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "ENG-33",
+   "level": "MUST",
+   "gist": "Coordination heuristics run on every storyline-day of aggregates",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "ENG-34",
+   "level": "MUST",
+   "gist": "Flagged aggregates weight 0, noted in node's evidence list",
+   "layer": "both",
+   "phase": 8
+  },
+  {
+   "id": "ENG-35",
+   "level": "MUST",
+   "gist": "Label is 'online reaction on Bluesky', never 'public opinion'",
+   "layer": "client",
+   "phase": 8
+  },
+  {
+   "id": "ENG-36",
+   "level": "MUST",
+   "gist": "No individual post or handle displayed; raw text deleted within 24 hours",
+   "layer": "both",
+   "phase": 8
+  },
+  {
+   "id": "ENG-37",
+   "level": "MUST",
+   "gist": "Fog applies under 11.6 three conditions, from configuration",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-38",
+   "level": "MUST",
+   "gist": "Fogged nodes display no numbers and cannot be called",
+   "layer": "client",
+   "phase": 6
+  },
+  {
+   "id": "ENG-39",
+   "level": "MUST",
+   "gist": "Arrival odds hidden when fog on most probable arrival path",
+   "layer": "both",
+   "phase": 6
+  },
+  {
+   "id": "ENG-40",
+   "level": "MUST",
+   "gist": "Fog lifts automatically when conditions stop holding",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-41",
+   "level": "MUST",
+   "gist": "Resolution checks run on the 11.7 triggers",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "ENG-42",
+   "level": "MUST",
+   "gist": "HAPPENED and LOCKED verdicts meet 11.7 evidence rules",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "ENG-43",
+   "level": "MUST",
+   "gist": "Verdicts failing auto-apply become AMBIGUOUS and enter owner queue",
+   "layer": "both",
+   "phase": 7
+  },
+  {
+   "id": "ENG-44",
+   "level": "MUST",
+   "gist": "Owner reversions recorded and trigger score recomputation",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "ENG-45",
+   "level": "MUST",
+   "gist": "Algorithm's scorecard visible to every reader",
+   "layer": "client",
+   "phase": 7
+  },
+  {
+   "id": "ENG-46",
+   "level": "MUST",
+   "gist": "Brier time-averaged over open days using end-of-day displayed probabilities",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "ENG-47",
+   "level": "MUST",
+   "gist": "Scorecard states lower is better and 50% guessing scores 0.25",
+   "layer": "client",
+   "phase": 7
+  },
+  {
+   "id": "ENG-48",
+   "level": "MUST",
+   "gist": "Skill over priors computed and displayed",
+   "layer": "both",
+   "phase": 7
+  },
+  {
+   "id": "ENG-49",
+   "level": "MUST",
+   "gist": "Calibration chart from 30 resolved nodes, with counts per bin",
+   "layer": "client",
+   "phase": 7
+  },
+  {
+   "id": "ENG-50",
+   "level": "MUST",
+   "gist": "Best calls and worst misses: five each with explanations",
+   "layer": "both",
+   "phase": 7
+  },
+  {
+   "id": "ENG-51",
+   "level": "SHOULD",
+   "gist": "Market comparison appears from 10 anchored resolved nodes",
+   "layer": "client",
+   "phase": 8
+  },
+  {
+   "id": "ENG-52",
+   "level": "MUST",
+   "gist": "Scorecard recomputes daily and after any resolution or reversion",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "ENG-53",
+   "level": "MUST",
+   "gist": "Futures proposals run weekly with 11.9 inputs and outputs",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-54",
+   "level": "MUST",
+   "gist": "At most 2 new futures and 10 new nodes proposed per week",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-55",
+   "level": "MUST",
+   "gist": "Duplicate proposals (similarity>=0.85) rejected or offered as 'Returned as'",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-56",
+   "level": "MUST",
+   "gist": "Active set keeps >=25% HOPEFUL and <=50% DARK futures",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-57",
+   "level": "MUST",
+   "gist": "Future and storyline names plain descriptive phrases; no invented words",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-58",
+   "level": "MUST",
+   "gist": "At most 12 active futures; 180 days without evidence become DORMANT",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ENG-59",
+   "level": "MUST",
+   "gist": "Version 1 proposals require owner approval before readers see them",
+   "layer": "both",
+   "phase": 6
+  },
+  {
+   "id": "ENG-60",
+   "level": "MUST",
+   "gist": "Every future records generator version, model ID and prompt version",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "DAT-01",
+   "level": "MUST",
+   "gist": "Source articles, stories and links stored per 13.2",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "DAT-02",
+   "level": "MUST",
+   "gist": "Enumerations match 13.2 exactly and Chapter 10 taxonomy",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "DAT-03",
+   "level": "MUST",
+   "gist": "Stories store model IDs and prompt versions used",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "DAT-04",
+   "level": "MUST",
+   "gist": "Story status changes (CORRECTED, RETRACTED) never delete rows",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "DAT-05",
+   "level": "MUST",
+   "gist": "Every tag change writes a tag_event",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "DAT-06",
+   "level": "MUST",
+   "gist": "Review tasks stored and swept hourly",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "DAT-07",
+   "level": "MUST",
+   "gist": "Codex entries keep every version",
+   "layer": "backend",
+   "phase": 4
+  },
+  {
+   "id": "DAT-08",
+   "level": "MUST",
+   "gist": "Board edges reference their source where one exists",
+   "layer": "backend",
+   "phase": 5
+  },
+  {
+   "id": "DAT-09",
+   "level": "MUST",
+   "gist": "Nodes store 13.2 fields with length and range checks",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "DAT-10",
+   "level": "MUST",
+   "gist": "EXCLUDES relationships stored as exclusive groups",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "DAT-11",
+   "level": "MUST",
+   "gist": "Every probability change writes a probability_snapshot",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "DAT-12",
+   "level": "MUST",
+   "gist": "Every recompute writes future_snapshot with triggering event",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "DAT-13",
+   "level": "MUST",
+   "gist": "Evidence unique per node and story; withdrawn keeps row with withdrawn_at",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "DAT-14",
+   "level": "MUST",
+   "gist": "What-ifs keep every version with actor",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "DAT-15",
+   "level": "MUST",
+   "gist": "Calls keep every version; current call has superseded_at null",
+   "layer": "backend",
+   "phase": 9
+  },
+  {
+   "id": "DAT-16",
+   "level": "MUST",
+   "gist": "Account deletion removes calls and stances, excludes them from aggregates",
+   "layer": "backend",
+   "phase": 9
+  },
+  {
+   "id": "DAT-17",
+   "level": "MUST",
+   "gist": "Configuration stored with who changed it and when",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "DAT-18",
+   "level": "MUST",
+   "gist": "Retention follows Chapter 12.7",
+   "layer": "ops",
+   "phase": 11
+  },
+  {
+   "id": "DAT-19",
+   "level": "SHOULD",
+   "gist": "Read-heavy payloads (ticker, trees) materialized by jobs, not per request",
+   "layer": "backend",
+   "phase": 3
+  },
+  {
+   "id": "DAT-20",
+   "level": "MUST",
+   "gist": "No table stores a reader's profile or call notes",
+   "layer": "backend",
+   "phase": 9
+  },
+  {
+   "id": "LLM-01",
+   "level": "MUST",
+   "gist": "Model assignments follow 14.1, model IDs in configuration",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "LLM-02",
+   "level": "MUST",
+   "gist": "Batch processing for every call not urgent path or resolution",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "LLM-03",
+   "level": "MUST",
+   "gist": "House rules and other static context are cached prefixes",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "LLM-04",
+   "level": "MUST",
+   "gist": "Every call uses structured outputs with Chapter 14 types",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "LLM-05",
+   "level": "MUST",
+   "gist": "Every output validated in code per 14.13",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "LLM-06",
+   "level": "MUST",
+   "gist": "Model-returned IDs must appear in the candidates given",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "LLM-07",
+   "level": "MUST",
+   "gist": "Direction and likelihood ratio agree as in 14.6",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "LLM-08",
+   "level": "MUST",
+   "gist": "Retry once with errors, then apply 14.13 fallback",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "LLM-09",
+   "level": "MUST",
+   "gist": "Prompts versioned; outputs record model ID and prompt version",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "LLM-10",
+   "level": "MUST",
+   "gist": "Prompt changes re-run their golden set before deployment",
+   "layer": "ops",
+   "phase": 2
+  },
+  {
+   "id": "LLM-11",
+   "level": "MUST",
+   "gist": "No call receives reader profile data or call notes",
+   "layer": "backend",
+   "phase": 9
+  },
+  {
+   "id": "LLM-12",
+   "level": "MUST",
+   "gist": "Sensitive subjects never sent to the what-if prompt",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "LLM-13",
+   "level": "MUST",
+   "gist": "Analogue URLs validated before display",
+   "layer": "backend",
+   "phase": 4
+  },
+  {
+   "id": "LLM-14",
+   "level": "MUST",
+   "gist": "Model usage and cost recorded per job run",
+   "layer": "ops",
+   "phase": 2
+  },
+  {
+   "id": "LLM-15",
+   "level": "SHOULD",
+   "gist": "Evaluate claude-fable-5-2 for proposals only if Opus 5.5 fails golden set",
+   "layer": "ops",
+   "phase": 6
+  }
+ ],
+ "key_rules": [
+  "PIPELINE ORDER (9.1): 1 INGEST, 2 CLUSTER, 3 GATE, 4 FETCH (text kept 72h), 5 CLASSIFY, 6 WRITE (+codex update), 7 VERIFY (publish / retry once / HOLD), 8 PUBLISH (ticker base score), 9 LINK (board edges + node evidence as LRs), 10 ENGINE (odds, futures recompute, update cards).",
+  "INGEST sources (9.2): GDELT DOC 2.0 ArtList mode, JSON, newest first, one query set per world system + one per active storyline, every 15 min staggered; stores URL, title, domain, language, source country, seen time, tone. Guardian Open Platform content search by section+keyword with headline, standfirst, body fields every 15 min; stores URL, headline, standfirst, body (transient), section, published time. Other news APIs optional, owner-approved (15.1). Publisher RSS optional, owner-configured, every 15 min; URL, title, summary, published time.",
+  "Query sets: each world system has 10-30 keyword groups in config key pipeline.queries.<SYSTEM>; each active storyline adds its own keyword group maintained by the codex job.",
+  "GDELT throttle: at most 1 request every 5 seconds, exponential backoff on errors, respect official GDELT rate guidance.",
+  "Normalization: source_article with canonical URL, outlet domain, language, country, published time UTC, license_class in {DISPLAY_LINK_ONLY, TEXT_PROCESSING_ALLOWED, IMAGE_DISPLAY_ALLOWED}.",
+  "URL canonicalization: lowercase host; drop 'www.'; remove tracking params utm_*, fbclid, gclid, ref, cmpid plus configured list; drop fragments; normalize AMP and mobile variants.",
+  "Copies: 64-bit SimHash of normalized title+lead; Hamming distance <=3 => copies of one text; copies count as one source.",
+  "Same event: cosine(title+lead embeddings) >= 0.82 within a 72-hour window AND >=1 shared named entity. Pairs with 0.75 <= cos < 0.82 go to fast model yes/no.",
+  "Developing story: new article attaches to an existing story if within 7 days and passes the same-event test; story version++, updated time changes; material new facts => re-write; tag changes via tag_event.",
+  "Independence: different outlets AND not copies AND not the same wire-service attribution (patterns in pipeline.wire_patterns).",
+  "Tiers: PRIMARY (legislatures, courts, regulators, statistical agencies, company filings), TIER_1 (original reporting, named editors, public corrections policy), TIER_2 (established regional/trade/specialist), TIER_3 (everything else). Unknown domain => TIER_3. Never tiered by politics.",
+  "Corroboration outcomes: >=1 Tier1-or-primary OR >=2 independent Tier2 => Publish; exactly one Tier2, OR >=2 independent Tier3 only => Publish marked Unconfirmed; single Tier3 => Hold for owner; proposed TURNING_POINT or TECTONIC needs >=2 independent sources with >=1 Tier1-or-primary else publish with lower role/magnitude until corroborated; opinion/editorial/commentary never a source of fact (URL patterns + gate is_opinion).",
+  "Gate (fast model) uses headlines, leads, outlets, dates only. Target pass rate 5-20% of clusters; alert when outside band for 3 consecutive days.",
+  "Gate INCLUDE: laws and regulations; court rulings with broad effect; technologies deployed/adopted at scale; institutional changes (new agencies, bans, dominant mergers); labor-market shifts; infrastructure changes; validated scientific results with broad consequences; measurable social shifts in official statistics; alliance/treaty/border changes; structural climate/environment changes (policy, insurance markets, migration); public-health system changes. EXCLUDE: celebrity/entertainment gossip; sports results; routine crime; weather without structural consequences; routine market moves; product launches without adoption evidence; opinion; lifestyle; single incidents without systemic implications; rumors.",
+  "Fetch: use licensed API body text when license allows processing (Guardian body field); else fetch respecting robots.txt and terms and extract main text; at most 3 articles per story (highest tiers, most independent), each capped at 6,000 words; delete text after 72h, keep hashes+metadata; no text => flag limited_source_text, proceed on title+lead, omit key figures unless in lead.",
+  "Verify lengths: headline <=90 chars; deck <=30 words (one sentence); summary 120-220 words; cover line <=6 words; broadcast script 2-4 sentences and <=70 words; crawl <=90 chars, begins with the plot tag label; 2-4 key figures; quote <=1, under 15 words, null for sensitive.",
+  "Verify on failure: schema => retry once; lengths => retry once listing failures; forbidden words (Ch 17.1 and 17.3 lists) => retry once; numeric grounding => retry once listing ungrounded numbers then HOLD; entity grounding => retry once then HOLD; corroboration => publish Unconfirmed, downgrade role/magnitude, or HOLD; sensitivity => apply restrained rules (18.1), not a failure.",
+  "Numeric grounding: every number in generated text (digits, percentages, currency, spelled-out numbers) must appear in source text after normalization (3,200 = 3200; 40 percent = 40%). Exempt: dates, issue number, source counts. Entity grounding: every named org, place, person in the summary appears in sources by name or known alias.",
+  "Publish: status LIVE, compute ticker base score (Ch 3.4), write to API cache, enqueue LINK.",
+  "Link board edges: candidates = same storyline + shared power players + embedding neighbors within past 365 days (top 20); main model picks edges with type, confidence, one-line justification, supporting source. Node evidence candidates: futures fed by story's storyline + embedding similarity summary-vs-node-statement + keyword overlap (top 12); model returns relevance, direction, LR, is_resolution_evidence flag.",
+  "Urgent path: gate passes with HIGH confidence AND Tier1-or-primary source AND looks_tectonic => synchronous; everything else batched.",
+  "Budget guard: running daily spend from API usage reports; alert threshold default US$5 (owner notified); stop threshold default US$10 => degrade in order: (1) skip codex refreshes, (2) skip evidence linking for RIPPLE stories, (3) pause ingestion except Tier 1 and primary sources.",
+  "Plot roles (exactly 7): FORESHADOWING (icon eye / visibility), INCITING_INCIDENT (flag / flag), ESCALATION (arrow.up.right / trending_up), TURNING_POINT (arrow.triangle.branch / call_split; always starts PROVISIONAL), FALLOUT (arrow.turn.down.right / subdirectory_arrow_right; must link), REVERSAL (arrow.uturn.backward / undo; must link), WORLD_DETAIL (building.2 / location_city). One primary, at most one secondary.",
+  "World systems (exactly 10, label): TECH_AI 'Tech & AI', LABOR_ECONOMY 'Labor & Economy', POWER_GOVERNANCE 'Power & Governance', RIGHTS_SOCIETY 'Rights & Society', CLIMATE_ENVIRONMENT 'Climate & Environment', HEALTH_BIOLOGY 'Health & Biology', INFRASTRUCTURE_CITIES 'Infrastructure & Cities', INFORMATION_MEDIA 'Information & Media', CONFLICT_SECURITY 'Conflict & Security', SCIENCE_FRONTIERS 'Science & Frontiers'. One primary, up to two secondary.",
+  "Magnitude: breadth, depth, durability each 0-3. Breadth 0 <~10,000 people or one org; 1 city/region/one sector; 2 country or major industry; 3 several countries or world. Depth 0 Marginal, 1 Noticeable, 2 Substantial, 3 Transformative. Durability 0 Easily reversed, 1 Reversible with effort, 2 Hard to reverse, 3 Effectively permanent.",
+  "M = breadth + depth + durability (0-9). RIPPLE if M<=3; TECTONIC if M>=7 AND breadth>=2 AND durability>=2; WAVE otherwise (4<=M<=6, or M>=7 without both TECTONIC conditions). Uncorroborated TECTONIC (PIP-22) publishes as WAVE. Tests: (1,1,1)=RIPPLE; (3,0,3)=6 WAVE; (3,3,1)=7 WAVE; (1,3,3)=7 WAVE; (2,3,2)=7 TECTONIC; (3,3,3)=9 TECTONIC.",
+  "Velocity: NOW 'arrives now'; MONTHS 'arrives within months'; YEARS 'arrives within years'; DECADES 'arrives in a decade or more'. Shown on story screen only.",
+  "Affected groups (slugs, config, may grow): Workers: workers-manufacturing, workers-retail, workers-food-service, workers-transport, workers-health, workers-education, workers-tech, workers-public-sector, workers-gig, workers-agriculture, workers-construction, workers-creative. Life stage/household: students, parents, children, retirees, caregivers, low-income-households. Housing/place: renters, homeowners, rural-residents, urban-residents, coastal-residents, commuters. Roles: consumers, patients, drivers, small-business-owners, investors, voters, migrants, people-with-disabilities.",
+  "Power player kinds: COMPANY, GOVERNMENT, LEGISLATURE, AGENCY, COURT, INTERNATIONAL_BODY, NGO, UNION, PUBLIC_FIGURE, OTHER. PUBLIC_FIGURE = person acting in a public role; private individuals never players, never a player page.",
+  "Places: countries ISO 3166-1 alpha-2; subdivisions ISO 3166-2; cities as names + optional GeoNames id. Sectors: twenty work fields of Ch 8.6, as slugs.",
+  "Story-node link: relevance NONE|WEAK|MODERATE|STRONG (NONE creates no link); direction TOWARD|AWAY|NEUTRAL; LR in {0.2,0.33,0.5,0.67,1,1.5,2,3,5}; TOWARD => LR>1, AWAY => LR<1, NEUTRAL => LR=1; repeats_known_facts forces LR=1. A story feeds a future if >=1 link of relevance >= WEAK to any node in that future's tree; ticker Feeds line = future whose visible-path odds the story moved most.",
+  "Node fields: statement, resolution criteria, deciding sources, absolute deadline, node_type (LEGISLATIVE, ADOPTION, INSTITUTIONAL, SCIENTIFIC, OTHER), timing model (HAZARD, SCHEDULED + scheduled_date, MANUAL), status, prior + source, current conditional probability.",
+  "Dependencies: REQUIRES = child conditional on parent; parent deadline <= child deadline. EXCLUDES = siblings, one categorical draw, probabilities sum <= 0.98. ENABLES = display only; parent resolving produces ordinary evidence on child via evidence prompt. Graph must be acyclic (violations block activation).",
+  "Node quality rules: statement <=120 chars, one observable outcome; short_label <=48 chars; objective criteria naming deciding sources; deadline absolute date between 1 month and 15 years away; no death, violence against people, disaster casualties, individual's health, candidate's electoral outcome; decidable from public information.",
+  "Signal classes (weight w, cap c in log-odds): RESOLUTION (-,-, triggers resolution); PRIMARY_RECORD 1.0/1.0 (exempt from daily cap); NEWS_TIER1 1.0/0.7; NEWS_TIER2 0.6/0.5; NEWS_TIER3 0.2/0.2; HARD_DATA 0.8/0.6 (FRED, Hiring Lab, filings; per-series rules in config); MARKET_ANCHOR pooled (11.4f); ONLINE_REACTION 0.25/0.2 (reaction/adoption/backlash nodes only); ATTENTION 0/0 (ticker only, never odds); HISTORY (priors only). Community calls never inputs.",
+  "Log-odds: l = ln(p/(1-p)). Priors first-available: (1) EXACT or CLOSE anchor; (2) model reference-class base rate (labeled 'model-estimated base rate', reasoning stored); (3) type default LEGISLATIVE 0.15, ADOPTION 0.25, INSTITUTIONAL 0.30, SCIENTIFIC 0.20, OTHER 0.25. Clamp prior to [0.03, 0.97] (e.g. 0.01 -> 0.03, 0.99 -> 0.97).",
+  "Evidence update: dl = clip(w_s * ln(LR), -c_s, +c_s); l' = l + dl; p' = 1/(1+exp(-l')). One evidence record per story per node. Tests: NEWS_TIER1 LR 2 => dl = 0.6931 (unclipped); p 0.205 -> 0.3403 (~+13.5 pts, matching 13.3 example); NEWS_TIER1 LR 5 => 1.609 clipped to 0.7; NEWS_TIER2 LR 3 => 0.659 clipped 0.5; NEWS_TIER3 LR 5 => 0.322 clipped 0.2; HARD_DATA LR 2 => 0.5545; ONLINE_REACTION LR 1.5 => 0.1014; any LR 1 => 0; NEWS_TIER1 LR 0.2 => -0.7.",
+  "Daily cap: sum of all dl on one node within one UTC day limited to +-1.2, excluding PRIMARY_RECORD and RESOLUTION; excess stored and applied following day, subject to that day's cap (evidence.carried_over=true, applied_on date).",
+  "Time decay (HAZARD only, daily 03:00 UTC): with D days left before deadline, p_next = 1 - (1-p)^((D-1)/D). Test: p=0.25, D=365 -> 0.249409. SCHEDULED nodes do not decay; resolution check when scheduled date passes. MANUAL changes only by owner.",
+  "Market pooling: l_display = alpha*l_engine + (1-alpha)*l_anchor; l_anchor = log-odds of quality-weighted mean of matching anchors; alpha 0.5 for EXACT with adequate liquidity or forecaster count; 0.7 for CLOSE; LOOSE/NONE not pooled (reference only). Engine's own l evolves independently. Tests: engine 0.4, anchor 0.6, EXACT => 0.5; CLOSE => 0.4595.",
+  "Calibration: once >=200 nodes resolved, isotonic regression on daily displayed probabilities vs outcomes (each node weighted equally), refit monthly; before 200 identity map.",
+  "Simulation: 20,000 samples per recompute in topological order: HAPPENED -> true; LOCKED or ANNULLED -> false; PENDING -> true with p_display if every REQUIRES parent true in sample, else false; EXCLUDES group -> one categorical draw across group + 'none'. overall(node) = share true; arrival(F) = share where any terminal node of F true. Seed fixed per future + engine version (common random numbers). SE <= 0.35 pts (sqrt(0.25/20000)=0.003536). Movements < 1 point not shown as movement.",
+  "Readouts: overall odds per node; most probable open path = from root repeatedly choose child with highest overall odds among pending or happened children until terminal or fogged node; visible-path odds = share of samples where every node on that path up to last non-fogged is true; arrival odds hidden if fog lies on most probable arrival path; momentum = change in visible-path odds over 30 days.",
+  "Snapshots: every change to p writes probability_snapshot with reason (EVIDENCE, DECAY, ANCHOR, RESOLUTION, RECALIBRATION, OWNER; enum also has PRIOR) + engine_version; every recompute writes future_snapshot; nothing overwritten.",
+  "Online reaction: Bluesky Jetstream (public unauthenticated JSON stream) filtered to posts + keyword sets for active storylines; X only with owner cost approval (O-07). Per storyline per hour: post count, unique authors, share of posts by most active 1% of authors, near-duplicate rate (MinHash Jaccard >= 0.8); daily stance distribution from a sample of up to 200 posts classified by fast model into supportive, opposed, worried, mocking, informational.",
+  "Online reaction evidence: only nodes on public reaction/adoption/backlash, weight 0.25, cap 0.2, evaluated daily from config rule table. Example rule: opposition share >= 60% with >= 500 unique authors and no coordination flag -> LR 1.5 toward a backlash node.",
+  "Coordination flag on storyline-day: near-duplicate rate > 30%, OR top-1% authors write > 40% of posts, OR posting times cluster abnormally tightly. Flagged => weight 0 and node evidence list shows exact text: 'Online reaction excluded: possible coordinated activity.'",
+  "Online labels/privacy: always 'online reaction on Bluesky', never 'public opinion'; Tier 1 polls enter as ordinary news evidence; no individual posts or handles displayed; raw post text deleted within 24 hours; sampled post identifiers kept 7 days then deleted.",
+  "Fog (config fog.max_months=36, fog.max_pending_ancestors=2): pending node fogged if deadline > 36 months away, OR > 2 pending nodes separate it from nearest happened ancestor or root, OR no evidence AND no anchor AND only default-table prior. Fogged: keep internal p, display no number, cannot be called, hide arrival odds if on most probable arrival path; lifts automatically.",
+  "Resolution triggers: deadline reached (daily 04:00 UTC); resolution evidence (within 1 hour of evidence flagged is_resolution_evidence); scheduled date passed (daily). HAPPENED needs primary record or >=2 independent Tier 1 sources. LOCKED at deadline needs judge-cited check criteria unmet as of deadline; early closure needs Tier 1 or primary evidence (MIS-03). Auto-apply only if verdict cites primary record or 2 independent Tier 1 AND confidence HIGH; else node AMBIGUOUS, owner review queue, displayed 'under review'. Owner can revert; reversions recorded, scores recomputed.",
+  "Resolution propagation: applied verdict passes through evidence prompt as synthetic evidence against nodes it ENABLES and top related nodes in other futures; class PRIMARY_RECORD if verdict rests on primary record else NEWS_TIER1.",
+  "Scorecard (under You, linked from every flowchart's 'How these odds are made' sheet): Resolved branches = count HAPPENED or LOCKED; Average Brier = per node mean over open days of (pd - o)^2 using end-of-day displayed probabilities, then mean across nodes, with line 'Lower is better. Always guessing 50% scores 0.25.'; Skill over priors = 1 - (Brier_alg / Brier of holding each node's prior constant), positive = updates helped; Calibration chart = 10 bins, observed frequency + counts, each node weighted equally, shown from 30 resolved nodes; Best calls/worst misses = five lowest and five highest per-node Brier with one-line explanations; Compared with markets = engine alone, pooled, anchors alone, shown from 10 anchored nodes. Recompute daily and after any resolution/reversion. score.outcome 1 happened, 0 locked.",
+  "Futures proposals: weekly Sunday 06:00 UTC, strongest model. Inputs: storylines with >=3 stories in last 90 days (title, codex where it stands, top stories with roles), every active/dormant/dead future with tree, statuses, odds; balance stats; caps. Outputs: up to 2 new futures (name, description, valence, systems, supporting stories, 3-12 nodes with criteria, deadlines, dependencies, prior estimates, reasoning); up to 10 new nodes for existing futures; merge and dormancy suggestions.",
+  "Proposal validation: every node passes quality rules; name is plain descriptive phrase, no invented words, any allusion explainable in one line (naming_note); description cosine >= 0.85 with existing or dead future => rejected duplicate (near-duplicate of dead future offered as 'Returned as'); balance active set >= 25% HOPEFUL and <= 50% DARK (breaking proposals wait); cap <= 12 active futures (O-05); 180 days without evidence => DORMANT, frees slot. v1: owner approves, edits or rejects; approved get priors, simulated, appear in index.",
+  "Schedules: evidence updates in LINK step every 30 min; anchor prices hourly; anchor matching weekly; hard-signal series daily or weekly per source; time decay daily 03:00 UTC; simulation after any change to a future's nodes (debounced 5 min) and hourly; resolution checks daily 04:00 UTC + on resolution evidence; calibration refit monthly; futures proposals weekly Sunday 06:00 UTC; review tasks swept hourly (DAT-06).",
+  "engine.version in config; any change to weights, caps, priors or formulas increments it; every snapshot records version; historical snapshots never rewritten.",
+  "Guardrails: engine text obeys forecast language rules (17.3); never urges, warns or campaigns; owner adjustments appear in evidence list as 'Adjusted by the owner' with reason; displayed odds and community calls never fed back as evidence.",
+  "Model tiers (14.1): gate, clustering tie-breaks, stance -> claude-haiku-5-5 (batch except urgent); classify, write, link+evidence, re-tag, codex, resolution, what-ifs, anchor matching -> claude-sonnet-5-5 (batch where latency allows; sync for urgent and resolutions); weekly futures proposals -> claude-opus-5-5 sync; escalation claude-fable-5-2 only if Opus fails evals.",
+  "Prices per M tokens in/out: Haiku 5.5 $0.10/$0.50 (prompts up to 100k); Sonnet 5.5 $2/$10; Opus 5.5 $4/$20; Fable 5.2 $8/$40; 1M context, 128K max output. Batches -50%, up to 100,000 requests or 256 MB, expire after 24h, results kept 29 days. Cache writes 1.25x (5-min) or 2x (1-hour); reads 0.1x (0.05x on Opus/Sonnet 5.5); min cacheable 512 tokens.",
+  "Cost table (calls/day, tokens in/out, $/day sync uncached): Gate Haiku 600, 1,200/120, $0.11; Classify Sonnet 80, 7,000/900, $1.84; Write 80, 5,500/1,100, $1.76; Link+evidence 80, 4,000/900, $1.36; Re-tag 40, 3,500/300, $0.40; Codex 30, 3,000/500, $0.33; Resolution 5, 6,000/600, $0.09; What-ifs 1, 3,000/400, $0.01; Stance Haiku 6,000 posts, 120/10, $0.10; Proposals Opus 1/week, 300,000/30,000, $0.26 averaged. Total ~$6.26/day ~$190/month; with batching 80% + caching ~$90/month.",
+  "Validation/retry (14.13): validate types, enums, IDs from candidates, length/count limits, ranges, cross-field rules; one retry with errors appended; second failure fallback: HOLD for stories, skip-and-alert for linking, AMBIGUOUS for resolutions, discard-and-log for proposals. Prompt version strings like prompt.classify.v3; outputs store model ID + prompt version; prompt change re-runs golden set (21.2).",
+  "Cross-field validation: secondary_systems <= 2; follows_from_story_id required for FALLOUT/REVERSAL; RetagResult new_role only for RETAG, reversal_story_id required for REVERSE; prior_estimate 0.03-0.97; statement <=120, short_label <=48; deadline YYYY-MM-DD; Codex analogue URLs must be Wikipedia host and return HTTP 200 else dropped; codex where_it_stands 2-3 sentences; up to 3 analogues; what-if 90-150 words, title 'If ...' past conditional, epitaph begins 'It would have been a world where'; world_line one factual sentence or exactly 'Too early to say.'",
+  "Seed futures (App D, development only, placeholder priors, never reach readers without owner approval FUT-29; on activation run resolution check immediately): D.1 The Automated Economy (MIXED): A1 'A US auto assembly plant operates with no human line workers' ADOPTION HAZARD 2028-12-31 req - 0.25; A2 'Three or more US auto plants run with no human line workers' ADOPTION HAZARD 2029-12-31 req A1 0.20; A3 'AI-related roles exceed [set at activation]% of US postings in Hiring Lab's AI tracker' ADOPTION HAZARD 2029-12-31 - 0.25; A4 'Ten or more US states enact a retraining guarantee for displaced workers' LEGISLATIVE HAZARD 2030-12-31 req A2 0.15; A5 'A federal law funds retraining tied to automation' LEGISLATIVE HAZARD 2031-12-31 - 0.15; A6 (terminal) 'Robots and AI systems perform most new factory-floor work in a national survey' OTHER HAZARD 2035-12-31 req A2 0.25.",
+  "Seed D.2 The Climate Retreat (DARK): C1 'A US state enacts a statewide buyout program for flood-prone homes' LEGISLATIVE HAZARD 2028-12-31 - 0.15; C2 'Two or more major insurers stop writing new homeowner policies statewide in one coastal state' INSTITUTIONAL HAZARD 2028-12-31 - 0.30; C3 'A federal program funds voluntary relocation for 100,000 or more households' LEGISLATIVE HAZARD 2032-12-31 req C1 0.15; C4 (terminal) 'A national census or survey reports net migration out of coastal flood zones for three consecutive years' OTHER HAZARD 2035-12-31 req C2 0.25.",
+  "Seed D.3 The Long Healthspan (HOPEFUL): H1 'A large randomized trial reports a significant effect on a validated aging biomarker' SCIENTIFIC HAZARD 2029-12-31 - 0.20; H2 'A national regulator approves a therapy labeled for slowing biological aging' INSTITUTIONAL HAZARD 2032-12-31 req H1 0.20; H3 (terminal) 'A national health system covers an aging-indication therapy' INSTITUTIONAL HAZARD 2035-12-31 req H2 0.30. Under fog rules nodes > 36 months out start fogged (most of D.2/D.3 in late 2026) - expected; tests FUT-05 and ENG-37.",
+  "Example node sheet payload (13.3): id, statement, short_label, criteria, deciding_sources[], deadline, status, fogged, odds{overall, conditional, conditional_on[], as_of}, prior{value, source, reasoning}, evidence[{story_id, direction, delta_pts, class, at, rationale}], anchors[], your_call, community, futures[]. Example nd_3PLANTS prior 0.205 MODEL_BASE_RATE, evidence NEWS_TIER1 TOWARD +13 pts, overall 0.34.",
+  "House rules system prompt (14.2) shared by every call, placed first and cached: FACTS 1-4 (only SOURCES facts; every number in SOURCES and attributed; disagreement stated and attributed; unknown said unknown); VOICE 5-8 (plain neutral past tense; no opinion, judgment adjectives e.g. shocking, historic, alarming, devastating, game-changing, unprecedented; no rhetorical questions or exclamation marks; never state future event will happen; name institutions/roles, people only when named and in public role); CARE 9-10 (death/violence/disaster/health crisis: brief, no cover line, no quote, no speculation; no private individuals' personal details); OUTPUT 11 (return only the JSON object)."
+ ],
+ "entities": [
+  "ENUMS: plot_role(FORESHADOWING,INCITING_INCIDENT,ESCALATION,TURNING_POINT,FALLOUT,REVERSAL,WORLD_DETAIL); role_status(PROVISIONAL,SETTLED,CONFIRMED,FADED,REVERSED); world_system(TECH_AI,LABOR_ECONOMY,POWER_GOVERNANCE,RIGHTS_SOCIETY,CLIMATE_ENVIRONMENT,HEALTH_BIOLOGY,INFRASTRUCTURE_CITIES,INFORMATION_MEDIA,CONFLICT_SECURITY,SCIENCE_FRONTIERS); magnitude_class(RIPPLE,WAVE,TECTONIC); velocity(NOW,MONTHS,YEARS,DECADES); story_status(DRAFT,HELD,LIVE,CORRECTED,RETRACTED); source_tier(PRIMARY,TIER_1,TIER_2,TIER_3); license_class(DISPLAY_LINK_ONLY,TEXT_PROCESSING_ALLOWED,IMAGE_DISPLAY_ALLOWED); edge_type(CAUSED,ENABLED,RESPONDS_TO,CONTRADICTS,SAME_STORYLINE,FEEDS,INVOLVES); confidence(LOW,MEDIUM,HIGH); future_status(PROPOSED,ACTIVE,DORMANT,DEAD,REJECTED); valence(HOPEFUL,DARK,MIXED); node_status(PENDING,HAPPENED,LOCKED,ANNULLED,AMBIGUOUS); node_type(LEGISLATIVE,ADOPTION,INSTITUTIONAL,SCIENTIFIC,OTHER); timing_model(HAZARD,SCHEDULED,MANUAL); dependency_kind(REQUIRES,ENABLES); signal_class(RESOLUTION,PRIMARY_RECORD,NEWS_TIER1,NEWS_TIER2,NEWS_TIER3,HARD_DATA,MARKET_ANCHOR,ONLINE_REACTION,ATTENTION,HISTORY); direction(TOWARD,AWAY,NEUTRAL); snapshot_reason(PRIOR,EVIDENCE,DECAY,ANCHOR,RESOLUTION,RECALIBRATION,OWNER); criteria_match(EXACT,CLOSE,LOOSE,NONE); stance(HOPE,FEAR,NEITHER); actor(ENGINE,OWNER)",
+  "source_article(id uuid PK, canonical_url text UNIQUE NOT NULL, url text NOT NULL, outlet_domain text NOT NULL, outlet_name text, title text NOT NULL, lead text, language text, country char(2), published_at timestamptz, fetched_at timestamptz NOT NULL, source_api text NOT NULL ['gdelt'|'guardian'|'rss'|...], license license_class NOT NULL, tier source_tier NOT NULL DEFAULT 'TIER_3', simhash bigint, embedding vector(384), is_opinion boolean NOT NULL DEFAULT false, wire_attribution text, text_ref text [pointer to transient text store], text_expires_at timestamptz)",
+  "storyline(id uuid PK, slug text UNIQUE NOT NULL, title text NOT NULL, definition text NOT NULL, keywords text[] NOT NULL DEFAULT '{}', status text NOT NULL DEFAULT 'ACTIVE' [ACTIVE|QUIET], created_at timestamptz NOT NULL)",
+  "story(id uuid PK, storyline_id uuid FK storyline, status story_status NOT NULL, headline text NOT NULL, deck text NOT NULL, summary text NOT NULL, cover_line text, broadcast_script text NOT NULL, crawl text NOT NULL, world_line text NOT NULL, key_figures jsonb NOT NULL DEFAULT '[]', quote jsonb, primary_role plot_role NOT NULL, secondary_role plot_role, role_status role_status NOT NULL DEFAULT 'PROVISIONAL', follows_from_id uuid FK story [FALLOUT/REVERSAL], primary_system world_system NOT NULL, secondary_systems world_system[] NOT NULL DEFAULT '{}', breadth smallint NOT NULL CHECK 0-3, depth smallint NOT NULL CHECK 0-3, durability smallint NOT NULL CHECK 0-3, magnitude magnitude_class NOT NULL, velocity velocity NOT NULL, places jsonb NOT NULL DEFAULT '[]', sectors text[] NOT NULL DEFAULT '{}', sensitive_flags text[] NOT NULL DEFAULT '{}', limited_source_text boolean NOT NULL DEFAULT false, unconfirmed boolean NOT NULL DEFAULT false, first_reported_at timestamptz NOT NULL, published_at timestamptz, updated_at timestamptz NOT NULL, version integer NOT NULL DEFAULT 1, base_score numeric, attention numeric, model_ids jsonb NOT NULL, prompt_versions jsonb NOT NULL, embedding vector(384))",
+  "story_source(story_id uuid FK story, source_article_id uuid FK source_article, is_independent boolean NOT NULL, PK(story_id, source_article_id))",
+  "tag_event(id uuid PK, story_id uuid NOT NULL FK story, field text NOT NULL ['primary_role'|'role_status'|'magnitude'|...], old_value text, new_value text NOT NULL, reason text NOT NULL, evidence jsonb NOT NULL DEFAULT '[]', actor actor NOT NULL, created_at timestamptz NOT NULL)",
+  "review_task(id uuid PK, story_id uuid NOT NULL FK story, kind text NOT NULL [SCHEDULED|EVENT], due_at timestamptz NOT NULL, status text NOT NULL [DUE|DONE|FAILED], result jsonb)",
+  "codex_entry(id uuid PK, storyline_id uuid UNIQUE NOT NULL FK storyline, what_it_is text NOT NULL, where_it_stands text NOT NULL, analogues jsonb, version integer NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL)",
+  "codex_version(codex_entry_id uuid FK codex_entry, version integer, body jsonb NOT NULL, created_at timestamptz NOT NULL, PK(codex_entry_id, version))",
+  "player(id uuid PK, kind text NOT NULL [COMPANY|GOVERNMENT|LEGISLATURE|AGENCY|COURT|INTERNATIONAL_BODY|NGO|UNION|PUBLIC_FIGURE|OTHER], name text NOT NULL, aliases text[] NOT NULL DEFAULT '{}', description text, wikidata_qid text, reference_url text)",
+  "story_player(story_id uuid FK story, player_id uuid FK player, role_in_story text NOT NULL, PK(story_id, player_id))",
+  "affected_group(slug text PK, label text NOT NULL, category text NOT NULL)",
+  "story_group(story_id uuid FK story, group_slug text FK affected_group(slug), effect_summary text NOT NULL, basis_source_id uuid FK source_article, PK(story_id, group_slug))",
+  "board_edge(id uuid PK, from_kind text NOT NULL [STORY|PLAYER|CODEX|NODE], from_id uuid NOT NULL, to_kind text NOT NULL, to_id uuid NOT NULL, type edge_type NOT NULL, confidence confidence NOT NULL, justification text NOT NULL, source_article_id uuid FK source_article, created_at timestamptz NOT NULL)",
+  "future(id uuid PK, slug text UNIQUE NOT NULL, name text NOT NULL, description text NOT NULL, valence valence NOT NULL, systems world_system[] NOT NULL, status future_status NOT NULL, proposed_at timestamptz NOT NULL, activated_at timestamptz, dormant_at timestamptz, died_at timestamptz, death_node_id uuid, epitaph text, world_we_didnt_get text, returned_as_future_id uuid FK future, generator_version text NOT NULL, model_id text NOT NULL, prompt_version text NOT NULL, embedding vector(384))",
+  "exclusive_group(id uuid PK, label text)",
+  "node(id uuid PK, statement text NOT NULL CHECK char_length<=120, short_label text NOT NULL CHECK char_length<=48, criteria text NOT NULL, deciding_sources text[] NOT NULL, deadline date NOT NULL, node_type node_type NOT NULL, timing_model timing_model NOT NULL, scheduled_date date, status node_status NOT NULL DEFAULT 'PENDING', resolved_at timestamptz, resolution_note text, resolution_evidence jsonb, prior numeric NOT NULL CHECK 0.03-0.97, prior_source text NOT NULL ['ANCHOR'|'MODEL_BASE_RATE'|'TYPE_DEFAULT'], prior_reasoning text, p_engine numeric NOT NULL, p_display numeric NOT NULL, p_overall numeric, fogged boolean NOT NULL DEFAULT false, exclusive_group_id uuid FK exclusive_group, sensitive boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL, activated_at timestamptz, engine_version text NOT NULL)",
+  "future_node(future_id uuid FK future, node_id uuid FK node, display_parent_id uuid FK node, is_terminal boolean NOT NULL DEFAULT false, display_order integer NOT NULL DEFAULT 0, PK(future_id, node_id))",
+  "node_dependency(child_id uuid FK node, parent_id uuid FK node, kind dependency_kind NOT NULL, PK(child_id, parent_id))",
+  "instead_link(node_id uuid PK FK node, text text NOT NULL, story_id uuid FK story, other_node_id uuid FK node, created_at timestamptz NOT NULL)",
+  "what_if(id uuid PK, subject_kind text NOT NULL [NODE|FUTURE], subject_id uuid NOT NULL, version integer NOT NULL, title text NOT NULL, body text NOT NULL, model_id text NOT NULL, prompt_version text NOT NULL, actor actor NOT NULL, created_at timestamptz NOT NULL)",
+  "signal_series(id uuid PK, kind text NOT NULL, ref text NOT NULL, label text NOT NULL, rule jsonb)",
+  "signal_observation(series_id uuid FK signal_series, observed_at timestamptz, value numeric NOT NULL, meta jsonb, PK(series_id, observed_at))",
+  "reaction_aggregate(storyline_id uuid FK storyline, hour timestamptz, posts integer NOT NULL, unique_authors integer NOT NULL, top1_share numeric NOT NULL, near_dup_rate numeric NOT NULL, stance jsonb, flagged boolean NOT NULL DEFAULT false, PK(storyline_id, hour))",
+  "evidence(id uuid PK, node_id uuid NOT NULL FK node, story_id uuid FK story, signal_series_id uuid FK signal_series, class signal_class NOT NULL, relevance text NOT NULL [WEAK|MODERATE|STRONG], direction direction NOT NULL, likelihood_ratio numeric NOT NULL, weight numeric NOT NULL, delta_logit numeric NOT NULL, applied_on date, carried_over boolean NOT NULL DEFAULT false, rationale text NOT NULL, is_resolution_evidence boolean NOT NULL DEFAULT false, model_id text, created_at timestamptz NOT NULL, withdrawn_at timestamptz, UNIQUE(node_id, story_id))",
+  "probability_snapshot(id bigserial PK, node_id uuid NOT NULL FK node, p_engine numeric NOT NULL, p_display numeric NOT NULL, p_overall numeric, reason snapshot_reason NOT NULL, evidence_id uuid FK evidence, engine_version text NOT NULL, created_at timestamptz NOT NULL)",
+  "future_snapshot(id bigserial PK, future_id uuid NOT NULL FK future, visible_path_p numeric, arrival_p numeric, arrival_fogged boolean NOT NULL, milestones jsonb NOT NULL, trigger_event jsonb, engine_version text NOT NULL, created_at timestamptz NOT NULL)",
+  "market_anchor(id uuid PK, node_id uuid NOT NULL FK node, platform text NOT NULL [polymarket|kalshi|manifold|metaculus], market_ref text NOT NULL, url text NOT NULL, criteria_match criteria_match NOT NULL, last_probability numeric, liquidity_hint numeric, forecaster_count integer, updated_at timestamptz NOT NULL)",
+  "account(id uuid PK, token_hash text NOT NULL, created_at timestamptz NOT NULL, flagged boolean NOT NULL DEFAULT false, deleted_at timestamptz)",
+  "call(id bigserial PK, account_id uuid NOT NULL FK account, node_id uuid NOT NULL FK node, probability numeric NOT NULL CHECK 0.01-0.99, created_at timestamptz NOT NULL, superseded_at timestamptz)",
+  "stance_mark(account_id uuid FK account, future_id uuid FK future, stance stance NOT NULL, updated_at timestamptz NOT NULL, PK(account_id, future_id))",
+  "community_aggregate(node_id uuid PK FK node, n_accounts integer NOT NULL, share_likely numeric, median_p numeric, buckets jsonb, computed_at timestamptz NOT NULL)",
+  "community_stance(future_id uuid PK FK future, hopes integer NOT NULL, fears integer NOT NULL, computed_at timestamptz NOT NULL)",
+  "score(id bigserial PK, subject text NOT NULL [ALGORITHM|ACCOUNT], account_id uuid FK account, node_id uuid NOT NULL FK node, brier numeric NOT NULL, days integer NOT NULL, outcome smallint NOT NULL [1 happened, 0 locked], engine_version text NOT NULL, computed_at timestamptz NOT NULL)",
+  "device(id uuid PK, account_id uuid FK account, push_token text NOT NULL, platform text NOT NULL, created_at timestamptz NOT NULL)",
+  "report(id uuid PK, story_id uuid FK story, format text, reason text NOT NULL, status text NOT NULL, created_at timestamptz NOT NULL)",
+  "job_run(id uuid PK, job text NOT NULL, started_at timestamptz NOT NULL, finished_at timestamptz, status text NOT NULL, counts jsonb, cost_usd numeric, error text)",
+  "config(key text PK, value jsonb NOT NULL, updated_at timestamptz NOT NULL, updated_by text NOT NULL)",
+  "INDEXES: story(published_at DESC) WHERE status IN ('LIVE','CORRECTED'); story(storyline_id, first_reported_at); evidence(node_id, created_at); probability_snapshot(node_id, created_at); future_snapshot(future_id, created_at); call(node_id) WHERE superseded_at IS NULL; review_task(due_at) WHERE status='DUE'; source_article USING hnsw(embedding vector_cosine_ops); story USING hnsw(embedding vector_cosine_ops). Vector 384 assumes small sentence model; without vector extension keep a separate vector index storing IDs.",
+  "PROMPT house_rules (14.2): shared system prompt, first and cached, rules 1-11 (FACTS, VOICE, CARE, OUTPUT). ANTHROPIC-ONLY: relies on cache_control prompt caching.",
+  "PROMPT gate (14.3) tier Haiku 5.5, batch except urgent. Inputs CLUSTER{articles: outlet, tier, published_at, title, lead}. Output JSON Schema: is_world_changing bool, confidence LOW|MEDIUM|HIGH, reason string (one sentence), suggested_system world_system enum, looks_tectonic bool, is_opinion bool; all required; additionalProperties false. Fallback HOLD path n/a (drop). ANTHROPIC-ONLY: output_config.format json_schema, Message Batches.",
+  "PROMPT classify (14.4) tier Sonnet 5.5. Inputs TAXONOMY [cached], STORYLINES{id,title,definition} [cached], CANDIDATE_STORIES{id,date,headline,role}, SOURCES{index,outlet,tier,date,title,text}. Output ClassifyResult: primary_role, secondary_role|null, role_reason (one sentence), follows_from_story_id|null (required FALLOUT/REVERSAL), primary_system, secondary_systems[] (<=2), breadth/depth/durability 0-3, velocity NOW|MONTHS|YEARS|DECADES, magnitude_reason, storyline{existing_id|null,new_title|null,new_definition|null}, places[{country, subdivision|null, city|null}], sectors[] (Ch 8.6 slugs), affected_groups[{group, effect_summary, source_index}], players[{name, kind (10 kinds), role_in_story}], sensitive{death_or_violence, disaster_casualties, health_of_individuals, minors_involved, election_candidates}, confidence. Validate ids from candidates, enums, counts. Fallback HOLD. ANTHROPIC-ONLY: caching, batches, structured output.",
+  "PROMPT write (14.5) tier Sonnet 5.5. Inputs CLASSIFICATION, PLOT_TAG_LABEL (e.g. 'POSSIBLE TURNING POINT'), SOURCES. Output WriteResult: headline (<=90 chars), deck (1 sentence <=30 words), summary (120-220 words, inverted pyramid), cover_line|null (<=6 words; null if sensitive), broadcast_script (2-4 sentences <=70 words), crawl (<=90 chars, begins with plot tag label), key_figures[2-4]{figure,label,attribution,source_index}, quote|null{text (<15 words),speaker,outlet,source_index} (null if sensitive), world_line (one factual sentence or 'Too early to say.'). Validate lengths, forbidden words, numeric+entity grounding. Fallback HOLD.",
+  "PROMPT link_and_evidence (14.6) tier Sonnet 5.5. Inputs STORY{headline,summary,classification,sources}, CANDIDATE_NEIGHBORS{kind,id,date,title,summary}, CANDIDATE_NODES{id,statement,criteria,deadline,current odds}, KNOWN_EVIDENCE{node id, story ids, rationales}. Output LinkResult: edges[{target_kind STORY|PLAYER|CODEX, target_id, type CAUSED|ENABLED|RESPONDS_TO|CONTRADICTS|SAME_STORYLINE|INVOLVES, direction FROM_TARGET|TO_TARGET, confidence, justification, source_index|null}], evidence[{node_id, relevance NONE|WEAK|MODERATE|STRONG, direction, likelihood_ratio LR set, repeats_known_facts, is_resolution_evidence, rationale, source_index}]. Validate ids from candidates; TOWARD LR>1, AWAY LR<1, NEUTRAL LR=1; repeats forces LR=1. Fallback skip-and-alert. ANTHROPIC-ONLY: numeric-literal LR union needs enum in schema.",
+  "PROMPT retag_review (14.7) tier Sonnet 5.5. Inputs STORY{original tags, summary, first reported, velocity}, CHECKS{follow-on count, max odds movement, nodes resolved, reversal links, days since report, days since last follow-on}, FOLLOW_ONS{id,date,role,headline,edge type}, CRITERIA{Ch 7.3}. Output RetagResult: decision CONFIRM|FADE|REVERSE|SETTLE|RETAG|NO_CHANGE, new_role|null (RETAG only), new_role_status PROVISIONAL|SETTLED|null, magnitude{breadth,depth,durability,velocity}|null, reason (one plain sentence shown to readers), evidence_story_ids[], reversal_story_id|null (required REVERSE).",
+  "PROMPT resolution_judge (14.8) tier Sonnet 5.5 synchronous. Inputs NODE{statement,criteria,deciding sources,deadline,status}, EVIDENCE{stories, primary records, data observations, with tiers}, INSTEAD_CANDIDATES{stories and nodes within +-90 days in related storylines}, TODAY{date}. Output ResolutionResult: verdict HAPPENED|NOT_YET|LOCKED|AMBIGUOUS, confidence, explanation, criteria_check (what checked, as of when), cited_sources[{kind PRIMARY_RECORD|STORY|DATA, ref, tier PRIMARY|TIER_1|TIER_2|TIER_3}], instead{text, story_id|null, node_id|null}|null. Quote nothing. Code enforces 11.7 auto-apply rules. Fallback AMBIGUOUS.",
+  "PROMPT futures_proposals (14.9) tier Opus 5.5 synchronous (Fable 5.2 escalation). Inputs STORYLINES{id,title,definition,where it stands,recent stories with roles}, FUTURES{id,name,status,valence,description,nodes with status and odds}, GRAVEYARD{names and causes of death}, BALANCE{counts by valence}, CAPS{active max, slots free}. Output FuturesProposal: new_futures[{name, naming_note, description, valence HOPEFUL|DARK|MIXED, systems[], supporting_story_ids[], nodes ProposedNode[]}], new_nodes_for_existing[{future_id, nodes[]}], merges[{keep_future_id, merge_future_id, reason}], dormancy[{future_id, reason}]. ProposedNode: temp_id, statement (<=120), short_label (<=48), criteria, deciding_sources[], deadline YYYY-MM-DD, node_type, timing_model, scheduled_date|null, requires[] (temp_ids or existing ids), exclusive_group|null (shared label = mutually exclusive), display_parent|null, is_terminal, prior_estimate (0.03-0.97), reference_class, prior_reasoning. Validate quality rules, naming, dup cosine>=0.85, balance, caps, acyclic, REQUIRES deadlines. Fallback discard-and-log.",
+  "PROMPT what_if_and_epitaph (14.10) tier Sonnet 5.5. Inputs SUBJECT{locked node or dead future}, CONTEXT{linked stories, codex entry, future description, instead link}. Output WhatIfResult: title ('If ...' past conditional), body (90-150 words; only CONTEXT mechanisms; no statistics; no named individuals; no partisan framing), epitaph|null (futures only; begins 'It would have been a world where'), mechanisms_used[] (owner audit). Never called for sensitive subjects.",
+  "PROMPT codex_update (14.11) tier Sonnet 5.5. Inputs ENTRY{current fields}, NEW_STORY{headline,summary,role,date}, TIMELINE{date,role,headline}. Output CodexResult: definition|null (null=unchanged), what_it_is|null, where_it_stands (2-3 sentences), connected[{storyline_id, relation}], analogues[{title, one_line, reference_url}]|null (<=3, well documented, Wikipedia URL validated host + HTTP 200), keywords[] (feeds storyline query group).",
+  "PROMPT stance_sample (14.12) tier Haiku 5.5 batch. Inputs STORYLINE{title,definition}, POSTS{ref,text}. Output StanceResult: items[{post_ref, stance SUPPORTIVE|OPPOSED|WORRIED|MOCKING|INFORMATIONAL|OFF_TOPIC}]. Validate post_ref from inputs. Note 11.5 lists five stance buckets; prompt adds OFF_TOPIC.",
+  "UNDEFINED PROMPTS referenced but not specified: cluster gray-band yes/no tie-break (Haiku), anchor matching (Sonnet, weekly), reference-class prior estimate for nodes not from proposals (11.4 b step 2), material-change re-write decision (9.3 step 4)."
+ ],
+ "app_conflicts": [
+  {
+   "conflict": "The spec assumes a backend that runs all the time ('runs continuously on the backend', API cache, jobs at fixed UTC times). Pulse has no server; GitHub Actions only builds APKs.",
+   "resolution": "Run the pipeline on the phone as WorkManager periodic jobs. The 15-minute minimum matches the ingest cadence. Make every daily job (decay 03:00, resolution 04:00, Sunday 06:00 proposals) an idempotent catch-up keyed by UTC day, so missed days are replayed. Decay is applied once per missed day with the right D. Keep all engine maths in :core:telemetry so :desktop could host it later. A scheduled GitHub Actions workflow is an alternative, but it costs Actions minutes and puts the LLM key in repo secrets."
+  },
+  {
+   "conflict": "G-01 says no key in the app. Today the owner's OpenRouter key is on the phone (AppSettings.jarvis.cloudApiKey), encrypted at rest by SecretCrypto (AES-GCM, Keystore/StrongBox) when encryptSecretsAtRest is on.",
+   "resolution": "Record a decision that G-01 is waived for a single-owner personal build: the key is the owner's own, already encrypted at rest, and never shipped in the APK. Recommend a per-key credit limit on OpenRouter as the spend ceiling."
+  },
+  {
+   "conflict": "Chapter 14 names Anthropic models directly (claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5, claude-fable-5-2). The app only talks to OpenAI-compatible /chat/completions via CloudInferenceEngine (default OpenRouter anthropic/claude-haiku-4.5).",
+   "resolution": "Keep model IDs in config (LLM-01) as OpenRouter slugs per tier (fast/main/strongest). Check at integration which slugs exist. Allow cheaper non-Anthropic fallbacks for the gate and stance tiers."
+  },
+  {
+   "conflict": "LLM-02 requires Message Batches (50% off, 24h expiry). That is an Anthropic-only API; OpenRouter has no batch endpoint, and the app sends one request at a time.",
+   "resolution": "Drop batching and reach the budget by cutting volume instead. Gate fewer clusters per day by pre-filtering with on-device heuristics (EmergencyNews, NewsInsights topics, tier). Use cheaper fast-tier models. Mark LLM-02 as N/A in DECISIONS."
+  },
+  {
+   "conflict": "LLM-03 requires prompt caching with cache_control (Anthropic-specific). CloudInferenceEngine sends plain string content with no cache markers.",
+   "resolution": "OpenRouter forwards cache_control in content-part arrays to Anthropic models; verify this at integration. Add an optional cached-system-prefix path that sends the house rules and taxonomy as a content part with cache_control. If it is unsupported, accept uncached prefixes and keep them short."
+  },
+  {
+   "conflict": "LLM-04 requires structured outputs via output_config.format json_schema (Anthropic). The app has no structured-output path; NewsAnalysisEngine parses free text line by line, and CloudInferenceEngine only streams.",
+   "resolution": "Add a non-streaming completeJson(schema) method to CloudInferenceEngine using OpenAI-style response_format {type: json_schema, strict}, which OpenRouter supports on some models. Validate everything in code with kotlinx.serialization plus hand-written range/length checks (LLM-05). If the model lacks schema support, fall back to plain JSON mode and validate the same way."
+  },
+  {
+   "conflict": "The cost model is ~$6.26/day (~$190/month) for 600 gate and 80 stories a day. The owner is cost-sensitive and has hit billing limits. The budget guard defaults are $5 alert and $10 stop per day. The app records no LLM cost today.",
+   "resolution": "Size the volume for one reader, e.g. 10-20 published stories a day. Lower the defaults (e.g. $0.50/day alert, $1/day stop, plus a monthly cap). Track spend per call from the usage field in OpenRouter responses (usage accounting) into job_run.cost_usd. Send the alert as a local notification. Keep the 9.11 degradation order."
+  },
+  {
+   "conflict": "Multi-user tables and rules: account, call, stance_mark, community_aggregate, community_stance, per-account score, device(push_token), report, DAT-15/16, LLM-11. Pulse has one reader and no accounts or push service.",
+   "resolution": "Collapse to one implicit local user. Keep call as the owner's own predictions (versioned, superseded_at) if participation is built. Drop account, device, community_* and report, or stub them. Mark community figures N/A. Notifications go through the existing NotificationScheduler/WorkManager."
+  },
+  {
+   "conflict": "The owner console, HOLD queue, AMBIGUOUS review queue and proposal approval assume a separate operator from readers. Here the owner is the only reader.",
+   "resolution": "Build one in-app LCARS 'OPS' panel (a Directory entry) for held stories, review queue, tier list, budget, gate pass-rate chart and proposals. Owner actions record actor=OWNER."
+  },
+  {
+   "conflict": "The schema targets Postgres + pgvector (vector(384), hnsw, jsonb, arrays, enums). Pulse uses Room/SQLite (core/database) and its only DB uses fallbackToDestructiveMigration.",
+   "resolution": "Create a new WorldStateDatabase in :core:database with real Migrations and exportSchema. Store arrays and jsonb as kotlinx-serialized TEXT, enums as TEXT with converters, and embeddings as BLOB float arrays. Do brute-force cosine via MemoryStream.cosine, which is fine at single-user scale. Never use destructive migration, because snapshots are an append-only ledger."
+  },
+  {
+   "conflict": "Clustering expects a semantic sentence-embedding model (384-dim) with thresholds 0.82 / 0.75 / 0.85. The app has only LexicalEmbedder (256-dim feature hashing, lexical overlap).",
+   "resolution": "Either ship a small ONNX MiniLM (APK size and dependency cost) or keep LexicalEmbedder and recalibrate the thresholds on a labelled sample, widening the gray band sent to the fast model. Keep the thresholds in config so either path works."
+  },
+  {
+   "conflict": "DSN-01 (no imitation) conflicts with the owner's explicit request for the app's LCARS look.",
+   "resolution": "The owner's request wins. Use the existing original-homage LCARS kit (feature/common, ui/theme) for visuals only. TAX-06 is still met by using Material system icons (visibility, flag, trending_up, call_split, subdirectory_arrow_right, undo, location_city) inside LCARS chips and frames, with no franchise assets."
+  },
+  {
+   "conflict": "Ingestion today is Google News RSS, NewsAPI and Hacker News. Readability documents Google News links as unreadable. GDELT and Guardian are not called, and the Guardian needs a free developer key that the app has no field for.",
+   "resolution": "Add GdeltClient (keyless, \u22641 request per 5 s via Mutex + delay gate with exponential backoff, one OR-combined query per system per cycle) and GuardianClient (key added to apiKeys, encrypted like the others) in :core:feeds. Keep Google News RSS only as discovery, never as a fact source."
+  },
+  {
+   "conflict": "Bluesky Jetstream is a WebSocket firehose; streaming it on a phone is not practical for battery and data. X costs money (O-07).",
+   "resolution": "Sample briefly: connect to Jetstream for a short window each hour while charging or on Wi-Fi, filter to storyline keywords, aggregate, then discard. Or poll public Bluesky search hourly if that is still unauthenticated (verify). Never store handles. Delete raw text within 24h. Leave X off."
+  },
+  {
+   "conflict": "Transient article text for 72h. DiskCache is LRU-capped at 8 MB with 6 MB target and shared by all feeds; text_ref points to a 'transient text store'.",
+   "resolution": "Use a dedicated file store or a Room table with text_expires_at, plus an hourly sweep that deletes expired text. Keep hashes and metadata."
+  },
+  {
+   "conflict": "Fetching must respect robots.txt (PIP-15). ReaderRepository/Readability fetch pages without a robots check.",
+   "resolution": "Add a pure RobotsTxt parser in :core:telemetry and a cached per-host robots fetch before any pipeline fetch. Pipeline fetches are separate from the reader feature."
+  },
+  {
+   "conflict": "The existing NewsAnalysisEngine prompt asks the model to speculate about left/right and social reactions and to write strategist notes. That contradicts the house rules (sources only, never guess, no opinion).",
+   "resolution": "Do not reuse its prompts or parser. Build the new prompts as versioned constants with golden-set tests. Keep the existing News tab analysis separate, or retire it once World State ships."
+  },
+  {
+   "conflict": "Hard-data, attention and anchor sources (FRED, Hiring Lab, Wikimedia pageviews, Polymarket/Kalshi/Manifold/Metaculus) are not called anywhere. FRED has a key field in settings but no client.",
+   "resolution": "Add them in phase 8 as :core:feeds clients behind gates, owner-approved per source. Wikimedia pageviews and Manifold are keyless. Use the existing FRED key setting."
+  },
+  {
+   "conflict": "LLM-10 golden sets and A/B prompt evaluation assume an evaluation pipeline; LLM-15 assumes Fable access.",
+   "resolution": "Store golden inputs and expected validation outcomes as JVM unit tests. Run live-model golden sets manually from a debug screen. LLM-15 is optional and skipped unless the owner opts in."
+  }
+ ],
+ "repo_findings": [
+  {
+   "topic": "NewsRepository (today's ingestion)",
+   "exists": "Google News RSS (top, topic, search; keyless), NewsAPI top-headlines when apiKeys.newsApi is set, Hacker News Firebase for Tech, owner custom RSS feeds with auto-discovery, muted keywords, 15-min DiskCache TTL (5-min for Breaking), BreakingNews.select merge.",
+   "files": [
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/news/NewsRepository.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/news/NewsApiDto.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/news/NewsModels.kt"
+   ],
+   "reuse": "RssParser + custom-feed loader for the spec's optional 'Publisher RSS'. The Fetched/cache fallback pattern. FeedDate.parse for timestamps.",
+   "gaps": "No GDELT, Guardian, canonical URLs, SimHash, tiers, license class or wire attribution. Google News links are opaque and unreadable, so they cannot ground facts."
+  },
+  {
+   "topic": "NewsAnalysisEngine / NewsAnalysisStore (cloud gating, caching)",
+   "exists": "Gated on settings.jarvis.cloudActive (cloudEnabled && cloudApiKey non-blank), then engine.ensureReady() and EngineState.Ready. Free-text prompt with 4 prefixed lines, line parsing, never throws, CURRENT_VERSION=3 prompt generation. Store is DataStore, keyed by URL, analysis 'at most once ever', LRU CAP=200, 2s debounced flush, session failed set. ViewModel caps concurrent analyses with Semaphore(2).",
+   "files": [
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/news/NewsAnalysisEngine.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/news/NewsAnalysisStore.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/feature/news/NewsViewModel.kt"
+   ],
+   "reuse": "The cloud gate idiom, the prompt-version-bump idea (matches LLM-09), the 'once per item' cost discipline and concurrency caps.",
+   "gaps": "No structured output, no cost or usage capture, no retry-with-errors, prompts conflict with house rules."
+  },
+  {
+   "topic": "CloudInferenceEngine / RoutingInferenceEngine (LLM transport)",
+   "exists": "OpenAI-compatible /chat/completions over OkHttp, streamed SSE for generate. Non-streaming chatWithTools with one-string-arg function tools. Vision. CloudProvider presets GEMINI, GROQ, OPENROUTER (default anthropic/claude-haiku-4.5), OPENAI. CloudConfig(baseUrl, apiKey, model, maxTokens default 2048, MIN 256) is resolved per call from settings in AppContainer. Bearer auth. Error mapping for 401/402/404/429.",
+   "files": [
+    "/home/user/Thing/core/model-inference/src/main/java/dev/mascwa/pulse/jarvis/inference/CloudInferenceEngine.kt",
+    "/home/user/Thing/core/model-inference/src/main/java/dev/mascwa/pulse/jarvis/inference/RoutingInferenceEngine.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/di/AppContainer.kt"
+   ],
+   "reuse": "HTTP client, auth and config provider. Add a completeJson(model, system, user, jsonSchema) that is non-streaming, sends response_format json_schema, returns content + usage (prompt/completion tokens, cost), and allows a per-call model override per tier.",
+   "gaps": "No response_format, no cache_control content parts, no usage or cost parsing, single model per config, no batching."
+  },
+  {
+   "topic": "Key storage",
+   "exists": "cloudApiKey sits in AppSettings.jarvis, inside the settings blob. SettingsRepository encrypts the blob with SecretCrypto (Android Keystore AES-256-GCM, StrongBox enc2 or TEE enc1) when security.encryptSecretsAtRest is on. Other keys live in apiKeys (newsApi, fred, eia, finnhub, openWeatherMap, nasa...).",
+   "files": [
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/settings/AppSettings.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/settings/SettingsRepository.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/security/SecretCrypto.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/feature/jarvis/JarvisSetupViewModel.kt"
+   ],
+   "reuse": "Add the Guardian key to apiKeys and reuse the existing FRED key the same way.",
+   "gaps": "No Guardian key field. Encryption is opt-in, not forced."
+  },
+  {
+   "topic": "Readability / ReaderRepository (article text)",
+   "exists": "Pure Jsoup extractor. Outcome verdicts (THIN, NOT_ARTICLE...), MIN_ARTICLE_WORDS=120, link-density limits, JSON-LD and meta reading, plainText(e), canRead/unreadableReason (Google News tokens). ReaderRepository uses http.getTextCapped(url, MAX_CHARS, HEADERS) and parses off the main thread. Unit-tested (ReadabilityTest).",
+   "files": [
+    "/home/user/Thing/core/telemetry/src/main/java/dev/mascwa/pulse/core/telemetry/Readability.kt",
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/data/reader/ReaderRepository.kt"
+   ],
+   "reuse": "The FETCH stage: extract main text, count words for the 6,000-word cap, use the Outcome to set limited_source_text.",
+   "gaps": "No robots.txt check, no license gating, no 72h transient store."
+  },
+  {
+   "topic": "LexicalEmbedder + MemoryStream.cosine (on-device similarity)",
+   "exists": "Feature-hashing unigram+bigram embedder, DIM=256, BIGRAM_WEIGHT=0.5, L2-normalized, deterministic, pure Kotlin, tested. MemoryStream.cosine(List<Float>, List<Float>). CLAUDE.md records a deliberate choice of on-device embeddings over OpenRouter embeddings.",
+   "files": [
+    "/home/user/Thing/core/telemetry/src/main/java/dev/mascwa/pulse/core/telemetry/LexicalEmbedder.kt",
+    "/home/user/Thing/core/telemetry/src/main/java/dev/mascwa/pulse/core/telemetry/MemoryStream.kt"
+   ],
+   "reuse": "Same-event clustering, board-neighbor candidates (top 20), node-candidate similarity (top 12), proposal duplicate check (0.85).",
+   "gaps": "Lexical, not semantic, and 256 rather than 384 dims, so the spec thresholds must be recalibrated. No SimHash (must be written as a pure function in :core:telemetry)."
+  },
+  {
+   "topic": "StoryLedger / EmergencyNews / NewsInsights / NewsMarketLink / BreakingNews",
+   "exists": "StoryLedger.identity normalizes headlines via EmergencyNews.topicQuery and dedupes exact-after-normalization, MAX=200. EmergencyNews severity/isMajor. NewsInsights tone/topics heuristics. NewsMarketLink keyword-to-market links. All pure and tested.",
+   "files": [
+    "/home/user/Thing/core/telemetry/src/main/java/dev/mascwa/pulse/core/telemetry/StoryLedger.kt",
+    "/home/user/Thing/core/telemetry/src/main/java/dev/mascwa/pulse/core/telemetry/EmergencyNews.kt",
+    "/home/user/Thing/core/telemetry/src/main/java/dev/mascwa/pulse/core/telemetry/NewsInsights.kt",
+    "/home/user/Thing/core/telemetry/src/main/java/dev/mascwa/pulse/core/telemetry/NewsMarketLink.kt",
+    "/home/user/Thing/core/telemetry/src/main/java/dev/mascwa/pulse/core/telemetry/BreakingNews.kt"
+   ],
+   "reuse": "A cheap exact-dupe pre-key before SimHash, a free pre-gate filter to cut paid gate calls, and sensitivity hints (death/violence) alongside the model's sensitive flags.",
+   "gaps": "No paraphrase clustering, which is by design in StoryLedger."
+  },
+  {
+   "topic": ":core:feeds plumbing (HttpClient, DiskCache, rate gates)",
+   "exists": "HttpClient.create: OkHttp with Dispatcher maxRequests 64 and 12 per host (scaled by DeviceClass), timeouts 15/20/30s, CleartextGuardInterceptor, optional 16MB HTTP cache. getString/getJson/getTextCapped/getBytes/download/postBinary. HttpException(code). DiskCache: JSON envelopes {savedAtMs,payload}, read(key,maxAge)/readAny, MAX_BYTES 8MB, TARGET 6MB, prune every 32 writes. Rate gates: MarketsRepository yahooGate Semaphore(YAHOO_CONCURRENCY=5) + retrying jittered backoff (350ms doubling, +0-250ms); WorldBankClient Semaphore(CONCURRENCY=5). PassThrottle for persisted last-run stamps.",
+   "files": [
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/core/network/HttpClient.kt",
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/core/cache/DiskCache.kt",
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/data/markets/MarketsRepository.kt",
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/data/economy/WorldBankClient.kt",
+    "/home/user/Thing/core/telemetry/src/main/java/dev/mascwa/pulse/core/telemetry/PassThrottle.kt",
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/core/util/AsyncLoader.kt"
+   ],
+   "reuse": "All new source clients (GDELT, Guardian, Wikimedia, FRED, markets) go in :core:feeds on this HttpClient. Copy the retrying backoff. The GDELT 1-per-5s rule needs a Mutex + last-call time gate (a Semaphore alone is not enough). PassThrottle suits persisted job stamps.",
+   "gaps": "No interval-based rate gate, no robots.txt. DiskCache is too small and shared for the pipeline's state."
+  },
+  {
+   "topic": "MarketsRepository/Yahoo, EconomyRepository/World Bank (hard data)",
+   "exists": "Yahoo chart API v8 (1d/1mo quotes, 5m/5d intraday bars) and CoinGecko markets. WorldBankClient series per country/indicator via api.worldbank.org v2. EconomyRepository dashboard/series. MarketTape and NewsMarketPulse in the app compute wire-window moves.",
+   "files": [
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/data/markets/MarketsRepository.kt",
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/data/economy/EconomyRepository.kt",
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/data/economy/WorldBankClient.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/news/MarketTape.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/news/NewsMarketPulse.kt"
+   ],
+   "reuse": "World Bank series can feed HARD_DATA signal_series/signal_observation with per-series threshold rules. Yahoo is not a spec signal: 'routine market moves' are excluded by the gate and ATTENTION never moves odds.",
+   "gaps": "No FRED or Hiring Lab client. No prediction-market anchors."
+  },
+  {
+   "topic": "Room in core/database",
+   "exists": "JarvisDatabase (version 3, fallbackToDestructiveMigration; system_states, context_history, agent_notes + FTS, knowledge_docs), FoodDatabase, TranscriptDatabase.",
+   "files": [
+    "/home/user/Thing/core/database/src/main/java/dev/mascwa/pulse/data/jarvis/db/JarvisDatabase.kt",
+    "/home/user/Thing/core/database/src/main/java/dev/mascwa/pulse/data/jarvis/db/JarvisEntities.kt",
+    "/home/user/Thing/core/database/src/main/java/dev/mascwa/pulse/data/food/db/FoodDatabase.kt"
+   ],
+   "reuse": "Module placement and the build() pattern. FTS4 can back keyword overlap for node candidates.",
+   "gaps": "The schema needs a new DB with real migrations (append-only ledger), TypeConverters for enums, lists and JSON, and no vector index (brute-force cosine)."
+  },
+  {
+   "topic": "Scheduling, notifications, usage",
+   "exists": "WorkManager PeriodicWorkRequest for RefreshWorker (minimum 15 min, UNMETERED option) via NotificationScheduler. UsageRepository tracks feature usage, not LLM spend. GitHub Actions: android/desktop/nutrition/sky builds, plus one monthly cron in nutrition-build.yml.",
+   "files": [
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/notifications/NotificationScheduler.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/notifications/RefreshWorker.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/usage/UsageRepository.kt",
+    "/home/user/Thing/.github/workflows/nutrition-build.yml"
+   ],
+   "reuse": "WorkManager for ingest, link, decay, resolution and proposal jobs (catch-up semantics). Local notifications for the budget alert.",
+   "gaps": "No job_run cost ledger, no exact-time scheduling."
+  },
+  {
+   "topic": "External APIs the app already calls (news, data, LLM relevant)",
+   "exists": "news.google.com RSS, newsapi.org (key), hacker-news.firebaseio.com, query1.finance.yahoo.com, api.coingecko.com, api.worldbank.org, api.eia.gov (key), finnhub.io (key), en.wikipedia.org, api.github.com, openrouter.ai / api.openai.com / api.groq.com / generativelanguage.googleapis.com, Lemmy and Mastodon instances (SocialRepository), earthquake.usgs.gov, www.gdacs.org, api.weather.gov, open-meteo, NOAA SWPC, celestrak, thespacedevs, overpass/osrm, radio-browser, Brave search (key), duckduckgo/startpage, many live-TV HLS CDNs.",
+   "files": [
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/data/social/SocialRepository.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/feature/settings/SettingsScreen.kt"
+   ],
+   "reuse": "en.wikipedia.org is already reachable, which helps codex analogue URL validation (HTTP 200). Mastodon trends could be an extra ONLINE_REACTION or ATTENTION source if the owner approves.",
+   "gaps": "Not called anywhere: GDELT, Guardian Open Platform, Bluesky Jetstream, Wikimedia pageviews, FRED (key field only), Hiring Lab, Polymarket, Kalshi, Manifold, Metaculus, Congress.gov, SEC EDGAR."
+  }
+ ],
+ "external": [
+  {
+   "name": "GDELT DOC 2.0 API",
+   "purpose": "Primary article discovery (ArtList JSON) per world system and storyline query set",
+   "needs_key": false,
+   "terms": "Free, keyless; spec: at most 1 request per 5 s with exponential backoff; follow GDELT's official rate guidance"
+  },
+  {
+   "name": "The Guardian Open Platform",
+   "purpose": "Content search with headline, standfirst and licensed body text for grounding",
+   "needs_key": true,
+   "terms": "Free developer key; body text processing allowed under developer terms; license_class TEXT_PROCESSING_ALLOWED"
+  },
+  {
+   "name": "Publisher RSS feeds",
+   "purpose": "Optional owner-configured discovery",
+   "needs_key": false,
+   "terms": "Each publisher's terms; robots.txt for page fetches"
+  },
+  {
+   "name": "Bluesky Jetstream",
+   "purpose": "Online reaction aggregates (counts, unique authors, top-1% share, MinHash near-dup, stance samples)",
+   "needs_key": false,
+   "terms": "Public unauthenticated stream; no handles displayed; raw text deleted in 24h; IDs kept 7 days"
+  },
+  {
+   "name": "X API",
+   "purpose": "Optional online reaction",
+   "needs_key": true,
+   "terms": "Pay-per-use; only with owner cost approval (O-07)"
+  },
+  {
+   "name": "Wikimedia pageviews",
+   "purpose": "ATTENTION signal for ticker ranking only",
+   "needs_key": false,
+   "terms": "Never moves odds"
+  },
+  {
+   "name": "FRED",
+   "purpose": "HARD_DATA series threshold rules",
+   "needs_key": true,
+   "terms": "Free key; app already has an apiKeys.fred setting"
+  },
+  {
+   "name": "Indeed Hiring Lab AI tracker",
+   "purpose": "HARD_DATA for seed node A3",
+   "needs_key": false,
+   "terms": "Public data; threshold set at activation"
+  },
+  {
+   "name": "Polymarket / Kalshi / Manifold / Metaculus",
+   "purpose": "MARKET_ANCHOR priors and log-odds pooling",
+   "needs_key": false,
+   "terms": "Per-platform terms; liquidity or forecaster-count adequacy for EXACT alpha 0.5"
+  },
+  {
+   "name": "Anthropic Claude API (as specified) or OpenRouter (as implemented)",
+   "purpose": "Gate, classify, write, link and evidence, re-tag, codex, resolution, what-if, stance, futures proposals",
+   "needs_key": true,
+   "terms": "Spec prices Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10, Opus 5.5 $4/$20, Fable 5.2 $8/$40 per M tokens. Batches and caching are Anthropic-only; OpenRouter pricing and feature support must be rechecked (G-07, G-08)"
+  },
+  {
+   "name": "Wikipedia",
+   "purpose": "Codex analogue URL validation (host plus HTTP 200)",
+   "needs_key": false,
+   "terms": "Already called by the app"
+  },
+  {
+   "name": "Primary records (Congress.gov, SEC EDGAR, regulators, courts)",
+   "purpose": "PRIMARY tier sources and resolution evidence",
+   "needs_key": false,
+   "terms": "Public; robots.txt"
+  }
+ ],
+ "risks": [
+  "Cost: even at reduced volume, classify, write and link on a Sonnet-class model are about $0.06 per story. Without batching or caching, 80 stories a day costs about $150/month, so volume must be capped hard.",
+  "Lexical embeddings may over- or under-cluster. The 0.82/0.75 thresholds will not carry over, so wrongly merged events would corrupt corroboration counts.",
+  "Phone background limits (Doze, WorkManager deferral) can delay 15-minute ingest and fixed-time UTC jobs. Daily decay and cap logic must be correct across catch-up runs.",
+  "Numeric grounding normalization (spelled-out numbers, currency, percent) is error-prone and could over-HOLD stories. It needs a well-tested pure normalizer.",
+  "Simulation with EXCLUDES groups inside REQUIRES chains: the conditional categorical draw needs a clear definition, and a fixed seed per future plus engine version must be reproducible in Kotlin (e.g. SplittableRandom with a seed derived from a hash).",
+  "HAZARD decay formula is degenerate at D=1 (p_next=0) and undefined at D<=0; it needs a guard and a resolution trigger instead.",
+  "GDELT politeness (1 per 5 s) against 10 systems plus storylines with 10-30 keyword groups each every 15 minutes: one request per group does not fit, so groups must be OR-combined.",
+  "OpenRouter json_schema support varies by model, so the fallback validation path must be robust."
+ ],
+ "open_questions": [
+  "Where does the pipeline run (phone WorkManager, desktop companion, or scheduled GitHub Actions)? What daily and monthly LLM budget should the guard use for one reader?",
+  "Daily cap +-1.2: is it a net signed sum or a cap on each direction? When a day's budget is partly used, is an evidence record partly applied with the remainder carried over, or carried over whole?",
+  "Market pooling: how are the 'quality weights' for the anchor mean defined, and what liquidity or forecaster count is 'adequate' for EXACT alpha 0.5?",
+  "Order of pooling and isotonic calibration: is node.p_display pooled-before-calibration or after? Is Brier computed on the calibrated displayed value?",
+  "Fog condition 2: are 'pending nodes separating it' counted along REQUIRES edges or along the future's display tree (display_parent_id)?",
+  "Most probable open path: tie-breaking between children with equal overall odds, and treatment of EXCLUDES siblings.",
+  "Gray-band clustering tie-break, anchor matching, reference-class prior estimation for seed or owner nodes, and the 'material facts' re-write decision have no prompt or schema in Chapter 14.",
+  "LinkResult edge direction FROM_TARGET/TO_TARGET must be mapped to board_edge from/to. FEEDS is in edge_type but excluded from Part A; presumably it is created by node evidence. Confirm.",
+  "Stance buckets: 11.5 lists five; the 14.12 prompt adds OFF_TOPIC (presumably excluded from shares). Confirm.",
+  "snapshot_reason enum includes PRIOR, but 11.4(j) lists only six reasons. Assume the PRIOR snapshot is written at activation?",
+  "Should the 'model-estimated base rate' prior for nodes come only from the proposals prompt (prior_estimate + reference_class), or from a separate call?",
+  "Rules referenced outside this part's ranges: forbidden-word lists (17.1, 17.3), ticker base score (3.4), re-tag criteria (7.3), retention (12.7), HND-01, MIS-03, FUT-29, sensitivity rules (18.1), sectors (8.6), readouts (5.5), golden sets (21.2).",
+  "Seed A3 threshold '[set at activation]': who sets it, and from which current Hiring Lab value?",
+  "Should the spec's 'semantic' 384-dim embedding be met by shipping an ONNX model, given APK-size and dependency concerns?"
+ ],
+ "screens": [
+  "Owner OPS console (LCARS panel): held stories with failure reasons, sources and draft; AMBIGUOUS resolution review queue; futures proposals approve, edit or reject; tier list editor; budget meter and degradation state; gate pass-rate chart with 5-20% band.",
+  "Node sheet: statement, criteria, deciding sources, deadline, odds (overall or conditional; hidden when fogged), prior with source label ('model-estimated base rate'), evidence list (incl. 'Adjusted by the owner', 'Online reaction excluded: possible coordinated activity.'), anchors (reference-only for LOOSE/NONE), futures.",
+  "Scorecard (under You): resolved branches, average Brier with 'Lower is better. Always guessing 50% scores 0.25.', skill over priors, calibration chart (10 bins, from 30 nodes), best calls and worst misses (5 each), compared with markets (from 10 anchored nodes).",
+  "'How these odds are made' sheet linked from every flowchart."
+ ],
+ "recommendation": "Build the engine maths first, as pure tested Kotlin in :core:telemetry (independent of the LLM and with no android.* imports). It costs nothing to run and is checked by CI. It covers:\n- log-odds update and clip, daily cap with carry-over, hazard decay, prior clamp and defaults\n- magnitude class, LR/direction validator, log-odds pooling, isotonic fit\n- a seeded 20k-sample simulator with REQUIRES and EXCLUDES, fog rules, readouts and Brier/skill/calibration\n- SimHash plus Hamming distance, URL canonicalizer, numeric-grounding normalizer, robots.txt parser, node quality rules and acyclicity check\n\nUnit-test them with the expected values in key_rules, and drive the flowchart from the App D seed futures before any LLM spend.\n\nThen add, in this order:\n1. A new Room WorldStateDatabase with real migrations.\n2. GDELT and Guardian clients in :core:feeds behind a Mutex interval gate.\n3. A completeJson + usage-cost path in CloudInferenceEngine with per-tier OpenRouter model IDs from config.\n4. A per-call cost ledger with conservative single-reader budget defaults.\n\nDrop Message Batches, treat prompt caching as best-effort through OpenRouter, and enforce every schema in code. Collapse the multi-user tables to the single owner, and put all owner-console functions in one LCARS OPS panel."
+}
