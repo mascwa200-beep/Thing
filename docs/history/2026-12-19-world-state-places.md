@@ -187,7 +187,8 @@ stand under several outlets at once (syndicated copies). The articles of 12 Dec 
 - "certain" where it means "some" (ten refusals now, all of that sense). Nothing is changed.
 - Two blind labelers for a 60-cluster test set on the local-acts rule (U-21).
 - How one story is folded into another.
-- Whether the six snapshots that hold the account's id are rewritten, deleted or left to age out.
+- Settled the same evening (U-22): the six snapshots that hold the account's id are left to expire. The last ages out on
+  2 Jan 2027.
 
 ## Numbers
 
