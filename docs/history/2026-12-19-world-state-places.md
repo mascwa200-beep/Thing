@@ -119,6 +119,56 @@ Seven runs, every job OK; the state file passes its integrity and foreign-key ch
 - **Three pairs of stories now stand for one event each** (the Nigeria grid, the Cuba sanctions, the
   unemployment cyberattacks), beside the round-up of the three trade deals.
 
+## Production's day (read at 20:30 UTC)
+
+- Seven runs since 10:27 UTC, every job OK. 283 of the day's 600 requests: 255 answered, 21 cut off and asked
+  again with more room, 7 refused (the next section).
+- **Stories: 120, eight published on 19 Dec.** Three since the morning: "Supreme Court of Canada rules Quebec
+  random traffic stops unconstitutional", "AI cyberattacks intensify against banks amid cash stockpiling" and
+  "Delhi Assembly passes resolution congratulating Narendra Modi on trade deals". The last is a local body's
+  resolution with no consequence beyond its chamber, and gate v4 passed it: one more case for the owner's
+  ruling on local acts (U-21). Story prompt v3 stands at 51 of 190 answered drafts.
+- **Joins: six, each the same event by its headline, each sharing a place with its story** (India and the US
+  twice, the EU and Russia, the US and Iran, the US and Cuba, the US and Vietnam). No cluster has yet stood at
+  0.82 to a story without a shared name, so DEV-27 has not been used.
+- **Merges: 185.** Of nine of the newest, read by headline and outlet: seven one event, one doubtful, and one
+  wrong: a report on Australian supermarkets restocking after the Woolworths attack joined the breach at the
+  loyalty vendor Yotpo, as "the same wave of cyberattacks".
+- No draft was refused for a length today, so there is no second reading of the marks.
+
+## The writer's model refuses (from 17:21 UTC)
+
+- Every request to the main model since 17:21 UTC, seven in all, came back 400 from its provider: "DEGRADED
+  function cannot be invoked". The fast model behind it in the tier wrote instead: two stories, three answers
+  cut off at the 16,000-token cap, two drafts refused by the checks.
+- OpenRouter's public list still shows the model, so this is an outage at the provider and not a withdrawal.
+  Nothing is changed: the tier's second model is doing the work, and production's models move only on the
+  owner's word. While it lasts, stories come at the fast model's rate, and each draft costs one refused request.
+
+## The public state file kept the provider's account id (F-04, `b9e6343`)
+
+- **Found** in those refusals. OpenRouter ends a refusal with the id of the account it was sent from; the engine
+  kept the first 300 characters of the error as the request's note; the state file is an asset of a public
+  release. So the id stood in the public state files from 16 Dec: 16 notes in production, 19 on staging.
+- **What it is.** An identifier, not a key. No key was ever kept (it is redacted before any text is stored), and
+  the published payloads never held the id.
+- **The fix.** Text kept from an answer loses an account's id before it is cut to length (`withoutAccountIds`,
+  in `excerpt`): the field in whatever form it stands, and an id standing alone. A run cleans the notes already
+  stored as its first act and rebuilds the file; the daily clean-up does the same.
+- **Checked:** 426 tests (three new, one of them an end-to-end run that searches the saved file's bytes); on
+  copies of both real state files 16 and 19 notes are cleaned and neither file's bytes hold the id or any id of
+  that shape afterwards.
+- **One rule break did not fail, and is not counted:** with the rebuild of the file removed, the end-to-end test
+  still passed, and on a copy of production's state the ids were gone from the bytes without it (the new text
+  is written over the old). The rebuild stays as a safeguard. No test shows it is needed.
+- **Left for the owner:** the snapshots of 17, 18 and 19 Dec on each data release hold the notes as they were,
+  and age out 14 days after they were taken.
+
+## Not done today
+
+The outlets were not yet written into the merge golden sets. The articles of 12 Dec leave the state on 27 Dec,
+so there is a week for it.
+
 ## The judges and the outlets: step one
 
 Both judges compare headlines, and a headline does not say which country, state or company it is about; that
@@ -133,7 +183,9 @@ stand under several outlets at once (syndicated copies). The articles of 12 Dec 
 - "certain" where it means "some" (ten refusals now, all of that sense). Nothing is changed.
 - Two blind labelers for a 60-cluster test set on the local-acts rule (U-21).
 - How one story is folded into another.
+- Whether the six snapshots that hold the account's id are rewritten, deleted or left to age out.
 
 ## Numbers
 
-- Engine tests: 423. Rule breaks seen to fail on 19 Dec: 7 (the place table), 4 (the crawl and the headline) and 3 (DEV-27).
+- Engine tests: 426. Rule breaks seen to fail on 19 Dec: 7 (the place table), 4 (the crawl and the headline), 3 (DEV-27) and 5
+  (the account's id; a sixth did not fail and is not counted).

@@ -140,7 +140,7 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
   - When Gaia returns, dispatch `sky-catalogue.yml` on `main`, or re-run a failed build.
   - An open option is a fallback that copies `stars.skycat` out of the published Star Map APK, where it
     is stored uncompressed.
-- **Public repo.** Standard GitHub-hosted Actions minutes are free, as far as is known.
+- **Public repo.** Standard GitHub-hosted Actions minutes are free.
 - **Native code.** `liblcarsnative.so` holds whisper.cpp `v1.9.2` + llama.cpp `b10276`, a **matched
   ggml pair**: pick pins by diffing the two `ggml/include` directories. It also holds quickjs-ng
   `v0.16.0`; **do not lower it**, because older versions time out on YouTube's player.
@@ -206,6 +206,7 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
   - Personal profile data stays on the phone (G-10).
   - While the daily stop is $0, the engine refuses any model ID not ending `:free`.
   - Full article text is never stored or published.
+  - A kept note never names the provider's account (F-04).
 
 ## How to verify (cheapest first)
 
@@ -432,7 +433,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
-      model work and reads DEGRADED until 00:00 UTC; staging's golden sets use its 400 by midday.
+      model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
       55-minute timer starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
@@ -444,7 +445,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
       Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it (the Nigeria grid, 12-18); nothing folds two stories into one.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v3 stands at 47 of 179 there and 10 of 39 on staging. A
+      apart: v3 stands at 51 of 190 there and 10 of 39 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
       `stories_per_run`)**, both read strictly. A refused script is told how it was read, and a length what to cut it to.
