@@ -163,6 +163,10 @@ Seven runs, every job OK; the state file passes its integrity and foreign-key ch
   is written over the old). The rebuild stays as a safeguard. No test shows it is needed.
 - **Left for the owner:** the snapshots of 17, 18 and 19 Dec on each data release hold the notes as they were,
   and age out 14 days after they were taken.
+- **Confirmed at 21:34 UTC.** Production's run of 21:08 UTC and staging's run on `b9e6343` each cleaned their
+  state: neither live file's bytes hold an id of that shape, no note keeps a value for the field (18 and 27
+  notes now read "[removed]", the two and eight refusals of those runs among them), and both files pass their
+  integrity check. The writer's model was still refusing in both runs.
 
 ## Not done today
 
