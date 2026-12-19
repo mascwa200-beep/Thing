@@ -398,7 +398,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     (`pipeline.attach_asks_per_run`). An unusable answer settles nothing. Read each run's joins by headline.
   - **A number and a name are read however they are written.** "838MW" is 838, "$920m" is 920 million and "four
     hundred seventy" is 470, in the sources and in a draft; "G20" is a name. A hyphen between words is read as a
-    space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too, and a place by any of its names (`ofHeadline`, `places.txt`); the clusterer does not yet.
+    space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too, and a place by any of its names (`ofHeadline`, `places.txt`); the clusterer does not yet. At 0.82 with no shared name the judge is asked (DEV-27).
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
@@ -431,7 +431,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. Of the account's 1,000 free requests a day
-      production's ceiling is 600 and staging's 400 . ⚠️ Past its ceiling a run does no
+      production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC; staging's golden sets use its 400 by midday.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
       55-minute timer starts when it ends.
@@ -442,13 +442,13 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       **staging's judge is `prompt.merge.v3`** (DEV-24, since 12-18): v2 with that ruling and a narrower
       lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
-      Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ A cluster whose headlines name nothing cannot join a story (a second Nigeria grid story, 12-18); nothing folds two stories into one.
+      Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it (the Nigeria grid, 12-18); nothing folds two stories into one.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart: v3 stands at 47 of 179 there and 10 of 39 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
       `stories_per_run`)**, both read strictly. A refused script is told how it was read, and a length what to cut it to.
-      The fast model as writer was tried and dropped (12-18: half cut off). ⚠️ A story from one country's
+      The fast model as writer was dropped (12-18). ⚠️ A story from one country's
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
     - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
@@ -462,8 +462,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
     - Still the owner's to settle: "certain" as "some"; the pass band (v4: 7.5%); how
-      many pairs the merge judge is asked a run; a golden set for the attach judge (120 joins read, none to a
-      different event); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
+      many pairs the merge judge is asked a run; a golden set for the attach judge (140 joins read, none wrong); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
     - After that: the story golden sets and P2.7. The stories' spot-check is
       `tools/worldstate/story_spot_check.py` (12-18: 800 numbers in 102 stories, none missing, 11 not
       checkable). ⚠️ Leave alone a page robots.txt or a 403 refuses.

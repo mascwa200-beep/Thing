@@ -1620,6 +1620,32 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   another 30 requests, over two runs. No profile gates by it before the owner's word.
 - **Checks:** 413 tests; 6 rule breaks each seen to fail; the suite on an export of the commit (`b41343b`).
 
+### DEV-27 · 2026-12-19 · §9.3 step 4, DEV-11 (at the clusterer's own similarity a story is put to the judge with or without a shared name)
+
+- **The rule it changes.** DEV-11: a passed cluster is compared with a story only where their headlines share a
+  named word; at 0.82 with a shared name it joins without a question, and between the floor and 0.82 the fast
+  model decides.
+- **What happened.** Three times in three days a cluster stood at 0.83 or more to the story of its own event,
+  shared no name with it as headlines are read, and was never compared: "U.S." beside "US" (18 Dec, kept from
+  publication only by the writer's failures), "Cuba" and "US" beside "Cuban" and "United States" (19 Dec, two
+  stories published), and "Cyberattack" beside "Cyberattacks" (19 Dec, a second story published). The first two
+  are mended by reading headlines better (`a3bf796`, `47b95cb`). A name can be written in more ways than any
+  reading knows, so the third changes the rule.
+- **The deviation.** At `pipeline.cluster_similarity` (0.82) or more a story is a candidate whether or not a name
+  is shared. With no name in common nothing joins on closeness: the fast model is asked, and its "none" or its
+  silence leaves the cluster a story of its own. The closest candidate decides what costs no request, so a
+  closer story with no name in common is not passed over for a farther one with a name.
+- **Why not wider.** Ten passed clusters stand between 0.70 and 0.82 to a story and share no name with any. By
+  their headlines five to seven are the same event (the second Nigeria grid story among them) and three are
+  another thing of the same kind ("Another US Offshore Wind Farm Reaches First Power" beside the Hornsea 3
+  story). The judge sees headlines only, and a headline does not say where it is from, so that band waits
+  until the judges are shown the outlets.
+- **Cost.** On production's state after its run of 09:12 UTC no decision changes for any of the 427 passed
+  clusters with no story; by the last three days it is about one question a day.
+- **Checks:** 423 tests (two new; three assertions that held the old rule now hold the new one); three rule
+  breaks each seen to fail; the suite on an export of the commit (`10731d3`).
+- **To undo:** the one condition in `StoryAttach.candidates`.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -1734,3 +1760,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-18 | **Production's first run on the evening's two fixes (22:18 to 22:37 UTC).** Every job OK. The second life-expectancy cluster joined its story with no model request (the story: version 2, 170 sources, no longer "Unconfirmed"), as the dry run had it; the run's three other joins, each by the judge, are the same event by their headlines. No summary was over its limit, so the new refusal wording is not yet used. **For the owner:** "certain" is on the house voice's list of forecast words and is refused wherever it stands; in production's nine refusals that name it, it means "some" every time ("certain sanctions", "certain fuel expenses"). Reading it by its sense would change a check, so nothing is changed without the owner's word. |
 | 2026-12-19 | **Production's night, and a story written twice (read at 08:30 UTC).** Seven runs since 22:38 UTC on 18 Dec, every job OK; 116 stories; 120 of the day's 600 requests by 08:01 UTC; story prompt v3 at 47 of 179 answered drafts. The first reading of the summary's mark (`2542e3f`): two of three retries landed inside the limit, where both of 18 Dec had not. Ten joins, none to a different event; of the 13 newest merges one is wrong, of the known kind (king tides in Washington State with California's coastal flooding). **The day's sanctions on Cuba were published as two stories in one run:** one cluster's headlines write "Cuba" and "US", the other's "Cuban" and "United States", so they shared no name as headlines were read and neither was offered the other, at 0.83 to each other. It is the third duplicate in three days from a name written two ways. |
 | 2026-12-19 | **A place is one name however a headline names it (`47b95cb`), and a crawl or headline refused for its length is told what to cut it to (`5fc835c`).** `worldstate/places.txt` lists 213 places by the 488 names headlines give them (the country, its adjective, its people, other names in use); `Places.named` reads a headline against it, in the casing the file writes, the longer name first, a plural as its singular. `EntityExtractor.ofHeadline` adds the ids to what it reads, and only `StoryAttach` uses it: the story check and the clusterer read as before, so a draft's "Kyrgyz" is still not grounded by "Kyrgyzstan". 420 tests and seven rule breaks each seen to fail; on a copy of production's state three held clusters would now be put to the judge and nothing else changes. The two Cuba stories stand: nothing folds one story into another, and how that should be decided is the owner's to say. The second commit gives a crawl and a headline over 90 characters the mark the summary has ("Cut it to 81 or fewer"); both limits are unchanged; 421 tests and four rule breaks. |
+| 2026-12-19 | **A second story from a cluster that shared no name, and DEV-27 (`10731d3`; read at 09:45 UTC).** Production's first run on the place table (08:57 UTC) was clean and its three joins, each by the judge, are the same event by their headlines. The same run wrote "AI-driven cyberattacks hit unemployment systems in 17+ US states" from a cluster at 0.83 to the story "Cyberattacks disrupt unemployment systems in over two dozen US states": the cluster's one name was "Cyberattack", the story's "Cyberattacks", so the judge was shown only a farther story. Third case in three days, so the rule changes (DEV-27): at the clusterer's own 0.82 a story is a candidate with or without a shared name, and with none in common only the fast model's answer joins it. Under 0.82 a shared name is still required: three of the ten clusters in that band are another thing of the same kind. 423 tests, three rule breaks; no decision changes in today's backlog. Production has 117 stories; three pairs of them are one event (the Nigeria grid, the Cuba sanctions, the unemployment cyberattacks), and nothing folds two stories into one. |

@@ -88,6 +88,37 @@ Seven runs, every job OK; the state file passes its integrity and foreign-key ch
 - 421 tests (one new, two pinned wordings updated); four rule breaks, each seen to fail, two of them moving a
   limit itself.
 
+## Production's first run on the place table, and a third duplicate (read at 09:45 UTC)
+
+- The run of 08:57 UTC: every job OK. Its three joins were the judge's and each is the same event by its
+  headline: the Woolworths attack (179 articles) onto the story of Australia's cyberattacks, a report on who
+  gains from the India–US deal onto that story, and "ECB hikes rates by a quarter point" onto the ECB story.
+  Staging's run on `5fc835c` ended without a failed job.
+- **The same run wrote a second story on the unemployment cyberattacks:** "AI-driven cyberattacks hit
+  unemployment systems in 17+ US states", from five reports of states restoring their systems. That cluster
+  stands at 0.83 to "Cyberattacks disrupt unemployment systems in over two dozen US states" (40 sources). Four of
+  its five headlines name nothing, and the fifth, in title case, gives the one name "Cyberattack"; the story's
+  headlines write "Cyberattacks" and name states. No name was shared, so the judge was shown only a farther
+  story that did share one, and said no.
+
+## At the clusterer's own similarity the judge is asked, name or no name (DEV-27, `10731d3`)
+
+- **The pattern.** Three duplicates in three days, each at 0.83 or more to the story of its own event, each
+  from a name written two ways. Two were mended by reading headlines better. A third way turned up the next
+  morning, so the rule itself is narrowed where it failed.
+- **The change.** At 0.82 or more a story is a candidate whether or not a name is shared. With no name in common
+  nothing joins on closeness alone: the fast model is asked, and its "none" or its silence leaves the cluster a
+  story of its own. The closest candidate decides what costs no request.
+- **Measured before it.** Passed clusters that stand at 0.50 or more to a story and share a name with none: 60
+  between 0.50 and 0.70, ten between 0.70 and 0.82, none at 0.82 or more today. Of the ten, five to seven are
+  the same event by their headlines and three are another thing of the same kind (two other wind farms beside
+  the Hornsea 3 story; an explainer beside the hacked-agencies story). So the band under 0.82 is left alone
+  until the judges see the outlets.
+- **Checked:** 423 tests; three rule breaks each seen to fail; on a copy of production's state the story at 0.83
+  is now among that cluster's candidates, and over the 427 passed clusters with no story no decision changes.
+- **Three pairs of stories now stand for one event each** (the Nigeria grid, the Cuba sanctions, the
+  unemployment cyberattacks), beside the round-up of the three trade deals.
+
 ## The judges and the outlets: step one
 
 Both judges compare headlines, and a headline does not say which country, state or company it is about; that
@@ -105,4 +136,4 @@ stand under several outlets at once (syndicated copies). The articles of 12 Dec 
 
 ## Numbers
 
-- Engine tests: 421. Rule breaks seen to fail on 19 Dec: 7 (the place table) and 4 (the crawl and the headline).
+- Engine tests: 423. Rule breaks seen to fail on 19 Dec: 7 (the place table), 4 (the crawl and the headline) and 3 (DEV-27).
