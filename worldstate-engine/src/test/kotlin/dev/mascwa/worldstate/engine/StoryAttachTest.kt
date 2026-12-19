@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
@@ -312,7 +313,7 @@ class StoryAttachTest {
             store.story("st-1", "s1")
             store.article("f1", "Estonia hosts a song festival", "b.example", "TIER_2", far)
             store.passed("far", "f1")
-            store.article("x1", "Latvia passes pay transparency law", "c.example", "TIER_2", near)
+            store.article("x1", "Latvia passes pay transparency law", "c.example", "TIER_2", gray)
             store.passed("nameless", "x1")
             assertTrue(StoryAttach.candidates(store, config, "far", now, extractor).isEmpty())
             assertTrue("close in meaning but no named word shared", StoryAttach.candidates(store, config, "nameless", now, extractor).isEmpty())
@@ -337,10 +338,16 @@ class StoryAttachTest {
             store.article("h1", "Japan-US trade deal takes effect", "c.example", "TIER_2", gray)
             store.passed("hyphen", "h1")
             assertEquals(listOf("st-1" to setOf("us")), StoryAttach.candidates(store, config, "hyphen", now, extractor).map { it.storyId to it.shared })
-            // A headline that names something else is still no candidate, however close.
-            store.article("x1", "U.K. life expectancy hit another record high in 2025", "d.example", "TIER_2", near)
+            // A headline that names something else shares nothing. Under similarity it is no candidate, and at
+            // similarity only the model's answer can join it (DEV-27).
+            store.article("x1", "U.K. life expectancy hit another record high in 2025", "d.example", "TIER_2", gray)
             store.passed("other", "x1")
             assertTrue(StoryAttach.candidates(store, config, "other", now, extractor).isEmpty())
+            store.article("x2", "U.K. life expectancy hit another record high in 2025", "e.example", "TIER_2", near)
+            store.passed("other-close", "x2")
+            val otherClose = StoryAttach.candidates(store, config, "other-close", now, extractor)
+            assertEquals(listOf(emptySet<String>()), otherClose.map { it.shared })
+            assertNull(StoryAttach.free(config, otherClose))
         }
     }
 
@@ -357,10 +364,62 @@ class StoryAttachTest {
             val candidates = StoryAttach.candidates(store, config, "cuba", now, extractor)
             assertEquals(listOf("st-1" to setOf("cuba", "us")), candidates.map { it.storyId to it.shared })
             assertEquals(StoryAttach.Decision.Attach("st-1", false), StoryAttach.free(config, candidates))
-            // The same kind of thing in another place is still no candidate, however close.
-            store.article("x1", "Haiti's GDP collapses, EU imposes new sanctions: What we know", "c.example", "TIER_2", near)
+            // The same kind of thing in another place shares nothing. Under similarity it is no candidate, and at
+            // similarity only the model's answer can join it (DEV-27).
+            store.article("x1", "Haiti's GDP collapses, EU imposes new sanctions: What we know", "c.example", "TIER_2", gray)
             store.passed("haiti", "x1")
             assertTrue(StoryAttach.candidates(store, config, "haiti", now, extractor).isEmpty())
+            store.article("x2", "Haiti's GDP collapses, EU imposes new sanctions: What we know", "d.example", "TIER_2", near)
+            store.passed("haiti-close", "x2")
+            val haitiClose = StoryAttach.candidates(store, config, "haiti-close", now, extractor)
+            assertEquals(listOf(emptySet<String>()), haitiClose.map { it.shared })
+            assertNull(StoryAttach.free(config, haitiClose))
+        }
+    }
+
+    // Production, 2026-12-19: a cluster whose one name was "Cyberattack" stood at 0.83 to the story of the same
+    // attacks, whose headlines write "Cyberattacks". They shared no name, the judge was shown only a farther story,
+    // and the event got a second story. At the clusterer's own similarity the model is asked, name or no name.
+    @Test
+    fun aClusterAtSimilarityWithNoNameInCommonIsPutToTheModelAndNeverJoinsWithoutItsAnswer() {
+        migratedStore().use { store ->
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.article("x1", "Parliament approves pay transparency law after long debate", "c.example", "TIER_2", near)
+            store.passed("close", "x1")
+            val candidates = StoryAttach.candidates(store, config, "close", now, extractor)
+            assertEquals(listOf("st-1" to emptySet<String>()), candidates.map { it.storyId to it.shared })
+            assertNull("no name in common: closeness alone joins nothing", StoryAttach.free(config, candidates))
+            // The model's "none" stands, as does its silence: the cluster is then a story of its own.
+            val no = ModelClient(FakeTransport { completion("{\"same_event_story_id\": null, \"reason\": \"Another country's law.\"}") }, key, store, config, clock, {}, StoryJob.NAME)
+            assertEquals(StoryAttach.Decision.New, StoryAttach.decide(store, config, "close", now, extractor, no))
+            val unasked = ModelClient(NoNetwork, null, store, config, clock, {}, StoryJob.NAME)
+            assertEquals(StoryAttach.Decision.New, StoryAttach.decide(store, config, "close", now, extractor, unasked))
+            // Its "same" joins it, at the cost of one request.
+            val yes = FakeTransport { call ->
+                if (call.url == ModelClient.CHAT_URL) completion("{\"same_event_story_id\": \"st-1\", \"reason\": \"The same vote.\"}")
+                else throw AssertionError("no fetch was expected: ${call.url}")
+            }
+            val record = run(store, yes)
+            assertEquals(listOf(1L, 1L, 0L), listOf(record.counts["attached"], record.counts["requests"], record.counts["written"]))
+            assertEquals("st-1", store.string("SELECT story_id FROM event_cluster WHERE id = 'close'"))
+        }
+    }
+
+    // A closer story with no name in common does not let a farther one with a name join without a question.
+    @Test
+    fun theClosestCandidateDecidesWhatCostsNoRequest() {
+        migratedStore().use { store ->
+            store.article("s1", "Parliament approves pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.article("s2", "Estonia passes pay transparency law", "b.example", "TIER_1", floatArrayOf(0.9f, 0.436f, 0f, 0f))
+            store.story("st-2", "s2")
+            store.article("x1", "Estonia's lawmakers back pay transparency law", "c.example", "TIER_2", base)
+            store.passed("c3", "x1")
+            val candidates = StoryAttach.candidates(store, config, "c3", now, extractor)
+            assertEquals(listOf("st-1" to emptySet(), "st-2" to setOf("estonia")), candidates.map { it.storyId to it.shared })
+            assertTrue("both stand at similarity", candidates.all { it.cosine >= config.double("pipeline", "cluster_similarity") })
+            assertNull(StoryAttach.free(config, candidates))
         }
     }
 

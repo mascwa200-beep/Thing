@@ -25,6 +25,12 @@ import kotlin.math.sqrt
  *   Production put two clusters on that one deal at 0.58, under the first floor of 0.60, and a different
  *   deal had stood at 0.51 to 0.60: the same event and a different one overlap there, so the model decides.
  * - **At §9.3's own 0.82**, with a shared name, the cluster attaches without asking.
+ * - **At 0.82 with no name in common** the story is a candidate all the same, and the fast model decides
+ *   (DEV-27). Three times in three days a cluster stood at 0.83 or more to the story of its own event and shared
+ *   no name with it as headlines are read ("U.S." and "US"; "Cuba" and "Cuban"; "Cyberattack" and
+ *   "Cyberattacks"), so it was never compared and the event was written twice. A name can be written in more
+ *   ways than any reading knows; at the clusterer's own similarity the pair is at least worth a question.
+ *   Nothing joins on that closeness alone: without a shared name only the model's answer joins it.
  * - **Between the floor and 0.82**, the fast model decides "the same real-world event, not merely the same
  *   topic", as §9.3 sends its gray band to a fast model. Its answer must name one of the candidates or none.
  * - **Attached**, the cluster's articles become the story's sources (independent only from an outlet the story
@@ -88,6 +94,7 @@ object StoryAttach {
         val myNames = names(mine.map { it.second }, extractor)
         val since = now.minus(Duration.ofDays(config.double("pipeline", "attach_window_days").toLong()))
         val floor = config.at("pipeline", "story_attach_floor")?.jsonPrimitive?.doubleOrNull ?: DEFAULT_FLOOR
+        val similarity = config.double("pipeline", "cluster_similarity")
         return store.query("SELECT id, headline, summary FROM story WHERE status = 'LIVE' AND first_reported_at >= ?", since) {
             Triple(it.getString(1), it.getString(2), it.getString(3))
         }.mapNotNull { (id, headline, summary) ->
@@ -95,7 +102,7 @@ object StoryAttach {
             val c = centroid(theirs.mapNotNull { it.first }.map(Embedder::decode)) ?: return@mapNotNull null
             val cosine = Embedder.cosine(centre, c).toDouble()
             val shared = myNames intersect names(theirs.map { it.second }, extractor)
-            if (cosine >= floor && shared.isNotEmpty()) Candidate(id, headline, summary, cosine, shared) else null
+            if (cosine >= floor && (shared.isNotEmpty() || cosine >= similarity)) Candidate(id, headline, summary, cosine, shared) else null
         }.sortedWith(compareByDescending<Candidate> { it.cosine }.thenBy { it.storyId }).take(MAX_CANDIDATES)
     }
 
@@ -114,16 +121,17 @@ object StoryAttach {
 
     /**
      * The decision that costs no request, or null when the fast model has to be asked. No candidate story at all
-     * means a story of its own, and a candidate at the clusterer's own similarity is the same event. The story job
-     * makes these for every waiting cluster, whatever its slow work reaches (U-14).
+     * means a story of its own, and the closest candidate at the clusterer's own similarity is the same event when
+     * it shares a name; with no name in common the model is asked, however close (DEV-27). The story job makes
+     * these for every waiting cluster, whatever its slow work reaches (U-14).
      */
     fun free(store: Store, config: EffectiveConfig, cluster: String, now: Instant, extractor: EntityExtractor): Decision? =
         free(config, candidates(store, config, cluster, now, extractor))
 
     /** The same, for candidates already read. */
     fun free(config: EffectiveConfig, candidates: List<Candidate>): Decision? {
-        if (candidates.isEmpty()) return Decision.New
-        candidates.firstOrNull { it.cosine >= config.double("pipeline", "cluster_similarity") }?.let { return Decision.Attach(it.storyId, false) }
+        val closest = candidates.maxByOrNull { it.cosine } ?: return Decision.New
+        if (closest.cosine >= config.double("pipeline", "cluster_similarity") && closest.shared.isNotEmpty()) return Decision.Attach(closest.storyId, false)
         return null
     }
 
