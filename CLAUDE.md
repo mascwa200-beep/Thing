@@ -445,8 +445,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       state or company (Ghana's producer prices with the United States'): 7 of the 8 wrong merges.
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       **staging's judge is `prompt.merge.v3`** (DEV-24, since 12-18): v2 with that ruling and a narrower
-      lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
-      Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
+      lead-up side, scored by `merge-v3` and `merge-live-v3`. Under v3: golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
+      Next: a prompt that shows the outlets; `merge-v4` and `merge-live-v4` hold them (12-20), labels as v3's. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart: v3 stands at 51 of 190 there and 10 of 39 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its

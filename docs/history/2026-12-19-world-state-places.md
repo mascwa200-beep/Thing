@@ -327,14 +327,29 @@ writer's own model has refused every request since 17:21 UTC on 19 Dec (its last
 writer the fast model gave three drafts that passed, two the checks refused and five cut off at the 16,000
 cap. "Ebola cases rise to 13,423 with 6,714 deaths, Africa CDC says" is a later count of the outbreak that a
 story of 14 Dec reported at 13,037; they are two stories, since nothing re-writes a story for a later figure
-(PIP-07's wider re-write, the owner's to settle). Three clusters joined a story: two on the Somali refugees
+(PIP-07's wider re-write, the owner's to settle). Two clusters joined a story (first written here as three; one had only gained articles): one on the Somali refugees
 ruling, and one of an ambassador's remarks on the India–US deal, which joined the deal's story. Of the ten
 newest merges one is wrong, as its outlets show: holiday weather in Maine with Southern California's.
 
-## Not done today
+## Done the next evening: the outlets are in the merge sets (`a8974b1`, 20 Dec)
 
-The outlets were not yet written into the merge golden sets. The articles of 12 Dec leave the state on 27 Dec,
-so there is a week for it.
+`merge-v4` and `merge-live-v4` are the third sets with their pairs, labels and lead-up sides unchanged, and under
+each headline the outlets it stood under, as production's and staging's state files held them on 20 Dec: 599 of
+599 headlines found by title and minute (38 under several outlets) and 685 of 685 (59). All outlets of a
+headline are listed, in order. They are fixed before any prompt is written. Nothing reads them yet: no prompt, no
+profile. The labels were made from headlines alone, and a pair that reads differently once its outlets are
+seen still changes only through two blind labelers and the owner's word. 446 tests (one new), four rule breaks
+each seen to fail. Next is the prompt that shows the outlets, on staging first.
+
+**Production on 20 Dec, 07:57 to 20:16 UTC:** 12 runs, no failed job, 247 of 600 requests. The fold job found no
+pair in any run. Three stories, all by the fast model ("Afghan central bank lifts customer banking
+restrictions", "Iran orders one-day government shutdown to save energy", "Russia and Ukraine Agree to Holiday
+Ceasefires and Prisoner Swap", which is a later act than the Christmas pause Russia announced on 14 Dec). The
+writer's own model refused nine more requests and has answered nothing since 11:46 UTC on 19 Dec. Three
+clusters joined a story, none to a different event. Joins are now read by comparing two copies of the state,
+which agrees with the story job's own count; the morning's reading had counted clusters that were only
+touched. One older join, of 19 Dec, is doubtful: a minister's remarks on India's three trade deals under the
+story of who gains from the India–Canada tariff cuts.
 
 ## The judges and the outlets: step one
 
