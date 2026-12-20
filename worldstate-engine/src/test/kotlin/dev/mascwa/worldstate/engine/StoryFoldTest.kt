@@ -374,12 +374,16 @@ class StoryFoldTest {
     }
 
     @Test
-    fun stagingFoldsAndProductionDoesNotYet() {
-        // The owner chose the fold for staging first (U-23). Production's switch moves when staging's first folds are read.
-        assertTrue(StoryFold.enabled(ConfigLoader.load("staging")))
-        assertFalse(StoryFold.enabled(ConfigLoader.load("production")))
-        assertEquals(StoryFold.ASKS_PER_RUN, StoryFold.asksPerRun(ConfigLoader.load("staging")))
-        assertEquals(emptyList<String>(), StoryFold.toUnfold(ConfigLoader.load("staging")) + StoryFold.toUnfold(ConfigLoader.load("production")))
+    fun bothProfilesFold() {
+        // The owner chose the fold (U-23). Staging ran it first, and production followed on 2026-12-20, once
+        // staging's first folds had been read one by one. Each profile asks the engine's own number of
+        // questions a run, and neither names a fold to take apart.
+        for (profile in listOf("staging", "production")) {
+            val config = ConfigLoader.load(profile)
+            assertTrue(profile, StoryFold.enabled(config))
+            assertEquals(profile, StoryFold.ASKS_PER_RUN, StoryFold.asksPerRun(config))
+            assertEquals(profile, emptyList<String>(), StoryFold.toUnfold(config))
+        }
     }
 
     @Test
