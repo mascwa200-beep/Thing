@@ -95,7 +95,8 @@ object StoryAttach {
         val since = now.minus(Duration.ofDays(config.double("pipeline", "attach_window_days").toLong()))
         val floor = config.at("pipeline", "story_attach_floor")?.jsonPrimitive?.doubleOrNull ?: DEFAULT_FLOOR
         val similarity = config.double("pipeline", "cluster_similarity")
-        return store.query("SELECT id, headline, summary FROM story WHERE status = 'LIVE' AND first_reported_at >= ?", since) {
+        // A story that was folded into another is offered to no cluster: its event is the survivor's (U-23).
+        return store.query("SELECT id, headline, summary FROM story WHERE ${StoryFold.standing()} AND first_reported_at >= ?", since) {
             Triple(it.getString(1), it.getString(2), it.getString(3))
         }.mapNotNull { (id, headline, summary) ->
             val theirs = storyRows(store, id)

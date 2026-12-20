@@ -263,6 +263,12 @@ class Cli(
         runner.run(StoryJob.NAME, StoryJob.timeout(config), StoryJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
             Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
         })
+        // U-23: two stories the judge calls one event become one, before anything is published. Headlines are
+        // compared by the embedding model, which is opened only where stories are folded.
+        (if (StoryFold.enabled(config)) Embedder.open(env["WORLDSTATE_MODEL_DIR"]?.takeIf { it.isNotBlank() }?.let { Path.of(it) }) else null).use { embedder ->
+            val embed: ((List<String>) -> List<FloatArray>)? = embedder?.let { e -> { texts -> e.embed(texts) } }
+            runner.run(StoryFoldJob.NAME, StoryFoldJob.TIMEOUT, StoryFoldJob(http, env["OPENROUTER_API_KEY"], sleep, embed))
+        }
         // P2.6: the gate's golden set, re-run for each new prompt version or configured model (TST-03), staging only.
         runner.run(GoldenGateJob.NAME, GoldenGateJob.TIMEOUT, GoldenGateJob(http, env["OPENROUTER_API_KEY"], sleep, GoldenGateJob::load))
         // And the merge judge's set, under the same rule and in the same place.

@@ -683,9 +683,9 @@ class StoryJob(
             max,
         ) { Triple(it.getString(1), it.getString(2), it.getString(3)) }
 
-        /** Recent stories a FALLOUT or REVERSAL may name: (id, date, headline, role). */
+        /** Recent stories a FALLOUT or REVERSAL may name: (id, date, headline, role). Never one folded into another (U-23). */
         fun candidates(store: Store, max: Int = 12): List<List<String>> = store.query(
-            "SELECT id, first_reported_at, headline, primary_role FROM story WHERE status = 'LIVE' ORDER BY first_reported_at DESC, id LIMIT ?",
+            "SELECT id, first_reported_at, headline, primary_role FROM story WHERE ${StoryFold.standing()} ORDER BY first_reported_at DESC, id LIMIT ?",
             max,
         ) { listOf(it.getString(1), it.getString(2), it.getString(3), it.getString(4)) }
 

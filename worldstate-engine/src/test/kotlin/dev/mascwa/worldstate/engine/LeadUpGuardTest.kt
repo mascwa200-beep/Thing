@@ -222,7 +222,7 @@ class LeadUpGuardTest : StoryFixtures() {
 
             fun records() = store.query("SELECT source_article_id, marked_at, source FROM lead_up_report ORDER BY 1") { Triple(it.getString(1), it.getString(2), it.getString(3)) }
             val expected = listOf(Triple("c1", ago(2000), "GATE"), Triple("d1", ago(1400), "GATE"))
-            assertEquals(listOf("up 12 lead_up_report"), Migrations.migrate(store))
+            assertEquals(listOf("up 12 lead_up_report"), Migrations.migrate(store, 12))
             assertEquals(expected, records())
             assertEquals(listOf("c2", "h1"), StoryJob.members(store, "c").map { it.articleId }.sorted())
             Migrations.migrate(store, 10)

@@ -65,7 +65,7 @@ object StoryPayload {
                    s.limited_source_text, s.first_reported_at, s.updated_at, s.base_score, s.follows_from_id, s.model, s.prompt,
                    l.id AS line_id, l.title AS line_title, l.definition AS line_definition
             FROM story s LEFT JOIN storyline l ON l.id = s.storyline_id
-            WHERE s.status = 'LIVE' AND s.first_reported_at >= ?
+            WHERE ${StoryFold.standing("s")} AND s.first_reported_at >= ?
             ORDER BY s.first_reported_at DESC, s.id
             """,
             since,
@@ -163,7 +163,7 @@ object StoryPayload {
         return PipelineSummary(
             gate = GateSummary(verdicts, passed, inBand, band?.let { listOf(it.start, it.endInclusive) } ?: emptyList()),
             models = ModelUseSummary(ModelClient.usedToday(store, now), ModelClient.ceiling(config)),
-            storiesLive = store.long("SELECT COUNT(*) FROM story WHERE status = 'LIVE' AND first_reported_at >= ?", since),
+            storiesLive = store.long("SELECT COUNT(*) FROM story WHERE ${StoryFold.standing()} AND first_reported_at >= ?", since),
             reviewOpen = store.long("SELECT COUNT(*) FROM review_task WHERE status = 'OPEN'"),
             review = review,
         )

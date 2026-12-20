@@ -80,7 +80,7 @@ object StoryRewrite {
             """
             SELECT c.story_id, c.id
             FROM event_cluster c JOIN story s ON s.id = c.story_id
-            WHERE s.status = 'LIVE' AND NOT EXISTS (SELECT 1 FROM story_act a WHERE a.story_id = s.id)
+            WHERE ${StoryFold.standing("s")} AND NOT EXISTS (SELECT 1 FROM story_act a WHERE a.story_id = s.id)
               AND (SELECT g.passed FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) = 1
               AND (SELECT g.prompt FROM gate_verdict g WHERE g.cluster_id = c.id ORDER BY g.at DESC, g.id DESC LIMIT 1) IN ($marks)
             ORDER BY c.last_seen_at DESC, c.id
