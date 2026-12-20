@@ -63,6 +63,15 @@ class MergeSet(val name: String, val reviewed: Boolean, val cases: List<MergeCas
         const val MERGE_LIVE_V3 = "merge-live-v3"
         val BUNDLED_V3 = listOf(MERGE_V3, MERGE_LIVE_V3)
 
+        /**
+         * The fourth prompt's sets, fixed before that prompt is written: the third's pairs and labels, unchanged,
+         * with the outlets each headline stood under (read from the state files on 2026-12-20). The judges compare
+         * headlines, and a headline does not say which country, state or company it is about, so the next prompt
+         * is to show the outlets. No prompt reads them yet: nothing scores them and no profile runs them.
+         */
+        const val MERGE_V4 = "merge-v4"
+        const val MERGE_LIVE_V4 = "merge-live-v4"
+
         /** The sets that score [prompt]: a set's labels follow one version's rules, so each version has its own. */
         fun namesFor(prompt: Prompt): List<String> = when {
             prompt === ClusterMerge.PROMPT_V3 -> BUNDLED_V3
