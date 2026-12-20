@@ -255,6 +255,25 @@ UTC) under its own profile: the same 15 pairs, 13 folds over three runs behind t
 sound, and all taken apart again row for row. Production's run of 00:45 UTC had started two minutes before the
 push, so its first questions go out at the run after, about 02:15 UTC.
 
+**Production's first folds (its run of 01:15 UTC on 20 Dec, read at 02:10).** GitHub's own schedule started that
+run an hour before the chain would have, so it was the first with the switch. The fold job found the 15 pairs
+and asked six in 52 seconds:
+
+| Headlines | Folded (sources) | Into (sources after) | The judge |
+|---|---|---|---|
+| 0.97 | "Japanese city appeals ruling recognising overseas same-sex marriage" (2) | "Japan city appeals ruling on overseas same-sex marriage" (4) | same: both are Amagasaki's appeal |
+| 0.94 | "US expands sanctions on Cuban financial, manufacturing, energy entities" (3) | "US imposes new sanctions on Cuban…" (8) | same |
+| 0.94 | "India and EU sign free trade agreement covering 99.5% of exports" (2) | "India and EU sign landmark free trade agreement covering 99.5% of trade" | no answer: the provider answered 502 twice |
+| 0.87 | "AI-driven cyberattacks hit unemployment systems in 17+ US states" (5) | "Cyberattacks disrupt unemployment systems in over two dozen US states" (45) | same |
+| 0.87 | "India-US interim trade deal signed, $500 billion target set for 2030" (23) | "India and US sign interim trade agreement targeting $500 billion by 2030" (204) | same |
+| 0.81 | "India-Canada tariff cuts lift textile and footwear shares" (2) | "Textiles and auto parts seen as top gainers from India-Canada tariff cuts" | different: named shares that rose, beside an analysis of who stands to gain |
+
+The four folds are right and the "different" is a fair reading. The question that got no answer settled
+nothing and did not hold up the three behind it, which is what that rule is for; the model behind the judge is
+still refusing every request. No Unconfirmed mark changed, the four folded rows are as they were, and the
+published stories hold none of them: of the four, the Cuba sanctions are on the phone's 72 hours and now show
+once. Ten pairs wait for the next runs, the two Census stories among them.
+
 ## Not done today
 
 The outlets were not yet written into the merge golden sets. The articles of 12 Dec leave the state on 27 Dec,
