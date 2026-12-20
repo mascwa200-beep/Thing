@@ -225,6 +225,36 @@ Latest: Beijing says Trump told Xi…". The page the writer read was a live page
 the story is about another item than the page's headline. Every check passed, because the text was there. A
 story's sources then do not head its event, which is how this pair came to stand at 0.36 by its sources.
 
+**Staging's first run with it (00:01 to 00:40 UTC on 20 Dec, `e28f3db`).** Migration V13 applied, every job OK.
+The fold job found seven pairs, not the eight of the evening before: "Canada and India conclude trade
+negotiations" had left the seven-day window, and the story job of that run had written "India signs trade deals
+with US, Canada and EU". It asked five questions in 45 seconds (the judge answered each at once, 600 to 1,050
+tokens):
+
+| Headlines | Sources | Folded (sources) | Into (sources after) | The judge |
+|---|---|---|---|---|
+| 1.00 | 0.67 | "US population growth slows to record low" (3) | "US population growth slows to record low" (31) | same |
+| 0.95 | 0.58 | "India signs trade deals with US, Canada and EU" (2), written at 00:30 in that run | "India signs three trade deals with EU, US, Canada" (12) | same |
+| 0.93 | 0.86 | "US population growth slows to record low, census shows" (6) | the same survivor (31) | same |
+| 0.75 | 0.84 | "Canada and India reach trade deal" (2) | "Canada and India conclude CEPA negotiations, agree tariff cuts" (8) | same |
+| 0.72 | 0.72 | "India signs three trade deals with EU, US, Canada" | "India and EU sign free trade agreement covering $27 trillion market" | different: "the story only covers an India-EU free trade agreement" |
+
+All five answers are right by the headlines. The two pairs left over were between stories that had just been
+folded. No Unconfirmed mark changed; the folded stories' rows and own sources are as they were; their clusters
+belong to the survivors; and the published stories hold "US population growth slows to record low" once, with 31
+sources, where there were three. The second telling of the three deals was folded nine minutes after it was
+written and never published.
+
+**Not tested on staging:** the pair that most needed a "different", "Canada and India conclude trade
+negotiations" (151 sources) beside "India and US conclude bilateral trade agreement negotiations" (184), was not
+asked, because the first had left the window. Production holds no pair of two large stories.
+
+**Production's switch (`337f46d`, 00:47 UTC on 20 Dec).** `production.json` sets `story_fold`; the engine is
+unchanged. Three rule breaks each seen to fail, and the job on a copy of production's newest state (saved 23:49
+UTC) under its own profile: the same 15 pairs, 13 folds over three runs behind the made-up judge, everything
+sound, and all taken apart again row for row. Production's run of 00:45 UTC had started two minutes before the
+push, so its first questions go out at the run after, about 02:15 UTC.
+
 ## Not done today
 
 The outlets were not yet written into the merge golden sets. The articles of 12 Dec leave the state on 27 Dec,
@@ -243,8 +273,8 @@ stand under several outlets at once (syndicated copies). The articles of 12 Dec 
 
 - "certain" where it means "some" (ten refusals now, all of that sense). Nothing is changed.
 - Two blind labelers for a 60-cluster test set on the local-acts rule (U-21).
-- Settled the same evening (U-23): duplicate stories are folded on the judge's word. Production's switch waits for
-  staging's first folds to be read.
+- Settled the same evening (U-23): duplicate stories are folded on the judge's word. Staging's first folds were read and
+  production has the switch since 00:47 UTC on 20 Dec.
 - A story written from a live page about another item than the page's headline (see the fold's section).
 - Settled the same evening (U-22): the six snapshots that hold the account's id are left to expire. The last ages out on
   2 Jan 2027.

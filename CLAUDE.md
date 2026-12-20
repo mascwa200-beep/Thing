@@ -397,7 +397,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **What the attach judge can settle does not wait behind the writer** (U-14). After the
     slow work up to twelve waiting clusters a run are put to the judge, closest first
     (`pipeline.attach_asks_per_run`). An unusable answer settles nothing. Read each run's joins by headline.
-  - **Two stories of one event are folded on the judge's word (U-23, DEV-28; staging only).** Asked: two
+  - **Two stories of one event are folded on the judge's word (U-23, DEV-28).** Asked: two
     standing stories headed alike (0.70), unless one follows from the other or only one rests on the act. The
     fuller stands; the folded one is kept whole and read nowhere. `pipeline.story_unfold` takes a fold apart.
   - **A number and a name are read however they are written.** "838MW" is 838, "$920m" is 920 million and "four
