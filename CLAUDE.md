@@ -440,7 +440,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
       55-minute timer starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 417 of its first 440 merges are one event, 8 wrong, 15 doubtful; about 3,000 pairs wait.
+      pairs first: 417 of its first 440 merges are one event, 8 wrong, 15 doubtful. Split check 12-20: 12 of 100 clusters are fragments (41 before merging), 1 of the 35 first seen since.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state or company (Ghana's producer prices with the United States'): 7 of the 8 wrong merges.
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
@@ -451,7 +451,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       apart: v3 stands at 51 of 190 there and 10 of 39 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
-      `stories_per_run`)**, both read strictly. A refused script is told how it was read, and a length what to cut it to.
+      `stories_per_run`)**, both read strictly.
       ⚠️ A story from one country's
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
     - **Page text**: the first `article` element that holds an article, else the best block with

@@ -275,6 +275,62 @@ published stories hold none of them: of the four, the Cuba sanctions are on the 
 once. Nine pairs wait for the next runs, the two Census stories among them (a tenth held a story that has
 since been folded).
 
+**Production's other nine pairs (its runs of 02:37 and 03:43 UTC on 20 Dec, read at 08:30).**
+
+| Headlines | Folded (sources) | Into (sources after) | The judge |
+|---|---|---|---|
+| 0.94 | "India and EU sign free trade agreement covering 99.5% of exports" (2) | "India and EU sign landmark free trade agreement covering 99.5% of trade" (43) | same (unanswered the run before) |
+| 0.80 | "US net migration turns negative for first time in decades, Census says" (4) | "US population growth slows to 0.15% as net migration turns negative" (25) | same |
+| 0.80 | "Four states sue major AI companies over high-risk systems safety" (4) | "Four states sue to halt new AI model development until safety proven" (41) | same: "the cluster's first title describes the same lawsuit…, while the other cluster titles concern a separate Trump-China AI chip export report" |
+| 0.79 | "Nigeria national grid collapses, generation drops to zero" (2) | "Nigeria nationwide blackout after national grid collapses" (24) | same |
+| 0.77 | "Congress advances bill to track Nvidia AI chips and prevent diversion to China" | "Nvidia suspends China shipments of AI chips that met US rules" | different: other actors, other act |
+| 0.73 | "India-US trade deal in final stages, signing may take months" | "India and US sign interim trade agreement targeting $500 billion by 2030" | different: awaiting signing, against signed |
+| 0.73 | "AI cyberattacks disrupt state services across more than two dozen states" (7) | "Cyberattacks disrupt unemployment systems in over two dozen US states" (52) | same |
+| 0.72 | "Iran launches operations to break US naval blockade in Strait of Hormuz" (2) | "Iran orders forces to challenge US naval blockade" (5) | same |
+| 0.71 | "India-US trade deal in final stages, signing may take months" | "India, US may announce substantial completion of trade deal at G20" | different: two statements on two occasions |
+
+The fifteen pairs are settled: ten folds, four kept apart, and one that fell away when its story was folded.
+Where the headlines left doubt the stories' own summaries were read. The two Iran stories report the same
+statement by the same official (the General Staff's first order to break the blockade), one under an outlet's
+headline that calls it "launch operations". The state-services story opens with the attacks on 17 states'
+unemployment systems. So all ten are one event told twice. The judge keeps a lead-up and its outcome apart as
+stories, and both stay. In the "Four states" fold it leaned on the folded story's own headline, which is why
+that headline is shown to it first. Since 04:50 UTC four runs have found no pair. 18 requests in all, 14
+answered. The published stories hold none of the ten; 114 of 124 stories stand.
+
+## The split check after three days of merging (20 Dec, U-11 point 6)
+
+`tools/worldstate/split_check.py` on production's state of 07:57 UTC on 20 Dec (6,941 clusters), with the seed
+and the three neighbours of the first check. Read by headlines, **12 of 100** sampled clusters are a fragment of
+an event another cluster reports, four of them close calls. Before merging it was 41 of 100, about ten close
+(staging's state of 16 Dec).
+
+- **By age.** 65 of the sample were first seen before 17 Dec, when production began merging, and 11 of the 12
+  fragments are among those: most were out of the 72-hour window by then, and two have a story, which never
+  merges. Of the 35 first seen since, **one** is a fragment, and the judge had been asked about it and said
+  "different" (a bank's data breach beside a report of two banks' breaches).
+- **Without reading.** A neighbour at 0.82 or more: 6 of 100 (6 before); at 0.75: 15 (20); at 0.55: 72 (68).
+  These bounds barely move, because most close neighbours are another thing of the same kind (data centre
+  disputes in other towns, other provinces' inflation, another state's bird flu at 0.87), which is right to
+  keep apart.
+- **What is left is mostly the judge's caution.** Canada's warning on cyberattacks stands in two clusters (19
+  and 43 articles): asked on 19 Dec, the judge said the headlines "span different dates and describe different
+  claims". The Houthi drone attack on Riyadh and the two reports of one economist's remarks were kept apart the
+  same way.
+- **What it means.** For news that has arrived since merging runs, about one cluster in 35 still splits an
+  event, where four in ten did. The 35 are a small sample, and the week of 16 Dec, with one trade deal filling
+  the stream, was high for an ordinary week.
+
+**Production's night besides** (21:27 UTC on 19 Dec to 07:57 on 20 Dec): 11 runs, 65 jobs OK and 36 skipped, none
+failed; 99 of the day's 600 requests. Two stories written, both by the fast model and both Unconfirmed: the
+writer's own model has refused every request since 17:21 UTC on 19 Dec (its last answer was at 11:46). As the
+writer the fast model gave three drafts that passed, two the checks refused and five cut off at the 16,000
+cap. "Ebola cases rise to 13,423 with 6,714 deaths, Africa CDC says" is a later count of the outbreak that a
+story of 14 Dec reported at 13,037; they are two stories, since nothing re-writes a story for a later figure
+(PIP-07's wider re-write, the owner's to settle). Three clusters joined a story: two on the Somali refugees
+ruling, and one of an ambassador's remarks on the India–US deal, which joined the deal's story. Of the ten
+newest merges one is wrong, as its outlets show: holiday weather in Maine with Southern California's.
+
 ## Not done today
 
 The outlets were not yet written into the merge golden sets. The articles of 12 Dec leave the state on 27 Dec,
