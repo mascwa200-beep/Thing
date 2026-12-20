@@ -168,6 +168,63 @@ Seven runs, every job OK; the state file passes its integrity and foreign-key ch
   notes now read "[removed]", the two and eight refusals of those runs among them), and both files pass their
   integrity check. The writer's model was still refusing in both runs.
 
+## Two stories of one event are folded into one (U-23, DEV-28, `e28f3db`)
+
+The owner answered the open question at about 23:00 UTC: **"Fold on the judge's word"**.
+
+**Measured first**, on production's state of 21:27 UTC (119 stories in the seven-day attach window). By the
+articles they rest on, 64 pairs stand at 0.70 or more, and about forty of them are a trade deal and its
+follow-ups. By their own headlines, 17 pairs stand at 0.70 or more:
+
+| Headlines | Sources | The two stories (sources) | Reading |
+|---|---|---|---|
+| 0.97 | 0.96 | "Japan city appeals ruling on overseas same-sex marriage" (2) / "Japanese city appeals ruling recognising…" (2) | one event |
+| 0.94 | 0.89 | the two Cuba sanctions stories (3 / 5) | one event |
+| 0.94 | 0.63 | "India and EU sign landmark free trade agreement covering 99.5% of trade" (41) / "…99.5% of exports" (2) | one event |
+| 0.87 | 0.83 | "Cyberattacks disrupt unemployment systems in over two dozen US states" (40) / "AI-driven cyberattacks hit unemployment systems in 17+ US states" (5) | one event |
+| 0.87 | 0.89 | "India and US sign interim trade agreement targeting $500 billion by 2030" (181) / "India-US interim trade deal signed…" (23) | one event |
+| 0.81 | 0.70 | "Textiles and auto parts seen as top gainers from India-Canada tariff cuts" (43) / "India-Canada tariff cuts lift textile and footwear shares" (2) | the judge's to say |
+| 0.81 | 0.83 | "EU countries agree 22nd Russia sanctions package" (11) / "EU adopts 22nd Russia sanctions package…" (3) | not asked: only the second rests on the act |
+| 0.80 | 0.79 | the two Census stories (21 / 4) | one event |
+| 0.80 | 0.36 | "Four states sue to halt new AI model development until safety proven" (37) / "Four states sue major AI companies over high-risk systems safety" (4) | one event |
+| 0.79 | 0.73 | the two Nigeria grid stories (22 / 2) | one event |
+| 0.77 | 0.71 | "Congress advances bill to track Nvidia AI chips…" (2) / "Nvidia suspends China shipments of AI chips that met US rules" (4) | two events |
+| 0.75 | 0.65 | "AI cyberattacks disrupt state services across more than two dozen states" (7) / the 17+ states story (5) | the judge's to say |
+| 0.73 | 0.80 | "India-US trade deal in final stages, signing may take months" (12) / the signing (181) | a lead-up and its outcome |
+| 0.73 | 0.75 | the state-services story (7) / the unemployment-systems story (40) | the judge's to say |
+| 0.72 | 0.72 | "Iran orders forces to challenge US naval blockade" (3) / "Iran launches operations to break US naval blockade…" (2) | the judge's to say |
+| 0.71 | 0.72 | the "final stages" story (12) / "India-US interim trade deal signed…" (23) | not asked: one names the other as what it follows from |
+| 0.71 | 0.74 | "India, US may announce substantial completion of trade deal at G20" (17) / the "final stages" story (12) | two lead-ups of one deal |
+
+So the headline is the measure, and fifteen pairs are asked. Staging's state gives eight, three stories headed
+"US population growth slows to record low" among them (headlines 1.00 and 0.93, sources 0.67 to 0.85).
+
+**What was built** is DEV-28 in `docs/world-state/DECISIONS.md`: migration V13 (`story_fold`, `story_apart`),
+`StoryFold`, and the `fold` job after the story job. In short: the attach judge is asked its own question about
+each pair, the closest headlines first, six a run; on "same" the story with fewer sources is folded into the one
+with more, which takes its sources and its clusters; the folded story is kept whole and read nowhere; a fold is
+taken apart by naming the folded story in `pipeline.story_unfold`. Staging has the switch; production does not
+yet.
+
+**One thing differs from what the owner was told:** the fuller story stands, not the earlier one. In three of
+the fifteen pairs the earlier story is the smaller.
+
+**Checked:** 445 tests (19 new), 39 rule breaks each seen to fail, and the job run on copies of both real
+state files behind a made-up judge that says "same" to everything: 13 folds in three runs on production's (216
+seconds for six questions at the 36 seconds a real one takes) and 6 on staging's. Integrity and foreign keys
+sound, no folded story's source missing from its survivor, no cluster left pointing at a folded story, no
+Unconfirmed mark changed, no re-write newly due. Then every fold was taken apart, the last first: stories,
+story sources (1,838 and 935 rows) and clusters (6,954 and 5,580) were row for row as before.
+
+**On the phone**, two of production's fifteen pairs are among the 36 stories of the last 72 hours: the Cuba
+sanctions and the Census figures. The Nigeria grid and the unemployment pairs are older than that already.
+
+**Found on the way, not changed:** "Four states sue major AI companies over high-risk systems safety" rests on
+four articles headed "Trump willing to export more AI chips to China, Beijing state media reports" and "The
+Latest: Beijing says Trump told Xi…". The page the writer read was a live page that carried several items, and
+the story is about another item than the page's headline. Every check passed, because the text was there. A
+story's sources then do not head its event, which is how this pair came to stand at 0.36 by its sources.
+
 ## Not done today
 
 The outlets were not yet written into the merge golden sets. The articles of 12 Dec leave the state on 27 Dec,
@@ -186,11 +243,13 @@ stand under several outlets at once (syndicated copies). The articles of 12 Dec 
 
 - "certain" where it means "some" (ten refusals now, all of that sense). Nothing is changed.
 - Two blind labelers for a 60-cluster test set on the local-acts rule (U-21).
-- How one story is folded into another.
+- Settled the same evening (U-23): duplicate stories are folded on the judge's word. Production's switch waits for
+  staging's first folds to be read.
+- A story written from a live page about another item than the page's headline (see the fold's section).
 - Settled the same evening (U-22): the six snapshots that hold the account's id are left to expire. The last ages out on
   2 Jan 2027.
 
 ## Numbers
 
-- Engine tests: 426. Rule breaks seen to fail on 19 Dec: 7 (the place table), 4 (the crawl and the headline), 3 (DEV-27) and 5
-  (the account's id; a sixth did not fail and is not counted).
+- Engine tests: 445. Rule breaks seen to fail on 19 Dec: 7 (the place table), 4 (the crawl and the headline), 3 (DEV-27), 5
+  (the account's id; a sixth did not fail and is not counted) and 39 (the fold).

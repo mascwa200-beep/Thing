@@ -1664,6 +1664,66 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   breaks each seen to fail; the suite on an export of the commit (`10731d3`).
 - **To undo:** the one condition in `StoryAttach.candidates`.
 
+### DEV-28 · 2026-12-19 · U-23, §9.3 step 4, §7.5, ARC-18 (two stories of one event are folded into one on the judge's word)
+
+- **What the specification has.** §9.3 step 4 joins a new article to a story that exists. Nothing in it brings
+  two stories together, and §7.5 gives a story three states: LIVE, CORRECTED and RETRACTED.
+- **What happened.** A cluster that is not compared with the story of its event, or that the judge calls new, is
+  written as a second story. On 19 Dec production showed three events twice (the Nigerian grid collapse, the Cuba
+  sanctions, the cyberattacks on unemployment systems). The owner chose "Fold on the judge's word" (U-23).
+- **The deviation.** A job after the story job (`fold`; `StoryFold`):
+  - *Asked.* Two standing stories of the attach window whose own headlines stand at 0.70 or more to each other,
+    by the engine's embedding model. Not a pair of which one names the other as what it follows from, not a pair
+    the judge has called two events (until one of the two is re-written), and not a pair of which only one rests
+    on the act.
+  - *Who decides.* The attach judge, with its own question and prompt (`prompt.attach.v1`). The story that would
+    be folded is shown as its headline and its sources' headlines, the other as a story. Without its answer
+    nothing is folded. A question that gets no usable answer waits for the next run without holding up the
+    others, and a second one ends the pass.
+  - *Which stands.* The story with more sources, then the one published first.
+  - *The fold.* The survivor takes the other's sources (independent only from an outlet it does not have, as a
+    joining cluster's are) and its clusters, and §9.4's count is taken again. A story that followed from the
+    folded one follows from the survivor. The survivor's text, role and date do not change.
+  - *Kept whole.* The folded story's row, text and own sources are untouched. `story_fold` (migration V13, a
+    side table) takes it out of sight, and every reader of stories asks for standing ones (`StoryFold.standing`):
+    the payloads, the stories a cluster is offered, the stories a new one may follow from, and the re-writes.
+  - *Taken apart.* `pipeline.story_unfold` names folded stories. The next run gives back exactly what the fold
+    moved, and that pair is the owner's "two events" from then on, never asked about again.
+- **Why the headline and not the sources.** By the articles they rest on, two tellings of one event can stand far
+  apart: production's two stories of the India–EU signing at 0.63 (their headlines at 0.94), staging's two headed
+  "US population growth slows to record low" at 0.67 (1.00), and one pair at 0.36 (0.80), where the second story
+  was written from a live page that carried several items. And close sources do not mean one event: of 64 pairs at
+  0.70 or more by their sources, about forty are a trade deal and its follow-ups (a reaction, an analysis), which
+  the specification keeps as stories of their own. By their headlines, production's 119 stories of the window
+  give 17 pairs at 0.70 or more: eight that plainly tell one event twice (0.79 to 0.97), seven the judge has to
+  tell apart (a lead-up beside its outcome, two reports of one wave of attacks, a bill on a company's chips beside
+  that company's own decision), and two that are not asked.
+- **Why not a status.** A fourth status is a change to the `story` table, which no migration makes (ARC-18: a
+  step's down has to restore the schema exactly). And RETRACTED is §7.5's word for an error that stays visible; a
+  second telling of one event is not one.
+- **Why not when only one rests on the act.** That one may be the outcome and the other its lead-up, or the other
+  a full story from before the gate required the act and this one a fragment or a round-up. The first wants the
+  one that rests on the act to stand, the second the other, and nothing on record tells them apart. Such a pair
+  stays two stories (one today: "EU countries agree 22nd Russia sanctions package" beside "EU adopts…"). From about
+  24 Dec every story of the window rests on the act and the case no longer arises.
+- **What differs from what the owner was told.** The recommendation said the later story is folded into the
+  earlier. The fuller one stands instead: in three of production's fifteen pairs the earlier story is the smaller
+  (a report that a deal was in its final stages, 12 sources, beside its signing, 181).
+- **Limits.** The judge reads headlines and a summary, not outlets, and has no golden set (140 of its joins have
+  been read, none wrong). A wrong "same" hides a story until it is taken apart, so each fold of the first days is
+  read by its two headlines. A lead-up and its outcome that are headed differently (under 0.70) stay two
+  stories. After a fold is taken apart, an article that reached the survivor in between from an outlet the fold
+  had brought stays counted as that outlet's second: the count errs toward "Unconfirmed". Stepping the state
+  below V13 drops the record of the folds and leaves what they moved where it is, so folds are taken apart first.
+- **Cost.** At most six questions a run (`pipeline.fold_asks_per_run`). Production's state of 21:27 UTC holds 15
+  pairs to ask, three runs' worth, and staging's 8; after that it is each new story against the others.
+- **Checks:** 445 tests (19 new); 39 rule breaks each seen to fail; the job on copies of both real state files
+  behind a made-up judge that answers "same" to everything (13 folds and 6: integrity and foreign keys sound, no
+  folded story's source missing from its survivor, no Unconfirmed mark changed, no re-write newly due), and then
+  every fold taken apart, after which stories, sources and clusters are row for row as before; the suite on an
+  export of the commit (`e28f3db`).
+- **To undo:** `"story_fold": false` stops new folds and leaves what is folded; `story_unfold` takes a fold apart.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -1783,3 +1843,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-19 | **F-04 confirmed in both live state files (21:34 UTC).** Production's run of 21:08 UTC and staging's run on `b9e6343` cleaned their stored notes at their start: neither file's bytes hold an account id, no note keeps a value for the field, and refusals made in those runs were stored without it. The three snapshots of 17 to 19 Dec on each data release are unchanged and wait for the owner's word. |
 | 2026-12-19 | **U-22: the six snapshots that hold the account's id are left to expire** (the owner, 22:55 UTC). Nothing is deleted or rewritten; the last of them ages out on 2 Jan 2027. F-04 is closed: notes are kept without the id, both live state files are clean, and later snapshots are made from a clean state. |
 | 2026-12-19 | **U-23: duplicate stories are folded on the judge's word** (the owner, about 23:00 UTC), chosen over "Only by my hand". Built as DEV-28, for staging first. |
+| 2026-12-19 | **Two stories of one event are folded into one, on staging (DEV-28, `e28f3db`).** Migration V13 (`story_fold`, `story_apart`), `StoryFold` and the `fold` job after the story job. Measured on production's 119 stories of the attach window: 17 pairs stand at 0.70 or more by their own headlines, eight of them plainly one event told twice; by the articles they rest on, one event's two tellings stand as low as 0.36 and a deal's follow-ups as high as 0.85, so the headline is the measure. Fifteen of the 17 are asked (one pair is linked as a follow-up, one has only one story resting on the act). The attach judge decides, the story with more sources stands, the folded one is kept whole and read nowhere, and `pipeline.story_unfold` takes a fold apart. 445 tests, 39 rule breaks each seen to fail, and dry runs on copies of both real state files: every fold sound, and all of them taken apart again row for row. Production's switch is off until staging's first folds are read. Of production's fifteen pairs two are among the 36 stories the phone shows now (the Cuba sanctions and the Census figures); the others are older than its 72 hours. |

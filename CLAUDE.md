@@ -385,7 +385,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **A fault in a shipped step is fixed forward.** An older engine refuses a newer state file, so the code
     cannot be reverted alone. Stepping production's state below V11 drops the marks of the re-written stories,
     and on the way up every one of them is due again (DEV-20).
-  - **Merging clusters (DEV-15; production too since 12-17).** Nothing merges without the fast model's answer, and a
+  - **Merging clusters (DEV-15).** Nothing merges without the fast model's answer, and a
     "different" stands. A cluster with a story never merges. The gate reads a merged cluster again before a
     story is written from it, and every merge logs the articles it moved.
   - **The judge's lead-up side is taken only where the facts allow it (DEV-22, `prompt.merge.v2`).** The cluster
@@ -394,9 +394,12 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     it. An earlier version's "different" is asked once more under a later one, never the other way.
   - **The pairs of a held act are asked first (U-15, `pipeline.merge_held_first`).** A held act has no story, an
     open hold as a single source, and a latest verdict that is a pass by a gate that requires the act.
-  - **What the attach judge can settle does not wait behind the writer** (U-14, fixed forward 12-17). After the
+  - **What the attach judge can settle does not wait behind the writer** (U-14). After the
     slow work up to twelve waiting clusters a run are put to the judge, closest first
     (`pipeline.attach_asks_per_run`). An unusable answer settles nothing. Read each run's joins by headline.
+  - **Two stories of one event are folded on the judge's word (U-23, DEV-28; staging only).** Asked: two
+    standing stories headed alike (0.70), unless one follows from the other or only one rests on the act. The
+    fuller stands; the folded one is kept whole and read nowhere. `pipeline.story_unfold` takes a fold apart.
   - **A number and a name are read however they are written.** "838MW" is 838, "$920m" is 920 million and "four
     hundred seventy" is 470, in the sources and in a draft; "G20" is a name. A hyphen between words is read as a
     space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too, and a place by any of its names (`ofHeadline`, `places.txt`); the clusterer does not yet. At 0.82 with no shared name the judge is asked (DEV-27).
@@ -420,14 +423,14 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
-    place; v5 read that as anything local. A figure stays under MEASURED_TREND: the owner kept two such rows. Both profiles write with `prompt.story.v3` (U-17). One test reads both real profiles
+    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Both profiles write with `prompt.story.v3` (U-17). One test reads both real profiles
     (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
     - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): v3 0.80/0.55 on the owner's 200 and
-      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording saw those rows) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64 (recall under its target), losing two plants in one place; v6 0.86/0.43 and 0.83/0.68. ⚠️ Three or four rows in a hundred change between askings. A golden
+      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording saw those rows) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64, losing two plants in one place; v6 0.86/0.43 and 0.83/0.68. ⚠️ Three or four rows in a hundred change between askings. A golden
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
@@ -439,24 +442,23 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
       pairs first: 417 of its first 440 merges are one event, 8 wrong, 15 doubtful; about 3,000 pairs wait.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
-      state or company (Ghana's producer prices with the United States'): 7 of the 8 wrong merges.  
+      state or company (Ghana's producer prices with the United States'): 7 of the 8 wrong merges.
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       **staging's judge is `prompt.merge.v3`** (DEV-24, since 12-18): v2 with that ruling and a narrower
       lead-up side, scored by `merge-v3` and `merge-live-v3` (the owner's two rows). Under v3: golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
-      Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it (the Nigeria grid, 12-18); nothing folds two stories into one.
+      Next: show both judges the outlets (the golden sets hold headlines only). ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart: v3 stands at 51 of 190 there and 10 of 39 on staging. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
       `stories_per_run`)**, both read strictly. A refused script is told how it was read, and a length what to cut it to.
-      The fast model as writer was dropped (12-18). ⚠️ A story from one country's
+      ⚠️ A story from one country's
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
-    - **Page text** (fixed 12-17): the first `article` element that holds an article, else the best block with
+    - **Page text**: the first `article` element that holds an article, else the best block with
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`.
-    - **§9.4's single-source hold** is the other narrow place. The owner chose "Ask those first" (U-15), and
-      held acts now gain sources at every run.
-    - **The gate's first day** is `docs/history/2026-12-17-gate-first-day.md`: v4 passed 7.5% of the news, and
+    - **§9.4's single-source hold** is the other narrow place (U-15).
+    - **The gate's first day** is `docs/history/2026-12-17-gate-first-day.md`:
       36 of 80 passes are held as single sources. ⚠️ A cluster the gate turns down cannot join a story, even
       where it reports the story's act.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
@@ -465,7 +467,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Still the owner's to settle: "certain" as "some"; the pass band (v4: 7.5%); how
       many pairs the merge judge is asked a run; a golden set for the attach judge (140 joins read, none wrong); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
     - After that: the story golden sets and P2.7. The stories' spot-check is
-      `tools/worldstate/story_spot_check.py` (12-18: 800 numbers in 102 stories, none missing, 11 not
+      `tools/worldstate/story_spot_check.py` (12-18: 800 numbers, none missing, 11 not
       checkable). ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
 ## Open items
@@ -507,8 +509,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-19** — World State: a place is one name when a cluster looks for its story. Detail in
-  `docs/history/2026-12-19-world-state-places.md`.
+- **2026-12-19** — World State: a place is one name when a cluster looks for its story; F-04; the story fold
+  (U-23, DEV-28). Detail in `docs/history/2026-12-19-world-state-places.md`.
 - **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), gates v5 and v6 as candidates
   (U-21, DEV-25, DEV-26), the reading fixes in the story checks and the guard on re-writes. Detail in `docs/history/2026-12-18-world-state-u20.md`.
 - **2026-12-17** — World State U-13 to U-20: the re-write when the act arrives (DEV-19), the lead-up guard
