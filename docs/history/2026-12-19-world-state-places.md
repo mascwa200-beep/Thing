@@ -272,7 +272,8 @@ The four folds are right and the "different" is a fair reading. The question tha
 nothing and did not hold up the three behind it, which is what that rule is for; the model behind the judge is
 still refusing every request. No Unconfirmed mark changed, the four folded rows are as they were, and the
 published stories hold none of them: of the four, the Cuba sanctions are on the phone's 72 hours and now show
-once. Ten pairs wait for the next runs, the two Census stories among them.
+once. Nine pairs wait for the next runs, the two Census stories among them (a tenth held a story that has
+since been folded).
 
 ## Not done today
 
