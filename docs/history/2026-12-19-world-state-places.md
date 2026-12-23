@@ -455,6 +455,27 @@ report of the EU's 22nd sanctions package joined that package's story on the jud
 engine's measure and 131 hours after the story's first report. It is the same event. No cluster at 0.82 arrived
 late in this run, so the window itself has not yet turned a join into a question.
 
+**Production's first run on the join rules (17:50 to 18:56 UTC on 23 Dec).** Migration V14 applied, every job OK,
+the state file sound, the merge judge still the first prompt. One join: the BBC's report of Nigeria's sanctions
+over terror financing joined that story on the judge's answer, at 0.80 by the engine's measure on the state
+rebuilt and 24 hours after the story's first report, and confirmed it. It is the same event. No cluster at 0.82
+arrived late, so the window has not yet turned a join into a question in either place.
+
+**The writer's own model has slowed.** That run took 64 minutes. Until about 11:00 UTC a draft took one to three
+minutes; since 12:00 it has taken 15 to 27. The story job gets one draft and its retry into its 25 minutes:
+
+| Story job (UTC) | Minutes | Drafts, minutes each | Written |
+|---|---|---|---|
+| 10:51 | 2 | 2, 1 | 1 |
+| 12:14 | 31 | 3, 3, 6, 19 | 0 |
+| 14:11 | 37 | 16, 21 | 1 |
+| 16:10 | 44 | 18, 27 | 0 |
+| 18:20 | 36 | 15, 21 | 0 |
+
+Production has written 4 stories today against 14 yesterday. The transport's 60-second limit ends when a
+response's headers arrive, and the service sends those at once, so nothing bounds a request that is answered
+slowly.
+
 ## The judges and the outlets: step one
 
 Both judges compare headlines, and a headline does not say which country, state or company it is about; that
