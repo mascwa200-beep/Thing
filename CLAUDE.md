@@ -451,7 +451,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       state or company: 7 of the 8 wrong merges.
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       staging's judge became `prompt.merge.v3` (DEV-24, 12-18): golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places.
-      **Since 12-23 staging's judge is `prompt.merge.v4`** (DEV-31): v3 with each headline's outlets shown (six by name, then `more_outlets`), which count toward "different" only. Sets: `merge-v4`, `merge-live-v4` (v3's labels). Its first run: 22 merges, all one event; golden 54 of 325 so far, no wrong "same". Production moves on the owner's word. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
+      **Since 12-23 staging's judge is `prompt.merge.v4`** (DEV-31): v3 with each headline's outlets shown (six by name, then `more_outlets`), which count toward "different" only. Sets: `merge-v4`, `merge-live-v4` (v3's labels). Two runs: 33 merges, all one event; golden 108 of 325: 1.00/0.94 (v3 there: 1.00/0.92). Production moves on the owner's word. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart: v3 stands at 51 of 190 there. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its

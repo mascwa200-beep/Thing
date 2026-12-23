@@ -557,6 +557,15 @@ seen goes to the owner. Production's judge is still the first prompt.
 - The golden run answers about 54 pairs in its twenty minutes, so the two sets need about five more runs. A
   staging run can be started by hand (`workflow_dispatch` on the World State branch), and one was at 18:47.
 
+**Its second run (started by hand, 18:49 to 20:07 UTC).** Every job OK. 11 merges, each read by headline and outlet
+and all one event, which makes 33 of 33. Seven pairs kept apart, among them the minimum wage rising in Michigan
+and in Minnesota, and storm forecasts from two local stations, where the judge's reason is that each headline
+"most likely concerns its own region"; that pair may be one weather system kept apart. One "same" was not
+applied, because the facts refused the lead-up side the judge named (DEV-22). Golden: 108 of `merge-v4`'s 149
+pairs, at 1.00 and 0.94, where the third prompt stands at 1.00 and 0.92 on the same pairs. The two answers that
+differ (p040, p074) are pairs the fourth gets right and the third missed; the six it misses, the third missed
+too.
+
 ## Open with the owner
 
 - "certain" where it means "some" (ten refusals now, all of that sense). Nothing is changed.
