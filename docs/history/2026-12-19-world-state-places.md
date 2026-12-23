@@ -486,6 +486,12 @@ new tests run the real transport against a server on the same machine that sends
 The models and their order are the owner's and are not changed: while the writer's own model is slow, the
 second of its chain writes, as it did from 19 to 22 Dec.
 
+**Seen working on staging an hour later (`29e786a`, the story job of 20:38 UTC).** The writer's own model was ended
+at ten minutes and recorded as "OpenRouter did not answer (SlowAnswer)." The second model then answered three
+drafts in two to four minutes each, all three passed the checks at the first draft, and the job took 18 minutes
+and settled its seven waiting clusters. The two story jobs before it on staging took 29 minutes for two drafts
+each.
+
 ## The judges and the outlets: step one
 
 Both judges compare headlines, and a headline does not say which country, state or company it is about; that
@@ -565,6 +571,19 @@ applied, because the facts refused the lead-up side the judge named (DEV-22). Go
 pairs, at 1.00 and 0.94, where the third prompt stands at 1.00 and 0.92 on the same pairs. The two answers that
 differ (p040, p074) are pairs the fourth gets right and the third missed; the six it misses, the third missed
 too.
+
+**Its third run (`29e786a`, 20:10 to 21:19 UTC), and the first set answered.** Nine merges, each read by headline
+and outlet: eight one event and one doubtful, two blog posts on Trump's threat to Cuba with a radio station's
+piece on it. That makes 42 merges so far: 41 one event, one doubtful, none wrong. Three pairs kept apart, one of
+them storm forecasts from Alabama and from Delaware, told apart by their stations.
+
+| Set | Pairs answered | Fourth prompt | Third prompt, same pairs |
+|---|---|---|---|
+| `merge-v4` | 149 of 149 | 1.00 / 0.95 (no wrong "same", 6 missed) | 0.99 / 0.93 (1 wrong "same", 8 missed) |
+| `merge-live-v4` | 48 of 176 | 1.00 / 0.91 | 1.00 / 0.91 |
+
+On `merge-v4` the three answers that differ are all the fourth's gain: p040 and p074, which it rightly calls one
+event, and p156, the third's one wrong "same". On the live set it gains L001 and loses L067 so far.
 
 ## Open with the owner
 
