@@ -446,6 +446,36 @@ owner's to say.
 act, and none of those can still be joined: none was first reported in the last seven days. And a late cluster
 no longer joins on closeness alone.
 
+**Staging's first run on the un-join (`e23b630`, 16:24 to 16:53 UTC on 23 Dec).** Every job OK, migration V14
+applied, `story_join_apart` there and empty, the state file sound and free of anything of the account id's
+shape. Its story job held two lone reports and joined nothing.
+
+**Staging's run on the window rule (`8f8adfb`, 16:54 to 17:51 UTC on 23 Dec).** Clean. One join: a shipping paper's
+report of the EU's 22nd sanctions package joined that package's story on the judge's answer, at 0.74 by the
+engine's measure and 131 hours after the story's first report. It is the same event. No cluster at 0.82 arrived
+late in this run, so the window itself has not yet turned a join into a question.
+
+**Production's first run on the join rules (17:50 to 18:56 UTC on 23 Dec).** Migration V14 applied, every job OK,
+the state file sound, the merge judge still the first prompt. One join: the BBC's report of Nigeria's sanctions
+over terror financing joined that story on the judge's answer, at 0.80 by the engine's measure on the state
+rebuilt and 24 hours after the story's first report, and confirmed it. It is the same event. No cluster at 0.82
+arrived late, so the window has not yet turned a join into a question in either place.
+
+**The writer's own model has slowed.** That run took 64 minutes. Until about 11:00 UTC a draft took one to three
+minutes; since 12:00 it has taken 15 to 27. The story job gets one draft and its retry into its 25 minutes:
+
+| Story job (UTC) | Minutes | Drafts, minutes each | Written |
+|---|---|---|---|
+| 10:51 | 2 | 2, 1 | 1 |
+| 12:14 | 31 | 3, 3, 6, 19 | 0 |
+| 14:11 | 37 | 16, 21 | 1 |
+| 16:10 | 44 | 18, 27 | 0 |
+| 18:20 | 36 | 15, 21 | 0 |
+
+Production has written 4 stories today against 14 yesterday. The transport's 60-second limit ends when a
+response's headers arrive, and the service sends those at once, so nothing bounds a request that is answered
+slowly.
+
 ## The judges and the outlets: step one
 
 Both judges compare headlines, and a headline does not say which country, state or company it is about; that
@@ -454,6 +484,68 @@ Measured on production's and staging's state files: every headline of both merge
 minute, 599 of 599 in `merge-v3` (149 pairs) and 685 of 685 in `merge-live-v3` (176 pairs). 38 and 59 of them
 stand under several outlets at once (syndicated copies). The articles of 12 Dec leave the state on 27 Dec
 (retention is 15 days), so the outlets have to be written into the sets before then. No prompt is written yet.
+
+## The judges and the outlets: step two, the fourth merge prompt (DEV-31, `95b6519`, 23 Dec)
+
+**`prompt.merge.v4` is the third prompt with each headline's outlets shown.** A test holds the difference sentence
+by sentence: the sentence that says what a cluster gives now names the outlets, one paragraph says how to read
+them, and the last line names them too. A local or regional outlet's headline that names no place is most
+likely about that outlet's own place, and so is a governor, a senate, a court or a council it names without
+one. A national outlet's headline on a domestic matter is most likely about its own country. A wire service,
+an international outlet, an outlet the judge cannot place, and a headline that outlets of many places carried
+say nothing about where. The outlets are read only where two clusters report one kind of happening and nothing
+in the headlines shows whether it is one happening or two; two headlines that are then about two different
+places report two happenings. Where the headlines name the same bill, deal, incident, person or place, the
+outlets do not matter. Outlets never make two clusters one event.
+
+The first wording read the outlets wherever the headlines "do not name the same place, person or organization".
+Read before it shipped, that would have called two local stations' own headlines on one national bill two
+events, so it was reworded, and every check was run again on the final text.
+
+**One pair of a request as it now goes out** (staging's state of 23 Dec):
+
+| Side | Headline | Outlets |
+|---|---|---|
+| a | St. Joseph County leads the state in number of measles cases ? WLKM Radio 95.9 FM | wlkm.com |
+| b | Measles Cases Are On The Rise In Kentucky | wabx.net |
+
+In the same request, a headline that 42 outlets carried goes out with six of them by name and
+`"more_outlets": 36`.
+
+**The first three prompts are sent what they always were.** For the five sets kept in staging's state, the
+fingerprint of what the judge is sent is the same under the new code as in the runs the old code wrote.
+
+**On a copy of staging's state**, behind a judge that says "different" and takes 75 seconds an answer, the merge
+job asked 42 pairs in eight requests of 1,400 to 3,500 characters, the third prompt's 370 "different" stood
+without a question, and the golden run answered 96 of the 325 pairs in its twenty minutes. So the two sets need
+about four staging runs.
+
+**How it will be judged.** By `merge-v4` and `merge-live-v4` against the targets (0.95 and 0.70), and by reading
+its live merges by headline and outlet, as the third's were (132 of 146 one event, 7 wrong). The sets were drawn
+before any judge saw an outlet, so they hold few pairs of one kind of thing in two places: they show what the
+prompt loses, and the live merges show what it gains. A pair whose label reads differently once the outlets are
+seen goes to the owner. Production's judge is still the first prompt.
+
+458 tests, five of them new, and 21 rule breaks each seen to fail.
+
+**Its first run on staging (`95b6519`, 17:51 to 18:44 UTC).** Every job OK.
+
+- **22 merges, each read by headline and outlet: all one event.** Among them: three clusters on two measles cases
+  in King County, five on the deadline for Somali refugees and the lawsuit against it, a Ghanaian paper's
+  "Electricity tariffs to increase by 3.80%" with another's report of the same regulator's decision, and a
+  measles alert "for West Cork town" with the report that names Clonakilty.
+- **Nine pairs kept apart were read.** Five are one kind of thing in two places: measles in Kentucky and in
+  Wisconsin, in Michigan and in Wisconsin, a first case in Newaygo County and one in Marshall County, a case in
+  Carroll County and two in King County. For that last pair the judge's reason reads "Carroll County (Indiana,
+  per wlfi.com)": it read the place from the outlet. One pair is probably one event kept apart: wild hogs in a
+  Florida neighbourhood after flooding, from a local outlet that names the county and an international one
+  that does not.
+- **Golden so far:** 54 of `merge-v4`'s 149 pairs. No wrong "same". Three "different" where the label says same
+  (p029, p051, p052). The third prompt had answered "different" to all three, and to p040, which the fourth
+  gets right: on these 54 pairs the third stands at 1.00 and 0.92, the fourth at 1.00 and 0.94.
+- **Empty answers:** 3 of its 18 requests, each asked again. The third had 31 of 220.
+- The golden run answers about 54 pairs in its twenty minutes, so the two sets need about five more runs. A
+  staging run can be started by hand (`workflow_dispatch` on the World State branch), and one was at 18:47.
 
 ## Open with the owner
 

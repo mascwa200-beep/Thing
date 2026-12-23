@@ -15,6 +15,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 
@@ -68,6 +69,12 @@ sealed interface Answer<out T> {
  *   requests; it moves back when it answers. So is a model that gave no answer at all twice running: one
  *   request without an answer is a dropped connection, and two are a model that is down (DEV-16). A refused
  *   key (401 or 403) stops at once, because no other model will take it either.
+ * - **A slow model hands on too (DEV-32).** Every request has [REQUEST_LIMIT] for its whole answer. The
+ *   transport's own timeout ends when the headers arrive, and the service sends those at once: on 2026-12-23
+ *   the writer's model took 15 to 27 minutes a draft, the story job got one draft and its retry into its 25
+ *   minutes, and production wrote 4 stories in a day. A request past the limit counts as no answer, and its
+ *   model is asked last for the rest of the job at once: unlike a dropped connection, the next would wait
+ *   as long.
  * - **A withdrawn model is dropped.** Free models come and go: OpenRouter answers 404 for one it no longer
  *   serves. That says nothing about the others either, so the chain carries on, and the withdrawn model is
  *   not asked again in that job: it would cost a request every time and never answer. The next job asks it
@@ -206,7 +213,8 @@ class ModelClient(
                         // on (DEV-16). Once is a dropped connection, and must not put the tier's own model behind
                         // a slower one for the rest of the job.
                         if (sent.status == null) silent[model] = (silent[model] ?: 0) + 1 else silent -= model
-                        if (sent.status == 429 || (silent[model] ?: 0) >= 2) busy += model
+                        // Too slow is not a blip: the next request to it would wait as long again (DEV-32).
+                        if (sent.status == 429 || (silent[model] ?: 0) >= 2 || sent.failure == SLOW) busy += model
                         if (sent.status == 404) gone += model
                         tried += "$model ${sent.status ?: "no answer (${sent.failure})"}"
                     }
@@ -236,6 +244,7 @@ class ModelClient(
             "POST", CHAT_URL,
             mapOf("Authorization" to "Bearer $key", "Accept" to "application/json", "Content-Type" to "application/json"),
             body.toString().toByteArray(),
+            within = REQUEST_LIMIT,
         )
         requests++
         var failure: String? = null
@@ -315,6 +324,16 @@ class ModelClient(
 
         /** How a failure reads when OpenRouter serves none of the configured models any more (each answered 404). */
         const val NONE_SERVED = "OpenRouter no longer serves any configured model"
+
+        /**
+         * How long one request may take, headers and body (DEV-32). The answers that come take one to four
+         * minutes, the writer's at its cap among them; of production's drafts before 2026-12-23 one in some
+         * two hundred took ten.
+         */
+        val REQUEST_LIMIT: Duration = Duration.ofMinutes(8)
+
+        /** The kind of failure [send] records for a request that ran past [REQUEST_LIMIT]. */
+        private val SLOW: String = SlowAnswer::class.java.simpleName
 
         /** Walks of the chain per attempt, with [PAUSE_MS] between them. */
         const val ROUNDS = 2

@@ -184,6 +184,69 @@ class ModelClientTest {
         }
     }
 
+    // DEV-32. The transport's own timeout ends when a response's headers arrive, and the service sends those at
+    // once: on 2026-12-23 the writer's model took 15 to 27 minutes a draft and nothing ended the request. So every
+    // model request carries a limit for the whole exchange.
+    @Test
+    fun everyModelRequestCarriesALimitForItsWholeAnswer() {
+        migratedStore().use { store ->
+            val net = FakeTransport { completion("{\"greeting\": \"hello\"}") }
+            client(store, net).ask(prompt, "x", greeting)
+            assertEquals(java.time.Duration.ofMinutes(8), net.calls.single().within)
+            assertEquals(ModelClient.REQUEST_LIMIT, net.calls.single().within)
+        }
+    }
+
+    // A model that wrote past the limit is slow, not cut off: it is asked last for the rest of the job at once, or the
+    // next request would wait as long again. Its request is on record as one without an answer, and a new job asks it
+    // first once more.
+    @Test
+    fun aModelThatIsTooSlowIsAskedLastAtOnce() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            val fast = cfg.models().getValue("fast")
+            val net = FakeTransport { call ->
+                if (modelOf(call) == main) throw SlowAnswer(call.within!!) else completion("{\"greeting\": \"hello\"}")
+            }
+            val c = client(store, net, cfg)
+            repeat(3) { assertEquals(fast, (c.ask(prompt, "x", greeting) as Answer.Ok).model) }
+            assertEquals("asked first once, and not first again in this job", listOf(main, fast, fast, fast), net.calls.map { modelOf(it) })
+            assertEquals(listOf("NO_ANSWER", "ANSWERED", "ANSWERED", "ANSWERED"), outcomes(store))
+            assertEquals(
+                "OpenRouter did not answer (SlowAnswer).",
+                store.query("SELECT note FROM model_call ORDER BY id LIMIT 1") { it.getString(1) }.single(),
+            )
+            val back = FakeTransport { completion("{\"greeting\": \"hi\"}") }
+            assertEquals(main, (client(store, back, cfg).ask(prompt, "x", greeting) as Answer.Ok).model)
+        }
+    }
+
+    // Asked last, a slow model is still asked when the others give nothing: it is put behind them, not dropped.
+    @Test
+    fun aSlowModelIsStillAskedWhenTheOthersGiveNothing() {
+        migratedStore().use { store ->
+            val cfg = config()
+            val main = cfg.models().getValue("main")
+            val fast = cfg.models().getValue("fast")
+            val strongest = cfg.models().getValue("strongest")
+            var n = 0
+            val net = FakeTransport { call ->
+                n++
+                when {
+                    modelOf(call) == main && n == 1 -> throw SlowAnswer(call.within!!)
+                    modelOf(call) != main && n >= 3 -> json(429, "{}")
+                    else -> completion("{\"greeting\": \"hello\"}")
+                }
+            }
+            val c = client(store, net, cfg)
+            assertEquals(fast, (c.ask(prompt, "x", greeting) as Answer.Ok).model)   // 1: main too slow, 2: fast answers
+            // 3 and 4: the two asked before it are busy; 5: main, asked last, answers in time now.
+            assertEquals(main, (c.ask(prompt, "x", greeting) as Answer.Ok).model)
+            assertEquals(listOf(main, fast, fast, strongest, main), net.calls.map { modelOf(it) })
+        }
+    }
+
     // One request without an answer is a dropped connection, not a model down: the tier's own model is asked first
     // again at the next request, and an answer clears the count. Otherwise one blip would leave the rest of the job
     // to a slower model.
