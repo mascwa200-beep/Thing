@@ -351,6 +351,44 @@ which agrees with the story job's own count; the morning's reading had counted c
 touched. One older join, of 19 Dec, is doubtful: a minister's remarks on India's three trade deals under the
 story of who gains from the India–Canada tariff cuts.
 
+## 21 to 23 Dec: the attach judge's first wrong join, and two days unread
+
+The check-in of 21 Dec read the night and was cut off before it wrote anything down; the session came back on
+23 Dec at 16:05 UTC. No check-in ran in between. This section is both readings.
+
+**The wrong join (21 Dec, 02:40 UTC).** The attach judge was asked about a cluster of two reports on the US
+naval blockade of Iran, at 0.63 to the story "Iran orders forces to challenge US naval blockade" of 15 Dec, and
+called them one event. They are the same standoff and another event: one report is Iran demanding the
+blockade's end, the other that the blockade lets 122 ships pass for humanitarian aid. The gate had called the
+first a lead-up on 19 Dec, so only the second became a source of the story. It is a Tier 1 outlet's article,
+and one Tier 1 source is what §9.4 asks for, so the story went from Unconfirmed to confirmed on a report that
+does not carry its act. About 165 joins have been read since 17 Dec, and this is the first to a different
+event. Nothing takes a join apart; that tool has been owed since the first wrong merge.
+
+**Merges that night.** Two of the five newest were wrong. 198 reports of the Pope welcoming the holiday
+ceasefire were merged with one report of the prisoner exchange, and the gate then turned the merged cluster
+down; the exchange has its story from another cluster. And a Bermuda paper's piece on insurers was merged with
+a Minnesota paper's on two state health exchanges, which the outlets show at once.
+
+**Production, 08:21 UTC on 21 Dec to 14:48 on 23 Dec.** 42 runs, no failed job, 292, 357 and 209 requests on
+the three days. The writer's own model answers again since about 03:00 UTC on 22 Dec; it had refused every
+request for some 58 hours. 28 stories were written, 156 in all, of which 144 stand. In that time the usual
+model passed 17 of 92 drafts. The fast model, while it stood in, passed 12 of 19, and over the whole outage 19
+of 48 with 16 cut off at the cap: where its answer is not cut off it passes more often than the usual model
+does.
+
+**The fold** was asked three times in 42 runs, and all three answers read right. "Hornsea 3 offshore wind farm
+starts generating electricity" was folded into the story of 18 Dec five minutes after it was written, so it was
+never published twice. The measles story of 9,210 cases (21 sources) was folded into "US Measles Cases Pass
+9,000 as Deaths Reach 22" (62 sources), written minutes before from the same CDC count. "India finalizes three
+major trade deals with Canada, US, EU" was kept apart from "India announces trade deals with US, Canada, EU and
+Czech Republic after Modi tour". Twelve folds so far, none wrong.
+
+**Joins.** 14 in the two days, by comparing two copies of the state, which is also the story job's own count.
+None is to a different event. One joined cluster of 62 is itself a lump: reports of the chip export bill with
+reports of chips stolen in Taiwan, which is the merge judge's doing; the join to the story of the bill is
+right. No story's mark changed from Unconfirmed to confirmed.
+
 ## The judges and the outlets: step one
 
 Both judges compare headlines, and a headline does not say which country, state or company it is about; that

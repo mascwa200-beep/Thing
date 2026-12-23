@@ -442,7 +442,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
       pairs first: 417 of its first 440 merges are one event, 8 wrong, 15 doubtful. Split check 12-20: 12 of 100 clusters are fragments (41 before merging), 1 of the 35 first seen since.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
-      state or company (Ghana's producer prices with the United States'): 7 of the 8 wrong merges.
+      state or company: 7 of the 8 wrong merges.
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       **staging's judge is `prompt.merge.v3`** (DEV-24, since 12-18): v2 with that ruling and a narrower
       lead-up side, scored by `merge-v3` and `merge-live-v3`. Under v3: golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
@@ -464,8 +464,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - Still the owner's to settle: "certain" as "some"; the pass band (v4: 7.5%); how
-      many pairs the merge judge is asked a run; a golden set for the attach judge (140 joins read, none wrong); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
+    - Still the owner's to settle: "certain" as "some"; the pass band; how
+      many pairs the merge judge is asked a run; a golden set for the attach judge (about 165 joins read; one wrong, 12-21, and it confirmed a story); a way to take a join apart; PIP-07's wider "material change" re-write; whether new stories go before re-writes.
     - After that: the story golden sets and P2.7. The stories' spot-check is
       `tools/worldstate/story_spot_check.py` (12-18: 800 numbers, none missing, 11 not
       checkable). ⚠️ Leave alone a page robots.txt or a 403 refuses.
