@@ -1,6 +1,7 @@
 package dev.mascwa.worldstate.engine
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
@@ -754,6 +755,118 @@ class ClusterMergeTest {
         assertEquals("d6c3466e8b0aec0fdbb381a526572af04af3cac3b0046b6d6daae8f73c1bf480", digest(ClusterMerge.PROMPT_V2))
         assertEquals("prompt.merge.v3", ClusterMerge.PROMPT_V3.name)
         assertEquals("73e5a4778d5f1c67950f190d9c2336939b332ce103fb44674a90431679000789", digest(ClusterMerge.PROMPT_V3))
+        assertEquals("prompt.merge.v4", ClusterMerge.PROMPT_V4.name)
+        assertEquals("75d3dc0a8a8b9cc5634c44de693a83f6c690566b46966180048843ae32ec01d3", digest(ClusterMerge.PROMPT_V4))
+    }
+
+    // DEV-31: the fourth prompt is the third with each headline's outlets shown, and said how to read. Sentence by
+    // sentence, nothing else in it differs, and it is the same judge otherwise: tier, room, effort, answer.
+    @Test
+    fun theFourthPromptIsTheThirdWithTheOutletsShown() {
+        fun sentences(p: Prompt) = p.task.replace(Regex("\\s+"), " ").split(Regex("(?<=\\.) (?=[A-Z])")).toSet()
+        val third = sentences(ClusterMerge.PROMPT_V3)
+        val fourth = sentences(ClusterMerge.PROMPT_V4)
+        assertEquals(
+            setOf(
+                "Each cluster gives the number of its articles and up to four of its headlines, each with the time (UTC) it was first published.",
+                "When the headlines and times do not let you tell, answer false.",
+            ),
+            third - fourth,
+        )
+        assertEquals(
+            setOf(
+                "Each cluster gives the number of its articles and up to four of its headlines, each with the time (UTC) it was first published " +
+                    "and the outlets that carried it (their web addresses; when more than six carried it, the first six and the number of the others).",
+                "A headline often does not say where its story is: which country, state or city it is about.",
+                "A local or regional outlet's headline that names no place is most likely about that outlet's own town, state or region, " +
+                    "and so is a governor, a senate, a court or a council it names without a place.",
+                "A national outlet's headline on a domestic matter, such as prices, taxes or an election, is most likely about its own country.",
+                "So when the headlines of two clusters report one kind of happening and do not name the same place, person or organization, " +
+                    "look at their outlets.",
+                "Outlets of two different places then mean two happenings, however alike the headlines: two states' health exchanges, " +
+                    "two cities' floods, two countries' inflation figures.",
+                "An outlet whose place you cannot tell says nothing about where, and neither does a wire service, an international outlet " +
+                    "or a headline that outlets of many places carried.",
+                "Outlets never make two clusters one event: one outlet reports many different events.",
+                "When the headlines, times and outlets do not let you tell, answer false.",
+            ),
+            fourth - third,
+        )
+        val (v3, v4) = ClusterMerge.PROMPT_V3 to ClusterMerge.PROMPT_V4
+        assertEquals(listOf(v3.tier, v3.maxTokens, v3.reasoning, v3.task.substringAfter("OUTPUT")), listOf(v4.tier, v4.maxTokens, v4.reasoning, v4.task.substringAfter("OUTPUT")))
+        assertTrue(ClusterMerge.namesLeadUp(v4))
+        // Only the fourth is shown the outlets, and it is shown as many by name as its text says.
+        assertEquals(listOf(false, false, false, true), listOf(ClusterMerge.PROMPT, ClusterMerge.PROMPT_V2, v3, v4).map { ClusterMerge.showsOutlets(it) })
+        assertEquals(6, ClusterMerge.OUTLETS)
+    }
+
+    // DEV-31: under the fourth prompt each headline goes out with the outlets that carried it in its cluster, each
+    // once and in order: six by name, and the number of the rest. Under the first three a request is what it
+    // always was, to the byte.
+    @Test
+    fun onlyTheFourthPromptIsShownTheOutlets() {
+        migratedStore().use { store ->
+            // Cluster A: one headline under eight outlets, one of them twice, and another headline under one.
+            listOf("h", "c", "a", "g", "b", "f", "e", "d").forEachIndexed { i, o -> store.article("a$i", "Zorvia signs the Kelmar accord", base, outlet = "$o.example") }
+            store.article("a8", "Zorvia signs the Kelmar accord", base, outlet = "a.example")
+            store.article("a9", "What the Kelmar accord means", at(0.9f), outlet = "z.example", hoursAgo = 6)
+            store.cluster("A", *(0..9).map { "a$it" }.toTypedArray())
+            store.article("b1", "Kelmar accord signed by Zorvia", at(0.74f), outlet = "kelmar-post.example")
+            store.cluster("B", "b1")
+            // The same headline in another cluster: its outlet is not this cluster's.
+            store.article("x1", "Zorvia signs the Kelmar accord", at(0.2f, axis = 4), outlet = "elsewhere.example")
+            store.cluster("X", "x1")
+
+            val plain = ClusterMerge.side(store, "A", "a0")
+            assertTrue(plain.headlines.all { it.outlets.isEmpty() })
+            val shown = ClusterMerge.side(store, "A", "a0", outlets = true)
+            assertEquals(plain.headlines.map { it.published to it.title }, shown.headlines.map { it.published to it.title })
+            assertEquals(
+                listOf("Zorvia signs the Kelmar accord" to ('a'..'h').map { "$it.example" }, "What the Kelmar accord means" to listOf("z.example")),
+                shown.headlines.map { it.title to it.outlets },
+            )
+            val question = listOf(ClusterMerge.Question("p1", shown, ClusterMerge.side(store, "B", "b1", outlets = true)))
+            // Without the outlets: what the first three prompts are sent.
+            assertEquals(
+                """{"PAIRS":[{"pair_id":"p1","a":{"articles":10,"headlines":[{"published":"2026-12-13 07:00","title":"Zorvia signs the Kelmar accord"},""" +
+                    """{"published":"2026-12-13 06:00","title":"What the Kelmar accord means"}]},""" +
+                    """"b":{"articles":1,"headlines":[{"published":"2026-12-13 07:00","title":"Kelmar accord signed by Zorvia"}]}}]}""",
+                ClusterMerge.inputOf(question),
+            )
+            // With them: six by name, then how many more.
+            val pair = Json.parseToJsonElement(ClusterMerge.inputOf(question, outlets = true)).jsonObject["PAIRS"]!!.jsonArray.single().jsonObject
+            fun headlines(side: String) = pair[side]!!.jsonObject["headlines"]!!.jsonArray.map { it.jsonObject }
+            assertEquals(listOf("published", "title", "outlets", "more_outlets"), headlines("a")[0].keys.toList())
+            assertEquals(('a'..'f').map { "$it.example" }, headlines("a")[0]["outlets"]!!.jsonArray.map { it.jsonPrimitive.content })
+            assertEquals("2", headlines("a")[0]["more_outlets"]!!.jsonPrimitive.content)
+            assertEquals(listOf("published", "title", "outlets"), headlines("a")[1].keys.toList())
+            assertEquals(listOf("kelmar-post.example"), headlines("b").single()["outlets"]!!.jsonArray.map { it.jsonPrimitive.content })
+        }
+    }
+
+    // The job sends them under the fourth prompt and under no other.
+    @Test
+    fun theJobSendsTheOutletsUnderTheFourthPromptOnly() {
+        for ((version, shown) in listOf("v1" to false, "v3" to false, "v4" to true)) {
+            migratedStore().use { store ->
+                store.article("a1", "Zorvia signs the Kelmar accord", base, outlet = "zorvia-times.example", hoursAgo = 8)
+                store.article("b1", "Kelmar accord signed by Zorvia", at(0.74f), outlet = "kelmar-post.example")
+                store.cluster("A", "a1", firstHoursAgo = 9); store.cluster("B", "b1")
+                val net = FakeTransport { call ->
+                    completion(buildJsonObject {
+                        put("pairs", buildJsonArray {
+                            for (q in questionsOf(call)) add(buildJsonObject { put("pair_id", q["pair_id"]!!); put("same_event", false); put("lead_up", JsonNull); put("reason", "One sentence.") })
+                        })
+                    }.toString())
+                }
+                val record = run(store, net, config("merge_prompt" to JsonPrimitive(version)))
+                assertEquals(record.error, JobStatus.OK, record.status)
+                val question = questionsOf(net.calls.single()).single()
+                val outlets = listOf("a", "b").map { side -> question[side]!!.jsonObject["headlines"]!!.jsonArray.single().jsonObject["outlets"]?.jsonArray?.map { it.jsonPrimitive.content } }
+                assertEquals(version, if (shown) setOf(listOf("zorvia-times.example"), listOf("kelmar-post.example")) else setOf(null), outlets.toSet())
+                assertEquals(listOf("prompt.merge.$version"), store.query("SELECT DISTINCT prompt FROM model_call") { it.getString(1) })
+            }
+        }
     }
 
     // U-20: the owner ruled that a roundup of several stories is the same event as a story in it. The third prompt is
@@ -1077,21 +1190,23 @@ class ClusterMergeTest {
         assertTrue(read(answer(true, Unit), sides = false).passed)
     }
 
-    // Staging's judge is the third prompt (U-20); production's is the first until the owner says otherwise (U-14).
+    // Staging's judge is the fourth prompt (DEV-31); production's is the first until the owner says otherwise (U-14).
     // A later version reads an earlier one's "different" again, and never the other way.
     @Test
     fun eachProfileDeploysItsOwnJudge() {
         val staging = ConfigLoader.load("staging")
         val production = ConfigLoader.load("production")
-        assertTrue(ClusterMerge.prompt(staging) === ClusterMerge.PROMPT_V3)
+        assertTrue(ClusterMerge.prompt(staging) === ClusterMerge.PROMPT_V4)
         assertTrue(ClusterMerge.prompt(production) === ClusterMerge.PROMPT)
         assertTrue(ClusterMerge.prompt(config("merge_prompt" to JsonPrimitive("v2"))) === ClusterMerge.PROMPT_V2)
+        assertTrue(ClusterMerge.prompt(config("merge_prompt" to JsonPrimitive("v3"))) === ClusterMerge.PROMPT_V3)
         assertEquals(listOf(1, 0), listOf(staging, production).map { MergeRules.from(it).oldestRequests })
         assertEquals(
-            listOf(listOf("prompt.merge.v1", "prompt.merge.v2"), listOf("prompt.merge.v1"), emptyList()),
-            listOf(ClusterMerge.PROMPT_V3, ClusterMerge.PROMPT_V2, ClusterMerge.PROMPT).map { ClusterMerge.earlier(it) },
+            // The fourth reverses nothing of the third, so the third's "different" stands under it.
+            listOf(listOf("prompt.merge.v1", "prompt.merge.v2"), listOf("prompt.merge.v1", "prompt.merge.v2"), listOf("prompt.merge.v1"), emptyList()),
+            listOf(ClusterMerge.PROMPT_V4, ClusterMerge.PROMPT_V3, ClusterMerge.PROMPT_V2, ClusterMerge.PROMPT).map { ClusterMerge.earlier(it) },
         )
-        assertThrows(ConfigError::class.java) { config("merge_prompt" to JsonPrimitive("v4")) }
+        assertThrows(ConfigError::class.java) { config("merge_prompt" to JsonPrimitive("v5")) }
         assertThrows(ConfigError::class.java) { config("merge_prompt" to JsonPrimitive(2)) }
         assertThrows(ConfigError::class.java) { MergeRules.from(config("merge_oldest_requests" to JsonPrimitive(11))) }
         assertThrows(ConfigError::class.java) { MergeRules.from(config("merge_oldest_requests" to JsonPrimitive(-1))) }

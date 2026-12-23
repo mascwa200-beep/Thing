@@ -268,7 +268,7 @@ fun EffectiveConfig.storyPrompt(): String {
 fun EffectiveConfig.mergePrompt(): String {
     val d = at("pipeline", "merge_prompt") ?: return "v1"
     val name = (d as? JsonPrimitive)?.takeIf { it.isString }?.content
-    if (name != "v1" && name != "v2" && name != "v3") throw ConfigError("pipeline.merge_prompt must be \"v1\", \"v2\" or \"v3\", not $d.")
+    if (name != "v1" && name != "v2" && name != "v3" && name != "v4") throw ConfigError("pipeline.merge_prompt must be \"v1\", \"v2\", \"v3\" or \"v4\", not $d.")
     return name
 }
 

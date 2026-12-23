@@ -36,7 +36,10 @@ class MergeSet(val name: String, val reviewed: Boolean, val cases: List<MergeCas
 
     val reference: Map<String, Boolean> get() = cases.associate { it.id to it.same }
 
-    val inputs: String get() = GoldenRuns.fingerprint(ClusterMerge.inputOf(cases.map { it.question }))
+    /** Whether the set's headlines carry their outlets: the fourth prompt's sets do, under every headline. */
+    val showsOutlets: Boolean get() = cases.any { c -> (c.a.headlines + c.b.headlines).any { it.outlets.isNotEmpty() } }
+
+    val inputs: String get() = GoldenRuns.fingerprint(ClusterMerge.inputOf(cases.map { it.question }, showsOutlets))
 
     companion object {
         /** The pairs drawn on 2026-12-16 (`resources/worldstate/golden/merge-v1.json`). */
@@ -64,16 +67,22 @@ class MergeSet(val name: String, val reviewed: Boolean, val cases: List<MergeCas
         val BUNDLED_V3 = listOf(MERGE_V3, MERGE_LIVE_V3)
 
         /**
-         * The fourth prompt's sets, fixed before that prompt is written: the third's pairs and labels, unchanged,
-         * with the outlets each headline stood under (read from the state files on 2026-12-20). The judges compare
-         * headlines, and a headline does not say which country, state or company it is about, so the next prompt
-         * is to show the outlets. No prompt reads them yet: nothing scores them and no profile runs them.
+         * The fourth prompt's sets, fixed before that prompt was written: the third's pairs and labels, unchanged,
+         * with the outlets each headline stood under (read from the state files on 2026-12-20). The judge compared
+         * headlines, and a headline does not say which country, state or company it is about, so the fourth
+         * prompt shows the outlets ([ClusterMerge.PROMPT_V4], DEV-31). The labels were made from the headlines
+         * alone: a pair that reads differently once its outlets are seen is brought to the owner, not relabelled.
          */
         const val MERGE_V4 = "merge-v4"
         const val MERGE_LIVE_V4 = "merge-live-v4"
+        val BUNDLED_V4 = listOf(MERGE_V4, MERGE_LIVE_V4)
+
+        /** An outlet as a set names it: a host name, as the state file holds it. */
+        private val HOST = Regex("""[a-z0-9-]+(\.[a-z0-9-]+)+""")
 
         /** The sets that score [prompt]: a set's labels follow one version's rules, so each version has its own. */
         fun namesFor(prompt: Prompt): List<String> = when {
+            prompt === ClusterMerge.PROMPT_V4 -> BUNDLED_V4
             prompt === ClusterMerge.PROMPT_V3 -> BUNDLED_V3
             prompt === ClusterMerge.PROMPT_V2 -> BUNDLED_V2
             else -> BUNDLED
@@ -104,7 +113,16 @@ class MergeSet(val name: String, val reviewed: Boolean, val cases: List<MergeCas
                         val title = ho.string("title") ?: throw IllegalArgumentException("$name: $id has a headline in $key with no title.")
                         val published = ho.string("published")?.takeIf { STAMP.matches(it) }
                             ?: throw IllegalArgumentException("$name: $id has a headline in $key with no time (yyyy-MM-dd HH:mm).")
-                        ClusterMerge.Headline(published, title)
+                        // The fourth prompt's sets: the outlets the headline stood under, each once and in order.
+                        val outlets = when (val list = ho["outlets"]) {
+                            null -> emptyList()
+                            else -> (list as? JsonArray)
+                                ?.map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content?.takeIf(HOST::matches) }
+                                ?.takeIf { hosts -> hosts.isNotEmpty() && hosts.none { it == null } && hosts == hosts.distinct().sortedBy { it!! } }
+                                ?.filterNotNull()
+                                ?: throw IllegalArgumentException("$name: $id has a headline in $key whose outlets are not host names, each once and in order.")
+                        }
+                        ClusterMerge.Headline(published, title, outlets)
                     }
                     require(headlines.size in 1..ClusterMerge.TITLES) {
                         "$name: $id has ${headlines.size} headlines in $key; the judge reads 1 to ${ClusterMerge.TITLES}."
@@ -121,6 +139,10 @@ class MergeSet(val name: String, val reviewed: Boolean, val cases: List<MergeCas
                 require(leadUp == null || same) { "$name: $id names a lead-up side, but its clusters are not one event." }
                 MergeCase(id, side("a"), side("b"), same, leadUp)
             }
+            // A request shows the outlets under every headline or under none, so a set holds them the same way.
+            val headlines = cases.flatMap { it.a.headlines + it.b.headlines }
+            val with = headlines.count { it.outlets.isNotEmpty() }
+            require(with == 0 || with == headlines.size) { "$name: $with of its ${headlines.size} headlines name their outlets; it must be all of them or none." }
             return MergeSet(name, reviewed, cases)
         }
 
@@ -171,7 +193,7 @@ class GoldenMergeJob(
                 if (left <= 0 || context.expired()) { stopped = true; break }
                 left--
                 val ids = batch.map { it.id }.toSet()
-                when (val answer = client.askOnly(model, prompt, ClusterMerge.inputOf(batch.map { it.question }), { ClusterMerge.read(it, ids, sides) })) {
+                when (val answer = client.askOnly(model, prompt, ClusterMerge.inputOf(batch.map { it.question }, ClusterMerge.showsOutlets(prompt)), { ClusterMerge.read(it, ids, sides) })) {
                     is Answer.Ok -> store.transaction {
                         for (v in answer.value) {
                             store.execute(

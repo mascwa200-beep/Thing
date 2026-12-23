@@ -26,7 +26,12 @@ import kotlin.math.sqrt
  * - **Candidates** share at least one named word and stand at `pipeline.story_attach_floor` (0.50) or more.
  *   Production put two clusters on that one deal at 0.58, under the first floor of 0.60, and a different
  *   deal had stood at 0.51 to 0.60: the same event and a different one overlap there, so the model decides.
- * - **At §9.3's own 0.82**, with a shared name, the cluster attaches without asking.
+ * - **At §9.3's own 0.82**, with a shared name and inside its 72 hours, the cluster attaches without asking.
+ *   Step 3 calls two reports one event at 0.82 "within a 72-hour window", and step 4 attaches by step 3. This
+ *   step first left the window out (DEV-30). On 2026-12-21 a cluster first reported 102 hours after a story
+ *   stood at 0.823 to it with "iran" and "us" in common and joined it unasked: another event of the same
+ *   standoff. So a cluster first reported more than `pipeline.cluster_window_hours` from the story's first
+ *   report joins it only on the fast model's answer, like the gray band.
  * - **At 0.82 with no name in common** the story is a candidate all the same, and the fast model decides
  *   (DEV-27). Three times in three days a cluster stood at 0.83 or more to the story of its own event and shared
  *   no name with it as headlines are read ("U.S." and "US"; "Cuba" and "Cuban"; "Cyberattack" and
@@ -43,7 +48,11 @@ import kotlin.math.sqrt
  */
 object StoryAttach {
 
-    class Candidate(val storyId: String, val headline: String, val summary: String, val cosine: Double, val shared: Set<String>)
+    /** [apart]: the time between the story's first report and the cluster's (DEV-30). */
+    class Candidate(
+        val storyId: String, val headline: String, val summary: String, val cosine: Double, val shared: Set<String>,
+        val apart: Duration = Duration.ZERO,
+    )
 
     sealed interface Decision {
         data class Attach(val storyId: String, val askedModel: Boolean) : Decision
@@ -99,18 +108,20 @@ object StoryAttach {
         val similarity = config.double("pipeline", "cluster_similarity")
         // A story that was folded into another is offered to no cluster: its event is the survivor's (U-23).
         // Nor is a cluster offered a story it was taken out of on the owner's word (DEV-29).
+        val firstSeen = store.string("SELECT first_seen_at FROM event_cluster WHERE id = ?", cluster)?.let(Instant::parse)
         return store.query(
-            "SELECT id, headline, summary FROM story WHERE ${StoryFold.standing()} AND first_reported_at >= ? " +
+            "SELECT id, headline, summary, first_reported_at FROM story WHERE ${StoryFold.standing()} AND first_reported_at >= ? " +
                 "AND id NOT IN (SELECT story_id FROM story_join_apart WHERE cluster_id = ?)",
             since, cluster,
         ) {
-            Triple(it.getString(1), it.getString(2), it.getString(3))
-        }.mapNotNull { (id, headline, summary) ->
+            (1..4).map { i -> it.getString(i) }
+        }.mapNotNull { (id, headline, summary, firstReported) ->
             val theirs = storyRows(store, id)
             val c = centroid(theirs.mapNotNull { it.first }.map(Embedder::decode)) ?: return@mapNotNull null
             val cosine = Embedder.cosine(centre, c).toDouble()
             val shared = myNames intersect names(theirs.map { it.second }, extractor)
-            if (cosine >= floor && (shared.isNotEmpty() || cosine >= similarity)) Candidate(id, headline, summary, cosine, shared) else null
+            val apart = if (firstSeen == null) Duration.ZERO else Duration.between(Instant.parse(firstReported), firstSeen).abs()
+            if (cosine >= floor && (shared.isNotEmpty() || cosine >= similarity)) Candidate(id, headline, summary, cosine, shared, apart) else null
         }.sortedWith(compareByDescending<Candidate> { it.cosine }.thenBy { it.storyId }).take(MAX_CANDIDATES)
     }
 
@@ -139,8 +150,10 @@ object StoryAttach {
     /** The same, for candidates already read. */
     fun free(config: EffectiveConfig, candidates: List<Candidate>): Decision? {
         val closest = candidates.maxByOrNull { it.cosine } ?: return Decision.New
-        if (closest.cosine >= config.double("pipeline", "cluster_similarity") && closest.shared.isNotEmpty()) return Decision.Attach(closest.storyId, false)
-        return null
+        // §9.3 step 3's whole rule: its similarity, a shared name and its window (DEV-30).
+        val window = Duration.ofHours(config.double("pipeline", "cluster_window_hours").toLong())
+        val oneEvent = closest.cosine >= config.double("pipeline", "cluster_similarity") && closest.shared.isNotEmpty() && closest.apart <= window
+        return if (oneEvent) Decision.Attach(closest.storyId, false) else null
     }
 
     fun decide(store: Store, config: EffectiveConfig, cluster: String, now: Instant, extractor: EntityExtractor, client: ModelClient): Decision {
@@ -238,10 +251,10 @@ object StoryAttach {
     }
 
     /**
-     * Takes one join apart (DEV-29). The attach judge is right far more often than not, but a wrong "same" makes
-     * another event's reports the story's sources, and §9.4 counts them: on 2026-12-21 a report that a blockade
-     * lets aid ships pass was joined to the story of an order to challenge that blockade, and its one Tier 1
-     * article turned the story from Unconfirmed to confirmed.
+     * Takes one join apart (DEV-29). A join is right far more often than not, but a wrong one makes another
+     * event's reports the story's sources, and §9.4 counts them: on 2026-12-21 a report that a blockade lets aid
+     * ships pass joined the story of an order to challenge that blockade, at similarity and unasked (DEV-30),
+     * and its one Tier 1 article turned the story from Unconfirmed to confirmed.
      *
      * The cluster's articles stop being the story's sources, §9.4's count is taken again, and the cluster has no
      * story, so the story job takes it up as it would any passed cluster; it is never offered that story again

@@ -351,19 +351,22 @@ which agrees with the story job's own count; the morning's reading had counted c
 touched. One older join, of 19 Dec, is doubtful: a minister's remarks on India's three trade deals under the
 story of who gains from the India–Canada tariff cuts.
 
-## 21 to 23 Dec: the attach judge's first wrong join, and two days unread
+## 21 to 23 Dec: a wrong join, and two days unread
 
 The check-in of 21 Dec read the night and was cut off before it wrote anything down; the session came back on
 23 Dec at 16:05 UTC. No check-in ran in between. This section is both readings.
 
-**The wrong join (21 Dec, 02:40 UTC).** The attach judge was asked about a cluster of two reports on the US
-naval blockade of Iran, at 0.63 to the story "Iran orders forces to challenge US naval blockade" of 15 Dec, and
-called them one event. They are the same standoff and another event: one report is Iran demanding the
-blockade's end, the other that the blockade lets 122 ships pass for humanitarian aid. The gate had called the
-first a lead-up on 19 Dec, so only the second became a source of the story. It is a Tier 1 outlet's article,
-and one Tier 1 source is what §9.4 asks for, so the story went from Unconfirmed to confirmed on a report that
-does not carry its act. About 165 joins have been read since 17 Dec, and this is the first to a different
-event. Nothing takes a join apart; that tool has been owed since the first wrong merge.
+**The wrong join (21 Dec, 02:30 UTC).** A cluster of two reports on the US naval blockade of Iran joined the
+story "Iran orders forces to challenge US naval blockade" of 15 Dec. They are the same standoff and another
+event: one report is Iran demanding the blockade's end, the other that the blockade lets 122 ships pass for
+humanitarian aid. The gate had called the first a lead-up on 19 Dec, so only the second became a source of the
+story. It is a Tier 1 outlet's article, and one Tier 1 source is what §9.4 asks for, so the story went from
+Unconfirmed to confirmed on a report that does not carry its act.
+
+*Corrected on 23 Dec.* This paragraph first said that the attach judge had been asked and had called them one
+event, at 0.63. That was wrong. The cluster joined without a question, at the clusterer's own similarity; the
+0.63 was a measure of my own, and the judge's one answer in that job was about another cluster. The whole
+account is two sections down.
 
 **Merges that night.** Two of the five newest were wrong. 198 reports of the Pope welcoming the holiday
 ceasefire were merged with one report of the prisoner exchange, and the gate then turned the merged cluster
@@ -385,9 +388,63 @@ major trade deals with Canada, US, EU" was kept apart from "India announces trad
 Czech Republic after Modi tour". Twelve folds so far, none wrong.
 
 **Joins.** 14 in the two days, by comparing two copies of the state, which is also the story job's own count.
-None is to a different event. One joined cluster of 62 is itself a lump: reports of the chip export bill with
-reports of chips stolen in Taiwan, which is the merge judge's doing; the join to the story of the bill is
-right. No story's mark changed from Unconfirmed to confirmed.
+One joined cluster of 62 is itself a lump: reports of the chip export bill with reports of chips stolen in
+Taiwan, which is the merge judge's doing; the join to the story of the bill is right. No story's mark changed
+from Unconfirmed to confirmed.
+
+*Corrected on 23 Dec.* This first said that none of the 14 was to a different event. One was: the second
+blockade cluster joined the Iran story at 09:42 on 21 Dec, while that story still told of Iran's order. I had
+read it against the headline the story has now, which is the re-written one. The other 13 stand as read.
+
+## What the wrong join did, and two fixes (DEV-29 `e23b630`, DEV-30 `8f8adfb`; 23 Dec)
+
+**What happened**, from the job records and from the engine's own measure on the state rebuilt as it was.
+
+| 21 Dec, UTC | What |
+|---|---|
+| 02:29 | The gate passes a cluster of two reports on the blockade, first seen on 19 Dec. |
+| 02:30 | The story job joins it to "Iran orders forces to challenge US naval blockade" **without a question**: 0.823 against the bar of 0.82, the names "iran" and "us" in common, first reported 102 hours after the story. Its Tier 1 article confirms the story. |
+| 02:30, 03:59, 05:24 | The story is from before the gate required the act, and a gate that does has now passed one of its clusters, so by DEV-19 it is due for a re-write. Three tries are refused by the checks. |
+| 09:29 | The gate passes a second cluster: 174 ships redirected, seven vessels disabled. |
+| 09:42 | It joins the same story without a question, at 0.833 and 150 hours after the story's first report; the first wrong source had moved the story's place toward it. The story's reports have doubled, so the re-write is tried once more, and passes. |
+
+The story now reads "174 Vessels Redirected, 122 Allowed in Iran Blockade", on the three reports that joined that
+day. The guard on re-writes asks that the new text name what the old headline named, and both events name Iran
+and the US. The story of Iran's order, with its eight sources, is kept in `story_revision`. The telling folded
+into it on 20 Dec ("Iran launches operations to break US naval blockade in Strait of Hormuz") is hidden, as
+every folded story is. Both were older than the 72 hours the phone shows. What stands under the id is a right
+story of the blockade's enforcement.
+
+**Two readings of mine were wrong.** On 21 Dec I put the join down to the attach judge, from a closeness I had
+computed myself and from the one question answered in that job. And on 23 Dec I read the second join against
+the headline the story has now. So: a join is read against the headline the story had then, and its closeness
+is taken from `StoryAttach.candidates` on the state rebuilt, never from a script of mine.
+
+**DEV-30: the join without a question has §9.3's window again.** Step 3 calls two reports one event at 0.82
+"within a 72-hour window" with a shared name, and step 4 attaches by step 3. The story-level step had the 0.82
+and the name and had left the window out. Now a cluster first reported more than 72 hours from the story's first
+report joins only on the attach judge's answer. On the two states rebuilt as they were, both clusters are put to
+the judge. Of the 184 joins in production's state of 23 Dec, 58 would still be made without a question, 116 were
+asked anyway, 5 stand under the floor now, and 5 more would be asked: later coverage of one sanctions package
+and two trade deals, among them the doubtful join recorded on 20 Dec. About one more question a day. 453 tests,
+and five rule breaks each seen to fail.
+
+**DEV-29: a join can be taken apart.** `pipeline.story_unjoin` names clusters. The story job takes each out of
+the story it joined before it settles anything: the story loses those sources and §9.4 counts again, the cluster
+is taken up like any passed cluster, and `story_join_apart` (migration V14) keeps the two apart for good, in
+the attach step and in the fold. 14 rule breaks each seen to fail.
+
+**It names nothing.** It was built for the first blockade cluster. The dry run on a copy of production's state
+showed the re-write: that cluster's report is now a rightful source of the story that stands there, and taking
+it out would have made a right story Unconfirmed. Production's data was not changed.
+
+**What could be given back.** Taking the fold of 20 Dec apart would let the smaller telling of Iran's order
+stand again, with two Tier 3 sources, Unconfirmed. Tried on a copy, it leaves the state sound. That is the
+owner's to say.
+
+**Can it happen again?** Not this way. A re-write is due only for a story written before the gate required the
+act, and none of those can still be joined: none was first reported in the last seven days. And a late cluster
+no longer joins on closeness alone.
 
 ## The judges and the outlets: step one
 

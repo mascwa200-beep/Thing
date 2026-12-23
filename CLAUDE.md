@@ -396,10 +396,14 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     open hold as a single source, and a latest verdict that is a pass by a gate that requires the act.
   - **What the attach judge can settle does not wait behind the writer** (U-14). After the
     slow work up to twelve waiting clusters a run are put to the judge, closest first
-    (`pipeline.attach_asks_per_run`). An unusable answer settles nothing. Read each run's joins by headline.
+    (`pipeline.attach_asks_per_run`). An unusable answer settles nothing.
   - **Two stories of one event are folded on the judge's word (U-23, DEV-28).** Asked: two
     standing stories headed alike (0.70), unless one follows from the other or only one rests on the act. The
     fuller stands; the folded one is kept whole and read nowhere. `pipeline.story_unfold` takes a fold apart.
+  - **A cluster joins a story without a question only within 72 hours of the story's first report (§9.3 step 3,
+    DEV-30);** later, the judge is asked. `pipeline.story_unjoin` takes a join apart (DEV-29). ⚠️ Read a join
+    against the headline the story had THEN, with the closeness `StoryAttach.candidates` gives on the state
+    rebuilt: on 12-21 two late joins re-wrote a story as another event.
   - **A number and a name are read however they are written.** "838MW" is 838, "$920m" is 920 million and "four
     hundred seventy" is 470, in the sources and in a draft; "G20" is a name. A hyphen between words is read as a
     space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too, and a place by any of its names (`ofHeadline`, `places.txt`); the clusterer does not yet. At 0.82 with no shared name the judge is asked (DEV-27).
@@ -440,7 +444,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
       55-minute timer starts when it ends.
     - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 417 of its first 440 merges are one event, 8 wrong, 15 doubtful. Split check 12-20: 12 of 100 clusters are fragments (41 before merging), 1 of the 35 first seen since.
+      pairs first: 417 of its first 440 merges are one event, 8 wrong, 15 doubtful. Split check 12-20: 12 of 100 clusters are fragments (41 before merging).
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state or company: 7 of the 8 wrong merges.
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
@@ -448,7 +452,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       lead-up side, scored by `merge-v3` and `merge-live-v3`. Under v3: golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
       Next: a prompt that shows the outlets; `merge-v4` and `merge-live-v4` hold them (12-20), labels as v3's. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v3 stands at 51 of 190 there and 10 of 39 on staging. A
+      apart: v3 stands at 51 of 190 there. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
       `stories_per_run`)**, both read strictly.
@@ -465,10 +469,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
     - Still the owner's to settle: "certain" as "some"; the pass band; how
-      many pairs the merge judge is asked a run; a golden set for the attach judge (about 165 joins read; one wrong, 12-21, and it confirmed a story); a way to take a join apart; PIP-07's wider "material change" re-write; whether new stories go before re-writes.
+      many pairs the merge judge is asked a run; a golden set for the attach judge (about 165 joins read; no wrong one was its own); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
     - After that: the story golden sets and P2.7. The stories' spot-check is
-      `tools/worldstate/story_spot_check.py` (12-18: 800 numbers, none missing, 11 not
-      checkable). ⚠️ Leave alone a page robots.txt or a 403 refuses.
+      `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
 ## Open items
 
@@ -510,7 +513,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 ## Recent arcs (newest first)
 
 - **2026-12-19** — World State: a place is one name when a cluster looks for its story; F-04; the story fold
-  (U-23, DEV-28). Detail in `docs/history/2026-12-19-world-state-places.md`.
+  (U-23, DEV-28); the join window (DEV-29, DEV-30). Detail in `docs/history/2026-12-19-world-state-places.md`.
 - **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), gates v5 and v6 as candidates
   (U-21, DEV-25, DEV-26), the reading fixes in the story checks and the guard on re-writes. Detail in `docs/history/2026-12-18-world-state-u20.md`.
 - **2026-12-17** — World State U-13 to U-20: the re-write when the act arrives (DEV-19), the lead-up guard
@@ -524,10 +527,6 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   flag is on. Detail in `docs/history/2026-12-15-world-state-phase-1.md`.
 - **2026-11-30** — World State Phase 0 finished: draft PR #483, with the detail in
   `docs/history/2026-11-30-world-state-phase-0.md`.
-  - GitHub Models retired, so Phase 2 uses OpenRouter `:free`.
-  - The repo is public, so World State keeps headlines only.
-  - 52 crash reports carrying tool or chat text were purged, and `ReportRedaction` was added.
-  - This file was cut from 1.3 MB.
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
 - **Merged to `main` before that** (all in the archive):
   - keyboard K1–K5 (#481);
