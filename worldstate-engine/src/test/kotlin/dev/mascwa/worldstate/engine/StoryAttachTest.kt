@@ -425,6 +425,50 @@ class StoryAttachTest {
         }
     }
 
+    // DEV-30. §9.3 step 3 calls two reports one event at 0.82 "within a 72-hour window", and step 4 attaches by
+    // step 3. Production, 2026-12-21: a cluster first reported 102 hours after a story stood at 0.823 to it with
+    // "iran" and "us" in common, joined it unasked, and was another event of the same standoff.
+    @Test
+    fun aClusterFirstReportedOutsideTheClusterersWindowJoinsOnlyOnTheModelsAnswer() {
+        migratedStore().use { store ->
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.article("n1", "Estonia's parliament approves pay law", "b.example", "TIER_2", near)
+            store.passed("late", "n1")
+            // The cluster was first seen three hours ago.
+            fun storyFirstReported(hoursBeforeTheClusters: Long) =
+                store.execute("UPDATE story SET first_reported_at = ? WHERE id = 'st-1'", ago(3 + hoursBeforeTheClusters))
+            // A story first reported exactly 72 hours before it is still inside the window: joined unasked.
+            storyFirstReported(72)
+            assertEquals(StoryAttach.Decision.Attach("st-1", false), StoryAttach.free(store, config, "late", now, extractor))
+            // An hour more, and the same closeness and the same shared name join nothing.
+            storyFirstReported(73)
+            val candidates = StoryAttach.candidates(store, config, "late", now, extractor)
+            assertEquals(listOf(Triple("st-1", setOf("estonia"), Duration.ofHours(73))), candidates.map { Triple(it.storyId, it.shared, it.apart) })
+            assertTrue("at similarity", candidates.single().cosine >= config.double("pipeline", "cluster_similarity"))
+            assertNull("outside the window: closeness and a name join nothing", StoryAttach.free(config, candidates))
+            // The model's "none" stands, as does its silence: the cluster is then a story of its own.
+            val no = ModelClient(FakeTransport { completion("{\"same_event_story_id\": null, \"reason\": \"A later vote.\"}") }, key, store, config, clock, {}, StoryJob.NAME)
+            assertEquals(StoryAttach.Decision.New, StoryAttach.decide(store, config, "late", now, extractor, no))
+            val unasked = ModelClient(NoNetwork, null, store, config, clock, {}, StoryJob.NAME)
+            assertEquals(StoryAttach.Decision.New, StoryAttach.decide(store, config, "late", now, extractor, unasked))
+            // A cluster first seen long before the story's first report is as far from it.
+            store.execute("UPDATE story SET first_reported_at = ? WHERE id = 'st-1'", ago(1))
+            store.execute("UPDATE event_cluster SET first_seen_at = ? WHERE id = 'late'", ago(1 + 73))
+            assertNull(StoryAttach.free(store, config, "late", now, extractor))
+            store.execute("UPDATE event_cluster SET first_seen_at = ? WHERE id = 'late'", ago(3))
+            storyFirstReported(73)
+            // The model's "same" joins it, at the cost of one request.
+            val yes = FakeTransport { call ->
+                if (call.url == ModelClient.CHAT_URL) completion("{\"same_event_story_id\": \"st-1\", \"reason\": \"The same vote.\"}")
+                else throw AssertionError("no fetch was expected: ${call.url}")
+            }
+            val record = run(store, yes)
+            assertEquals(listOf(1L, 1L, 0L), listOf(record.counts["attached"], record.counts["requests"], record.counts["written"]))
+            assertEquals("st-1", store.string("SELECT story_id FROM event_cluster WHERE id = 'late'"))
+        }
+    }
+
     // Production, 2026-12-13: two clusters on one trade deal stood at 0.58, under the first floor of 0.60, and
     // became two stories. At the floor of 0.50 such a pair reaches the fast model; one at 0.45 still does not.
     @Test
