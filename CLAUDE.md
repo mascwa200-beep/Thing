@@ -409,7 +409,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too, and a place by any of its names (`ofHeadline`, `places.txt`); the clusterer does not yet. At 0.82 with no shared name the judge is asked (DEV-27).
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
-- **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only).
+- **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only); `workflow_dispatch` on that ref makes a staging run without a push.
   - **Production runs hourly as a chain** (U-09, #486). `world-state-schedule.yml` on `main` calls
     `world-state.yml@claude/world-state` with `environment: production`, publishes to `world-state` and
     keeps its state on `world-state-data`.
@@ -449,7 +449,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       state or company: 7 of the 8 wrong merges.
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       staging's judge became `prompt.merge.v3` (DEV-24, 12-18): golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places.
-      **Since 12-23 staging's judge is `prompt.merge.v4`** (DEV-31): v3 with each headline's outlets shown (six by name, then `more_outlets`), which count toward "different" only. Sets: `merge-v4`, `merge-live-v4` (v3's labels). Its scores and live merges are still to read; production moves on the owner's word. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
+      **Since 12-23 staging's judge is `prompt.merge.v4`** (DEV-31): v3 with each headline's outlets shown (six by name, then `more_outlets`), which count toward "different" only. Sets: `merge-v4`, `merge-live-v4` (v3's labels). Its first run: 22 merges, all one event; golden 54 of 325 so far, no wrong "same". Production moves on the owner's word. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart: v3 stands at 51 of 190 there. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
@@ -519,11 +519,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   (DEV-20), production merges, gate v4 and story prompt v3 in production, the second merge prompt (DEV-22) and the
   owner's answers U-15 to U-20. Detail in `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3, the cluster merge, the evidence prefilter and the
-  not-yet story rule; a withdrawn model and a silent one; production moved to gate v3 on the owner's word. Detail in
+  not-yet story rule. Detail in
   `docs/history/2026-12-16-world-state-u11.md`.
-- **2026-12-15** — World State Phase 1 done: the 48-hour run, the cluster
-  spot-check and no duplicates. Production's hourly run is a chain (U-09), and its `ingestion`
-  flag is on. Detail in `docs/history/2026-12-15-world-state-phase-1.md`.
+- **2026-12-15** — World State Phase 1 done; production's hourly run is a chain (U-09). Detail in
+  `docs/history/2026-12-15-world-state-phase-1.md`.
 - **2026-11-30** — World State Phase 0 finished: draft PR #483, with the detail in
   `docs/history/2026-11-30-world-state-phase-0.md`.
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).

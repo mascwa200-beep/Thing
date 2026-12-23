@@ -450,6 +450,11 @@ no longer joins on closeness alone.
 applied, `story_join_apart` there and empty, the state file sound and free of anything of the account id's
 shape. Its story job held two lone reports and joined nothing.
 
+**Staging's run on the window rule (`8f8adfb`, 16:54 to 17:51 UTC on 23 Dec).** Clean. One join: a shipping paper's
+report of the EU's 22nd sanctions package joined that package's story on the judge's answer, at 0.74 by the
+engine's measure and 131 hours after the story's first report. It is the same event. No cluster at 0.82 arrived
+late in this run, so the window itself has not yet turned a join into a question.
+
 ## The judges and the outlets: step one
 
 Both judges compare headlines, and a headline does not say which country, state or company it is about; that
@@ -501,6 +506,25 @@ prompt loses, and the live merges show what it gains. A pair whose label reads d
 seen goes to the owner. Production's judge is still the first prompt.
 
 458 tests, five of them new, and 21 rule breaks each seen to fail.
+
+**Its first run on staging (`95b6519`, 17:51 to 18:44 UTC).** Every job OK.
+
+- **22 merges, each read by headline and outlet: all one event.** Among them: three clusters on two measles cases
+  in King County, five on the deadline for Somali refugees and the lawsuit against it, a Ghanaian paper's
+  "Electricity tariffs to increase by 3.80%" with another's report of the same regulator's decision, and a
+  measles alert "for West Cork town" with the report that names Clonakilty.
+- **Nine pairs kept apart were read.** Five are one kind of thing in two places: measles in Kentucky and in
+  Wisconsin, in Michigan and in Wisconsin, a first case in Newaygo County and one in Marshall County, a case in
+  Carroll County and two in King County. For that last pair the judge's reason reads "Carroll County (Indiana,
+  per wlfi.com)": it read the place from the outlet. One pair is probably one event kept apart: wild hogs in a
+  Florida neighbourhood after flooding, from a local outlet that names the county and an international one
+  that does not.
+- **Golden so far:** 54 of `merge-v4`'s 149 pairs. No wrong "same". Three "different" where the label says same
+  (p029, p051, p052). The third prompt had answered "different" to all three, and to p040, which the fourth
+  gets right: on these 54 pairs the third stands at 1.00 and 0.92, the fourth at 1.00 and 0.94.
+- **Empty answers:** 3 of its 18 requests, each asked again. The third had 31 of 220.
+- The golden run answers about 54 pairs in its twenty minutes, so the two sets need about five more runs. A
+  staging run can be started by hand (`workflow_dispatch` on the World State branch), and one was at 18:47.
 
 ## Open with the owner
 
