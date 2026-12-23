@@ -448,9 +448,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state or company: 7 of the 8 wrong merges.
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
-      **staging's judge is `prompt.merge.v3`** (DEV-24, since 12-18): v2 with that ruling and a narrower
-      lead-up side, scored by `merge-v3` and `merge-live-v3`. Under v3: golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places. Production moves on the owner's word, after the judges see the outlets.
-      Next: a prompt that shows the outlets; `merge-v4` and `merge-live-v4` hold them (12-20), labels as v3's. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
+      staging's judge became `prompt.merge.v3` (DEV-24, 12-18): golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places.
+      **Since 12-23 staging's judge is `prompt.merge.v4`** (DEV-31): v3 with each headline's outlets shown (six by name, then `more_outlets`), which count toward "different" only. Sets: `merge-v4`, `merge-live-v4` (v3's labels). Its scores and live merges are still to read; production moves on the owner's word. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart: v3 stands at 51 of 190 there. A
       draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
@@ -513,7 +512,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 ## Recent arcs (newest first)
 
 - **2026-12-19** — World State: a place is one name when a cluster looks for its story; F-04; the story fold
-  (U-23, DEV-28); the join window (DEV-29, DEV-30). Detail in `docs/history/2026-12-19-world-state-places.md`.
+  (U-23, DEV-28); the join window (DEV-29, DEV-30); merge prompt v4 (DEV-31). Detail in `docs/history/2026-12-19-world-state-places.md`.
 - **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), gates v5 and v6 as candidates
   (U-21, DEV-25, DEV-26), the reading fixes in the story checks and the guard on re-writes. Detail in `docs/history/2026-12-18-world-state-u20.md`.
 - **2026-12-17** — World State U-13 to U-20: the re-write when the act arrives (DEV-19), the lead-up guard
@@ -522,8 +521,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 - **2026-12-16** — World State U-11 and U-12: gate v3, the cluster merge, the evidence prefilter and the
   not-yet story rule; a withdrawn model and a silent one; production moved to gate v3 on the owner's word. Detail in
   `docs/history/2026-12-16-world-state-u11.md`.
-- **2026-12-15** — World State Phase 1 done: the 48-hour run (50 runs, 0 failed jobs), the cluster
-  spot-check (100/100) and no duplicates. Production's hourly run is a chain (U-09), and its `ingestion`
+- **2026-12-15** — World State Phase 1 done: the 48-hour run, the cluster
+  spot-check and no duplicates. Production's hourly run is a chain (U-09), and its `ingestion`
   flag is on. Detail in `docs/history/2026-12-15-world-state-phase-1.md`.
 - **2026-11-30** — World State Phase 0 finished: draft PR #483, with the detail in
   `docs/history/2026-11-30-world-state-phase-0.md`.

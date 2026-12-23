@@ -1797,6 +1797,49 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   (`8f8adfb`).
 - **To undo:** revert the commit. It has no schema step.
 
+### DEV-31 · 2026-12-23 · DEV-15, DEV-24 (the fourth merge prompt shows the judge each headline's outlets; staging only)
+
+- **Found.** The merge judge compares headlines, and a headline often does not say which country, state or city
+  it is about. Seven of the eight wrong merges of production's first day were that, and so was each of the seven
+  read on staging under the third prompt: one kind of thing in two places.
+- **The prompt.** `prompt.merge.v4` is the third prompt with the outlets shown; a test holds the difference
+  sentence by sentence. The sentence that says what a cluster gives now names the outlets, one paragraph says
+  how to read them, and the last line names them too.
+  - A local or regional outlet's headline that names no place is most likely about that outlet's own place, and
+    so is a governor, a senate, a court or a council it names without one.
+  - A national outlet's headline on a domestic matter is most likely about its own country.
+  - A wire service, an international outlet, an outlet the judge cannot place, and a headline that outlets of
+    many places carried say nothing about where.
+  - The outlets are read only where two clusters report one kind of happening and nothing in the headlines
+    shows whether it is one happening or two. Two headlines that are then about two different places report
+    two happenings. Where the headlines name the same bill, deal, incident, person or place, the outlets do not
+    matter: two local stations that each give one national bill a headline of their own are not two events.
+  - Outlets never make two clusters one event: one outlet reports many events.
+- **The request.** Under the fourth prompt each headline carries `outlets`: the host names of the outlets that
+  carried it in its cluster, each once and in alphabetical order, six at most, and `more_outlets` where there
+  were more. Under the first three prompts a request is what it always was: for the five sets kept in staging's
+  state, the fingerprint of what the judge is sent is the same under the new code as in the runs the engine
+  wrote before this change.
+- **The sets.** `merge-v4` (149 pairs) and `merge-live-v4` (176): the third's pairs, labels and lead-up sides
+  with the outlets under each headline, committed on 2026-12-20 (`a8974b1`), three days before the prompt was
+  written. The files are unchanged, so their own notes still say the prompt "is not written yet". The labels
+  were made from the headlines alone: a pair that reads differently once its outlets are seen goes to the
+  owner and is not relabelled.
+- **Where.** Staging only (`staging.json`: `"merge_prompt": "v4"`). Production's judge stays `prompt.merge.v1`
+  and moves only on the owner's word.
+- **What stands.** The third prompt's "different" stands under the fourth, which reverses none of its rulings:
+  what it adds counts toward "different" only. The lead-up side is asked and guarded as under the third.
+- **What it costs.** On a copy of staging's state a live request of six pairs was 1,400 to 3,500 characters and
+  a golden one 2,900 to 6,800. The two sets are 325 pairs, about 55 requests, so about four staging runs.
+- **How it is judged.** By the two sets against the targets (0.95 and 0.70), and by reading its live merges by
+  headline and outlet, as the third's were. The sets were drawn before any judge saw an outlet, so they hold
+  few pairs of one kind of thing in two places: they show what the prompt loses, and the live merges show what
+  it gains.
+- **Checks:** 458 tests (five new); 21 rule breaks each seen to fail; the merge job and the golden run on a copy
+  of staging's state behind a judge that takes the time a real one takes; the suite on an export of the commit
+  (`95b6519`).
+- **To undo:** set `merge_prompt` back to `"v3"`. A verdict given under the fourth prompt stands.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -1926,3 +1969,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-23 | **Production from 08:21 UTC on 21 Dec to 14:48 on 23 Dec (read at 16:05 on 23 Dec; no check-in ran in between).** 42 runs, no failed job; 292, 357 and 209 requests on the three days, under the 600. **The writer's own model answers again** since about 03:00 UTC on 22 Dec, after some 58 hours of refusing every request. 28 stories were written (156 in all, 144 standing). Drafts in that time: the usual model passed 17 of 92, the fast model 12 of 19 while it stood in. **The fold** was asked three times in 42 runs: "Hornsea 3 offshore wind farm starts generating electricity" was folded into the story of 18 Dec five minutes after it was written; the measles story of 9,210 cases (21 sources) was folded into "US Measles Cases Pass 9,000 as Deaths Reach 22" (62 sources), written minutes before from the same CDC count; and "India finalizes three major trade deals…" was kept apart from "India announces trade deals with US, Canada, EU and Czech Republic after Modi tour". All three read right: twelve folds so far, none wrong. **Joins:** 14, read by comparing two copies of the state, none to a different event (one cluster of 62 is itself a lump of the chip export bill with a chip theft, which is the merge judge's doing). No story's mark changed from Unconfirmed to confirmed in those two days. |
 | 2026-12-23 | **Correction: the wrong join of 21 Dec was made without a question, not by the attach judge.** The row of 21 Dec above says the judge was asked and called the two events one, at a closeness of 0.63. That is wrong. The engine's own function, on the state rebuilt as it was, gives 0.823 with the names "iran" and "us" in common, which joined without a question; the 0.63 was a measure of my own, and the one question the judge answered in that job was about another cluster. The row of 23 Dec above says none of the 14 joins of those two days was to a different event. One was: a second blockade cluster joined the same story at 09:42 on 21 Dec, again without a question (0.833), while the story still told of Iran's order. I read it against the headline the story has now. In that same job the story was re-written from the three reports that had joined that day, and now reads "174 Vessels Redirected, 122 Allowed in Iran Blockade" (DEV-29). The attach judge has made no join to a different event among those read. From now on a join is read against the headline the story had then, and its closeness is taken from `StoryAttach.candidates`. |
 | 2026-12-23 | **A join can be taken apart (DEV-29, `e23b630`), and the join without a question has §9.3's 72-hour window again (DEV-30, `8f8adfb`).** `pipeline.story_unjoin` takes a named cluster out of the story it joined and keeps the two apart (migration V14); it names nothing, because the story that stands under that id is now rightly about the later event. A cluster first reported more than 72 hours from a story's first report joins it only on the attach judge's answer: both clusters of 21 Dec would have been asked about, and of the 184 joins in production's state five more. 453 tests; 19 rule breaks each seen to fail. Production's data was not changed. Still the owner's: whether the smaller telling of Iran's order, folded on 20 Dec, should stand again (`pipeline.story_unfold`; tried on a copy). |
+| 2026-12-23 | **Staging's runs on the join rules, and the fourth merge prompt on staging (DEV-31, `95b6519`).** Staging's run on the un-join commit (`e23b630`, 16:24 to 16:53 UTC) was clean: every job OK, migration V14 applied, `story_join_apart` empty, the state file sound. Its run on the window rule (`8f8adfb`) was still going when this row was written. Then `prompt.merge.v4` went to staging: the third merge prompt with each headline's outlets shown, six by name and the number of the rest, which count toward "different" only. Its sets are the third's pairs and labels with the outlets, fixed on 20 Dec. The first three prompts' requests are unchanged, checked against the runs kept in staging's state. 458 tests; 21 rule breaks each seen to fail. Production's judge is still the first prompt. |

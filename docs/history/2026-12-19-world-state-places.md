@@ -446,6 +446,10 @@ owner's to say.
 act, and none of those can still be joined: none was first reported in the last seven days. And a late cluster
 no longer joins on closeness alone.
 
+**Staging's first run on the un-join (`e23b630`, 16:24 to 16:53 UTC on 23 Dec).** Every job OK, migration V14
+applied, `story_join_apart` there and empty, the state file sound and free of anything of the account id's
+shape. Its story job held two lone reports and joined nothing.
+
 ## The judges and the outlets: step one
 
 Both judges compare headlines, and a headline does not say which country, state or company it is about; that
@@ -454,6 +458,49 @@ Measured on production's and staging's state files: every headline of both merge
 minute, 599 of 599 in `merge-v3` (149 pairs) and 685 of 685 in `merge-live-v3` (176 pairs). 38 and 59 of them
 stand under several outlets at once (syndicated copies). The articles of 12 Dec leave the state on 27 Dec
 (retention is 15 days), so the outlets have to be written into the sets before then. No prompt is written yet.
+
+## The judges and the outlets: step two, the fourth merge prompt (DEV-31, `95b6519`, 23 Dec)
+
+**`prompt.merge.v4` is the third prompt with each headline's outlets shown.** A test holds the difference sentence
+by sentence: the sentence that says what a cluster gives now names the outlets, one paragraph says how to read
+them, and the last line names them too. A local or regional outlet's headline that names no place is most
+likely about that outlet's own place, and so is a governor, a senate, a court or a council it names without
+one. A national outlet's headline on a domestic matter is most likely about its own country. A wire service,
+an international outlet, an outlet the judge cannot place, and a headline that outlets of many places carried
+say nothing about where. The outlets are read only where two clusters report one kind of happening and nothing
+in the headlines shows whether it is one happening or two; two headlines that are then about two different
+places report two happenings. Where the headlines name the same bill, deal, incident, person or place, the
+outlets do not matter. Outlets never make two clusters one event.
+
+The first wording read the outlets wherever the headlines "do not name the same place, person or organization".
+Read before it shipped, that would have called two local stations' own headlines on one national bill two
+events, so it was reworded, and every check was run again on the final text.
+
+**One pair of a request as it now goes out** (staging's state of 23 Dec):
+
+| Side | Headline | Outlets |
+|---|---|---|
+| a | St. Joseph County leads the state in number of measles cases ? WLKM Radio 95.9 FM | wlkm.com |
+| b | Measles Cases Are On The Rise In Kentucky | wabx.net |
+
+In the same request, a headline that 42 outlets carried goes out with six of them by name and
+`"more_outlets": 36`.
+
+**The first three prompts are sent what they always were.** For the five sets kept in staging's state, the
+fingerprint of what the judge is sent is the same under the new code as in the runs the old code wrote.
+
+**On a copy of staging's state**, behind a judge that says "different" and takes 75 seconds an answer, the merge
+job asked 42 pairs in eight requests of 1,400 to 3,500 characters, the third prompt's 370 "different" stood
+without a question, and the golden run answered 96 of the 325 pairs in its twenty minutes. So the two sets need
+about four staging runs.
+
+**How it will be judged.** By `merge-v4` and `merge-live-v4` against the targets (0.95 and 0.70), and by reading
+its live merges by headline and outlet, as the third's were (132 of 146 one event, 7 wrong). The sets were drawn
+before any judge saw an outlet, so they hold few pairs of one kind of thing in two places: they show what the
+prompt loses, and the live merges show what it gains. A pair whose label reads differently once the outlets are
+seen goes to the owner. Production's judge is still the first prompt.
+
+458 tests, five of them new, and 21 rule breaks each seen to fail.
 
 ## Open with the owner
 
