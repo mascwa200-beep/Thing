@@ -307,6 +307,20 @@ class StoryFoldTest {
     }
 
     @Test
+    fun aStoryWhoseClusterTheOwnerTookOutOfAnotherIsNotAskedAboutBesideIt() {
+        migratedStore().use { store ->
+            store.story("st-big", grid, at(1.0), listOf("a.example", "b.example"))
+            store.story("st-small", gridAgain, at(0.9), listOf("c.example"))
+            assertEquals(1, StoryFold.pairs(store, config, now, embed).size)
+            // The owner took the cluster st-small was written from out of st-big (DEV-29). The judge who put them
+            // together is not asked to do it again as a fold.
+            store.execute("INSERT INTO story_join_apart (cluster_id, story_id, at, sources) VALUES ('c-st-small', 'st-big', ?, '[]')", now)
+            assertTrue(StoryFold.pairs(store, config, now, embed).isEmpty())
+            assertEquals(mapOf("pairs" to 0L), run(store, NoNetwork).counts)
+        }
+    }
+
+    @Test
     fun aFoldedStoryIsReadNowhere() {
         migratedStore().use { store ->
             store.story("st-big", grid, at(1.0), listOf("a.example", "b.example"), published = 20)

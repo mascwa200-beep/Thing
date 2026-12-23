@@ -1,5 +1,7 @@
 package dev.mascwa.worldstate.engine
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -96,7 +98,12 @@ object StoryAttach {
         val floor = config.at("pipeline", "story_attach_floor")?.jsonPrimitive?.doubleOrNull ?: DEFAULT_FLOOR
         val similarity = config.double("pipeline", "cluster_similarity")
         // A story that was folded into another is offered to no cluster: its event is the survivor's (U-23).
-        return store.query("SELECT id, headline, summary FROM story WHERE ${StoryFold.standing()} AND first_reported_at >= ?", since) {
+        // Nor is a cluster offered a story it was taken out of on the owner's word (DEV-29).
+        return store.query(
+            "SELECT id, headline, summary FROM story WHERE ${StoryFold.standing()} AND first_reported_at >= ? " +
+                "AND id NOT IN (SELECT story_id FROM story_join_apart WHERE cluster_id = ?)",
+            since, cluster,
+        ) {
             Triple(it.getString(1), it.getString(2), it.getString(3))
         }.mapNotNull { (id, headline, summary) ->
             val theirs = storyRows(store, id)
@@ -209,4 +216,78 @@ object StoryAttach {
     }
 
     const val DEFAULT_FLOOR = 0.50
+
+    /** `pipeline.story_unjoin`: the clusters the owner wants taken out of the story they joined. Anything but a list of ids is refused. */
+    fun toUnjoin(config: EffectiveConfig): List<String> {
+        val e = config.at("pipeline", "story_unjoin") ?: return emptyList()
+        val ids = (e as? JsonArray)?.map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content?.takeIf { id -> id.isNotBlank() } }
+        if (ids == null || ids.any { it == null }) throw ConfigError("pipeline.story_unjoin must be a list of cluster ids, not $e.")
+        return ids.filterNotNull().distinct()
+    }
+
+    /** What became of a cluster named in `pipeline.story_unjoin`. */
+    sealed interface Unjoined {
+        /** Taken out of [story]; [sources] are the articles that stopped being the story's sources. */
+        class Done(val story: String, val sources: List<String>) : Unjoined
+
+        /** Left where it is, and [why]. */
+        class Refused(val why: String) : Unjoined
+
+        /** It belongs to no story, so there is nothing to take apart. */
+        data object NotJoined : Unjoined
+    }
+
+    /**
+     * Takes one join apart (DEV-29). The attach judge is right far more often than not, but a wrong "same" makes
+     * another event's reports the story's sources, and §9.4 counts them: on 2026-12-21 a report that a blockade
+     * lets aid ships pass was joined to the story of an order to challenge that blockade, and its one Tier 1
+     * article turned the story from Unconfirmed to confirmed.
+     *
+     * The cluster's articles stop being the story's sources, §9.4's count is taken again, and the cluster has no
+     * story, so the story job takes it up as it would any passed cluster; it is never offered that story again
+     * (`story_join_apart`), and a story written from it is not put to the fold judge beside that story.
+     *
+     * Not taken apart here: a story's own first cluster, which is no join; a cluster a re-write made the story
+     * rest on; a cluster that would leave the story with no source; and a cluster a fold brought, which is
+     * undone by taking the fold apart. An article that reached the story later from an outlet this cluster had
+     * brought stays counted as that outlet's second: the count errs toward "Unconfirmed", never the other way.
+     */
+    fun unjoin(store: Store, cluster: String, now: Instant): Unjoined {
+        val story = store.string("SELECT story_id FROM event_cluster WHERE id = ?", cluster) ?: return Unjoined.NotJoined
+        if (store.string("SELECT cluster_id FROM story WHERE id = ?", story) == cluster) {
+            return Unjoined.Refused("the story was written from this cluster, which is no join.")
+        }
+        if (store.long("SELECT COUNT(*) FROM story_act WHERE story_id = ? AND cluster_id = ?", story, cluster) > 0) {
+            return Unjoined.Refused("the story was re-written from this cluster's reports and rests on them.")
+        }
+        val byFold = store.query("SELECT moved FROM story_fold WHERE into_id = ?", story) { it.getString(1) }.any { moved ->
+            ((Json.parseToJsonElement(moved) as? JsonObject)?.get("clusters") as? JsonArray).orEmpty().any { (it as? JsonPrimitive)?.content == cluster }
+        }
+        if (byFold) return Unjoined.Refused("a fold brought it to this story; take that fold apart (pipeline.story_unfold).")
+        return store.transaction {
+            val mine = store.query(
+                """
+                SELECT s.source_article_id FROM story_source s JOIN cluster_member m ON m.source_article_id = s.source_article_id
+                WHERE s.story_id = ? AND m.cluster_id = ? ORDER BY 1
+                """,
+                story, cluster,
+            ) { it.getString(1) }
+            if (store.long("SELECT COUNT(*) FROM story_source WHERE story_id = ?", story) == mine.size.toLong()) {
+                return@transaction Unjoined.Refused("the story has no other source.")
+            }
+            for (article in mine) store.execute("DELETE FROM story_source WHERE story_id = ? AND source_article_id = ?", story, article)
+            store.execute("UPDATE event_cluster SET story_id = NULL WHERE id = ?", cluster)
+            val sources = store.query(
+                "SELECT a.tier, s.is_independent, a.is_opinion FROM story_source s JOIN source_article a ON a.id = s.source_article_id WHERE s.story_id = ?",
+                story,
+            ) { Corroborate.Source(it.getString(1), it.getInt(2) == 1, it.getInt(3) == 1) }
+            val unconfirmed = Corroborate.outcome(sources) != Corroboration.PUBLISH
+            store.execute("UPDATE story SET version = version + 1, updated_at = ?, unconfirmed = ? WHERE id = ?", now, unconfirmed, story)
+            store.execute(
+                "INSERT OR REPLACE INTO story_join_apart (cluster_id, story_id, at, sources) VALUES (?, ?, ?, ?)",
+                cluster, story, now, JsonArray(mine.map { JsonPrimitive(it) }).toString(),
+            )
+            Unjoined.Done(story, mine)
+        }
+    }
 }

@@ -638,8 +638,34 @@ object Migrations {
         down = listOf("DROP TABLE story_apart", "DROP TABLE story_fold"),
     )
 
+    /**
+     * V14: a join that was taken apart (DEV-29).
+     *
+     * A cluster joins a story on the attach judge's word or at the clusterer's own similarity, and its articles
+     * become the story's sources. When that was wrong, `pipeline.story_unjoin` names the cluster and the story job
+     * takes it out again ([StoryAttach.unjoin]). One row here for each such pair: it keeps the cluster from being
+     * offered that story again, and `sources` holds, as JSON, the articles the join had made the story's sources
+     * and the un-join took away.
+     */
+    private val V14 = Migration(
+        version = 14,
+        name = "story_join_apart",
+        up = listOf(
+            """
+            CREATE TABLE story_join_apart (
+              cluster_id TEXT NOT NULL REFERENCES event_cluster(id) ON DELETE CASCADE,
+              story_id   TEXT NOT NULL REFERENCES story(id) ON DELETE CASCADE,
+              at         TEXT NOT NULL,
+              sources    TEXT NOT NULL,
+              PRIMARY KEY (cluster_id, story_id)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE story_join_apart"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14)
 
     val LATEST: Int get() = ALL.last().version
 
