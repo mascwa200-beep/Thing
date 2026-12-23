@@ -1,21 +1,35 @@
 package dev.mascwa.worldstate.engine
 
+import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /** GitHub's REST API version, sent with every request to GitHub. */
 internal const val GITHUB_API_VERSION = "2022-11-28"
 
-/** One HTTP request, as the engine describes it. Bodies are bytes because release assets are uploaded raw. */
+/**
+ * One HTTP request, as the engine describes it. Bodies are bytes because release assets are uploaded raw.
+ *
+ * [within] is a limit for the whole exchange, where the caller sets one (DEV-32). The transport's own timeout
+ * ends when the response's headers arrive, and a model's service sends those at once and may then write for half
+ * an hour. Past [within] the transport gives up and throws [SlowAnswer].
+ */
 class HttpCall(
     val method: String,
     val url: String,
     val headers: Map<String, String> = emptyMap(),
     val body: ByteArray? = null,
+    val within: Duration? = null,
 )
+
+/** No whole answer inside a call's own limit ([HttpCall.within]): the headers may have come, the body did not end. */
+class SlowAnswer(limit: Duration) : IOException("No whole answer within ${limit.toSeconds()} seconds.")
 
 /** One HTTP answer. Header names are kept as the server sent them; [header] looks them up ignoring case. */
 class HttpAnswer(
@@ -58,7 +72,20 @@ class JdkTransport(private val timeout: Duration = Duration.ofSeconds(60)) : Tra
             .timeout(timeout)
             .method(call.method, body)
         call.headers.forEach { (name, value) -> builder.header(name, value) }
-        val response = client.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray())
+        val request = builder.build()
+        val limit = call.within
+        val response = if (limit == null) client.send(request, HttpResponse.BodyHandlers.ofByteArray()) else {
+            // `timeout` above is met as soon as the headers arrive. This bounds the body as well (DEV-32).
+            val pending = client.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray())
+            try {
+                pending.get(limit.toMillis(), TimeUnit.MILLISECONDS)
+            } catch (e: TimeoutException) {
+                pending.cancel(true)
+                throw SlowAnswer(limit)
+            } catch (e: ExecutionException) {
+                throw (e.cause as? Exception) ?: e
+            }
+        }
         return HttpAnswer(response.statusCode(), response.headers().map(), response.body())
     }
 }
