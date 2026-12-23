@@ -304,8 +304,10 @@ object ClusterMerge {
      * merges of production's first day under the first prompt, and each of the seven read on staging under the
      * third was one kind of thing in two places (in production on 2026-12-21: a Bermuda paper's piece on insurers
      * with a Minnesota paper's on two state health exchanges). The outlets count toward "different" only: one
-     * outlet reports many events. A local outlet's place is the strong sign; a national outlet's country counts
-     * for a domestic matter, and a wire service or an outlet the judge cannot place counts for nothing.
+     * outlet reports many events. They are read only where the headlines report one kind of happening and do not
+     * themselves show whether it is one happening or two: two local stations that each give one national bill a
+     * headline of their own are not two events. A local outlet's place is the strong sign; a national outlet's
+     * country counts for a domestic matter, and a wire service or an outlet the judge cannot place for nothing.
      *
      * Sentence by sentence, nothing else differs from the third version. Its sets are the third's pairs and labels
      * with the outlets under each headline, fixed on 2026-12-20, before this text was written.
@@ -340,17 +342,19 @@ object ClusterMerge {
             and a decision in another, a forecast and a different storm. Two happenings of one kind at
             different times, such as two nights' attacks on one city, are different events. A roundup or
             digest is not the same event as a story it does not carry.
-            A headline often does not say where its story is: which country, state or city it is about. A
-            local or regional outlet's headline that names no place is most likely about that outlet's own
-            town, state or region, and so is a governor, a senate, a court or a council it names without a
-            place. A national outlet's headline on a domestic matter, such as prices, taxes or an election,
-            is most likely about its own country. So when the headlines of two clusters report one kind of
-            happening and do not name the same place, person or organization, look at their outlets. Outlets
-            of two different places then mean two happenings, however alike the headlines: two states'
-            health exchanges, two cities' floods, two countries' inflation figures. An outlet whose place you
-            cannot tell says nothing about where, and neither does a wire service, an international outlet
-            or a headline that outlets of many places carried. Outlets never make two clusters one event:
-            one outlet reports many different events.
+            A headline often does not say where its story is: which country, state or city it is about. So
+            when the headlines of two clusters report one kind of happening and nothing in them shows
+            whether it is one happening or two, look at the outlets. A local or regional outlet's headline
+            that names no place is most likely about that outlet's own town, state or region, and so is a
+            governor, a senate, a court or a council it names without a place. A national outlet's headline
+            on a domestic matter, such as prices, taxes or an election, is most likely about its own
+            country. Two headlines that are about two different places in this way report two happenings,
+            however alike they read: two states' health exchanges, two cities' floods, two countries'
+            inflation figures. An outlet whose place you cannot tell says nothing about where, and neither
+            does a wire service, an international outlet or a headline that outlets of many places carried.
+            Where the headlines name the same bill, deal, incident, person or place, the outlets do not
+            matter.
+            Outlets never make two clusters one event: one outlet reports many different events.
             For a pair that is the same event, also say whether one cluster is the lead-up to the other.
             A cluster is the lead-up when every headline shown for it reports the thing as still to come
             (nearing, expected, proposed, planned, scheduled) and at least one headline of the other

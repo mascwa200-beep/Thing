@@ -756,7 +756,7 @@ class ClusterMergeTest {
         assertEquals("prompt.merge.v3", ClusterMerge.PROMPT_V3.name)
         assertEquals("73e5a4778d5f1c67950f190d9c2336939b332ce103fb44674a90431679000789", digest(ClusterMerge.PROMPT_V3))
         assertEquals("prompt.merge.v4", ClusterMerge.PROMPT_V4.name)
-        assertEquals("75d3dc0a8a8b9cc5634c44de693a83f6c690566b46966180048843ae32ec01d3", digest(ClusterMerge.PROMPT_V4))
+        assertEquals("158117f7720695fcfbd90e18e84f1c2320910c38f59f8471a67bc9cc714c17a5", digest(ClusterMerge.PROMPT_V4))
     }
 
     // DEV-31: the fourth prompt is the third with each headline's outlets shown, and said how to read. Sentence by
@@ -778,15 +778,16 @@ class ClusterMergeTest {
                 "Each cluster gives the number of its articles and up to four of its headlines, each with the time (UTC) it was first published " +
                     "and the outlets that carried it (their web addresses; when more than six carried it, the first six and the number of the others).",
                 "A headline often does not say where its story is: which country, state or city it is about.",
+                "So when the headlines of two clusters report one kind of happening and nothing in them shows whether it is one happening " +
+                    "or two, look at the outlets.",
                 "A local or regional outlet's headline that names no place is most likely about that outlet's own town, state or region, " +
                     "and so is a governor, a senate, a court or a council it names without a place.",
                 "A national outlet's headline on a domestic matter, such as prices, taxes or an election, is most likely about its own country.",
-                "So when the headlines of two clusters report one kind of happening and do not name the same place, person or organization, " +
-                    "look at their outlets.",
-                "Outlets of two different places then mean two happenings, however alike the headlines: two states' health exchanges, " +
-                    "two cities' floods, two countries' inflation figures.",
+                "Two headlines that are about two different places in this way report two happenings, however alike they read: two states' " +
+                    "health exchanges, two cities' floods, two countries' inflation figures.",
                 "An outlet whose place you cannot tell says nothing about where, and neither does a wire service, an international outlet " +
                     "or a headline that outlets of many places carried.",
+                "Where the headlines name the same bill, deal, incident, person or place, the outlets do not matter.",
                 "Outlets never make two clusters one event: one outlet reports many different events.",
                 "When the headlines, times and outlets do not let you tell, answer false.",
             ),
