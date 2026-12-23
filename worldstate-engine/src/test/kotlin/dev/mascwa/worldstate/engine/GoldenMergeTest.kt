@@ -12,6 +12,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -145,16 +146,15 @@ class GoldenMergeTest {
             assertFalse(new.reviewed)
         }
         assertEquals(listOf(110, 166), listOf(MergeSet.MERGE_V3, MergeSet.MERGE_LIVE_V3).map { name -> MergeSet.bundled(name)!!.cases.count { it.same } })
-        // They score the third prompt and no other, and staging deploys it.
-        for (v in listOf("v1", "v2")) assertTrue(GoldenMergeJob.load(staging(v)).none { it.name == MergeSet.MERGE_V3 || it.name == MergeSet.MERGE_LIVE_V3 })
+        // They score the third prompt and no other. Staging deployed it until the fourth (DEV-31).
+        for (v in listOf("v1", "v2", "v4")) assertTrue(GoldenMergeJob.load(staging(v)).none { it.name == MergeSet.MERGE_V3 || it.name == MergeSet.MERGE_LIVE_V3 })
         assertEquals(listOf(MergeSet.MERGE_V3, MergeSet.MERGE_LIVE_V3), GoldenMergeJob.load(staging("v3")).map { it.name })
-        assertEquals(listOf(MergeSet.MERGE_V3, MergeSet.MERGE_LIVE_V3), GoldenMergeJob.load(ConfigLoader.load("staging")).map { it.name })
     }
 
     // Both judges compare headlines, and a headline does not say where it is from: that is nearly every wrong merge
     // read in production. The next merge prompt is to show the outlets, so its sets carry them, and they are fixed
     // before that prompt is written: the third's pairs and labels, unchanged, with each headline's outlets as the
-    // state files held them on 2026-12-20. Nothing loads them yet.
+    // state files held them on 2026-12-20. They score the fourth prompt, which staging deploys (DEV-31).
     @Test
     fun theFourthPromptsSetsAreTheThirdsWithEachHeadlinesOutlets() {
         val expected = mapOf(
@@ -183,9 +183,75 @@ class GoldenMergeTest {
             assertTrue(fourth, outlets.all { it.isNotEmpty() && it == it.distinct().sorted() && it.all(host::matches) })
             assertEquals(fourth, several, outlets.count { it.size > 1 })
         }
-        // No prompt reads them yet, so no profile runs them.
-        for (config in listOf(staging("v1"), staging("v2"), staging("v3"), ConfigLoader.load("staging"), ConfigLoader.load("production"))) {
+        // They score the fourth prompt and no other, and staging deploys it. Production's judge is the first.
+        for (config in listOf(staging("v1"), staging("v2"), staging("v3"), ConfigLoader.load("production"))) {
             assertTrue(GoldenMergeJob.load(config).none { it.name == MergeSet.MERGE_V4 || it.name == MergeSet.MERGE_LIVE_V4 })
+        }
+        assertEquals(listOf(MergeSet.MERGE_V4, MergeSet.MERGE_LIVE_V4), GoldenMergeJob.load(staging("v4")).map { it.name })
+        assertEquals(listOf(MergeSet.MERGE_V4, MergeSet.MERGE_LIVE_V4), GoldenMergeJob.load(ConfigLoader.load("staging")).map { it.name })
+        // A set holds what its prompt reads: the fourth's sets name the outlets under every headline, the others under none.
+        for (v in listOf("v1", "v2", "v3", "v4")) {
+            val shows = ClusterMerge.showsOutlets(ClusterMerge.prompt(staging(v)))
+            val sets = GoldenMergeJob.load(staging(v))
+            assertEquals(v, listOf(shows), sets.map { it.showsOutlets }.distinct())
+            assertTrue(v, sets.flatMap { s -> s.cases.flatMap { it.a.headlines + it.b.headlines } }.all { it.outlets.isNotEmpty() == shows })
+        }
+        // What the judge reads is what a run is kept under, so the fourth's sets are other inputs than the third's.
+        assertNotEquals(MergeSet.bundled(MergeSet.MERGE_V3)!!.inputs, MergeSet.bundled(MergeSet.MERGE_V4)!!.inputs)
+    }
+
+    // The outlets are read as strictly as the rest of a set: host names, each once and in order, and under every
+    // headline of the set or under none.
+    @Test
+    fun aSetsOutletsAreReadStrictly() {
+        fun text(a: String, b: String) = """{"set": "t", "reviewed": false, "cases": [{"id": "p1", "same_event": true,
+            "a": {"articles": 1, "headlines": [{"published": "2026-12-16 09:00", "title": "One"$a}]},
+            "b": {"articles": 1, "headlines": [{"published": "2026-12-16 09:00", "title": "Two"$b}]}}]}"""
+        fun outlets(vararg hosts: String) = ", \"outlets\": [" + hosts.joinToString(", ") { "\"$it\"" } + "]"
+        val read = MergeSet.parse(text(outlets("a.example", "b.example"), outlets("c.example")))
+        assertEquals(listOf(listOf("a.example", "b.example"), listOf("c.example")), read.cases.single().let { listOf(it.a, it.b) }.map { it.headlines.single().outlets })
+        assertTrue(read.showsOutlets)
+        val bare = MergeSet.parse(text("", ""))
+        assertFalse(bare.showsOutlets)
+        assertTrue(bare.cases.single().a.headlines.single().outlets.isEmpty())
+        assertNotEquals(bare.inputs, read.inputs)
+        for ((bad, why) in listOf(
+            text(outlets("b.example", "a.example"), outlets("c.example")) to "out of order",
+            text(outlets("a.example", "a.example"), outlets("c.example")) to "one twice",
+            text(outlets("A.example"), outlets("c.example")) to "no host name",
+            text(outlets(), outlets("c.example")) to "an empty list",
+            text(", \"outlets\": \"a.example\"", outlets("c.example")) to "not a list",
+            text(", \"outlets\": [1]", outlets("c.example")) to "not text",
+        )) {
+            val e = assertThrows(why, IllegalArgumentException::class.java) { MergeSet.parse(bad) }
+            assertEquals(why, "t: p1 has a headline in a whose outlets are not host names, each once and in order.", e.message)
+        }
+        val half = assertThrows(IllegalArgumentException::class.java) { MergeSet.parse(text(outlets("a.example"), "")) }
+        assertEquals("t: 1 of its 2 headlines name their outlets; it must be all of them or none.", half.message)
+    }
+
+    // DEV-31: the golden run sends the fourth prompt what the live job sends it: the outlets under each headline,
+    // six by name and the number of the rest. An earlier prompt is sent none, whatever the set holds.
+    @Test
+    fun underTheFourthPromptTheRunShowsTheJudgeTheOutlets() {
+        migratedStore().use { store ->
+            fun side(title: String, vararg outlets: String) = ClusterMerge.Side(1, listOf(ClusterMerge.Headline("2026-12-16 09:00", title, outlets.toList())))
+            val eight = (1..8).map { "o$it.example" }.toTypedArray()
+            val set = MergeSet("test-outlets", false, listOf(MergeCase("p1", side("Event 1, first report", *eight), side("Event 1, second report", "z.example"), true)))
+            for ((version, shown) in listOf("v3" to false, "v4" to true)) {
+                val net = judge()
+                val record = golden(store, net, set, cfg = staging(version))
+                assertEquals(record.error, JobStatus.OK, record.status)
+                val user = Json.parseToJsonElement(net.calls.single().body!!.toString(Charsets.UTF_8)).jsonObject["messages"]!!.jsonArray[1]
+                    .jsonObject["content"]!!.jsonPrimitive.content
+                val pair = Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject["PAIRS"]!!.jsonArray.single().jsonObject
+                val a = pair["a"]!!.jsonObject["headlines"]!!.jsonArray.single().jsonObject
+                assertEquals(version, if (shown) (1..6).map { "o$it.example" } else null, a["outlets"]?.jsonArray?.map { it.jsonPrimitive.content })
+                assertEquals(version, if (shown) "2" else null, a["more_outlets"]?.jsonPrimitive?.content)
+                assertEquals(version, if (shown) listOf("z.example") else null, pair["b"]!!.jsonObject["headlines"]!!.jsonArray.single().jsonObject["outlets"]?.jsonArray?.map { it.jsonPrimitive.content })
+            }
+            // One set under two prompts: each kept under its own.
+            assertEquals(listOf("prompt.merge.v3", "prompt.merge.v4"), store.query("SELECT DISTINCT prompt FROM model_call ORDER BY 1") { it.getString(1) })
         }
     }
 
