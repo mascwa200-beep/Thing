@@ -1840,6 +1840,39 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   (`95b6519`).
 - **To undo:** set `merge_prompt` back to `"v3"`. A verdict given under the fourth prompt stands.
 
+### DEV-32 · 2026-12-23 · DEV-16 (a model request has ten minutes for its whole answer)
+
+- **Found.** On 23 Dec the writer's own model slowed. Until about 11:00 UTC a draft took one to three minutes;
+  from 12:00 it took 15 to 27. Nothing ended such a request: the transport's 60-second timeout is met when a
+  response's headers arrive, and the service sends those at once and the body when the model is done. So the
+  story job got one draft and its retry into its 25 minutes, a run took over an hour, and production wrote 4
+  stories in the day against 14 the day before.
+- **Changed.** Every model request carries a limit for the whole exchange, ten minutes
+  (`ModelClient.REQUEST_LIMIT`), and the transport keeps it (`HttpCall.within`). Past it the request counts as
+  one without an answer (`SlowAnswer`), the next model of the tier's chain is asked, and the slow model is asked
+  last for the rest of that job at once. A new job asks it first again, so a model that recovers is used again
+  without a change here.
+- **Why ten minutes.** Measured on production's state: of the 378 drafts its two models answered from 17 Dec to
+  the slowdown, nine in ten of either model's took under 5.3 minutes (the writer's own: a median of 1.4; the
+  second: 3.0), and the two longest took 8.7 and 10.1. Ten minutes ends one of those 378. Eight would have
+  ended two, one of them the second model's, which is the one that writes while the first is slow.
+- **Why at once,** where a silent model is put last only after two requests running (DEV-16): one request
+  without an answer is a dropped connection, and the next may be answered at once. A request that ran past its
+  limit shows a model that is slow now, and the next would wait as long.
+- **What it changes for the reader.** While the writer's own model is slow, the second model of its chain
+  writes, as it did while the first was down from 19 to 22 Dec. Then 19 of the second model's 48 drafts passed
+  the checks; of the writer's own since, 17 of 92. The models and their order are the owner's (`owner.json`)
+  and are not changed.
+- **What it costs.** A request ended at its limit still counts toward the day's ceiling: with the writer's
+  model slow, one request a story job.
+- **Measured** on a copy of production's state of 23 Dec, behind a writer's model that takes 20 minutes an
+  answer and a second that takes two. Without the limit the story job took 40 minutes for two drafts and
+  settled one of its two waiting clusters. With it, 18 minutes for five requests, and both.
+- **Checks:** 464 tests (six new, three of them against the real transport and a server on the same machine
+  that sends its headers and then stalls); six rule breaks each seen to fail; the dry run above; the suite on
+  an export of the commit (`29e786a`).
+- **To undo:** revert the commit. It has no schema step and no setting.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -1972,3 +2005,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-23 | **Staging's runs on the join rules, and the fourth merge prompt on staging (DEV-31, `95b6519`).** Staging's run on the un-join commit (`e23b630`, 16:24 to 16:53 UTC) was clean: every job OK, migration V14 applied, `story_join_apart` empty, the state file sound. Its run on the window rule (`8f8adfb`) was still going when this row was written. Then `prompt.merge.v4` went to staging: the third merge prompt with each headline's outlets shown, six by name and the number of the rest, which count toward "different" only. Its sets are the third's pairs and labels with the outlets, fixed on 20 Dec. The first three prompts' requests are unchanged, checked against the runs kept in staging's state. 458 tests; 21 rule breaks each seen to fail. Production's judge is still the first prompt. |
 | 2026-12-23 | **Staging's first runs on the window rule and under the fourth merge prompt (read at 18:45 UTC).** The run on `8f8adfb` (16:54 to 17:51) was clean. Its one join was a shipping paper's report of the EU's 22nd sanctions package to that package's story, on the judge's answer at 0.74, and it is the same event; no cluster at 0.82 arrived late, so the window has not yet turned a join into a question. The first run under `prompt.merge.v4` (`95b6519`, 17:51 to 18:44): every job OK. **22 merges, each read by headline and outlet, and all one event.** Nine pairs kept apart were read: five are one kind of thing in two places (measles in two states or two counties), and for one of them the judge's reason names the place it read from the outlet ("Carroll County (Indiana, per wlfi.com)"); one is probably one event kept apart (wild hogs in a Florida neighbourhood, from a local outlet and an international one). Golden so far: 54 of `merge-v4`'s 149 pairs, no wrong "same", and three "different" where the label says same; the third prompt had said "different" to the same three and to one more, which the fourth gets right (1.00 and 0.94 against 1.00 and 0.92 on these 54). 3 of its 18 requests came back empty and were asked again; 31 of the third's 220 did. The golden run answers about 54 pairs in its twenty minutes, so the sets need about five more runs; a staging run can be started by hand, and one was at 18:47. Production's first run on today's code had not finished. |
 | 2026-12-23 | **Production's first run on the join rules (17:50 to 18:56 UTC, read at 19:50).** Migration V14 applied, every job OK, the state file sound. Its merge judge still asks under `prompt.merge.v1` (23 merges). One join: the BBC's report of Nigeria's sanctions over terror financing joined that story on the judge's answer (0.80 by the engine's measure on the state rebuilt, 24 hours apart) and confirmed it. It is the same event, read against the headline the story had before the run. No cluster at 0.82 arrived late, so the window has not yet turned a join into a question in either place. **The run took 64 minutes, because the writer's own model has slowed.** Until about 11:00 UTC a draft took one to three minutes; since 12:00 it has taken 15 to 27. The story job gets one draft and its retry into its 25 minutes, and production has written 4 stories today against 14 yesterday. The transport's 60-second limit ends when a response's headers arrive, and the service sends those at once, so nothing bounds a request that is answered slowly. |
+| 2026-12-23 | **A model request has ten minutes for its whole answer (DEV-32, `29e786a`).** The writer's own model has taken 15 to 27 minutes a draft since noon, and nothing ended such a request: the transport's timeout is met when the headers arrive. Now a request past ten minutes counts as one without an answer, the next model of the chain is asked, and the slow one is asked last for the rest of that job. On a copy of production's state, behind a writer's model that takes 20 minutes, the story job took 18 minutes for five requests where it had taken 40 for two. 464 tests; six rule breaks each seen to fail. The models and their order are not changed. |

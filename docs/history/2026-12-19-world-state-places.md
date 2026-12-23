@@ -476,6 +476,16 @@ Production has written 4 stories today against 14 yesterday. The transport's 60-
 response's headers arrive, and the service sends those at once, so nothing bounds a request that is answered
 slowly.
 
+**Fixed the same evening (DEV-32, `29e786a`).** Every model request now carries a limit for its whole answer, ten
+minutes. Past it the request counts as one without an answer, the next model of the tier's chain is asked, and
+the slow model is asked last for the rest of that job; the next job asks it first again. Of the 378 drafts
+production's two models answered before the slowdown, the two longest took 8.7 and 10.1 minutes. On a copy of production's state, behind a writer's model that takes 20 minutes an
+answer and a second that takes two, the story job took 18 minutes for five requests and settled both of its
+waiting clusters, where without the limit it took 40 minutes for two requests and settled one. Three of the six
+new tests run the real transport against a server on the same machine that sends its headers and then stalls.
+The models and their order are the owner's and are not changed: while the writer's own model is slow, the
+second of its chain writes, as it did from 19 to 22 Dec.
+
 ## The judges and the outlets: step one
 
 Both judges compare headlines, and a headline does not say which country, state or company it is about; that

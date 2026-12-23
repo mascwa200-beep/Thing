@@ -363,6 +363,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **A withdrawn model is dropped.** OpenRouter answers 404 for a free model it no longer serves. The model
     client does not ask it again in that job, and the health line names it. Try a replacement on staging
     (`staging.json`) before `owner.json` moves production onto it.
+  - **A model request has ten minutes for its whole answer (DEV-32);** past that it counts as no answer and its
+    model is asked last for the rest of the job. The transport's own timeout ends at the headers: on 12-23 the
+    writer's model took 15 to 27 minutes a draft.
   - **Every tier has a second model behind it** that answers today (`everyTierHasASecondModelBehindIt`). A
     model that gives no answer twice running is asked last for the rest of its job.
   - **A pass counts only when the deployed gate gave it** (U-12, DEV-17). When `pipeline.gate_definition`
@@ -421,8 +424,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - This session's proxy refuses the environments API.
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
 - **Status.** Phases 0 and 1 are done (Phase 1 on 2026-12-15; production's `ingestion` flag is on). The Guardian stays off until its terms are read.
-  - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
-    the gate's golden set and its runner).
+  - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped.
   - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
@@ -461,8 +463,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`.
     - **§9.4's single-source hold** is the other narrow place (U-15).
-    - **The gate's first day** is `docs/history/2026-12-17-gate-first-day.md`:
-      36 of 80 passes are held as single sources. ⚠️ A cluster the gate turns down cannot join a story, even
+    - **The gate's first day**: `docs/history/2026-12-17-gate-first-day.md`. ⚠️ A cluster the gate turns down cannot join a story, even
       where it reports the story's act.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
@@ -512,19 +513,17 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 ## Recent arcs (newest first)
 
 - **2026-12-19** — World State: a place is one name when a cluster looks for its story; F-04; the story fold
-  (U-23, DEV-28); the join window (DEV-29, DEV-30); merge prompt v4 (DEV-31). Detail in `docs/history/2026-12-19-world-state-places.md`.
+  (U-23, DEV-28); the join window (DEV-29, DEV-30); merge prompt v4 (DEV-31); the request limit (DEV-32). Detail in `docs/history/2026-12-19-world-state-places.md`.
 - **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), gates v5 and v6 as candidates
   (U-21, DEV-25, DEV-26), the reading fixes in the story checks and the guard on re-writes. Detail in `docs/history/2026-12-18-world-state-u20.md`.
 - **2026-12-17** — World State U-13 to U-20: the re-write when the act arrives (DEV-19), the lead-up guard
-  (DEV-20), production merges, gate v4 and story prompt v3 in production, the second merge prompt (DEV-22) and the
-  owner's answers U-15 to U-20. Detail in `docs/history/2026-12-17-world-state-u13.md`.
+  (DEV-20), production merges, gate v4, story prompt v3 and the second merge prompt (DEV-22). Detail in `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3, the cluster merge, the evidence prefilter and the
   not-yet story rule. Detail in
   `docs/history/2026-12-16-world-state-u11.md`.
 - **2026-12-15** — World State Phase 1 done; production's hourly run is a chain (U-09). Detail in
   `docs/history/2026-12-15-world-state-phase-1.md`.
-- **2026-11-30** — World State Phase 0 finished: draft PR #483, with the detail in
-  `docs/history/2026-11-30-world-state-phase-0.md`.
+- **2026-11-30** — World State Phase 0: `docs/history/2026-11-30-world-state-phase-0.md`.
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
 - **Merged to `main` before that** (all in the archive):
   - keyboard K1–K5 (#481);
