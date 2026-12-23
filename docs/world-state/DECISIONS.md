@@ -1724,6 +1724,79 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   export of the commit (`e28f3db`).
 - **To undo:** `"story_fold": false` stops new folds and leaves what is folded; `story_unfold` takes a fold apart.
 
+### DEV-29 · 2026-12-23 · §9.3 step 4, DEV-11, DEV-19 (a join can be taken apart)
+
+- **Found.** On 21 Dec two clusters of reports on the US naval blockade of Iran joined the story "Iran orders
+  forces to challenge US naval blockade" of 15 Dec. They are the same standoff and other events (Iran demanding
+  the blockade's end; 122 ships let through and 174 redirected). Both joined without a question (DEV-30). Two
+  things followed.
+  - The first cluster's one Tier 1 article became a source, and §9.4 turned the story from Unconfirmed to
+    confirmed.
+  - The story was from before the gate required the act, and the gate had just passed the joined cluster, so
+    by DEV-19 it was due for a re-write "when the act arrives". Three tries were refused. When the second
+    cluster joined, seven hours later, the fourth passed: the story now reads "174 Vessels Redirected, 122
+    Allowed in Iran Blockade", on the three reports that joined that day. The re-write's guard asks that the
+    new text name what the old headline named, and both events name Iran and the US.
+- **What it cost.** The story of Iran's order, with eight sources, no longer stands; its text and sources are
+  kept in `story_revision`. The telling folded into it on 20 Dec ("Iran launches operations to break US naval
+  blockade in Strait of Hormuz") is hidden as a folded story. Both were older than the 72 hours the phone
+  shows. What stands under that id now is a right story of the other event.
+- **The addition.** `pipeline.story_unjoin`, a list of cluster ids. Before it settles anything, the story job
+  takes each named cluster out of the story it joined (`StoryAttach.unjoin`): its articles stop being the
+  story's sources, §9.4's count is taken again, and the cluster has no story, so it is taken up again as any
+  passed cluster is. Migration V14's side table `story_join_apart` keeps the pair: the cluster is never
+  offered that story again, and a story written from it is not put to the fold judge beside that story.
+  Not taken apart: a story's own first cluster, which is no join; a cluster a re-write made the story rest
+  on; a cluster that would leave the story with no source; and a cluster a fold brought, which is undone by
+  taking the fold apart.
+- **Not used on the case that prompted it.** The dry run on a copy of production's state of 23 Dec showed the
+  re-write: the first cluster's report is now one of the rightful sources of the story that stands there, and
+  taking it out would have made a right story Unconfirmed. So neither profile names a cluster, and nothing in
+  production was changed.
+- **What could still be given back.** Taking the fold of 20 Dec apart (`pipeline.story_unfold`) lets the smaller
+  telling of Iran's order stand again: two Tier 3 sources, Unconfirmed, first reported on 15 Dec. Tried on a
+  copy, it leaves both stories and the state sound. It is the owner's to say. The fuller telling can only be
+  read from `story_revision`; nothing puts a revision back as a story.
+- **Can it happen again.** Not this way. A re-write is due only for a story written before the gate required
+  the act, and on 23 Dec none of those can still be joined: none was first reported in the last seven days.
+  A cluster first reported days after a story no longer joins it without a question (DEV-30).
+- **Limits.** After a join is taken apart, an article that reached the story in between from an outlet the
+  cluster had brought stays counted as that outlet's second: the count errs toward "Unconfirmed". Wrong joins
+  are found only by reading, and by then a consequence may have followed, as here. No table records a join
+  as it is made: a join is read by comparing two copies of the state.
+- **Checks:** 452 tests (six new); 14 rule breaks each seen to fail; the un-join on a copy of production's
+  state, which is what showed it should not be used there; the suite on an export of the commit (`e23b630`).
+- **To undo:** an empty list does nothing. A pair once taken apart stays apart; there is no setting that lets
+  it join again.
+
+### DEV-30 · 2026-12-23 · §9.3 steps 3 and 4, DEV-11 (the join without a question needs §9.3's window)
+
+- **Found.** DEV-11 says: "At 0.82 or more, the cluster joins the story outright, by §9.3's own rule." §9.3's
+  rule is longer: two reports are one event "when cosine similarity is at least 0.82 within a 72-hour window
+  and they share at least one named entity". The story-level step had the 0.82 and the name, and had left the
+  window out. The two clusters of 21 Dec stood at 0.823 and 0.833 to the story, shared "iran" and "us" with
+  it, and were first reported 102 and 150 hours after it.
+- **Changed.** A cluster joins a story without a question only at 0.82, with a shared name, and first reported
+  within `pipeline.cluster_window_hours` (72) of the story's first report, earlier or later. Otherwise, inside
+  the seven days, the attach judge decides, as it does for the gray band; with no usable answer the cluster is
+  written as its own story.
+- **Why the first reports.** Measured from a story's newest source, a story that gains a source every few days
+  stays open to whatever is close to that source. That is how the second cluster came in: the first wrong
+  source had moved the story's place toward it.
+- **Measured** on production's state of 23 Dec, each join by the engine's own measure with its cluster taken
+  out again. Of 184 joins, 58 would still be made without a question, 116 stood under 0.82 or shared no name
+  and were asked anyway, 5 stand under the floor now, and 5 would now be asked. Those five are later coverage
+  of one sanctions package and two trade deals; one is the doubtful join recorded on 20 Dec. With the two of
+  21 Dec that is seven more questions in nine days.
+- **This restores the spec's rule; it is not a new deviation.** DEV-11's sentence above is corrected by it.
+- **What it does not do.** It does not judge. The same prompt decides (`prompt.attach.v1`), which has no golden
+  set yet, and whether it would have kept the two clusters of 21 Dec apart is not known. A cluster inside the
+  72 hours still joins without a question.
+- **Checks:** 453 tests (one new); five rule breaks each seen to fail; both joins of 21 Dec on the states
+  rebuilt as they were, where each cluster is now put to the judge; the suite on an export of the commit
+  (`8f8adfb`).
+- **To undo:** revert the commit. It has no schema step.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -1851,3 +1924,5 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-20 | **The merge sets for the next prompt carry each headline's outlets (`a8974b1`), and production's day (read at 20:30 UTC).** `merge-v4` and `merge-live-v4` are the third sets with pairs, labels and lead-up sides unchanged and, under each headline, the outlets it stood under, read from production's and staging's state files: 599 of 599 headlines found by title and minute (38 under several outlets) and 685 of 685 (59). They are fixed before any prompt is written; nothing reads them yet, and a row still changes only through two blind labelers and the owner's word. 446 tests, four rule breaks each seen to fail. **Production, 07:57 to 20:16 UTC:** 12 runs, no failed job, 247 of 600 requests. The fold job found no pair in any of them, so nothing new was folded or kept apart. Three stories written, all by the fast model: the writer's own model has now refused every request for 33 hours. Three clusters joined a story (a response to the UK's cyberattack finding, a second report on the measles count, Louisiana's approval of a power plan), none to a different event. Of the five newest merges none joins two places; three lump commentary on one subject. **A correction to this morning's row:** it says three clusters joined a story overnight. Two did. The count had taken a cluster that only gained articles for one that joined; joins are now read by comparing two copies of the state, which agrees with the story job's own count. One older join, made on 19 Dec, reads as doubtful: a minister's remarks on India's three trade deals stand under the story of who gains from the India–Canada tariff cuts. |
 | 2026-12-21 | **The attach judge's first wrong join (read at 09:00 UTC on 21 Dec, recorded on 23 Dec: the session was cut off before it could write this row).** At 02:40 UTC on 21 Dec the attach judge was asked about a cluster of two reports on the US naval blockade of Iran ("Iran demands an immediate end to the US naval blockade…", "US naval blockade of Iran lets 122 ships pass for humanitarian aid"; closeness 0.63) and called it the same event as the story "Iran orders forces to challenge US naval blockade" of 15 Dec. It is the same standoff and another event. The first report had been recorded as a lead-up, so only the second became a source. It is a Tier 1 outlet's, and it turned the story from Unconfirmed to confirmed, though it does not report the order the story is about. It is the first join to a different event in about 165 read since 17 Dec, and nothing takes a join apart yet. That night two of the five newest merges were wrong as well: 198 reports of the Pope welcoming the holiday ceasefire merged with a report of the prisoner exchange (the gate then turned the merged cluster down), and a Bermuda paper's piece on insurers with a Minnesota paper's on two state health exchanges. |
 | 2026-12-23 | **Production from 08:21 UTC on 21 Dec to 14:48 on 23 Dec (read at 16:05 on 23 Dec; no check-in ran in between).** 42 runs, no failed job; 292, 357 and 209 requests on the three days, under the 600. **The writer's own model answers again** since about 03:00 UTC on 22 Dec, after some 58 hours of refusing every request. 28 stories were written (156 in all, 144 standing). Drafts in that time: the usual model passed 17 of 92, the fast model 12 of 19 while it stood in. **The fold** was asked three times in 42 runs: "Hornsea 3 offshore wind farm starts generating electricity" was folded into the story of 18 Dec five minutes after it was written; the measles story of 9,210 cases (21 sources) was folded into "US Measles Cases Pass 9,000 as Deaths Reach 22" (62 sources), written minutes before from the same CDC count; and "India finalizes three major trade deals…" was kept apart from "India announces trade deals with US, Canada, EU and Czech Republic after Modi tour". All three read right: twelve folds so far, none wrong. **Joins:** 14, read by comparing two copies of the state, none to a different event (one cluster of 62 is itself a lump of the chip export bill with a chip theft, which is the merge judge's doing). No story's mark changed from Unconfirmed to confirmed in those two days. |
+| 2026-12-23 | **Correction: the wrong join of 21 Dec was made without a question, not by the attach judge.** The row of 21 Dec above says the judge was asked and called the two events one, at a closeness of 0.63. That is wrong. The engine's own function, on the state rebuilt as it was, gives 0.823 with the names "iran" and "us" in common, which joined without a question; the 0.63 was a measure of my own, and the one question the judge answered in that job was about another cluster. The row of 23 Dec above says none of the 14 joins of those two days was to a different event. One was: a second blockade cluster joined the same story at 09:42 on 21 Dec, again without a question (0.833), while the story still told of Iran's order. I read it against the headline the story has now. In that same job the story was re-written from the three reports that had joined that day, and now reads "174 Vessels Redirected, 122 Allowed in Iran Blockade" (DEV-29). The attach judge has made no join to a different event among those read. From now on a join is read against the headline the story had then, and its closeness is taken from `StoryAttach.candidates`. |
+| 2026-12-23 | **A join can be taken apart (DEV-29, `e23b630`), and the join without a question has §9.3's 72-hour window again (DEV-30, `8f8adfb`).** `pipeline.story_unjoin` takes a named cluster out of the story it joined and keeps the two apart (migration V14); it names nothing, because the story that stands under that id is now rightly about the later event. A cluster first reported more than 72 hours from a story's first report joins it only on the attach judge's answer: both clusters of 21 Dec would have been asked about, and of the 184 joins in production's state five more. 453 tests; 19 rule breaks each seen to fail. Production's data was not changed. Still the owner's: whether the smaller telling of Iran's order, folded on 20 Dec, should stand again (`pipeline.story_unfold`; tried on a copy). |
