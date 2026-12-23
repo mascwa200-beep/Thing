@@ -492,6 +492,13 @@ drafts in two to four minutes each, all three passed the checks at the first dra
 and settled its seven waiting clusters. The two story jobs before it on staging took 29 minutes for two drafts
 each.
 
+**And in production (the run of 20:51 UTC).** The writer's own model was ended at ten minutes. The second model then
+answered a draft in under three minutes, came back empty once at the token cap, was asked again with less
+thought and answered that one too. Two stories were written ("EPA to shut down public archive of environmental
+records"; "Kenya signs tougher anti-doping law ahead of WADA deadline"), three lone reports were held, and all
+five waiting clusters were settled in 20 minutes. The four story jobs before it took 31 to 44 minutes and wrote
+two stories between them.
+
 ## The judges and the outlets: step one
 
 Both judges compare headlines, and a headline does not say which country, state or company it is about; that
