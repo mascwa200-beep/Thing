@@ -101,7 +101,7 @@ object StoryFold {
      */
     class Story(
         val id: String, val headline: String, val summary: String, val publishedAt: String, val followsFrom: String?,
-        val sources: Int, val restsOnAct: Boolean,
+        val sources: Int, val restsOnAct: Boolean, val clusterId: String = "",
     )
 
     /** Two stories the judge is to be asked about: [folded] would be folded into [into]. */
@@ -126,11 +126,13 @@ object StoryFold {
             """
             SELECT s.id, s.headline, s.summary, COALESCE(s.published_at, s.updated_at), s.follows_from_id,
                    (SELECT COUNT(*) FROM story_source x WHERE x.story_id = s.id),
-                   EXISTS (SELECT 1 FROM story_act a WHERE a.story_id = s.id)
+                   EXISTS (SELECT 1 FROM story_act a WHERE a.story_id = s.id), s.cluster_id
             FROM story s WHERE ${standing("s")} AND s.first_reported_at >= ? ORDER BY s.id
             """,
             since,
-        ) { Story(it.getString(1), it.getString(2), it.getString(3), it.getString(4), it.getString(5), it.getInt(6), it.getInt(7) == 1) }
+        ) { Story(it.getString(1), it.getString(2), it.getString(3), it.getString(4), it.getString(5), it.getInt(6), it.getInt(7) == 1, it.getString(8)) }
+        // The clusters the owner took out of a story (DEV-29): a story written from one is not asked about beside that story.
+        val takenOut = store.query("SELECT cluster_id, story_id FROM story_join_apart") { it.getString(1) to it.getString(2) }.toSet()
         if (stories.size < 2) return emptyList()
         val vectors = embed(stories.map { it.headline })
         check(vectors.size == stories.size) { "The embedding model gave ${vectors.size} vectors for ${stories.size} headlines." }
@@ -154,6 +156,7 @@ object StoryFold {
             if (a.followsFrom == b.id || b.followsFrom == a.id) continue
             // One rests on the act and the other does not: which of them should stand is not known here.
             if (a.restsOnAct != b.restsOnAct) continue
+            if ((a.clusterId to b.id) in takenOut || (b.clusterId to a.id) in takenOut) continue
             // A "different" stands, as a cluster pair's does, until one of the two is re-written or the judge's
             // prompt has a later version. A pair the owner took apart is never asked about again.
             val was = apart[a.id to b.id]

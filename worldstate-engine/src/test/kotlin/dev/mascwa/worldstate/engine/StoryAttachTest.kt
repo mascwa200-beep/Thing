@@ -1,6 +1,7 @@
 package dev.mascwa.worldstate.engine
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
@@ -9,6 +10,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
@@ -467,5 +469,135 @@ class StoryAttachTest {
         assertTrue(read("{\"same_event_story_id\": \"st-9\", \"reason\": \"r\"}").errors.single().contains("not one of STORIES"))
         assertTrue(read("{\"same_event_story_id\": \"st-1\"}").errors.single().contains("reason"))
         assertTrue(read("{\"same_event_story_id\": 3, \"reason\": \"r\"}").errors.single().contains("must be an id"))
+    }
+
+    // DEV-29: a join can be taken apart, on the owner's word.
+
+    private fun sourcesOf(store: Store, story: String) =
+        store.query("SELECT source_article_id, is_independent FROM story_source WHERE story_id = ? ORDER BY 1", story) { it.getString(1) to it.getInt(2) }
+
+    @Test
+    fun aJoinTakenApartGivesTheStoryBackWhatItHad() {
+        migratedStore().use { store ->
+            // One Tier 2 source: the story is Unconfirmed (§9.4). A cluster with a Tier 1 report joins it and confirms it.
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_2", base)
+            store.story("st-1", "s1", unconfirmed = true)
+            store.article("n1", "Estonia's parliament approves pay law", "b.example", "TIER_1", near)
+            store.passed("c2", "n1")
+            StoryAttach.attach(store, "c2", "st-1", now)
+            assertEquals(listOf("n1" to 1, "s1" to 1), sourcesOf(store, "st-1"))
+            assertEquals(0L, store.long("SELECT unconfirmed FROM story WHERE id = 'st-1'"))
+
+            val later = now.plusSeconds(3600)
+            val done = StoryAttach.unjoin(store, "c2", later) as StoryAttach.Unjoined.Done
+            assertEquals(listOf("st-1", listOf("n1")), listOf(done.story, done.sources))
+            // The story rests on what it rested on before the join, and §9.4's count says so again.
+            assertEquals(listOf("s1" to 1), sourcesOf(store, "st-1"))
+            assertEquals(listOf(1L, 3L), listOf(store.long("SELECT unconfirmed FROM story WHERE id = 'st-1'"), store.long("SELECT version FROM story WHERE id = 'st-1'")))
+            assertEquals(Utc.format(later), store.string("SELECT updated_at FROM story WHERE id = 'st-1'"))
+            // The cluster has no story, so the story job takes it up again, and the pair is on record.
+            assertNull(store.string("SELECT story_id FROM event_cluster WHERE id = 'c2'"))
+            assertEquals(listOf("c2"), StoryJob.waiting(store, config, now))
+            assertEquals(
+                listOf("c2", "st-1", Utc.format(later), "[\"n1\"]"),
+                store.query("SELECT cluster_id, story_id, at, sources FROM story_join_apart") { r -> (1..4).map { r.getString(it) } }.single(),
+            )
+            // Naming it again does nothing.
+            assertEquals(StoryAttach.Unjoined.NotJoined, StoryAttach.unjoin(store, "c2", later))
+            assertEquals(3L, store.long("SELECT version FROM story WHERE id = 'st-1'"))
+        }
+    }
+
+    @Test
+    fun aClusterTakenOutOfAStoryIsNeverOfferedItAgain() {
+        migratedStore().use { store ->
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.article("s2", "Estonia passes pay transparency law", "c.example", "TIER_1", near)
+            store.story("st-2", "s2")
+            store.article("n1", "Estonia's parliament approves pay law", "b.example", "TIER_2", near)
+            store.passed("c2", "n1")
+            assertEquals(listOf("st-2", "st-1"), StoryAttach.candidates(store, config, "c2", now, extractor).map { it.storyId })
+            StoryAttach.attach(store, "c2", "st-1", now)
+            assertTrue(StoryAttach.unjoin(store, "c2", now) is StoryAttach.Unjoined.Done)
+            // The other story is still offered, and at similarity with a shared name the cluster joins it unasked.
+            assertEquals(listOf("st-2"), StoryAttach.candidates(store, config, "c2", now, extractor).map { it.storyId })
+            assertEquals(StoryAttach.Decision.Attach("st-2", false), StoryAttach.free(store, config, "c2", now, extractor))
+        }
+    }
+
+    @Test
+    fun whatIsNoJoinOrWouldLeaveAStoryBareIsNotTakenApart() {
+        migratedStore().use { store ->
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            store.article("n1", "Estonia's parliament approves pay law", "b.example", "TIER_2", near)
+            store.passed("c2", "n1")
+            fun why() = (StoryAttach.unjoin(store, "c2", now) as StoryAttach.Unjoined.Refused).why
+            // A cluster with no story, and the cluster a story was written from.
+            assertEquals(StoryAttach.Unjoined.NotJoined, StoryAttach.unjoin(store, "c2", now))
+            assertEquals("the story was written from this cluster, which is no join.", (StoryAttach.unjoin(store, "c-st-1", now) as StoryAttach.Unjoined.Refused).why)
+            StoryAttach.attach(store, "c2", "st-1", now)
+            // A cluster a re-write made the story rest on.
+            store.execute("INSERT INTO story_act (story_id, cluster_id, at) VALUES ('st-1', 'c2', ?)", now)
+            assertEquals("the story was re-written from this cluster's reports and rests on them.", why())
+            store.execute("DELETE FROM story_act")
+            // A cluster a fold brought to the story.
+            store.article("s9", "Estonia passes pay transparency law", "d.example", "TIER_1", base)
+            store.story("st-9", "s9")
+            store.execute(
+                "INSERT INTO story_fold (folded_id, into_id, at, headlines, prompt, model, reason, moved) VALUES ('st-9', 'st-1', ?, 0.9, 'prompt.attach.v1', 'm:free', 'r', ?)",
+                now, "{\"clusters\":[\"c2\"],\"sources\":[],\"followers\":[]}",
+            )
+            assertEquals("a fold brought it to this story; take that fold apart (pipeline.story_unfold).", why())
+            store.execute("DELETE FROM story_fold")
+            // A cluster whose articles are all the story has.
+            store.execute("DELETE FROM story_source WHERE story_id = 'st-1' AND source_article_id = 's1'")
+            assertEquals("the story has no other source.", why())
+            // None of these changed anything.
+            assertEquals("st-1", store.string("SELECT story_id FROM event_cluster WHERE id = 'c2'"))
+            assertEquals(listOf("n1" to 1), sourcesOf(store, "st-1"))
+            assertEquals(listOf(0L, 2L), listOf(store.long("SELECT COUNT(*) FROM story_join_apart"), store.long("SELECT version FROM story WHERE id = 'st-1'")))
+        }
+    }
+
+    @Test
+    fun theStoryJobTakesANamedJoinApartBeforeItSettlesAnything() {
+        migratedStore().use { store ->
+            store.article("s1", "Estonia passes pay transparency law", "a.example", "TIER_1", base)
+            store.story("st-1", "s1")
+            // A single Tier 3 report: once it is out of the story it is held for a second source, so no model is asked.
+            store.article("n1", "Estonia's parliament approves pay law", "b.example", "TIER_3", near)
+            store.passed("c2", "n1")
+            StoryAttach.attach(store, "c2", "st-1", now)
+            val named = stagingWithTestModels(pipeline = mapOf("story_unjoin" to buildJsonArray { add("c2") }))
+            val record = run(store, NoNetwork, named)
+            assertEquals(JobStatus.OK, record.status)
+            assertEquals(listOf(1L, 0L, 1L), listOf(record.counts["unjoined"], record.counts["attached"], record.counts["corroboration_holds"]))
+            assertNull(store.string("SELECT story_id FROM event_cluster WHERE id = 'c2'"))
+            assertEquals(listOf("s1" to 1), sourcesOf(store, "st-1"))
+            // The next run finds nothing to take apart, and the cluster is not joined to that story again.
+            val again = run(store, NoNetwork, named)
+            assertNull(again.counts["unjoined"])
+            assertNull(store.string("SELECT story_id FROM event_cluster WHERE id = 'c2'"))
+            assertEquals(1L, store.long("SELECT COUNT(*) FROM story_join_apart"))
+        }
+    }
+
+    @Test
+    fun theListOfJoinsToTakeApartIsReadStrictly() {
+        fun named(v: JsonElement) = stagingWithTestModels(pipeline = mapOf("story_unjoin" to v))
+        assertEquals(listOf("c1", "c2"), StoryAttach.toUnjoin(named(buildJsonArray { add("c1"); add("c2"); add("c1") })))
+        for (bad in listOf<JsonElement>(JsonPrimitive("c1"), buildJsonArray { add(1) }, buildJsonArray { add(" ") })) {
+            val e = assertThrows(ConfigError::class.java) { StoryAttach.toUnjoin(named(bad)) }
+            assertEquals("pipeline.story_unjoin must be a list of cluster ids, not $bad.", e.message)
+        }
+        // A slip stops the story job before it changes anything.
+        migratedStore().use { store ->
+            assertEquals(JobStatus.FAILED, run(store, NoNetwork, named(JsonPrimitive("c1"))).status)
+        }
+        // What the real profiles name, so that a change to either is a deliberate one.
+        assertEquals(emptyList<String>(), StoryAttach.toUnjoin(ConfigLoader.load("staging")))
+        assertEquals(emptyList<String>(), StoryAttach.toUnjoin(ConfigLoader.load("production")))
     }
 }

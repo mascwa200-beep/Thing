@@ -307,6 +307,20 @@ class StoryFoldTest {
     }
 
     @Test
+    fun aStoryWhoseClusterTheOwnerTookOutOfAnotherIsNotAskedAboutBesideIt() {
+        migratedStore().use { store ->
+            store.story("st-big", grid, at(1.0), listOf("a.example", "b.example"))
+            store.story("st-small", gridAgain, at(0.9), listOf("c.example"))
+            assertEquals(1, StoryFold.pairs(store, config, now, embed).size)
+            // The owner took the cluster st-small was written from out of st-big (DEV-29). The judge who put them
+            // together is not asked to do it again as a fold.
+            store.execute("INSERT INTO story_join_apart (cluster_id, story_id, at, sources) VALUES ('c-st-small', 'st-big', ?, '[]')", now)
+            assertTrue(StoryFold.pairs(store, config, now, embed).isEmpty())
+            assertEquals(mapOf("pairs" to 0L), run(store, NoNetwork).counts)
+        }
+    }
+
+    @Test
     fun aFoldedStoryIsReadNowhere() {
         migratedStore().use { store ->
             store.story("st-big", grid, at(1.0), listOf("a.example", "b.example"), published = 20)
@@ -374,12 +388,16 @@ class StoryFoldTest {
     }
 
     @Test
-    fun stagingFoldsAndProductionDoesNotYet() {
-        // The owner chose the fold for staging first (U-23). Production's switch moves when staging's first folds are read.
-        assertTrue(StoryFold.enabled(ConfigLoader.load("staging")))
-        assertFalse(StoryFold.enabled(ConfigLoader.load("production")))
-        assertEquals(StoryFold.ASKS_PER_RUN, StoryFold.asksPerRun(ConfigLoader.load("staging")))
-        assertEquals(emptyList<String>(), StoryFold.toUnfold(ConfigLoader.load("staging")) + StoryFold.toUnfold(ConfigLoader.load("production")))
+    fun bothProfilesFold() {
+        // The owner chose the fold (U-23). Staging ran it first, and production followed on 2026-12-20, once
+        // staging's first folds had been read one by one. Each profile asks the engine's own number of
+        // questions a run, and neither names a fold to take apart.
+        for (profile in listOf("staging", "production")) {
+            val config = ConfigLoader.load(profile)
+            assertTrue(profile, StoryFold.enabled(config))
+            assertEquals(profile, StoryFold.ASKS_PER_RUN, StoryFold.asksPerRun(config))
+            assertEquals(profile, emptyList<String>(), StoryFold.toUnfold(config))
+        }
     }
 
     @Test

@@ -151,6 +151,44 @@ class GoldenMergeTest {
         assertEquals(listOf(MergeSet.MERGE_V3, MergeSet.MERGE_LIVE_V3), GoldenMergeJob.load(ConfigLoader.load("staging")).map { it.name })
     }
 
+    // Both judges compare headlines, and a headline does not say where it is from: that is nearly every wrong merge
+    // read in production. The next merge prompt is to show the outlets, so its sets carry them, and they are fixed
+    // before that prompt is written: the third's pairs and labels, unchanged, with each headline's outlets as the
+    // state files held them on 2026-12-20. Nothing loads them yet.
+    @Test
+    fun theFourthPromptsSetsAreTheThirdsWithEachHeadlinesOutlets() {
+        val expected = mapOf(
+            MergeSet.MERGE_V4 to Triple(MergeSet.MERGE_V3, 599, 38),
+            MergeSet.MERGE_LIVE_V4 to Triple(MergeSet.MERGE_LIVE_V3, 685, 59),
+        )
+        for ((fourth, e) in expected) {
+            val (third, headlines, several) = e
+            val new = MergeSet.bundled(fourth)!!
+            val old = MergeSet.bundled(third)!!
+            assertEquals(fourth, new.name)
+            fun questions(set: MergeSet) = set.cases.associate { it.id to ClusterMerge.inputOf(listOf(it.question)) }
+            assertEquals(questions(old), questions(new))
+            assertEquals(old.cases.map { it.id to it.leadUp }, new.cases.map { it.id to it.leadUp })
+            assertEquals(old.reference, new.reference)
+            assertFalse(new.reviewed)
+            // Every headline says which outlets it stood under: at least one, each a host name, in order, none twice.
+            val raw = Json.parseToJsonElement(MergeSet::class.java.getResourceAsStream("/worldstate/golden/$fourth.json")!!.readBytes().toString(Charsets.UTF_8)).jsonObject
+            val outlets = raw["cases"]!!.jsonArray.flatMap { case ->
+                listOf("a", "b").flatMap { side ->
+                    case.jsonObject[side]!!.jsonObject["headlines"]!!.jsonArray.map { h -> h.jsonObject["outlets"]!!.jsonArray.map { it.jsonPrimitive.content } }
+                }
+            }
+            assertEquals(fourth, headlines, outlets.size)
+            val host = Regex("[a-z0-9-]+(\\.[a-z0-9-]+)+")
+            assertTrue(fourth, outlets.all { it.isNotEmpty() && it == it.distinct().sorted() && it.all(host::matches) })
+            assertEquals(fourth, several, outlets.count { it.size > 1 })
+        }
+        // No prompt reads them yet, so no profile runs them.
+        for (config in listOf(staging("v1"), staging("v2"), staging("v3"), ConfigLoader.load("staging"), ConfigLoader.load("production"))) {
+            assertTrue(GoldenMergeJob.load(config).none { it.name == MergeSet.MERGE_V4 || it.name == MergeSet.MERGE_LIVE_V4 })
+        }
+    }
+
     // The run keeps the side the judge named beside its answer, and counts it against the pairs labelled with one.
     @Test
     fun underTheSecondPromptTheRunKeepsTheSideTheJudgeNamed() {

@@ -59,15 +59,31 @@ class StoryJob(
 ) : Job {
 
     override fun run(context: JobContext): JobResult {
-        if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
         val store = context.store
         val config = context.config
         val now = context.now()
+        // The owner's word first (DEV-29): a join named in `pipeline.story_unjoin` is taken apart before anything
+        // is settled. It asks no model, and the cluster is taken up again in this very run.
+        val unjoined = StoryAttach.toUnjoin(config).count { cluster ->
+            when (val u = StoryAttach.unjoin(store, cluster, now)) {
+                is StoryAttach.Unjoined.Done -> {
+                    context.log("story: cluster $cluster no longer belongs to ${u.story}, which loses ${u.sources.size} of its sources (pipeline.story_unjoin).")
+                    true
+                }
+                is StoryAttach.Unjoined.Refused -> {
+                    context.log("story: cluster $cluster stays where it is: ${u.why}")
+                    false
+                }
+                StoryAttach.Unjoined.NotJoined -> false
+            }
+        }
+        if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
         val passed = waiting(store, config, now)
         val extractor = EntityExtractor.bundled()
         val counts = sortedMapOf("waiting" to passed.size.toLong(), "attached" to 0L, "written" to 0L, "held" to 0L, "unconfirmed" to 0L, "corroboration_holds" to 0L)
         // What the run gave this job, so its record says which limit it ran under (U-18).
         counts["minutes"] = (Duration.between(now, context.deadline).seconds + 30) / 60
+        if (unjoined > 0) counts["unjoined"] = unjoined.toLong()
 
         // U-14: what costs no request does not wait behind the slow work. In production two re-writes and one
         // cluster used the job's twelve minutes while 51 clusters waited, most of them needing no model at all.

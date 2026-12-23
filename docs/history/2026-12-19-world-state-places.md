@@ -168,10 +168,226 @@ Seven runs, every job OK; the state file passes its integrity and foreign-key ch
   notes now read "[removed]", the two and eight refusals of those runs among them), and both files pass their
   integrity check. The writer's model was still refusing in both runs.
 
-## Not done today
+## Two stories of one event are folded into one (U-23, DEV-28, `e28f3db`)
 
-The outlets were not yet written into the merge golden sets. The articles of 12 Dec leave the state on 27 Dec,
-so there is a week for it.
+The owner answered the open question at about 23:00 UTC: **"Fold on the judge's word"**.
+
+**Measured first**, on production's state of 21:27 UTC (119 stories in the seven-day attach window). By the
+articles they rest on, 64 pairs stand at 0.70 or more, and about forty of them are a trade deal and its
+follow-ups. By their own headlines, 17 pairs stand at 0.70 or more:
+
+| Headlines | Sources | The two stories (sources) | Reading |
+|---|---|---|---|
+| 0.97 | 0.96 | "Japan city appeals ruling on overseas same-sex marriage" (2) / "Japanese city appeals ruling recognising…" (2) | one event |
+| 0.94 | 0.89 | the two Cuba sanctions stories (3 / 5) | one event |
+| 0.94 | 0.63 | "India and EU sign landmark free trade agreement covering 99.5% of trade" (41) / "…99.5% of exports" (2) | one event |
+| 0.87 | 0.83 | "Cyberattacks disrupt unemployment systems in over two dozen US states" (40) / "AI-driven cyberattacks hit unemployment systems in 17+ US states" (5) | one event |
+| 0.87 | 0.89 | "India and US sign interim trade agreement targeting $500 billion by 2030" (181) / "India-US interim trade deal signed…" (23) | one event |
+| 0.81 | 0.70 | "Textiles and auto parts seen as top gainers from India-Canada tariff cuts" (43) / "India-Canada tariff cuts lift textile and footwear shares" (2) | the judge's to say |
+| 0.81 | 0.83 | "EU countries agree 22nd Russia sanctions package" (11) / "EU adopts 22nd Russia sanctions package…" (3) | not asked: only the second rests on the act |
+| 0.80 | 0.79 | the two Census stories (21 / 4) | one event |
+| 0.80 | 0.36 | "Four states sue to halt new AI model development until safety proven" (37) / "Four states sue major AI companies over high-risk systems safety" (4) | one event |
+| 0.79 | 0.73 | the two Nigeria grid stories (22 / 2) | one event |
+| 0.77 | 0.71 | "Congress advances bill to track Nvidia AI chips…" (2) / "Nvidia suspends China shipments of AI chips that met US rules" (4) | two events |
+| 0.75 | 0.65 | "AI cyberattacks disrupt state services across more than two dozen states" (7) / the 17+ states story (5) | the judge's to say |
+| 0.73 | 0.80 | "India-US trade deal in final stages, signing may take months" (12) / the signing (181) | a lead-up and its outcome |
+| 0.73 | 0.75 | the state-services story (7) / the unemployment-systems story (40) | the judge's to say |
+| 0.72 | 0.72 | "Iran orders forces to challenge US naval blockade" (3) / "Iran launches operations to break US naval blockade…" (2) | the judge's to say |
+| 0.71 | 0.72 | the "final stages" story (12) / "India-US interim trade deal signed…" (23) | not asked: one names the other as what it follows from |
+| 0.71 | 0.74 | "India, US may announce substantial completion of trade deal at G20" (17) / the "final stages" story (12) | two lead-ups of one deal |
+
+So the headline is the measure, and fifteen pairs are asked. Staging's state gives eight, three stories headed
+"US population growth slows to record low" among them (headlines 1.00 and 0.93, sources 0.67 to 0.85).
+
+**What was built** is DEV-28 in `docs/world-state/DECISIONS.md`: migration V13 (`story_fold`, `story_apart`),
+`StoryFold`, and the `fold` job after the story job. In short: the attach judge is asked its own question about
+each pair, the closest headlines first, six a run; on "same" the story with fewer sources is folded into the one
+with more, which takes its sources and its clusters; the folded story is kept whole and read nowhere; a fold is
+taken apart by naming the folded story in `pipeline.story_unfold`. Staging has the switch; production does not
+yet.
+
+**One thing differs from what the owner was told:** the fuller story stands, not the earlier one. In three of
+the fifteen pairs the earlier story is the smaller.
+
+**Checked:** 445 tests (19 new), 39 rule breaks each seen to fail, and the job run on copies of both real
+state files behind a made-up judge that says "same" to everything: 13 folds in three runs on production's (216
+seconds for six questions at the 36 seconds a real one takes) and 6 on staging's. Integrity and foreign keys
+sound, no folded story's source missing from its survivor, no cluster left pointing at a folded story, no
+Unconfirmed mark changed, no re-write newly due. Then every fold was taken apart, the last first: stories,
+story sources (1,838 and 935 rows) and clusters (6,954 and 5,580) were row for row as before.
+
+**On the phone**, two of production's fifteen pairs are among the 36 stories of the last 72 hours: the Cuba
+sanctions and the Census figures. The Nigeria grid and the unemployment pairs are older than that already.
+
+**Found on the way, not changed:** "Four states sue major AI companies over high-risk systems safety" rests on
+four articles headed "Trump willing to export more AI chips to China, Beijing state media reports" and "The
+Latest: Beijing says Trump told Xi…". The page the writer read was a live page that carried several items, and
+the story is about another item than the page's headline. Every check passed, because the text was there. A
+story's sources then do not head its event, which is how this pair came to stand at 0.36 by its sources.
+
+**Staging's first run with it (00:01 to 00:40 UTC on 20 Dec, `e28f3db`).** Migration V13 applied, every job OK.
+The fold job found seven pairs, not the eight of the evening before: "Canada and India conclude trade
+negotiations" had left the seven-day window, and the story job of that run had written "India signs trade deals
+with US, Canada and EU". It asked five questions in 45 seconds (the judge answered each at once, 600 to 1,050
+tokens):
+
+| Headlines | Sources | Folded (sources) | Into (sources after) | The judge |
+|---|---|---|---|---|
+| 1.00 | 0.67 | "US population growth slows to record low" (3) | "US population growth slows to record low" (31) | same |
+| 0.95 | 0.58 | "India signs trade deals with US, Canada and EU" (2), written at 00:30 in that run | "India signs three trade deals with EU, US, Canada" (12) | same |
+| 0.93 | 0.86 | "US population growth slows to record low, census shows" (6) | the same survivor (31) | same |
+| 0.75 | 0.84 | "Canada and India reach trade deal" (2) | "Canada and India conclude CEPA negotiations, agree tariff cuts" (8) | same |
+| 0.72 | 0.72 | "India signs three trade deals with EU, US, Canada" | "India and EU sign free trade agreement covering $27 trillion market" | different: "the story only covers an India-EU free trade agreement" |
+
+All five answers are right by the headlines. The two pairs left over were between stories that had just been
+folded. No Unconfirmed mark changed; the folded stories' rows and own sources are as they were; their clusters
+belong to the survivors; and the published stories hold "US population growth slows to record low" once, with 31
+sources, where there were three. The second telling of the three deals was folded nine minutes after it was
+written and never published.
+
+**Not tested on staging:** the pair that most needed a "different", "Canada and India conclude trade
+negotiations" (151 sources) beside "India and US conclude bilateral trade agreement negotiations" (184), was not
+asked, because the first had left the window. Production holds no pair of two large stories.
+
+**Production's switch (`337f46d`, 00:47 UTC on 20 Dec).** `production.json` sets `story_fold`; the engine is
+unchanged. Three rule breaks each seen to fail, and the job on a copy of production's newest state (saved 23:49
+UTC) under its own profile: the same 15 pairs, 13 folds over three runs behind the made-up judge, everything
+sound, and all taken apart again row for row. Production's run of 00:45 UTC had started two minutes before the
+push, so its first questions go out at the run after, about 02:15 UTC.
+
+**Production's first folds (its run of 01:15 UTC on 20 Dec, read at 02:10).** GitHub's own schedule started that
+run an hour before the chain would have, so it was the first with the switch. The fold job found the 15 pairs
+and asked six in 52 seconds:
+
+| Headlines | Folded (sources) | Into (sources after) | The judge |
+|---|---|---|---|
+| 0.97 | "Japanese city appeals ruling recognising overseas same-sex marriage" (2) | "Japan city appeals ruling on overseas same-sex marriage" (4) | same: both are Amagasaki's appeal |
+| 0.94 | "US expands sanctions on Cuban financial, manufacturing, energy entities" (3) | "US imposes new sanctions on Cuban…" (8) | same |
+| 0.94 | "India and EU sign free trade agreement covering 99.5% of exports" (2) | "India and EU sign landmark free trade agreement covering 99.5% of trade" | no answer: the provider answered 502 twice |
+| 0.87 | "AI-driven cyberattacks hit unemployment systems in 17+ US states" (5) | "Cyberattacks disrupt unemployment systems in over two dozen US states" (45) | same |
+| 0.87 | "India-US interim trade deal signed, $500 billion target set for 2030" (23) | "India and US sign interim trade agreement targeting $500 billion by 2030" (204) | same |
+| 0.81 | "India-Canada tariff cuts lift textile and footwear shares" (2) | "Textiles and auto parts seen as top gainers from India-Canada tariff cuts" | different: named shares that rose, beside an analysis of who stands to gain |
+
+The four folds are right and the "different" is a fair reading. The question that got no answer settled
+nothing and did not hold up the three behind it, which is what that rule is for; the model behind the judge is
+still refusing every request. No Unconfirmed mark changed, the four folded rows are as they were, and the
+published stories hold none of them: of the four, the Cuba sanctions are on the phone's 72 hours and now show
+once. Nine pairs wait for the next runs, the two Census stories among them (a tenth held a story that has
+since been folded).
+
+**Production's other nine pairs (its runs of 02:37 and 03:43 UTC on 20 Dec, read at 08:30).**
+
+| Headlines | Folded (sources) | Into (sources after) | The judge |
+|---|---|---|---|
+| 0.94 | "India and EU sign free trade agreement covering 99.5% of exports" (2) | "India and EU sign landmark free trade agreement covering 99.5% of trade" (43) | same (unanswered the run before) |
+| 0.80 | "US net migration turns negative for first time in decades, Census says" (4) | "US population growth slows to 0.15% as net migration turns negative" (25) | same |
+| 0.80 | "Four states sue major AI companies over high-risk systems safety" (4) | "Four states sue to halt new AI model development until safety proven" (41) | same: "the cluster's first title describes the same lawsuit…, while the other cluster titles concern a separate Trump-China AI chip export report" |
+| 0.79 | "Nigeria national grid collapses, generation drops to zero" (2) | "Nigeria nationwide blackout after national grid collapses" (24) | same |
+| 0.77 | "Congress advances bill to track Nvidia AI chips and prevent diversion to China" | "Nvidia suspends China shipments of AI chips that met US rules" | different: other actors, other act |
+| 0.73 | "India-US trade deal in final stages, signing may take months" | "India and US sign interim trade agreement targeting $500 billion by 2030" | different: awaiting signing, against signed |
+| 0.73 | "AI cyberattacks disrupt state services across more than two dozen states" (7) | "Cyberattacks disrupt unemployment systems in over two dozen US states" (52) | same |
+| 0.72 | "Iran launches operations to break US naval blockade in Strait of Hormuz" (2) | "Iran orders forces to challenge US naval blockade" (5) | same |
+| 0.71 | "India-US trade deal in final stages, signing may take months" | "India, US may announce substantial completion of trade deal at G20" | different: two statements on two occasions |
+
+The fifteen pairs are settled: ten folds, four kept apart, and one that fell away when its story was folded.
+Where the headlines left doubt the stories' own summaries were read. The two Iran stories report the same
+statement by the same official (the General Staff's first order to break the blockade), one under an outlet's
+headline that calls it "launch operations". The state-services story opens with the attacks on 17 states'
+unemployment systems. So all ten are one event told twice. The judge keeps a lead-up and its outcome apart as
+stories, and both stay. In the "Four states" fold it leaned on the folded story's own headline, which is why
+that headline is shown to it first. Since 04:50 UTC four runs have found no pair. 18 requests in all, 14
+answered. The published stories hold none of the ten; 114 of 124 stories stand.
+
+## The split check after three days of merging (20 Dec, U-11 point 6)
+
+`tools/worldstate/split_check.py` on production's state of 07:57 UTC on 20 Dec (6,941 clusters), with the seed
+and the three neighbours of the first check. Read by headlines, **12 of 100** sampled clusters are a fragment of
+an event another cluster reports, four of them close calls. Before merging it was 41 of 100, about ten close
+(staging's state of 16 Dec).
+
+- **By age.** 65 of the sample were first seen before 17 Dec, when production began merging, and 11 of the 12
+  fragments are among those: most were out of the 72-hour window by then, and two have a story, which never
+  merges. Of the 35 first seen since, **one** is a fragment, and the judge had been asked about it and said
+  "different" (a bank's data breach beside a report of two banks' breaches).
+- **Without reading.** A neighbour at 0.82 or more: 6 of 100 (6 before); at 0.75: 15 (20); at 0.55: 72 (68).
+  These bounds barely move, because most close neighbours are another thing of the same kind (data centre
+  disputes in other towns, other provinces' inflation, another state's bird flu at 0.87), which is right to
+  keep apart.
+- **What is left is mostly the judge's caution.** Canada's warning on cyberattacks stands in two clusters (19
+  and 43 articles): asked on 19 Dec, the judge said the headlines "span different dates and describe different
+  claims". The Houthi drone attack on Riyadh and the two reports of one economist's remarks were kept apart the
+  same way.
+- **What it means.** For news that has arrived since merging runs, about one cluster in 35 still splits an
+  event, where four in ten did. The 35 are a small sample, and the week of 16 Dec, with one trade deal filling
+  the stream, was high for an ordinary week.
+
+**Production's night besides** (21:27 UTC on 19 Dec to 07:57 on 20 Dec): 11 runs, 65 jobs OK and 36 skipped, none
+failed; 99 of the day's 600 requests. Two stories written, both by the fast model and both Unconfirmed: the
+writer's own model has refused every request since 17:21 UTC on 19 Dec (its last answer was at 11:46). As the
+writer the fast model gave three drafts that passed, two the checks refused and five cut off at the 16,000
+cap. "Ebola cases rise to 13,423 with 6,714 deaths, Africa CDC says" is a later count of the outbreak that a
+story of 14 Dec reported at 13,037; they are two stories, since nothing re-writes a story for a later figure
+(PIP-07's wider re-write, the owner's to settle). Two clusters joined a story (first written here as three; one had only gained articles): one on the Somali refugees
+ruling, and one of an ambassador's remarks on the India–US deal, which joined the deal's story. Of the ten
+newest merges one is wrong, as its outlets show: holiday weather in Maine with Southern California's.
+
+## Done the next evening: the outlets are in the merge sets (`a8974b1`, 20 Dec)
+
+`merge-v4` and `merge-live-v4` are the third sets with their pairs, labels and lead-up sides unchanged, and under
+each headline the outlets it stood under, as production's and staging's state files held them on 20 Dec: 599 of
+599 headlines found by title and minute (38 under several outlets) and 685 of 685 (59). All outlets of a
+headline are listed, in order. They are fixed before any prompt is written. Nothing reads them yet: no prompt, no
+profile. The labels were made from headlines alone, and a pair that reads differently once its outlets are
+seen still changes only through two blind labelers and the owner's word. 446 tests (one new), four rule breaks
+each seen to fail. Next is the prompt that shows the outlets, on staging first.
+
+**Production on 20 Dec, 07:57 to 20:16 UTC:** 12 runs, no failed job, 247 of 600 requests. The fold job found no
+pair in any run. Three stories, all by the fast model ("Afghan central bank lifts customer banking
+restrictions", "Iran orders one-day government shutdown to save energy", "Russia and Ukraine Agree to Holiday
+Ceasefires and Prisoner Swap", which is a later act than the Christmas pause Russia announced on 14 Dec). The
+writer's own model refused nine more requests and has answered nothing since 11:46 UTC on 19 Dec. Three
+clusters joined a story, none to a different event. Joins are now read by comparing two copies of the state,
+which agrees with the story job's own count; the morning's reading had counted clusters that were only
+touched. One older join, of 19 Dec, is doubtful: a minister's remarks on India's three trade deals under the
+story of who gains from the India–Canada tariff cuts.
+
+## 21 to 23 Dec: the attach judge's first wrong join, and two days unread
+
+The check-in of 21 Dec read the night and was cut off before it wrote anything down; the session came back on
+23 Dec at 16:05 UTC. No check-in ran in between. This section is both readings.
+
+**The wrong join (21 Dec, 02:40 UTC).** The attach judge was asked about a cluster of two reports on the US
+naval blockade of Iran, at 0.63 to the story "Iran orders forces to challenge US naval blockade" of 15 Dec, and
+called them one event. They are the same standoff and another event: one report is Iran demanding the
+blockade's end, the other that the blockade lets 122 ships pass for humanitarian aid. The gate had called the
+first a lead-up on 19 Dec, so only the second became a source of the story. It is a Tier 1 outlet's article,
+and one Tier 1 source is what §9.4 asks for, so the story went from Unconfirmed to confirmed on a report that
+does not carry its act. About 165 joins have been read since 17 Dec, and this is the first to a different
+event. Nothing takes a join apart; that tool has been owed since the first wrong merge.
+
+**Merges that night.** Two of the five newest were wrong. 198 reports of the Pope welcoming the holiday
+ceasefire were merged with one report of the prisoner exchange, and the gate then turned the merged cluster
+down; the exchange has its story from another cluster. And a Bermuda paper's piece on insurers was merged with
+a Minnesota paper's on two state health exchanges, which the outlets show at once.
+
+**Production, 08:21 UTC on 21 Dec to 14:48 on 23 Dec.** 42 runs, no failed job, 292, 357 and 209 requests on
+the three days. The writer's own model answers again since about 03:00 UTC on 22 Dec; it had refused every
+request for some 58 hours. 28 stories were written, 156 in all, of which 144 stand. In that time the usual
+model passed 17 of 92 drafts. The fast model, while it stood in, passed 12 of 19, and over the whole outage 19
+of 48 with 16 cut off at the cap: where its answer is not cut off it passes more often than the usual model
+does.
+
+**The fold** was asked three times in 42 runs, and all three answers read right. "Hornsea 3 offshore wind farm
+starts generating electricity" was folded into the story of 18 Dec five minutes after it was written, so it was
+never published twice. The measles story of 9,210 cases (21 sources) was folded into "US Measles Cases Pass
+9,000 as Deaths Reach 22" (62 sources), written minutes before from the same CDC count. "India finalizes three
+major trade deals with Canada, US, EU" was kept apart from "India announces trade deals with US, Canada, EU and
+Czech Republic after Modi tour". Twelve folds so far, none wrong.
+
+**Joins.** 14 in the two days, by comparing two copies of the state, which is also the story job's own count.
+None is to a different event. One joined cluster of 62 is itself a lump: reports of the chip export bill with
+reports of chips stolen in Taiwan, which is the merge judge's doing; the join to the story of the bill is
+right. No story's mark changed from Unconfirmed to confirmed.
 
 ## The judges and the outlets: step one
 
@@ -186,11 +402,13 @@ stand under several outlets at once (syndicated copies). The articles of 12 Dec 
 
 - "certain" where it means "some" (ten refusals now, all of that sense). Nothing is changed.
 - Two blind labelers for a 60-cluster test set on the local-acts rule (U-21).
-- How one story is folded into another.
+- Settled the same evening (U-23): duplicate stories are folded on the judge's word. Staging's first folds were read and
+  production has the switch since 00:47 UTC on 20 Dec.
+- A story written from a live page about another item than the page's headline (see the fold's section).
 - Settled the same evening (U-22): the six snapshots that hold the account's id are left to expire. The last ages out on
   2 Jan 2027.
 
 ## Numbers
 
-- Engine tests: 426. Rule breaks seen to fail on 19 Dec: 7 (the place table), 4 (the crawl and the headline), 3 (DEV-27) and 5
-  (the account's id; a sixth did not fail and is not counted).
+- Engine tests: 445. Rule breaks seen to fail on 19 Dec: 7 (the place table), 4 (the crawl and the headline), 3 (DEV-27), 5
+  (the account's id; a sixth did not fail and is not counted) and 39 (the fold).
