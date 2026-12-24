@@ -23,6 +23,8 @@
   "_pipeline": "Phase 1's ingestion and clustering settings, laid over B.3's pipeline section key by key. B.3 leaves the query sets and wire patterns as placeholders; these are the owner's first versions, to be tuned from the cluster spot-check. A list here replaces B.3's list whole, which is why tracking_params repeats B.3's five.",
   "pipeline": {
     "_gate": "The gate (§9.5, §14.3) judges clusters in batches, because the free models' daily allowance cannot carry one request per cluster (DEV-08). A cluster waits gate_settle_minutes after it is first seen; each request carries up to gate_clusters_per_request clusters, and a run sends at most gate_requests_per_run, newest clusters first, inside the day's model ceiling.",
+    "_gate_pass_band": "U-28 (the owner, 2026-12-24: \"3 to 15%\"): the band the gate's pass rate is judged against, in place of the specification's 5 to 20% (§9.5, B.3). Under the owner's rules (U-10 to U-12) the gate passed 4.3 to 8.3% of a day's clusters on 17 to 23 Dec, and 5 to 20% put two of those seven days outside. Three whole days outside the band are an alert (§12.8).",
+    "gate_pass_band": [0.03, 0.15],
     "gate_settle_minutes": 60,
     "gate_clusters_per_request": 10,
     "gate_requests_per_run": 12,

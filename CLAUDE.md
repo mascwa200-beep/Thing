@@ -471,10 +471,11 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
     - Still the owner's to settle: "certain" as "some"; how
-      many pairs the merge judge is asked a run; a golden set for the attach judge (165 joins read); whether new stories go before re-writes.
+      many pairs the merge judge is asked a run; a golden set for the attach judge; whether new stories go before re-writes.
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change
       a row in the tests' index (`RequirementsTest`), then run `tools/worldstate/render_audit.py`.
       **U-26: in its row's order (DECISIONS.md), step by step; the two approved labelers run last.**
+      **U-28:** the band is 3–15%; no held draft is kept or shown; **other languages are built now (A11)**.
       Spot-check: `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
 ## Open items
@@ -522,8 +523,6 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   (U-23, DEV-28); the join window (DEV-29, DEV-30); merge prompt v4 (DEV-31); the request limit (DEV-32). Detail in `docs/history/2026-12-19-world-state-places.md`.
 - **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), gates v5 and v6 as candidates
   (U-21, DEV-25, DEV-26), the reading fixes in the story checks and the guard on re-writes. Detail in `docs/history/2026-12-18-world-state-u20.md`.
-- **2026-12-17** — World State U-13 to U-20: the re-write when the act arrives (DEV-19), the lead-up guard
-  (DEV-20), production merges, gate v4, story prompt v3 and the second merge prompt (DEV-22). Detail in `docs/history/2026-12-17-world-state-u13.md`.
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
 - **Merged to `main` before that** (all in the archive): keyboard K1–K5 (#481); the Android takeover
   (#479, #480); the console as Home and lock screen (#477, #478); the widget calendar (#476); the star map

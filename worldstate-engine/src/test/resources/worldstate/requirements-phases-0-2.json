@@ -757,8 +757,8 @@
    "phase": "2",
    "level": "EDGE",
    "requirement": "Non-English first report: use GDELT translation; English summary crediting original outlet.",
-   "status": "OWNER",
-   "note": "O-04 puts \"sources in any language GDELT translates\" in Phase 2. Only GDELT's English file is read (B4).",
+   "status": "OPEN",
+   "note": "O-04 puts \"sources in any language GDELT translates\" in Phase 2, and the owner said to build it now (U-28). Only GDELT's English file is read (A11).",
    "tests": [
     "IngestTest.theFileListNamesTheNewestEnglishFile"
    ]
@@ -808,7 +808,7 @@
    "level": "MUST",
    "requirement": "Article text is deleted within 72 hours.",
    "status": "DONE",
-   "note": "Stricter than asked: the engine never stores article text, only its word count and hash. What a model's provider keeps of the text it is sent depends on the account's setting, which is the owner's (B7).",
+   "note": "Stricter than asked: the engine never stores article text, only its word count and hash. What a model's provider keeps of the text it is sent depends on the account's setting, which the owner leaves as it is (U-28, F-05).",
    "tests": [
     "FetchTest.anArticleIsReadFromItsMainTextAndItsTextIsNeverKeptBeyondTheResult",
     "FetchTest.onlyTheOutcomeWordsAndHashOfAFetchAreKept"
@@ -961,12 +961,13 @@
    "level": "MUST",
    "requirement": "Gate pass rate charted; alert outside 5-20% for 3 consecutive days",
    "status": "PARTLY",
-   "note": "Each run says whether the day's pass rate is in the band, and says ALERT after three whole days outside it. The manifest carries fourteen days of the rate and the count of days outside. The console does not draw the chart yet (A3). The band itself, 5 to 20%, does not fit the owner's gate and is the owner's to set (B5).",
+   "note": "U-28: the band is the owner's, 3 to 15%. Each run says whether the day's pass rate is in it, and says ALERT after three whole days outside it; the manifest carries fourteen days of the rate. The console's chart and alert line are written and wait for the app's build (A3).",
    "tests": [
     "GateTest.thePassRateIsJudgedAgainstTheBand",
     "GateTest.theRunsGateLineSaysHowManyPassedAndWhetherTheRateIsInTheBand",
     "GateTest.thePassRateIsCountedByDayForTheConsolesChart",
-    "GateTest.threeWholeDaysOutsideTheBandAreAnAlert"
+    "GateTest.threeWholeDaysOutsideTheBandAreAnAlert",
+    "GateTest.theBandThePassRateIsJudgedAgainstIsTheOwners"
    ]
   },
   {
@@ -1131,7 +1132,7 @@
    "level": "MUST",
    "requirement": "Held stories shown in owner console with failure reasons, sources and draft",
    "status": "PARTLY",
-   "note": "The console lists each held story with its reasons. The manifest now carries its sources too (outlet, tier, headline, link), which the console does not show yet, and no draft is kept: whether a refused draft may stand in a public file is the owner's to say (A10).",
+   "note": "U-28: by the owner's word no refused draft is kept or shown, because the console reads public files. The console lists each held story with its reasons; its sources (outlet, tier, headline, link) are in the manifest and wait for the app's build (A10).",
    "tests": [
     "StoryPayloadTest.thePipelineSummaryIsTheConsolesView",
     "StoryPayloadTest.aHeldClustersReportsAreListedTheStrongestFirstAndAtMostSix"
@@ -1372,13 +1373,13 @@
   },
   {
    "step": "2",
-   "what": "Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources and draft (A10), with one app build for A3 and A10.",
-   "state": "A4 done. A5 built and in force on staging; production's move is B9. A3 and A10: the engine's half done, the app's half in one build."
+   "what": "Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources (A10), with one app build for A3 and A10; and, since U-28, sources in other languages (A11).",
+   "state": "A4 done. A5 built and in force on staging; production's move is B9. A3 and A10 built, their app build pending. A11 open."
   },
   {
    "step": "3",
    "what": "Phase 2's questions for the owner: the pass band (B5), other languages (B4), the account's privacy setting (B7), production's move to the fourth story prompt (B9).",
-   "state": "Open"
+   "state": "The band (B5) and the privacy setting (B7) are settled, and other languages (B4) answered \"Build it now\" (U-28). Open: production's move to the fourth story prompt (B9), which waits for staging's runs."
   },
   {
    "step": "4",
@@ -1408,7 +1409,7 @@
    "key": "A3",
    "rows": "PIP-11",
    "what": "The pass rate by day in the manifest, an alert after three days outside the band, and the chart in the console.",
-   "state": "Open: the engine's half is done (24 Dec); the console's chart and alert go into one app build with A10."
+   "state": "Open: built on both sides; the app's half waits for its build to pass."
   },
   {
    "key": "A4",
@@ -1450,7 +1451,13 @@
    "key": "A10",
    "rows": "PIP-34",
    "what": "The sources and the draft of each held story in the console.",
-   "state": "Open: the manifest carries the sources (24 Dec); the console shows them in one app build with A3. Whether the draft is shown is the owner's to say."
+   "state": "Open: built on both sides, without a draft (U-28); the app's half waits for its build to pass."
+  },
+  {
+   "key": "A11",
+   "rows": "EC-29",
+   "what": "Sources in other languages, built now on the owner's word (U-28): read GDELT's translated feed, put the headlines into English at US$0, and test the gate and the merge judge again on them.",
+   "state": "Open"
   }
  ],
  "owner": [
@@ -1476,13 +1483,13 @@
    "key": "B4",
    "rows": "EC-29",
    "what": "O-04 put sources in other languages in Phase 2. GDELT's translated feed is not read. Whether to build it now, and how the headlines get into English at US$0, is the owner's call.",
-   "state": "Open"
+   "state": "**Answered 24 Dec** (U-28): \"Build it now\". It is the engineer's now (A11)."
   },
   {
    "key": "B5",
    "rows": "PIP-11",
    "what": "The pass band. The specification's 5 to 20% does not fit the owner's gate: on 17 to 23 Dec it passed 4.3 to 8.3% of a day's clusters, and two of the seven days fell under 5%.",
-   "state": "Open"
+   "state": "**Settled 24 Dec** (U-28): \"3 to 15%\"."
   },
   {
    "key": "B6",
@@ -1494,7 +1501,7 @@
    "key": "B7",
    "rows": "ETH-16, PIP-17",
    "what": "The OpenRouter account's privacy setting for free models: whether requests may go to providers that train on what they are sent. The engine keeps no article text, but it sends the writer the text of up to three public articles (F-05).",
-   "state": "Open"
+   "state": "**Settled 24 Dec** (U-28): \"Leave it as it is\"."
   },
   {
    "key": "B8",

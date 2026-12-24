@@ -109,7 +109,7 @@ class StoryPayloadTest {
             val p = StoryPayload.pipeline(store, config, now)
             assertEquals(listOf(50L, 5L), listOf(p.gate.verdicts, p.gate.passed))
             assertEquals(true, p.gate.inBand)
-            assertEquals(listOf(0.05, 0.2), p.gate.band)
+            assertEquals(listOf(0.03, 0.15), p.gate.band)
             assertEquals(3L, p.models.requestsToday)
             assertEquals(400, p.models.ceiling)
             assertEquals(2L, p.reviewOpen)

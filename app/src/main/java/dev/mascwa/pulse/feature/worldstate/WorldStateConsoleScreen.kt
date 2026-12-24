@@ -266,6 +266,13 @@ private fun GateChart(p: ConsoleManifest.Pipeline) {
     }
 }
 
+/**
+ * One held story in the review queue (PIP-34): why it is held, and its sources.
+ *
+ * The draft the checks refused is not shown, and the engine keeps none. Everything this console reads is a public
+ * file, and a refused draft is text that failed the fact checks; the owner chose reasons and sources only
+ * (World State DECISIONS.md, U-28).
+ */
 @Composable
 private fun ReviewRow(r: ConsoleManifest.Review, onOpen: (title: String, url: String) -> Unit) {
     val c = Pulse.colors

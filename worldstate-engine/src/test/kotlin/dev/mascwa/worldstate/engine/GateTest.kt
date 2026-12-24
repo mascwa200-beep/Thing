@@ -269,7 +269,7 @@ class GateTest {
             store.verdict("c8", 3, passed = true, at = now)                    // read again, and the act had happened
             assertEquals(62L, store.long("SELECT COUNT(*) FROM gate_verdict"))
             assertEquals(
-                "gate: 60 clusters judged under prompt.gate.v3 in the last 24 hours, 7 passed (12%), inside the 5–20% band. " +
+                "gate: 60 clusters judged under prompt.gate.v3 in the last 24 hours, 7 passed (12%), inside the 3–15% band. " +
                     "Rejected as not yet, and read again as they grow: 8.",
                 GateJob.summary(store, config(), now),
             )
@@ -280,19 +280,19 @@ class GateTest {
             store.execute("DELETE FROM gate_verdict WHERE at = ?", now)
             store.execute("UPDATE gate_verdict SET prompt = 'prompt.gate.v2'")
             assertEquals(
-                "gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 6 passed (10%), inside the 5–20% band.",
+                "gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 6 passed (10%), inside the 3–15% band.",
                 GateJob.summary(store, definition("u10"), now),
             )
             store.execute("UPDATE gate_verdict SET passed = 1")
             assertEquals(
-                "gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 60 passed (100%), OUTSIDE the 5–20% band, so the gate prompt needs a review (§9.5).",
+                "gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 60 passed (100%), OUTSIDE the 3–15% band, so the gate prompt needs a review (§9.5).",
                 GateJob.summary(store, definition("u10"), now),
             )
             // Production, on specification 1.0's prompt, says nothing of "not yet" either, even over rows that carry marks.
             store.execute("UPDATE gate_verdict SET prompt = 'prompt.gate.v1'")
             assertTrue(store.long("SELECT COUNT(*) FROM gate_not_yet") > 0)
             assertEquals(
-                "gate: 60 verdicts under prompt.gate.v1 in the last 24 hours, 60 passed (100%), OUTSIDE the 5–20% band, so the gate prompt needs a review (§9.5).",
+                "gate: 60 verdicts under prompt.gate.v1 in the last 24 hours, 60 passed (100%), OUTSIDE the 3–15% band, so the gate prompt needs a review (§9.5).",
                 GateJob.summary(store, definition("spec-1.0"), now),
             )
         }
@@ -326,6 +326,17 @@ class GateTest {
             for (i in 1..10) { store.cluster("c$i", firstMinutesAgo = 200); store.verdict("c$i", 1, passed = true) }
             assertNull(GateJob.passRate(store, config(), now).third)
         }
+    }
+
+    // U-28: the band is the owner's, 3 to 15%, in both profiles. The specification's 5 to 20% stays in default.json,
+    // as Appendix B.3 has it. The days measured on production's state on 24 Dec (4.3 to 8.3%) are inside it.
+    @Test
+    fun theBandThePassRateIsJudgedAgainstIsTheOwners() {
+        for (env in listOf("staging", "production")) assertEquals(env, 0.03..0.15, GateJob.band(ConfigLoader.load(env)))
+        val band = GateJob.band(ConfigLoader.load("production"))!!
+        assertEquals(listOf(true, true, true, true, false, false), listOf(0.043, 0.083, 0.03, 0.15, 0.029, 0.151).map { it in band })
+        val default = Json.parseToJsonElement(ConfigLoader.resource("default.json")!!).jsonObject
+        assertEquals("[0.05,0.2]", (default["pipeline"] as JsonObject)["gate_pass_band"].toString())
     }
 
     // PIP-11: the pass rate by UTC day, for the console's chart. A day is counted as the last 24 hours are: the
@@ -401,12 +412,12 @@ class GateTest {
             }
         }
         migratedStore().use { store ->
-            store.day(3, 2); store.day(2, 1); store.day(1, 3); store.day(0, 10)
+            store.day(3, 2); store.day(2, 1); store.day(1, 20); store.day(0, 10)
             val line = GateJob.summary(store, config(), now)
-            assertTrue(line, line.contains("ALERT: the rate was outside the 5–20% band on each of the last 3 whole days, so the gate prompt needs a review (§12.8)."))
+            assertTrue(line, line.contains("ALERT: the rate was outside the 3–15% band on each of the last 3 whole days, so the gate prompt needs a review (§12.8)."))
         }
         migratedStore().use { store ->
-            store.day(3, 10); store.day(2, 1); store.day(1, 3); store.day(0, 10)
+            store.day(3, 10); store.day(2, 1); store.day(1, 20); store.day(0, 10)
             assertTrue("two days are no alert", !GateJob.summary(store, config(), now).contains("ALERT"))
         }
     }
