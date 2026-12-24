@@ -137,7 +137,6 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
     fails at "The star catalogue" (2026-11-29 into December).
   - ⚠️ That step runs **before** "Run unit tests", because `SkyCatalogBundleTest` reads the asset. So
     when it fails CI compiles nothing, and the local gates are the only compile check.
-  - Open option: copy `stars.skycat` out of the published Star Map APK (stored uncompressed).
 - **Public repo.** Standard GitHub-hosted Actions minutes are free.
 - **Native code.** `liblcarsnative.so` holds whisper.cpp `v1.9.2` + llama.cpp `b10276`, a **matched
   ggml pair**: pick pins by diffing the two `ggml/include` directories. It also holds quickjs-ng
@@ -261,7 +260,7 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
   assertion. Guessing has been wrong about 25 times.
 - **Measure before deciding,** with a live probe, a run over the real corpus, or `javap` on the
   published artifact. Recalled API details have been wrong repeatedly. A number given to the owner to
-  decide by is computed from the data first (one was not, 2026-12-17, and it was wrong).
+  decide by is computed from the data first (one was not, 12-17).
 - **A dry run's fake network takes the time the real one takes.** One that answered at once hid what a time
   limit does (the story job, 2026-12-17).
 
@@ -470,7 +469,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       kept on `claude/world-state-wip`, where no workflow runs.
     - Still the owner's to settle: "certain" as "some"; the pass band; how
       many pairs the merge judge is asked a run; a golden set for the attach judge (about 165 joins read; no wrong one was its own); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
-    - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`.
+    - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change
+      a row in the tests' index (`RequirementsTest`), then run `tools/worldstate/render_audit.py`.
       The stories' spot-check is
       `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
