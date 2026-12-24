@@ -165,3 +165,13 @@ they stood first again. Now such a pair is asked alone, and one the judge cannot
   first request cut off in one run of eleven, and called production's a one-off. Staging's queue is not
   production's: production had just had 2,445 old questions put back at the head of its queue.
 - **What decides is the thing itself.** The token counts of the two requests were in the state file all along.
+
+## The first story tried from another language (14:57 UTC)
+
+A Hungarian report passed the gate alone: four tankers hitting mines in the Strait of Hormuz. The writer was given
+its page and wrote plain English, and the checks refused the draft for "four", "three", "two", "eleven", "Basra",
+"Hormuz" and "American". All seven were true. The page says "négy tanker", "Bászra" and "Hormuzi-szoros".
+
+**A check that reads letters cannot check a translation.** Twelve real pages had shown that digits and places
+come through; they could not show what a draft would be refused for, because no draft had been written from
+them. The slice was verified on what it reads, and not on what a writer does with it.
