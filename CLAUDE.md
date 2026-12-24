@@ -132,12 +132,10 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
     workflows.
   - The **star catalogue** (Gaia DR3, G<15, 36.9M stars) is built by `.github/actions/star-catalogue`,
     which takes 65–100 min cold.
-  - ⚠️ Since 2026-11-29 the Gaia TAP service has been **down for DR4 preparation**. It answers HTML,
-    which the builder reads as 0 stars, and the cache has expired. So **every LCARS and Star Map build
-    fails at "The star catalogue"**.
+  - ⚠️ The Gaia TAP service was **down from 2026-11-29** (DR4 preparation): it answered HTML, which the
+    builder reads as 0 stars, and builds failed at "The star catalogue". It answers again (12-24).
   - ⚠️ That step runs **before** "Run unit tests", because `SkyCatalogBundleTest` reads the asset. So
-    during the outage CI compiles nothing, and the local gates are the only compile check.
-  - When Gaia returns, dispatch `sky-catalogue.yml` on `main`, or re-run a failed build.
+    when it fails CI compiles nothing, and the local gates are the only compile check.
   - An open option is a fallback that copies `stars.skycat` out of the published Star Map APK, where it
     is stored uncompressed.
 - **Public repo.** Standard GitHub-hosted Actions minutes are free.
@@ -297,6 +295,8 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
 - A `SimpleDateFormat` held as a field is not thread-safe; use `java.time`.
 - A `suspend` function runs on its caller's dispatcher, so decode on IO.
 - A refused `CallStyle` notice is no notice at all.
+- A write launched in `lifecycleScope` from `onStop` dies with the Activity: use `app.appScope`
+  (`OnStopWritesOutliveTheScreenTest`).
 
 **Tooling**
 - `pgrep -f` matches its own shell.
@@ -512,6 +512,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
+- **2026-12-24** — LCARS: the saves at `onStop` outlive the screen (the build after #2262). Detail in
+  `docs/history/2026-12-24-on-stop-writes.md`.
 - **2026-12-19** — World State: a place is one name when a cluster looks for its story; F-04; the story fold
   (U-23, DEV-28); the join window (DEV-29, DEV-30); merge prompt v4 (DEV-31); the request limit (DEV-32). Detail in `docs/history/2026-12-19-world-state-places.md`.
 - **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), gates v5 and v6 as candidates
@@ -525,11 +527,6 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   `docs/history/2026-12-15-world-state-phase-1.md`.
 - **2026-11-30** — World State Phase 0: `docs/history/2026-11-30-world-state-phase-0.md`.
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
-- **Merged to `main` before that** (all in the archive):
-  - keyboard K1–K5 (#481);
-  - the Android takeover, waves 1–3 (#479, #480);
-  - the console as default Home and lock screen (#477, #478);
-  - the widget calendar and its screenshot fixes (#476);
-  - the Stellarium-accuracy star map, S1–S7 (#474, #475);
-  - and, earlier: Sensorium, TROVE, nutrition, the long watch, the interrogator, Theater, LCARS
-    identity, MAPS & SKY, WEATHER, the Oracle and the study arcs.
+- **Merged to `main` before that** (all in the archive): keyboard K1–K5 (#481); the Android takeover
+  (#479, #480); the console as Home and lock screen (#477, #478); the widget calendar (#476); the star map
+  S1–S7 (#474, #475); earlier, Sensorium, TROVE, nutrition, the interrogator, Theater and the study arcs.
