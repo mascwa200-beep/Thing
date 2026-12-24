@@ -52,7 +52,7 @@ The reports do not say which gesture closed the screen. They say only that it wa
   before, because `pendingInstall` belongs to that thread. Nothing else in the block changed: the twenty
   writes in their order, the unread badge, and the pending install last. Four other screens already used
   `app.appScope` for work that must outlive them.
-- **Nutrition** (`df9a787`). The same: `flushAll` and the install after it run on the application's scope.
+- **Nutrition** (`df9a787`, build #182, published 06:35 UTC on 24 Dec). The same: `flushAll` and the install after it run on the application's scope.
   `NutritionApplication.scope`, private until now, is that scope under the name `appScope`.
 - **Star Map: left as it is.** Its `onStop` writes nothing; it commits a downloaded update there, in the
   screen's scope. Nothing can be lost, the install is tried again at the next stop, and a Star Map build is
@@ -71,7 +71,7 @@ The reports do not say which gesture closed the screen. They say only that it wa
   change. A reference to `PulseApplication.newImageLoader()`, which certainly exists, was planted beside it
   and reported the same way: the gate cannot see that class's members. The file was restored byte for byte.
 - The nutrition app's whole-app compile check could not run here: Gradle could not fetch
-  `kotlin-stdlib-jdk7-1.9.10` through the proxy. Its CI build is its compile gate.
+  `kotlin-stdlib-jdk7-1.9.10` through the proxy. Its CI build is its compile gate, and build #182 passed.
 
 ## Corrected the same morning
 
