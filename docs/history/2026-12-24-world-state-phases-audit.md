@@ -188,3 +188,16 @@ pattern from one refusal. What a second run would show was an hour away both tim
 
 Production's stuck batch, for its part, was answered at its third asking. The fix for it is in, and has not had
 to act.
+
+## The owner's answer: wait for English (U-30, 22:34 UTC)
+
+Asked three times in the afternoon, with what each run had shown. The owner's answer: "Wait for English". No story
+is written from reports in another language alone. They are found, translated, clustered, gated, shown as sources
+and counted as corroboration, and a cluster of them is held until an English report joins.
+
+Staging's writer went back to the fourth prompt the same evening. The fifth prompt and its reading stay in the
+engine, held by their tests and used by no profile.
+
+- **What was built for the writer in the morning was set aside by the evening.** It was built before a single
+  draft had been written from a foreign page. One staging run with a writer that was simply handed such a page,
+  before any of the machinery, would have shown the question for the owner a day's work earlier.

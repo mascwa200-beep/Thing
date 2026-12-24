@@ -155,10 +155,10 @@ class StoryJob(
                     counts.merge("corroboration_holds", 1L, { a, b -> a + b })
                     continue
                 }
-                // U-28 (A11): a writer whose prompt says nothing of other languages (before the fifth) is given no
-                // translated report, and a cluster whose reports are all translations has nothing it may read. It is
-                // held, and written when an English report has joined it. From the fifth prompt on the writer reads
-                // them, and the checks read the outlets' own words (DEV-36).
+                // U-30 (the owner: "Wait for English"): the writer is given no translated report, and a cluster whose
+                // reports are all translations has nothing it may read. It is held, and written when an English report
+                // has joined it. That is so under every prompt before the fifth. Under the fifth the writer reads them
+                // and the checks read the outlets' own words (DEV-36); no profile writes with it.
                 val chosen = Fetcher.choose(store, cluster, MAX_ARTICLES, act, translations = readsLanguages(prompt))
                 if (chosen.isEmpty() && Translate.onlyTranslations(store, cluster)) {
                     hold(store, cluster, size, "HOLD", Translate.NOT_READ_YET, null, now)

@@ -324,12 +324,14 @@ class TranslateTest : StoryFixtures() {
 
     // Until the writer reads other languages, it is given no report whose headline is a translation. A cluster whose
     // reports are all translations is held, with the reason, and written when a report in English has joined it.
-    // That is so under every story prompt before the fifth, which say nothing of other languages. Under the fifth the
-    // writer reads such reports (StoryLanguageTest).
+    // The owner, U-30: "Wait for English". That is so under every story prompt before the fifth, and both profiles
+    // write with one of those. Under the fifth the writer reads such reports (StoryLanguageTest); no profile does.
     @Test
     fun theWriterIsGivenNoTranslatedReportAndAClusterOfTranslationsWaits() {
         val v4 = writingWith("v4")
         assertTrue(!StoryJob.readsLanguages(StoryJob.prompt(v4)))
+        assertEquals(StoryJob.prompt(v4).name, StoryJob.prompt(config).name)
+        assertTrue(listOf("staging", "production").none { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         migratedStore().use { store ->
             store.passed("c1", "TIER_1", "TIER_2")
             store.execute(

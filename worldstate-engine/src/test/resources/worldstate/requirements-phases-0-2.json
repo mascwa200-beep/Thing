@@ -758,7 +758,7 @@
    "level": "EDGE",
    "requirement": "Non-English first report: use GDELT translation; English summary crediting original outlet.",
    "status": "PARTLY",
-   "note": "U-28, DEV-35, DEV-36: on staging, GDELT's translated feed is read for the outlets of the tier list, each headline is put into English and stored with the one it was made from, and the writer reads such a report in its own words and writes in English (the fifth story prompt). The app has no label for a translation, the gate and the merge judge are not yet tested on translated headlines, and production reads English only (A11).",
+   "note": "U-28, U-30, DEV-35, DEV-36: on staging, GDELT's translated feed is read for the outlets of the tier list, and each headline is put into English and stored with the one it was made from. Such a report is clustered, gated, shown as a source and counted as corroboration. By the owner's word (U-30, \"Wait for English\") no story is written from reports in another language alone: the cluster is held until a report in English joins it. That is the owner's deviation from this row. Production reads English only until the owner's word (A11).",
    "tests": [
     "IngestTest.theFileListNamesTheNewestEnglishFile",
     "TranslateTest.onlyTheHeadlinesOfOutletsWithATierThatGdeltsReadingFlagsArePutIntoEnglish",
@@ -1466,7 +1466,7 @@
    "key": "A11",
    "rows": "EC-29",
    "what": "Sources in other languages, built now on the owner's word (U-28): read GDELT's translated feed, put the headlines into English at US$0, and test the gate and the merge judge again on them.",
-   "state": "Open: slices 1 and 2 are on staging (DEV-35, DEV-36): the tier list's outlets, headlines put into English by the fast model, and a writer that reads such reports in their own words. Still to do: read staging's first stories from them, and the translations that are not kept; a label in the app; the gate and the merge judge tested on translated headlines; production. A wider list of outlets is the owner's to approve."
+   "state": "Open: built and on staging (DEV-35, DEV-36). The owner chose to wait for English (U-30): a report in another language corroborates, and no story is written from such reports alone. Still to do: production's reading of the translated feed, which is the owner's word; and the gate and the merge judge are read on every translated headline as it comes (five verdicts and one fold so far, all fitting). A translated headline says so in words wherever it is shown; a label of its own can come with a later app build. A wider list of outlets is the owner's to approve."
   }
  ],
  "owner": [

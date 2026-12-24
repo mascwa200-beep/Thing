@@ -154,9 +154,12 @@ object Translate {
     /** SQL: the article `a` is not one whose headline is a translation. */
     const val NOT_A_TRANSLATION = "NOT EXISTS (SELECT 1 FROM article_translation t WHERE t.source_article_id = a.id)"
 
-    /** Why a cluster whose reports are all translations is held where the writer's prompt says nothing of other languages (before the fifth). */
-    const val NOT_READ_YET = "Every report of this event is in another language, and the writer does not read those yet (U-28). " +
-        "It is written when a report in English joins it."
+    /**
+     * Why a cluster whose reports are all translations is held. The owner, U-30: "Wait for English". A story is
+     * written from a report in English; a report in another language corroborates it and is shown among its
+     * sources. So it is under every story prompt before the fifth, which no profile writes with.
+     */
+    const val NOT_READ_YET = "Every report of this event is in another language. Its story is written when a report in English joins it (U-30)."
 
     /** Whether [cluster] holds reports, and every one that is no opinion piece is a translation. */
     fun onlyTranslations(store: Store, cluster: String): Boolean {

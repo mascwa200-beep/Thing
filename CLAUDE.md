@@ -415,9 +415,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     TECTONIC, with a Tier 1 or primary report of the act.
   - **A story resting on an image, audio or video of uncertain origin is held** unless a Tier 1 or primary
     SOURCE's own words say it was verified (§18.3, DEV-34; `prompt.story.v4`). The writer is never told the rule.
-  - **Other languages (U-28, DEV-35, DEV-36; staging):** `ingest_gdelt_translated` reads GDELT's translated feed for outlets
+  - **Other languages (U-28, U-30, DEV-35; staging):** `ingest_gdelt_translated` reads GDELT's translated feed for outlets
     with a tier; the fast model puts flagged headlines into English (`prompt.translate.v1`; originals in
-    `article_translation`, V15). `prompt.story.v5`'s writer reads them. **Its checks read the outlet's own words:** no translation, and of GDELT's names only places.
+    `article_translation`, V15). **U-30: a story waits for an English report;** translated ones corroborate. `prompt.story.v5` reads them (DEV-36), unused.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only); `workflow_dispatch` on that ref makes a staging run without a push.
@@ -437,7 +437,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
-    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes with `prompt.story.v3` (U-17), staging with v5 (DEV-36). One test reads both real profiles
+    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes with `prompt.story.v3` (U-17), staging with v4 (DEV-34). One test reads both real profiles
     (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").

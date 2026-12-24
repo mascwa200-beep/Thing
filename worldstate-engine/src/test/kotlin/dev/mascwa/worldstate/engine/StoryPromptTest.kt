@@ -106,15 +106,15 @@ class StoryPromptTest {
     }
 
     // Which story prompt a profile writes with. Staging tried v3 first (U-14), and production writes with it on
-    // the owner's word (U-17). Staging tried v4 on 2026-12-24 (ETH-09) and writes with v5 since (EC-29). A profile that names none writes with v2. A value the engine does not know is
+    // the owner's word (U-17). Staging writes with v4 since 2026-12-24 (ETH-09). It tried v5 for three runs that day (EC-29), until the owner chose to wait for English (U-30). A profile that names none writes with v2. A value the engine does not know is
     // refused when the configuration is read, and under specification 1.0's gate the story prompt is the first
     // one whatever the key says.
     @Test
     fun theProfileChoosesTheStoryPromptAndAnUnknownValueIsRefused() {
-        assertEquals("prompt.story.v5", StoryJob.prompt(ConfigLoader.load("staging")).name)
+        assertEquals("prompt.story.v4", StoryJob.prompt(ConfigLoader.load("staging")).name)
         assertEquals("prompt.story.v3", StoryJob.prompt(ConfigLoader.load("production")).name)
-        // So staging's writer is given reports in other languages, and production's is given none.
-        assertEquals(listOf(true, false), listOf("staging", "production").map { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
+        // U-30 (the owner: "Wait for English"): no profile's writer is given a report in another language.
+        assertEquals(listOf(false, false), listOf("staging", "production").map { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         fun profile(pipeline: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{$pipeline}}""")
         fun prompt(pipeline: String) = StoryJob.prompt(ConfigLoader.load("staging", profile(pipeline))).name
         assertEquals("prompt.story.v2", prompt(""""gate_definition":"u12""""))
