@@ -59,11 +59,12 @@ class ConfigTest {
     @Test
     fun aZeroStopRefusesAModelThatIsNotFree() {
         val owner = ConfigLoader.resource("owner.json")!!
-        val free = ConfigLoader.load("staging").models().getValue("strongest")
+        // Production's, because staging may name a model of its own while it tries one (its `_main` note).
+        val free = ConfigLoader.load("production").models().getValue("strongest")
         val paid = free.removeSuffix(":free")
         val edited = owner.replace("\"strongest\": \"$free\"", "\"strongest\": \"$paid\"")
         assertTrue("the fixture did not reach owner.json", edited != owner && free != paid)
-        val message = refused({ name -> if (name == "owner.json") edited else ConfigLoader.resource(name) })
+        val message = refused({ name -> if (name == "owner.json") edited else ConfigLoader.resource(name) }, env = "production")
         assertTrue(message, message.contains("strongest = $paid"))
         assertTrue("a free model was listed as not free: $message", !message.contains("escalation"))
     }
@@ -78,10 +79,10 @@ class ConfigTest {
         val read: (String) -> String? = { name -> if (name == "owner.json") "{}" else ConfigLoader.resource(name) }
         assertEquals("claude-haiku-5-5", ConfigLoader.load("production", read).models()["fast"])
         val message = refused(read) // staging keeps its own US$0 stop
-        // Staging may name a fast model of its own while it tries one (its `_models` note), so this reads a
-        // tier that only B.3 names.
-        val strongest = ConfigLoader.load("production", read).models().getValue("strongest")
-        assertTrue(message, message.contains("strongest = $strongest"))
+        // Staging may name a model of its own for a tier while it tries one (its `_main` note), so this reads
+        // the one key no trial has named, which only B.3 names here.
+        val escalation = ConfigLoader.load("production", read).models().getValue("escalation")
+        assertTrue(message, message.contains("escalation = $escalation"))
     }
 
     @Test
@@ -123,9 +124,11 @@ class ConfigTest {
     //
     // A second trial began on 2026-12-24. The owner's main model has answered 404 at its provider since 23:05 UTC on
     // 23 Dec (it was down from 19 to 22 Dec, and took 15 to 27 minutes a draft on the 23rd), so the fast model wrote
-    // every story, and 11 of its 24 askings in production that night were cut off at the cap. Staging asks GLM-5.3
-    // first for stories (DEV-16: a replacement is tried on staging first). Production keeps the owner's two models,
-    // each behind the other, until the owner's word.
+    // every story, and 11 of its 24 askings in production that night were cut off at the cap. Both are NVIDIA's, and
+    // at about 08:39 UTC on 24 Dec the fast model stopped answering as well: production's next run got no answer.
+    // GLM-5.3, tried first, answered 429 on all seven of its requests. Staging now asks Particle-1 first for stories,
+    // with Flint 1.1 last in every chain: two models of two other providers (DEV-16: a replacement is tried on staging
+    // first). Production keeps the owner's two models, each behind the other, until the owner's word.
     @Test
     fun stagingTriesAWriterAndProductionKeepsTheOwnersModels() {
         val staging = ConfigLoader.load("staging")
@@ -137,12 +140,15 @@ class ConfigTest {
         assertEquals(listOf(fast, main), ModelClient.chain(production, Tier.FAST))
 
         val trial = staging.models().getValue("main")
-        assertEquals("z-ai/glm-5.3:free", trial)
-        // Nothing but the writer differs between the two profiles.
-        assertEquals(production.models() - "main", staging.models() - "main")
+        val last = staging.models().getValue("strongest")
+        assertEquals("particle-ai/particle-1:free" to "recursive/flint-v1.1:free", trial to last)
+        // Nothing but the writer and the model that stands last differs between the two profiles.
+        assertEquals(production.models() - "main" - "strongest", staging.models() - "main" - "strongest")
         // The trial model is asked first for stories only: the gate and the judges still ask the fast model first.
-        assertEquals(listOf(trial, fast, main), ModelClient.chain(staging, Tier.MAIN))
-        assertEquals(listOf(fast, trial, main), ModelClient.chain(staging, Tier.FAST))
+        assertEquals(listOf(trial, fast, last), ModelClient.chain(staging, Tier.MAIN))
+        assertEquals(listOf(fast, trial, last), ModelClient.chain(staging, Tier.FAST))
+        // Neither comes from the provider whose two models both stopped.
+        assertTrue(listOf(trial, last).none { it.startsWith("nvidia/") } && listOf(fast, main).all { it.startsWith("nvidia/") })
     }
 
     // ARC-04, G-05: the owner's file holds §12.4's table, with the limits the jobs were built with, in both profiles.

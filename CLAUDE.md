@@ -134,7 +134,7 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
   - The **star catalogue** (Gaia DR3, G<15, 36.9M stars) is built by `.github/actions/star-catalogue`,
     which takes 65–100 min cold.
   - ⚠️ When the Gaia TAP service is down it answers HTML, which the builder reads as 0 stars, and the build
-    fails at "The star catalogue" (2026-11-29 into December).
+    fails at "The star catalogue".
   - ⚠️ That step runs **before** "Run unit tests", because `SkyCatalogBundleTest` reads the asset. So
     when it fails CI compiles nothing, and the local gates are the only compile check.
 - **Public repo.** Standard GitHub-hosted Actions minutes are free.
@@ -439,8 +439,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
-      Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Ultra answers 404 since 12-23, so Super VL
-      writes; staging tries `z-ai/glm-5.3:free` as writer. Of the account's 1,000 free requests a day
+      Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's and both stopped on 12-24
+      (Ultra 404 since 12-23); staging tries `particle-ai/particle-1:free` as writer. Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's

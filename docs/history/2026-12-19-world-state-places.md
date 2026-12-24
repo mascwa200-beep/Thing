@@ -650,6 +650,44 @@ for. Production keeps `owner.json` until the owner's word.
 `ConfigTest.stagingTriesAWriterAndProductionKeepsTheOwnersModels` pins both profiles: 464 tests, and two rule
 breaks seen to fail (staging without the trial model; production with it).
 
+## 24 Dec, 09:00 UTC: the first candidate refused, and both of the owner's models down
+
+**Staging's run of 07:59 to 08:44 UTC** (`3dd34f8`) was the first with `z-ai/glm-5.3:free` asked first for
+stories. Every job OK.
+
+- GLM-5.3 answered 429 ("temporarily rate-limited upstream") on all seven of its requests: three for stories,
+  four for the attach judge. It did the same through a whole run on 16 Dec.
+- The fast model wrote the run's one story ("First patient receives gene therapy for type 1 diabetes",
+  Unconfirmed, two sources). From about 08:39 it gave no answer either: two story requests, four attach
+  questions and two golden requests ended with no response inside the minute.
+- 22 merges under `prompt.merge.v4`: 20 one event, 2 doubtful, none wrong. Both doubtful ones are weather: a
+  Christmas Eve storm forecast for Philadelphia joined forecasts for Long Island and the Berkshires, and a
+  storm across the United States joined a forecast for Ontario. Under the fourth prompt so far: **84 merges,
+  79 one event, 5 doubtful, none wrong.**
+- `merge-live-v4` stayed at 96 of 176: its two requests got no answer.
+
+**Production.** The run of 07:08 to 07:46 UTC was whole and wrote three stories. The run of 08:43 lasted five
+minutes: Ultra answered 404 twice, Super VL gave no answer four times, and the run gated nothing and wrote
+nothing.
+
+**Why two models were not enough.** Both are NVIDIA's. "Each behind the other" covers one model failing, and
+not their provider stopping.
+
+| OpenRouter's listing at 09:00 UTC | Provider | Status | Uptime, last half hour |
+|---|---|---|---|
+| `nvidia/nemotron-3.5-super-vl:free` (fast tier) | NVIDIA | -5 | 60% |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` (stories) | NVIDIA | -5 | 0% |
+| `particle-ai/particle-1:free` | Particle AI | 0 | 100% |
+| `recursive/flint-v1.1:free` | Recursive | 0 | 100% |
+| `z-ai/glm-5.3:free` | Decart | 0 | 100% (it refuses this account with 429) |
+| `prime-intellect/intellect-4:free` | Prime Intellect | -2 | 79% |
+
+**The trial now.** Staging asks Particle-1 first for stories, and Flint 1.1 stands last in every chain in
+Ultra's place (`staging.json`). The gate and the judges still ask Super VL first, so on staging Particle-1
+answers them only when Super VL gives nothing. The pin is
+`ConfigTest.stagingTriesAWriterAndProductionKeepsTheOwnersModels`: 472 tests, three rule breaks seen to fail.
+Production keeps `owner.json` until the owner's word.
+
 ## Open with the owner
 
 - "certain" where it means "some" (ten refusals now, all of that sense). Nothing is changed.
