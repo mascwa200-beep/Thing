@@ -16,10 +16,10 @@ its tests, the app and `DECISIONS.md`. A test is named here only if it exists; a
 
 | Status | Rows | Meaning |
 |---|---|---|
-| Done | 77 | Built, and held by the tests or the code named. |
+| Done | 78 | Built, and held by the tests or the code named. |
 | Deviation | 14 | Met another way, under the decision named. |
-| Partly | 15 | Part is done. The note says what is left and whose it is. |
-| Open | 8 | Unfinished, and the engineer's to finish. |
+| Partly | 16 | Part is done. The note says what is left and whose it is. |
+| Open | 6 | Unfinished, and the engineer's to finish. |
 | Owner | 3 | Waits on the owner's word. |
 
 ## Each phase's "done when"
@@ -35,31 +35,32 @@ its tests, the app and `DECISIONS.md`. A test is named here only if it exists; a
     105 numbers in the ten newest stories, all found.
   - *Daily cost.* US$0.
 
-## Unfinished, and the engineer's to finish
+## Unfinished, and the engineer's to finish (8 of 10 still open)
 
-| | Rows | What is owed |
-|---|---|---|
-| A1 | TST-10, TST-11 | Tests name the requirements they cover: an index of these 117 rows inside the test suite, which fails when a test it names is gone. |
-| A2 | TST-06, TST-07, TST-09, ARC-05 | One test that runs the whole pipeline on recorded fixtures, from the articles to the published story; runs it twice and finds nothing doubled; and computes the cost per story. |
-| A3 | PIP-11 | The pass rate by day in the manifest, an alert after three days outside the band, and the chart in the console. |
-| A4 | PIP-38, EC-10 | The urgent path. Runs are hourly (DEV-03), so nothing can be synchronous: a likely TECTONIC cluster is written first in its run, and the deviation is recorded. |
-| A5 | ETH-09 | A story whose central evidence is an image, audio or video of uncertain origin is held unless a Tier 1 outlet or a primary source has verified it. It needs a new story prompt version, tried on staging first. |
-| A6 | ARC-04, G-05 | Each job's time limit read from configuration. |
-| A7 | TAX-22 | A place's country checked against the ISO 3166 list. |
-| A8 | ARC-20 | A restore drill for this phase: a daily copy brought back and read by the engine, and recorded. |
-| A9 | SRC-11, G-07 | GDELT's and OpenRouter's terms read as they stand now, and recorded. |
-| A10 | PIP-34 | The sources and the draft of each held story in the console. |
+| | Rows | What is owed | State |
+|---|---|---|---|
+| A1 | TST-10, TST-11 | Tests name the requirements they cover: an index of these 117 rows inside the test suite, which fails when a test it names is gone. | Open |
+| A2 | TST-06, TST-07, TST-09, ARC-05 | One test that runs the whole pipeline on recorded fixtures, from the articles to the published story; runs it twice and finds nothing doubled; and computes the cost per story. | Open |
+| A3 | PIP-11 | The pass rate by day in the manifest, an alert after three days outside the band, and the chart in the console. | Open |
+| A4 | PIP-38, EC-10 | The urgent path. Runs are hourly (DEV-03), so nothing can be synchronous: a likely TECTONIC cluster is written first in its run, and the deviation is recorded. | Open |
+| A5 | ETH-09 | A story whose central evidence is an image, audio or video of uncertain origin is held unless a Tier 1 outlet or a primary source has verified it. It needs a new story prompt version, tried on staging first. | Open |
+| A6 | ARC-04, G-05 | Each job's time limit read from configuration. | Open |
+| A7 | TAX-22 | A place's country checked against the ISO 3166 list. | Open |
+| A8 | ARC-20 | A restore drill for this phase: a daily copy brought back and read by the engine, and recorded. | **Done 24 Dec.** The copy of 24 Dec (01:23 UTC, 32 MB) was sound, needed no migration and gave the payloads. |
+| A9 | SRC-11, G-07 | GDELT's and OpenRouter's terms read as they stand now, and recorded. | **Done 24 Dec** (F-05). The Guardian's page refused the request, so its terms stay with the owner (B2). One thing found is the owner's (B7). |
+| A10 | PIP-34 | The sources and the draft of each held story in the console. | Open |
 
 ## Unfinished, and the owner's
 
-| | Rows | What is needed |
-|---|---|---|
-| B1 | TST-02 | The three story test sets. By the rule that whoever writes a prompt never labels its set alone, the draft labels need two blind labelers, which the owner has to approve; then the owner corrects them. |
-| B2 | SRC-02 | The Guardian's terms have to be read before its reader is switched on, or the owner decides to leave it off. |
-| B3 | ETH-08 | The owner reviews the tier list for balance. |
-| B4 | EC-29 | O-04 put sources in other languages in Phase 2. GDELT's translated feed is not read. Whether to build it now, and how the headlines get into English at US$0, is the owner's call. |
-| B5 | PIP-11 | The pass band. The specification's 5 to 20% does not fit the owner's gate, which passes 4 to 8%. |
-| B6 | PIP-07 | Whether a story is re-written on any material change, or only when the act arrives (DEV-19). |
+| | Rows | What is owed | State |
+|---|---|---|---|
+| B1 | TST-02 | The three story test sets. By the rule that whoever writes a prompt never labels its set alone, the draft labels need two blind labelers, which the owner has to approve; then the owner corrects them. | Open |
+| B2 | SRC-02 | The Guardian's terms have to be read before its reader is switched on, or the owner decides to leave it off. The terms page refuses automated readers. | Open |
+| B3 | ETH-08 | The owner reviews the tier list for balance. | Open |
+| B4 | EC-29 | O-04 put sources in other languages in Phase 2. GDELT's translated feed is not read. Whether to build it now, and how the headlines get into English at US$0, is the owner's call. | Open |
+| B5 | PIP-11 | The pass band. The specification's 5 to 20% does not fit the owner's gate, which passes 4 to 8%. | Open |
+| B6 | PIP-07 | Whether a story is re-written on any material change, or only when the act arrives (DEV-19). | Open |
+| B7 | ETH-16, PIP-17 | The OpenRouter account's privacy setting for free models: whether requests may go to providers that train on what they are sent. The engine keeps no article text, but it sends the writer the text of up to three public articles (F-05). | Open |
 
 Already with the owner before this audit: "certain" as "some"; the test set for local acts; production's merge
 judge; production's models.
@@ -82,7 +83,7 @@ EC-01 ("also carried by N outlets": the Sources panel, Phase 4), EC-05 (a notice
 | G-04 | all | MUST | Every change the system makes to a published tag, odds figure or status is recorded with a time, a reason and the evidence, and the history is visible to the reader. Nothing is edited silently. | **Partly** | Every changed tag writes a tag_event and what a re-write replaces is kept. Showing that history to the reader is the Tag history panel (Phase 4). | `StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups`<br>`StoriesTest.aStoryWrittenBeforeTheActIsRewrittenFromTheReportsOfTheAct` |
 | G-05 | all | MUST | Model IDs, weights, thresholds, schedules and caps live in configuration (Appendix B.3), not scattered through code. | **Partly** | Models, thresholds and caps are configuration. The jobs' time limits are constants in code, except the story job's (A6). | `ConfigTest.theDefaultsAreAppendixB3`<br>`ConfigTest.theOwnersFreeAnswerIsWhatARunUses` |
 | G-06 | all | MUST | Generated text follows the plain-news voice rules in Chapter 17, including the magazine and broadcast formats. | **Done** | The voice rules of Chapter 17 are checks every draft has to pass. | `VoiceTest.theHouseVoiceRefusesJudgmentAndForecastWordsOutsideQuotes`<br>`StoriesTest.lengthsAndTheCrawlLabelAreChecked` |
-| G-07 | all | MUST | Third-party terms are checked at integration time. Chapter 15 reflects what was verified in November 2026, and terms change. | **Open** | The Guardian's terms are recorded as unread (DEV-06). GDELT's and OpenRouter's terms were not recorded when they were switched on (A9). | none |
+| G-07 | all | MUST | Third-party terms are checked at integration time. Chapter 15 reflects what was verified in November 2026, and terms change. | **Partly** | GDELT's and OpenRouter's terms were read on 24 Dec and are on record (F-05). The Guardian's terms page refuses automated readers, so reading it is the owner's (B2). | none |
 | G-08 | all | SHOULD | Use the official Anthropic SDK on the backend and the current API documentation for headers, versions and parameters. | **Deviation** | F-01, DEV-05: the provider is OpenRouter's free models, so the Anthropic SDK is not used. | none |
 | G-09 | all | SHOULD | Ship each phase behind a feature flag so the owner can turn the feature off without a release. | **Done** | Each phase has a flag, off unless the profile turns it on. | `HealthTest.everyPhaseIsOffAndListedInBuildOrder`<br>`ConfigTest.aPhaseTheConfigurationDoesNotMentionIsOff`<br>`ConfigTest.aMisspeltFlagIsRefusedRatherThanLeftOff` |
 | G-10 | all | MUST | Personal profile data for the "for you" lens stays on the device (Chapter 8.6). | **Done** | Nothing about the reader leaves the phone. The "for you" lens itself is Phase 9. | none |
@@ -104,7 +105,7 @@ EC-01 ("also carried by N outlets": the Sources panel, Phase 4), EC-05 (a notice
 | ARC-17 | 1 | MUST | All timestamps stored in UTC. | **Done** | Every stored time is UTC. | `RunTest.everyPayloadOfARunCarriesTheRunsOneTime` |
 | ARC-18 | 1 | MUST | Database migrations are versioned and reversible. | **Done** |  | `StoreTest.everyStepDownRestoresTheSchemaBeforeIt`<br>`StoreTest.allTheWayDownLeavesNothingAndTheWayBackUpWorks` |
 | ARC-19 | 1 | SHOULD | Staging mirrors production with its own keys and budget limits. | **Partly** | SHOULD. Staging has its own profile, release, state and request ceiling. It shares the one OpenRouter key; a key of its own needs a second account, which is the owner's to open. | `ModelClientTest.theTwoCeilingsTogetherFitTheAccountsAllowance` |
-| ARC-20 | 1 | MUST | Daily restorable database backups, restore tested once per phase. | **Partly** | A dated copy is saved each day and fourteen are kept. "Tested once per phase" has no record for Phase 1 or Phase 2 (A8). | `StateTest.theDaysFirstSaveTakesASnapshotAndAFortnightIsKept`<br>`StateTest.withTheFileGoneTheNewestSnapshotIsRead`<br>`StateTest.aSavedStateFileIsRestoredWhole` |
+| ARC-20 | 1 | MUST | Daily restorable database backups, restore tested once per phase. | **Done** | A dated copy is saved each day and fourteen are kept. Phase 2's restore drill was made on 24 Dec: that day's copy, opened by the engine, was sound, needed no migration and gave the payloads (the log). No drill was recorded for Phase 1. | `StateTest.theDaysFirstSaveTakesASnapshotAndAFortnightIsKept`<br>`StateTest.withTheFileGoneTheNewestSnapshotIsRead`<br>`StateTest.aSavedStateFileIsRestoredWhole` |
 
 ### Data (Chapter 13)
 
@@ -184,7 +185,7 @@ EC-01 ("also carried by N outlets": the Sources panel, Phase 4), EC-05 (a notice
 | SRC-01 | 1 | MUST | GDELT DOC 2.0 is the default discovery source, queried politely. | **Deviation** | DEV-07: GDELT's 15-minute GKG files, not the DOC 2.0 API. | `IngestTest.thePacerKeepsTheGapBetweenRequests` |
 | SRC-02 | 1 | MUST | Guardian text used only under the terms of the key held. | **Owner** | The Guardian reader is built and switched off: its terms have not been read (DEV-06). Reading them and deciding is B2. | `IngestTest.theGuardianIsSkippedWhileSwitchedOffOrWithoutAKey`<br>`IngestTest.theGuardiansArticlesAreReadAndItsOpinionMarked` |
 | SRC-03 | 1 | MUST | NewsAPI.org free plan never used outside development. | **Done** | NewsAPI.org is not used anywhere. | none |
-| SRC-11 | 1 | MUST | Every source's terms re-verified at integration and recorded in DECISIONS.md. | **Open** | GDELT's and OpenRouter's terms are not on record as checked at integration (A9). | none |
+| SRC-11 | 1 | MUST | Every source's terms re-verified at integration and recorded in DECISIONS.md. | **Partly** | GDELT's and OpenRouter's terms were read on 24 Dec and recorded (F-05); the credit GDELT asks for is in the clusters payload and the News tab. The Guardian's are unread (B2). | `ClusterPayloadTest.aDayOfClustersIsListedTheLargestFirst` |
 
 ### Proof (Chapter 21)
 
