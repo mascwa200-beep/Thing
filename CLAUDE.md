@@ -449,7 +449,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's: Ultra is 404 since 12-23,
-      Super VL was silent for an hour on 12-24; staging tries `particle-ai/particle-1:free` as writer. Of the account's 1,000 free requests a day
+      Super VL was silent for an hour on 12-24; staging tries `particle-ai/particle-1:free` as writer (mostly 429; its one draft passed at once). Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's

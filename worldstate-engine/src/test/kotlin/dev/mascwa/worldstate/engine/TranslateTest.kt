@@ -59,8 +59,13 @@ class TranslateTest : StoryFixtures() {
     // Not named `job`: the fixtures have one of that name, which makes the story job.
     private fun translatedIngest(net: Transport, key: String? = this.key) = TranslatedIngest(net, key, {}, "test")
 
-    private fun ingest(store: Store, net: Transport, config: EffectiveConfig = this.config) =
-        JobRunner(store, config, clock, null).run(TranslatedIngest.NAME, TranslatedIngest.TIMEOUT, translatedIngest(net))
+    /** What the job wrote to the run's log in the last [ingest]. */
+    private val logged = ArrayList<String>()
+
+    private fun ingest(store: Store, net: Transport, config: EffectiveConfig = this.config): JobRecord {
+        logged.clear()
+        return JobRunner(store, config, clock, null, log = { logged += it }).run(TranslatedIngest.NAME, TranslatedIngest.TIMEOUT, translatedIngest(net))
+    }
 
     private fun cursor(store: Store) = Cursors(store, clock).get("gdelt", TranslatedIngest.CURSOR)
 
@@ -98,6 +103,16 @@ class TranslateTest : StoryFixtures() {
             assertTrue(kept.toString(), kept.all { it[3].endsWith(":free") && it[4] == "prompt.translate.v1" })
             assertEquals(Instant.parse("2026-12-13T11:45:00Z"), cursor(store))
             assertEquals(listOf("gdelt", "gdelt"), store.query("SELECT source_api FROM source_article") { it.getString(1) })
+            // Every translation is in the run's log beside the headline it was made from, kept or not: the one that
+            // is not kept is stored nowhere else.
+            assertEquals(
+                listOf(
+                    "translated deu spiegel.de: $ceasefire => Ceasefire agreed in Gaza [kept]",
+                    "translated ukr dw.com: $wage => Kyiv discusses the minimum wage [kept]",
+                    "translated ukr dw.com: $markets => Berlin's Christmas markets open",
+                ),
+                logged.filter { it.startsWith("translated ") && " => " in it },
+            )
         }
     }
 
@@ -273,6 +288,8 @@ class TranslateTest : StoryFixtures() {
     @Test
     fun theSettingsOfTheTranslatedFeedAreReadStrictly() {
         assertEquals(listOf(TranslatedIngest.PER_REQUEST, TranslatedIngest.REQUESTS_PER_RUN), listOf(TranslatedIngest.perRequest(config), TranslatedIngest.requestsPerRun(config)))
+        // Twenty a request, since forty left the fast model no room (staging's first run, 2026-12-24).
+        assertEquals(listOf(20, 6), listOf(TranslatedIngest.PER_REQUEST, TranslatedIngest.REQUESTS_PER_RUN))
         assertEquals(12, TranslatedIngest.perRequest(stagingWithTestModels(pipeline = mapOf("translate_headlines_per_request" to JsonPrimitive(12)))))
         for (name in listOf("translate_headlines_per_request", "translate_requests_per_run")) {
             for (bad in listOf(JsonPrimitive(0), JsonPrimitive(61), JsonPrimitive("12"), JsonPrimitive(2.5), JsonPrimitive(true))) {

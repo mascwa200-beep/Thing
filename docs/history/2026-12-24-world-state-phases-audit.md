@@ -64,6 +64,21 @@ holds each decision in full, and `docs/world-state/AUDIT-phases-0-2.md` holds wh
   engine from the tier of the SOURCE named and its own words; the prompt names no tier and no consequence, and
   what a first draft said the retry cannot take back.
 
+## The first translations (13:00 UTC)
+
+Staging's first run with the translated feed stored 2 articles from 48 translated headlines: the English headline
+has to match a keyword group, as every English headline has to, and one in twenty-four does. Both stored
+translations are faithful. The 46 that were not kept had been stored nowhere, so nothing could be said of them;
+every translation goes to the run's log now. Forty headlines filled a request to the brim, so a request holds
+twenty. Flint, the last model of staging's chain, held the job for ten minutes and answered nothing, and is out.
+
+GDELT's English names are a machine's reading of a machine's translation. For an Arabic article they gave "Jane
+Shaheen" and "Thomas Massey". **They can tell the writer who is in a story, and they cannot ground how a name is
+spelled.**
+
+Particle-1, the writer on trial, gave its first draft at its fourth request, and it passed every check at the
+first try in a quarter of the tokens the fast model uses. It is rate-limited most of the time.
+
 ## The merge judge moves in production (U-29)
 
 The fourth merge prompt finished both of its sets on staging on 24 Dec: `merge-live-v4` 176 of 176 at precision 1.00

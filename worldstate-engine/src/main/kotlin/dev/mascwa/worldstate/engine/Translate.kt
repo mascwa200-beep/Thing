@@ -158,7 +158,7 @@ object Translate {
  * 3. **The headline is put into English** ([Translate]), many to a request, and then has to match a keyword group
  *    itself, as every English headline has to ([GdeltIngest]).
  *
- * The quarter hours of a run are read first and their headlines asked about together, forty to a request: a
+ * The quarter hours of a run are read first and their headlines asked about together, twenty to a request: a
  * quarter hour keeps about three. Nothing is stored until every headline has an answer. When no model answers, the
  * cursor stays and the next run reads the files again; what is already stored is not asked about twice. An answer
  * the model gets wrong twice is passed over, so no headline is asked about without end. A run takes on no further
@@ -213,7 +213,7 @@ class TranslatedIngest(
         var worked = 0
         var lastError: String? = null
         // The quarter hours of this run are read first and their headlines asked about together, so that a request
-        // is filled: a quarter hour keeps about three headlines of the tier list's outlets, and a request holds forty.
+        // is filled: a quarter hour keeps about three headlines of the tier list's outlets, and a request holds twenty.
         val quarters = ArrayList<Quarter>()
         val seen = HashSet<String>()
         val bound = perRequest * maxRequests
@@ -288,6 +288,7 @@ class TranslatedIngest(
         } else {
             var matched = 0
             var stored = 0
+            val made = ArrayList<String>()
             store.transaction {
                 for (q in quarters) {
                     if (q.missing) add("missing") else add("files")
@@ -298,7 +299,11 @@ class TranslatedIngest(
                         val (text, model) = english[w.canonical] ?: continue
                         add("translated")
                         val headline = ArticleWriter.headline(text, w.domain)
-                        if (headline == null || !matcher.matches(headline)) continue
+                        val kept = headline != null && matcher.matches(headline)
+                        // Every translation is in the run's log, kept or not: what is not kept is stored nowhere,
+                        // and a translation can only be judged beside the headline it was made from.
+                        made += "translated ${w.row.language} ${w.domain}: ${w.original} => $text" + if (kept) " [kept]" else ""
+                        if (!kept) continue
                         matched++
                         val outcome = writer.write(
                             Candidate(
@@ -319,6 +324,7 @@ class TranslatedIngest(
                     cursors.set("gdelt", CURSOR, q.slot)
                 }
             }
+            made.forEach(context.log)
             add("untranslated", passed.toLong())
             add("matched", matched.toLong())
             add("stored", stored.toLong())
@@ -343,8 +349,14 @@ class TranslatedIngest(
         /** The cursor's key: the last quarter hour of the translated feed that has been read. */
         const val CURSOR = "gkg_translated"
 
-        /** Headlines in one request, and requests in one run, where the owner's file does not say. */
-        const val PER_REQUEST = 40
+        /**
+         * Headlines in one request, and requests in one run, where the owner's file does not say.
+         *
+         * Twenty, measured on staging's first run (2026-12-24): forty headlines took the fast model 7,570 of the
+         * 8,000 tokens a request has, after a first try that used them all and returned nothing. That is about 190
+         * tokens a headline, most of them the model's own thinking, so twenty leaves half the room free.
+         */
+        const val PER_REQUEST = 20
         const val REQUESTS_PER_RUN = 6
         val PER_REQUEST_RANGE = 1..60
         val REQUESTS_RANGE = 1..20
