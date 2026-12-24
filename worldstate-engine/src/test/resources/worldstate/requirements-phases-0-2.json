@@ -779,9 +779,16 @@
    "phase": "2",
    "level": "MUST",
    "requirement": "Media of uncertain origin held unless verified by Tier 1 or primary source.",
-   "status": "OPEN",
-   "note": "Nothing holds a story whose central evidence is an image, audio or video of uncertain origin (A5).",
-   "tests": []
+   "status": "PARTLY",
+   "note": "DEV-34: built, and in force on staging, where the writer is asked by the fourth story prompt and the engine holds the story unless a Tier 1 or primary source's own words say it was verified (A5). Production writes with the third prompt until the owner's word (B9).",
+   "tests": [
+    "StoryMediaTest.onlyAStrongSourcesOwnWordsOfVerificationReleaseTheStory",
+    "StoryMediaTest.wordsThatSayItCouldNotBeVerifiedVerifyNothing",
+    "StoryMediaTest.aStoryThatRestsOnUnverifiedMediaIsHeldAndWrittenAgainWhenItsClusterGrows",
+    "StoryMediaTest.whatTheFirstDraftSaidOfMediaTheRetryCannotTakeBack",
+    "StoryRewriteTest.aReWriteThatRestsOnUnverifiedMediaReplacesNothing",
+    "StoryPromptTest.storyPromptFourIsThreeWithThePassageOnMediaAndItsField"
+   ]
   },
   {
    "id": "ETH-15",
@@ -1363,11 +1370,11 @@
   {
    "step": "2",
    "what": "Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources and draft (A10), with one app build for A3 and A10.",
-   "state": "A4 done. A5, A3 and A10 open."
+   "state": "A4 done. A5 built and in force on staging; production's move is B9. A3 and A10 open."
   },
   {
    "step": "3",
-   "what": "Phase 2's questions for the owner: the pass band (B5), other languages (B4), the account's privacy setting (B7).",
+   "what": "Phase 2's questions for the owner: the pass band (B5), other languages (B4), the account's privacy setting (B7), production's move to the fourth story prompt (B9).",
    "state": "Open"
   },
   {
@@ -1410,7 +1417,7 @@
    "key": "A5",
    "rows": "ETH-09",
    "what": "A story whose central evidence is an image, audio or video of uncertain origin is held unless a Tier 1 outlet or a primary source has verified it. It needs a new story prompt version, tried on staging first.",
-   "state": "Open"
+   "state": "**Built 24 Dec** (DEV-34): in force on staging with `prompt.story.v4`. Production moves on the owner's word (B9)."
   },
   {
    "key": "A6",
@@ -1491,6 +1498,12 @@
    "rows": "ARC-19",
    "what": "A SHOULD. Staging shares production's one OpenRouter key; a key of its own needs a second account. Nothing is wrong with sharing it while both ceilings fit the account's allowance.",
    "state": "**Settled 24 Dec** (U-27): \"Keep sharing\"."
+  },
+  {
+   "key": "B9",
+   "rows": "ETH-09",
+   "what": "Production's move to the fourth story prompt, which asks about media of uncertain origin (DEV-34). Staging tries it first; the third prompt moved on the owner's word too (U-17).",
+   "state": "Open"
   }
  ]
 }

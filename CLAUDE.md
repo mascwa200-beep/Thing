@@ -410,6 +410,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too, and a place by any of its names (`ofHeadline`, `places.txt`); the clusterer does not yet. At 0.82 with no shared name the judge is asked (DEV-27).
   - **An urgent cluster is written first, before the re-writes (§9.11, DEV-33):** a HIGH pass that looks
     TECTONIC, with a Tier 1 or primary report of the act.
+  - **A story resting on an image, audio or video of uncertain origin is held** unless a Tier 1 or primary
+    SOURCE's own words say it was verified (§18.3, DEV-34; `prompt.story.v4`). The writer is never told the rule.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only); `workflow_dispatch` on that ref makes a staging run without a push.
@@ -429,7 +431,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
-    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Both profiles write with `prompt.story.v3` (U-17). One test reads both real profiles
+    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes with `prompt.story.v3` (U-17), staging with v4 (DEV-34). One test reads both real profiles
     (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
@@ -522,10 +524,6 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   (U-21, DEV-25, DEV-26), the reading fixes in the story checks and the guard on re-writes. Detail in `docs/history/2026-12-18-world-state-u20.md`.
 - **2026-12-17** — World State U-13 to U-20: the re-write when the act arrives (DEV-19), the lead-up guard
   (DEV-20), production merges, gate v4, story prompt v3 and the second merge prompt (DEV-22). Detail in `docs/history/2026-12-17-world-state-u13.md`.
-- **2026-12-16** — World State U-11 and U-12: gate v3, the cluster merge, the evidence prefilter and the
-  not-yet story rule. Detail in `docs/history/2026-12-16-world-state-u11.md`.
-- **2026-12-15** — World State Phase 1 done; production's hourly run is a chain (U-09). Detail in
-  `docs/history/2026-12-15-world-state-phase-1.md`.
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
 - **Merged to `main` before that** (all in the archive): keyboard K1–K5 (#481); the Android takeover
   (#479, #480); the console as Home and lock screen (#477, #478); the widget calendar (#476); the star map

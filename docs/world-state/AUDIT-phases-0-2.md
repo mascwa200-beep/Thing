@@ -20,8 +20,8 @@ otherwise.
 |---|---|---|
 | Done | 87 | Built, and held by the tests or the code named. |
 | Deviation | 20 | Met another way, under the decision named. |
-| Partly | 8 | Part is done. The note says what is left and whose it is. |
-| Open | 1 | Unfinished, and the engineer's to finish. |
+| Partly | 9 | Part is done. The note says what is left and whose it is. |
+| Open | 0 | Unfinished, and the engineer's to finish. |
 | Owner | 1 | Waits on the owner's word. |
 
 ## Each phase's "done when"
@@ -45,12 +45,12 @@ step that needs to be done first before moving on". So what is left is taken in 
 | Step | What | State |
 |---|---|---|
 | 1 | Phase 1's leftovers, which were the owner's to settle: the Guardian (B2), the tier list (B3), the wider re-write (B6), staging's own key (B8). | **Done 24 Dec** (U-27). Phase 1 has nothing open. |
-| 2 | Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources and draft (A10), with one app build for A3 and A10. | A4 done. A5, A3 and A10 open. |
-| 3 | Phase 2's questions for the owner: the pass band (B5), other languages (B4), the account's privacy setting (B7). | Open |
+| 2 | Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources and draft (A10), with one app build for A3 and A10. | A4 done. A5 built and in force on staging; production's move is B9. A3 and A10 open. |
+| 3 | Phase 2's questions for the owner: the pass band (B5), other languages (B4), the account's privacy setting (B7), production's move to the fourth story prompt (B9). | Open |
 | 4 | The story test sets (B1): their design, the hundred stories, the two blind labelers (approved by U-26, to run last), the owner's correction, the scores against §21.2's targets. | Open |
 | 5 | Phase 2's done-when read again, and its demo to the owner (§20.2). | Open |
 
-## Unfinished, and the engineer's to finish (3 of 10 still open)
+## Unfinished, and the engineer's to finish (2 of 10 still open)
 
 | | Rows | What is owed | State |
 |---|---|---|---|
@@ -58,7 +58,7 @@ step that needs to be done first before moving on". So what is left is taken in 
 | A2 | TST-06, TST-07, TST-09, ARC-05 | One test that runs the whole pipeline on recorded fixtures, from the articles to the published story; runs it twice and finds nothing doubled; and computes the cost per story. | **Done 24 Dec.** `EndToEndTest`: one event from GDELT's file to the published story, then the same articles again. |
 | A3 | PIP-11 | The pass rate by day in the manifest, an alert after three days outside the band, and the chart in the console. | Open |
 | A4 | PIP-38, EC-10 | The urgent path. Runs are hourly (DEV-03), so nothing can be synchronous: a likely TECTONIC cluster is written first in its run, and the deviation is recorded. | **Done 24 Dec** (DEV-33). Of production's 401 passed clusters 23 were urgent by the rule; one had waited 477 minutes for the writer. |
-| A5 | ETH-09 | A story whose central evidence is an image, audio or video of uncertain origin is held unless a Tier 1 outlet or a primary source has verified it. It needs a new story prompt version, tried on staging first. | Open |
+| A5 | ETH-09 | A story whose central evidence is an image, audio or video of uncertain origin is held unless a Tier 1 outlet or a primary source has verified it. It needs a new story prompt version, tried on staging first. | **Built 24 Dec** (DEV-34): in force on staging with `prompt.story.v4`. Production moves on the owner's word (B9). |
 | A6 | ARC-04, G-05 | Each job's time limit read from configuration. | **Done 24 Dec.** The owner's file holds the table (`jobs`); a name that is no job or a limit outside 1 to 45 minutes is refused. |
 | A7 | TAX-22 | A place's country checked against the ISO 3166 list. | **Done 24 Dec.** Of the 338 places in production's stories one was not a country ("EU"). |
 | A8 | ARC-20 | A restore drill for this phase: a daily copy brought back and read by the engine, and recorded. | **Done 24 Dec.** The copy of 24 Dec (01:23 UTC, 32 MB) was sound, needed no migration and gave the payloads. |
@@ -77,6 +77,7 @@ step that needs to be done first before moving on". So what is left is taken in 
 | B6 | PIP-07 | Whether a story is re-written on any material change, or only when the act arrives (DEV-19). | **Settled 24 Dec** (U-27): "Only when the act arrives". |
 | B7 | ETH-16, PIP-17 | The OpenRouter account's privacy setting for free models: whether requests may go to providers that train on what they are sent. The engine keeps no article text, but it sends the writer the text of up to three public articles (F-05). | Open |
 | B8 | ARC-19 | A SHOULD. Staging shares production's one OpenRouter key; a key of its own needs a second account. Nothing is wrong with sharing it while both ceilings fit the account's allowance. | **Settled 24 Dec** (U-27): "Keep sharing". |
+| B9 | ETH-09 | Production's move to the fourth story prompt, which asks about media of uncertain origin (DEV-34). Staging tries it first; the third prompt moved on the owner's word too (U-17). | Open |
 
 Already with the owner before this audit: "certain" as "some"; the test set for local acts; production's merge
 judge; production's models.
@@ -228,7 +229,7 @@ EC-01 ("also carried by N outlets": the Sources panel, Phase 4), EC-05 (a notice
 |---|---|---|---|---|---|---|
 | ETH-07 | 2 | MUST | Generated text characterizes no political side. | **Done** | A house rule in every prompt. No automated check; the owner's monthly voice review (CPY-11) is Phase 11. | `StoryPromptTest.theShippedStoryPromptsKeepTheirText` |
 | ETH-08 | 1 | MUST | Source tiers never depend on outlet politics; owner reviews list for balance. | **Done** | Tiers follow reach and editorial standards, never politics. The owner reviewed the list for balance on 24 Dec and approved it as it stands (U-27). | `NormalizeTest.theLongestMatchingEntryDecidesTheTier` |
-| ETH-09 | 2 | MUST | Media of uncertain origin held unless verified by Tier 1 or primary source. | **Open** | Nothing holds a story whose central evidence is an image, audio or video of uncertain origin (A5). | none |
+| ETH-09 | 2 | MUST | Media of uncertain origin held unless verified by Tier 1 or primary source. | **Partly** | DEV-34: built, and in force on staging, where the writer is asked by the fourth story prompt and the engine holds the story unless a Tier 1 or primary source's own words say it was verified (A5). Production writes with the third prompt until the owner's word (B9). | `StoryMediaTest.onlyAStrongSourcesOwnWordsOfVerificationReleaseTheStory`<br>`StoryMediaTest.wordsThatSayItCouldNotBeVerifiedVerifyNothing`<br>`StoryMediaTest.aStoryThatRestsOnUnverifiedMediaIsHeldAndWrittenAgainWhenItsClusterGrows`<br>`StoryMediaTest.whatTheFirstDraftSaidOfMediaTheRetryCannotTakeBack`<br>`StoryRewriteTest.aReWriteThatRestsOnUnverifiedMediaReplacesNothing`<br>`StoryPromptTest.storyPromptFourIsThreeWithThePassageOnMediaAndItsField` |
 | ETH-15 | 2 | MUST | At most one quote per story, under 15 words, attributed. | **Done** |  | `StoriesTest.aQuoteMustBeWordForWordInItsSource`<br>`StoriesTest.lengthsAndTheCrawlLabelAreChecked` |
 | ETH-16 | 2 | MUST | Article text is deleted within 72 hours. | **Done** | Stricter than asked: the engine never stores article text, only its word count and hash. What a model's provider keeps of the text it is sent depends on the account's setting, which is the owner's (B7). | `FetchTest.anArticleIsReadFromItsMainTextAndItsTextIsNeverKeptBeyondTheResult`<br>`FetchTest.onlyTheOutcomeWordsAndHashOfAFetchAreKept` |
 | ETH-18 | 2 | MUST | Public figures described only through sourced facts. | **Done** |  | `VoiceTest.everyNamedWordMustAppearInTheSources` |

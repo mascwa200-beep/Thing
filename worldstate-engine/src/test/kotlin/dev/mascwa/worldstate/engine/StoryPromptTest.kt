@@ -22,8 +22,9 @@ class StoryPromptTest {
                 "prompt.story.v1" to "426207f0b6232c032452e71706d2b3f9a3948e350cb2f8ebeab98c4f72dd0817",
                 "prompt.story.v2" to "ee79dde6a0e3b2e20ff37ded682555ce3da64c4b080e4733ca03cfb89df00b7d",
                 "prompt.story.v3" to "32b663a67941042f7936c88425ae8200cd52f5df49e219ff9ff1f53f45cf2f83",
+                "prompt.story.v4" to "fff313cc9fe3e78d9955eb813354f46e75d0faf4be06db495a048e81d794e1f2",
             ),
-            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3).map { it.name to digest(it) },
+            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4).map { it.name to digest(it) },
         )
     }
 
@@ -36,6 +37,23 @@ class StoryPromptTest {
         assertEquals(StoryJob.PROMPT_V2.task, v3.replace("\n" + StoryJob.CHECKS + "\n", ""))
         assertTrue("the passage stands before OUTPUT", v3.indexOf(StoryJob.CHECKS) < v3.indexOf("\nOUTPUT\n"))
         assertEquals(listOf(StoryJob.PROMPT_V2.tier, StoryJob.PROMPT_V2.maxTokens), listOf(StoryJob.PROMPT_V3.tier, StoryJob.PROMPT_V3.maxTokens))
+    }
+
+    // Story prompt v4 is v3 with the passage on media of uncertain origin placed before the passage on the checks,
+    // and one field added to the OUTPUT shape (§18.3, ETH-09). Taken out again, what is left is v3, letter for letter.
+    @Test
+    fun storyPromptFourIsThreeWithThePassageOnMediaAndItsField() {
+        val v4 = StoryJob.PROMPT_V4.task
+        assertEquals(listOf(1, 1), listOf(StoryJob.MEDIA, StoryJob.MEDIA_SHAPE).map { v4.split(it).size - 1 })
+        assertEquals(StoryJob.PROMPT_V3.task, v4.replace(StoryJob.MEDIA + "\n\n", "").replace("  " + StoryJob.MEDIA_SHAPE + "\n", ""))
+        assertTrue("the passage stands before the passage on the checks", v4.indexOf(StoryJob.MEDIA) < v4.indexOf(StoryJob.CHECKS))
+        assertTrue("the field stands in the OUTPUT shape", v4.indexOf(StoryJob.MEDIA_SHAPE) > v4.indexOf("\nOUTPUT\n"))
+        assertEquals(listOf(StoryJob.PROMPT_V3.tier, StoryJob.PROMPT_V3.maxTokens), listOf(StoryJob.PROMPT_V4.tier, StoryJob.PROMPT_V4.maxTokens))
+        // Whether a verification is enough is the engine's to decide, so the writer is told neither the rule nor
+        // what follows from its answer: a writer that knows can answer its way round the hold.
+        for (word in listOf("tier", "Tier", "primary", "held", "hold", "publish")) assertTrue("the passage says \"$word\"", !StoryJob.MEDIA.contains(word))
+        assertEquals(listOf(false, false, false, true), listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4).map { StoryJob.asksMedia(it) })
+        assertEquals(false, StoryJob.asksMedia(GateJob.PROMPT_V4))
     }
 
     // The passage tells the writer what the checks refuse, so it has to name what they do refuse: every word on
@@ -66,20 +84,21 @@ class StoryPromptTest {
     }
 
     // Which story prompt a profile writes with. Staging tried v3 first (U-14), and production writes with it on
-    // the owner's word (U-17). A profile that names none writes with v2. A value the engine does not know is
+    // the owner's word (U-17). Staging tries v4 since 2026-12-24 (ETH-09). A profile that names none writes with v2. A value the engine does not know is
     // refused when the configuration is read, and under specification 1.0's gate the story prompt is the first
     // one whatever the key says.
     @Test
     fun theProfileChoosesTheStoryPromptAndAnUnknownValueIsRefused() {
-        assertEquals("prompt.story.v3", StoryJob.prompt(ConfigLoader.load("staging")).name)
+        assertEquals("prompt.story.v4", StoryJob.prompt(ConfigLoader.load("staging")).name)
         assertEquals("prompt.story.v3", StoryJob.prompt(ConfigLoader.load("production")).name)
         fun profile(pipeline: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{$pipeline}}""")
         fun prompt(pipeline: String) = StoryJob.prompt(ConfigLoader.load("staging", profile(pipeline))).name
         assertEquals("prompt.story.v2", prompt(""""gate_definition":"u12""""))
         assertEquals("prompt.story.v2", prompt(""""gate_definition":"u12","story_prompt":"v2""""))
         assertEquals("prompt.story.v3", prompt(""""gate_definition":"u11","story_prompt":"v3""""))
-        assertEquals("prompt.story.v1", prompt(""""gate_definition":"spec-1.0","story_prompt":"v3""""))
-        for (bad in listOf("\"v4\"", "\"3\"", "3", "null", "[\"v3\"]")) {
+        assertEquals("prompt.story.v4", prompt(""""gate_definition":"u12","story_prompt":"v4""""))
+        assertEquals("prompt.story.v1", prompt(""""gate_definition":"spec-1.0","story_prompt":"v4""""))
+        for (bad in listOf("\"v5\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
             assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(""""gate_definition":"u12","story_prompt":$bad""")) }
         }
     }

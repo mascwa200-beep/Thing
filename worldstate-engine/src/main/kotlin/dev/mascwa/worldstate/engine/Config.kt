@@ -251,13 +251,14 @@ fun EffectiveConfig.gateDefinition(): GateDefinition {
 
 /**
  * `pipeline.story_prompt`: which story prompt goes with the owner's gate definitions, "v2" (also what an absent
- * value means) or "v3" (U-14). Any other value is refused, so a mistyped one can never quietly run another prompt.
+ * value means), "v3" (U-14) or "v4" (§18.3's question on media of uncertain origin, ETH-09). Any other value is
+ * refused, so a mistyped one can never quietly run another prompt.
  * Under specification 1.0's definition the story prompt is the first one, whatever this says.
  */
 fun EffectiveConfig.storyPrompt(): String {
     val d = at("pipeline", "story_prompt") ?: return "v2"
     val name = (d as? JsonPrimitive)?.takeIf { it.isString }?.content
-    if (name != "v2" && name != "v3") throw ConfigError("pipeline.story_prompt must be \"v2\" or \"v3\", not $d.")
+    if (name != "v2" && name != "v3" && name != "v4") throw ConfigError("pipeline.story_prompt must be \"v2\", \"v3\" or \"v4\", not $d.")
     return name
 }
 

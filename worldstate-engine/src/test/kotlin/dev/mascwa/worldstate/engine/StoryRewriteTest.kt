@@ -168,6 +168,21 @@ class StoryRewriteTest : StoryFixtures() {
         }
     }
 
+    // §18.3 (ETH-09): a re-write that rests on media of uncertain origin which no strong source verified replaces
+    // nothing. The story stays as it was, and the try is counted as a refused one.
+    @Test
+    fun aReWriteThatRestsOnUnverifiedMediaReplacesNothing() {
+        migratedStore().use { store ->
+            val story = store.storyWithAnActAttached()
+            val before = store.query("SELECT headline, summary FROM story WHERE id = ?", story) { it.getString(1) to it.getString(2) }
+            val r = run(store, network(draft(media = media(central = true))))
+            assertEquals("${r.counts}", listOf(1L, 1L, null), listOf(r.counts["rewrites_refused"], r.counts["media_holds"], r.counts["rewritten"]))
+            assertEquals(before, store.query("SELECT headline, summary FROM story WHERE id = ?", story) { it.getString(1) to it.getString(2) })
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story_revision WHERE story_id = ?", story))
+            assertEquals(listOf(1), store.query("SELECT tries FROM story_try WHERE story_id = ?", story) { it.getInt(1) })
+        }
+    }
+
     // And when no model answers the urgent cluster, the run's writing ends there, as it does for any cluster: the
     // re-write and the next cluster are not asked about, so the run sends what the urgent cluster alone would have.
     @Test

@@ -72,6 +72,7 @@ class StoriesTest {
                 put("death_or_violence", sensitive); put("disaster_casualties", false); put("health_of_individuals", false)
                 put("minors_involved", false); put("election_candidates", false)
             })
+            put("media_evidence", buildJsonObject { put("central", false); put("verified", null as String?) })
             put("confidence", "HIGH")
         })
         put("text", buildJsonObject {

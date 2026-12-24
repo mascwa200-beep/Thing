@@ -1929,6 +1929,44 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   `StoryRewriteTest.anUrgentClusterNoModelAnswersEndsTheRunsWriting`. Eight rule breaks were seen to fail.
 - **Reversible.** Nothing is stored. Without the call the queue has its old order.
 
+### DEV-34 · 2026-12-24 · §18.3, ETH-09 (media of uncertain origin: the writer says, the engine decides)
+- **What the specification asks.** "Stories whose central evidence is an image, audio or video of uncertain
+  origin are held unless a Tier 1 outlet or primary source has verified it."
+- **What stood before.** Nothing held such a story; the audit of Phases 0 to 2 found it (A5). Of production's
+  170 stories none rests on such evidence. Eleven name an image, a recording or a video, and in each it
+  accompanies the report, was released by a named authority, or is the story's subject and not its evidence.
+- **What is built.** A fourth story prompt, `prompt.story.v4`: the third with one passage (`StoryJob.MEDIA`)
+  and one field, `classification.media_evidence`. The writer says whether the story rests on an image, an
+  audio recording or a video of uncertain origin (`central`) and, where a SOURCE says it was verified, which
+  SOURCE and in which words (`verified`). The engine decides (`StoryJob.mediaOf`): the story is held unless the
+  SOURCE named is a Tier 1 outlet's or a primary source's, the words stand in its report, and they say that it
+  was verified.
+- **Three choices that narrow the specification's words.**
+  1. *The verification has to be the strong source's own report, among the story's SOURCES.* A Tier 3 outlet's
+     word that a Tier 1 outlet verified it is not that outlet's word, and the engine cannot check it. Such a
+     story waits until the Tier 1 report is among its sources.
+  2. *Words of doubt verify nothing.* "could not independently verify" holds the word "verify". Words with a
+     negation (not, n't, cannot, unable, yet to, unverified and the like) or a word of forgery are refused, so
+     "verified the location but could not confirm the date" holds the story too.
+  3. *The writer is never told the rule.* The passage names no tier and says nothing of what follows from an
+     answer, and a hold is not put to the writer as a fault: a writer asked to mend it can answer that the
+     story rests on no such evidence after all. For the same reason, what the first draft of a request said of
+     it the retry cannot take back.
+- **What a hold is.** A review task (HOLD) whose reason begins "The story rests on an image, audio or video of
+  uncertain origin", shown in the console's queue. The cluster is written again when it has grown, which is
+  when a strong source may have verified it. A re-write that rests on such evidence replaces nothing and counts
+  as a refused try.
+- **Where it runs.** Staging (`pipeline.story_prompt: "v4"`). Production writes with the third prompt and moves
+  on the owner's word (B9 of the audit), as it did for the third (U-17). Until then ETH-09 is not in force in
+  production.
+- **What is not known.** How well a model answers the question. No real story has met the rule, so every answer
+  of `central: true` on staging is to be read by hand, and the rule's recall cannot be measured until such
+  stories exist.
+- **Held by** `StoryMediaTest` (seven tests), `StoryRewriteTest.aReWriteThatRestsOnUnverifiedMediaReplacesNothing`,
+  `StoryPromptTest.storyPromptFourIsThreeWithThePassageOnMediaAndItsField` and the prompt's pinned digest.
+  Thirteen rule breaks were seen to fail.
+- **Reversible.** `pipeline.story_prompt: "v3"` asks nothing and holds nothing. No schema change.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -2074,3 +2112,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-24 | **U-26: the two labelers are approved, and go last** (the owner, about 09:15 UTC). The order of what Phases 0 to 2 still owe is fixed in U-26's row: Phase 1's leftovers first, then Phase 2's engineering, then Phase 2's questions, then the story test sets, then the done-when and the demo. Phase 1's four leftovers were put to the owner the same hour. |
 | 2026-12-24 | **U-27: Phase 1's four leftovers are settled** (the owner, about 09:25 UTC): the Guardian's API stays off, the tier list is approved as it stands, a story is re-written only when the act arrives, and staging keeps the shared key. With that Phase 1 has nothing open. Next in U-26's order is Phase 2's engineering, the urgent path first. |
 | 2026-12-24 | **The urgent path (A4, DEV-33), and what U-27 settles in the audit.** A cluster the gate passes with HIGH confidence as looking TECTONIC, with a Tier 1 or primary report of the act, is now written first in its run, before the re-writes and before every other cluster: §9.11's rule as far as an hourly run has one. Of production's 401 passed clusters 23 were urgent by it, and one of them had waited 477 minutes for the writer. Checked: 476 tests on the working tree and on an export of the commit; eight rule breaks seen to fail on a copy restored byte for byte; the shipped function on production's state (23, as counted by hand); the story job on five copies of production's state behind a model that does not answer (none had an urgent cluster waiting, and the queue's own order was unchanged). With U-27 and this, the audit stands at 87 rows done, 20 by deviation, 8 partly, 1 open (media of uncertain origin) and 1 the owner's (other languages); the tier list's note in `owner.json` says it is reviewed. |
+| 2026-12-24 | **The media hold (A5, DEV-34): `prompt.story.v4` on staging.** §18.3 holds a story whose central evidence is an image, audio or video of uncertain origin unless a Tier 1 outlet or primary source has verified it. The fourth story prompt asks the writer whether the story rests on such evidence and which SOURCE says it was verified, in which words; the engine holds the story unless that SOURCE is a Tier 1 outlet's or a primary source's and its own words say so. The writer is never told the rule, and what a first draft said of it the retry cannot take back. Measured first: none of production's 170 stories rests on such evidence. Checked: 485 tests on the working tree and on an export of the commit; thirteen rule breaks seen to fail on a copy restored byte for byte, and the quote's check, whose reading the new check shares, still fails its own test when broken. Staging writes with it from this push; production stays on the third prompt until the owner's word (B9). What cannot be checked here is how a real model answers the question: each `central: true` on staging is to be read by hand. |

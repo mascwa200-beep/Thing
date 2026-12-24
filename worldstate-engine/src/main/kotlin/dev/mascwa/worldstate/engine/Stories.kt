@@ -19,6 +19,13 @@ import java.util.Locale
 /** One article a story is written from, as the prompt's SOURCES list numbers it. */
 class StorySource(val index: Int, val articleId: String, val outlet: String, val tier: String, val date: String?, val title: String, val text: String?)
 
+/**
+ * §18.3 (ETH-09): what a draft says of an image, an audio recording or a video of uncertain origin that the story
+ * rests on. A draft has one only when it says there is such evidence. With [hold] the story is held and not
+ * published. Without it, [verifiedBy] is the Tier 1 outlet or the primary source whose own words say it was verified.
+ */
+class MediaEvidence(val hold: String?, val verifiedBy: String?)
+
 /** A draft that passed every check (§9.8), ready to store. */
 class StoryDraft(
     val role: PlotRole, val secondaryRole: PlotRole?, val followsFrom: String?,
@@ -29,6 +36,7 @@ class StoryDraft(
     val players: List<Triple<String, PlayerKind, String>>, val sensitiveFlags: List<String>,
     val headline: String, val deck: String, val summary: String, val coverLine: String?, val script: String,
     val crawl: String, val keyFigures: JsonArray, val quote: JsonObject?, val worldLine: String,
+    val media: MediaEvidence? = null,
 )
 
 /**
@@ -139,10 +147,24 @@ class StoryJob(
                 val written = write(context, client, fetch, extractor, prompt, Fetcher.choose(store, cluster, MAX_ARTICLES, act), gateKind, notStory = null, now = now)
                 when (val answer = written.answer) {
                     is Answer.Ok -> {
-                        val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
-                        save(store, config, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited, answer.model, now, prompt.name)
-                        counts.merge("written", 1L, { a, b -> a + b })
-                        if (corroboration == Corroboration.UNCONFIRMED) counts.merge("unconfirmed", 1L, { a, b -> a + b })
+                        val media = answer.value.media
+                        val mediaHold = media?.hold
+                        if (mediaHold != null) {
+                            // §18.3 (ETH-09): held, and not published. The cluster is written again when it has grown,
+                            // which is when a Tier 1 outlet or a primary source may have verified what it rests on.
+                            hold(store, cluster, size, "HOLD", mediaHold, null, now)
+                            context.log("story: $cluster is held: $mediaHold")
+                            counts.merge("media_holds", 1L) { a, b -> a + b }
+                        } else {
+                            if (media != null) {
+                                context.log("story: $cluster rests on an image, audio or video that ${media.verifiedBy} verified (§18.3).")
+                                counts.merge("media_verified", 1L) { a, b -> a + b }
+                            }
+                            val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
+                            save(store, config, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited, answer.model, now, prompt.name)
+                            counts.merge("written", 1L, { a, b -> a + b })
+                            if (corroboration == Corroboration.UNCONFIRMED) counts.merge("unconfirmed", 1L, { a, b -> a + b })
+                        }
                     }
                     is Answer.Failed -> {
                         // Nothing was wrong with the draft: no request could be sent, or no model answered. The
@@ -191,12 +213,19 @@ class StoryJob(
                     // A re-write is of the same event: a cluster joined in error brings the reports of another act,
                     // and must not be able to replace the story's event with its own (StoryRewrite.strayed).
                     val strayed = StoryRewrite.strayed(store, due.storyId, answer.value, extractor)
+                    val mediaHold = answer.value.media?.hold
                     if (strayed.isNotEmpty()) {
                         val reason = "${StoryRewrite.ANOTHER_EVENT}: it does not name ${strayed.joinToString(", ")}."
                         StoryRewrite.strayedTry(store, due.storyId, reports.size, reason, now)
                         context.log("story: the re-write of ${due.storyId} was refused and the story stays as it was: $reason")
                         counts.merge("rewrites_refused", 1L) { x, y -> x + y }
                         counts.merge("rewrites_strayed", 1L) { x, y -> x + y }
+                    } else if (mediaHold != null) {
+                        // §18.3 (ETH-09): a re-write that rests on unverified media replaces nothing.
+                        StoryRewrite.refused(store, due.storyId, reports.size, mediaHold, now)
+                        context.log("story: the re-write of ${due.storyId} was refused and the story stays as it was: $mediaHold")
+                        counts.merge("rewrites_refused", 1L) { x, y -> x + y }
+                        counts.merge("media_holds", 1L) { x, y -> x + y }
                     } else {
                         val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
                         StoryRewrite.apply(
@@ -351,7 +380,7 @@ class StoryJob(
         val candidates = candidates(store).filter { it[0] != notStory }
         val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000), gateKind)
         val sourceTexts = sources.flatMap { listOfNotNull(it.title, it.text) }
-        val reading = Context(sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind)
+        val reading = Context(sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind, asksMedia(prompt))
         // The retry is the second request, whether or not the first answer could be read as a draft. And a hold is
         // of form only when the draft refused last was: an answer that was no draft at all is not a fault of form.
         var lastRead = 0
@@ -370,9 +399,18 @@ class StoryJob(
         val sources: List<StorySource>, val storylines: Set<String>, val candidates: Set<String>, val limited: Boolean,
         val config: EffectiveConfig, val sourceTexts: List<String>, val extractor: EntityExtractor,
         val gateKind: ConsequenceKind? = null,
+        /** Whether the prompt asks about media of uncertain origin (§18.3): the fourth story prompt and later ones. */
+        val asksMedia: Boolean = false,
     ) {
         /** Whether the draft [read] last refused failed for form alone: a length or a count, and nothing else (DEV-19). */
         var formOnly: Boolean = false
+            internal set
+
+        /**
+         * Whether any draft read with this context said that the story rests on media of uncertain origin. The
+         * retry is read with the same context, so what the first draft said the second cannot take back.
+         */
+        var mediaCentral: Boolean = false
             internal set
     }
 
@@ -579,6 +617,110 @@ class StoryJob(
                 .replace(OUTPUT_ANCHOR, "\n$CHECKS\n$OUTPUT_ANCHOR"),
         )
 
+        /** Where the OUTPUT shape ends the classification's sensitive flags. A later version adds its field after them. */
+        private const val SHAPE_ANCHOR = "\"election_candidates\": boolean},\n"
+
+        /** The field the fourth story prompt adds to the classification. */
+        const val MEDIA_SHAPE = "\"media_evidence\": {\"central\": boolean, \"verified\": {\"source_index\": number, \"words\": string} | null},"
+
+        /**
+         * §18.3 (ETH-09): what the writer is asked about an image, an audio recording or a video the story rests on.
+         * It says whether there is one of uncertain origin and, where a SOURCE says it was verified, which SOURCE
+         * and in which words. Whether that is enough is not the writer's to say ([mediaOf]), so the passage does not
+         * say what follows from an answer, and names no tier.
+         */
+        val MEDIA: String = listOf(
+            "MEDIA",
+            "classification.media_evidence says whether this story rests on an image, an audio recording or a video " +
+                "of uncertain origin.",
+            "central is true when both of these are so. First: the image, recording or video is the main evidence that " +
+                "the event happened as SOURCES tell it. Without it, SOURCES would have no account of the event from a " +
+                "named witness, official, organization or document. Second: SOURCES do not say who made it, or it " +
+                "reached the public without a name to it: it circulated on social media, it was leaked, or an unnamed " +
+                "person passed it to an outlet. In every other case central is false. A picture or a clip that " +
+                "accompanies a report is not such evidence. Nor is a broadcast, nor footage or imagery that a named " +
+                "government, agency, company or outlet made or released itself, nor a document or a data set, whatever " +
+                "its origin.",
+            "central stays true when a SOURCE says the image, recording or video has been verified. Say that in " +
+                "verified: give the source_index of the SOURCE that says so, and in words the part of its text that " +
+                "says it is verified or authentic and who verified it, at most 30 words, copied letter for letter. " +
+                "Where no SOURCE says so, verified is null. Where central is false, verified is null.",
+        ).joinToString("\n")
+
+        /**
+         * The story prompt that asks about media of uncertain origin (§18.3, ETH-09; A5 of the audit of Phases 0 to
+         * 2). It is [PROMPT_V3] with [MEDIA] placed before the passage on the checks and [MEDIA_SHAPE] added to the
+         * OUTPUT shape, and nothing else changed. Staging tries it first; production moves to it only on the
+         * owner's word (`pipeline.story_prompt`).
+         */
+        val PROMPT_V4 = Prompt(
+            id = "story", version = 4, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = PROMPT_V3.task.also {
+                require(it.split("\n$CHECKS\n").size == 2) { "The story prompt's passage on the checks must occur once." }
+                require(it.split(SHAPE_ANCHOR).size == 2) { "The OUTPUT shape's sensitive flags must end once." }
+            }.replace("\n$CHECKS\n", "\n$MEDIA\n\n$CHECKS\n").replace(SHAPE_ANCHOR, "$SHAPE_ANCHOR  $MEDIA_SHAPE\n"),
+        )
+
+        /** Whether [prompt] asks the writer about media of uncertain origin: the fourth story prompt and every later one. */
+        fun asksMedia(prompt: Prompt): Boolean = prompt.id == PROMPT.id && prompt.version >= PROMPT_V4.version
+
+        /** How a hold's reason begins when a story rests on media of uncertain origin that no strong source verified (§18.3). */
+        const val MEDIA_UNVERIFIED = "The story rests on an image, audio or video of uncertain origin"
+
+        /** Words that say an image, a recording or a video was checked and found to be what it is said to be. */
+        private val VERIFIED_WORDS = Regex(
+            "\\b(?:verif(?:y|ied|ies|ying|ication)|authenticat(?:e|ed|es|ing|ion)|authentic|confirm(?:s|ed|ing|ation)?|" +
+                "geolocat(?:e|ed|es|ing|ion)|corroborat(?:e|ed|es|ing|ion)|genuine)\\b",
+            RegexOption.IGNORE_CASE,
+        )
+
+        /** Words that take it back, as in "could not independently verify". With one of them the words verify nothing. */
+        private val UNVERIFIED_WORDS = Regex(
+            "\\b(?:not|cannot|unable|never|without|unverified|unconfirmed|unauthenticated|fake|faked|doctored|manipulated|fabricated|" +
+                "yet to|no way)\\b|n['’]t\\b",
+            RegexOption.IGNORE_CASE,
+        )
+
+        /** Whether [words] stand in [source]'s title or text, letter for letter apart from case, quotation marks and spacing. */
+        private fun standsIn(source: StorySource?, words: String): Boolean {
+            fun norm(s: String) = s.lowercase(Locale.ROOT).replace(Regex("[\"“”’']"), "").replace(Regex("\\s+"), " ").trim()
+            return source != null && words.isNotEmpty() && norm(listOfNotNull(source.title, source.text).joinToString(" ")).contains(norm(words))
+        }
+
+        /**
+         * §18.3 (ETH-09): "Stories whose central evidence is an image, audio or video of uncertain origin are held
+         * unless a Tier 1 outlet or primary source has verified it."
+         *
+         * The writer has said that the story rests on such evidence, and [given] is what it says of its
+         * verification. Whether that is enough is decided here, and the writer is never told how. The SOURCE it
+         * names has to be a Tier 1 outlet's or a primary source's own report: another outlet's word that one of them
+         * verified it is not theirs. The words have to stand in that report. And they have to say that it was
+         * verified, not that it could not be, which is what outlets write of footage they pass on unchecked.
+         * Anything less is a hold.
+         *
+         * A hold is not a fault of the draft, and the writer is not asked to mend it: a writer asked to mend it can
+         * answer that the story rests on no such evidence after all. For the same reason what an earlier draft of
+         * the same request said stands ([Context.mediaCentral]). A held cluster is written again when it has grown,
+         * which is when a strong source may have verified what it rests on.
+         */
+        fun mediaOf(given: JsonObject?, sources: List<StorySource>): MediaEvidence {
+            val verified = given?.get("verified") as? JsonObject
+                ?: return MediaEvidence("$MEDIA_UNVERIFIED, and no source is named as having verified it (§18.3).", null)
+            val source = sources.firstOrNull { it.index == int(verified, "source_index") }
+                ?: return MediaEvidence("$MEDIA_UNVERIFIED, and the source named as having verified it is not one of SOURCES (§18.3).", null)
+            if (source.tier != "TIER_1" && source.tier != "PRIMARY") {
+                return MediaEvidence("$MEDIA_UNVERIFIED, and only ${source.outlet} (${source.tier}) is named as having verified it: neither a Tier 1 outlet nor a primary source (§18.3).", null)
+            }
+            val words = str(verified, "words").orEmpty()
+            if (!standsIn(source, words)) {
+                return MediaEvidence("$MEDIA_UNVERIFIED, and the words given as its verification are not in the report of ${source.outlet} (§18.3).", null)
+            }
+            if (!VERIFIED_WORDS.containsMatchIn(words) || UNVERIFIED_WORDS.containsMatchIn(words)) {
+                return MediaEvidence("$MEDIA_UNVERIFIED, and the words given from ${source.outlet} do not say that it was verified (§18.3).", null)
+            }
+            return MediaEvidence(null, source.outlet)
+        }
+
         /**
          * The story prompt that goes with the gate's definition: v1 under specification 1.0's, and under the
          * owner's definitions (U-10 onward), whose gate names a kind for every pass, the version that
@@ -588,6 +730,7 @@ class StoryJob(
          */
         fun prompt(config: EffectiveConfig): Prompt = when {
             !config.gateDefinition().namesKinds -> PROMPT
+            config.storyPrompt() == "v4" -> PROMPT_V4
             config.storyPrompt() == "v3" -> PROMPT_V3
             else -> PROMPT_V2
         }
@@ -850,6 +993,17 @@ class StoryJob(
             val flags = listOf("death_or_violence", "disaster_casualties", "health_of_individuals", "minors_involved", "election_candidates")
             val sensitiveFlags = flags.filter { k -> bool(sensitive, k) ?: run { e += "sensitive.$k must be true or false."; false } }
             if (enumOf<Confidence>(str(cl, "confidence")) == null) e += "confidence must be LOW, MEDIUM or HIGH."
+            // §18.3 (ETH-09): under a prompt that asks, the draft says whether the story rests on an image, audio or
+            // video of uncertain origin. That it says so is checked here, like any field. What follows from the answer
+            // is not a fault the writer is told of: see [mediaOf].
+            val mediaGiven = if (c.asksMedia) cl["media_evidence"] as? JsonObject else null
+            if (c.asksMedia) {
+                when (bool(mediaGiven, "central")) {
+                    null -> e += "media_evidence.central must be true or false."
+                    true -> c.mediaCentral = true
+                    false -> Unit
+                }
+            }
 
             // The text, against §9.8's lengths (B.3 limits) and voice rules.
             val headline = str(tx, "headline") ?: run { e += "headline is missing."; "" }
@@ -914,10 +1068,7 @@ class StoryJob(
                 val text = str(quoteGiven, "text").orEmpty()
                 if (Voice.wordCount(text) > limitInt(cfg, "quote_words_max")) quoteFaults += "quote is over ${limitInt(cfg, "quote_words_max")} words."
                 val source = c.sources.firstOrNull { it.index == int(quoteGiven, "source_index") }
-                fun norm(s: String) = s.lowercase(Locale.ROOT).replace(Regex("[\"“”’']"), "").replace(Regex("\\s+"), " ").trim()
-                if (source == null || text.isEmpty() || !norm(listOfNotNull(source.title, source.text).joinToString(" ")).contains(norm(text))) {
-                    quoteFaults += "quote is not found word for word in the source it cites."
-                }
+                if (!standsIn(source, text)) quoteFaults += "quote is not found word for word in the source it cites."
                 if (str(quoteGiven, "speaker").isNullOrEmpty()) quoteFaults += "quote needs a speaker."
             }
             // DEV-19: on the retry a quote with any fault is dropped, and the story publishes without one.
@@ -945,6 +1096,7 @@ class StoryJob(
                     role, secondary, follows, system, secondarySystems, levels[0], levels[1], levels[2], velocity,
                     existing, newTitle, newDefinition, places, sectors.distinct(), groups, players, sensitiveFlags,
                     headline, deck, summary, cover, script, crawl, figures, quote, worldLine,
+                    if (c.asksMedia && c.mediaCentral) mediaOf(mediaGiven, c.sources) else null,
                 ),
             )
         }
