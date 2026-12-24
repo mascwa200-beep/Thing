@@ -137,7 +137,7 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
     fails at "The star catalogue".
   - ⚠️ That step runs **before** "Run unit tests", because `SkyCatalogBundleTest` reads the asset. So
     when it fails CI compiles nothing, and the local gates are the only compile check.
-- **Public repo.** Standard GitHub-hosted Actions minutes are free.
+- **Public repo:** standard Actions minutes are free.
 - **Native code.** `liblcarsnative.so` holds whisper.cpp `v1.9.2` + llama.cpp `b10276`, a **matched
   ggml pair**: pick pins by diffing the two `ggml/include` directories. It also holds quickjs-ng
   `v0.16.0`; **do not lower it**, because older versions time out on YouTube's player.
@@ -467,10 +467,11 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - Still the owner's to settle: "certain" as "some"; the pass band; how
-      many pairs the merge judge is asked a run; a golden set for the attach judge (about 165 joins read; no wrong one was its own); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
+    - Still the owner's to settle: "certain" as "some"; how
+      many pairs the merge judge is asked a run; a golden set for the attach judge (165 joins read); whether new stories go before re-writes.
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change
       a row in the tests' index (`RequirementsTest`), then run `tools/worldstate/render_audit.py`.
+      **U-26: in its row's order (DECISIONS.md), step by step; the two approved labelers run last.**
       The stories' spot-check is
       `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
