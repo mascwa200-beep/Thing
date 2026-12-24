@@ -192,7 +192,7 @@ class ModelClientTest {
         migratedStore().use { store ->
             val net = FakeTransport { completion("{\"greeting\": \"hello\"}") }
             client(store, net).ask(prompt, "x", greeting)
-            assertEquals(java.time.Duration.ofMinutes(8), net.calls.single().within)
+            assertEquals(java.time.Duration.ofMinutes(10), net.calls.single().within)
             assertEquals(ModelClient.REQUEST_LIMIT, net.calls.single().within)
         }
     }

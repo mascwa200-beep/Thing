@@ -53,6 +53,7 @@ open class StoryFixtures {
         cover: String? = "Pay gaps go public",
         quote: JsonObject? = null,
         headline: String = "Estonia passes pay transparency law for large employers",
+        media: JsonObject? = media(),
     ): String = buildJsonObject {
         put("classification", buildJsonObject {
             put("primary_role", role); put("secondary_role", null as String?); put("role_reason", "It widens an existing trend.")
@@ -69,6 +70,7 @@ open class StoryFixtures {
                 put("death_or_violence", false); put("disaster_casualties", false); put("health_of_individuals", false)
                 put("minors_involved", false); put("election_candidates", false)
             })
+            if (media != null) put("media_evidence", media)
             put("confidence", "HIGH")
         })
         put("text", buildJsonObject {
@@ -84,6 +86,15 @@ open class StoryFixtures {
             put("world_line", "Pay transparency rules are spreading across the European Union.")
         })
     }.toString()
+
+    /**
+     * What a draft says of media of uncertain origin (§18.3, the fourth story prompt): by default that the story
+     * rests on none. With [source], that SOURCE is named as having verified it, in [words].
+     */
+    protected fun media(central: Boolean = false, source: Int? = null, words: String? = null): JsonObject = buildJsonObject {
+        put("central", central)
+        if (source == null) put("verified", null as String?) else put("verified", buildJsonObject { put("source_index", source); put("words", words) })
+    }
 
     protected fun completion(content: String) = json(200, buildJsonObject {
         put("choices", buildJsonArray { add(buildJsonObject { put("message", buildJsonObject { put("content", content) }) }) })
@@ -110,6 +121,13 @@ open class StoryFixtures {
     protected fun definition(name: String): EffectiveConfig {
         val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
         val p = JsonObject((staging["pipeline"] as? JsonObject).orEmpty() + ("gate_definition" to JsonPrimitive(name)))
+        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
+    }
+
+    /** Staging's profile writing with another story prompt ("v4", "v3"). */
+    protected fun writingWith(storyPrompt: String): EffectiveConfig {
+        val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
+        val p = JsonObject((staging["pipeline"] as? JsonObject).orEmpty() + ("story_prompt" to JsonPrimitive(storyPrompt)))
         return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
     }
 

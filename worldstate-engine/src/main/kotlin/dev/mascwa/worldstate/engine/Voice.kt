@@ -272,6 +272,45 @@ object Voice {
         return out
     }
 
+    /**
+     * Languages that write the decimal mark as a comma and group thousands with a full stop, a space or an
+     * apostrophe: "3,8 Prozent", "1.500 Soldaten", "15 000 personnes". GDELT's codes. Spanish is here by Spain's and
+     * South America's use; Mexico writes numbers as English does, and a Mexican "1,500" is then not read, which
+     * refuses a draft and lets nothing through.
+     */
+    private val DECIMAL_COMMA = setOf(
+        "aze", "bel", "bos", "bul", "cat", "ces", "dan", "deu", "ell", "est", "fin", "fra", "glg", "hrv", "hun", "hye", "ind", "isl",
+        "ita", "kat", "kaz", "lav", "lit", "mkd", "nld", "nno", "nob", "nor", "pol", "por", "ron", "rus", "slk", "slv", "spa", "sqi",
+        "srp", "swe", "tur", "ukr", "vie",
+    )
+
+    /** "1.500", "15 000", "1'500", "1.234.567,89": thousands in groups of three, and a decimal part after a comma. */
+    private val GROUPED = Regex("(?<![\\p{L}\\d.,])(\\d{1,3}(?:[.\\u00A0\\u202F\\u2009 '’]\\d{3})+)(?:,(\\d+))?(?!\\d)")
+
+    /** "3,8": a decimal comma. */
+    private val DECIMAL = Regex("(?<![\\p{L}\\d.,])(\\d+),(\\d+)(?!\\d)")
+
+    /**
+     * The own words of a source in [language] (GDELT's code), with their numbers written as English writes them,
+     * so that the numeric check reads them (DEV-36). Only the numbers change, and nothing is translated:
+     * - a digit of any script becomes the digit it is: "٧" and "７" are 7;
+     * - in a language that writes a decimal comma, "3,8" becomes 3.8 and "1.500", "15 000" and "1'500" become 1500,
+     *   15000 and 1500. A first group of more than three digits is no group ("2026 300" stays two numbers).
+     *
+     * A number in words, or with a unit English lacks ("13,5万"), is not read: a draft that converts it is refused.
+     * This is for a report in another language only. An English source is read as it always was.
+     */
+    fun figuresInEnglish(text: String, language: String): String {
+        val digits = buildString(text.length) {
+            for (c in text) append(if (c !in '0'..'9' && Character.isDigit(c)) ('0' + Character.digit(c, 10)) else c)
+        }.replace('\u066B', '.').replace("\u066C", "")
+        if (language !in DECIMAL_COMMA) return digits
+        val grouped = GROUPED.replace(digits) { m ->
+            m.groupValues[1].filter { it in '0'..'9' } + m.groupValues[2].let { if (it.isEmpty()) "" else ".$it" }
+        }
+        return DECIMAL.replace(grouped) { m -> "${m.groupValues[1]}.${m.groupValues[2]}" }
+    }
+
     /** Every value the sources state, normalised the same way, so "40 percent" there grounds "40%" here. */
     fun sourceValues(sources: List<String>): Set<Double> =
         sources.flatMap { s -> figuresIncludingDates(s) }.toHashSet()

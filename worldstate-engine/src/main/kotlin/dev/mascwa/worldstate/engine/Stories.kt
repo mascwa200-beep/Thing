@@ -17,7 +17,28 @@ import java.time.Instant
 import java.util.Locale
 
 /** One article a story is written from, as the prompt's SOURCES list numbers it. */
-class StorySource(val index: Int, val articleId: String, val outlet: String, val tier: String, val date: String?, val title: String, val text: String?)
+class StorySource(
+    val index: Int, val articleId: String, val outlet: String, val tier: String, val date: String?, val title: String, val text: String?,
+    /**
+     * Of a report in another language (U-28, DEV-36): the language, by GDELT's code; the outlet's own headline, of
+     * which [title] is a translation; and the places GDELT read in the article, by their English names.
+     */
+    val language: String? = null, val originalTitle: String? = null, val places: List<String> = emptyList(),
+) {
+    /**
+     * The outlet's own words, which are all that a check reads: its headline and its text. Of a report in another
+     * language the headline is the outlet's own, never the translation the writer is shown: a model's words
+     * ground nothing a model writes.
+     */
+    val own: List<String> get() = listOfNotNull(if (language == null) title else originalTitle, text)
+}
+
+/**
+ * §18.3 (ETH-09): what a draft says of an image, an audio recording or a video of uncertain origin that the story
+ * rests on. A draft has one only when it says there is such evidence. With [hold] the story is held and not
+ * published. Without it, [verifiedBy] is the Tier 1 outlet or the primary source whose own words say it was verified.
+ */
+class MediaEvidence(val hold: String?, val verifiedBy: String?)
 
 /** A draft that passed every check (§9.8), ready to store. */
 class StoryDraft(
@@ -29,6 +50,7 @@ class StoryDraft(
     val players: List<Triple<String, PlayerKind, String>>, val sensitiveFlags: List<String>,
     val headline: String, val deck: String, val summary: String, val coverLine: String?, val script: String,
     val crawl: String, val keyFigures: JsonArray, val quote: JsonObject?, val worldLine: String,
+    val media: MediaEvidence? = null,
 )
 
 /**
@@ -100,6 +122,102 @@ class StoryJob(
         if (rewrites.isNotEmpty()) counts["rewrites_due"] = rewrites.size.toLong()
         var stopped = false
 
+        // U-14: a run's number (`pipeline.stories_per_run`: eight since U-19, five before) are the clusters given
+        // to the writer. One that is attached to a story, or held as a single source, costs little and uses none
+        // of them. Taking five clusters of any outcome left the queue growing while most of the five never
+        // reached the writer (26 of the first 34 under gate v3). The loop ends before it asks anything about one
+        // more, so no request is spent on a cluster that cannot be written in this run.
+        val perRun = perRun(config)
+        var toWriter = 0
+
+        /** Gives [clusters] to the writer in their order, until the run's number, the job's time or a silent model ends the writing. */
+        fun writeFrom(clusters: List<String>) {
+            for (cluster in clusters) {
+                if (stopped || context.expired() || toWriter >= perRun) break
+                // §9.3 step 4 (DEV-11): the same event as a story already written joins that story, unwritten.
+                val decision = StoryAttach.decide(store, config, cluster, now, extractor, client)
+                if (decision is StoryAttach.Decision.Attach) {
+                    StoryAttach.attach(store, cluster, decision.storyId, now)
+                    counts.merge("attached", 1L) { a, b -> a + b }
+                    continue
+                }
+                // U-11, U-13: where the gate has called some of the cluster's articles reports of a lead-up, the story
+                // is built from the others, which report the act.
+                val act = actOnly(store, cluster)
+                val members = members(store, cluster, act)
+                // What a hold records, and what [waiting] compares when it asks whether a held cluster has grown: the
+                // whole cluster. After a "not yet", `members` is only the act's reports, and a hold that recorded their
+                // number would find the cluster "grown" at once and take it up again every run.
+                val size = store.long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ?", cluster).toInt()
+                val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
+                if (corroboration == Corroboration.HOLD) {
+                    holdSingleSource(store, cluster, now)
+                    counts.merge("corroboration_holds", 1L, { a, b -> a + b })
+                    continue
+                }
+                // U-28 (A11): a writer whose prompt says nothing of other languages (before the fifth) is given no
+                // translated report, and a cluster whose reports are all translations has nothing it may read. It is
+                // held, and written when an English report has joined it. From the fifth prompt on the writer reads
+                // them, and the checks read the outlets' own words (DEV-36).
+                val chosen = Fetcher.choose(store, cluster, MAX_ARTICLES, act, translations = readsLanguages(prompt))
+                if (chosen.isEmpty() && Translate.onlyTranslations(store, cluster)) {
+                    hold(store, cluster, size, "HOLD", Translate.NOT_READ_YET, null, now)
+                    counts.merge("translated_holds", 1L) { a, b -> a + b }
+                    continue
+                }
+                // U-10: under the owner's definition the gate's kind travels with the cluster and can fix its role.
+                val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
+                toWriter++
+                chosen.count { it.language != null }.takeIf { it > 0 }?.let { n -> counts.merge("translated_reports", n.toLong()) { a, b -> a + b } }
+                val written = write(context, client, fetch, extractor, prompt, chosen, gateKind, notStory = null, now = now)
+                when (val answer = written.answer) {
+                    is Answer.Ok -> {
+                        val media = answer.value.media
+                        val mediaHold = media?.hold
+                        if (mediaHold != null) {
+                            // §18.3 (ETH-09): held, and not published. The cluster is written again when it has grown,
+                            // which is when a Tier 1 outlet or a primary source may have verified what it rests on.
+                            hold(store, cluster, size, "HOLD", mediaHold, null, now)
+                            context.log("story: $cluster is held: $mediaHold")
+                            counts.merge("media_holds", 1L) { a, b -> a + b }
+                        } else {
+                            if (media != null) {
+                                context.log("story: $cluster rests on an image, audio or video that ${media.verifiedBy} verified (§18.3).")
+                                counts.merge("media_verified", 1L) { a, b -> a + b }
+                            }
+                            val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
+                            save(store, config, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited, answer.model, now, prompt.name)
+                            counts.merge("written", 1L, { a, b -> a + b })
+                            if (corroboration == Corroboration.UNCONFIRMED) counts.merge("unconfirmed", 1L, { a, b -> a + b })
+                        }
+                    }
+                    is Answer.Failed -> {
+                        // Nothing was wrong with the draft: no request could be sent, or no model answered. The
+                        // cluster waits for the next run, and so does every other, rather than spend requests.
+                        if (waitsForTheNextRun(answer)) {
+                            context.log("story: $cluster waits for the next run: ${answer.reason}")
+                            stopped = true
+                            break
+                        }
+                        // A draft the model could not finish is no fault of the cluster's: like a fault of form it is
+                        // tried again at the next runs and not held until the cluster grows (DEV-19).
+                        hold(store, cluster, size, "HOLD", answer.reason, null, now, formOnly = written.formOnly || answer.reason.startsWith(ModelClient.CUT_OFF))
+                        counts.merge("held", 1L, { a, b -> a + b })
+                    }
+                }
+        
+            }
+        }
+
+        // §9.11's urgent path, as far as an hourly run has one (PIP-38, EC-10; DEV-33): a cluster that looks TECTONIC
+        // on the gate's HIGH confidence and a strong source's report is written before anything else is asked, the
+        // re-writes included. A model that gives it no answer ends the run's writing, as for any cluster.
+        val urgent = urgent(store, waiting)
+        if (urgent.isNotEmpty()) {
+            counts["urgent"] = urgent.size.toLong()
+            writeFrom(urgent)
+        }
+
         // §9.3 step 4 (U-13): a story written before the act is re-written from the reports of the act, with the
         // writer and the checks of a new story. First, because a headline that says an act is still to come is
         // wrong on the ticker now.
@@ -111,21 +229,31 @@ class StoryJob(
             val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
             // §9.4: a single Tier 3 report of the act re-writes nothing. The story waits for a second source.
             if (corroboration == Corroboration.HOLD) continue
+            // U-28 (A11): reports of the act that are all translations re-write nothing yet. The writer does not read them.
+            val chosenReports = Fetcher.chooseAmong(store, members.map { it.articleId }, MAX_ARTICLES)
+            if (chosenReports.isEmpty() && members.isNotEmpty() && Translate.allTranslations(store, members.map { it.articleId })) continue
             rewritesTried++
             val cluster = StoryRewrite.mainCluster(store, due.clusters, reports)
             val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
-            val written = write(context, client, fetch, extractor, prompt, Fetcher.chooseAmong(store, members.map { it.articleId }, MAX_ARTICLES), gateKind, notStory = due.storyId, now = now)
+            val written = write(context, client, fetch, extractor, prompt, chosenReports, gateKind, notStory = due.storyId, now = now)
             when (val answer = written.answer) {
                 is Answer.Ok -> {
                     // A re-write is of the same event: a cluster joined in error brings the reports of another act,
                     // and must not be able to replace the story's event with its own (StoryRewrite.strayed).
                     val strayed = StoryRewrite.strayed(store, due.storyId, answer.value, extractor)
+                    val mediaHold = answer.value.media?.hold
                     if (strayed.isNotEmpty()) {
                         val reason = "${StoryRewrite.ANOTHER_EVENT}: it does not name ${strayed.joinToString(", ")}."
                         StoryRewrite.strayedTry(store, due.storyId, reports.size, reason, now)
                         context.log("story: the re-write of ${due.storyId} was refused and the story stays as it was: $reason")
                         counts.merge("rewrites_refused", 1L) { x, y -> x + y }
                         counts.merge("rewrites_strayed", 1L) { x, y -> x + y }
+                    } else if (mediaHold != null) {
+                        // §18.3 (ETH-09): a re-write that rests on unverified media replaces nothing.
+                        StoryRewrite.refused(store, due.storyId, reports.size, mediaHold, now)
+                        context.log("story: the re-write of ${due.storyId} was refused and the story stays as it was: $mediaHold")
+                        counts.merge("rewrites_refused", 1L) { x, y -> x + y }
+                        counts.merge("media_holds", 1L) { x, y -> x + y }
                     } else {
                         val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
                         StoryRewrite.apply(
@@ -156,61 +284,7 @@ class StoryJob(
             }
         }
 
-        // U-14: a run's number (`pipeline.stories_per_run`: eight since U-19, five before) are the clusters given
-        // to the writer. One that is attached to a story, or held as a single source, costs little and uses none
-        // of them. Taking five clusters of any outcome left the queue growing while most of the five never
-        // reached the writer (26 of the first 34 under gate v3). The loop ends before it asks anything about one
-        // more, so no request is spent on a cluster that cannot be written in this run.
-        val perRun = perRun(config)
-        var toWriter = 0
-        for (cluster in waiting) {
-            if (stopped || context.expired() || toWriter >= perRun) break
-            // §9.3 step 4 (DEV-11): the same event as a story already written joins that story, unwritten.
-            val decision = StoryAttach.decide(store, config, cluster, now, extractor, client)
-            if (decision is StoryAttach.Decision.Attach) {
-                StoryAttach.attach(store, cluster, decision.storyId, now)
-                counts.merge("attached", 1L) { a, b -> a + b }
-                continue
-            }
-            // U-11, U-13: where the gate has called some of the cluster's articles reports of a lead-up, the story
-            // is built from the others, which report the act.
-            val act = actOnly(store, cluster)
-            val members = members(store, cluster, act)
-            // What a hold records, and what [waiting] compares when it asks whether a held cluster has grown: the
-            // whole cluster. After a "not yet", `members` is only the act's reports, and a hold that recorded their
-            // number would find the cluster "grown" at once and take it up again every run.
-            val size = store.long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ?", cluster).toInt()
-            val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
-            if (corroboration == Corroboration.HOLD) {
-                holdSingleSource(store, cluster, now)
-                counts.merge("corroboration_holds", 1L, { a, b -> a + b })
-                continue
-            }
-            // U-10: under the owner's definition the gate's kind travels with the cluster and can fix its role.
-            val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
-            toWriter++
-            val written = write(context, client, fetch, extractor, prompt, Fetcher.choose(store, cluster, MAX_ARTICLES, act), gateKind, notStory = null, now = now)
-            when (val answer = written.answer) {
-                is Answer.Ok -> {
-                    val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
-                    save(store, config, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited, answer.model, now, prompt.name)
-                    counts.merge("written", 1L, { a, b -> a + b })
-                    if (corroboration == Corroboration.UNCONFIRMED) counts.merge("unconfirmed", 1L, { a, b -> a + b })
-                }
-                is Answer.Failed -> {
-                    // Nothing was wrong with the draft: no request could be sent, or no model answered. The
-                    // cluster waits for the next run, and so does every other, rather than spend requests.
-                    if (waitsForTheNextRun(answer)) {
-                        context.log("story: $cluster waits for the next run: ${answer.reason}")
-                        break
-                    }
-                    // A draft the model could not finish is no fault of the cluster's: like a fault of form it is
-                    // tried again at the next runs and not held until the cluster grows (DEV-19).
-                    hold(store, cluster, size, "HOLD", answer.reason, null, now, formOnly = written.formOnly || answer.reason.startsWith(ModelClient.CUT_OFF))
-                    counts.merge("held", 1L, { a, b -> a + b })
-                }
-            }
-        }
+        writeFrom(waiting - urgent.toSet())
         // U-14: and what the slow work did not reach is settled where that costs no request. A cluster joins a
         // story at similarity, and one with no story to join that rests on a single Tier 3 source is held (§9.4).
         // After the slow work, not before it: such a cluster can still join a story written in this run, and a
@@ -327,14 +401,21 @@ class StoryJob(
         val sources = chosen.mapIndexed { i, c ->
             val got = fetch.fetch(c.id, c.url, c.outlet, c.tier, c.publishedAt, c.title)
             Fetcher.record(store, got, now)
-            StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text)
+            StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text, c.language, c.originalTitle, Translate.places(c.gdeltNames))
         }
         val limited = sources.none { it.text != null }
         val storylines = storylines(store)
         val candidates = candidates(store).filter { it[0] != notStory }
         val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000), gateKind)
-        val sourceTexts = sources.flatMap { listOfNotNull(it.title, it.text) }
-        val reading = Context(sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind)
+        // What a draft's names are looked for in: each outlet's own words and, for a report in another language, the
+        // places GDELT read in it. What its numbers are looked for in: the outlets' own words alone, a report in
+        // another language read with its own digits and marks (DEV-36). A translated headline is in neither.
+        val sourceTexts = sources.flatMap { it.own + it.places }
+        val figureTexts = sources.flatMap { s -> s.own.map { words -> s.language?.let { Voice.figuresInEnglish(words, it) } ?: words } }
+        val reading = Context(
+            sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind,
+            asksMedia(prompt), figureTexts,
+        )
         // The retry is the second request, whether or not the first answer could be read as a draft. And a hold is
         // of form only when the draft refused last was: an answer that was no draft at all is not a fault of form.
         var lastRead = 0
@@ -353,9 +434,20 @@ class StoryJob(
         val sources: List<StorySource>, val storylines: Set<String>, val candidates: Set<String>, val limited: Boolean,
         val config: EffectiveConfig, val sourceTexts: List<String>, val extractor: EntityExtractor,
         val gateKind: ConsequenceKind? = null,
+        /** Whether the prompt asks about media of uncertain origin (§18.3): the fourth story prompt and later ones. */
+        val asksMedia: Boolean = false,
+        /** What a draft's numbers are looked for in. It is [sourceTexts] unless a source is a report in another language (DEV-36). */
+        val figureTexts: List<String> = sourceTexts,
     ) {
         /** Whether the draft [read] last refused failed for form alone: a length or a count, and nothing else (DEV-19). */
         var formOnly: Boolean = false
+            internal set
+
+        /**
+         * Whether any draft read with this context said that the story rests on media of uncertain origin. The
+         * retry is read with the same context, so what the first draft said the second cannot take back.
+         */
+        var mediaCentral: Boolean = false
             internal set
     }
 
@@ -562,6 +654,158 @@ class StoryJob(
                 .replace(OUTPUT_ANCHOR, "\n$CHECKS\n$OUTPUT_ANCHOR"),
         )
 
+        /** Where the OUTPUT shape ends the classification's sensitive flags. A later version adds its field after them. */
+        private const val SHAPE_ANCHOR = "\"election_candidates\": boolean},\n"
+
+        /** The field the fourth story prompt adds to the classification. */
+        const val MEDIA_SHAPE = "\"media_evidence\": {\"central\": boolean, \"verified\": {\"source_index\": number, \"words\": string} | null},"
+
+        /**
+         * §18.3 (ETH-09): what the writer is asked about an image, an audio recording or a video the story rests on.
+         * It says whether there is one of uncertain origin and, where a SOURCE says it was verified, which SOURCE
+         * and in which words. Whether that is enough is not the writer's to say ([mediaOf]), so the passage does not
+         * say what follows from an answer, and names no tier.
+         */
+        val MEDIA: String = listOf(
+            "MEDIA",
+            "classification.media_evidence says whether this story rests on an image, an audio recording or a video " +
+                "of uncertain origin.",
+            "central is true when both of these are so. First: the image, recording or video is the main evidence that " +
+                "the event happened as SOURCES tell it. Without it, SOURCES would have no account of the event from a " +
+                "named witness, official, organization or document. Second: SOURCES do not say who made it, or it " +
+                "reached the public without a name to it: it circulated on social media, it was leaked, or an unnamed " +
+                "person passed it to an outlet. In every other case central is false. A picture or a clip that " +
+                "accompanies a report is not such evidence. Nor is a broadcast, nor footage or imagery that a named " +
+                "government, agency, company or outlet made or released itself, nor a document or a data set, whatever " +
+                "its origin.",
+            "central stays true when a SOURCE says the image, recording or video has been verified. Say that in " +
+                "verified: give the source_index of the SOURCE that says so, and in words the part of its text that " +
+                "says it is verified or authentic and who verified it, at most 30 words, copied letter for letter. " +
+                "Where no SOURCE says so, verified is null. Where central is false, verified is null.",
+        ).joinToString("\n")
+
+        /**
+         * The story prompt that asks about media of uncertain origin (§18.3, ETH-09; A5 of the audit of Phases 0 to
+         * 2). It is [PROMPT_V3] with [MEDIA] placed before the passage on the checks and [MEDIA_SHAPE] added to the
+         * OUTPUT shape, and nothing else changed. Staging tries it first; production moves to it only on the
+         * owner's word (`pipeline.story_prompt`).
+         */
+        val PROMPT_V4 = Prompt(
+            id = "story", version = 4, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = PROMPT_V3.task.also {
+                require(it.split("\n$CHECKS\n").size == 2) { "The story prompt's passage on the checks must occur once." }
+                require(it.split(SHAPE_ANCHOR).size == 2) { "The OUTPUT shape's sensitive flags must end once." }
+            }.replace("\n$CHECKS\n", "\n$MEDIA\n\n$CHECKS\n").replace(SHAPE_ANCHOR, "$SHAPE_ANCHOR  $MEDIA_SHAPE\n"),
+        )
+
+        /** Whether [prompt] asks the writer about media of uncertain origin: the fourth story prompt and every later one. */
+        fun asksMedia(prompt: Prompt): Boolean = prompt.id == PROMPT.id && prompt.version >= PROMPT_V4.version
+
+        /**
+         * EC-29 (U-28, DEV-36): what the writer is told of a SOURCE in another language. It reads the outlet's own
+         * text and writes in English, and the passage says how the checks on numbers, names and the quote are read
+         * for such a SOURCE, because they read the outlet's own words and never a translation:
+         * - a number is in the SOURCE's digits, read as its language writes numbers ([Voice.figuresInEnglish]);
+         * - a place goes by its English name, which the check finds among the places GDELT read in the article
+         *   ([Translate.places]);
+         * - a person or an organization is named only where the SOURCE writes the name as English does, and is
+         *   otherwise described: nothing a machine reads can say how "Selenskyj", "Poutine" or a name in another
+         *   script is spelled in English;
+         * - no quote: words in another language are no quote for an English reader.
+         */
+        val LANGUAGES: String = listOf(
+            "SOURCES IN OTHER LANGUAGES",
+            "A SOURCE that has a language is a report in that language. Its text and its original_title are the " +
+                "outlet's own words. Its title is a translation of original_title, made for you to read. Read such a " +
+                "SOURCE as you read the others, and write every part of your answer in English.",
+            "The program checks your answer against the outlet's own words, never against a translation. For what " +
+                "you take from a SOURCE that has a language, checks 2, 3 and 6 are read this way.",
+            "Numbers. Give a number in the digits the SOURCE writes it in, read as its language writes numbers: " +
+                "\"3,8 Prozent\" is 3.8 percent, and \"1.500\" in a German text is 1,500. Leave out a number that the " +
+                "SOURCE writes in words, or in a unit that English does not have.",
+            "Places. Write a country, a region or a city by its English name: \"Germany\" for \"Deutschland\".",
+            "People and organizations. Write a name only where the SOURCE writes it in the same letters as English " +
+                "does, as it does \"Bundestag\" and most surnames. Where its language spells or abbreviates the name " +
+                "in another way, or writes it in another script, leave the name out and say who or what it is: " +
+                "\"the country's president\", \"the central bank\".",
+            "The quote. Take no quote from a SOURCE that has a language.",
+        ).joinToString("\n")
+
+        /**
+         * The story prompt under which the writer reads reports in other languages (EC-29, U-28; A11 of the audit of
+         * Phases 0 to 2). It is [PROMPT_V4] with [LANGUAGES] placed after the passage on the checks, and nothing
+         * else changed. Staging tries it first; production moves to it only on the owner's word.
+         */
+        val PROMPT_V5 = Prompt(
+            id = "story", version = 5, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = PROMPT_V4.task.also {
+                require(it.split("\n$CHECKS\n").size == 2) { "The story prompt's passage on the checks must occur once." }
+            }.replace("\n$CHECKS\n", "\n$CHECKS\n\n$LANGUAGES\n"),
+        )
+
+        /**
+         * Whether the writer is given reports in other languages: under the fifth story prompt and every later one,
+         * which tell it how to read them. Under an earlier prompt it is given none ([Fetcher.choose]).
+         */
+        fun readsLanguages(prompt: Prompt): Boolean = prompt.id == PROMPT.id && prompt.version >= PROMPT_V5.version
+
+        /** How a hold's reason begins when a story rests on media of uncertain origin that no strong source verified (§18.3). */
+        const val MEDIA_UNVERIFIED = "The story rests on an image, audio or video of uncertain origin"
+
+        /** Words that say an image, a recording or a video was checked and found to be what it is said to be. */
+        private val VERIFIED_WORDS = Regex(
+            "\\b(?:verif(?:y|ied|ies|ying|ication)|authenticat(?:e|ed|es|ing|ion)|authentic|confirm(?:s|ed|ing|ation)?|" +
+                "geolocat(?:e|ed|es|ing|ion)|corroborat(?:e|ed|es|ing|ion)|genuine)\\b",
+            RegexOption.IGNORE_CASE,
+        )
+
+        /** Words that take it back, as in "could not independently verify". With one of them the words verify nothing. */
+        private val UNVERIFIED_WORDS = Regex(
+            "\\b(?:not|cannot|unable|never|without|unverified|unconfirmed|unauthenticated|fake|faked|doctored|manipulated|fabricated|" +
+                "yet to|no way)\\b|n['’]t\\b",
+            RegexOption.IGNORE_CASE,
+        )
+
+        /** Whether [words] stand in [source]'s own headline or text, letter for letter apart from case, quotation marks and spacing. */
+        private fun standsIn(source: StorySource?, words: String): Boolean {
+            fun norm(s: String) = s.lowercase(Locale.ROOT).replace(Regex("[\"“”’']"), "").replace(Regex("\\s+"), " ").trim()
+            return source != null && words.isNotEmpty() && norm(source.own.joinToString(" ")).contains(norm(words))
+        }
+
+        /**
+         * §18.3 (ETH-09): "Stories whose central evidence is an image, audio or video of uncertain origin are held
+         * unless a Tier 1 outlet or primary source has verified it."
+         *
+         * The writer has said that the story rests on such evidence, and [given] is what it says of its
+         * verification. Whether that is enough is decided here, and the writer is never told how. The SOURCE it
+         * names has to be a Tier 1 outlet's or a primary source's own report: another outlet's word that one of them
+         * verified it is not theirs. The words have to stand in that report. And they have to say that it was
+         * verified, not that it could not be, which is what outlets write of footage they pass on unchecked.
+         * Anything less is a hold.
+         *
+         * A hold is not a fault of the draft, and the writer is not asked to mend it: a writer asked to mend it can
+         * answer that the story rests on no such evidence after all. For the same reason what an earlier draft of
+         * the same request said stands ([Context.mediaCentral]). A held cluster is written again when it has grown,
+         * which is when a strong source may have verified what it rests on.
+         */
+        fun mediaOf(given: JsonObject?, sources: List<StorySource>): MediaEvidence {
+            val verified = given?.get("verified") as? JsonObject
+                ?: return MediaEvidence("$MEDIA_UNVERIFIED, and no source is named as having verified it (§18.3).", null)
+            val source = sources.firstOrNull { it.index == int(verified, "source_index") }
+                ?: return MediaEvidence("$MEDIA_UNVERIFIED, and the source named as having verified it is not one of SOURCES (§18.3).", null)
+            if (source.tier != "TIER_1" && source.tier != "PRIMARY") {
+                return MediaEvidence("$MEDIA_UNVERIFIED, and only ${source.outlet} (${source.tier}) is named as having verified it: neither a Tier 1 outlet nor a primary source (§18.3).", null)
+            }
+            val words = str(verified, "words").orEmpty()
+            if (!standsIn(source, words)) {
+                return MediaEvidence("$MEDIA_UNVERIFIED, and the words given as its verification are not in the report of ${source.outlet} (§18.3).", null)
+            }
+            if (!VERIFIED_WORDS.containsMatchIn(words) || UNVERIFIED_WORDS.containsMatchIn(words)) {
+                return MediaEvidence("$MEDIA_UNVERIFIED, and the words given from ${source.outlet} do not say that it was verified (§18.3).", null)
+            }
+            return MediaEvidence(null, source.outlet)
+        }
+
         /**
          * The story prompt that goes with the gate's definition: v1 under specification 1.0's, and under the
          * owner's definitions (U-10 onward), whose gate names a kind for every pass, the version that
@@ -571,6 +815,8 @@ class StoryJob(
          */
         fun prompt(config: EffectiveConfig): Prompt = when {
             !config.gateDefinition().namesKinds -> PROMPT
+            config.storyPrompt() == "v5" -> PROMPT_V5
+            config.storyPrompt() == "v4" -> PROMPT_V4
             config.storyPrompt() == "v3" -> PROMPT_V3
             else -> PROMPT_V2
         }
@@ -635,6 +881,30 @@ class StoryJob(
                 val formAgain = r.getInt("open_form") > 0 && r.getInt("form_holds") <= FORM_RETRIES
                 if (heldAt == null || r.getInt("members") > heldAt || formAgain) r.getString("id") else null
             }.filterNotNull()
+        }
+
+        /**
+         * §9.11's urgent path, as far as an hourly run has one (PIP-38, EC-10; DEV-33): of [clusters], which wait for
+         * the writer, those the deployed gate passed with HIGH confidence as looking TECTONIC that hold a report of
+         * the act from a Tier 1 outlet or a primary source, in the order given.
+         *
+         * The specification processes such a cluster synchronously and batches the rest. Here a run is hourly
+         * (DEV-03) and nothing in it is synchronous, so what is left of the rule is its order: these are written
+         * first, before the re-writes and before every other cluster, however old their newest article. Until
+         * 2026-12-24 they waited their turn. Production had passed 23 such clusters by then; eleven became stories
+         * of their own, and one of the eleven waited 477 minutes for the writer.
+         */
+        fun urgent(store: Store, clusters: List<String>): List<String> = clusters.filter { cluster ->
+            store.long(
+                """
+                SELECT COUNT(*) FROM gate_verdict g
+                WHERE g.id = (SELECT x.id FROM gate_verdict x WHERE x.cluster_id = ? ORDER BY x.at DESC, x.id DESC LIMIT 1)
+                  AND g.passed = 1 AND g.confidence = 'HIGH' AND g.tectonic = 1
+                  AND EXISTS (SELECT 1 FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
+                              WHERE m.cluster_id = g.cluster_id AND a.is_opinion = 0 AND a.tier IN ('TIER_1', 'PRIMARY') AND $NOT_A_LEAD_UP)
+                """,
+                cluster,
+            ) > 0
         }
 
         /** SQL: the member `m` is not recorded as a report of a lead-up (`lead_up_report`, V12). */
@@ -721,6 +991,8 @@ class StoryJob(
                     sources.forEach { s ->
                         add(buildJsonObject {
                             put("index", s.index); put("outlet", s.outlet); put("tier", s.tier); put("date", s.date)
+                            // DEV-36: a report in another language says so, and gives the outlet's own headline beside its translation.
+                            if (s.language != null) { put("language", Translate.languageName(s.language)); put("original_title", s.originalTitle) }
                             put("title", s.title); put("text", s.text?.let { Fetcher.capWords(it, wordsPerArticle) })
                         })
                     }
@@ -774,11 +1046,20 @@ class StoryJob(
                 existing != null && existing !in c.storylines -> e += "storyline.existing_id $existing is not in STORYLINES."
                 existing == null && (newTitle == null || newDefinition == null) -> e += "storyline needs an existing_id, or a new_title and new_definition."
             }
-            val places = (cl["places"] as? JsonArray) ?: run { e += "places must be an array."; JsonArray(emptyList()) }
-            places.forEachIndexed { i, p ->
+            // TAX-22: a place names a country by its ISO 3166-1 code, and the code has to be a real one. Two capital
+            // letters were enough until 2026-12-24, and one of production's 338 places was "EU", which is no country.
+            // On the retry such a place is left out and the story keeps its others: a tag is lost, never a fact (DEV-19).
+            val listed = (cl["places"] as? JsonArray) ?: run { e += "places must be an array."; JsonArray(emptyList()) }
+            val placeFaults = ArrayList<String>()
+            val named = listed.filterIndexed { i, p ->
                 val country = str(p as? JsonObject, "country")
-                if (country == null || !Regex("^[A-Z]{2}$").matches(country)) e += "places[$i].country must be an ISO 3166-1 alpha-2 code."
+                (country != null && country in Vocabulary.COUNTRIES).also { known ->
+                    if (!known) placeFaults += "places[$i].country ${country ?: "is missing: it"} is not an ISO 3166-1 alpha-2 country code. " +
+                        "Give each country the SOURCES name by its two-letter code, such as GB or IN; a union or a region is not a country."
+                }
             }
+            if (!dropOptional) e += placeFaults
+            val places = if (dropOptional) JsonArray(named) else listed
             val sectors = (cl["sectors"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content } ?: run { e += "sectors must be an array."; emptyList() }
             sectors.filter { it !in Vocabulary.SECTORS }.forEach { e += "sector $it is not in the list." }
             val groups = (cl["affected_groups"] as? JsonArray)?.mapNotNull { g ->
@@ -800,6 +1081,17 @@ class StoryJob(
             val flags = listOf("death_or_violence", "disaster_casualties", "health_of_individuals", "minors_involved", "election_candidates")
             val sensitiveFlags = flags.filter { k -> bool(sensitive, k) ?: run { e += "sensitive.$k must be true or false."; false } }
             if (enumOf<Confidence>(str(cl, "confidence")) == null) e += "confidence must be LOW, MEDIUM or HIGH."
+            // §18.3 (ETH-09): under a prompt that asks, the draft says whether the story rests on an image, audio or
+            // video of uncertain origin. That it says so is checked here, like any field. What follows from the answer
+            // is not a fault the writer is told of: see [mediaOf].
+            val mediaGiven = if (c.asksMedia) cl["media_evidence"] as? JsonObject else null
+            if (c.asksMedia) {
+                when (bool(mediaGiven, "central")) {
+                    null -> e += "media_evidence.central must be true or false."
+                    true -> c.mediaCentral = true
+                    false -> Unit
+                }
+            }
 
             // The text, against §9.8's lengths (B.3 limits) and voice rules.
             val headline = str(tx, "headline") ?: run { e += "headline is missing."; "" }
@@ -810,7 +1102,7 @@ class StoryJob(
             val crawl = str(tx, "crawl") ?: run { e += "crawl is missing."; "" }
             val worldLine = str(tx, "world_line") ?: run { e += "world_line is missing."; "" }
             val cfg = c.config
-            val values = Voice.sourceValues(c.sourceTexts)
+            val values = Voice.sourceValues(c.figureTexts)
             // DEV-19: on the retry a cover line with any fault is dropped, and the story publishes without one.
             val cover = coverGiven?.takeUnless {
                 dropOptional && (Voice.wordCount(it) > limitInt(cfg, "cover_line_words") || sensitiveFlags.isNotEmpty() ||
@@ -864,10 +1156,9 @@ class StoryJob(
                 val text = str(quoteGiven, "text").orEmpty()
                 if (Voice.wordCount(text) > limitInt(cfg, "quote_words_max")) quoteFaults += "quote is over ${limitInt(cfg, "quote_words_max")} words."
                 val source = c.sources.firstOrNull { it.index == int(quoteGiven, "source_index") }
-                fun norm(s: String) = s.lowercase(Locale.ROOT).replace(Regex("[\"“”’']"), "").replace(Regex("\\s+"), " ").trim()
-                if (source == null || text.isEmpty() || !norm(listOfNotNull(source.title, source.text).joinToString(" ")).contains(norm(text))) {
-                    quoteFaults += "quote is not found word for word in the source it cites."
-                }
+                // DEV-36: words in another language are no quote for an English reader, and a translation of them is not the speaker's words.
+                if (source?.language != null) quoteFaults += "quote is taken from a SOURCE in another language."
+                if (!standsIn(source, text)) quoteFaults += "quote is not found word for word in the source it cites."
                 if (str(quoteGiven, "speaker").isNullOrEmpty()) quoteFaults += "quote needs a speaker."
             }
             // DEV-19: on the retry a quote with any fault is dropped, and the story publishes without one.
@@ -895,6 +1186,7 @@ class StoryJob(
                     role, secondary, follows, system, secondarySystems, levels[0], levels[1], levels[2], velocity,
                     existing, newTitle, newDefinition, places, sectors.distinct(), groups, players, sensitiveFlags,
                     headline, deck, summary, cover, script, crawl, figures, quote, worldLine,
+                    if (c.asksMedia && c.mediaCentral) mediaOf(mediaGiven, c.sources) else null,
                 ),
             )
         }

@@ -109,12 +109,47 @@ class StoryPayloadTest {
             val p = StoryPayload.pipeline(store, config, now)
             assertEquals(listOf(50L, 5L), listOf(p.gate.verdicts, p.gate.passed))
             assertEquals(true, p.gate.inBand)
-            assertEquals(listOf(0.05, 0.2), p.gate.band)
+            assertEquals(listOf(0.03, 0.15), p.gate.band)
             assertEquals(3L, p.models.requestsToday)
             assertEquals(400, p.models.ceiling)
             assertEquals(2L, p.reviewOpen)
             assertEquals(listOf("Estonia passes pay law", "(no headline)"), p.review.map { it.headline })
             assertEquals(listOf("CORROBORATION", "HOLD"), p.review.map { it.kind })
+            // PIP-11: the chart's days, the last of them today, which holds every verdict above.
+            assertEquals(GateJob.DAYS_SHOWN, p.gate.days.size)
+            assertEquals(listOf("2026-12-13", "50", "5"), p.gate.days.last().let { listOf(it.date, "${it.clusters}", "${it.passed}") })
+            assertEquals(0, p.gate.daysOutsideBand)
+            // PIP-34: a held cluster is listed with its reports.
+            assertEquals(listOf(listOf("wire.example"), emptyList()), p.review.map { r -> r.sources.map { it.outlet } })
+            assertEquals(listOf(1, 0), p.review.map { it.sourcesTotal })
+            val shown = p.review.first().sources.single()
+            assertEquals(listOf("Estonia passes pay law", "TIER_3"), listOf(shown.title, shown.tier))
+            assertEquals(store.string("SELECT url FROM source_article WHERE id = 'seed'"), shown.url)
+        }
+    }
+
+    // PIP-34: a held story appears with its sources: the strongest tier first, at most six, and how many there are
+    // in all. What is listed is what is published of any article: its outlet, its headline and its link (F-02).
+    @Test
+    fun aHeldClustersReportsAreListedTheStrongestFirstAndAtMostSix() {
+        migratedStore().use { store ->
+            store.insertCluster("c1", ago(300), ago(10))
+            val tiers = listOf("TIER_3", "TIER_2", "TIER_3", "PRIMARY", "TIER_1", "TIER_3", "TIER_2", "TIER_1")
+            tiers.forEachIndexed { i, tier ->
+                store.insertArticle("a$i", "Report $i", "outlet$i.example", ago(200L - i))
+                store.execute("UPDATE source_article SET tier = ? WHERE id = ?", tier, "a$i")
+                store.insertMember("c1", "a$i", if (i == 0) "SEED" else "SIMILAR", ago(200L - i))
+            }
+            store.execute("INSERT INTO review_task (kind, cluster_id, members, created_at, reason, status) VALUES ('HOLD', 'c1', 8, ?, 'Refused twice: numbers.', 'OPEN')", ago(5))
+            val item = StoryPayload.pipeline(store, config, now).review.single()
+            assertEquals(8, item.sourcesTotal)
+            assertEquals(StoryPayload.REVIEW_SOURCES, item.sources.size)
+            assertEquals(listOf("PRIMARY", "TIER_1", "TIER_1", "TIER_2", "TIER_2", "TIER_3"), item.sources.map { it.tier })
+            assertEquals(listOf("outlet3.example", "outlet4.example", "outlet7.example", "outlet1.example", "outlet6.example", "outlet0.example"), item.sources.map { it.outlet })
+            // The payload names its fields as the console reads them, and holds no text of any article.
+            val text = kotlinx.serialization.json.Json { encodeDefaults = true }.encodeToString(dev.mascwa.worldstate.payload.ReviewItem.serializer(), item)
+            for (field in listOf("\"sources_total\":8", "\"published_at\"", "\"url\"", "\"outlet\":\"outlet3.example\"")) assertTrue(field, text.contains(field))
+            assertEquals(setOf("outlet", "tier", "title", "url", "published_at"), kotlinx.serialization.json.Json.parseToJsonElement(text).let { (it as kotlinx.serialization.json.JsonObject)["sources"] as kotlinx.serialization.json.JsonArray }.flatMap { (it as kotlinx.serialization.json.JsonObject).keys }.toSet())
         }
     }
 }

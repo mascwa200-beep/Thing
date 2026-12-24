@@ -476,6 +476,29 @@ Production has written 4 stories today against 14 yesterday. The transport's 60-
 response's headers arrive, and the service sends those at once, so nothing bounds a request that is answered
 slowly.
 
+**Fixed the same evening (DEV-32, `29e786a`).** Every model request now carries a limit for its whole answer, ten
+minutes. Past it the request counts as one without an answer, the next model of the tier's chain is asked, and
+the slow model is asked last for the rest of that job; the next job asks it first again. Of the 378 drafts
+production's two models answered before the slowdown, the two longest took 8.7 and 10.1 minutes. On a copy of production's state, behind a writer's model that takes 20 minutes an
+answer and a second that takes two, the story job took 18 minutes for five requests and settled both of its
+waiting clusters, where without the limit it took 40 minutes for two requests and settled one. Three of the six
+new tests run the real transport against a server on the same machine that sends its headers and then stalls.
+The models and their order are the owner's and are not changed: while the writer's own model is slow, the
+second of its chain writes, as it did from 19 to 22 Dec.
+
+**Seen working on staging an hour later (`29e786a`, the story job of 20:38 UTC).** The writer's own model was ended
+at ten minutes and recorded as "OpenRouter did not answer (SlowAnswer)." The second model then answered three
+drafts in two to four minutes each, all three passed the checks at the first draft, and the job took 18 minutes
+and settled its seven waiting clusters. The two story jobs before it on staging took 29 minutes for two drafts
+each.
+
+**And in production (the run of 20:51 UTC).** The writer's own model was ended at ten minutes. The second model then
+answered a draft in under three minutes, came back empty once at the token cap, was asked again with less
+thought and answered that one too. Two stories were written ("EPA to shut down public archive of environmental
+records"; "Kenya signs tougher anti-doping law ahead of WADA deadline"), three lone reports were held, and all
+five waiting clusters were settled in 20 minutes. The four story jobs before it took 31 to 44 minutes and wrote
+two stories between them.
+
 ## The judges and the outlets: step one
 
 Both judges compare headlines, and a headline does not say which country, state or company it is about; that
@@ -546,6 +569,124 @@ seen goes to the owner. Production's judge is still the first prompt.
 - **Empty answers:** 3 of its 18 requests, each asked again. The third had 31 of 220.
 - The golden run answers about 54 pairs in its twenty minutes, so the two sets need about five more runs. A
   staging run can be started by hand (`workflow_dispatch` on the World State branch), and one was at 18:47.
+
+**Its second run (started by hand, 18:49 to 20:07 UTC).** Every job OK. 11 merges, each read by headline and outlet
+and all one event, which makes 33 of 33. Seven pairs kept apart, among them the minimum wage rising in Michigan
+and in Minnesota, and storm forecasts from two local stations, where the judge's reason is that each headline
+"most likely concerns its own region"; that pair may be one weather system kept apart. One "same" was not
+applied, because the facts refused the lead-up side the judge named (DEV-22). Golden: 108 of `merge-v4`'s 149
+pairs, at 1.00 and 0.94, where the third prompt stands at 1.00 and 0.92 on the same pairs. The two answers that
+differ (p040, p074) are pairs the fourth gets right and the third missed; the six it misses, the third missed
+too.
+
+**Its third run (`29e786a`, 20:10 to 21:19 UTC), and the first set answered.** Nine merges, each read by headline
+and outlet: eight one event and one doubtful, two blog posts on Trump's threat to Cuba with a radio station's
+piece on it. That makes 42 merges so far: 41 one event, one doubtful, none wrong. Three pairs kept apart, one of
+them storm forecasts from Alabama and from Delaware, told apart by their stations.
+
+| Set | Pairs answered | Fourth prompt | Third prompt, same pairs |
+|---|---|---|---|
+| `merge-v4` | 149 of 149 | 1.00 / 0.95 (no wrong "same", 6 missed) | 0.99 / 0.93 (1 wrong "same", 8 missed) |
+| `merge-live-v4` | 48 of 176 | 1.00 / 0.91 | 1.00 / 0.91 |
+
+On `merge-v4` the three answers that differ are all the fourth's gain: p040 and p074, which it rightly calls one
+event, and p156, the third's one wrong "same". On the live set it gains L001 and loses L067 so far.
+
+## 24 Dec: the night, the writer's model gone again, and a writer on trial
+
+Read at 07:50 UTC from production's state after its run that ended at 06:10, and staging's after its run
+that ended at 07:43.
+
+**Production, six runs (22:38 UTC on 23 Dec to 06:10 on 24 Dec).** Every job OK.
+
+| Run began (UTC) | Engine, minutes | Story job, minutes | Written |
+|---|---|---|---|
+| 22:38 | 44 | 17 | 2 |
+| 23:24 | 29 | 5 | 1 |
+| 00:51 | 33 | 5 | 1 |
+| 02:20 | 60 | 33 | 1 |
+| 03:31 | 59 | 27 | 1 |
+| 05:28 | 43 | 16 | 2 |
+
+- **The stories' own model.** Nemotron Ultra last answered at 19:55 UTC on 23 Dec. One request was ended at
+  ten minutes (DEV-32). From 23:05 it answers 404 at its provider ("Function ... not found"), once a run,
+  as it did on 21 Dec. OpenRouter's catalogue still lists it.
+- **The fast model wrote all eight stories.** Of its 24 askings 8 passed, 5 were refused by the checks and
+  11 were cut off at the 16,000-token cap.
+- **The spot-check** (`story_spot_check.py`) on the ten stories that model has written since 20:51 UTC on
+  23 Dec: 105 numbers, every one in the pages its writer read. 27 pages were asked for once; one answered
+  403 and was left alone. The pages were deleted after the check.
+- **Four joins**, each the same event against the headline its story had then: Australia's cyberattacks (39
+  articles), the Somali refugees order (100 hours after the story's first report), the gene therapy trial in
+  Toronto, and the EU's sanctions on Kyrgyz banks (149 hours). Past 72 hours DEV-30 has the judge asked.
+- **79 merges** under the first prompt. Of the newest five, four are one event and one is doubtful: a
+  Virginia station's weather alert with alerts from Maryland and Georgia.
+- No fold question. 325 requests on 23 Dec, and 95 on 24 Dec by 06:10.
+- All eight stories carry the magnitude WAVE; so do 153 of production's 167.
+
+**Staging, one run by hand (`93f6ed0`, 06:37 to 07:43 UTC).** Every job OK.
+
+- 20 merges under `prompt.merge.v4`: 18 one event, 2 doubtful. Both doubtful ones put a ransomware group's
+  claim against Apple with Apple's security fix for an attack on its users.
+- 13 pairs kept apart. Of the eight read, two are probably one event: an OpenAI experiment shut down, told
+  with two different details, and a data-centre lawsuit in Yukon, Oklahoma, told with two different sums.
+  Where the outlets decided (a storm on Long Island against one in Ontario) the judge read them rightly.
+- Under the fourth prompt so far: **62 merges, 59 one event, 3 doubtful, none wrong.**
+- `merge-live-v4`: 96 of 176 answered.
+
+| On the same 96 pairs | Right "same" | Wrong "same" | Missed | Precision | Recall |
+|---|---|---|---|---|---|
+| The fourth prompt | 81 | 0 | 9 | 1.00 | 0.90 |
+| The third prompt | 82 | 0 | 8 | 1.00 | 0.91 |
+
+  They differ on three pairs: L001 (the fourth right), L067 and L071 (the third right).
+
+**A writer on trial (DEV-16).** With Ultra gone, each tier has one model that answers, not two: if the fast
+model stops, nothing is gated and nothing is written, as on 16 Dec. So staging asks `z-ai/glm-5.3:free`
+first for stories from this push on (`staging.json`). It lists reasoning effort and structured output; on
+16 Dec it answered 429 on every try of a run. The fast model and Ultra stand behind it. The gate and the
+judges still ask the fast model first, and the golden sets are answered only by the model they are named
+for. Production keeps `owner.json` until the owner's word.
+`ConfigTest.stagingTriesAWriterAndProductionKeepsTheOwnersModels` pins both profiles: 464 tests, and two rule
+breaks seen to fail (staging without the trial model; production with it).
+
+## 24 Dec, 09:00 UTC: the first candidate refused, and both of the owner's models down
+
+**Staging's run of 07:59 to 08:44 UTC** (`3dd34f8`) was the first with `z-ai/glm-5.3:free` asked first for
+stories. Every job OK.
+
+- GLM-5.3 answered 429 ("temporarily rate-limited upstream") on all seven of its requests: three for stories,
+  four for the attach judge. It did the same through a whole run on 16 Dec.
+- The fast model wrote the run's one story ("First patient receives gene therapy for type 1 diabetes",
+  Unconfirmed, two sources). From about 08:39 it gave no answer either: two story requests, four attach
+  questions and two golden requests ended with no response inside the minute.
+- 22 merges under `prompt.merge.v4`: 20 one event, 2 doubtful, none wrong. Both doubtful ones are weather: a
+  Christmas Eve storm forecast for Philadelphia joined forecasts for Long Island and the Berkshires, and a
+  storm across the United States joined a forecast for Ontario. Under the fourth prompt so far: **84 merges,
+  79 one event, 5 doubtful, none wrong.**
+- `merge-live-v4` stayed at 96 of 176: its two requests got no answer.
+
+**Production.** The run of 07:08 to 07:46 UTC was whole and wrote three stories. The run of 08:43 lasted five
+minutes: Ultra answered 404 twice, Super VL gave no answer four times, and the run gated nothing and wrote
+nothing.
+
+**Why two models were not enough.** Both are NVIDIA's. "Each behind the other" covers one model failing, and
+not their provider stopping.
+
+| OpenRouter's listing at 09:00 UTC | Provider | Status | Uptime, last half hour |
+|---|---|---|---|
+| `nvidia/nemotron-3.5-super-vl:free` (fast tier) | NVIDIA | -5 | 60% |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` (stories) | NVIDIA | -5 | 0% |
+| `particle-ai/particle-1:free` | Particle AI | 0 | 100% |
+| `recursive/flint-v1.1:free` | Recursive | 0 | 100% |
+| `z-ai/glm-5.3:free` | Decart | 0 | 100% (it refuses this account with 429) |
+| `prime-intellect/intellect-4:free` | Prime Intellect | -2 | 79% |
+
+**The trial now.** Staging asks Particle-1 first for stories, and Flint 1.1 stands last in every chain in
+Ultra's place (`staging.json`). The gate and the judges still ask Super VL first, so on staging Particle-1
+answers them only when Super VL gives nothing. The pin is
+`ConfigTest.stagingTriesAWriterAndProductionKeepsTheOwnersModels`: 472 tests, three rule breaks seen to fail.
+Production keeps `owner.json` until the owner's word.
 
 ## Open with the owner
 

@@ -664,8 +664,36 @@ object Migrations {
         down = listOf("DROP TABLE story_join_apart"),
     )
 
+    /**
+     * V15: a headline put into English (U-28; EC-29, O-04).
+     *
+     * An article found in GDELT's translated feed is stored with its English headline, which is what every later
+     * step reads. This side table keeps what that headline was made from: the article's own headline, its
+     * language as GDELT codes it, the names GDELT read in it, and which model and prompt made the English. A row
+     * here is also how every step knows an article's headline is a translation and not the outlet's own words.
+     * A side table, as every change since V11 is: dropping it restores the schema exactly.
+     */
+    private val V15 = Migration(
+        version = 15,
+        name = "article_translation",
+        up = listOf(
+            """
+            CREATE TABLE article_translation (
+              source_article_id TEXT PRIMARY KEY REFERENCES source_article(id) ON DELETE CASCADE,
+              language          TEXT NOT NULL,
+              original_title    TEXT NOT NULL,
+              english_names     TEXT NOT NULL,
+              model             TEXT NOT NULL,
+              prompt            TEXT NOT NULL,
+              translated_at     TEXT NOT NULL
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE article_translation"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15)
 
     val LATEST: Int get() = ALL.last().version
 

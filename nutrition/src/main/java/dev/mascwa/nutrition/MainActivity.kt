@@ -17,6 +17,7 @@ import dev.mascwa.nutrition.ui.NutritionApp
 import dev.mascwa.nutrition.ui.NutritionTheme
 import dev.mascwa.pulse.crash.Breadcrumbs
 import dev.mascwa.pulse.feature.health.HealthViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
@@ -108,7 +109,15 @@ class MainActivity : ComponentActivity() {
         // point. Every store debounces its write by a couple of seconds, so committing an install
         // first hands the process to Android while somebody's last few entries are still in memory.
         // As two launches there would be nothing sequencing them.
-        lifecycleScope.launch {
+        //
+        // ⚠️ **On the application's scope, not this screen's.** This screen's own scope is cancelled
+        // when the screen is destroyed, and a screen that is closed outright, not just hidden, is
+        // stopped and destroyed in one pass of the main thread. The writes were then cancelled, at
+        // the very moment this call exists for, and each was reported as "could not be written to
+        // disk" (ten such reports from build 145, 31 Aug to 2 Sep 2026; LCARS, which saved the same
+        // way, sent 746). Still on the main dispatcher, as before.
+        // `OnStopWritesOutliveTheScreenTest` in the app module holds it.
+        (application as NutritionApplication).appScope.launch(Dispatchers.Main.immediate) {
             container.flushAll()
             if (container.updates.hasDownload) {
                 Breadcrumbs.drop("update", "installing on the way out")

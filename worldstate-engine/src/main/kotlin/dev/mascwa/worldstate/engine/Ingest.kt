@@ -236,12 +236,26 @@ class GdeltFeed(
     private val userAgent: String,
     private val base: String = BASE,
     private val log: (String) -> Unit = {},
+    /**
+     * Whether this reads GDELT's translated feed (U-28): the articles in other languages, each with GDELT's own
+     * English reading of its themes and names. Its file list and its files have their own names.
+     */
+    private val translated: Boolean = false,
 ) {
     /** One quarter hour's GKG file as `lastupdate.txt` names it. */
     data class Listed(val slot: Instant, val size: Long?, val md5: String?)
 
-    /** One article as a GKG row describes it. [seen] is the quarter hour GDELT read it in. */
-    data class Row(val url: String, val title: String, val seen: Instant, val published: Instant?, val tone: Double?)
+    /**
+     * One article as a GKG row describes it. [seen] is the quarter hour GDELT read it in.
+     *
+     * A row of the translated feed also has its [language], as GDELT codes it ("deu"), and what GDELT read in it
+     * after translating it: [metadata], the themes as words with the names, and [names], the people,
+     * organizations and places. Its [title] is still in its own language.
+     */
+    data class Row(
+        val url: String, val title: String, val seen: Instant, val published: Instant?, val tone: Double?,
+        val language: String? = null, val metadata: String = "", val names: List<String> = emptyList(),
+    )
 
     sealed class Newest {
         data class Ok(val file: Listed) : Newest()
@@ -257,11 +271,11 @@ class GdeltFeed(
 
     /** The newest file, from `lastupdate.txt`. A 200 that names no GKG file is a failure, not an empty answer. */
     fun newest(): Newest {
-        val tried = withBackoff("GDELT file list") { http.send(get(base + LAST_UPDATE)) }
+        val tried = withBackoff("GDELT file list") { http.send(get(base + if (translated) LAST_UPDATE_TRANSLATED else LAST_UPDATE)) }
         val answer = tried.answer
             ?: return Newest.Failed("GDELT's file list did not answer after ${tried.tries} tries; the last: ${tried.error}")
         if (!answer.ok) return Newest.Failed("GDELT's file list answered ${answer.status}: ${excerpt(answer.text(), null, 160)}")
-        val file = lastUpdate(answer.text())
+        val file = lastUpdate(answer.text(), translated)
             ?: return Newest.Failed("GDELT's file list names no GKG file: ${excerpt(answer.text(), null, 160)}")
         return Newest.Ok(file)
     }
@@ -271,7 +285,7 @@ class GdeltFeed(
      * size and MD5. Every file's zip entry is checked against its CRC as it is read.
      */
     fun read(slot: Instant, listed: Listed? = null): Read {
-        val name = stamp(slot) + GKG_SUFFIX
+        val name = stamp(slot) + if (translated) TRANSLATED_SUFFIX else GKG_SUFFIX
         val tried = withBackoff("GDELT $name") { http.send(get(base + name)) }
         val answer = tried.answer
             ?: return Read.Failed("$name did not arrive after ${tried.tries} tries; the last: ${tried.error}")
@@ -318,7 +332,18 @@ class GdeltFeed(
             // quarter hour stands instead.
             val published = PUBLISHED.find(f[EXTRAS])?.groupValues?.get(1)?.let(::parseStamp)?.takeIf { !it.isAfter(slot) }
             val tone = f[TONE].substringBefore(',').toDoubleOrNull()?.takeIf { it.isFinite() }
-            rows += Row(f[URL].trim(), title, seen, published, tone)
+            if (translated) {
+                // A row with no source language is not a translation, and has no place in this feed.
+                val language = SOURCE_LANGUAGE.find(f[TRANSLATION_INFO])?.groupValues?.get(1)
+                if (language == null) {
+                    untitled++
+                    continue
+                }
+                val (metadata, names) = metadata(f)
+                rows += Row(f[URL].trim(), title, seen, published, tone, language, metadata, names)
+            } else {
+                rows += Row(f[URL].trim(), title, seen, published, tone)
+            }
         }
         if (rows.isEmpty() && notWeb == 0 && untitled == 0) {
             return Read.Failed("$name holds no well-formed row ($malformed malformed).")
@@ -362,6 +387,13 @@ class GdeltFeed(
         const val BASE = "https://data.gdeltproject.org/gdeltv2/"
         const val LAST_UPDATE = "lastupdate.txt"
         const val GKG_SUFFIX = ".gkg.csv.zip"
+
+        /** The translated feed's file list and files (U-28). */
+        const val LAST_UPDATE_TRANSLATED = "lastupdate-translation.txt"
+        const val TRANSLATED_SUFFIX = ".translation.gkg.csv.zip"
+
+        /** How many of a row's names are kept. */
+        const val NAMES_KEPT = 40
         val SLOT: Duration = Duration.ofMinutes(15)
         val BACKOFF_MS = listOf(10_000L, 30_000L)
 
@@ -372,6 +404,25 @@ class GdeltFeed(
         private const val URL = 4
         private const val TONE = 15
         private const val EXTRAS = 26
+        private const val THEMES = 8
+        private const val LOCATIONS = 10
+        private const val PERSONS = 12
+        private const val ORGANIZATIONS = 14
+        private const val TRANSLATION_INFO = 25
+        private val SOURCE_LANGUAGE = Regex("srclc:([a-z]{2,3})")
+        private val TRANSLATED_FILE = Regex("/(\\d{14})\\.translation\\.gkg\\.csv\\.zip$")
+
+        /**
+         * What GDELT read in a translated article: its themes as words ("ECON_TAXATION" as "econ taxation"), and
+         * the people, organizations and places it names, in English. The headline is not among them.
+         */
+        private fun metadata(f: List<String>): Pair<String, List<String>> {
+            fun first(field: String) = field.split(';').mapNotNull { it.substringBefore(',').trim().takeIf { n -> n.isNotEmpty() } }
+            val themes = first(f[THEMES]).distinct().joinToString(" ") { it.replace('_', ' ').lowercase(Locale.ROOT) }
+            val places = f[LOCATIONS].split(';').mapNotNull { it.split('#').getOrNull(1)?.trim()?.takeIf { n -> n.isNotEmpty() } }
+            val names = (first(f[PERSONS]) + first(f[ORGANIZATIONS]) + places).distinct().take(NAMES_KEPT)
+            return listOf(themes, names.joinToString(" ")).filter { it.isNotEmpty() }.joinToString(" ") to names
+        }
         private val TITLE = Regex("<PAGE_TITLE>(.*?)</PAGE_TITLE>")
         private val PUBLISHED = Regex("<PAGE_PRECISEPUBTIMESTAMP>(\\d{14})</PAGE_PRECISEPUBTIMESTAMP>")
         private val GKG_FILE = Regex("/(\\d{14})\\.gkg\\.csv\\.zip$")
@@ -386,9 +437,10 @@ class GdeltFeed(
         fun slotOf(at: Instant): Instant = Instant.ofEpochSecond(Math.floorDiv(at.epochSecond, SLOT.seconds) * SLOT.seconds)
 
         /** The GKG line of `lastupdate.txt` ("size md5 url"), or null when it names none. */
-        fun lastUpdate(text: String): Listed? = text.lineSequence().mapNotNull { line ->
+        fun lastUpdate(text: String, translated: Boolean = false): Listed? = text.lineSequence().mapNotNull { line ->
             val parts = line.trim().split(Regex("\\s+"))
-            val slot = if (parts.size == 3) GKG_FILE.find(parts[2])?.let { parseStamp(it.groupValues[1]) } else null
+            val file = if (translated) TRANSLATED_FILE else GKG_FILE
+            val slot = if (parts.size == 3) file.find(parts[2])?.let { parseStamp(it.groupValues[1]) } else null
             slot?.let { Listed(it, parts[0].toLongOrNull(), parts[1].lowercase(Locale.ROOT).takeIf { m -> MD5_HEX.matches(m) }) }
         }.firstOrNull()
 

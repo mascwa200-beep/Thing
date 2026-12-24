@@ -1,0 +1,1525 @@
+{
+ "_about": "TST-10: every requirement that belongs to Phases 0 to 2, where it stands and the tests that hold it. RequirementsTest reads this file; docs/world-state/AUDIT-phases-0-2.md is written from it by tools/worldstate/render_audit.py.",
+ "rows": [
+  {
+   "id": "G-01",
+   "phase": "all",
+   "level": "MUST",
+   "requirement": "No API key, token or secret for any third-party service ships inside the mobile app. Every call to the Claude API, news APIs, market APIs and data APIs goes through the backend.",
+   "status": "DONE",
+   "note": "The app reads public release files and holds no key; the engine's keys are Actions secrets and never reach a record.",
+   "tests": [
+    "ModelClientTest.theKeyNeverReachesTheRecord",
+    "JobsTest.aSecretNeverReachesTheJobLog",
+    "IngestTest.aRefusalNeverQuotesTheKey"
+   ]
+  },
+  {
+   "id": "G-02",
+   "phase": "all",
+   "level": "MUST",
+   "requirement": "The app never states that a future event will happen. Forecasts are probabilities with dates (Chapter 17.3).",
+   "status": "DONE",
+   "note": "For stories: forecast words are refused unless the sentence names who said it (U-16, DEV-23). Forecast screens are Phase 6.",
+   "tests": [
+    "VoiceTest.theHouseVoiceRefusesJudgmentAndForecastWordsOutsideQuotes",
+    "VoiceTest.aForecastWordIsAllowedWhereTheSentenceSaysWhoSaidIt"
+   ]
+  },
+  {
+   "id": "G-03",
+   "phase": "all",
+   "level": "MUST",
+   "requirement": "Every factual claim shown to the reader traces to at least one stored source with a link the reader can open.",
+   "status": "DONE",
+   "note": "Every story is published with its sources and their links, and the reader opens them; every number and name must stand in a source.",
+   "tests": [
+    "StoryPayloadTest.theStoriesPayloadCarriesLabelsSourcesPlayersAndGroups",
+    "VoiceTest.everyFigureMustAppearInTheSources",
+    "VoiceTest.everyNamedWordMustAppearInTheSources"
+   ]
+  },
+  {
+   "id": "G-04",
+   "phase": "all",
+   "level": "MUST",
+   "requirement": "Every change the system makes to a published tag, odds figure or status is recorded with a time, a reason and the evidence, and the history is visible to the reader. Nothing is edited silently.",
+   "status": "PARTLY",
+   "note": "Every changed tag writes a tag_event and what a re-write replaces is kept. Showing that history to the reader is the Tag history panel (Phase 4).",
+   "tests": [
+    "StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups",
+    "StoriesTest.aStoryWrittenBeforeTheActIsRewrittenFromTheReportsOfTheAct"
+   ]
+  },
+  {
+   "id": "G-05",
+   "phase": "all",
+   "level": "MUST",
+   "requirement": "Model IDs, weights, thresholds, schedules and caps live in configuration (Appendix B.3), not scattered through code.",
+   "status": "DONE",
+   "note": "Models, thresholds, caps and each job's time limit are configuration.",
+   "tests": [
+    "ConfigTest.theDefaultsAreAppendixB3",
+    "ConfigTest.theOwnersFreeAnswerIsWhatARunUses",
+    "ConfigTest.theOwnersFileGivesEveryJobItsLimit"
+   ]
+  },
+  {
+   "id": "G-06",
+   "phase": "all",
+   "level": "MUST",
+   "requirement": "Generated text follows the plain-news voice rules in Chapter 17, including the magazine and broadcast formats.",
+   "status": "DONE",
+   "note": "The voice rules of Chapter 17 are checks every draft has to pass.",
+   "tests": [
+    "VoiceTest.theHouseVoiceRefusesJudgmentAndForecastWordsOutsideQuotes",
+    "StoriesTest.lengthsAndTheCrawlLabelAreChecked"
+   ]
+  },
+  {
+   "id": "G-07",
+   "phase": "all",
+   "level": "MUST",
+   "requirement": "Third-party terms are checked at integration time. Chapter 15 reflects what was verified in November 2026, and terms change.",
+   "status": "DONE",
+   "note": "GDELT's and OpenRouter's terms were read on 24 Dec and are on record (F-05). The Guardian's own API is not used (U-27).",
+   "tests": []
+  },
+  {
+   "id": "G-08",
+   "phase": "all",
+   "level": "SHOULD",
+   "requirement": "Use the official Anthropic SDK on the backend and the current API documentation for headers, versions and parameters.",
+   "status": "DEVIATION",
+   "note": "F-01, DEV-05: the provider is OpenRouter's free models, so the Anthropic SDK is not used.",
+   "tests": []
+  },
+  {
+   "id": "G-09",
+   "phase": "all",
+   "level": "SHOULD",
+   "requirement": "Ship each phase behind a feature flag so the owner can turn the feature off without a release.",
+   "status": "DONE",
+   "note": "Each phase has a flag, off unless the profile turns it on.",
+   "tests": [
+    "HealthTest.everyPhaseIsOffAndListedInBuildOrder",
+    "ConfigTest.aPhaseTheConfigurationDoesNotMentionIsOff",
+    "ConfigTest.aMisspeltFlagIsRefusedRatherThanLeftOff"
+   ]
+  },
+  {
+   "id": "G-10",
+   "phase": "all",
+   "level": "MUST",
+   "requirement": "Personal profile data for the \"for you\" lens stays on the device (Chapter 8.6).",
+   "status": "DONE",
+   "note": "Nothing about the reader leaves the phone. The \"for you\" lens itself is Phase 9.",
+   "tests": []
+  },
+  {
+   "id": "ARC-01",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "A backend exists and holds every secret.",
+   "status": "DONE",
+   "note": "GitHub Actions is the backend and its secrets store holds the keys.",
+   "tests": [
+    "JobsTest.aSecretNeverReachesTheJobLog"
+   ]
+  },
+  {
+   "id": "ARC-02",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Backend provides Postgres+vectors, scheduler, durable retrying queue, secrets store, HTTPS API, always-on worker.",
+   "status": "DEVIATION",
+   "note": "DEV-03: SQLite, static v1 files and hourly runs stand in for the database server, queue, API and worker.",
+   "tests": []
+  },
+  {
+   "id": "ARC-03",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Backend option chosen after repository audit and approved by the owner (O-01).",
+   "status": "DONE",
+   "note": "O-01: GitHub Actions, approved by the owner.",
+   "tests": []
+  },
+  {
+   "id": "ARC-04",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Jobs run §12.4 schedules, timeouts and retries, from configuration.",
+   "status": "DEVIATION",
+   "note": "DEV-03, U-09: runs are hourly and a retry is the next run. Each job's time limit is read from configuration: the owner's file holds the table, and the story job's minutes are the owner's own (U-18).",
+   "tests": [
+    "JobsTest.aJobsLimitIsTheOneConfigurationGivesIt",
+    "ConfigTest.theOwnersFileGivesEveryJobItsLimit",
+    "ConfigTest.theJobsTableIsReadStrictly",
+    "JobsTest.aJobCanSeeItsDeadline",
+    "StoryQueueTest.theJobsMinutesAreTheOwnersAndAreReadStrictly"
+   ]
+  },
+  {
+   "id": "ARC-05",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Jobs idempotent: re-runs never duplicate stories, evidence or snapshots.",
+   "status": "DONE",
+   "note": "Re-running stores nothing twice, job by job and for a whole run over the same input.",
+   "tests": [
+    "EndToEndTest.fromGdeltsFileToThePublishedStoryAndTheSameInputAgainAddsNothing",
+    "IngestTest.aRerunReadsOnlyNewFilesAndStoresNothingTwice",
+    "IngestTest.anArticleIsStoredOnceWhateverAddressItArrivesUnder",
+    "ClusterTest.theJobSeedsJoinsAndBumpsAVersionOnce",
+    "GateTest.aPassedClusterIsNotGatedAgain",
+    "StoreTest.migratingTwiceDoesNothingTheSecondTime"
+   ]
+  },
+  {
+   "id": "ARC-06",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "API follows §12.5, versioned under /v1.",
+   "status": "DEVIATION",
+   "note": "DEV-03: the API is the set of static files named v1.*.",
+   "tests": [
+    "HealthTest.payloadNamesCarryTheSchemaVersionAndNoSlash"
+   ]
+  },
+  {
+   "id": "ARC-08",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Owner endpoints require owner authentication and are absent from the reader UI.",
+   "status": "DEVIATION",
+   "note": "DEV-03: there are no owner endpoints. The owner acts through the repository, and the console is a screen apart from the reader.",
+   "tests": []
+  },
+  {
+   "id": "ARC-11",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Security measures and retention follow §12.7.",
+   "status": "DONE",
+   "note": "Keys stay out of logs, job logs go after 90 days, and article text is never kept at all. Account tokens and rate limits belong to Phase 9.",
+   "tests": [
+    "JobsTest.aSecretNeverReachesTheJobLog",
+    "RetentionTest.jobRunsAreKeptForNinetyDays",
+    "FetchTest.anArticleIsReadFromItsMainTextAndItsTextIsNeverKeptBeyondTheResult"
+   ]
+  },
+  {
+   "id": "ARC-13",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Every job run records counts, timings, failures and cost.",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "JobsTest.aRunIsRecordedWithItsCountsTimesAndRun",
+    "JobsTest.aJobThatThrowsIsRecordedAsFailedAndTheNextJobStillRuns"
+   ]
+  },
+  {
+   "id": "ARC-17",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "All timestamps stored in UTC.",
+   "status": "DONE",
+   "note": "Every stored time is UTC.",
+   "tests": [
+    "RunTest.everyPayloadOfARunCarriesTheRunsOneTime"
+   ]
+  },
+  {
+   "id": "ARC-18",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Database migrations are versioned and reversible.",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoreTest.everyStepDownRestoresTheSchemaBeforeIt",
+    "StoreTest.allTheWayDownLeavesNothingAndTheWayBackUpWorks"
+   ]
+  },
+  {
+   "id": "ARC-19",
+   "phase": "1",
+   "level": "SHOULD",
+   "requirement": "Staging mirrors production with its own keys and budget limits.",
+   "status": "DEVIATION",
+   "note": "U-27: a SHOULD, and by the owner's word staging keeps the shared OpenRouter key. It has its own profile, release, state and request ceiling.",
+   "tests": [
+    "ModelClientTest.theTwoCeilingsTogetherFitTheAccountsAllowance"
+   ]
+  },
+  {
+   "id": "ARC-20",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Daily restorable database backups, restore tested once per phase.",
+   "status": "DONE",
+   "note": "A dated copy is saved each day and fourteen are kept. Phase 2's restore drill was made on 24 Dec: that day's copy, opened by the engine, was sound, needed no migration and gave the payloads (the log). No drill was recorded for Phase 1.",
+   "tests": [
+    "StateTest.theDaysFirstSaveTakesASnapshotAndAFortnightIsKept",
+    "StateTest.withTheFileGoneTheNewestSnapshotIsRead",
+    "StateTest.aSavedStateFileIsRestoredWhole"
+   ]
+  },
+  {
+   "id": "DAT-01",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Source articles, stories and links stored per 13.2",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "IngestTest.anArticleIsStoredOnceWhateverAddressItArrivesUnder",
+    "StoreTest.anEmptyFileMigratesToTheNewestSchema"
+   ]
+  },
+  {
+   "id": "DAT-02",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Enumerations match 13.2 exactly and Chapter 10 taxonomy",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoreTest.anEnumerationRefusesAValueTheSpecDoesNotList"
+   ]
+  },
+  {
+   "id": "DAT-17",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Configuration stored with who changed it and when",
+   "status": "DEVIATION",
+   "note": "DEV-03: configuration is files in the repository, where git records who changed what and when. The table of §13.2 exists and is empty.",
+   "tests": []
+  },
+  {
+   "id": "EC-01",
+   "phase": "1",
+   "level": "EDGE",
+   "requirement": "Syndicated text in 30 outlets = one source; 'also carried by 29 outlets.'",
+   "status": "DONE",
+   "note": "Copies and wire text count as one source. The line \"also carried by N outlets\" belongs to the Sources panel (Phase 4).",
+   "tests": [
+    "ClusterTest.independenceCountsOutletsWiresAndCopiesOnce",
+    "ClusterTest.aCopyJoinsWhateverItsVectorSays"
+   ]
+  },
+  {
+   "id": "EC-05",
+   "phase": "1",
+   "level": "EDGE",
+   "requirement": "Source down: others continue; owner alerted after 6 hours; nothing shown to readers.",
+   "status": "DONE",
+   "note": "One failing source does not stop the rest, and three failed runs in a row read DEGRADED in the console. A notice to the phone is Phase 11.",
+   "tests": [
+    "JobsTest.aJobThatThrowsIsRecordedAsFailedAndTheNextJobStillRuns",
+    "HealthTest.aJobFailingThreeRunsInARowDegradesHealth"
+   ]
+  },
+  {
+   "id": "ETH-08",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Source tiers never depend on outlet politics; owner reviews list for balance.",
+   "status": "DONE",
+   "note": "Tiers follow reach and editorial standards, never politics. The owner reviewed the list for balance on 24 Dec and approved it as it stands (U-27).",
+   "tests": [
+    "NormalizeTest.theLongestMatchingEntryDecidesTheTier"
+   ]
+  },
+  {
+   "id": "PIP-01",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Ingestion per 9.2 every 15 minutes with throttling and backoff",
+   "status": "DEVIATION",
+   "note": "DEV-03, DEV-07: an hourly run reads every 15-minute file since the last one, politely.",
+   "tests": [
+    "IngestTest.thePacerKeepsTheGapBetweenRequests",
+    "IngestTest.aRefusedRequestWaitsAndTriesAgain",
+    "IngestTest.theFirstRunReadsTheLastThreeHoursOldestFirstAndKeepsMatchingHeadlines"
+   ]
+  },
+  {
+   "id": "PIP-02",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Query sets per world system and per active storyline live in configuration",
+   "status": "PARTLY",
+   "note": "Each world system's keyword groups are configuration. A storyline's own group is \"maintained by the codex job\" (§9.2), which is Phase 4.",
+   "tests": [
+    "IngestTest.keywordGroupsMatchHeadlinesByWholeWords"
+   ]
+  },
+  {
+   "id": "PIP-03",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Every article normalized to a source_article with a license class",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "IngestTest.anArticleIsStoredOnceWhateverAddressItArrivesUnder"
+   ]
+  },
+  {
+   "id": "PIP-04",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "URL canonicalization per 9.3 step 1",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "NormalizeTest.theHostIsLoweredAndWwwDropped",
+    "NormalizeTest.trackingParametersGoAndTheRestAreSorted",
+    "NormalizeTest.ampAndMobileVariantsMeetTheirOriginal"
+   ]
+  },
+  {
+   "id": "PIP-05",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "SimHash copy detection; copies count as one source",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "NormalizeTest.theSameTextIsACopyWhateverItsCaseAndPunctuation",
+    "ClusterTest.aCopyJoinsWhateverItsVectorSays"
+   ]
+  },
+  {
+   "id": "PIP-06",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Event clustering: similarity, window, shared-entity rules; model tie-break in gray band",
+   "status": "DONE",
+   "note": "With the merge judge added by DEV-15.",
+   "tests": [
+    "ClusterTest.theSameEventNeedsTheThresholdAndASharedEntity",
+    "ClusterTest.theGrayBandNeedsTwoSharedEntities",
+    "ClusterTest.articlesMoreThan72HoursApartAreNotTheSameEvent",
+    "ClusterMergeTest.nothingMergesWithoutAnAnswerAndADifferentIsFinal"
+   ]
+  },
+  {
+   "id": "PIP-07",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Developing stories attach within 7 days and re-write on material change",
+   "status": "DEVIATION",
+   "note": "U-27, DEV-19: attaching within seven days is as written. \"Re-write on material change\" is, by the owner's word, the re-write when the act arrives; no wider trigger is built.",
+   "tests": [
+    "ClusterTest.aClusterTakesArticlesOnlyWithinSevenDaysOfItsFirst",
+    "StoryAttachTest.aClusterAtSimilarityWithASharedNameJoinsWithoutAskingAModel",
+    "StoriesTest.aStoryWrittenBeforeTheActIsRewrittenFromTheReportsOfTheAct"
+   ]
+  },
+  {
+   "id": "PIP-08",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Independence defined per 9.3 step 5",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "ClusterTest.independenceCountsOutletsWiresAndCopiesOnce",
+    "CorroborationTest.onlyIndependentReportingCounts"
+   ]
+  },
+  {
+   "id": "PIP-40",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Every pipeline stage records counts, timings, failures and cost per run",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "JobsTest.aRunIsRecordedWithItsCountsTimesAndRun"
+   ]
+  },
+  {
+   "id": "SRC-01",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "GDELT DOC 2.0 is the default discovery source, queried politely.",
+   "status": "DEVIATION",
+   "note": "DEV-07: GDELT's 15-minute GKG files, not the DOC 2.0 API.",
+   "tests": [
+    "IngestTest.thePacerKeepsTheGapBetweenRequests"
+   ]
+  },
+  {
+   "id": "SRC-02",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Guardian text used only under the terms of the key held.",
+   "status": "DEVIATION",
+   "note": "U-27: by the owner's word the Guardian's own API stays unused; its terms page refuses automated readers (F-05). Its reader is built and switched off, and Guardian articles arrive as headlines and links through GDELT.",
+   "tests": [
+    "IngestTest.theGuardianIsSkippedWhileSwitchedOffOrWithoutAKey",
+    "IngestTest.theGuardiansArticlesAreReadAndItsOpinionMarked"
+   ]
+  },
+  {
+   "id": "SRC-03",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "NewsAPI.org free plan never used outside development.",
+   "status": "DONE",
+   "note": "NewsAPI.org is not used anywhere.",
+   "tests": []
+  },
+  {
+   "id": "SRC-11",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Every source's terms re-verified at integration and recorded in DECISIONS.md.",
+   "status": "DONE",
+   "note": "GDELT's and OpenRouter's terms were read on 24 Dec and recorded (F-05); the credit GDELT asks for is in the clusters payload and the News tab. The Guardian's own API is not used (U-27).",
+   "tests": [
+    "ClusterPayloadTest.aDayOfClustersIsListedTheLargestFirst"
+   ]
+  },
+  {
+   "id": "TST-07",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Job idempotency tests.",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "EndToEndTest.fromGdeltsFileToThePublishedStoryAndTheSameInputAgainAddsNothing",
+    "IngestTest.aRerunReadsOnlyNewFilesAndStoresNothingTwice",
+    "ClusterTest.theJobSeedsJoinsAndBumpsAVersionOnce"
+   ]
+  },
+  {
+   "id": "TST-10",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Tests reference the requirement IDs they cover.",
+   "status": "DONE",
+   "note": "By an index inside the test suite: each of these rows names the tests that hold it, and a row cannot name a test that does not exist. This file is written from that index.",
+   "tests": [
+    "RequirementsTest.everyTestTheIndexNamesExists",
+    "RequirementsTest.theIndexHoldsEveryRequirementOfPhasesZeroToTwoOnce"
+   ]
+  },
+  {
+   "id": "TST-11",
+   "phase": "1",
+   "level": "MUST",
+   "requirement": "Each phase's acceptance criteria verified by tests where automatable.",
+   "status": "DONE",
+   "note": "What can be automated is: no duplicates and the cost of a story (the end-to-end test), and the golden targets, scored by the golden runs. Phase 1's 48 hours and both spot-checks were made by hand and are in the log.",
+   "tests": [
+    "EndToEndTest.fromGdeltsFileToThePublishedStoryAndTheSameInputAgainAddsNothing",
+    "GoldenTest.precisionAndRecallCountOnlyTheAnsweredCases"
+   ]
+  },
+  {
+   "id": "ARC-07",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Public read endpoints require no account.",
+   "status": "DONE",
+   "note": "The payloads are public release files.",
+   "tests": []
+  },
+  {
+   "id": "CPY-01",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "All reader-facing text is plain news with plot tags (Q2)",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoryPayloadTest.theStoriesPayloadCarriesLabelsSourcesPlayersAndGroups"
+   ]
+  },
+  {
+   "id": "CPY-02",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Labels match §17.2 exactly",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "VoiceTest.theLabelsAreSeventeenTwosOwn"
+   ]
+  },
+  {
+   "id": "CPY-03",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Generated text follows the six rules in §17.1",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "VoiceTest.theHouseVoiceRefusesJudgmentAndForecastWordsOutsideQuotes",
+    "StoriesTest.lengthsAndTheCrawlLabelAreChecked"
+   ]
+  },
+  {
+   "id": "CPY-04",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Automated forbidden-words check runs on every generated text before publishing",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoriesTest.ungroundedNumbersNamesAndForbiddenWordsAreRefused"
+   ]
+  },
+  {
+   "id": "CPY-05",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "'Crisis' appears only when formally declared and attributed",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "VoiceTest.crisisNeedsAFormalDeclaration"
+   ]
+  },
+  {
+   "id": "CPY-06",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Forecast language follows §17.3",
+   "status": "DONE",
+   "note": "For stories, with U-16's one exception (DEV-23). Forecast text is Phase 6.",
+   "tests": [
+    "VoiceTest.aForecastWordIsAllowedWhereTheSentenceSaysWhoSaidIt"
+   ]
+  },
+  {
+   "id": "CPY-07",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Automated certainty check flags forbidden forecast words in engine and what-if text",
+   "status": "PARTLY",
+   "note": "The check runs on every story. Engine and what-if text do not exist before Phases 6 and 9.",
+   "tests": [
+    "VoiceTest.theHouseVoiceRefusesJudgmentAndForecastWordsOutsideQuotes"
+   ]
+  },
+  {
+   "id": "CPY-12",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Direct quotes exempt from forbidden-words check but count toward one-quote limit",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "VoiceTest.theHouseVoiceRefusesJudgmentAndForecastWordsOutsideQuotes",
+    "StoriesTest.aQuoteMustBeWordForWordInItsSource"
+   ]
+  },
+  {
+   "id": "DAT-03",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Stories store model IDs and prompt versions used",
+   "status": "DONE",
+   "note": "Each story keeps the model and the prompt version that wrote it.",
+   "tests": [
+    "StoriesTest.aPassedClusterBecomesALiveStoryInANewStoryline"
+   ]
+  },
+  {
+   "id": "DAT-04",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Story status changes (CORRECTED, RETRACTED) never delete rows",
+   "status": "DONE",
+   "note": "No job deletes a story: a folded or re-written one is kept whole. Correcting and retracting are owner actions of later phases.",
+   "tests": [
+    "StoryFoldTest.aFoldedStoryIsReadNowhere",
+    "RetentionTest.articlesGoAFortnightAfterTheyWereFetchedUnlessAStoryUsesThem"
+   ]
+  },
+  {
+   "id": "DAT-05",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Every tag change writes a tag_event",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoriesTest.aStoryWrittenBeforeTheActIsRewrittenFromTheReportsOfTheAct"
+   ]
+  },
+  {
+   "id": "EC-02",
+   "phase": "2",
+   "level": "EDGE",
+   "requirement": "Conflicting figures: attribute both; higher-tier figure; may publish Unconfirmed.",
+   "status": "DONE",
+   "note": "House rule 3 of §14.2 is in every story prompt, and each key figure is attributed. No automated check reads it.",
+   "tests": [
+    "StoryPromptTest.theShippedStoryPromptsKeepTheirText"
+   ]
+  },
+  {
+   "id": "EC-03",
+   "phase": "2",
+   "level": "EDGE",
+   "requirement": "Developing story attaches within 7 days; rewrite on material change; version increments; tags logged.",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoriesTest.aStoryWrittenBeforeTheActIsRewrittenFromTheReportsOfTheAct",
+    "StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups"
+   ]
+  },
+  {
+   "id": "EC-06",
+   "phase": "2",
+   "level": "EDGE",
+   "requirement": "Claude API errors: retry with backoff; urgent stories wait; ticker serves cache.",
+   "status": "DONE",
+   "note": "A model that does not answer is passed over, paused for once, and asked again at the next run.",
+   "tests": [
+    "ModelClientTest.aBusyModelHandsOnToTheNextOne",
+    "ModelClientTest.whenNoModelAnswersItPausesOnceThenGivesUp"
+   ]
+  },
+  {
+   "id": "EC-07",
+   "phase": "2",
+   "level": "EDGE",
+   "requirement": "Malformed model output: one retry with errors, then the task's fallback.",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "ModelClientTest.aRefusedAnswerIsAskedForOnceMoreWithTheReasons",
+    "ModelClientTest.aSecondRefusalIsAFailureNotAThirdRequest"
+   ]
+  },
+  {
+   "id": "EC-08",
+   "phase": "2",
+   "level": "EDGE",
+   "requirement": "Summary number not in sources: retry, then HOLD for owner.",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoriesTest.aDraftRefusedTwiceIsHeldWithItsReasonsAndNoStory"
+   ]
+  },
+  {
+   "id": "EC-09",
+   "phase": "2",
+   "level": "EDGE",
+   "requirement": "Paywalled text: use title and lead; flag limited text; no figures beyond lead.",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoriesTest.titlesOnlyNeedNoFigures"
+   ]
+  },
+  {
+   "id": "EC-10",
+   "phase": "2",
+   "level": "EDGE",
+   "requirement": "TECTONIC at 03:00: urgent path synchronous; notifications respect quiet hours.",
+   "status": "DEVIATION",
+   "note": "DEV-33: see PIP-38. Notices that respect quiet hours belong to Phase 11.",
+   "tests": [
+    "StoryQueueTest.aLikelyTectonicClusterWithAStrongSourceIsWrittenFirst",
+    "StoryRewriteTest.anUrgentClusterIsWrittenBeforeAReWriteIsTried"
+   ]
+  },
+  {
+   "id": "EC-26",
+   "phase": "2",
+   "level": "EDGE",
+   "requirement": "Daily budget stop reached: degrade in §9.11 order; owner alerted.",
+   "status": "DEVIATION",
+   "note": "O-11: the stop is US$0, so any cost stops model work and the day's request ceiling reads DEGRADED. §9.11's order names jobs of later phases.",
+   "tests": [
+    "BudgetTest.onAFreeBudgetAnyRecordedCostStopsSpending",
+    "ModelClientTest.theDaysCeilingIsKept",
+    "RunTest.aRunInWhichNoModelAnswersSaysSoAndReadsDegraded"
+   ]
+  },
+  {
+   "id": "EC-29",
+   "phase": "2",
+   "level": "EDGE",
+   "requirement": "Non-English first report: use GDELT translation; English summary crediting original outlet.",
+   "status": "PARTLY",
+   "note": "U-28, DEV-35: on staging, GDELT's translated feed is read for the outlets of the tier list, and each headline is put into English and stored with the one it was made from. The writer does not read reports in other languages yet, the app has no label for a translation, and production reads English only (A11).",
+   "tests": [
+    "IngestTest.theFileListNamesTheNewestEnglishFile",
+    "TranslateTest.onlyTheHeadlinesOfOutletsWithATierThatGdeltsReadingFlagsArePutIntoEnglish",
+    "TranslateTest.theQuarterHoursOfARunAreAskedAboutTogether",
+    "TranslateTest.whenNoModelAnswersTheQuarterHourWaitsForTheNextRun",
+    "TranslateTest.anAnswerHasToGiveEveryHeadlineOneLineOfEnglish",
+    "TranslateTest.theWriterIsGivenNoTranslatedReportAndAClusterOfTranslationsWaits",
+    "TranslateTest.aTranslatedHeadlineSaysSoWhereverAPayloadShowsIt"
+   ]
+  },
+  {
+   "id": "ETH-07",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Generated text characterizes no political side.",
+   "status": "DONE",
+   "note": "A house rule in every prompt. No automated check; the owner's monthly voice review (CPY-11) is Phase 11.",
+   "tests": [
+    "StoryPromptTest.theShippedStoryPromptsKeepTheirText"
+   ]
+  },
+  {
+   "id": "ETH-09",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Media of uncertain origin held unless verified by Tier 1 or primary source.",
+   "status": "PARTLY",
+   "note": "DEV-34: built, and in force on staging, where the writer is asked by the fourth story prompt and the engine holds the story unless a Tier 1 or primary source's own words say it was verified (A5). Production writes with the third prompt until the owner's word (B9).",
+   "tests": [
+    "StoryMediaTest.onlyAStrongSourcesOwnWordsOfVerificationReleaseTheStory",
+    "StoryMediaTest.wordsThatSayItCouldNotBeVerifiedVerifyNothing",
+    "StoryMediaTest.aStoryThatRestsOnUnverifiedMediaIsHeldAndWrittenAgainWhenItsClusterGrows",
+    "StoryMediaTest.whatTheFirstDraftSaidOfMediaTheRetryCannotTakeBack",
+    "StoryRewriteTest.aReWriteThatRestsOnUnverifiedMediaReplacesNothing",
+    "StoryPromptTest.storyPromptFourIsThreeWithThePassageOnMediaAndItsField"
+   ]
+  },
+  {
+   "id": "ETH-15",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "At most one quote per story, under 15 words, attributed.",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoriesTest.aQuoteMustBeWordForWordInItsSource",
+    "StoriesTest.lengthsAndTheCrawlLabelAreChecked"
+   ]
+  },
+  {
+   "id": "ETH-16",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Article text is deleted within 72 hours.",
+   "status": "DONE",
+   "note": "Stricter than asked: the engine never stores article text, only its word count and hash. What a model's provider keeps of the text it is sent depends on the account's setting, which the owner leaves as it is (U-28, F-05).",
+   "tests": [
+    "FetchTest.anArticleIsReadFromItsMainTextAndItsTextIsNeverKeptBeyondTheResult",
+    "FetchTest.onlyTheOutcomeWordsAndHashOfAFetchAreKept"
+   ]
+  },
+  {
+   "id": "ETH-18",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Public figures described only through sourced facts.",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "VoiceTest.everyNamedWordMustAppearInTheSources"
+   ]
+  },
+  {
+   "id": "LLM-01",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Model assignments follow 14.1, model IDs in configuration",
+   "status": "DEVIATION",
+   "note": "F-01, DEV-05, DEV-16: the tiers name free models, in configuration.",
+   "tests": [
+    "ModelClientTest.eachTierAsksItsOwnModelFirst",
+    "ConfigTest.aZeroStopRefusesAModelThatIsNotFree"
+   ]
+  },
+  {
+   "id": "LLM-02",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Batch processing for every call not urgent path or resolution",
+   "status": "DEVIATION",
+   "note": "DEV-04: batch processing does not apply to the free models.",
+   "tests": []
+  },
+  {
+   "id": "LLM-03",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "House rules and other static context are cached prefixes",
+   "status": "DEVIATION",
+   "note": "DEV-04: prompt caching does not apply to the free models.",
+   "tests": []
+  },
+  {
+   "id": "LLM-04",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Every call uses structured outputs with Chapter 14 types",
+   "status": "DONE",
+   "note": "Every answer is a JSON object of its chapter's type, read strictly.",
+   "tests": [
+    "ModelClientTest.aFencedOrWrappedObjectIsStillRead",
+    "GateTest.everyVerdictMustNameAClusterOfItsBatchExactlyOnce"
+   ]
+  },
+  {
+   "id": "LLM-05",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Every output validated in code per 14.13",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoriesTest.ungroundedNumbersNamesAndForbiddenWordsAreRefused",
+    "StoriesTest.lengthsAndTheCrawlLabelAreChecked"
+   ]
+  },
+  {
+   "id": "LLM-06",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Model-returned IDs must appear in the candidates given",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "GateTest.everyVerdictMustNameAClusterOfItsBatchExactlyOnce",
+    "StoryAttachTest.theModelsAnswerMustNameACandidateOrNone",
+    "StoriesTest.falloutMustNameAnEarlierStoryFromTheCandidates",
+    "StoriesTest.aStorylineIsAnExistingOneOrAFullNewOne"
+   ]
+  },
+  {
+   "id": "LLM-08",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Retry once with errors, then apply 14.13 fallback",
+   "status": "DONE",
+   "note": "With DEV-19 for faults of form.",
+   "tests": [
+    "ModelClientTest.aRefusedAnswerIsAskedForOnceMoreWithTheReasons",
+    "StoriesTest.aDraftRefusedTwiceIsHeldWithItsReasonsAndNoStory"
+   ]
+  },
+  {
+   "id": "LLM-09",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Prompts versioned; outputs record model ID and prompt version",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "ModelClientTest.theTiersModelAnswersAndTheRequestIsRecorded",
+    "StoryPromptTest.theShippedStoryPromptsKeepTheirText",
+    "GateTest.theShippedGatePromptsKeepTheirText",
+    "ClusterMergeTest.theShippedMergePromptKeepsItsText"
+   ]
+  },
+  {
+   "id": "LLM-10",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Prompt changes re-run their golden set before deployment",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "GoldenTest.aNewModelIsANewRun",
+    "GoldenTest.stagingScoresTheCandidateGateAndNoProfileGatesByIt"
+   ]
+  },
+  {
+   "id": "LLM-14",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Model usage and cost recorded per job run",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "ModelClientTest.theTiersModelAnswersAndTheRequestIsRecorded",
+    "JobsTest.aRunIsRecordedWithItsCountsTimesAndRun"
+   ]
+  },
+  {
+   "id": "PIP-10",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Gate runs on every new cluster with the 9.5 rubric",
+   "status": "DEVIATION",
+   "note": "U-10, U-11 (DEV-13, DEV-14): the gate judges by the owner's definition, on every cluster while it is in the ticker's window.",
+   "tests": [
+    "GateTest.aClusterIsGatedOnceSettledAndWhileInTheTickersWindow",
+    "GateTest.requestsPerRunAreCappedNewestFirst"
+   ]
+  },
+  {
+   "id": "PIP-11",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Gate pass rate charted; alert outside 5-20% for 3 consecutive days",
+   "status": "DEVIATION",
+   "note": "U-28: the band is the owner's, 3 to 15%, in place of 5 to 20%. Each run says whether the day's pass rate is in it and says ALERT after three whole days outside it; the console charts fourteen days of the rate against the band and shows the alert (app build #2265).",
+   "tests": [
+    "GateTest.thePassRateIsJudgedAgainstTheBand",
+    "GateTest.theRunsGateLineSaysHowManyPassedAndWhetherTheRateIsInTheBand",
+    "GateTest.thePassRateIsCountedByDayForTheConsolesChart",
+    "GateTest.threeWholeDaysOutsideTheBandAreAnAlert",
+    "GateTest.theBandThePassRateIsJudgedAgainstIsTheOwners"
+   ]
+  },
+  {
+   "id": "PIP-12",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Opinion and editorial content never used as a source of fact",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "GateTest.anOpinionPieceNeverPasses",
+    "IngestTest.opinionAndUnknownOutletsAreMarked"
+   ]
+  },
+  {
+   "id": "PIP-15",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Source text fetched only where licensed or permitted by robots.txt and terms",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "FetchTest.robotsRulesFollowTheStandard",
+    "FetchTest.robotsIsReadOncePerHostAndAnUnreadableOneDisallowsEverything"
+   ]
+  },
+  {
+   "id": "PIP-16",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "At most 3 articles and 6,000 words each per story",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "FetchTest.theTextIsCappedAtTheConfiguredWords",
+    "FetchTest.theArticlesFetchedAreTheBestTiersFromDistinctOutlets"
+   ]
+  },
+  {
+   "id": "PIP-17",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Fetched text deleted after 72 hours",
+   "status": "DONE",
+   "note": "Stricter than asked: see ETH-16.",
+   "tests": [
+    "FetchTest.onlyTheOutcomeWordsAndHashOfAFetchAreKept"
+   ]
+  },
+  {
+   "id": "PIP-18",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "No-source-text stories flagged; omit key figures not present in lead",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoriesTest.titlesOnlyNeedNoFigures"
+   ]
+  },
+  {
+   "id": "PIP-20",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Owner maintains tier list; unknown domains default to Tier 3",
+   "status": "DONE",
+   "note": "The list is a file the owner can edit in the repository.",
+   "tests": [
+    "NormalizeTest.theLongestMatchingEntryDecidesTheTier",
+    "IngestTest.opinionAndUnknownOutletsAreMarked"
+   ]
+  },
+  {
+   "id": "PIP-21",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Publish, Unconfirmed and Hold outcomes follow 9.4",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "CorroborationTest.theOutcomeFollowsTheTable",
+    "StoriesTest.thinSourcesPublishMarkedUnconfirmed",
+    "StoriesTest.aSingleTierThreeSourceIsHeldWithoutAskingAModel"
+   ]
+  },
+  {
+   "id": "PIP-22",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "TURNING_POINT/TECTONIC need two independent sources including one Tier 1 or primary",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "CorroborationTest.bigClaimsNeedTwoIndependentSourcesOneOfThemStrong",
+    "StoriesTest.bigClaimsWithoutStrongSourcesPublishLower",
+    "StoriesTest.aSecondaryTurningPointNeedsTheSameSources"
+   ]
+  },
+  {
+   "id": "PIP-25",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Classify and write use Chapter 14 schemas with static context cached",
+   "status": "DEVIATION",
+   "note": "The schemas are Chapter 14's; caching is DEV-04.",
+   "tests": [
+    "StoriesTest.theCannedDraftPasses"
+   ]
+  },
+  {
+   "id": "PIP-30",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Every generated story passes schema, length, forbidden-word checks before publishing",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoriesTest.lengthsAndTheCrawlLabelAreChecked",
+    "StoriesTest.ungroundedNumbersNamesAndForbiddenWordsAreRefused"
+   ]
+  },
+  {
+   "id": "PIP-31",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Numeric grounding per 9.8",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "VoiceTest.everyFigureMustAppearInTheSources",
+    "VoiceTest.numbersAreReadAndNormalised",
+    "StoriesTest.aDraftIsNotRefusedForANumberTheSourcesWriteWithItsUnit"
+   ]
+  },
+  {
+   "id": "PIP-32",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Entity grounding per 9.8",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "VoiceTest.everyNamedWordMustAppearInTheSources",
+    "VoiceTest.aNameJoinedByAHyphenIsReadAsItsParts"
+   ]
+  },
+  {
+   "id": "PIP-33",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "One retry with failures listed; second failure HOLDs the story",
+   "status": "DONE",
+   "note": "With DEV-19 for faults of form.",
+   "tests": [
+    "StoriesTest.aDraftRefusedTwiceIsHeldWithItsReasonsAndNoStory",
+    "StoryRefusalTest.aHoldNamesEveryFaultOfTheDraftAndTheRetryReadsThemAll"
+   ]
+  },
+  {
+   "id": "PIP-34",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Held stories shown in owner console with failure reasons, sources and draft",
+   "status": "DEVIATION",
+   "note": "U-28: held stories appear in the console with their reasons and their sources (app build #2265). By the owner's word no refused draft is kept or shown, because the console reads public files.",
+   "tests": [
+    "StoryPayloadTest.thePipelineSummaryIsTheConsolesView",
+    "StoryPayloadTest.aHeldClustersReportsAreListedTheStrongestFirstAndAtMostSix"
+   ]
+  },
+  {
+   "id": "PIP-35",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Publishing computes ticker base score and enqueues linking",
+   "status": "PARTLY",
+   "note": "The base score is computed at publishing. \"Enqueues linking\" is the evidence job of Phase 6.",
+   "tests": [
+    "StoryPayloadTest.theBaseScoreAndItsRecencyFollowChapterThree"
+   ]
+  },
+  {
+   "id": "PIP-38",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Urgent path processes likely TECTONIC stories synchronously",
+   "status": "DEVIATION",
+   "note": "DEV-33: runs are hourly (DEV-03), so nothing is synchronous. A cluster the gate passes with HIGH confidence as looking TECTONIC, with a Tier 1 or primary report of the act, is written first in its run, before the re-writes and before every other cluster.",
+   "tests": [
+    "StoryQueueTest.aLikelyTectonicClusterWithAStrongSourceIsWrittenFirst",
+    "StoryQueueTest.onlyAHighConfidenceTectonicPassWithAStrongReportOfTheActIsUrgent",
+    "StoryRewriteTest.anUrgentClusterIsWrittenBeforeAReWriteIsTried",
+    "StoryRewriteTest.anUrgentClusterNoModelAnswersEndsTheRunsWriting"
+   ]
+  },
+  {
+   "id": "PIP-39",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Budget alert and stop thresholds with 9.11 degradation order",
+   "status": "DEVIATION",
+   "note": "O-11: alert and stop are both US$0. See EC-26.",
+   "tests": [
+    "BudgetTest.aFreeBudgetAllowsFreeCallsAndRefusesAnyCost",
+    "BudgetTest.aPaidBudgetAlertsThenStops"
+   ]
+  },
+  {
+   "id": "TAX-01",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Stories categorized by plot role, world system, magnitude and futures fed",
+   "status": "PARTLY",
+   "note": "Role, system and magnitude are on every story. \"The futures they feed\" is Phase 6.",
+   "tests": [
+    "StoryPayloadTest.theStoriesPayloadCarriesLabelsSourcesPlayersAndGroups"
+   ]
+  },
+  {
+   "id": "TAX-02",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Seven plot roles and stored values exactly as 10.1",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoreTest.anEnumerationRefusesAValueTheSpecDoesNotList",
+    "VoiceTest.theLabelsAreSeventeenTwosOwn"
+   ]
+  },
+  {
+   "id": "TAX-03",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "One primary role and at most one secondary role per story",
+   "status": "DONE",
+   "note": "Read strictly from the draft.",
+   "tests": [
+    "StoriesTest.theCannedDraftPasses"
+   ]
+  },
+  {
+   "id": "TAX-04",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "FALLOUT and REVERSAL stories link to the story they follow or undo",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoriesTest.falloutMustNameAnEarlierStoryFromTheCandidates"
+   ]
+  },
+  {
+   "id": "TAX-05",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "TURNING_POINT tags always start PROVISIONAL",
+   "status": "DONE",
+   "note": "The schema's default, and the label POSSIBLE TURNING POINT.",
+   "tests": [
+    "VoiceTest.theLabelsAreSeventeenTwosOwn"
+   ]
+  },
+  {
+   "id": "TAX-10",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Ten world systems and stored values exactly as 10.2",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "StoreTest.anEnumerationRefusesAValueTheSpecDoesNotList"
+   ]
+  },
+  {
+   "id": "TAX-11",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "One primary system and at most two secondary systems",
+   "status": "DONE",
+   "note": "Read strictly from the draft: more than two secondary systems is a fault.",
+   "tests": [
+    "StoriesTest.theCannedDraftPasses"
+   ]
+  },
+  {
+   "id": "TAX-15",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Magnitude uses three-dimension rubric and class rules of 10.3",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "VoiceTest.magnitudeFollowsTheRubric"
+   ]
+  },
+  {
+   "id": "TAX-16",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "TECTONIC requires breadth>=2 and durability>=2 as well as M>=7",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "VoiceTest.magnitudeFollowsTheRubric"
+   ]
+  },
+  {
+   "id": "TAX-20",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Groups, player kinds, places, sectors use 10.4 vocabularies",
+   "status": "DONE",
+   "note": "A sector, group or player kind outside §10.4's lists is a fault of the draft.",
+   "tests": [
+    "StoriesTest.theCannedDraftPasses"
+   ]
+  },
+  {
+   "id": "TAX-21",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Private individuals never become power players",
+   "status": "DONE",
+   "note": "A rule of the prompt. No automated check can tell a private person from a public one.",
+   "tests": [
+    "StoryPromptTest.theShippedStoryPromptsKeepTheirText"
+   ]
+  },
+  {
+   "id": "TAX-22",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Places use ISO 3166 codes",
+   "status": "DONE",
+   "note": "A place's country has to be a real ISO 3166-1 code. On the retry a place that names none is left out (DEV-19).",
+   "tests": [
+    "StoriesTest.aPlaceNamesARealCountryAndOnTheRetryOneThatDoesNotIsLeftOut"
+   ]
+  },
+  {
+   "id": "TAX-30",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Vocabulary changes versioned; existing tags keep their assigned version",
+   "status": "DONE",
+   "note": "The vocabularies are part of the prompt text, which is pinned by its digest: a change is a new prompt version, and each story keeps the version that wrote it.",
+   "tests": [
+    "StoryPromptTest.theShippedStoryPromptsKeepTheirText"
+   ]
+  },
+  {
+   "id": "TST-02",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Golden sets exist, owner-corrected, with §21.2 targets.",
+   "status": "PARTLY",
+   "note": "The gate's set exists and is the owner's. The three story sets (plot role, world system, magnitude) do not exist (B1).",
+   "tests": [
+    "GoldenTest.theBundledSetHoldsTwoHundredClustersAsTheGateReadsThem"
+   ]
+  },
+  {
+   "id": "TST-03",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Golden sets re-run on every prompt or model change (LLM-10).",
+   "status": "DONE",
+   "note": "",
+   "tests": [
+    "GoldenTest.aNewModelIsANewRun",
+    "GoldenTest.theSetAlsoRunsUnderTheEarlierDefinitionsThatAreNamed"
+   ]
+  },
+  {
+   "id": "TST-06",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "End-to-end fixture tests per §21.5.",
+   "status": "DONE",
+   "note": "On fixtures of articles, pages and model answers. Market responses belong to Phase 8.",
+   "tests": [
+    "EndToEndTest.fromGdeltsFileToThePublishedStoryAndTheSameInputAgainAddsNothing"
+   ]
+  },
+  {
+   "id": "TST-09",
+   "phase": "2",
+   "level": "MUST",
+   "requirement": "Cost regression check: fail build if cost per story rises over 25%.",
+   "status": "DONE",
+   "note": "Under O-11 a story costs US$0, and the test fails on any recorded cost. It also fails when a story takes over 25% more model requests than the two on record.",
+   "tests": [
+    "EndToEndTest.fromGdeltsFileToThePublishedStoryAndTheSameInputAgainAddsNothing"
+   ]
+  }
+ ],
+ "order": [
+  {
+   "step": "1",
+   "what": "Phase 1's leftovers, which were the owner's to settle: the Guardian (B2), the tier list (B3), the wider re-write (B6), staging's own key (B8).",
+   "state": "**Done 24 Dec** (U-27). Phase 1 has nothing open."
+  },
+  {
+   "step": "2",
+   "what": "Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources (A10), with one app build for A3 and A10; and, since U-28, sources in other languages (A11).",
+   "state": "A4, A3 and A10 done. A5 built and in force on staging; production's move is B9. A11 (other languages): slice 1 on staging."
+  },
+  {
+   "step": "3",
+   "what": "Phase 2's questions for the owner: the pass band (B5), other languages (B4), the account's privacy setting (B7), production's move to the fourth story prompt (B9).",
+   "state": "The band (B5) and the privacy setting (B7) are settled, and other languages (B4) answered \"Build it now\" (U-28). Open: production's move to the fourth story prompt (B9), which waits for staging's runs."
+  },
+  {
+   "step": "4",
+   "what": "The story test sets (B1): their design, the hundred stories, the two blind labelers (approved by U-26, to run last), the owner's correction, the scores against §21.2's targets.",
+   "state": "Open"
+  },
+  {
+   "step": "5",
+   "what": "Phase 2's done-when read again, and its demo to the owner (§20.2).",
+   "state": "Open"
+  }
+ ],
+ "engineer": [
+  {
+   "key": "A1",
+   "rows": "TST-10, TST-11",
+   "what": "Tests name the requirements they cover: an index of these 117 rows inside the test suite, which fails when a test it names is gone.",
+   "state": "**Done 24 Dec.** `requirements-phases-0-2.json` in the test suite is the index, and `RequirementsTest` holds it."
+  },
+  {
+   "key": "A2",
+   "rows": "TST-06, TST-07, TST-09, ARC-05",
+   "what": "One test that runs the whole pipeline on recorded fixtures, from the articles to the published story; runs it twice and finds nothing doubled; and computes the cost per story.",
+   "state": "**Done 24 Dec.** `EndToEndTest`: one event from GDELT's file to the published story, then the same articles again."
+  },
+  {
+   "key": "A3",
+   "rows": "PIP-11",
+   "what": "The pass rate by day in the manifest, an alert after three days outside the band, and the chart in the console.",
+   "state": "**Done 24 Dec** (U-28; app build #2265). To see on the Pixel: the chart in the console."
+  },
+  {
+   "key": "A4",
+   "rows": "PIP-38, EC-10",
+   "what": "The urgent path. Runs are hourly (DEV-03), so nothing can be synchronous: a likely TECTONIC cluster is written first in its run, and the deviation is recorded.",
+   "state": "**Done 24 Dec** (DEV-33). Of production's 401 passed clusters 23 were urgent by the rule; one had waited 477 minutes for the writer."
+  },
+  {
+   "key": "A5",
+   "rows": "ETH-09",
+   "what": "A story whose central evidence is an image, audio or video of uncertain origin is held unless a Tier 1 outlet or a primary source has verified it. It needs a new story prompt version, tried on staging first.",
+   "state": "**Built 24 Dec** (DEV-34): in force on staging with `prompt.story.v4`. Production moves on the owner's word (B9)."
+  },
+  {
+   "key": "A6",
+   "rows": "ARC-04, G-05",
+   "what": "Each job's time limit read from configuration.",
+   "state": "**Done 24 Dec.** The owner's file holds the table (`jobs`); a name that is no job or a limit outside 1 to 45 minutes is refused."
+  },
+  {
+   "key": "A7",
+   "rows": "TAX-22",
+   "what": "A place's country checked against the ISO 3166 list.",
+   "state": "**Done 24 Dec.** Of the 338 places in production's stories one was not a country (\"EU\")."
+  },
+  {
+   "key": "A8",
+   "rows": "ARC-20",
+   "what": "A restore drill for this phase: a daily copy brought back and read by the engine, and recorded.",
+   "state": "**Done 24 Dec.** The copy of 24 Dec (01:23 UTC, 32 MB) was sound, needed no migration and gave the payloads."
+  },
+  {
+   "key": "A9",
+   "rows": "SRC-11, G-07",
+   "what": "GDELT's and OpenRouter's terms read as they stand now, and recorded.",
+   "state": "**Done 24 Dec** (F-05). The Guardian's page refused the request, so its terms stay with the owner (B2). One thing found is the owner's (B7)."
+  },
+  {
+   "key": "A10",
+   "rows": "PIP-34",
+   "what": "The sources and the draft of each held story in the console.",
+   "state": "**Done 24 Dec** (U-28: reasons and sources, no draft; app build #2265)."
+  },
+  {
+   "key": "A11",
+   "rows": "EC-29",
+   "what": "Sources in other languages, built now on the owner's word (U-28): read GDELT's translated feed, put the headlines into English at US$0, and test the gate and the merge judge again on them.",
+   "state": "Open: slice 1 is on staging (DEV-35): the tier list's outlets, headlines put into English by the fast model. Still to do: read staging's translations by hand; the writer and its checks for reports in other languages; a label in the app; the gate and the merge judge tested on translated headlines; production. A wider list of outlets is the owner's to approve."
+  }
+ ],
+ "owner": [
+  {
+   "key": "B1",
+   "rows": "TST-02",
+   "what": "The three story test sets. By the rule that whoever writes a prompt never labels its set alone, the draft labels need two blind labelers, which the owner has to approve; then the owner corrects them.",
+   "state": "Open"
+  },
+  {
+   "key": "B2",
+   "rows": "SRC-02",
+   "what": "The Guardian's terms have to be read before its reader is switched on, or the owner decides to leave it off. The terms page refuses automated readers.",
+   "state": "**Settled 24 Dec** (U-27): \"Leave it off\". The Guardian's own API stays unused."
+  },
+  {
+   "key": "B3",
+   "rows": "ETH-08",
+   "what": "The owner reviews the tier list for balance.",
+   "state": "**Settled 24 Dec** (U-27): \"Approve as it stands\", with all 100 entries shown."
+  },
+  {
+   "key": "B4",
+   "rows": "EC-29",
+   "what": "O-04 put sources in other languages in Phase 2. GDELT's translated feed is not read. Whether to build it now, and how the headlines get into English at US$0, is the owner's call.",
+   "state": "**Answered 24 Dec** (U-28): \"Build it now\". It is the engineer's now (A11)."
+  },
+  {
+   "key": "B5",
+   "rows": "PIP-11",
+   "what": "The pass band. The specification's 5 to 20% does not fit the owner's gate: on 17 to 23 Dec it passed 4.3 to 8.3% of a day's clusters, and two of the seven days fell under 5%.",
+   "state": "**Settled 24 Dec** (U-28): \"3 to 15%\"."
+  },
+  {
+   "key": "B6",
+   "rows": "PIP-07",
+   "what": "Whether a story is re-written on any material change, or only when the act arrives (DEV-19).",
+   "state": "**Settled 24 Dec** (U-27): \"Only when the act arrives\"."
+  },
+  {
+   "key": "B7",
+   "rows": "ETH-16, PIP-17",
+   "what": "The OpenRouter account's privacy setting for free models: whether requests may go to providers that train on what they are sent. The engine keeps no article text, but it sends the writer the text of up to three public articles (F-05).",
+   "state": "**Settled 24 Dec** (U-28): \"Leave it as it is\"."
+  },
+  {
+   "key": "B8",
+   "rows": "ARC-19",
+   "what": "A SHOULD. Staging shares production's one OpenRouter key; a key of its own needs a second account. Nothing is wrong with sharing it while both ceilings fit the account's allowance.",
+   "state": "**Settled 24 Dec** (U-27): \"Keep sharing\"."
+  },
+  {
+   "key": "B9",
+   "rows": "ETH-09",
+   "what": "Production's move to the fourth story prompt, which asks about media of uncertain origin (DEV-34). Staging tries it first; the third prompt moved on the owner's word too (U-17).",
+   "state": "Open"
+  }
+ ]
+}

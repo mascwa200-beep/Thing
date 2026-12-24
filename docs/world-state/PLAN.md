@@ -237,6 +237,8 @@ Touches:
   It calls `world-state.yml` on the World State branch with `environment: production`.
 
 ### Phase 2 · Gate, write, verify, publish
+**Not closed (U-25, 2026-12-24).** What Phases 0 to 2 still owe is listed in `AUDIT-phases-0-2.md`; Phase 3 starts when it is finished.
+
 Prompts and output types (Chapter 14); validation; numeric and entity grounding; hold queue; ticker and
 story read APIs; batch processing; prompt caching; cost logging. **Done when:** the golden-set targets in
 Chapter 21.2 are met; a spot-check of 100 published stories finds no ungrounded numbers; daily cost stays

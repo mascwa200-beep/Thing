@@ -3,6 +3,7 @@ package dev.mascwa.worldstate.engine
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 import java.time.Clock
 import java.time.Duration
@@ -90,7 +91,7 @@ class JobRunner(
             "INSERT INTO job_run (id, job, started_at, status, run_ref) VALUES (?, ?, ?, 'RUNNING', ?)",
             id, name, Utc.format(started), runRef,
         )
-        val context = JobContext(store, config, clock, started.plus(timeout), log)
+        val context = JobContext(store, config, clock, started.plus(JobLimits.of(config, name, timeout)), log)
         val (status, result, error) = try {
             val r = job.run(context)
             Triple(if (r.skipped != null) JobStatus.SKIPPED else JobStatus.OK, r, r.skipped?.let(::scrub))
@@ -163,5 +164,45 @@ class JobRunner(
             costUsd = rs.doubleOrNull("cost_usd") ?: 0.0,
             error = rs.getString("error"),
         )
+    }
+}
+
+/**
+ * §12.4's time limits, from configuration (ARC-04, G-05). Each job is started with the limit it was built and
+ * measured for, and `jobs.<job>.timeout_minutes` replaces it. So the owner's file can hold the whole table, and a
+ * limit moves without a change of code.
+ *
+ * The story job is the one exception: its minutes are `pipeline.story_minutes` (U-18), and a second key for the same
+ * thing would let the two disagree. Whatever else stands under `jobs` is refused when the configuration is read, as
+ * is a value that is not a whole number of minutes in [MINUTES]: a slip must not be ignored in silence, or run a job
+ * past the workflow's own two hours.
+ */
+object JobLimits {
+    val MINUTES = 1..45
+
+    /** The jobs a run starts whose limit configuration may set. */
+    val JOBS: Set<String> = setOf(
+        "ingest_gdelt", "ingest_guardian", TranslatedIngest.NAME, "embed", "cluster", ClusterMergeJob.NAME, GateJob.NAME, StoryFoldJob.NAME,
+        GoldenGateJob.NAME, GoldenMergeJob.NAME, RetentionCleanup.NAME,
+    )
+
+    fun of(config: EffectiveConfig, job: String, builtIn: Duration): Duration {
+        val e = config.at("jobs", job, "timeout_minutes") ?: return builtIn
+        val minutes = (e as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it in MINUTES }
+            ?: throw ConfigError("jobs.$job.timeout_minutes must be a whole number from ${MINUTES.first} to ${MINUTES.last}, not $e.")
+        return Duration.ofMinutes(minutes.toLong())
+    }
+
+    /** Refuses whatever [of] would never read, and reads every limit once. */
+    fun check(config: EffectiveConfig) {
+        val jobs = config.at("jobs") ?: return
+        val named = jobs as? JsonObject ?: throw ConfigError("jobs must be an object of job names, not $jobs.")
+        for ((job, value) in named) {
+            if (job == StoryJob.NAME) throw ConfigError("jobs.$job is not read: the story job's minutes are pipeline.story_minutes.")
+            if (job !in JOBS) throw ConfigError("jobs.$job names no job. The jobs are ${JOBS.sorted().joinToString(", ")}.")
+            val keys = (value as? JsonObject)?.keys ?: throw ConfigError("jobs.$job must be an object, not $value.")
+            (keys - "timeout_minutes").firstOrNull()?.let { throw ConfigError("jobs.$job.$it is not read: a job's only setting is timeout_minutes.") }
+            of(config, job, Duration.ZERO)
+        }
     }
 }

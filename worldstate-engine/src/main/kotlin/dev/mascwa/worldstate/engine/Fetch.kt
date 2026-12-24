@@ -134,12 +134,15 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
             val out = StringBuilder()
             for (paragraph in text.split("\n\n")) {
                 val words = paragraph.split(Regex("\\s+")).filter { it.isNotEmpty() }
-                if (count + words.size > maxWords) {
-                    out.append(words.take(maxWords - count).joinToString(" "))
+                val size = wordCount(paragraph)
+                if (count + size > maxWords) {
+                    // A paragraph written without spaces is cut by its characters, two to a word ([wordCount]).
+                    val room = maxWords - count
+                    out.append(if (size > words.size) paragraph.take(room * 2) else words.take(room).joinToString(" "))
                     return out.toString().trim()
                 }
                 out.append(paragraph).append("\n\n")
-                count += words.size
+                count += size
             }
             return out.toString().trim()
         }
@@ -148,19 +151,23 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
          * At most [max] articles to fetch for a story (§9.6): highest tier first, one per outlet, wire copies
          * (`wire_attribution` set) after originals, newest first among equals. With [actOnly], only articles that
          * are not recorded as reports of a lead-up: after a "not yet", the story reads the act's reports
-         * (`StoryJob.actOnly`).
+         * (`StoryJob.actOnly`). With [translations], reports whose headline is a translation are among them, each
+         * with its language, the outlet's own headline and what GDELT read in the article (DEV-36): only a writer
+         * whose prompt tells it of other languages is given those (`StoryJob.readsLanguages`).
          */
-        fun choose(store: Store, clusterId: String, max: Int, actOnly: Boolean = false): List<Candidate> {
+        fun choose(store: Store, clusterId: String, max: Int, actOnly: Boolean = false, translations: Boolean = false): List<Candidate> {
             val rows = store.query(
                 """
-                SELECT a.id, a.url, a.outlet_domain, a.tier, a.published_at, a.title, a.wire_attribution, a.is_opinion
+                SELECT a.id, a.url, a.outlet_domain, a.tier, a.published_at, a.title, a.wire_attribution, a.is_opinion,
+                       ${Translate.TRANSLATED_FROM}, ${Translate.ORIGINAL_TITLE}, ${Translate.GDELT_NAMES}
                 FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
-                WHERE m.cluster_id = ? AND (? = 0 OR ${StoryJob.NOT_A_LEAD_UP})
+                WHERE m.cluster_id = ? AND (? = 0 OR ${StoryJob.NOT_A_LEAD_UP}) AND (? = 1 OR ${Translate.NOT_A_TRANSLATION})
                 """,
-                clusterId, actOnly,
+                clusterId, actOnly, translations,
             ) { r ->
                 Candidate(r.getString(1), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6),
-                    wire = r.getString(7) != null, opinion = r.getInt(8) == 1)
+                    wire = r.getString(7) != null, opinion = r.getInt(8) == 1,
+                    language = r.getString(9), originalTitle = r.getString(10), gdeltNames = Translate.names(r.getString(11)))
             }
             return ranked(rows, max)
         }
@@ -174,7 +181,7 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
             val rows = store.query(
                 """
                 SELECT a.id, a.url, a.outlet_domain, a.tier, a.published_at, a.title, a.wire_attribution, a.is_opinion
-                FROM source_article a WHERE a.id IN (${articleIds.joinToString(",") { "?" }})
+                FROM source_article a WHERE a.id IN (${articleIds.joinToString(",") { "?" }}) AND ${Translate.NOT_A_TRANSLATION}
                 """,
                 *articleIds.toTypedArray(),
             ) { r ->
@@ -202,7 +209,11 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
         }
     }
 
-    class Candidate(val id: String, val url: String, val outlet: String, val tier: String, val publishedAt: String?, val title: String, val wire: Boolean, val opinion: Boolean)
+    class Candidate(
+        val id: String, val url: String, val outlet: String, val tier: String, val publishedAt: String?, val title: String, val wire: Boolean, val opinion: Boolean,
+        /** Where the headline is a translation (U-28): the language it was made from, the outlet's own headline, and what GDELT read in the article. */
+        val language: String? = null, val originalTitle: String? = null, val gdeltNames: List<String> = emptyList(),
+    )
 }
 
 /** A parsed robots.txt, reduced to the rules that apply to this engine (RFC 9309). */
@@ -269,7 +280,20 @@ class Robots private constructor(private val rules: List<Pair<Boolean, String>>,
     }
 }
 
-fun wordCount(text: String): Int = text.split(Regex("\\s+")).count { it.isNotEmpty() }
+/** Scripts written without spaces between words: Chinese, Japanese, Thai, Lao, Khmer and Burmese. */
+private val UNSPACED = setOf(
+    Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA,
+    Character.UnicodeScript.THAI, Character.UnicodeScript.LAO, Character.UnicodeScript.KHMER, Character.UnicodeScript.MYANMAR,
+)
+
+/**
+ * The words of [text]: what stands between white space. A language written without spaces would count as a few
+ * very long words, and a page in it as no article at all, so there every two characters count as a word (DEV-36).
+ * A text that holds no such character counts as it always did.
+ */
+fun wordCount(text: String): Int = text.split(Regex("\\s+")).sumOf { word ->
+    if (word.isEmpty()) 0 else maxOf(1, word.count { Character.UnicodeScript.of(it.code) in UNSPACED } / 2)
+}
 
 fun sha256(text: String): String =
     MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }

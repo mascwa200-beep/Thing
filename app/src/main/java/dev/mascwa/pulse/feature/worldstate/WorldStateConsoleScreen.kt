@@ -1,11 +1,15 @@
 package dev.mascwa.pulse.feature.worldstate
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -15,7 +19,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,7 +52,7 @@ import java.util.Locale
  * nodes under review, futures proposals, reports) arrive with the phases that create them.
  */
 @Composable
-fun WorldStateConsoleScreen(vm: WorldStateConsoleViewModel, onBack: () -> Unit) {
+fun WorldStateConsoleScreen(vm: WorldStateConsoleViewModel, onBack: () -> Unit, onOpen: (title: String, url: String) -> Unit) {
     val state by vm.state.collectAsState()
     // DSN-11: World State makes no sounds, and the console has no haptic of its own.
     CompositionLocalProvider(LocalSounds provides false, LocalHaptics provides false) {
@@ -85,7 +93,7 @@ fun WorldStateConsoleScreen(vm: WorldStateConsoleViewModel, onBack: () -> Unit) 
                         item { Pipeline(pipeline) }
                         if (pipeline.review.isNotEmpty()) {
                             item { SectionBar("REVIEW QUEUE · ${pipeline.reviewOpen ?: pipeline.review.size}") }
-                            items(pipeline.review, key = { "review:${it.key}" }) { ReviewRow(it) }
+                            items(pipeline.review, key = { "review:${it.key}" }) { ReviewRow(it, onOpen) }
                         }
                     }
                     item { SectionBar("JOBS · ${manifest.jobs.size}") }
@@ -202,20 +210,91 @@ private fun Pipeline(p: ConsoleManifest.Pipeline) {
                 },
                 if (p.gateInBand == false) c.amber else c.ink,
             )
+            // 12.8: three whole days outside the band is an alert, whatever the last 24 hours say.
+            if (p.gateAlert) {
+                Mono("ALERT: outside $band on each of the last ${p.daysOutsideBand} whole days. The gate prompt needs a review.", c.negative, bold = true)
+            } else if (p.daysOutsideBand > 0) {
+                Mono("Outside $band on ${if (p.daysOutsideBand == 1) "the last whole day" else "the last ${p.daysOutsideBand} whole days"}. Three in a row is an alert.", c.amber)
+            }
+            GateChart(p)
             Mono("Model requests today: ${p.requestsToday ?: 0} of ${p.ceiling ?: "?"} · free models, US\$0", c.ink)
             Mono("Live stories: ${p.storiesLive ?: 0} · review queue: ${p.reviewOpen ?: 0} open", c.ink)
         }
     }
 }
 
+/**
+ * The gate's pass rate by day (PIP-11): one bar a day, oldest first, with the band shaded behind them. A day
+ * outside the band is amber. Today is drawn as an outline, because it is not over, and a day on which the gate
+ * judged nothing leaves a gap. The days before the gate's first verdict are not drawn at all.
+ */
 @Composable
-private fun ReviewRow(r: ConsoleManifest.Review) {
+private fun GateChart(p: ConsoleManifest.Pipeline) {
+    val days = p.days.dropWhile { it.clusters == 0L }
+    val rates = days.mapNotNull { it.rate }
+    if (rates.isEmpty()) return
+    val c = Pulse.colors
+    val ink = c.ink
+    val amber = c.amber
+    val shade = c.lineSoft
+    val top = ConsoleManifest.chartTop(days, p.band)
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(56.dp).padding(top = 4.dp)) {
+            if (p.band.size == 2) {
+                val upper = size.height * (1f - (p.band[1] / top).toFloat().coerceIn(0f, 1f))
+                val lower = size.height * (1f - (p.band[0] / top).toFloat().coerceIn(0f, 1f))
+                drawRect(shade, topLeft = Offset(0f, upper), size = Size(size.width, lower - upper), alpha = 0.45f)
+            }
+            val slot = size.width / days.size
+            val bar = slot * 0.7f
+            days.forEachIndexed { i, day ->
+                val rate = day.rate ?: return@forEachIndexed
+                val height = (size.height * (rate / top).toFloat().coerceIn(0f, 1f)).coerceAtLeast(1.dp.toPx())
+                drawRect(
+                    if (p.outside(rate)) amber else ink,
+                    topLeft = Offset(i * slot + (slot - bar) / 2f, size.height - height),
+                    size = Size(bar, height),
+                    style = if (i == days.lastIndex) Stroke(width = 1.dp.toPx()) else Fill,
+                )
+            }
+        }
+        Row {
+            Mono(days.first().label, c.muted, Modifier.weight(1f))
+            Mono("${days.last().label}, so far", c.muted)
+        }
+        Mono("Pass rate by day (UTC): ${ConsoleManifest.percent(rates.min())} to ${ConsoleManifest.percent(rates.max())}. Shaded: the band.", c.muted)
+    }
+}
+
+/**
+ * One held story in the review queue (PIP-34): why it is held, and its sources.
+ *
+ * The draft the checks refused is not shown, and the engine keeps none. Everything this console reads is a public
+ * file, and a refused draft is text that failed the fact checks; the owner chose reasons and sources only
+ * (World State DECISIONS.md, U-28).
+ */
+@Composable
+private fun ReviewRow(r: ConsoleManifest.Review, onOpen: (title: String, url: String) -> Unit) {
     val c = Pulse.colors
     NeonPanel(Modifier.fillMaxWidth(), borderColor = c.lineSoft) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Mono(if (r.kind == "CORROBORATION") "WAITING FOR A SECOND SOURCE" else "HELD DRAFT", c.amber, bold = true)
             Text(r.headline, fontSize = 13.sp, color = c.ink)
             r.reason?.let { Mono(it, c.muted) }
+            // PIP-34: the held story's sources, the strongest first. A tap opens the report.
+            r.sources.forEach { s ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { onOpen(s.title, s.url) }.padding(vertical = 3.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Mono(s.tierLabel, if (s.strong) c.positive else c.muted, Modifier.width(64.dp))
+                    Column(Modifier.weight(1f)) {
+                        Mono(s.outlet, c.ink)
+                        Text(s.title, fontSize = 11.sp, color = c.muted)
+                    }
+                }
+            }
+            if (r.sourcesNotShown > 0) Mono("and ${r.sourcesNotShown} more", c.muted)
         }
     }
 }

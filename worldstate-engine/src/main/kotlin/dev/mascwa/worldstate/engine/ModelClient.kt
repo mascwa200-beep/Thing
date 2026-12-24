@@ -326,11 +326,11 @@ class ModelClient(
         const val NONE_SERVED = "OpenRouter no longer serves any configured model"
 
         /**
-         * How long one request may take, headers and body (DEV-32). The answers that come take one to four
-         * minutes, the writer's at its cap among them; of production's drafts before 2026-12-23 one in some
-         * two hundred took ten.
+         * How long one request may take, headers and body (DEV-32). Of the 378 drafts production's two models
+         * answered from 17 Dec to the slowdown of 2026-12-23, nine in ten of either model's took under 5.3
+         * minutes and the two longest 8.7 and 10.1. From that noon the writer's own took 15 to 27.
          */
-        val REQUEST_LIMIT: Duration = Duration.ofMinutes(8)
+        val REQUEST_LIMIT: Duration = Duration.ofMinutes(10)
 
         /** The kind of failure [send] records for a request that ran past [REQUEST_LIMIT]. */
         private val SLOW: String = SlowAnswer::class.java.simpleName

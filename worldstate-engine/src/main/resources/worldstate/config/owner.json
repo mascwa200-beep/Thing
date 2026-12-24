@@ -23,6 +23,8 @@
   "_pipeline": "Phase 1's ingestion and clustering settings, laid over B.3's pipeline section key by key. B.3 leaves the query sets and wire patterns as placeholders; these are the owner's first versions, to be tuned from the cluster spot-check. A list here replaces B.3's list whole, which is why tracking_params repeats B.3's five.",
   "pipeline": {
     "_gate": "The gate (§9.5, §14.3) judges clusters in batches, because the free models' daily allowance cannot carry one request per cluster (DEV-08). A cluster waits gate_settle_minutes after it is first seen; each request carries up to gate_clusters_per_request clusters, and a run sends at most gate_requests_per_run, newest clusters first, inside the day's model ceiling.",
+    "_gate_pass_band": "U-28 (the owner, 2026-12-24: \"3 to 15%\"): the band the gate's pass rate is judged against, in place of the specification's 5 to 20% (§9.5, B.3). Under the owner's rules (U-10 to U-12) the gate passed 4.3 to 8.3% of a day's clusters on 17 to 23 Dec, and 5 to 20% put two of those seven days outside. Three whole days outside the band are an alert (§12.8).",
+    "gate_pass_band": [0.03, 0.15],
     "gate_settle_minutes": 60,
     "gate_clusters_per_request": 10,
     "gate_requests_per_run": 12,
@@ -280,7 +282,7 @@
       "voices",
       "ideas"
     ],
-    "_tiers": "PIP-20 / §9.4: the owner's tier list. A starting point for the owner's review for balance (ETH-08): no outlet is tiered by its politics. An entry starting with a dot is a suffix; any other is the domain and its subdomains; the longest match wins; anything unlisted is Tier 3. Tier 1: original reporting, named editors, a public corrections policy. Tier 2: established regional, trade or specialist outlets.",
+    "_tiers": "PIP-20 / §9.4: the owner's tier list. Reviewed for balance by the owner on 2026-12-24 and approved as it stands (ETH-08, U-27): no outlet is tiered by its politics. An entry starting with a dot is a suffix; any other is the domain and its subdomains; the longest match wins; anything unlisted is Tier 3. Tier 1: original reporting, named editors, a public corrections policy. Tier 2: established regional, trade or specialist outlets.",
     "tiers": {
       "PRIMARY": [
         ".gov",
@@ -403,6 +405,21 @@
       "enabled": false,
       "license": "DISPLAY_LINK_ONLY"
     }
+  },
+
+  "_jobs": "§12.4's time limits in minutes, from configuration (ARC-04, G-05; added 2026-12-24 with the values the code already used, so nothing changed that day). ingest, embed, cluster and retention_cleanup are §12.4's own. The gate has 15 where §12.4 gives 10: twelve batches take about fifteen minutes on the free models (DEV-16), and what the gate does not read inside the ticker's window is never read. merge, fold and the two golden runs are jobs §12.4 does not have. The story job is not here: its minutes are pipeline.story_minutes (U-18). A job that is not named keeps the limit it was built with; a name that is no job, or a value outside 1 to 45, is refused when this file is read.",
+  "jobs": {
+    "ingest_gdelt": { "timeout_minutes": 5 },
+    "ingest_guardian": { "timeout_minutes": 5 },
+    "ingest_gdelt_translated": { "timeout_minutes": 8 },
+    "embed": { "timeout_minutes": 5 },
+    "cluster": { "timeout_minutes": 5 },
+    "merge": { "timeout_minutes": 10 },
+    "gate": { "timeout_minutes": 15 },
+    "fold": { "timeout_minutes": 8 },
+    "golden_gate": { "timeout_minutes": 20 },
+    "golden_merge": { "timeout_minutes": 20 },
+    "retention_cleanup": { "timeout_minutes": 15 }
   },
 
   "_futures": "U-08 (2026-12-13): the owner chose \"Let the algorithm decide\". From Phase 6, a proposed future that passes every quality, naming, duplicate, balance and cap check (§11.9) goes live without waiting for approval: D-10's toggle, set off, which also overrides O-09's default (approval until 50 futures are reviewed). The console can still retire any future. The Appendix D seed futures are test fixtures only and are never activated in a published environment, because the owner chose \"Only real futures\" (FUT-29).",

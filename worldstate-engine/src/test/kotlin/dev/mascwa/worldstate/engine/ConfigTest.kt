@@ -59,11 +59,12 @@ class ConfigTest {
     @Test
     fun aZeroStopRefusesAModelThatIsNotFree() {
         val owner = ConfigLoader.resource("owner.json")!!
-        val free = ConfigLoader.load("staging").models().getValue("strongest")
+        // Production's, because staging may name a model of its own while it tries one (its `_main` note).
+        val free = ConfigLoader.load("production").models().getValue("strongest")
         val paid = free.removeSuffix(":free")
         val edited = owner.replace("\"strongest\": \"$free\"", "\"strongest\": \"$paid\"")
         assertTrue("the fixture did not reach owner.json", edited != owner && free != paid)
-        val message = refused({ name -> if (name == "owner.json") edited else ConfigLoader.resource(name) })
+        val message = refused({ name -> if (name == "owner.json") edited else ConfigLoader.resource(name) }, env = "production")
         assertTrue(message, message.contains("strongest = $paid"))
         assertTrue("a free model was listed as not free: $message", !message.contains("escalation"))
     }
@@ -78,10 +79,10 @@ class ConfigTest {
         val read: (String) -> String? = { name -> if (name == "owner.json") "{}" else ConfigLoader.resource(name) }
         assertEquals("claude-haiku-5-5", ConfigLoader.load("production", read).models()["fast"])
         val message = refused(read) // staging keeps its own US$0 stop
-        // Staging may name a fast model of its own while it tries one (its `_models` note), so this reads a
-        // tier that only B.3 names.
-        val strongest = ConfigLoader.load("production", read).models().getValue("strongest")
-        assertTrue(message, message.contains("strongest = $strongest"))
+        // Staging may name a model of its own for a tier while it tries one (its `_main` note), so this reads
+        // the one key no trial has named, which only B.3 names here.
+        val escalation = ConfigLoader.load("production", read).models().getValue("escalation")
+        assertTrue(message, message.contains("escalation = $escalation"))
     }
 
     @Test
@@ -119,19 +120,75 @@ class ConfigTest {
 
     // Staging tried the fast model as its writer from 00:19 UTC on 2026-12-18 and ended the trial the same day: of 37
     // askings 19 were cut off at the 16,000-token cap, 11 passed and 7 were refused, and the owner's main model is
-    // never cut off. Both profiles write with the owner's main model, with the fast model behind it.
+    // never cut off.
+    //
+    // A second trial began on 2026-12-24. The owner's main model has answered 404 at its provider since 23:05 UTC on
+    // 23 Dec (it was down from 19 to 22 Dec, and took 15 to 27 minutes a draft on the 23rd), so the fast model wrote
+    // every story, and 11 of its 24 askings in production that night were cut off at the cap. Both are NVIDIA's, and
+    // at about 08:39 UTC on 24 Dec the fast model stopped answering as well: production's next run got no answer.
+    // GLM-5.3, tried first, answered 429 on all ten of its requests. Staging asks Particle-1 first for stories (DEV-16:
+    // a replacement is tried on staging first): at its fourth request it gave a draft that passed every check at the
+    // first try. Flint 1.1 stood last in every chain until it gave no answer in ten minutes the one time it was
+    // asked; the owner's own model stands last again. Production keeps the owner's two models, each behind the other,
+    // until the owner's word.
     @Test
-    fun theWriterTrialHasEndedAndBothProfilesWriteWithTheOwnersMainModel() {
+    fun stagingTriesAWriterAndProductionKeepsTheOwnersModels() {
         val staging = ConfigLoader.load("staging")
         val production = ConfigLoader.load("production")
         val fast = production.models().getValue("fast")
         val main = production.models().getValue("main")
         assertTrue(fast != main)
-        assertEquals(production.models(), staging.models())
-        for (profile in listOf(staging, production)) {
-            assertEquals(listOf(main, fast), ModelClient.chain(profile, Tier.MAIN))
-            assertEquals(listOf(fast, main), ModelClient.chain(profile, Tier.FAST))
+        assertEquals(listOf(main, fast), ModelClient.chain(production, Tier.MAIN))
+        assertEquals(listOf(fast, main), ModelClient.chain(production, Tier.FAST))
+
+        val trial = staging.models().getValue("main")
+        assertEquals("particle-ai/particle-1:free", trial)
+        // Nothing but the writer differs between the two profiles.
+        assertEquals(production.models() - "main", staging.models() - "main")
+        // The trial model is asked first for stories only: the gate and the judges still ask the fast model first.
+        // The owner's own writer stands last in both.
+        assertEquals(listOf(trial, fast, main), ModelClient.chain(staging, Tier.MAIN))
+        assertEquals(listOf(fast, trial, main), ModelClient.chain(staging, Tier.FAST))
+        // It does not come from the provider of the owner's two.
+        assertTrue(!trial.startsWith("nvidia/") && listOf(fast, main).all { it.startsWith("nvidia/") })
+    }
+
+    // ARC-04, G-05: the owner's file holds §12.4's table, with the limits the jobs were built with, in both profiles.
+    @Test
+    fun theOwnersFileGivesEveryJobItsLimit() {
+        val builtIn = mapOf(
+            "ingest_gdelt" to Cli.INGEST_TIMEOUT, "ingest_guardian" to Cli.INGEST_TIMEOUT,
+            TranslatedIngest.NAME to TranslatedIngest.TIMEOUT,
+            "embed" to Cli.STEP_TIMEOUT, "cluster" to Cli.STEP_TIMEOUT,
+            ClusterMergeJob.NAME to ClusterMergeJob.TIMEOUT, GateJob.NAME to GateJob.TIMEOUT, StoryFoldJob.NAME to StoryFoldJob.TIMEOUT,
+            GoldenGateJob.NAME to GoldenGateJob.TIMEOUT, GoldenMergeJob.NAME to GoldenMergeJob.TIMEOUT,
+            RetentionCleanup.NAME to RetentionCleanup.TIMEOUT,
+        )
+        assertEquals(JobLimits.JOBS, builtIn.keys)
+        for (environment in listOf("production", "staging")) {
+            val config = ConfigLoader.load(environment)
+            for ((job, limit) in builtIn) {
+                assertTrue("$environment names $job", config.at("jobs", job, "timeout_minutes") != null)
+                assertEquals("$environment, $job", limit, JobLimits.of(config, job, java.time.Duration.ZERO))
+            }
         }
+    }
+
+    @Test
+    fun theJobsTableIsReadStrictly() {
+        fun profile(jobs: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","jobs":$jobs}""")
+        assertTrue(refused(profile("""{"gaet":{"timeout_minutes":10}}""")).contains("jobs.gaet names no job"))
+        assertTrue(refused(profile("""{"story":{"timeout_minutes":10}}""")).contains("pipeline.story_minutes"))
+        assertTrue(refused(profile("""{"gate":{"timeout_minutes":0}}""")).contains("whole number from 1 to 45"))
+        assertTrue(refused(profile("""{"gate":{"timeout_minutes":46}}""")).contains("whole number from 1 to 45"))
+        assertTrue(refused(profile("""{"gate":{"timeout_minutes":"10"}}""")).contains("whole number from 1 to 45"))
+        assertTrue(refused(profile("""{"gate":{"timeout_minutes":10.5}}""")).contains("whole number from 1 to 45"))
+        assertTrue(refused(profile("""{"gate":{"timeout_minutes":10,"retries":2}}""")).contains("jobs.gate.retries is not read"))
+        assertTrue(refused(profile("""{"gate":10}""")).contains("jobs.gate must be an object"))
+        assertTrue(refused(profile("[]")).contains("jobs must be an object"))
+        // A note beside a limit is a note, and a limit inside the range is taken.
+        val ten = ConfigLoader.load("staging", profile("""{"_why":"a trial","gate":{"_was":15,"timeout_minutes":10}}"""))
+        assertEquals(java.time.Duration.ofMinutes(10), JobLimits.of(ten, GateJob.NAME, GateJob.TIMEOUT))
     }
 
     @Test

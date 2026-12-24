@@ -19,6 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 class GateTest {
 
@@ -268,7 +269,7 @@ class GateTest {
             store.verdict("c8", 3, passed = true, at = now)                    // read again, and the act had happened
             assertEquals(62L, store.long("SELECT COUNT(*) FROM gate_verdict"))
             assertEquals(
-                "gate: 60 clusters judged under prompt.gate.v3 in the last 24 hours, 7 passed (12%), inside the 5–20% band. " +
+                "gate: 60 clusters judged under prompt.gate.v3 in the last 24 hours, 7 passed (12%), inside the 3–15% band. " +
                     "Rejected as not yet, and read again as they grow: 8.",
                 GateJob.summary(store, config(), now),
             )
@@ -279,19 +280,19 @@ class GateTest {
             store.execute("DELETE FROM gate_verdict WHERE at = ?", now)
             store.execute("UPDATE gate_verdict SET prompt = 'prompt.gate.v2'")
             assertEquals(
-                "gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 6 passed (10%), inside the 5–20% band.",
+                "gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 6 passed (10%), inside the 3–15% band.",
                 GateJob.summary(store, definition("u10"), now),
             )
             store.execute("UPDATE gate_verdict SET passed = 1")
             assertEquals(
-                "gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 60 passed (100%), OUTSIDE the 5–20% band, so the gate prompt needs a review (§9.5).",
+                "gate: 60 verdicts under prompt.gate.v2 in the last 24 hours, 60 passed (100%), OUTSIDE the 3–15% band, so the gate prompt needs a review (§9.5).",
                 GateJob.summary(store, definition("u10"), now),
             )
             // Production, on specification 1.0's prompt, says nothing of "not yet" either, even over rows that carry marks.
             store.execute("UPDATE gate_verdict SET prompt = 'prompt.gate.v1'")
             assertTrue(store.long("SELECT COUNT(*) FROM gate_not_yet") > 0)
             assertEquals(
-                "gate: 60 verdicts under prompt.gate.v1 in the last 24 hours, 60 passed (100%), OUTSIDE the 5–20% band, so the gate prompt needs a review (§9.5).",
+                "gate: 60 verdicts under prompt.gate.v1 in the last 24 hours, 60 passed (100%), OUTSIDE the 3–15% band, so the gate prompt needs a review (§9.5).",
                 GateJob.summary(store, definition("spec-1.0"), now),
             )
         }
@@ -327,6 +328,100 @@ class GateTest {
         }
     }
 
+    // U-28: the band is the owner's, 3 to 15%, in both profiles. The specification's 5 to 20% stays in default.json,
+    // as Appendix B.3 has it. The days measured on production's state on 24 Dec (4.3 to 8.3%) are inside it.
+    @Test
+    fun theBandThePassRateIsJudgedAgainstIsTheOwners() {
+        for (env in listOf("staging", "production")) assertEquals(env, 0.03..0.15, GateJob.band(ConfigLoader.load(env)))
+        val band = GateJob.band(ConfigLoader.load("production"))!!
+        assertEquals(listOf(true, true, true, true, false, false), listOf(0.043, 0.083, 0.03, 0.15, 0.029, 0.151).map { it in band })
+        val default = Json.parseToJsonElement(ConfigLoader.resource("default.json")!!).jsonObject
+        assertEquals("[0.05,0.2]", (default["pipeline"] as JsonObject)["gate_pass_band"].toString())
+    }
+
+    // PIP-11: the pass rate by UTC day, for the console's chart. A day is counted as the last 24 hours are: the
+    // running definition's verdicts, and each cluster once a day, by its newest verdict of that day.
+    @Test
+    fun thePassRateIsCountedByDayForTheConsolesChart() {
+        val midnight = now.truncatedTo(ChronoUnit.DAYS)
+        fun Store.day(back: Long, clusters: Int, passes: Int) {
+            for (i in 1..clusters) {
+                cluster("d$back-$i", firstMinutesAgo = 200)
+                verdict("d$back-$i", 1, passed = i <= passes, at = midnight.minus(Duration.ofDays(back)).plus(Duration.ofHours(6)))
+            }
+        }
+        fun shown(days: List<PassDay>) = days.map { Triple(it.date, it.clusters, it.passed) }
+        migratedStore().use { store ->
+            store.day(3, 100, 2); store.day(2, 100, 30); store.day(1, 100, 1); store.day(0, 60, 6)
+            val days = GateJob.passDays(store, config(), now)
+            assertEquals(GateJob.DAYS_SHOWN, days.size)
+            assertEquals(listOf("2026-11-30", "2026-12-13"), listOf(days.first().date, days.last().date))
+            assertEquals(
+                listOf(Triple("2026-12-10", 100L, 2L), Triple("2026-12-11", 100L, 30L), Triple("2026-12-12", 100L, 1L), Triple("2026-12-13", 60L, 6L)),
+                shown(days.takeLast(4)),
+            )
+            assertEquals(listOf(0L), days.dropLast(4).map { it.clusters }.distinct())
+            // A cluster read twice in a day is one cluster, by its newest verdict of that day. Read again the day
+            // after, it is that day's cluster too.
+            store.verdict("d1-1", 2, passed = false, at = midnight.minus(Duration.ofDays(1)).plus(Duration.ofHours(9)))
+            store.verdict("d1-2", 2, passed = true, at = midnight.plus(Duration.ofHours(3)))
+            assertEquals(listOf(Triple("2026-12-12", 100L, 0L), Triple("2026-12-13", 61L, 7L)), shown(GateJob.passDays(store, config(), now).takeLast(2)))
+            // Another definition's verdicts are another gate's, and a cluster the earlier gate passed that this one
+            // reads again stays out of the day (U-12), as it stays out of the last 24 hours.
+            for (i in 1..10) {
+                store.cluster("old$i", firstMinutesAgo = 200)
+                store.verdict("old$i", 1, passed = true, prompt = "prompt.gate.v1", at = midnight.minus(Duration.ofHours(2)))
+                if (i <= 5) store.verdict("old$i", 1, passed = true, at = midnight.plus(Duration.ofHours(2)))
+            }
+            assertEquals(listOf(Triple("2026-12-12", 100L, 0L), Triple("2026-12-13", 61L, 7L)), shown(GateJob.passDays(store, config(), now).takeLast(2)))
+            assertEquals(Triple("2026-12-12", 10L, 10L), shown(GateJob.passDays(store, definition("spec-1.0"), now)).dropLast(1).last())
+        }
+        // The last 24 hours and a whole day are one count: at midnight they are the same span.
+        migratedStore().use { store ->
+            store.day(1, 80, 9)
+            store.verdict("d1-1", 2, passed = false, at = midnight.minus(Duration.ofHours(2)))
+            val (total, passed, _) = GateJob.passRate(store, config(), midnight)
+            val yesterday = GateJob.passDays(store, config(), midnight).dropLast(1).last()
+            assertEquals(listOf(80L, 8L), listOf(total, passed))
+            assertEquals(Triple("2026-12-12", 80L, 8L), shown(listOf(yesterday)).single())
+        }
+    }
+
+    // §12.8: the owner is alerted when the gate's rate is outside the band for three days. The days are whole UTC
+    // days up to yesterday: today is not over. A day with too few clusters to judge ends the count.
+    @Test
+    fun threeWholeDaysOutsideTheBandAreAnAlert() {
+        val band = 0.05..0.20
+        fun days(vararg counts: Pair<Long, Long>) = counts.mapIndexed { i, (clusters, passed) -> PassDay("2026-12-%02d".format(i + 1), clusters, passed) }
+        assertEquals(3, GateJob.daysOutsideBand(days(100L to 10L, 100L to 2L, 100L to 30L, 100L to 1L, 100L to 10L), band))
+        assertEquals("yesterday was inside", 0, GateJob.daysOutsideBand(days(100L to 2L, 100L to 2L, 100L to 10L, 100L to 2L), band))
+        assertEquals(1, GateJob.daysOutsideBand(days(100L to 2L, 100L to 10L, 100L to 2L, 100L to 10L), band))
+        assertEquals("today is not over", 0, GateJob.daysOutsideBand(days(100L to 10L, 100L to 10L, 100L to 1L), band))
+        assertEquals("a day too small to judge ends the count", 1, GateJob.daysOutsideBand(days(100L to 2L, 49L to 0L, 100L to 2L, 100L to 10L), band))
+        assertEquals("the band's own ends are inside", 0, GateJob.daysOutsideBand(days(100L to 2L, 100L to 5L, 100L to 20L, 100L to 10L).take(3) + days(100L to 10L), band))
+        assertEquals(1, GateJob.daysOutsideBand(days(100L to 20L, 100L to 21L, 100L to 10L), band))
+        assertEquals(0, GateJob.daysOutsideBand(days(100L to 2L, 100L to 2L, 100L to 2L), null))
+        assertEquals(0, GateJob.daysOutsideBand(emptyList(), band))
+        assertEquals(3, GateJob.ALERT_DAYS)
+        // The run's own line says it, whatever the last 24 hours say.
+        val midnight = now.truncatedTo(ChronoUnit.DAYS)
+        fun Store.day(back: Long, passes: Int) {
+            for (i in 1..100) {
+                cluster("d$back-$i", firstMinutesAgo = 200)
+                verdict("d$back-$i", 1, passed = i <= passes, at = midnight.minus(Duration.ofDays(back)).plus(Duration.ofHours(6)))
+            }
+        }
+        migratedStore().use { store ->
+            store.day(3, 2); store.day(2, 1); store.day(1, 20); store.day(0, 10)
+            val line = GateJob.summary(store, config(), now)
+            assertTrue(line, line.contains("ALERT: the rate was outside the 3–15% band on each of the last 3 whole days, so the gate prompt needs a review (§12.8)."))
+        }
+        migratedStore().use { store ->
+            store.day(3, 10); store.day(2, 1); store.day(1, 20); store.day(0, 10)
+            assertTrue("two days are no alert", !GateJob.summary(store, config(), now).contains("ALERT"))
+        }
+    }
+
     // U-10 to U-14 (DEV-13, DEV-14, DEV-18): each real profile gates by the definition the owner moved it to. Both
     // gate by gate v4 since U-14 (2026-12-17): staging first, for a run, and then production.
     // Both real profiles are read here, so a mistyped key in either one fails this test: it would quietly leave that
@@ -335,8 +430,9 @@ class GateTest {
     fun theDefinitionSwitchPicksTheGateAndStoryPrompts() {
         val staging = ConfigLoader.load("staging")
         val production = ConfigLoader.load("production")
-        // Staging tried the third story prompt first (U-14), and production writes with it since U-17.
-        assertEquals(listOf("prompt.gate.v4", "prompt.story.v3"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
+        // Staging tried the third story prompt first (U-14), and production writes with it since U-17. Staging tries
+        // the fourth, which asks about media of uncertain origin (ETH-09), since 2026-12-24.
+        assertEquals(listOf("prompt.gate.v4", "prompt.story.v5"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
         assertEquals(listOf("prompt.gate.v4", "prompt.story.v3"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
         assertEquals(listOf(GateDefinition.U12, GateDefinition.U12), listOf(staging.gateDefinition(), production.gateDefinition()))
         // What the tests of the gate's mechanics rely on: gate v4 names a kind and marks a "not yet", as v3 does.

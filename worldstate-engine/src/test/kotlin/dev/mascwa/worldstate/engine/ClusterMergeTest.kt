@@ -946,7 +946,8 @@ class ClusterMergeTest {
 
     @Test
     fun theMergeNumbersAreReadStrictly() {
-        assertEquals(MergeRules(heldFirst = true), MergeRules.from(ConfigLoader.load("production")))
+        // Production's numbers since U-29: six pairs a request, as the fourth prompt was tested; everything else as built.
+        assertEquals(MergeRules(pairsPerRequest = 6, heldFirst = true), MergeRules.from(ConfigLoader.load("production")))
         assertEquals(0.6f, MergeRules.from(config("merge_floor" to JsonPrimitive(0.6))).floor, 1e-6f)
         for (bad in listOf("merge_floor" to JsonPrimitive(1.5), "merge_floor" to JsonPrimitive("high"), "merge_requests_per_run" to JsonPrimitive(0), "merge_tries" to JsonPrimitive(1.5))) {
             assertThrows(bad.toString(), ConfigError::class.java) { MergeRules.from(config(bad)) }
@@ -1191,14 +1192,21 @@ class ClusterMergeTest {
         assertTrue(read(answer(true, Unit), sides = false).passed)
     }
 
-    // Staging's judge is the fourth prompt (DEV-31); production's is the first until the owner says otherwise (U-14).
+    // Staging's judge is the fourth prompt (DEV-31), and production's too since the owner's word (U-29, 2026-12-24:
+    // "Move merge judge"), six pairs a request as it was tested. Production merged under the first prompt before.
     // A later version reads an earlier one's "different" again, and never the other way.
     @Test
     fun eachProfileDeploysItsOwnJudge() {
         val staging = ConfigLoader.load("staging")
         val production = ConfigLoader.load("production")
         assertTrue(ClusterMerge.prompt(staging) === ClusterMerge.PROMPT_V4)
-        assertTrue(ClusterMerge.prompt(production) === ClusterMerge.PROMPT)
+        assertTrue(ClusterMerge.prompt(production) === ClusterMerge.PROMPT_V4)
+        assertEquals(listOf(6, 6), listOf(staging, production).map { MergeRules.from(it).pairsPerRequest })
+        assertEquals(listOf(10, 6), listOf(staging, production).map { MergeRules.from(it).requestsPerRun })
+        assertEquals(listOf(true, true), listOf(staging, production).map { MergeRules.from(it).heldFirst })
+        // A profile that names no prompt has the first, ten pairs a request.
+        assertTrue(ClusterMerge.prompt(config("merge_prompt" to JsonPrimitive("v1"))) === ClusterMerge.PROMPT)
+        assertEquals(10, MergeRules().pairsPerRequest)
         assertTrue(ClusterMerge.prompt(config("merge_prompt" to JsonPrimitive("v2"))) === ClusterMerge.PROMPT_V2)
         assertTrue(ClusterMerge.prompt(config("merge_prompt" to JsonPrimitive("v3"))) === ClusterMerge.PROMPT_V3)
         assertEquals(listOf(1, 0), listOf(staging, production).map { MergeRules.from(it).oldestRequests })

@@ -113,4 +113,65 @@ class ConsoleManifestTest {
         assertEquals(listOf("Pay law", "(no headline)"), p.review.map { it.headline })
         assertEquals(null, ConsoleManifest.parse("""{"generated_at": "2026-12-13T12:00:00Z"}""")!!.pipeline)
     }
+
+    // PIP-11, 12.8, PIP-34: the days of the gate's pass rate, the count of days outside the band, and a held
+    // story's sources, as the engine writes them (worldstate-engine Payloads.kt: GateSummary, ReviewItem).
+    @Test
+    fun theDaysOfThePassRateAndAHeldStorysSourcesAreRead() {
+        val m = ConsoleManifest.parse(
+            """{"generated_at": "2026-12-24T09:00:00Z", "pipeline": {
+                 "gate": {"verdicts_24h": 910, "passed_24h": 43, "in_band": false, "band": [0.05, 0.2], "days_outside_band": 3,
+                          "days": [{"date": "2026-12-20", "clusters": 0, "passed": 0},
+                                   {"date": "2026-12-21", "clusters": 844, "passed": 36},
+                                   {"date": "2026-12-22", "clusters": 1064, "passed": 266},
+                                   {"date": "2026-12-22", "clusters": 1, "passed": 1},
+                                   {"clusters": 5, "passed": 5},
+                                   {"date": "not a date", "clusters": 889, "passed": 38},
+                                   {"date": "2026-12-24", "clusters": 342, "passed": 19}]},
+                 "models": {"requests_today": 41, "ceiling": 600}, "stories_live": 3, "review_open": 1,
+                 "review": [{"kind": "HOLD", "cluster_id": "c1", "headline": "Pay law", "reason": "Refused twice.", "sources_total": 8,
+                             "sources": [{"outlet": "ministry.example", "tier": "PRIMARY", "title": "The law", "url": "https://ministry.example/law"},
+                                         {"outlet": "wire.example", "tier": "TIER_1", "title": "Pay law passes", "url": "https://wire.example/a"},
+                                         {"outlet": "wire.example", "tier": "TIER_1", "title": "Pay law passes", "url": "https://wire.example/a"},
+                                         {"outlet": "nolink.example", "tier": "TIER_2", "title": "No link"},
+                                         {"tier": "TIER_9", "url": "https://blog.example/b"}]}]}}""",
+        )!!
+        val p = m.pipeline!!
+        assertEquals(listOf("2026-12-20", "2026-12-21", "2026-12-22", "not a date", "2026-12-24"), p.days.map { it.date })
+        assertEquals(listOf("20 Dec", "21 Dec", "22 Dec", "not a date", "24 Dec"), p.days.map { it.label })
+        assertEquals(listOf(null, "4.3%", "25.0%", "4.3%", "5.6%"), p.days.map { d -> d.rate?.let(ConsoleManifest::percent) })
+        assertEquals(listOf(true, true, true, false), p.days.mapNotNull { it.rate }.map(p::outside))
+        // The scale holds the band's upper end and the highest day, whichever is more.
+        assertEquals(0.25, ConsoleManifest.chartTop(p.days, p.band), 1e-9)
+        assertEquals(0.2, ConsoleManifest.chartTop(p.days.take(2), p.band), 1e-9)
+        assertEquals(0.01, ConsoleManifest.chartTop(p.days.take(1), emptyList()), 1e-9)
+        // 12.8: three whole days outside the band is an alert.
+        assertEquals(3, p.daysOutsideBand)
+        assertTrue(p.gateAlert)
+        assertFalse(p.copy(daysOutsideBand = 2).gateAlert)
+        assertFalse("without a band nothing is outside it", p.copy(band = emptyList()).outside(0.9))
+        // PIP-34: the sources, without the one that has no link and with a repeated one shown once.
+        val r = p.review.single()
+        assertEquals(listOf("ministry.example", "wire.example", "?"), r.sources.map { it.outlet })
+        assertEquals(listOf("OFFICIAL", "TIER 1", "?"), r.sources.map { it.tierLabel })
+        assertEquals(listOf(true, true, false), r.sources.map { it.strong })
+        assertEquals(listOf("The law", "Pay law passes", "(no headline)"), r.sources.map { it.title })
+        assertEquals(listOf(8, 5), listOf(r.sourcesTotal, r.sourcesNotShown))
+    }
+
+    // An engine that writes none of it is read as before: no days, no alert, no sources.
+    @Test
+    fun aManifestWithoutTheDaysOrTheSourcesIsReadAsBefore() {
+        val p = ConsoleManifest.parse(
+            """{"generated_at": "2026-12-13T12:00:00Z", "pipeline": {
+                 "gate": {"verdicts_24h": 190, "passed_24h": 26, "in_band": true, "band": [0.05, 0.2]},
+                 "models": {"requests_today": 41, "ceiling": 700}, "stories_live": 3, "review_open": 1,
+                 "review": [{"kind": "HOLD", "cluster_id": "c1", "headline": "Pay law", "reason": "Refused twice."}]}}""",
+        )!!.pipeline!!
+        assertEquals(emptyList<ConsoleManifest.GateDay>(), p.days)
+        assertEquals(0, p.daysOutsideBand)
+        assertFalse(p.gateAlert)
+        assertEquals(emptyList<ConsoleManifest.ReviewSource>(), p.review.single().sources)
+        assertEquals(0, p.review.single().sourcesNotShown)
+    }
 }

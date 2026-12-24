@@ -108,7 +108,10 @@ class RunTest {
         assertEquals(err, 0, code)
         val manifest = Json.parseToJsonElement(github.asset("world-state", MANIFEST_NAME).bytes.toString(Charsets.UTF_8)).jsonObject
         val jobs = manifest["jobs"]!!.jsonArray.map { it.jsonObject }.associateBy { it["name"]!!.jsonPrimitive.content }
-        for (job in listOf("golden_gate", "golden_merge")) assertEquals(job, "skipped", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
+        // Golden sets run on staging only, and sources in other languages are read there first (U-28).
+        for (job in listOf("golden_gate", "golden_merge", "ingest_gdelt_translated")) assertEquals(job, "skipped", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
+        // Skipped because production's profile does not switch it on, and not for want of a key.
+        assertTrue(jobs.getValue("ingest_gdelt_translated").toString(), jobs.getValue("ingest_gdelt_translated").toString().contains("sources.gdelt.translated"))
         for (job in listOf("cluster", "merge")) assertEquals(job, "ok", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
         assertEquals("""{"pairs_waiting":0}""", jobs.getValue("merge")["counts"].toString())
         val db = Files.createTempDirectory("ws-saved").resolve("worldstate.db")
@@ -148,7 +151,7 @@ class RunTest {
         assertEquals(github.asset(data, StateCarrier.STATE).bytes.size, state["saved_bytes"]!!.jsonPrimitive.int)
         val jobs = manifest["jobs"]!!.jsonArray.map { it.jsonObject }.associateBy { it["name"]!!.jsonPrimitive.content }
         assertEquals(
-            setOf("ingest_gdelt", "ingest_guardian", "embed", "cluster", "merge", "gate", "story", "fold", "golden_gate", "golden_merge", "retention_cleanup"),
+            setOf("ingest_gdelt", "ingest_guardian", "ingest_gdelt_translated", "embed", "cluster", "merge", "gate", "story", "fold", "golden_gate", "golden_merge", "retention_cleanup"),
             jobs.keys,
         )
         // No OPENROUTER_API_KEY here, so the gate says so and sends nothing (the fake network would fail it).

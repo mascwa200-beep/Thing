@@ -99,6 +99,12 @@ fun gkgLine(
     collection: String = "1",
     published: String? = null,
     tone: String = "-2.5,1.2,3.7,4.9,22.1,0,153",
+    // The translated feed's own fields (U-28): the source language, and what GDELT read in the article in English.
+    language: String? = null,
+    themes: String = "",
+    persons: String = "",
+    organizations: String = "",
+    locations: String = "",
 ): String {
     val f = MutableList(27) { "" }
     f[0] = "$slot-0"
@@ -107,6 +113,11 @@ fun gkgLine(
     f[3] = URI(url).host.removePrefix("www.")
     f[4] = url
     f[15] = tone
+    f[8] = themes
+    f[10] = locations
+    f[12] = persons
+    f[14] = organizations
+    if (language != null) f[25] = "srclc:$language;eng:GT-${language.uppercase()} 1.0"
     f[26] = "<PAGE_TITLE>$title</PAGE_TITLE>" + (published?.let { "<PAGE_PRECISEPUBTIMESTAMP>$it</PAGE_PRECISEPUBTIMESTAMP>" } ?: "")
     return f.joinToString("\t")
 }

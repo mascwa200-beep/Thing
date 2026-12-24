@@ -36,8 +36,7 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
 - **The owner verifies on the Pixel.** CI compiles, but it cannot draw, sense, ring, scan or install.
   End every arc with a short owner-verify checklist.
 - **PR #482** (Wave 4, LCARS as the phone app) stays **open**. The owner declined its merge; do not retry.
-- **The repository is PUBLIC** (`visibility: public`, checked 2026-11-30). The owner decided to keep it
-  public. Therefore:
+- **The repository is PUBLIC.** The owner decided to keep it public. Therefore:
   - Never commit personal details: home, routines, contacts, calendar text, device keys or the
     owner's email.
   - Crash reports never carry chat or tool text (`data/diagnostics/ReportRedaction.kt`).
@@ -86,6 +85,7 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
   is the only clock. Re-read it after anything that waited on the owner.
 - **When the owner says a feature "doesn't work"**, read the newest report on `debug-reports` first.
   Its `build:` line often shows the phone is simply on an older build.
+  - Before app work, count that branch by fault: one fault nobody traced was 756 of its 782 reports (12-24).
 
 ## Build, CI, release
 
@@ -132,15 +132,11 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
     workflows.
   - The **star catalogue** (Gaia DR3, G<15, 36.9M stars) is built by `.github/actions/star-catalogue`,
     which takes 65–100 min cold.
-  - ⚠️ Since 2026-11-29 the Gaia TAP service has been **down for DR4 preparation**. It answers HTML,
-    which the builder reads as 0 stars, and the cache has expired. So **every LCARS and Star Map build
-    fails at "The star catalogue"**.
+  - ⚠️ When the Gaia TAP service is down it answers HTML, which the builder reads as 0 stars, and the build
+    fails at "The star catalogue".
   - ⚠️ That step runs **before** "Run unit tests", because `SkyCatalogBundleTest` reads the asset. So
-    during the outage CI compiles nothing, and the local gates are the only compile check.
-  - When Gaia returns, dispatch `sky-catalogue.yml` on `main`, or re-run a failed build.
-  - An open option is a fallback that copies `stars.skycat` out of the published Star Map APK, where it
-    is stored uncompressed.
-- **Public repo.** Standard GitHub-hosted Actions minutes are free.
+    when it fails CI compiles nothing, and the local gates are the only compile check.
+- **Public repo:** standard Actions minutes are free.
 - **Native code.** `liblcarsnative.so` holds whisper.cpp `v1.9.2` + llama.cpp `b10276`, a **matched
   ggml pair**: pick pins by diffing the two `ggml/include` directories. It also holds quickjs-ng
   `v0.16.0`; **do not lower it**, because older versions time out on YouTube's player.
@@ -261,9 +257,10 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
     8. it restored a different wrong thing than the real defect.
 - **Compute every expected value from the shipped function on real data** before writing the
   assertion. Guessing has been wrong about 25 times.
+- **What production does now is said only from its newest state** (12-24).
 - **Measure before deciding,** with a live probe, a run over the real corpus, or `javap` on the
   published artifact. Recalled API details have been wrong repeatedly. A number given to the owner to
-  decide by is computed from the data first (one was not, 2026-12-17, and it was wrong).
+  decide by is computed from the data first (one was not, 12-17).
 - **A dry run's fake network takes the time the real one takes.** One that answered at once hid what a time
   limit does (the story job, 2026-12-17).
 
@@ -297,6 +294,8 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
 - A `SimpleDateFormat` held as a field is not thread-safe; use `java.time`.
 - A `suspend` function runs on its caller's dispatcher, so decode on IO.
 - A refused `CallStyle` notice is no notice at all.
+- A write launched in `lifecycleScope` from `onStop` dies with the Activity: use `app.appScope`
+  (`OnStopWritesOutliveTheScreenTest`).
 
 **Tooling**
 - `pgrep -f` matches its own shell.
@@ -311,6 +310,8 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
   restart, check the files against the hashes taken before the run. `scratchpad/neg2.py` keeps the original
   beside the file it breaks and restores it when it starts.
 - A regex rewrite across code it cannot parse silently mangles it.
+- A push cancels a staging run that is still pending.
+- GDELT's zips are 404 here; fetch `storage.googleapis.com/data.gdeltproject.org/gdeltv2/…`.
 
 ## World State (current arc — branch `claude/world-state`)
 
@@ -363,6 +364,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **A withdrawn model is dropped.** OpenRouter answers 404 for a free model it no longer serves. The model
     client does not ask it again in that job, and the health line names it. Try a replacement on staging
     (`staging.json`) before `owner.json` moves production onto it.
+  - **A model request has ten minutes for its whole answer (DEV-32);** past that it counts as no answer and its
+    model is asked last for the rest of the job. The transport's own timeout ends at the headers: on 12-23 the
+    writer's model took 15 to 27 minutes a draft.
   - **Every tier has a second model behind it** that answers today (`everyTierHasASecondModelBehindIt`). A
     model that gives no answer twice running is asked last for the rest of its job.
   - **A pass counts only when the deployed gate gave it** (U-12, DEV-17). When `pipeline.gate_definition`
@@ -407,6 +411,13 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **A number and a name are read however they are written.** "838MW" is 838, "$920m" is 920 million and "four
     hundred seventy" is 470, in the sources and in a draft; "G20" is a name. A hyphen between words is read as a
     space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too, and a place by any of its names (`ofHeadline`, `places.txt`); the clusterer does not yet. At 0.82 with no shared name the judge is asked (DEV-27).
+  - **An urgent cluster is written first, before the re-writes (§9.11, DEV-33):** a HIGH pass that looks
+    TECTONIC, with a Tier 1 or primary report of the act.
+  - **A story resting on an image, audio or video of uncertain origin is held** unless a Tier 1 or primary
+    SOURCE's own words say it was verified (§18.3, DEV-34; `prompt.story.v4`). The writer is never told the rule.
+  - **Other languages (U-28, DEV-35; staging):** `ingest_gdelt_translated` reads GDELT's translated feed for outlets
+    with a tier; the fast model puts flagged headlines into English (`prompt.translate.v1`; originals in
+    `article_translation`, V15). The writer reads no translated report yet.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only); `workflow_dispatch` on that ref makes a staging run without a push.
@@ -420,14 +431,13 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - A change to that file may carry `[skip ci]`; without the skip, android-build builds `main`.
     - This session's proxy refuses the environments API.
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
-- **Status.** Phases 0 and 1 are done (Phase 1 on 2026-12-15; production's `ingestion` flag is on). The Guardian stays off until its terms are read.
-  - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped (model client, gate, fetch, stories, payloads,
-    the gate's golden set and its runner).
+- **Status.** Phases 0 and 1 are done (Phase 1 on 2026-12-15; production's `ingestion` flag is on). The Guardian's API stays off (U-27).
+  - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped.
   - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
-    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Both profiles write with `prompt.story.v3` (U-17). One test reads both real profiles
+    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes with `prompt.story.v3` (U-17), staging with v4 (DEV-34). One test reads both real profiles
     (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
@@ -438,21 +448,24 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
-      Nemotron Ultra (main tier: stories), each behind the other. Of the account's 1,000 free requests a day
+      Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's: Ultra is 404 since 12-23,
+      Super VL was silent for an hour on 12-24; staging tries `particle-ai/particle-1:free` as writer (mostly 429; its one draft passed at once). Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
       55-minute timer starts when it ends.
-    - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 417 of its first 440 merges are one event, 8 wrong, 15 doubtful. Split check 12-20: 12 of 100 clusters are fragments (41 before merging).
+    - **Merging (DEV-15):** both profiles judge by `prompt.merge.v4` (DEV-31; production since 12-24, U-29): each
+      headline's outlets are shown and count toward "different" only; six pairs a request, held acts' pairs first.
+      Staging: 105 merges read, 99 one event, 6 doubtful, none wrong; `merge-v4` 1.00/0.95, `merge-live-v4` 1.00/0.90.
+      Under v1 production's first 440 merges were 417 one event and 8 wrong. Split check 12-20: 12 of 100 clusters
+      are fragments (41 before merging).
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
-      state or company: 7 of the 8 wrong merges.
-      **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
-      staging's judge became `prompt.merge.v3` (DEV-24, 12-18): golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places.
-      **Since 12-23 staging's judge is `prompt.merge.v4`** (DEV-31): v3 with each headline's outlets shown (six by name, then `more_outlets`), which count toward "different" only. Sets: `merge-v4`, `merge-live-v4` (v3's labels). Its first run: 22 merges, all one event; golden 54 of 325 so far, no wrong "same". Production moves on the owner's word. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
+      state or company: 7 of v1's 8 wrong merges. **A round-up is the same event as a story in it (U-20).**
+      ⚠️ A later prompt asks an earlier one's "different" pairs once more (2,453 in production on 12-24), and v4
+      settles 26–36 pairs a run where v1 settled 40: tell the owner both when a prompt's move is asked.
+      ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v3 stands at 51 of 190 there. A
-      draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
+      apart. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
       `stories_per_run`)**, both read strictly.
       ⚠️ A story from one country's
@@ -461,16 +474,18 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`.
     - **§9.4's single-source hold** is the other narrow place (U-15).
-    - **The gate's first day** is `docs/history/2026-12-17-gate-first-day.md`:
-      36 of 80 passes are held as single sources. ⚠️ A cluster the gate turns down cannot join a story, even
+    - **The gate's first day**: `docs/history/2026-12-17-gate-first-day.md`. ⚠️ A cluster the gate turns down cannot join a story, even
       where it reports the story's act.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, where no workflow runs.
-    - Still the owner's to settle: "certain" as "some"; the pass band; how
-      many pairs the merge judge is asked a run; a golden set for the attach judge (about 165 joins read; no wrong one was its own); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
-    - After that: the story golden sets and P2.7. The stories' spot-check is
-      `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
+    - Still the owner's to settle: "certain" as "some"; how
+      many pairs the merge judge is asked a run; a golden set for the attach judge; whether new stories go before re-writes.
+    - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change
+      a row in the tests' index (`RequirementsTest`), then run `tools/worldstate/render_audit.py`.
+      **U-26: in its row's order (DECISIONS.md), step by step; the two approved labelers run last.**
+      **U-28:** band 3–15%; no held drafts; **other languages now (A11)**.
+      Spot-check: `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
 ## Open items
 
@@ -511,26 +526,12 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-19** — World State: a place is one name when a cluster looks for its story; F-04; the story fold
-  (U-23, DEV-28); the join window (DEV-29, DEV-30); merge prompt v4 (DEV-31). Detail in `docs/history/2026-12-19-world-state-places.md`.
-- **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), gates v5 and v6 as candidates
-  (U-21, DEV-25, DEV-26), the reading fixes in the story checks and the guard on re-writes. Detail in `docs/history/2026-12-18-world-state-u20.md`.
-- **2026-12-17** — World State U-13 to U-20: the re-write when the act arrives (DEV-19), the lead-up guard
-  (DEV-20), production merges, gate v4 and story prompt v3 in production, the second merge prompt (DEV-22) and the
-  owner's answers U-15 to U-20. Detail in `docs/history/2026-12-17-world-state-u13.md`.
-- **2026-12-16** — World State U-11 and U-12: gate v3, the cluster merge, the evidence prefilter and the
-  not-yet story rule. Detail in
-  `docs/history/2026-12-16-world-state-u11.md`.
-- **2026-12-15** — World State Phase 1 done; production's hourly run is a chain (U-09). Detail in
-  `docs/history/2026-12-15-world-state-phase-1.md`.
-- **2026-11-30** — World State Phase 0 finished: draft PR #483, with the detail in
-  `docs/history/2026-11-30-world-state-phase-0.md`.
+- **2026-12-24** — World State U-25 to U-28: the audit of Phases 0 to 2 and its order, the urgent path
+  (DEV-33), the media hold (DEV-34), the pass rate's chart and band, a held story's sources. Detail in
+  `docs/history/2026-12-24-world-state-phases-audit.md`.
+- **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
+  `docs/history/2026-12-24-on-stop-writes.md`.
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
-- **Merged to `main` before that** (all in the archive):
-  - keyboard K1–K5 (#481);
-  - the Android takeover, waves 1–3 (#479, #480);
-  - the console as default Home and lock screen (#477, #478);
-  - the widget calendar and its screenshot fixes (#476);
-  - the Stellarium-accuracy star map, S1–S7 (#474, #475);
-  - and, earlier: Sensorium, TROVE, nutrition, the long watch, the interrogator, Theater, LCARS
-    identity, MAPS & SKY, WEATHER, the Oracle and the study arcs.
+- **Merged to `main` before that** (all in the archive): keyboard K1–K5 (#481); the Android takeover
+  (#479, #480); the console as Home and lock screen (#477, #478); the widget calendar (#476); the star map
+  S1–S7 (#474, #475).

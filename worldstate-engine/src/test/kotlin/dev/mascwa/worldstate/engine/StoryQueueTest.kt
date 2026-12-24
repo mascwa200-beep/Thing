@@ -31,6 +31,52 @@ class StoryQueueTest : StoryFixtures() {
         "SELECT id FROM event_cluster WHERE story_id IS NULL AND id NOT IN (SELECT cluster_id FROM review_task WHERE status = 'OPEN') ORDER BY id",
     ) { it.getString(1) }
 
+    // §9.11's urgent path inside an hourly run (PIP-38, EC-10; DEV-33). The queue's own order is the newest article
+    // first and then the smaller id, so "z-urgent" is last of three, and the run gives the writer one cluster.
+    @Test
+    fun aLikelyTectonicClusterWithAStrongSourceIsWrittenFirst() {
+        val one = stagingWithTestModels(pipeline = mapOf("stories_per_run" to JsonPrimitive(1)))
+        migratedStore().use { store ->
+            for (id in listOf("a-plain", "b-plain", "z-urgent")) store.passed(id, "TIER_1", "TIER_2")
+            store.execute("UPDATE gate_verdict SET tectonic = 1 WHERE cluster_id = 'z-urgent'")
+            assertEquals(listOf("a-plain", "b-plain", "z-urgent"), StoryJob.waiting(store, one, now))
+            val first = run(store, network(draft()), one)
+            assertEquals(first.error, JobStatus.OK, first.status)
+            assertEquals("${first.counts}", listOf(1L, 1L), listOf(first.counts["urgent"], first.counts["written"]))
+            assertEquals(listOf("z-urgent"), store.query("SELECT cluster_id FROM story") { it.getString(1) })
+            // The others keep their order at the next run, which has no urgent cluster to say so about.
+            val second = run(store, network(draft()), one)
+            assertEquals(null, second.counts["urgent"])
+            assertEquals(listOf("a-plain", "z-urgent"), store.query("SELECT cluster_id FROM story ORDER BY 1") { it.getString(1) })
+        }
+    }
+
+    // §9.11: "passes with high confidence, from a Tier 1 or primary source, that looks TECTONIC". Each word of it counts,
+    // and the strong report has to be a report of the act: not an opinion piece, and not one the gate read as a lead-up.
+    @Test
+    fun onlyAHighConfidenceTectonicPassWithAStrongReportOfTheActIsUrgent() {
+        migratedStore().use { store ->
+            val all = listOf("strong", "primary", "medium", "plain", "weak", "opinion", "leadup")
+            store.passed("strong", "TIER_1", "TIER_2")
+            store.passed("primary", "PRIMARY")
+            for (id in listOf("medium", "plain", "opinion")) store.passed(id, "TIER_1")
+            store.passed("weak", "TIER_2", "TIER_3")
+            store.passed("leadup", "TIER_1", "TIER_2")
+            store.execute("UPDATE gate_verdict SET tectonic = 1 WHERE cluster_id != 'plain'")
+            store.execute("UPDATE gate_verdict SET confidence = 'MEDIUM' WHERE cluster_id = 'medium'")
+            store.execute("UPDATE source_article SET is_opinion = 1 WHERE id = 'opinion-a0'")
+            store.execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) VALUES ('leadup-a0', ?, 'GATE')", ago(40))
+            assertEquals(listOf("strong", "primary"), StoryJob.urgent(store, all))
+            // A later verdict decides: the same cluster read again without the mark is urgent no longer.
+            store.execute(
+                "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
+                    "VALUES ('strong', ?, 2, 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free')",
+                ago(5), GateJob.prompt(config).name,
+            )
+            assertEquals(listOf("primary"), StoryJob.urgent(store, all))
+        }
+    }
+
     // Two more passed clusters than a run gives the writer, each with sources enough to publish. The run's number
     // are given to the writer and no more, and nothing is asked about the other two: they are first in line at the
     // next run.

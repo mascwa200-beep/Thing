@@ -122,6 +122,30 @@ class JobsTest {
         }
     }
 
+    // ARC-04, G-05: §12.4's limits live in configuration. A job that configuration names runs to that limit; one it
+    // does not name keeps the limit it was started with.
+    @Test
+    fun aJobsLimitIsTheOneConfigurationGivesIt() {
+        val seven = ConfigLoader.load("staging", layers("staging.json" to
+            """{"environment":"staging","release_tag":"world-state-staging","jobs":{"cluster":{"timeout_minutes":7}}}"""))
+        migratedStore().use { store ->
+            fun expiredAfter(job: String, minutes: Long): Pair<Boolean, Boolean> {
+                var justBefore = true
+                var at = false
+                JobRunner(store, seven, clock, null).run(job, Duration.ofMinutes(5)) { ctx ->
+                    clock.advance(Duration.ofMinutes(minutes).minusSeconds(1))
+                    justBefore = ctx.expired()
+                    clock.advance(Duration.ofSeconds(1))
+                    at = ctx.expired()
+                    JobResult()
+                }
+                return justBefore to at
+            }
+            assertEquals("named: seven minutes, not the five it was started with", false to true, expiredAfter("cluster", 7))
+            assertEquals("not named: the five it was started with", false to true, expiredAfter("embed", 5))
+        }
+    }
+
     // The state file is public (F-02), and a job's error is stored in it: a secret is taken out first,
     // as written and as URL-encoded, whether the job failed or skipped.
     @Test

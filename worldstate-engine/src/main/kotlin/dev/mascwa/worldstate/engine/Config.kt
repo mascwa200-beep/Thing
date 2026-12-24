@@ -175,6 +175,8 @@ object ConfigLoader {
         config.gateDefinition()
         config.storyPrompt()
         config.mergePrompt()
+        JobLimits.check(config)
+        TranslatedIngest.check(config)
         ModelClient.budgetFactor(config)
         StoryJob.timeout(config)
         StoryJob.perRun(config)
@@ -250,13 +252,15 @@ fun EffectiveConfig.gateDefinition(): GateDefinition {
 
 /**
  * `pipeline.story_prompt`: which story prompt goes with the owner's gate definitions, "v2" (also what an absent
- * value means) or "v3" (U-14). Any other value is refused, so a mistyped one can never quietly run another prompt.
+ * value means), "v3" (U-14) or "v4" (§18.3's question on media of uncertain origin, ETH-09). Any other value is
+ * refused, so a mistyped one can never quietly run another prompt.
  * Under specification 1.0's definition the story prompt is the first one, whatever this says.
  */
 fun EffectiveConfig.storyPrompt(): String {
     val d = at("pipeline", "story_prompt") ?: return "v2"
     val name = (d as? JsonPrimitive)?.takeIf { it.isString }?.content
-    if (name != "v2" && name != "v3") throw ConfigError("pipeline.story_prompt must be \"v2\" or \"v3\", not $d.")
+    // "v5" (DEV-36) is v4 with the passage on SOURCES in other languages: the first under which the writer reads them.
+    if (name == null || name !in setOf("v2", "v3", "v4", "v5")) throw ConfigError("pipeline.story_prompt must be \"v2\", \"v3\", \"v4\" or \"v5\", not $d.")
     return name
 }
 
