@@ -439,7 +439,17 @@ class MainActivity : ComponentActivity() {
         runCatching { hud?.stop() }
         hud = null
         // Best-effort: persist any buffered on-device learning before the process may be reclaimed.
-        lifecycleScope.launch {
+        //
+        // ⚠️ **On the application's scope, not this Activity's.** The Activity's own scope is cancelled
+        // when the Activity is destroyed, and closing the app from the recents list destroys it within
+        // milliseconds of onStop. Every write still queued below was then cancelled where it stood and
+        // reported as "could not be written to disk": build 2262 sent such reports on 21 and 23 Dec
+        // 2026, each a run of stores from one point of this list to its end, at one timestamp, each
+        // with "Job was cancelled". The application's scope lives as long as the process does.
+        //
+        // Still on the main dispatcher, as before: `pendingInstall` belongs to this thread, and each
+        // store moves to its own dispatcher for the write. `OnStopWritesOutliveTheScreenTest` holds it.
+        app.appScope.launch(Dispatchers.Main.immediate) {
             flush("usageRepository") { app.container.usageRepository.flushNow() }
             flush("cerebellumStore") { app.container.cerebellumStore.flushNow() }
             flush("procedureStore") { app.container.procedureStore.flushNow() }
