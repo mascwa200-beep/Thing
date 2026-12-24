@@ -183,10 +183,12 @@ class GoldenMergeTest {
             assertTrue(fourth, outlets.all { it.isNotEmpty() && it == it.distinct().sorted() && it.all(host::matches) })
             assertEquals(fourth, several, outlets.count { it.size > 1 })
         }
-        // They score the fourth prompt and no other, and staging deploys it. Production's judge is the first.
-        for (config in listOf(staging("v1"), staging("v2"), staging("v3"), ConfigLoader.load("production"))) {
+        // They score the fourth prompt and no other. Staging deploys it, and production too since U-29; the sets are
+        // run on staging only (RunTest reads that production's run skips them).
+        for (config in listOf(staging("v1"), staging("v2"), staging("v3"))) {
             assertTrue(GoldenMergeJob.load(config).none { it.name == MergeSet.MERGE_V4 || it.name == MergeSet.MERGE_LIVE_V4 })
         }
+        assertEquals(listOf(MergeSet.MERGE_V4, MergeSet.MERGE_LIVE_V4), GoldenMergeJob.load(ConfigLoader.load("production")).map { it.name })
         assertEquals(listOf(MergeSet.MERGE_V4, MergeSet.MERGE_LIVE_V4), GoldenMergeJob.load(staging("v4")).map { it.name })
         assertEquals(listOf(MergeSet.MERGE_V4, MergeSet.MERGE_LIVE_V4), GoldenMergeJob.load(ConfigLoader.load("staging")).map { it.name })
         // A set holds what its prompt reads: the fourth's sets name the outlets under every headline, the others under none.

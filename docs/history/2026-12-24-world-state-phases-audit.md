@@ -64,6 +64,22 @@ holds each decision in full, and `docs/world-state/AUDIT-phases-0-2.md` holds wh
   engine from the tier of the SOURCE named and its own words; the prompt names no tier and no consequence, and
   what a first draft said the retry cannot take back.
 
+## The merge judge moves in production (U-29)
+
+The fourth merge prompt finished both of its sets on staging on 24 Dec: `merge-live-v4` 176 of 176 at precision 1.00
+and recall 0.90, `merge-v4` 149 of 149 at 1.00 and 0.95, with 105 live merges read (99 one event, 6 doubtful, none
+wrong). The owner's word, at about 12:00 UTC: "Move merge judge". Production's profile names the fourth prompt
+with six pairs a request, the batch all of that evidence was gathered at.
+
+Two things the question had not said were measured before the switch and told with it. The fourth prompt settles
+about 26 to 36 pairs a run where the first settled about 40: its requests are longer, and a quarter come back
+empty at the token limit. And a later prompt asks an earlier one's "different" once more: 2,453 pairs in
+production, 867 of them at a closeness of 0.7 or more, where the queue before held 44 such pairs. A pair with a
+cluster the gate has not read still goes first, so new events are not kept waiting.
+
+**The lesson:** a question to the owner about moving a prompt says what the move does to the queue and the pace,
+measured, and not only how the prompt scores.
+
 ## The models' outage, and a statement of mine that was out of date
 
 Both of the owner's models are NVIDIA's. The writer's has answered 404 since 23:05 UTC on 23 Dec. The fast one gave

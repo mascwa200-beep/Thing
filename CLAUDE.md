@@ -454,15 +454,16 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
       55-minute timer starts when it ends.
-    - **Merging (DEV-15):** production under `prompt.merge.v1`, six batches of ten pairs a run, held acts'
-      pairs first: 417 of its first 440 merges are one event, 8 wrong, 15 doubtful. Split check 12-20: 12 of 100 clusters are fragments (41 before merging).
+    - **Merging (DEV-15):** both profiles judge by `prompt.merge.v4` (DEV-31; production since 12-24, U-29): each
+      headline's outlets are shown and count toward "different" only; six pairs a request, held acts' pairs first.
+      Staging: 105 merges read, 99 one event, 6 doubtful, none wrong; `merge-v4` 1.00/0.95, `merge-live-v4` 1.00/0.90.
+      Under v1 production's first 440 merges were 417 one event and 8 wrong. Split check 12-20: 12 of 100 clusters
+      are fragments (41 before merging).
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
-      state or company: 7 of the 8 wrong merges.
-      **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
-      staging's judge became `prompt.merge.v3` (DEV-24, 12-18): golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places.
-      **Since 12-23 staging's judge is `prompt.merge.v4`** (DEV-31): v3 with each headline's outlets shown, which count
-      toward "different" only. 105 merges read: 99 one event, 6 doubtful, none wrong; `merge-v4` 1.00/0.95, `merge-live-v4`
-      1.00/0.90 (all 176). Production moves on the owner's word. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
+      state or company: 7 of v1's 8 wrong merges. **A round-up is the same event as a story in it (U-20).**
+      ⚠️ A later prompt asks an earlier one's "different" pairs once more (2,453 in production on 12-24), and v4
+      settles 26–36 pairs a run where v1 settled 40: tell the owner both when a prompt's move is asked.
+      ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
