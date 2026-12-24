@@ -73,9 +73,10 @@ class RequirementsTest {
             // An item a note names is in the lists.
             for (key in Regex("\\(([AB]\\d+)\\)").findAll(note).map { it.groupValues[1] }) assertTrue("$id names $key", key in listed)
         }
-        // Nothing is listed as still open that no row points at.
+        // Nothing is listed as still open that no row points at. An item is open while its state begins with the
+        // word, so a state can say how far it has come.
         val pointedAt = rows.flatMap { Regex("\\(([AB]\\d+)\\)").findAll(it.text("note")).map { m -> m.groupValues[1] }.toList() }.toSet()
-        val open = (index["engineer"]!!.jsonArray + index["owner"]!!.jsonArray).map { it.jsonObject }.filter { it.text("state") == "Open" }.map { it.text("key") }
+        val open = (index["engineer"]!!.jsonArray + index["owner"]!!.jsonArray).map { it.jsonObject }.filter { it.text("state").startsWith("Open") }.map { it.text("key") }
         assertEquals(emptyList<String>(), open.filterNot { it in pointedAt })
     }
 }

@@ -45,7 +45,8 @@ def render():
         body += [line(r) for r in mine]
         body.append('')
     assert sum(1 for r in rows if r['id'].split('-')[0] in NAMES) == len(rows)
-    still = sum(1 for it in index['engineer'] if it['state'] == 'Open')
+    # An item is open while its state begins with the word, so a state can say how far it has come.
+    still = sum(1 for it in index['engineer'] if it['state'].startswith('Open'))
     order = '\n'.join(['| Step | What | State |', '|---|---|---|'] + [f"| {o['step']} | {o['what']} | {o['state']} |" for o in index['order']])
     return f'''# Phases 0 to 2 against the specification
 

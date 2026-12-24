@@ -13,6 +13,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 /** The ten world systems of §10.2, as every prompt names them. */
 enum class WorldSystem {
@@ -77,6 +78,9 @@ class GateVerdict(
     /** An opinion piece never passes, whatever it argues (§9.5 excludes opinion). */
     val passed: Boolean get() = worldChanging && !opinion
 }
+
+/** One UTC day of the gate now running (PIP-11): the clusters it judged, and how many of them it passed. */
+class PassDay(val date: String, val clusters: Long, val passed: Long)
 
 /**
  * The gate (§9.5, §14.3): does a cluster describe a world-changing event?
@@ -834,6 +838,41 @@ class GateJob(private val http: Transport, private val key: String?, private val
             return Triple(total, passed, inBand)
         }
 
+        /**
+         * The gate's pass rate by UTC day, oldest first, for the console's chart (§9.5, PIP-11). A day is counted as
+         * [passRate] counts its 24 hours: under the definition now running, and, where that definition reads a "not
+         * yet" cluster again, each cluster once a day by its newest verdict of that day. The last day is today,
+         * which is not over.
+         */
+        fun passDays(store: Store, config: EffectiveConfig, now: Instant, days: Int = DAYS_SHOWN): List<PassDay> {
+            val prompt = prompt(config).name
+            val byCluster = config.gateDefinition().marksNotYet
+            val today = now.truncatedTo(ChronoUnit.DAYS)
+            return (days - 1 downTo 0).map { back ->
+                val from = today.minus(Duration.ofDays(back.toLong()))
+                val to = from.plus(Duration.ofDays(1))
+                val (clusters, passed) = if (byCluster) {
+                    store.query(
+                        "SELECT COUNT(*), COALESCE(SUM(g.passed), 0) FROM gate_verdict g WHERE $NEWEST_BETWEEN AND $NOT_AN_EARLIER_PASS",
+                        from, to, prompt, from, to, prompt,
+                    ) { it.getLong(1) to it.getLong(2) }.single()
+                } else {
+                    store.query("SELECT COUNT(*), COALESCE(SUM(passed), 0) FROM gate_verdict WHERE at >= ? AND at < ? AND prompt = ?", from, to, prompt) { it.getLong(1) to it.getLong(2) }.single()
+                }
+                PassDay(from.toString().take(10), clusters, passed)
+            }
+        }
+
+        /**
+         * §12.8: for how many UTC days in a row, counted back from yesterday, the rate stood outside the band. Today
+         * is left out, because it is not over. A day with too few clusters to judge ends the count: it says nothing
+         * either way, and the alert is for a rate that is known to be outside. [ALERT_DAYS] of them is an alert.
+         */
+        fun daysOutsideBand(days: List<PassDay>, band: ClosedFloatingPointRange<Double>?): Int {
+            if (band == null) return 0
+            return days.dropLast(1).asReversed().takeWhile { it.clusters >= MIN_FOR_RATE && (it.passed.toDouble() / it.clusters) !in band }.size
+        }
+
         /** The run's gate line, which the workflow shows as an annotation. */
         fun summary(store: Store, config: EffectiveConfig, now: Instant): String {
             val (total, passed, inBand) = passRate(store, config, now)
@@ -848,8 +887,11 @@ class GateJob(private val http: Transport, private val key: String?, private val
             }
             // Under U-11 the day counts clusters, each once ([passRate]), and the line says so.
             val u11 = config.gateDefinition().marksNotYet
+            // §12.8: three whole days outside the band is an alert, whatever the last 24 hours say.
+            val outside = daysOutsideBand(passDays(store, config, now), b)
+            val alert = if (outside >= ALERT_DAYS) " ALERT: the rate was outside $range on each of the last $outside whole days, so the gate prompt needs a review (§12.8)." else ""
             val line = "gate: $total ${if (u11) "clusters judged" else "verdicts"} under $under in the last 24 hours, " +
-                "$passed passed (${Math.round(passed * 100.0 / total)}%), $judged."
+                "$passed passed (${Math.round(passed * 100.0 / total)}%), $judged.$alert"
             if (!u11) return line
             // And how many of them stand rejected as "not yet", by their newest verdict: each is read again as it grows.
             val since = now.minus(Duration.ofHours(24))
@@ -872,7 +914,17 @@ class GateJob(private val http: Transport, private val key: String?, private val
         private const val NOT_AN_EARLIER_PASS = "NOT EXISTS (SELECT 1 FROM gate_verdict e WHERE e.cluster_id = g.cluster_id " +
             "AND e.prompt <> g.prompt AND e.passed = 1 AND e.at < g.at)"
 
+        /** [NEWEST_OF_THE_DAY] for a span with an end: the cluster's newest verdict inside it. */
+        private const val NEWEST_BETWEEN = "g.at >= ? AND g.at < ? AND g.prompt = ? AND g.id = (SELECT g2.id FROM gate_verdict g2 " +
+            "WHERE g2.cluster_id = g.cluster_id AND g2.at >= ? AND g2.at < ? AND g2.prompt = ? ORDER BY g2.at DESC, g2.id DESC LIMIT 1)"
+
         /** A rate is judged only once a day holds this many verdicts; fewer say little. */
         const val MIN_FOR_RATE = 50L
+
+        /** How many days the console's chart of the pass rate shows (PIP-11). */
+        const val DAYS_SHOWN = 14
+
+        /** §12.8: the owner is alerted when the pass rate has stood outside the band for this many days. */
+        const val ALERT_DAYS = 3
     }
 }

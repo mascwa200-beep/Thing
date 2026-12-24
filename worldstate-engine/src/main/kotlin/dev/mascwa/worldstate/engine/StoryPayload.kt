@@ -1,5 +1,6 @@
 package dev.mascwa.worldstate.engine
 
+import dev.mascwa.worldstate.payload.GateDay
 import dev.mascwa.worldstate.payload.GateSummary
 import dev.mascwa.worldstate.payload.GroupItem
 import dev.mascwa.worldstate.payload.KeyFigureItem
@@ -9,6 +10,7 @@ import dev.mascwa.worldstate.payload.PlaceItem
 import dev.mascwa.worldstate.payload.PlayerItem
 import dev.mascwa.worldstate.payload.QuoteItem
 import dev.mascwa.worldstate.payload.ReviewItem
+import dev.mascwa.worldstate.payload.ReviewSource
 import dev.mascwa.worldstate.payload.Stories
 import dev.mascwa.worldstate.payload.StoryItem
 import dev.mascwa.worldstate.payload.StorySourceItem
@@ -160,8 +162,24 @@ object StoryPayload {
             """,
             REVIEW_SHOWN,
         ) { ReviewItem(it.getString("kind"), it.getString("cluster_id"), it.getString("headline") ?: "(no headline)", it.getString("reason"), it.getString("created_at")) }
+            .map { item ->
+                // PIP-34: a held story is shown with its sources. Headlines and links only, as everything published is (F-02).
+                val sources = store.query(
+                    """
+                    SELECT a.outlet_domain, a.tier, a.title, a.url, a.published_at
+                    FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id WHERE m.cluster_id = ?
+                    ORDER BY CASE a.tier WHEN 'PRIMARY' THEN 0 WHEN 'TIER_1' THEN 1 WHEN 'TIER_2' THEN 2 ELSE 3 END, a.published_at, a.id LIMIT ?
+                    """,
+                    item.clusterId, REVIEW_SOURCES,
+                ) { ReviewSource(it.getString(1), it.getString(2), it.getString(3), it.getString(4), it.getString(5)) }
+                item.copy(sources = sources, sourcesTotal = store.long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ?", item.clusterId).toInt())
+            }
+        val days = GateJob.passDays(store, config, now)
         return PipelineSummary(
-            gate = GateSummary(verdicts, passed, inBand, band?.let { listOf(it.start, it.endInclusive) } ?: emptyList()),
+            gate = GateSummary(
+                verdicts, passed, inBand, band?.let { listOf(it.start, it.endInclusive) } ?: emptyList(),
+                days.map { GateDay(it.date, it.clusters, it.passed) }, GateJob.daysOutsideBand(days, band),
+            ),
             models = ModelUseSummary(ModelClient.usedToday(store, now), ModelClient.ceiling(config)),
             storiesLive = store.long("SELECT COUNT(*) FROM story WHERE ${StoryFold.standing()} AND first_reported_at >= ?", since),
             reviewOpen = store.long("SELECT COUNT(*) FROM review_task WHERE status = 'OPEN'"),
@@ -171,6 +189,9 @@ object StoryPayload {
 
     /** The open review tasks the manifest lists; the count covers the rest. */
     const val REVIEW_SHOWN = 20
+
+    /** How many of a held cluster's reports the console lists (PIP-34). */
+    const val REVIEW_SOURCES = 6
 
     const val GDELT_ATTRIBUTION = "Articles found through the GDELT Project (gdeltproject.org)."
 }

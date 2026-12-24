@@ -353,7 +353,15 @@ data class GateSummary(
     @SerialName("passed_24h") val passed: Long,
     @SerialName("in_band") val inBand: Boolean? = null,
     val band: List<Double> = emptyList(),
+    /** The console's chart (PIP-11): the last fourteen UTC days, oldest first. The last is today, which is not over. */
+    val days: List<GateDay> = emptyList(),
+    /** §12.8: for how many whole days in a row, up to yesterday, the rate stood outside the band. Three is an alert. */
+    @SerialName("days_outside_band") val daysOutsideBand: Int = 0,
 )
+
+/** One UTC day of the gate now running: the clusters it judged, each once, and how many of them it passed. */
+@Serializable
+data class GateDay(val date: String, val clusters: Long, val passed: Long)
 
 /** Model requests sent today (UTC) against this environment's ceiling (DEV-05). */
 @Serializable
@@ -367,6 +375,20 @@ data class ReviewItem(
     val headline: String,
     val reason: String,
     @SerialName("created_at") val createdAt: String,
+    /** The held cluster's reports (PIP-34), the strongest tier first and at most six: headlines and links, never text. */
+    val sources: List<ReviewSource> = emptyList(),
+    /** How many reports the cluster holds; [sources] may show fewer. */
+    @SerialName("sources_total") val sourcesTotal: Int = 0,
+)
+
+/** One report of a held cluster, as the console lists it: its outlet, tier, headline and link. */
+@Serializable
+data class ReviewSource(
+    val outlet: String,
+    val tier: String,
+    val title: String,
+    val url: String,
+    @SerialName("published_at") val publishedAt: String? = null,
 )
 
 /**

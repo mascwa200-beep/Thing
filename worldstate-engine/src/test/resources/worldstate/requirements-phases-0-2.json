@@ -961,10 +961,12 @@
    "level": "MUST",
    "requirement": "Gate pass rate charted; alert outside 5-20% for 3 consecutive days",
    "status": "PARTLY",
-   "note": "Each run says whether the day's pass rate is in the band. The chart in the console and the alert after three days outside it are missing (A3). The band itself, 5 to 20%, does not fit the owner's gate and is the owner's to set (B5).",
+   "note": "Each run says whether the day's pass rate is in the band, and says ALERT after three whole days outside it. The manifest carries fourteen days of the rate and the count of days outside. The console does not draw the chart yet (A3). The band itself, 5 to 20%, does not fit the owner's gate and is the owner's to set (B5).",
    "tests": [
     "GateTest.thePassRateIsJudgedAgainstTheBand",
-    "GateTest.theRunsGateLineSaysHowManyPassedAndWhetherTheRateIsInTheBand"
+    "GateTest.theRunsGateLineSaysHowManyPassedAndWhetherTheRateIsInTheBand",
+    "GateTest.thePassRateIsCountedByDayForTheConsolesChart",
+    "GateTest.threeWholeDaysOutsideTheBandAreAnAlert"
    ]
   },
   {
@@ -1129,9 +1131,10 @@
    "level": "MUST",
    "requirement": "Held stories shown in owner console with failure reasons, sources and draft",
    "status": "PARTLY",
-   "note": "The console lists each held story with its reasons. Its sources and its draft are not shown (A10).",
+   "note": "The console lists each held story with its reasons. The manifest now carries its sources too (outlet, tier, headline, link), which the console does not show yet, and no draft is kept: whether a refused draft may stand in a public file is the owner's to say (A10).",
    "tests": [
-    "StoryPayloadTest.thePipelineSummaryIsTheConsolesView"
+    "StoryPayloadTest.thePipelineSummaryIsTheConsolesView",
+    "StoryPayloadTest.aHeldClustersReportsAreListedTheStrongestFirstAndAtMostSix"
    ]
   },
   {
@@ -1370,7 +1373,7 @@
   {
    "step": "2",
    "what": "Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources and draft (A10), with one app build for A3 and A10.",
-   "state": "A4 done. A5 built and in force on staging; production's move is B9. A3 and A10 open."
+   "state": "A4 done. A5 built and in force on staging; production's move is B9. A3 and A10: the engine's half done, the app's half in one build."
   },
   {
    "step": "3",
@@ -1405,7 +1408,7 @@
    "key": "A3",
    "rows": "PIP-11",
    "what": "The pass rate by day in the manifest, an alert after three days outside the band, and the chart in the console.",
-   "state": "Open"
+   "state": "Open: the engine's half is done (24 Dec); the console's chart and alert go into one app build with A10."
   },
   {
    "key": "A4",
@@ -1447,7 +1450,7 @@
    "key": "A10",
    "rows": "PIP-34",
    "what": "The sources and the draft of each held story in the console.",
-   "state": "Open"
+   "state": "Open: the manifest carries the sources (24 Dec); the console shows them in one app build with A3. Whether the draft is shown is the owner's to say."
   }
  ],
  "owner": [
@@ -1478,7 +1481,7 @@
   {
    "key": "B5",
    "rows": "PIP-11",
-   "what": "The pass band. The specification's 5 to 20% does not fit the owner's gate, which passes 4 to 8%.",
+   "what": "The pass band. The specification's 5 to 20% does not fit the owner's gate: on 17 to 23 Dec it passed 4.3 to 8.3% of a day's clusters, and two of the seven days fell under 5%.",
    "state": "Open"
   },
   {
