@@ -81,8 +81,8 @@
    "phase": "all",
    "level": "MUST",
    "requirement": "Third-party terms are checked at integration time. Chapter 15 reflects what was verified in November 2026, and terms change.",
-   "status": "PARTLY",
-   "note": "GDELT's and OpenRouter's terms were read on 24 Dec and are on record (F-05). The Guardian's terms page refuses automated readers, so reading it is the owner's (B2).",
+   "status": "DONE",
+   "note": "GDELT's and OpenRouter's terms were read on 24 Dec and are on record (F-05). The Guardian's own API is not used (U-27).",
    "tests": []
   },
   {
@@ -249,8 +249,8 @@
    "phase": "1",
    "level": "SHOULD",
    "requirement": "Staging mirrors production with its own keys and budget limits.",
-   "status": "PARTLY",
-   "note": "SHOULD. Staging has its own profile, release, state and request ceiling. It shares the one OpenRouter key; a key of its own needs a second account, which only the owner can open (B8).",
+   "status": "DEVIATION",
+   "note": "U-27: a SHOULD, and by the owner's word staging keeps the shared OpenRouter key. It has its own profile, release, state and request ceiling.",
    "tests": [
     "ModelClientTest.theTwoCeilingsTogetherFitTheAccountsAllowance"
    ]
@@ -329,8 +329,8 @@
    "phase": "1",
    "level": "MUST",
    "requirement": "Source tiers never depend on outlet politics; owner reviews list for balance.",
-   "status": "OWNER",
-   "note": "Tiers follow reach and editorial standards, never politics. The owner's review of the list for balance has not been asked for yet (B3).",
+   "status": "DONE",
+   "note": "Tiers follow reach and editorial standards, never politics. The owner reviewed the list for balance on 24 Dec and approved it as it stands (U-27).",
    "tests": [
     "NormalizeTest.theLongestMatchingEntryDecidesTheTier"
    ]
@@ -414,8 +414,8 @@
    "phase": "1",
    "level": "MUST",
    "requirement": "Developing stories attach within 7 days and re-write on material change",
-   "status": "PARTLY",
-   "note": "Attaching within seven days is done, and a story is re-written when the act arrives (DEV-19). The wider re-write on any \"material change\" waits on the owner (B6).",
+   "status": "DEVIATION",
+   "note": "U-27, DEV-19: attaching within seven days is as written. \"Re-write on material change\" is, by the owner's word, the re-write when the act arrives; no wider trigger is built.",
    "tests": [
     "ClusterTest.aClusterTakesArticlesOnlyWithinSevenDaysOfItsFirst",
     "StoryAttachTest.aClusterAtSimilarityWithASharedNameJoinsWithoutAskingAModel",
@@ -461,8 +461,8 @@
    "phase": "1",
    "level": "MUST",
    "requirement": "Guardian text used only under the terms of the key held.",
-   "status": "OWNER",
-   "note": "The Guardian reader is built and switched off: its terms page refuses automated readers, so they are unread (F-05). Reading them and deciding is the owner's (B2).",
+   "status": "DEVIATION",
+   "note": "U-27: by the owner's word the Guardian's own API stays unused; its terms page refuses automated readers (F-05). Its reader is built and switched off, and Guardian articles arrive as headlines and links through GDELT.",
    "tests": [
     "IngestTest.theGuardianIsSkippedWhileSwitchedOffOrWithoutAKey",
     "IngestTest.theGuardiansArticlesAreReadAndItsOpinionMarked"
@@ -482,8 +482,8 @@
    "phase": "1",
    "level": "MUST",
    "requirement": "Every source's terms re-verified at integration and recorded in DECISIONS.md.",
-   "status": "PARTLY",
-   "note": "GDELT's and OpenRouter's terms were read on 24 Dec and recorded (F-05); the credit GDELT asks for is in the clusters payload and the News tab. The Guardian's are unread (B2).",
+   "status": "DONE",
+   "note": "GDELT's and OpenRouter's terms were read on 24 Dec and recorded (F-05); the credit GDELT asks for is in the clusters payload and the News tab. The Guardian's own API is not used (U-27).",
    "tests": [
     "ClusterPayloadTest.aDayOfClustersIsListedTheLargestFirst"
    ]
@@ -732,9 +732,12 @@
    "phase": "2",
    "level": "EDGE",
    "requirement": "TECTONIC at 03:00: urgent path synchronous; notifications respect quiet hours.",
-   "status": "OPEN",
-   "note": "There is no urgent path and no record of leaving it out (A4).",
-   "tests": []
+   "status": "DEVIATION",
+   "note": "DEV-33: see PIP-38. Notices that respect quiet hours belong to Phase 11.",
+   "tests": [
+    "StoryQueueTest.aLikelyTectonicClusterWithAStrongSourceIsWrittenFirst",
+    "StoryRewriteTest.anUrgentClusterIsWrittenBeforeAReWriteIsTried"
+   ]
   },
   {
    "id": "EC-26",
@@ -1140,9 +1143,14 @@
    "phase": "2",
    "level": "MUST",
    "requirement": "Urgent path processes likely TECTONIC stories synchronously",
-   "status": "OPEN",
-   "note": "There is no urgent path and no record of leaving it out (A4).",
-   "tests": []
+   "status": "DEVIATION",
+   "note": "DEV-33: runs are hourly (DEV-03), so nothing is synchronous. A cluster the gate passes with HIGH confidence as looking TECTONIC, with a Tier 1 or primary report of the act, is written first in its run, before the re-writes and before every other cluster.",
+   "tests": [
+    "StoryQueueTest.aLikelyTectonicClusterWithAStrongSourceIsWrittenFirst",
+    "StoryQueueTest.onlyAHighConfidenceTectonicPassWithAStrongReportOfTheActIsUrgent",
+    "StoryRewriteTest.anUrgentClusterIsWrittenBeforeAReWriteIsTried",
+    "StoryRewriteTest.anUrgentClusterNoModelAnswersEndsTheRunsWriting"
+   ]
   },
   {
    "id": "PIP-39",
@@ -1346,6 +1354,33 @@
    ]
   }
  ],
+ "order": [
+  {
+   "step": "1",
+   "what": "Phase 1's leftovers, which were the owner's to settle: the Guardian (B2), the tier list (B3), the wider re-write (B6), staging's own key (B8).",
+   "state": "**Done 24 Dec** (U-27). Phase 1 has nothing open."
+  },
+  {
+   "step": "2",
+   "what": "Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources and draft (A10), with one app build for A3 and A10.",
+   "state": "A4 done. A5, A3 and A10 open."
+  },
+  {
+   "step": "3",
+   "what": "Phase 2's questions for the owner: the pass band (B5), other languages (B4), the account's privacy setting (B7).",
+   "state": "Open"
+  },
+  {
+   "step": "4",
+   "what": "The story test sets (B1): their design, the hundred stories, the two blind labelers (approved by U-26, to run last), the owner's correction, the scores against §21.2's targets.",
+   "state": "Open"
+  },
+  {
+   "step": "5",
+   "what": "Phase 2's done-when read again, and its demo to the owner (§20.2).",
+   "state": "Open"
+  }
+ ],
  "engineer": [
   {
    "key": "A1",
@@ -1369,7 +1404,7 @@
    "key": "A4",
    "rows": "PIP-38, EC-10",
    "what": "The urgent path. Runs are hourly (DEV-03), so nothing can be synchronous: a likely TECTONIC cluster is written first in its run, and the deviation is recorded.",
-   "state": "Open"
+   "state": "**Done 24 Dec** (DEV-33). Of production's 401 passed clusters 23 were urgent by the rule; one had waited 477 minutes for the writer."
   },
   {
    "key": "A5",
@@ -1419,13 +1454,13 @@
    "key": "B2",
    "rows": "SRC-02",
    "what": "The Guardian's terms have to be read before its reader is switched on, or the owner decides to leave it off. The terms page refuses automated readers.",
-   "state": "Open"
+   "state": "**Settled 24 Dec** (U-27): \"Leave it off\". The Guardian's own API stays unused."
   },
   {
    "key": "B3",
    "rows": "ETH-08",
    "what": "The owner reviews the tier list for balance.",
-   "state": "Open"
+   "state": "**Settled 24 Dec** (U-27): \"Approve as it stands\", with all 100 entries shown."
   },
   {
    "key": "B4",
@@ -1443,7 +1478,7 @@
    "key": "B6",
    "rows": "PIP-07",
    "what": "Whether a story is re-written on any material change, or only when the act arrives (DEV-19).",
-   "state": "Open"
+   "state": "**Settled 24 Dec** (U-27): \"Only when the act arrives\"."
   },
   {
    "key": "B7",
@@ -1455,7 +1490,7 @@
    "key": "B8",
    "rows": "ARC-19",
    "what": "A SHOULD. Staging shares production's one OpenRouter key; a key of its own needs a second account. Nothing is wrong with sharing it while both ceilings fit the account's allowance.",
-   "state": "Open"
+   "state": "**Settled 24 Dec** (U-27): \"Keep sharing\"."
   }
  ]
 }

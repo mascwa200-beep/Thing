@@ -18,11 +18,11 @@ otherwise.
 
 | Status | Rows | Meaning |
 |---|---|---|
-| Done | 84 | Built, and held by the tests or the code named. |
-| Deviation | 15 | Met another way, under the decision named. |
-| Partly | 12 | Part is done. The note says what is left and whose it is. |
-| Open | 3 | Unfinished, and the engineer's to finish. |
-| Owner | 3 | Waits on the owner's word. |
+| Done | 87 | Built, and held by the tests or the code named. |
+| Deviation | 20 | Met another way, under the decision named. |
+| Partly | 8 | Part is done. The note says what is left and whose it is. |
+| Open | 1 | Unfinished, and the engineer's to finish. |
+| Owner | 1 | Waits on the owner's word. |
 
 ## Each phase's "done when"
 
@@ -37,14 +37,27 @@ otherwise.
     105 numbers in the ten newest stories, all found.
   - *Daily cost.* US$0.
 
-## Unfinished, and the engineer's to finish (4 of 10 still open)
+## The order of what is left (U-26)
+
+The owner approved the two blind labelers "only if everything is done from the phases, in the process and step by
+step that needs to be done first before moving on". So what is left is taken in this order, one step at a time.
+
+| Step | What | State |
+|---|---|---|
+| 1 | Phase 1's leftovers, which were the owner's to settle: the Guardian (B2), the tier list (B3), the wider re-write (B6), staging's own key (B8). | **Done 24 Dec** (U-27). Phase 1 has nothing open. |
+| 2 | Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources and draft (A10), with one app build for A3 and A10. | A4 done. A5, A3 and A10 open. |
+| 3 | Phase 2's questions for the owner: the pass band (B5), other languages (B4), the account's privacy setting (B7). | Open |
+| 4 | The story test sets (B1): their design, the hundred stories, the two blind labelers (approved by U-26, to run last), the owner's correction, the scores against §21.2's targets. | Open |
+| 5 | Phase 2's done-when read again, and its demo to the owner (§20.2). | Open |
+
+## Unfinished, and the engineer's to finish (3 of 10 still open)
 
 | | Rows | What is owed | State |
 |---|---|---|---|
 | A1 | TST-10, TST-11 | Tests name the requirements they cover: an index of these 117 rows inside the test suite, which fails when a test it names is gone. | **Done 24 Dec.** `requirements-phases-0-2.json` in the test suite is the index, and `RequirementsTest` holds it. |
 | A2 | TST-06, TST-07, TST-09, ARC-05 | One test that runs the whole pipeline on recorded fixtures, from the articles to the published story; runs it twice and finds nothing doubled; and computes the cost per story. | **Done 24 Dec.** `EndToEndTest`: one event from GDELT's file to the published story, then the same articles again. |
 | A3 | PIP-11 | The pass rate by day in the manifest, an alert after three days outside the band, and the chart in the console. | Open |
-| A4 | PIP-38, EC-10 | The urgent path. Runs are hourly (DEV-03), so nothing can be synchronous: a likely TECTONIC cluster is written first in its run, and the deviation is recorded. | Open |
+| A4 | PIP-38, EC-10 | The urgent path. Runs are hourly (DEV-03), so nothing can be synchronous: a likely TECTONIC cluster is written first in its run, and the deviation is recorded. | **Done 24 Dec** (DEV-33). Of production's 401 passed clusters 23 were urgent by the rule; one had waited 477 minutes for the writer. |
 | A5 | ETH-09 | A story whose central evidence is an image, audio or video of uncertain origin is held unless a Tier 1 outlet or a primary source has verified it. It needs a new story prompt version, tried on staging first. | Open |
 | A6 | ARC-04, G-05 | Each job's time limit read from configuration. | **Done 24 Dec.** The owner's file holds the table (`jobs`); a name that is no job or a limit outside 1 to 45 minutes is refused. |
 | A7 | TAX-22 | A place's country checked against the ISO 3166 list. | **Done 24 Dec.** Of the 338 places in production's stories one was not a country ("EU"). |
@@ -57,13 +70,13 @@ otherwise.
 | | Rows | What is owed | State |
 |---|---|---|---|
 | B1 | TST-02 | The three story test sets. By the rule that whoever writes a prompt never labels its set alone, the draft labels need two blind labelers, which the owner has to approve; then the owner corrects them. | Open |
-| B2 | SRC-02 | The Guardian's terms have to be read before its reader is switched on, or the owner decides to leave it off. The terms page refuses automated readers. | Open |
-| B3 | ETH-08 | The owner reviews the tier list for balance. | Open |
+| B2 | SRC-02 | The Guardian's terms have to be read before its reader is switched on, or the owner decides to leave it off. The terms page refuses automated readers. | **Settled 24 Dec** (U-27): "Leave it off". The Guardian's own API stays unused. |
+| B3 | ETH-08 | The owner reviews the tier list for balance. | **Settled 24 Dec** (U-27): "Approve as it stands", with all 100 entries shown. |
 | B4 | EC-29 | O-04 put sources in other languages in Phase 2. GDELT's translated feed is not read. Whether to build it now, and how the headlines get into English at US$0, is the owner's call. | Open |
 | B5 | PIP-11 | The pass band. The specification's 5 to 20% does not fit the owner's gate, which passes 4 to 8%. | Open |
-| B6 | PIP-07 | Whether a story is re-written on any material change, or only when the act arrives (DEV-19). | Open |
+| B6 | PIP-07 | Whether a story is re-written on any material change, or only when the act arrives (DEV-19). | **Settled 24 Dec** (U-27): "Only when the act arrives". |
 | B7 | ETH-16, PIP-17 | The OpenRouter account's privacy setting for free models: whether requests may go to providers that train on what they are sent. The engine keeps no article text, but it sends the writer the text of up to three public articles (F-05). | Open |
-| B8 | ARC-19 | A SHOULD. Staging shares production's one OpenRouter key; a key of its own needs a second account. Nothing is wrong with sharing it while both ceilings fit the account's allowance. | Open |
+| B8 | ARC-19 | A SHOULD. Staging shares production's one OpenRouter key; a key of its own needs a second account. Nothing is wrong with sharing it while both ceilings fit the account's allowance. | **Settled 24 Dec** (U-27): "Keep sharing". |
 
 Already with the owner before this audit: "certain" as "some"; the test set for local acts; production's merge
 judge; production's models.
@@ -86,7 +99,7 @@ EC-01 ("also carried by N outlets": the Sources panel, Phase 4), EC-05 (a notice
 | G-04 | all | MUST | Every change the system makes to a published tag, odds figure or status is recorded with a time, a reason and the evidence, and the history is visible to the reader. Nothing is edited silently. | **Partly** | Every changed tag writes a tag_event and what a re-write replaces is kept. Showing that history to the reader is the Tag history panel (Phase 4). | `StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups`<br>`StoriesTest.aStoryWrittenBeforeTheActIsRewrittenFromTheReportsOfTheAct` |
 | G-05 | all | MUST | Model IDs, weights, thresholds, schedules and caps live in configuration (Appendix B.3), not scattered through code. | **Done** | Models, thresholds, caps and each job's time limit are configuration. | `ConfigTest.theDefaultsAreAppendixB3`<br>`ConfigTest.theOwnersFreeAnswerIsWhatARunUses`<br>`ConfigTest.theOwnersFileGivesEveryJobItsLimit` |
 | G-06 | all | MUST | Generated text follows the plain-news voice rules in Chapter 17, including the magazine and broadcast formats. | **Done** | The voice rules of Chapter 17 are checks every draft has to pass. | `VoiceTest.theHouseVoiceRefusesJudgmentAndForecastWordsOutsideQuotes`<br>`StoriesTest.lengthsAndTheCrawlLabelAreChecked` |
-| G-07 | all | MUST | Third-party terms are checked at integration time. Chapter 15 reflects what was verified in November 2026, and terms change. | **Partly** | GDELT's and OpenRouter's terms were read on 24 Dec and are on record (F-05). The Guardian's terms page refuses automated readers, so reading it is the owner's (B2). | none |
+| G-07 | all | MUST | Third-party terms are checked at integration time. Chapter 15 reflects what was verified in November 2026, and terms change. | **Done** | GDELT's and OpenRouter's terms were read on 24 Dec and are on record (F-05). The Guardian's own API is not used (U-27). | none |
 | G-08 | all | SHOULD | Use the official Anthropic SDK on the backend and the current API documentation for headers, versions and parameters. | **Deviation** | F-01, DEV-05: the provider is OpenRouter's free models, so the Anthropic SDK is not used. | none |
 | G-09 | all | SHOULD | Ship each phase behind a feature flag so the owner can turn the feature off without a release. | **Done** | Each phase has a flag, off unless the profile turns it on. | `HealthTest.everyPhaseIsOffAndListedInBuildOrder`<br>`ConfigTest.aPhaseTheConfigurationDoesNotMentionIsOff`<br>`ConfigTest.aMisspeltFlagIsRefusedRatherThanLeftOff` |
 | G-10 | all | MUST | Personal profile data for the "for you" lens stays on the device (Chapter 8.6). | **Done** | Nothing about the reader leaves the phone. The "for you" lens itself is Phase 9. | none |
@@ -107,7 +120,7 @@ EC-01 ("also carried by N outlets": the Sources panel, Phase 4), EC-05 (a notice
 | ARC-13 | 1 | MUST | Every job run records counts, timings, failures and cost. | **Done** |  | `JobsTest.aRunIsRecordedWithItsCountsTimesAndRun`<br>`JobsTest.aJobThatThrowsIsRecordedAsFailedAndTheNextJobStillRuns` |
 | ARC-17 | 1 | MUST | All timestamps stored in UTC. | **Done** | Every stored time is UTC. | `RunTest.everyPayloadOfARunCarriesTheRunsOneTime` |
 | ARC-18 | 1 | MUST | Database migrations are versioned and reversible. | **Done** |  | `StoreTest.everyStepDownRestoresTheSchemaBeforeIt`<br>`StoreTest.allTheWayDownLeavesNothingAndTheWayBackUpWorks` |
-| ARC-19 | 1 | SHOULD | Staging mirrors production with its own keys and budget limits. | **Partly** | SHOULD. Staging has its own profile, release, state and request ceiling. It shares the one OpenRouter key; a key of its own needs a second account, which only the owner can open (B8). | `ModelClientTest.theTwoCeilingsTogetherFitTheAccountsAllowance` |
+| ARC-19 | 1 | SHOULD | Staging mirrors production with its own keys and budget limits. | **Deviation** | U-27: a SHOULD, and by the owner's word staging keeps the shared OpenRouter key. It has its own profile, release, state and request ceiling. | `ModelClientTest.theTwoCeilingsTogetherFitTheAccountsAllowance` |
 | ARC-20 | 1 | MUST | Daily restorable database backups, restore tested once per phase. | **Done** | A dated copy is saved each day and fourteen are kept. Phase 2's restore drill was made on 24 Dec: that day's copy, opened by the engine, was sound, needed no migration and gave the payloads (the log). No drill was recorded for Phase 1. | `StateTest.theDaysFirstSaveTakesASnapshotAndAFortnightIsKept`<br>`StateTest.withTheFileGoneTheNewestSnapshotIsRead`<br>`StateTest.aSavedStateFileIsRestoredWhole` |
 
 ### Data (Chapter 13)
@@ -131,7 +144,7 @@ EC-01 ("also carried by N outlets": the Sources panel, Phase 4), EC-05 (a notice
 | PIP-04 | 1 | MUST | URL canonicalization per 9.3 step 1 | **Done** |  | `NormalizeTest.theHostIsLoweredAndWwwDropped`<br>`NormalizeTest.trackingParametersGoAndTheRestAreSorted`<br>`NormalizeTest.ampAndMobileVariantsMeetTheirOriginal` |
 | PIP-05 | 1 | MUST | SimHash copy detection; copies count as one source | **Done** |  | `NormalizeTest.theSameTextIsACopyWhateverItsCaseAndPunctuation`<br>`ClusterTest.aCopyJoinsWhateverItsVectorSays` |
 | PIP-06 | 1 | MUST | Event clustering: similarity, window, shared-entity rules; model tie-break in gray band | **Done** | With the merge judge added by DEV-15. | `ClusterTest.theSameEventNeedsTheThresholdAndASharedEntity`<br>`ClusterTest.theGrayBandNeedsTwoSharedEntities`<br>`ClusterTest.articlesMoreThan72HoursApartAreNotTheSameEvent`<br>`ClusterMergeTest.nothingMergesWithoutAnAnswerAndADifferentIsFinal` |
-| PIP-07 | 1 | MUST | Developing stories attach within 7 days and re-write on material change | **Partly** | Attaching within seven days is done, and a story is re-written when the act arrives (DEV-19). The wider re-write on any "material change" waits on the owner (B6). | `ClusterTest.aClusterTakesArticlesOnlyWithinSevenDaysOfItsFirst`<br>`StoryAttachTest.aClusterAtSimilarityWithASharedNameJoinsWithoutAskingAModel`<br>`StoriesTest.aStoryWrittenBeforeTheActIsRewrittenFromTheReportsOfTheAct` |
+| PIP-07 | 1 | MUST | Developing stories attach within 7 days and re-write on material change | **Deviation** | U-27, DEV-19: attaching within seven days is as written. "Re-write on material change" is, by the owner's word, the re-write when the act arrives; no wider trigger is built. | `ClusterTest.aClusterTakesArticlesOnlyWithinSevenDaysOfItsFirst`<br>`StoryAttachTest.aClusterAtSimilarityWithASharedNameJoinsWithoutAskingAModel`<br>`StoriesTest.aStoryWrittenBeforeTheActIsRewrittenFromTheReportsOfTheAct` |
 | PIP-08 | 1 | MUST | Independence defined per 9.3 step 5 | **Done** |  | `ClusterTest.independenceCountsOutletsWiresAndCopiesOnce`<br>`CorroborationTest.onlyIndependentReportingCounts` |
 | PIP-10 | 2 | MUST | Gate runs on every new cluster with the 9.5 rubric | **Deviation** | U-10, U-11 (DEV-13, DEV-14): the gate judges by the owner's definition, on every cluster while it is in the ticker's window. | `GateTest.aClusterIsGatedOnceSettledAndWhileInTheTickersWindow`<br>`GateTest.requestsPerRunAreCappedNewestFirst` |
 | PIP-11 | 2 | MUST | Gate pass rate charted; alert outside 5-20% for 3 consecutive days | **Partly** | Each run says whether the day's pass rate is in the band. The chart in the console and the alert after three days outside it are missing (A3). The band itself, 5 to 20%, does not fit the owner's gate and is the owner's to set (B5). | `GateTest.thePassRateIsJudgedAgainstTheBand`<br>`GateTest.theRunsGateLineSaysHowManyPassedAndWhetherTheRateIsInTheBand` |
@@ -150,7 +163,7 @@ EC-01 ("also carried by N outlets": the Sources panel, Phase 4), EC-05 (a notice
 | PIP-33 | 2 | MUST | One retry with failures listed; second failure HOLDs the story | **Done** | With DEV-19 for faults of form. | `StoriesTest.aDraftRefusedTwiceIsHeldWithItsReasonsAndNoStory`<br>`StoryRefusalTest.aHoldNamesEveryFaultOfTheDraftAndTheRetryReadsThemAll` |
 | PIP-34 | 2 | MUST | Held stories shown in owner console with failure reasons, sources and draft | **Partly** | The console lists each held story with its reasons. Its sources and its draft are not shown (A10). | `StoryPayloadTest.thePipelineSummaryIsTheConsolesView` |
 | PIP-35 | 2 | MUST | Publishing computes ticker base score and enqueues linking | **Partly** | The base score is computed at publishing. "Enqueues linking" is the evidence job of Phase 6. | `StoryPayloadTest.theBaseScoreAndItsRecencyFollowChapterThree` |
-| PIP-38 | 2 | MUST | Urgent path processes likely TECTONIC stories synchronously | **Open** | There is no urgent path and no record of leaving it out (A4). | none |
+| PIP-38 | 2 | MUST | Urgent path processes likely TECTONIC stories synchronously | **Deviation** | DEV-33: runs are hourly (DEV-03), so nothing is synchronous. A cluster the gate passes with HIGH confidence as looking TECTONIC, with a Tier 1 or primary report of the act, is written first in its run, before the re-writes and before every other cluster. | `StoryQueueTest.aLikelyTectonicClusterWithAStrongSourceIsWrittenFirst`<br>`StoryQueueTest.onlyAHighConfidenceTectonicPassWithAStrongReportOfTheActIsUrgent`<br>`StoryRewriteTest.anUrgentClusterIsWrittenBeforeAReWriteIsTried`<br>`StoryRewriteTest.anUrgentClusterNoModelAnswersEndsTheRunsWriting` |
 | PIP-39 | 2 | MUST | Budget alert and stop thresholds with 9.11 degradation order | **Deviation** | O-11: alert and stop are both US$0. See EC-26. | `BudgetTest.aFreeBudgetAllowsFreeCallsAndRefusesAnyCost`<br>`BudgetTest.aPaidBudgetAlertsThenStops` |
 | PIP-40 | 1 | MUST | Every pipeline stage records counts, timings, failures and cost per run | **Done** |  | `JobsTest.aRunIsRecordedWithItsCountsTimesAndRun` |
 
@@ -205,16 +218,16 @@ EC-01 ("also carried by N outlets": the Sources panel, Phase 4), EC-05 (a notice
 | ID | Phase | Level | Requirement | Status | Note | Held by |
 |---|---|---|---|---|---|---|
 | SRC-01 | 1 | MUST | GDELT DOC 2.0 is the default discovery source, queried politely. | **Deviation** | DEV-07: GDELT's 15-minute GKG files, not the DOC 2.0 API. | `IngestTest.thePacerKeepsTheGapBetweenRequests` |
-| SRC-02 | 1 | MUST | Guardian text used only under the terms of the key held. | **Owner** | The Guardian reader is built and switched off: its terms page refuses automated readers, so they are unread (F-05). Reading them and deciding is the owner's (B2). | `IngestTest.theGuardianIsSkippedWhileSwitchedOffOrWithoutAKey`<br>`IngestTest.theGuardiansArticlesAreReadAndItsOpinionMarked` |
+| SRC-02 | 1 | MUST | Guardian text used only under the terms of the key held. | **Deviation** | U-27: by the owner's word the Guardian's own API stays unused; its terms page refuses automated readers (F-05). Its reader is built and switched off, and Guardian articles arrive as headlines and links through GDELT. | `IngestTest.theGuardianIsSkippedWhileSwitchedOffOrWithoutAKey`<br>`IngestTest.theGuardiansArticlesAreReadAndItsOpinionMarked` |
 | SRC-03 | 1 | MUST | NewsAPI.org free plan never used outside development. | **Done** | NewsAPI.org is not used anywhere. | none |
-| SRC-11 | 1 | MUST | Every source's terms re-verified at integration and recorded in DECISIONS.md. | **Partly** | GDELT's and OpenRouter's terms were read on 24 Dec and recorded (F-05); the credit GDELT asks for is in the clusters payload and the News tab. The Guardian's are unread (B2). | `ClusterPayloadTest.aDayOfClustersIsListedTheLargestFirst` |
+| SRC-11 | 1 | MUST | Every source's terms re-verified at integration and recorded in DECISIONS.md. | **Done** | GDELT's and OpenRouter's terms were read on 24 Dec and recorded (F-05); the credit GDELT asks for is in the clusters payload and the News tab. The Guardian's own API is not used (U-27). | `ClusterPayloadTest.aDayOfClustersIsListedTheLargestFirst` |
 
 ### Handle with care (Chapter 18)
 
 | ID | Phase | Level | Requirement | Status | Note | Held by |
 |---|---|---|---|---|---|---|
 | ETH-07 | 2 | MUST | Generated text characterizes no political side. | **Done** | A house rule in every prompt. No automated check; the owner's monthly voice review (CPY-11) is Phase 11. | `StoryPromptTest.theShippedStoryPromptsKeepTheirText` |
-| ETH-08 | 1 | MUST | Source tiers never depend on outlet politics; owner reviews list for balance. | **Owner** | Tiers follow reach and editorial standards, never politics. The owner's review of the list for balance has not been asked for yet (B3). | `NormalizeTest.theLongestMatchingEntryDecidesTheTier` |
+| ETH-08 | 1 | MUST | Source tiers never depend on outlet politics; owner reviews list for balance. | **Done** | Tiers follow reach and editorial standards, never politics. The owner reviewed the list for balance on 24 Dec and approved it as it stands (U-27). | `NormalizeTest.theLongestMatchingEntryDecidesTheTier` |
 | ETH-09 | 2 | MUST | Media of uncertain origin held unless verified by Tier 1 or primary source. | **Open** | Nothing holds a story whose central evidence is an image, audio or video of uncertain origin (A5). | none |
 | ETH-15 | 2 | MUST | At most one quote per story, under 15 words, attributed. | **Done** |  | `StoriesTest.aQuoteMustBeWordForWordInItsSource`<br>`StoriesTest.lengthsAndTheCrawlLabelAreChecked` |
 | ETH-16 | 2 | MUST | Article text is deleted within 72 hours. | **Done** | Stricter than asked: the engine never stores article text, only its word count and hash. What a model's provider keeps of the text it is sent depends on the account's setting, which is the owner's (B7). | `FetchTest.anArticleIsReadFromItsMainTextAndItsTextIsNeverKeptBeyondTheResult`<br>`FetchTest.onlyTheOutcomeWordsAndHashOfAFetchAreKept` |
@@ -232,7 +245,7 @@ EC-01 ("also carried by N outlets": the Sources panel, Phase 4), EC-05 (a notice
 | EC-07 | 2 | EDGE | Malformed model output: one retry with errors, then the task's fallback. | **Done** |  | `ModelClientTest.aRefusedAnswerIsAskedForOnceMoreWithTheReasons`<br>`ModelClientTest.aSecondRefusalIsAFailureNotAThirdRequest` |
 | EC-08 | 2 | EDGE | Summary number not in sources: retry, then HOLD for owner. | **Done** |  | `StoriesTest.aDraftRefusedTwiceIsHeldWithItsReasonsAndNoStory` |
 | EC-09 | 2 | EDGE | Paywalled text: use title and lead; flag limited text; no figures beyond lead. | **Done** |  | `StoriesTest.titlesOnlyNeedNoFigures` |
-| EC-10 | 2 | EDGE | TECTONIC at 03:00: urgent path synchronous; notifications respect quiet hours. | **Open** | There is no urgent path and no record of leaving it out (A4). | none |
+| EC-10 | 2 | EDGE | TECTONIC at 03:00: urgent path synchronous; notifications respect quiet hours. | **Deviation** | DEV-33: see PIP-38. Notices that respect quiet hours belong to Phase 11. | `StoryQueueTest.aLikelyTectonicClusterWithAStrongSourceIsWrittenFirst`<br>`StoryRewriteTest.anUrgentClusterIsWrittenBeforeAReWriteIsTried` |
 | EC-26 | 2 | EDGE | Daily budget stop reached: degrade in §9.11 order; owner alerted. | **Deviation** | O-11: the stop is US$0, so any cost stops model work and the day's request ceiling reads DEGRADED. §9.11's order names jobs of later phases. | `BudgetTest.onAFreeBudgetAnyRecordedCostStopsSpending`<br>`ModelClientTest.theDaysCeilingIsKept`<br>`RunTest.aRunInWhichNoModelAnswersSaysSoAndReadsDegraded` |
 | EC-29 | 2 | EDGE | Non-English first report: use GDELT translation; English summary crediting original outlet. | **Owner** | O-04 puts "sources in any language GDELT translates" in Phase 2. Only GDELT's English file is read (B4). | `IngestTest.theFileListNamesTheNewestEnglishFile` |
 

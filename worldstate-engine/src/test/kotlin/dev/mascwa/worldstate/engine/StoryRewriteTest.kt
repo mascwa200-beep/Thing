@@ -143,6 +143,63 @@ class StoryRewriteTest : StoryFixtures() {
         }
     }
 
+    // §9.11's urgent path (PIP-38, EC-10; DEV-33): an urgent cluster is written before a re-write is tried. The model
+    // answers once and then no more, so whichever is asked first is the one that gets done.
+    @Test
+    fun anUrgentClusterIsWrittenBeforeAReWriteIsTried() {
+        migratedStore().use { store ->
+            val story = store.storyWithAnActAttached()
+            assertEquals(1, StoryRewrite.due(store, config, now).size)
+            store.passed("c9", "TIER_1", "TIER_2")
+            store.execute("UPDATE gate_verdict SET tectonic = 1 WHERE cluster_id = 'c9'")
+            var answers = 0
+            val net = FakeTransport { call ->
+                when {
+                    call.url.endsWith("/robots.txt") -> HttpAnswer(404)
+                    call.url == ModelClient.CHAT_URL -> if (answers++ == 0) completion(draft()) else json(503, "{\"error\":{\"message\":\"no instances\"}}")
+                    call.url.contains("wire.example") -> page(text)
+                    else -> HttpAnswer(404)
+                }
+            }
+            val r = run(store, net)
+            assertEquals("${r.counts}", 1L, store.long("SELECT COUNT(*) FROM story WHERE cluster_id = 'c9'"))
+            assertEquals("the re-write was not reached", 0L, store.long("SELECT COUNT(*) FROM story_revision WHERE story_id = ?", story))
+            assertEquals(1, StoryRewrite.due(store, config, now).size)
+        }
+    }
+
+    // And when no model answers the urgent cluster, the run's writing ends there, as it does for any cluster: the
+    // re-write and the next cluster are not asked about, so the run sends what the urgent cluster alone would have.
+    @Test
+    fun anUrgentClusterNoModelAnswersEndsTheRunsWriting() {
+        fun silent() = FakeTransport { call ->
+            when {
+                call.url.endsWith("/robots.txt") -> HttpAnswer(404)
+                call.url == ModelClient.CHAT_URL -> json(503, "{\"error\":{\"message\":\"no instances\"}}")
+                call.url.contains("wire.example") -> page(text)
+                else -> HttpAnswer(404)
+            }
+        }
+        fun Store.urgentCluster(id: String) {
+            passed(id, "TIER_1", "TIER_2")
+            execute("UPDATE gate_verdict SET tectonic = 1 WHERE cluster_id = ?", id)
+        }
+        val alone = migratedStore().use { store ->
+            store.urgentCluster("c9")
+            silent().also { run(store, it) }.let(::asked)
+        }
+        assertTrue("the urgent cluster was asked about: $alone", alone > 0)
+        migratedStore().use { store ->
+            store.storyWithAnActAttached()
+            store.urgentCluster("c9")
+            store.passed("c8", "TIER_1", "TIER_2")
+            val net = silent()
+            val r = run(store, net)
+            assertEquals("${r.counts}", alone, asked(net))
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story WHERE cluster_id IN ('c8', 'c9')"))
+        }
+    }
+
     // Rule 6: nothing asks the model about the same item at every run without bound. A re-write the checks refuse
     // is tried three times "and once more whenever further reports have arrived": a story whose cluster gains one
     // report a run is then asked about at every run.

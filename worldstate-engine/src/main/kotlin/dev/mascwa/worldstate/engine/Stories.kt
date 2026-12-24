@@ -100,6 +100,77 @@ class StoryJob(
         if (rewrites.isNotEmpty()) counts["rewrites_due"] = rewrites.size.toLong()
         var stopped = false
 
+        // U-14: a run's number (`pipeline.stories_per_run`: eight since U-19, five before) are the clusters given
+        // to the writer. One that is attached to a story, or held as a single source, costs little and uses none
+        // of them. Taking five clusters of any outcome left the queue growing while most of the five never
+        // reached the writer (26 of the first 34 under gate v3). The loop ends before it asks anything about one
+        // more, so no request is spent on a cluster that cannot be written in this run.
+        val perRun = perRun(config)
+        var toWriter = 0
+
+        /** Gives [clusters] to the writer in their order, until the run's number, the job's time or a silent model ends the writing. */
+        fun writeFrom(clusters: List<String>) {
+            for (cluster in clusters) {
+                if (stopped || context.expired() || toWriter >= perRun) break
+                // §9.3 step 4 (DEV-11): the same event as a story already written joins that story, unwritten.
+                val decision = StoryAttach.decide(store, config, cluster, now, extractor, client)
+                if (decision is StoryAttach.Decision.Attach) {
+                    StoryAttach.attach(store, cluster, decision.storyId, now)
+                    counts.merge("attached", 1L) { a, b -> a + b }
+                    continue
+                }
+                // U-11, U-13: where the gate has called some of the cluster's articles reports of a lead-up, the story
+                // is built from the others, which report the act.
+                val act = actOnly(store, cluster)
+                val members = members(store, cluster, act)
+                // What a hold records, and what [waiting] compares when it asks whether a held cluster has grown: the
+                // whole cluster. After a "not yet", `members` is only the act's reports, and a hold that recorded their
+                // number would find the cluster "grown" at once and take it up again every run.
+                val size = store.long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ?", cluster).toInt()
+                val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
+                if (corroboration == Corroboration.HOLD) {
+                    holdSingleSource(store, cluster, now)
+                    counts.merge("corroboration_holds", 1L, { a, b -> a + b })
+                    continue
+                }
+                // U-10: under the owner's definition the gate's kind travels with the cluster and can fix its role.
+                val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
+                toWriter++
+                val written = write(context, client, fetch, extractor, prompt, Fetcher.choose(store, cluster, MAX_ARTICLES, act), gateKind, notStory = null, now = now)
+                when (val answer = written.answer) {
+                    is Answer.Ok -> {
+                        val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
+                        save(store, config, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited, answer.model, now, prompt.name)
+                        counts.merge("written", 1L, { a, b -> a + b })
+                        if (corroboration == Corroboration.UNCONFIRMED) counts.merge("unconfirmed", 1L, { a, b -> a + b })
+                    }
+                    is Answer.Failed -> {
+                        // Nothing was wrong with the draft: no request could be sent, or no model answered. The
+                        // cluster waits for the next run, and so does every other, rather than spend requests.
+                        if (waitsForTheNextRun(answer)) {
+                            context.log("story: $cluster waits for the next run: ${answer.reason}")
+                            stopped = true
+                            break
+                        }
+                        // A draft the model could not finish is no fault of the cluster's: like a fault of form it is
+                        // tried again at the next runs and not held until the cluster grows (DEV-19).
+                        hold(store, cluster, size, "HOLD", answer.reason, null, now, formOnly = written.formOnly || answer.reason.startsWith(ModelClient.CUT_OFF))
+                        counts.merge("held", 1L, { a, b -> a + b })
+                    }
+                }
+        
+            }
+        }
+
+        // §9.11's urgent path, as far as an hourly run has one (PIP-38, EC-10; DEV-33): a cluster that looks TECTONIC
+        // on the gate's HIGH confidence and a strong source's report is written before anything else is asked, the
+        // re-writes included. A model that gives it no answer ends the run's writing, as for any cluster.
+        val urgent = urgent(store, waiting)
+        if (urgent.isNotEmpty()) {
+            counts["urgent"] = urgent.size.toLong()
+            writeFrom(urgent)
+        }
+
         // §9.3 step 4 (U-13): a story written before the act is re-written from the reports of the act, with the
         // writer and the checks of a new story. First, because a headline that says an act is still to come is
         // wrong on the ticker now.
@@ -156,61 +227,7 @@ class StoryJob(
             }
         }
 
-        // U-14: a run's number (`pipeline.stories_per_run`: eight since U-19, five before) are the clusters given
-        // to the writer. One that is attached to a story, or held as a single source, costs little and uses none
-        // of them. Taking five clusters of any outcome left the queue growing while most of the five never
-        // reached the writer (26 of the first 34 under gate v3). The loop ends before it asks anything about one
-        // more, so no request is spent on a cluster that cannot be written in this run.
-        val perRun = perRun(config)
-        var toWriter = 0
-        for (cluster in waiting) {
-            if (stopped || context.expired() || toWriter >= perRun) break
-            // §9.3 step 4 (DEV-11): the same event as a story already written joins that story, unwritten.
-            val decision = StoryAttach.decide(store, config, cluster, now, extractor, client)
-            if (decision is StoryAttach.Decision.Attach) {
-                StoryAttach.attach(store, cluster, decision.storyId, now)
-                counts.merge("attached", 1L) { a, b -> a + b }
-                continue
-            }
-            // U-11, U-13: where the gate has called some of the cluster's articles reports of a lead-up, the story
-            // is built from the others, which report the act.
-            val act = actOnly(store, cluster)
-            val members = members(store, cluster, act)
-            // What a hold records, and what [waiting] compares when it asks whether a held cluster has grown: the
-            // whole cluster. After a "not yet", `members` is only the act's reports, and a hold that recorded their
-            // number would find the cluster "grown" at once and take it up again every run.
-            val size = store.long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ?", cluster).toInt()
-            val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
-            if (corroboration == Corroboration.HOLD) {
-                holdSingleSource(store, cluster, now)
-                counts.merge("corroboration_holds", 1L, { a, b -> a + b })
-                continue
-            }
-            // U-10: under the owner's definition the gate's kind travels with the cluster and can fix its role.
-            val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
-            toWriter++
-            val written = write(context, client, fetch, extractor, prompt, Fetcher.choose(store, cluster, MAX_ARTICLES, act), gateKind, notStory = null, now = now)
-            when (val answer = written.answer) {
-                is Answer.Ok -> {
-                    val big = Corroborate.carriesBigClaims(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
-                    save(store, config, cluster, members, answer.value, corroboration == Corroboration.UNCONFIRMED, big, written.limited, answer.model, now, prompt.name)
-                    counts.merge("written", 1L, { a, b -> a + b })
-                    if (corroboration == Corroboration.UNCONFIRMED) counts.merge("unconfirmed", 1L, { a, b -> a + b })
-                }
-                is Answer.Failed -> {
-                    // Nothing was wrong with the draft: no request could be sent, or no model answered. The
-                    // cluster waits for the next run, and so does every other, rather than spend requests.
-                    if (waitsForTheNextRun(answer)) {
-                        context.log("story: $cluster waits for the next run: ${answer.reason}")
-                        break
-                    }
-                    // A draft the model could not finish is no fault of the cluster's: like a fault of form it is
-                    // tried again at the next runs and not held until the cluster grows (DEV-19).
-                    hold(store, cluster, size, "HOLD", answer.reason, null, now, formOnly = written.formOnly || answer.reason.startsWith(ModelClient.CUT_OFF))
-                    counts.merge("held", 1L, { a, b -> a + b })
-                }
-            }
-        }
+        writeFrom(waiting - urgent.toSet())
         // U-14: and what the slow work did not reach is settled where that costs no request. A cluster joins a
         // story at similarity, and one with no story to join that rests on a single Tier 3 source is held (§9.4).
         // After the slow work, not before it: such a cluster can still join a story written in this run, and a
@@ -635,6 +652,30 @@ class StoryJob(
                 val formAgain = r.getInt("open_form") > 0 && r.getInt("form_holds") <= FORM_RETRIES
                 if (heldAt == null || r.getInt("members") > heldAt || formAgain) r.getString("id") else null
             }.filterNotNull()
+        }
+
+        /**
+         * §9.11's urgent path, as far as an hourly run has one (PIP-38, EC-10; DEV-33): of [clusters], which wait for
+         * the writer, those the deployed gate passed with HIGH confidence as looking TECTONIC that hold a report of
+         * the act from a Tier 1 outlet or a primary source, in the order given.
+         *
+         * The specification processes such a cluster synchronously and batches the rest. Here a run is hourly
+         * (DEV-03) and nothing in it is synchronous, so what is left of the rule is its order: these are written
+         * first, before the re-writes and before every other cluster, however old their newest article. Until
+         * 2026-12-24 they waited their turn. Production had passed 23 such clusters by then; eleven became stories
+         * of their own, and one of the eleven waited 477 minutes for the writer.
+         */
+        fun urgent(store: Store, clusters: List<String>): List<String> = clusters.filter { cluster ->
+            store.long(
+                """
+                SELECT COUNT(*) FROM gate_verdict g
+                WHERE g.id = (SELECT x.id FROM gate_verdict x WHERE x.cluster_id = ? ORDER BY x.at DESC, x.id DESC LIMIT 1)
+                  AND g.passed = 1 AND g.confidence = 'HIGH' AND g.tectonic = 1
+                  AND EXISTS (SELECT 1 FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
+                              WHERE m.cluster_id = g.cluster_id AND a.is_opinion = 0 AND a.tier IN ('TIER_1', 'PRIMARY') AND $NOT_A_LEAD_UP)
+                """,
+                cluster,
+            ) > 0
         }
 
         /** SQL: the member `m` is not recorded as a report of a lead-up (`lead_up_report`, V12). */

@@ -46,6 +46,7 @@ def render():
         body.append('')
     assert sum(1 for r in rows if r['id'].split('-')[0] in NAMES) == len(rows)
     still = sum(1 for it in index['engineer'] if it['state'] == 'Open')
+    order = '\n'.join(['| Step | What | State |', '|---|---|---|'] + [f"| {o['step']} | {o['what']} | {o['state']} |" for o in index['order']])
     return f'''# Phases 0 to 2 against the specification
 
 Audit of 24 December 2026, kept current as its items close. This file is written from the requirements index of
@@ -84,6 +85,13 @@ otherwise.
   - *The spot-check.* 18 Dec: 800 numbers in 102 stories, none missing where every page could be read. 24 Dec:
     105 numbers in the ten newest stories, all found.
   - *Daily cost.* US$0.
+
+## The order of what is left (U-26)
+
+The owner approved the two blind labelers "only if everything is done from the phases, in the process and step by
+step that needs to be done first before moving on". So what is left is taken in this order, one step at a time.
+
+{order}
 
 ## Unfinished, and the engineer's to finish ({still} of {len(index['engineer'])} still open)
 

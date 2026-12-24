@@ -36,8 +36,7 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
 - **The owner verifies on the Pixel.** CI compiles, but it cannot draw, sense, ring, scan or install.
   End every arc with a short owner-verify checklist.
 - **PR #482** (Wave 4, LCARS as the phone app) stays **open**. The owner declined its merge; do not retry.
-- **The repository is PUBLIC** (`visibility: public`). The owner decided to keep it
-  public. Therefore:
+- **The repository is PUBLIC.** The owner decided to keep it public. Therefore:
   - Never commit personal details: home, routines, contacts, calendar text, device keys or the
     owner's email.
   - Crash reports never carry chat or tool text (`data/diagnostics/ReportRedaction.kt`).
@@ -409,6 +408,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **A number and a name are read however they are written.** "838MW" is 838, "$920m" is 920 million and "four
     hundred seventy" is 470, in the sources and in a draft; "G20" is a name. A hyphen between words is read as a
     space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too, and a place by any of its names (`ofHeadline`, `places.txt`); the clusterer does not yet. At 0.82 with no shared name the judge is asked (DEV-27).
+  - **An urgent cluster is written first, before the re-writes (§9.11, DEV-33):** a HIGH pass that looks
+    TECTONIC, with a Tier 1 or primary report of the act.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only); `workflow_dispatch` on that ref makes a staging run without a push.
@@ -422,7 +423,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - A change to that file may carry `[skip ci]`; without the skip, android-build builds `main`.
     - This session's proxy refuses the environments API.
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
-- **Status.** Phases 0 and 1 are done (Phase 1 on 2026-12-15; production's `ingestion` flag is on). The Guardian stays off until its terms are read.
+- **Status.** Phases 0 and 1 are done (Phase 1 on 2026-12-15; production's `ingestion` flag is on). The Guardian's API stays off (U-27).
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped.
   - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
@@ -472,8 +473,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change
       a row in the tests' index (`RequirementsTest`), then run `tools/worldstate/render_audit.py`.
       **U-26: in its row's order (DECISIONS.md), step by step; the two approved labelers run last.**
-      The stories' spot-check is
-      `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
+      Spot-check: `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
 ## Open items
 
@@ -526,7 +526,6 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   not-yet story rule. Detail in `docs/history/2026-12-16-world-state-u11.md`.
 - **2026-12-15** — World State Phase 1 done; production's hourly run is a chain (U-09). Detail in
   `docs/history/2026-12-15-world-state-phase-1.md`.
-- **2026-11-30** — World State Phase 0: `docs/history/2026-11-30-world-state-phase-0.md`.
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
 - **Merged to `main` before that** (all in the archive): keyboard K1–K5 (#481); the Android takeover
   (#479, #480); the console as Home and lock screen (#477, #478); the widget calendar (#476); the star map

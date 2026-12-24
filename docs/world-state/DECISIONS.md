@@ -1901,6 +1901,34 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   an export of the commit (`29e786a`).
 - **To undo:** revert the commit. It has no schema step and no setting.
 
+### DEV-33 · 2026-12-24 · §9.11, PIP-38, EC-10 (the urgent path inside an hourly run)
+- **What the specification asks.** "A cluster the gate passes with high confidence, from a Tier 1 or primary
+  source, that looks TECTONIC is processed synchronously. Everything else is batched."
+- **Why it cannot be built as written.** Runs are hourly (DEV-03): no worker exists that could take a cluster
+  up the moment it passes. Nothing is batched in the specification's sense either (DEV-04): a passed cluster is
+  written in the run that passed it, when the writer has room. Until this entry no record said that the urgent
+  path had been left out; the audit of Phases 0 to 2 found it (A4).
+- **What is built: the rule's order.** A cluster waiting for the writer is urgent when its latest verdict is a
+  pass of the deployed gate with HIGH confidence and `looks_tectonic`, and it holds a report of the act from a
+  Tier 1 outlet or a primary source: not an opinion piece, and not a report the gate read as a lead-up
+  (`StoryJob.urgent`). Urgent clusters are given to the writer first, before the re-writes and before every other
+  cluster, however old their newest article. They count toward the run's number of clusters and the job's
+  minutes like any other, and a model that does not answer one ends the run's writing, as for any cluster.
+- **What it changes in an earlier choice.** U-14's plan said "Re-writes still go first, two a run." They still go
+  before every cluster that is not urgent.
+- **Measured before it was built** (production's state after its run of 08:43 UTC on 24 Dec). Of the 401
+  clusters whose latest verdict is a pass of `prompt.gate.v4`, 23 are urgent by this rule; the shipped function
+  and a count by hand agree. Eleven became stories of their own: from the gate's pass to the story took 16
+  minutes at the median and 477 at the most. Nine joined a story and three have none. The gate marks 147 of its
+  471 passes (31%) as looking TECTONIC, so the rule's other two conditions carry the weight.
+- **What is not built.** EC-10's notices at quiet hours belong to Phase 11. The gate still reads a cluster only
+  once it has settled: the specification's urgent path begins after the gate.
+- **Held by** `StoryQueueTest.aLikelyTectonicClusterWithAStrongSourceIsWrittenFirst`,
+  `StoryQueueTest.onlyAHighConfidenceTectonicPassWithAStrongReportOfTheActIsUrgent`,
+  `StoryRewriteTest.anUrgentClusterIsWrittenBeforeAReWriteIsTried` and
+  `StoryRewriteTest.anUrgentClusterNoModelAnswersEndsTheRunsWriting`. Eight rule breaks were seen to fail.
+- **Reversible.** Nothing is stored. Without the call the queue has its old order.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -2045,3 +2073,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-24 | **The writer trial's first candidate, and both of the owner's models down (read at 09:00 UTC).** **Staging's run of 07:59 to 08:44 UTC** (`3dd34f8`, every job OK): `z-ai/glm-5.3:free` answered 429 ("temporarily rate-limited upstream") on all seven of its requests, three for stories and four for the attach judge, as it had through a whole run on 16 Dec. The fast model wrote the run's one story. From about 08:39 the fast model gave no answer either (no response within the minute): two story requests, four attach questions and two golden requests. 22 merges under `prompt.merge.v4`: 20 one event, 2 doubtful (a Christmas Eve storm forecast for Philadelphia with forecasts for Long Island and the Berkshires; a storm across the United States with a forecast for Ontario), none wrong. Under the fourth prompt so far: 84 merges, 79 one event, 5 doubtful, none wrong. `merge-live-v4` stayed at 96 of 176, its requests unanswered. **Production:** the run of 07:08 to 07:46 UTC was whole and wrote three stories. The run of 08:43 lasted five minutes: Nemotron Ultra answered 404 twice and Nemotron 3.5 Super VL gave no answer four times, so it gated nothing and wrote nothing. Both of the owner's models are NVIDIA's, and each stands behind the other, which is no help when their provider stops. **OpenRouter's public listing at 09:00 UTC** (which needs no key): Super VL at status -5 with 60% uptime over the half hour, Ultra at -5 with 0%; `particle-ai/particle-1:free` and `recursive/flint-v1.1:free` at 0 with 100%, both with JSON output and reasoning effort; GLM-5.3 at 0 with 100%, though it refuses this account; INTELLECT-4 at -2 with 79%. **The trial now (DEV-16):** staging asks Particle-1 first for stories, and Flint 1.1 stands last in every chain in Ultra's place: two models of two other providers (`staging.json`). `ConfigTest.stagingTriesAWriterAndProductionKeepsTheOwnersModels` pins both profiles again (472 tests; three rule breaks seen to fail). Production keeps `owner.json` until the owner's word, and does no model work while NVIDIA's two are down. |
 | 2026-12-24 | **U-26: the two labelers are approved, and go last** (the owner, about 09:15 UTC). The order of what Phases 0 to 2 still owe is fixed in U-26's row: Phase 1's leftovers first, then Phase 2's engineering, then Phase 2's questions, then the story test sets, then the done-when and the demo. Phase 1's four leftovers were put to the owner the same hour. |
 | 2026-12-24 | **U-27: Phase 1's four leftovers are settled** (the owner, about 09:25 UTC): the Guardian's API stays off, the tier list is approved as it stands, a story is re-written only when the act arrives, and staging keeps the shared key. With that Phase 1 has nothing open. Next in U-26's order is Phase 2's engineering, the urgent path first. |
+| 2026-12-24 | **The urgent path (A4, DEV-33), and what U-27 settles in the audit.** A cluster the gate passes with HIGH confidence as looking TECTONIC, with a Tier 1 or primary report of the act, is now written first in its run, before the re-writes and before every other cluster: §9.11's rule as far as an hourly run has one. Of production's 401 passed clusters 23 were urgent by it, and one of them had waited 477 minutes for the writer. Checked: 476 tests on the working tree and on an export of the commit; eight rule breaks seen to fail on a copy restored byte for byte; the shipped function on production's state (23, as counted by hand); the story job on five copies of production's state behind a model that does not answer (none had an urgent cluster waiting, and the queue's own order was unchanged). With U-27 and this, the audit stands at 87 rows done, 20 by deviation, 8 partly, 1 open (media of uncertain origin) and 1 the owner's (other languages); the tier list's note in `owner.json` says it is reviewed. |

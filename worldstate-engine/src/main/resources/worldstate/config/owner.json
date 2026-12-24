@@ -280,7 +280,7 @@
       "voices",
       "ideas"
     ],
-    "_tiers": "PIP-20 / §9.4: the owner's tier list. A starting point for the owner's review for balance (ETH-08): no outlet is tiered by its politics. An entry starting with a dot is a suffix; any other is the domain and its subdomains; the longest match wins; anything unlisted is Tier 3. Tier 1: original reporting, named editors, a public corrections policy. Tier 2: established regional, trade or specialist outlets.",
+    "_tiers": "PIP-20 / §9.4: the owner's tier list. Reviewed for balance by the owner on 2026-12-24 and approved as it stands (ETH-08, U-27): no outlet is tiered by its politics. An entry starting with a dot is a suffix; any other is the domain and its subdomains; the longest match wins; anything unlisted is Tier 3. Tier 1: original reporting, named editors, a public corrections policy. Tier 2: established regional, trade or specialist outlets.",
     "tiers": {
       "PRIMARY": [
         ".gov",
