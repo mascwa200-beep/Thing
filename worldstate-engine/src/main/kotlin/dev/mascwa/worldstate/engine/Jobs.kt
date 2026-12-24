@@ -182,7 +182,7 @@ object JobLimits {
 
     /** The jobs a run starts whose limit configuration may set. */
     val JOBS: Set<String> = setOf(
-        "ingest_gdelt", "ingest_guardian", "embed", "cluster", ClusterMergeJob.NAME, GateJob.NAME, StoryFoldJob.NAME,
+        "ingest_gdelt", "ingest_guardian", TranslatedIngest.NAME, "embed", "cluster", ClusterMergeJob.NAME, GateJob.NAME, StoryFoldJob.NAME,
         GoldenGateJob.NAME, GoldenMergeJob.NAME, RetentionCleanup.NAME,
     )
 

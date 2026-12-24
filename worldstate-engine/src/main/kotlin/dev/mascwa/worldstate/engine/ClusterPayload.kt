@@ -25,7 +25,7 @@ object ClusterPayload {
         val rows = store.query(
             """
             SELECT m.cluster_id, a.source_api, a.title, a.url, a.outlet_domain, a.published_at, m.rule, m.similarity,
-                   m.is_independent
+                   m.is_independent, ${Translate.TRANSLATED_FROM}
             FROM event_cluster c
             JOIN cluster_member m ON m.cluster_id = c.id
             JOIN source_article a ON a.id = m.source_article_id
@@ -39,7 +39,7 @@ object ClusterPayload {
                 cluster = rs.getString(1),
                 source = rs.getString(2),
                 article = ClusterArticle(
-                    title = rs.getString(3),
+                    title = Translate.shown(rs.getString(3), rs.getString(10)),
                     url = rs.getString(4),
                     outlet = rs.getString(5),
                     publishedAt = rs.getString(6),

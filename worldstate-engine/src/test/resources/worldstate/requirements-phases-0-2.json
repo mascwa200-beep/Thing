@@ -757,10 +757,16 @@
    "phase": "2",
    "level": "EDGE",
    "requirement": "Non-English first report: use GDELT translation; English summary crediting original outlet.",
-   "status": "OPEN",
-   "note": "O-04 puts \"sources in any language GDELT translates\" in Phase 2, and the owner said to build it now (U-28). Only GDELT's English file is read (A11).",
+   "status": "PARTLY",
+   "note": "U-28, DEV-35: on staging, GDELT's translated feed is read for the outlets of the tier list, and each headline is put into English and stored with the one it was made from. The writer does not read reports in other languages yet, the app has no label for a translation, and production reads English only (A11).",
    "tests": [
-    "IngestTest.theFileListNamesTheNewestEnglishFile"
+    "IngestTest.theFileListNamesTheNewestEnglishFile",
+    "TranslateTest.onlyTheHeadlinesOfOutletsWithATierThatGdeltsReadingFlagsArePutIntoEnglish",
+    "TranslateTest.theQuarterHoursOfARunAreAskedAboutTogether",
+    "TranslateTest.whenNoModelAnswersTheQuarterHourWaitsForTheNextRun",
+    "TranslateTest.anAnswerHasToGiveEveryHeadlineOneLineOfEnglish",
+    "TranslateTest.theWriterIsGivenNoTranslatedReportAndAClusterOfTranslationsWaits",
+    "TranslateTest.aTranslatedHeadlineSaysSoWhereverAPayloadShowsIt"
    ]
   },
   {
@@ -960,8 +966,8 @@
    "phase": "2",
    "level": "MUST",
    "requirement": "Gate pass rate charted; alert outside 5-20% for 3 consecutive days",
-   "status": "PARTLY",
-   "note": "U-28: the band is the owner's, 3 to 15%. Each run says whether the day's pass rate is in it, and says ALERT after three whole days outside it; the manifest carries fourteen days of the rate. The console's chart and alert line are written and wait for the app's build (A3).",
+   "status": "DEVIATION",
+   "note": "U-28: the band is the owner's, 3 to 15%, in place of 5 to 20%. Each run says whether the day's pass rate is in it and says ALERT after three whole days outside it; the console charts fourteen days of the rate against the band and shows the alert (app build #2265).",
    "tests": [
     "GateTest.thePassRateIsJudgedAgainstTheBand",
     "GateTest.theRunsGateLineSaysHowManyPassedAndWhetherTheRateIsInTheBand",
@@ -1131,8 +1137,8 @@
    "phase": "2",
    "level": "MUST",
    "requirement": "Held stories shown in owner console with failure reasons, sources and draft",
-   "status": "PARTLY",
-   "note": "U-28: by the owner's word no refused draft is kept or shown, because the console reads public files. The console lists each held story with its reasons; its sources (outlet, tier, headline, link) are in the manifest and wait for the app's build (A10).",
+   "status": "DEVIATION",
+   "note": "U-28: held stories appear in the console with their reasons and their sources (app build #2265). By the owner's word no refused draft is kept or shown, because the console reads public files.",
    "tests": [
     "StoryPayloadTest.thePipelineSummaryIsTheConsolesView",
     "StoryPayloadTest.aHeldClustersReportsAreListedTheStrongestFirstAndAtMostSix"
@@ -1374,7 +1380,7 @@
   {
    "step": "2",
    "what": "Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources (A10), with one app build for A3 and A10; and, since U-28, sources in other languages (A11).",
-   "state": "A4 done. A5 built and in force on staging; production's move is B9. A3 and A10 built, their app build pending. A11 open."
+   "state": "A4, A3 and A10 done. A5 built and in force on staging; production's move is B9. A11 (other languages): slice 1 on staging."
   },
   {
    "step": "3",
@@ -1409,7 +1415,7 @@
    "key": "A3",
    "rows": "PIP-11",
    "what": "The pass rate by day in the manifest, an alert after three days outside the band, and the chart in the console.",
-   "state": "Open: built on both sides; the app's half waits for its build to pass."
+   "state": "**Done 24 Dec** (U-28; app build #2265). To see on the Pixel: the chart in the console."
   },
   {
    "key": "A4",
@@ -1451,13 +1457,13 @@
    "key": "A10",
    "rows": "PIP-34",
    "what": "The sources and the draft of each held story in the console.",
-   "state": "Open: built on both sides, without a draft (U-28); the app's half waits for its build to pass."
+   "state": "**Done 24 Dec** (U-28: reasons and sources, no draft; app build #2265)."
   },
   {
    "key": "A11",
    "rows": "EC-29",
    "what": "Sources in other languages, built now on the owner's word (U-28): read GDELT's translated feed, put the headlines into English at US$0, and test the gate and the merge judge again on them.",
-   "state": "Open: measured on 24 Dec. GDELT's translated feed is three times the English one and every headline is in its own language, so all of it cannot be translated at US$0. The mechanism is built for the tier list's own outlets first; a wider list of outlets is the owner's to approve."
+   "state": "Open: slice 1 is on staging (DEV-35): the tier list's outlets, headlines put into English by the fast model. Still to do: read staging's translations by hand; the writer and its checks for reports in other languages; a label in the app; the gate and the merge judge tested on translated headlines; production. A wider list of outlets is the owner's to approve."
   }
  ],
  "owner": [

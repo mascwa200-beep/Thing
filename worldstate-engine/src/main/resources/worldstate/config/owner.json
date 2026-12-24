@@ -411,6 +411,7 @@
   "jobs": {
     "ingest_gdelt": { "timeout_minutes": 5 },
     "ingest_guardian": { "timeout_minutes": 5 },
+    "ingest_gdelt_translated": { "timeout_minutes": 8 },
     "embed": { "timeout_minutes": 5 },
     "cluster": { "timeout_minutes": 5 },
     "merge": { "timeout_minutes": 10 },

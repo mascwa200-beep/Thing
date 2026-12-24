@@ -247,6 +247,8 @@ class Cli(
     private fun collect(runner: JobRunner, config: EffectiveConfig) {
         runner.run("ingest_gdelt", INGEST_TIMEOUT, GdeltIngest(http, sleep, USER_AGENT))
         runner.run("ingest_guardian", INGEST_TIMEOUT, GuardianIngest(http, env, sleep, USER_AGENT))
+        // U-28: sources in other languages, where sources.gdelt.translated is on. Elsewhere it says so and asks nothing.
+        runner.run(TranslatedIngest.NAME, TranslatedIngest.TIMEOUT, TranslatedIngest(http, env["OPENROUTER_API_KEY"], sleep, USER_AGENT))
         // The model is downloaded by the workflow (WORLDSTATE_MODEL_DIR); without it the job says so.
         val vectors = Embedder.open(env["WORLDSTATE_MODEL_DIR"]?.takeIf { it.isNotBlank() }?.let { Path.of(it) }).use { embedder ->
             runner.run("embed", STEP_TIMEOUT, EmbedJob(embedder))

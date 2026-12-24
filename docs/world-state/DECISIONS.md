@@ -1968,6 +1968,50 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   Thirteen rule breaks were seen to fail.
 - **Reversible.** `pipeline.story_prompt: "v3"` asks nothing and holds nothing. No schema change.
 
+### DEV-35 · 2026-12-24 · EC-29, O-04, U-28 (sources in other languages: which, and how a headline gets into English)
+- **What is asked.** O-04: "English interface; sources in any language GDELT translates." EC-29: a story first
+  reported in another language is "processed from GDELT's translation metadata and source text; summary written
+  in English, crediting the original outlet." The owner, U-28: "Build it now."
+- **What GDELT's translated feed is** (measured 23 and 24 Dec). About 208,000 rows a day, three times the English
+  file. Every headline is in its own language. GDELT's themes, names and places are in English, and that is all
+  of its translation that it publishes: there is no translated headline.
+- **Why "any language GDELT translates" cannot mean every article.** Today's prefilter reads the headline and
+  keeps nothing of a file whose headlines are not English. Matched on GDELT's English reading, the keyword groups
+  flag about 28,300 rows a day: about 700 requests at forty headlines a request, against a ceiling of 600 for
+  everything production asks in a day.
+- **What is built (slice 1, staging).** A job, `ingest_gdelt_translated`, reads the translated file of each
+  quarter hour with a cursor of its own, and narrows it in three steps, of which only the last asks a model:
+  1. the outlet has a tier in the owner's list;
+  2. the keyword groups match what GDELT read in the article, in English;
+  3. the headline is put into English by the fast model (`prompt.translate.v1`), a run's quarter hours together
+     and forty to a request, and the English headline then has to match a keyword group itself, as every English
+     headline has to.
+  The article is stored with the English headline and its language. A side table, `article_translation` (V15),
+  keeps the headline it was made from, the names GDELT read in it, and the model and prompt that made it.
+- **Choices.**
+  1. *Any language, but not any outlet.* The outlets are those the tier list names: about 1,020 rows a day, 276
+     flagged, about 7 requests. A wider list is the owner's to approve, as the tier list is (asked on 24 Dec).
+  2. *The model translates the headline and nothing else.* No article text is translated or stored.
+  3. *An answer is checked for its form, not its meaning:* every headline once, one line, Latin letters, at most
+     300 characters. Whether the English says what the headline said is read by hand on staging.
+  4. *A translated headline says that it is one.* Every payload shows it as "… [translated from German]". Inside
+     the engine it is stored and compared without the words. The app gets a label of its own before production.
+  5. *The writer does not read these reports yet.* The story's checks look for every name and number in SOURCES,
+     and a page in another language holds no English name. So a translated report is never fetched for the
+     writer. A cluster whose reports are all translations is held, with the reason, and written when an English
+     report joins it. A translated report does count as a source of the story.
+  6. *Nothing is stored until every headline of the run's quarter hours has an answer.* When no model answers,
+     the cursor stays and the files are read again; what is stored is not asked about twice. An answer the model
+     gets wrong twice is passed over.
+- **What is not built.** The writer and its checks for reports in other languages, with GDELT's English names
+  as their ground (EC-29's "translation metadata and source text"); a label in the app; the test of the gate and
+  the merge judge on translated headlines; production.
+- **Measured with the shipped job** on the quarter hour of 10:30 UTC on 24 Dec: 3,049 rows, 31 from outlets with
+  a tier, 18 flagged, one request, 1.9 seconds, 35 MB.
+- **Held by** `TranslateTest` (14 tests) and the migration tests. 23 rule breaks were seen to fail.
+- **Reversible.** `sources.gdelt.translated: false` reads nothing, and the side table stays empty. Production's
+  profile does not switch it on.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -2118,3 +2162,5 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-24 | **U-28: four answers** (the owner, about 10:35 UTC): no held draft is kept or shown; the pass band is 3 to 15%; sources in other languages are built now; the account's privacy setting stays. The band is in `owner.json` from this push, and a test reads it from both profiles. The console's chart, its alert line and a held story's sources are in the app from this push's build (the app half was saved unbuilt in `8c80471`). Other languages are a new item of the audit, A11, to be measured before it is designed: what GDELT's translated files hold, how many headlines a day, and what a translation costs of the day's requests. |
 | 2026-12-24 | **Other languages (A11, U-28): measured before it is designed.** GDELT's translated feed (`lastupdate-translation.txt`, `<slot>.translation.gkg.csv.zip`) was sampled at eight quarter hours across 23 Dec, every three hours. **What it holds:** a mean of 2,164 web rows a quarter hour, about 208,000 a day, against about 68,000 in the English file: three times as much. Every row's headline is in its own language (Chinese, Spanish, Portuguese, Russian, German, Greek, Korean, Turkish, French, Italian and some forty more). Only GDELT's themes, names and places are in English. **So today's prefilter keeps nothing:** the keyword groups are matched on the headline, and kept 4 of 3,055 rows of one quarter hour (30 of 708 in the English file). Matched on GDELT's English themes, names and places they flag 14%: about 28,300 rows a day. **What a translation costs:** at forty headlines a request, 28,300 headlines are about 700 requests a day, more than production's whole ceiling of 600, before a single one of them is gated. Everything GDELT flags cannot be read at US$0. **What can:** the outlets the owner's tier list already names publish about 1,020 rows a day in other languages (Deutsche Welle, Euronews, Der Spiegel, the BBC), 276 of them flagged: about 7 requests a day. A list of 78 further outlets of record that I drew up to size the question (48 of them seen in the sample) publish about 11,500 rows a day, 2,860 flagged: about 70 requests a day, and by the English file's ratio about 500 more articles a day stored, a fifth more than today. **The fork is the owner's,** as the tier list is (ETH-08): the tier list's own outlets only, or a wider list of outlets of record that the owner approves. The mechanism is the same for both and is built for the tier list first, on staging. **Not measured:** how well a free model translates forty headlines at once, and how the gate and the merge judge do on translated headlines; both are part of the item. |
 | 2026-12-24 | **The 10:45 UTC check-in: production gates and writes again, and I had told the owner it did not.** The fast model's silence lasted under an hour. It gave production's run of 08:43 UTC no answer, and by 09:00 it answered staging again. Production's next run (09:44 to 10:22 UTC, the first on the urgent path) merged 16 pairs, gated 90 clusters (3 passed, 13 not yet) and wrote two stories with the fast model, both from a single study each; the writer's own model still answers 404 and was asked once. No cluster was urgent. At 10:46 UTC I wrote to the owner that production was still not gating or writing. That rested on the listing of 09:00 UTC and on the run of 08:43; I had not read production's state since. The day's history file said the same and is corrected. **Production's 16 merges** (first merge prompt): 14 one event, 1 doubtful (price inspections after Türkiye's wage rise joined to the rise itself), 1 wrong (an Afghan strike on Pakistan joined to Pakistani strikes in Afghanistan: two acts, one in each direction). **Staging's run of 08:57 UTC** (#85, the last with GLM-5.3 first): GLM answered 429 to all three requests again; the fast model merged, gated and wrote one story. Its 21 merges under the fourth merge prompt: 20 one event, 1 doubtful (a city's moratorium and the lawsuit against it), none wrong. So 105 merges under that prompt so far: 99 one event, 6 doubtful, none wrong. `merge-live-v4` stands at 144 of 176. Run #87, the first with Particle-1 as writer, was still running. Runs #86, #88, #89 and #90 were cancelled while they waited, each by the next push. **The listing at 10:48 UTC:** the fast model 100% over thirty minutes, the writer's own 0%, Particle-1 and Flint 100%. **The phone** is on build 2264: it uploaded ten reports at 06:50 and 09:28 UTC. All ten carry faults that build 2262 recorded at 22:43 UTC on 23 Dec, one per store, sent five at each opening. None was recorded by build 2264, which was left once in that time. That is too little to call the fix confirmed: before it, not every leaving raised the fault. |
+| 2026-12-24 | **App build #2265 published, and staging's run with the urgent path read.** Build #2265 passed its unit tests and published at 10:51 UTC: the console's chart of the pass rate, its alert line and a held story's sources are in the app, and A3 and A10 of the audit are done. **Staging's run of 10:05 to 11:00 UTC (#87), the first on the urgent path:** one cluster was urgent (a HIGH pass that looks TECTONIC, reported by a Tier 1 outlet) and was written first: "US Congress passes sweeping AI chip export restrictions on China", from the one Tier 1 report it has. Particle-1, asked first as writer, answered 429 (rate-limited upstream) to its one request, and the fast model wrote the story. So in three runs no model of another provider has given a draft: GLM-5.3 ten times 429, Particle-1 once. **The fourth merge prompt's two sets are finished:** `merge-live-v4` 176 of 176, precision 1.00 and recall 0.90 (149 right, none wrong, 17 missed); `merge-v4` 149 of 149, 1.00 and 0.95. Targets 0.95 and 0.70. With 105 live merges read (99 one event, 6 doubtful, none wrong), what production's move to it needs is the owner's word. |
+| 2026-12-24 | **Other languages, slice 1 (A11, DEV-35): staging reads GDELT's translated feed for the tier list's outlets.** `ingest_gdelt_translated` keeps the rows of outlets with a tier that the keyword groups find in GDELT's English reading, puts their headlines into English with the fast model (`prompt.translate.v1`, a run's quarter hours together, forty to a request), and stores each with the headline it was made from beside it (`article_translation`, V15, which production's state gets as an empty table). A translated headline says so in every payload. The writer is given no translated report yet, and a cluster of translations alone is held until an English report joins it. Checked: 14 tests of its own in a suite of 503; 23 rule breaks seen to fail on a copy restored byte for byte; the shipped job on a real quarter hour (3,049 rows, 31 from outlets with a tier, 18 flagged, one request). What a real model makes of forty headlines is not known yet: staging's next runs are read by hand. |

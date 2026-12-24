@@ -141,10 +141,18 @@ class StoryJob(
                     counts.merge("corroboration_holds", 1L, { a, b -> a + b })
                     continue
                 }
+                // U-28 (A11), until the writer reads other languages: a cluster whose reports are all translations
+                // has nothing the writer may read. It is held, and written when an English report has joined it.
+                val chosen = Fetcher.choose(store, cluster, MAX_ARTICLES, act)
+                if (chosen.isEmpty() && Translate.onlyTranslations(store, cluster)) {
+                    hold(store, cluster, size, "HOLD", Translate.NOT_READ_YET, null, now)
+                    counts.merge("translated_holds", 1L) { a, b -> a + b }
+                    continue
+                }
                 // U-10: under the owner's definition the gate's kind travels with the cluster and can fix its role.
                 val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
                 toWriter++
-                val written = write(context, client, fetch, extractor, prompt, Fetcher.choose(store, cluster, MAX_ARTICLES, act), gateKind, notStory = null, now = now)
+                val written = write(context, client, fetch, extractor, prompt, chosen, gateKind, notStory = null, now = now)
                 when (val answer = written.answer) {
                     is Answer.Ok -> {
                         val media = answer.value.media
@@ -204,10 +212,13 @@ class StoryJob(
             val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
             // §9.4: a single Tier 3 report of the act re-writes nothing. The story waits for a second source.
             if (corroboration == Corroboration.HOLD) continue
+            // U-28 (A11): reports of the act that are all translations re-write nothing yet. The writer does not read them.
+            val chosenReports = Fetcher.chooseAmong(store, members.map { it.articleId }, MAX_ARTICLES)
+            if (chosenReports.isEmpty() && members.isNotEmpty() && Translate.allTranslations(store, members.map { it.articleId })) continue
             rewritesTried++
             val cluster = StoryRewrite.mainCluster(store, due.clusters, reports)
             val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
-            val written = write(context, client, fetch, extractor, prompt, Fetcher.chooseAmong(store, members.map { it.articleId }, MAX_ARTICLES), gateKind, notStory = due.storyId, now = now)
+            val written = write(context, client, fetch, extractor, prompt, chosenReports, gateKind, notStory = due.storyId, now = now)
             when (val answer = written.answer) {
                 is Answer.Ok -> {
                     // A re-write is of the same event: a cluster joined in error brings the reports of another act,

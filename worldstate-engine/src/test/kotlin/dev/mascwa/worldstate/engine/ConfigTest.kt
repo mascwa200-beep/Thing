@@ -156,6 +156,7 @@ class ConfigTest {
     fun theOwnersFileGivesEveryJobItsLimit() {
         val builtIn = mapOf(
             "ingest_gdelt" to Cli.INGEST_TIMEOUT, "ingest_guardian" to Cli.INGEST_TIMEOUT,
+            TranslatedIngest.NAME to TranslatedIngest.TIMEOUT,
             "embed" to Cli.STEP_TIMEOUT, "cluster" to Cli.STEP_TIMEOUT,
             ClusterMergeJob.NAME to ClusterMergeJob.TIMEOUT, GateJob.NAME to GateJob.TIMEOUT, StoryFoldJob.NAME to StoryFoldJob.TIMEOUT,
             GoldenGateJob.NAME to GoldenGateJob.TIMEOUT, GoldenMergeJob.NAME to GoldenMergeJob.TIMEOUT,

@@ -415,6 +415,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     TECTONIC, with a Tier 1 or primary report of the act.
   - **A story resting on an image, audio or video of uncertain origin is held** unless a Tier 1 or primary
     SOURCE's own words say it was verified (§18.3, DEV-34; `prompt.story.v4`). The writer is never told the rule.
+  - **Other languages (U-28, DEV-35; staging):** `ingest_gdelt_translated` reads GDELT's translated feed for outlets
+    with a tier; the fast model puts flagged headlines into English (`prompt.translate.v1`; originals in
+    `article_translation`, V15). The writer reads no translated report yet.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only); `workflow_dispatch` on that ref makes a staging run without a push.
@@ -457,7 +460,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       state or company: 7 of the 8 wrong merges.
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       staging's judge became `prompt.merge.v3` (DEV-24, 12-18): golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places.
-      **Since 12-23 staging's judge is `prompt.merge.v4`** (DEV-31): v3 with each headline's outlets shown (six by name, then `more_outlets`), which count toward "different" only. Four runs: 62 merges, 59 one event, 3 doubtful; `merge-v4` 1.00/0.95 (v3: 0.99/0.93), `merge-live-v4` 96 of 176. Production moves on the owner's word. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
+      **Since 12-23 staging's judge is `prompt.merge.v4`** (DEV-31): v3 with each headline's outlets shown, which count
+      toward "different" only. 105 merges read: 99 one event, 6 doubtful, none wrong; `merge-v4` 1.00/0.95, `merge-live-v4`
+      1.00/0.90 (all 176). Production moves on the owner's word. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
       apart. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
@@ -478,7 +483,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change
       a row in the tests' index (`RequirementsTest`), then run `tools/worldstate/render_audit.py`.
       **U-26: in its row's order (DECISIONS.md), step by step; the two approved labelers run last.**
-      **U-28:** the band is 3–15%; no held draft is kept or shown; **other languages are built now (A11)**.
+      **U-28:** band 3–15%; no held drafts; **other languages now (A11)**.
       Spot-check: `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
 ## Open items
@@ -525,8 +530,6 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
   `docs/history/2026-12-24-on-stop-writes.md`.
-- **2026-12-19** — World State: a place is one name when a cluster looks for its story; F-04; the story fold
-  (U-23, DEV-28); the join window (DEV-29, DEV-30); merge prompt v4 (DEV-31); the request limit (DEV-32). Detail in `docs/history/2026-12-19-world-state-places.md`.
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
 - **Merged to `main` before that** (all in the archive): keyboard K1–K5 (#481); the Android takeover
   (#479, #480); the console as Home and lock screen (#477, #478); the widget calendar (#476); the star map

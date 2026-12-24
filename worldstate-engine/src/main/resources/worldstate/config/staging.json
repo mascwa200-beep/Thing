@@ -41,5 +41,7 @@
     "participation": false,
     "community": false,
     "operations": false
-  }
+  },
+  "_sources": "U-28 (the owner, 2026-12-24: \"Build it now\"): staging reads GDELT's translated feed as well (EC-29, O-04). Only outlets with a tier in the owner's list are read, only articles the keyword groups find in GDELT's English reading of them, and each headline is put into English by the fast model and stored with it; the headline it was made from is kept beside it. The writer does not read these reports yet. Production reads English only until staging's runs are read and the owner says so.",
+  "sources": { "gdelt": { "translated": true } }
 }

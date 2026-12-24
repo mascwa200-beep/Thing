@@ -155,7 +155,7 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
                 """
                 SELECT a.id, a.url, a.outlet_domain, a.tier, a.published_at, a.title, a.wire_attribution, a.is_opinion
                 FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
-                WHERE m.cluster_id = ? AND (? = 0 OR ${StoryJob.NOT_A_LEAD_UP})
+                WHERE m.cluster_id = ? AND (? = 0 OR ${StoryJob.NOT_A_LEAD_UP}) AND ${Translate.NOT_A_TRANSLATION}
                 """,
                 clusterId, actOnly,
             ) { r ->
@@ -174,7 +174,7 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
             val rows = store.query(
                 """
                 SELECT a.id, a.url, a.outlet_domain, a.tier, a.published_at, a.title, a.wire_attribution, a.is_opinion
-                FROM source_article a WHERE a.id IN (${articleIds.joinToString(",") { "?" }})
+                FROM source_article a WHERE a.id IN (${articleIds.joinToString(",") { "?" }}) AND ${Translate.NOT_A_TRANSLATION}
                 """,
                 *articleIds.toTypedArray(),
             ) { r ->
