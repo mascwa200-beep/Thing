@@ -774,11 +774,20 @@ class StoryJob(
                 existing != null && existing !in c.storylines -> e += "storyline.existing_id $existing is not in STORYLINES."
                 existing == null && (newTitle == null || newDefinition == null) -> e += "storyline needs an existing_id, or a new_title and new_definition."
             }
-            val places = (cl["places"] as? JsonArray) ?: run { e += "places must be an array."; JsonArray(emptyList()) }
-            places.forEachIndexed { i, p ->
+            // TAX-22: a place names a country by its ISO 3166-1 code, and the code has to be a real one. Two capital
+            // letters were enough until 2026-12-24, and one of production's 338 places was "EU", which is no country.
+            // On the retry such a place is left out and the story keeps its others: a tag is lost, never a fact (DEV-19).
+            val listed = (cl["places"] as? JsonArray) ?: run { e += "places must be an array."; JsonArray(emptyList()) }
+            val placeFaults = ArrayList<String>()
+            val named = listed.filterIndexed { i, p ->
                 val country = str(p as? JsonObject, "country")
-                if (country == null || !Regex("^[A-Z]{2}$").matches(country)) e += "places[$i].country must be an ISO 3166-1 alpha-2 code."
+                (country != null && country in Vocabulary.COUNTRIES).also { known ->
+                    if (!known) placeFaults += "places[$i].country ${country ?: "is missing: it"} is not an ISO 3166-1 alpha-2 country code. " +
+                        "Give each country the SOURCES name by its two-letter code, such as GB or IN; a union or a region is not a country."
+                }
             }
+            if (!dropOptional) e += placeFaults
+            val places = if (dropOptional) JsonArray(named) else listed
             val sectors = (cl["sectors"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content } ?: run { e += "sectors must be an array."; emptyList() }
             sectors.filter { it !in Vocabulary.SECTORS }.forEach { e += "sector $it is not in the list." }
             val groups = (cl["affected_groups"] as? JsonArray)?.mapNotNull { g ->

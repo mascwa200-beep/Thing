@@ -55,6 +55,7 @@ class StoriesTest {
         sensitive: Boolean = false,
         secondaryRole: String? = null,
         headline: String = "Estonia passes pay transparency law for large employers",
+        places: List<String?> = listOf("EE"),
     ): String = buildJsonObject {
         put("classification", buildJsonObject {
             put("primary_role", role); put("secondary_role", secondaryRole); put("role_reason", "It widens an existing trend.")
@@ -63,7 +64,7 @@ class StoriesTest {
             put("breadth", levels.first); put("depth", levels.second); put("durability", levels.third)
             put("velocity", "MONTHS"); put("magnitude_reason", "A national law covering large employers.")
             put("storyline", storyline)
-            put("places", buildJsonArray { add(buildJsonObject { put("country", "EE"); put("subdivision", null as String?); put("city", null as String?) }) })
+            put("places", buildJsonArray { places.forEach { c -> add(buildJsonObject { put("country", c); put("subdivision", null as String?); put("city", null as String?) }) } })
             put("sectors", buildJsonArray { add("government-public-service") })
             put("affected_groups", buildJsonArray { add(buildJsonObject { put("group", "workers-public-sector"); put("effect_summary", "Pay gaps become public."); put("source_index", 1) }) })
             put("players", buildJsonArray { add(buildJsonObject { put("name", "Estonian labour ministry"); put("kind", "AGENCY"); put("role_in_story", "estimated the companies covered") }) })
@@ -381,6 +382,22 @@ class StoriesTest {
     }
 
     // §18.1: a sensitive story carries no cover line and no quote.
+    // TAX-22: places use ISO 3166 codes. Two capital letters are not enough: "EU" is no country and "UK" is not
+    // Britain's code. On the retry a place that names no country is left out, and the story keeps the others (DEV-19).
+    @Test
+    fun aPlaceNamesARealCountryAndOnTheRetryOneThatDoesNotIsLeftOut() {
+        assertEquals(emptyList<String>(), errors(draft(places = listOf("EE", "GB", "SS"))))
+        assertEquals(emptyList<String>(), errors(draft(places = emptyList())))
+        for (bad in listOf("EU", "UK", "XX", "ee", "EST", null)) {
+            val e = errors(draft(places = listOf("EE", bad)))
+            assertEquals("$bad: $e", 1, e.size)
+            assertTrue(e.single(), e.single().startsWith("places[1].country ${bad ?: "is missing: it"} is not an ISO 3166-1 alpha-2 country code."))
+        }
+        val retry = StoryJob.read(Json.parseToJsonElement(draft(places = listOf("EU", "EE", "UK"))).jsonObject, context(), dropOptional = true)
+        assertTrue(retry.errors.toString(), retry.passed)
+        assertEquals("""[{"country":"EE","subdivision":null,"city":null}]""", retry.value.places.toString())
+    }
+
     @Test
     fun aSensitiveStoryHasNoCoverLineOrQuote() {
         val q = buildJsonObject { put("text", "the rules add costs"); put("speaker", "Employers groups"); put("outlet", "wire.example"); put("source_index", 1) }

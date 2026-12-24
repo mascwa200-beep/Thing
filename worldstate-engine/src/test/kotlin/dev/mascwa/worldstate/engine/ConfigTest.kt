@@ -145,6 +145,43 @@ class ConfigTest {
         assertEquals(listOf(fast, trial, main), ModelClient.chain(staging, Tier.FAST))
     }
 
+    // ARC-04, G-05: the owner's file holds §12.4's table, with the limits the jobs were built with, in both profiles.
+    @Test
+    fun theOwnersFileGivesEveryJobItsLimit() {
+        val builtIn = mapOf(
+            "ingest_gdelt" to Cli.INGEST_TIMEOUT, "ingest_guardian" to Cli.INGEST_TIMEOUT,
+            "embed" to Cli.STEP_TIMEOUT, "cluster" to Cli.STEP_TIMEOUT,
+            ClusterMergeJob.NAME to ClusterMergeJob.TIMEOUT, GateJob.NAME to GateJob.TIMEOUT, StoryFoldJob.NAME to StoryFoldJob.TIMEOUT,
+            GoldenGateJob.NAME to GoldenGateJob.TIMEOUT, GoldenMergeJob.NAME to GoldenMergeJob.TIMEOUT,
+            RetentionCleanup.NAME to RetentionCleanup.TIMEOUT,
+        )
+        assertEquals(JobLimits.JOBS, builtIn.keys)
+        for (environment in listOf("production", "staging")) {
+            val config = ConfigLoader.load(environment)
+            for ((job, limit) in builtIn) {
+                assertTrue("$environment names $job", config.at("jobs", job, "timeout_minutes") != null)
+                assertEquals("$environment, $job", limit, JobLimits.of(config, job, java.time.Duration.ZERO))
+            }
+        }
+    }
+
+    @Test
+    fun theJobsTableIsReadStrictly() {
+        fun profile(jobs: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","jobs":$jobs}""")
+        assertTrue(refused(profile("""{"gaet":{"timeout_minutes":10}}""")).contains("jobs.gaet names no job"))
+        assertTrue(refused(profile("""{"story":{"timeout_minutes":10}}""")).contains("pipeline.story_minutes"))
+        assertTrue(refused(profile("""{"gate":{"timeout_minutes":0}}""")).contains("whole number from 1 to 45"))
+        assertTrue(refused(profile("""{"gate":{"timeout_minutes":46}}""")).contains("whole number from 1 to 45"))
+        assertTrue(refused(profile("""{"gate":{"timeout_minutes":"10"}}""")).contains("whole number from 1 to 45"))
+        assertTrue(refused(profile("""{"gate":{"timeout_minutes":10.5}}""")).contains("whole number from 1 to 45"))
+        assertTrue(refused(profile("""{"gate":{"timeout_minutes":10,"retries":2}}""")).contains("jobs.gate.retries is not read"))
+        assertTrue(refused(profile("""{"gate":10}""")).contains("jobs.gate must be an object"))
+        assertTrue(refused(profile("[]")).contains("jobs must be an object"))
+        // A note beside a limit is a note, and a limit inside the range is taken.
+        val ten = ConfigLoader.load("staging", profile("""{"_why":"a trial","gate":{"_was":15,"timeout_minutes":10}}"""))
+        assertEquals(java.time.Duration.ofMinutes(10), JobLimits.of(ten, GateJob.NAME, GateJob.TIMEOUT))
+    }
+
     @Test
     fun notesAreDroppedAtEveryDepth() {
         val noted = Json.parseToJsonElement("""{"_a":1,"b":{"_c":2,"d":3},"e":[{"_f":4,"g":5}]}""")

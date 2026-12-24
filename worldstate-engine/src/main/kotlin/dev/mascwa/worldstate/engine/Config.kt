@@ -175,6 +175,7 @@ object ConfigLoader {
         config.gateDefinition()
         config.storyPrompt()
         config.mergePrompt()
+        JobLimits.check(config)
         ModelClient.budgetFactor(config)
         StoryJob.timeout(config)
         StoryJob.perRun(config)

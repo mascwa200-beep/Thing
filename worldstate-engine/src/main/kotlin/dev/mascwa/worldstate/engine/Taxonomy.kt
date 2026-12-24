@@ -64,6 +64,9 @@ enum class Velocity(val label: String) {
 enum class PlayerKind { COMPANY, GOVERNMENT, LEGISLATURE, AGENCY, COURT, INTERNATIONAL_BODY, NGO, UNION, PUBLIC_FIGURE, OTHER }
 
 object Vocabulary {
+    /** ISO 3166-1's two-letter country codes, as this Java lists them (§10.4, TAX-22). "EU" and "UK" are not among them. */
+    val COUNTRIES: Set<String> = java.util.Locale.getISOCountries().toSet()
+
     /**
      * The work fields of §8.6 that a story can concern, as slugs. The specification names the fields but
      * gives no slugs, so these are the names in kebab case; the twentieth field, "student or not currently
