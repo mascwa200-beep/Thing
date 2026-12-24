@@ -36,7 +36,7 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
 - **The owner verifies on the Pixel.** CI compiles, but it cannot draw, sense, ring, scan or install.
   End every arc with a short owner-verify checklist.
 - **PR #482** (Wave 4, LCARS as the phone app) stays **open**. The owner declined its merge; do not retry.
-- **The repository is PUBLIC** (`visibility: public`, checked 2026-11-30). The owner decided to keep it
+- **The repository is PUBLIC** (`visibility: public`). The owner decided to keep it
   public. Therefore:
   - Never commit personal details: home, routines, contacts, calendar text, device keys or the
     owner's email.
@@ -137,8 +137,7 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
     fails at "The star catalogue" (2026-11-29 into December).
   - ⚠️ That step runs **before** "Run unit tests", because `SkyCatalogBundleTest` reads the asset. So
     when it fails CI compiles nothing, and the local gates are the only compile check.
-  - An open option is a fallback that copies `stars.skycat` out of the published Star Map APK, where it
-    is stored uncompressed.
+  - Open option: copy `stars.skycat` out of the published Star Map APK (stored uncompressed).
 - **Public repo.** Standard GitHub-hosted Actions minutes are free.
 - **Native code.** `liblcarsnative.so` holds whisper.cpp `v1.9.2` + llama.cpp `b10276`, a **matched
   ggml pair**: pick pins by diffing the two `ggml/include` directories. It also holds quickjs-ng
@@ -471,7 +470,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       kept on `claude/world-state-wip`, where no workflow runs.
     - Still the owner's to settle: "certain" as "some"; the pass band; how
       many pairs the merge judge is asked a run; a golden set for the attach judge (about 165 joins read; no wrong one was its own); PIP-07's wider "material change" re-write; whether new stories go before re-writes.
-    - After that: the story golden sets and P2.7. The stories' spot-check is
+    - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`.
+      The stories' spot-check is
       `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
 ## Open items
@@ -522,8 +522,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 - **2026-12-17** — World State U-13 to U-20: the re-write when the act arrives (DEV-19), the lead-up guard
   (DEV-20), production merges, gate v4, story prompt v3 and the second merge prompt (DEV-22). Detail in `docs/history/2026-12-17-world-state-u13.md`.
 - **2026-12-16** — World State U-11 and U-12: gate v3, the cluster merge, the evidence prefilter and the
-  not-yet story rule. Detail in
-  `docs/history/2026-12-16-world-state-u11.md`.
+  not-yet story rule. Detail in `docs/history/2026-12-16-world-state-u11.md`.
 - **2026-12-15** — World State Phase 1 done; production's hourly run is a chain (U-09). Detail in
   `docs/history/2026-12-15-world-state-phase-1.md`.
 - **2026-11-30** — World State Phase 0: `docs/history/2026-11-30-world-state-phase-0.md`.
