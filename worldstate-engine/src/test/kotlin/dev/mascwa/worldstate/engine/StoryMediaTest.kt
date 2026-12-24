@@ -207,15 +207,17 @@ class StoryMediaTest : StoryFixtures() {
                 assertTrue("the third prompt does not ask", !String(net.calls.first { it.url == ModelClient.CHAT_URL }.body!!).contains("media_evidence"))
             }
         }
-        // And the fourth does ask, which is what the default profile of these tests writes with.
-        migratedStore().use { store ->
+        // And the fourth does ask, and so does the fifth, which is what the default profile of these tests writes with.
+        for (version in listOf("v4", "v5")) migratedStore().use { store ->
+            val profile = writingWith(version)
             store.passed("c1", "TIER_1", "TIER_2")
             modelCalls = 0
             val net = network(draft())
-            run(store, net)
-            assertEquals("prompt.story.v4", StoryJob.prompt(config).name)
+            run(store, net, profile)
+            assertEquals("prompt.story.$version", StoryJob.prompt(profile).name)
             assertTrue(String(net.calls.first { it.url == ModelClient.CHAT_URL }.body!!).contains("media_evidence"))
-            assertEquals(listOf("prompt.story.v4"), store.query("SELECT prompt FROM model_call") { it.getString(1) })
+            assertEquals(listOf("prompt.story.$version"), store.query("SELECT prompt FROM model_call") { it.getString(1) })
         }
+        assertEquals("prompt.story.v5", StoryJob.prompt(config).name)
     }
 }

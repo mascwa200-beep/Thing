@@ -109,3 +109,31 @@ newest state, at the time it is made.**
 
 Staging tries Particle-1 as writer with Flint behind it; its first run with them was #87. Production's models are
 the owner's to move.
+
+Flint was taken out of staging at 13:22 UTC, after it held a job for ten minutes and answered nothing.
+
+## Production's first run under the new merge prompt (13:03 UTC)
+
+Read from production's state of 13:30 UTC. The merge job asked 2,445 earlier "different" pairs once more and put
+36 pairs of held acts first. Its first batch was cut off at the token limit twice, at 8,000 tokens and again at
+16,000, which took six of its twelve minutes; two requests were answered. 12 pairs were settled, 2 of them merges,
+and both merges are one event. One gave a lone report its second source, and the story was written in the same run.
+
+**The cost was as told to the owner, and more on this run:** 12 pairs settled where the first prompt settled 40.
+Whether the same hard batch is cut off in every run is the next thing to read.
+
+## The writer reads other languages (slice 2, DEV-36)
+
+The plan of the morning was that GDELT's English names would ground the names of a story written from a report in
+another language. **It was measured before it was built, and the measurement overturned it:** GDELT's names of
+people come out of a machine's translation ("Antonio Coast" for António Costa, "Moses Erkan" for Musa Erkan), and
+an article headed with Zelensky's name had no person at all. Its places are another matter: names from a gazetteer.
+
+So the checks read the outlet's own words, as for an English report. A number is read in its own digits and marks,
+a place may go by the English name GDELT read, a person is named only where the page writes the name as English
+does, and the headline as a model put it into English grounds nothing. The engine's own readers were run on twelve
+real pages in six languages before the push.
+
+- **A model's words ground nothing a model writes.** That is why the translated headline is shown and not read.
+- **A plan made before the data is a guess.** This one was written into a task and a check-in before a single row
+  of GDELT's names had been read beside its article.

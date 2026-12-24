@@ -122,10 +122,39 @@ object Translate {
     /** SQL: the language the headline of the article `a` was translated from, or null when it is the outlet's own. */
     const val TRANSLATED_FROM = "(SELECT t.language FROM article_translation t WHERE t.source_article_id = a.id)"
 
+    /** SQL: the outlet's own headline of the article `a`, and what GDELT read in the article, where its headline is a translation. */
+    const val ORIGINAL_TITLE = "(SELECT t.original_title FROM article_translation t WHERE t.source_article_id = a.id)"
+    const val GDELT_NAMES = "(SELECT t.english_names FROM article_translation t WHERE t.source_article_id = a.id)"
+
+    /** The names kept with a translation (`english_names`), as a list; none where there is no translation. */
+    fun names(stored: String?): List<String> = stored?.let { text ->
+        (runCatching { kotlinx.serialization.json.Json.parseToJsonElement(text) }.getOrNull() as? kotlinx.serialization.json.JsonArray)
+            ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { n -> n.isString }?.content }
+    }.orEmpty()
+
+    /**
+     * The places among what GDELT read in an article, each with its place's other names (DEV-36). They are what an
+     * English summary of a report in another language may name a place by: the report writes "Deutschland" and
+     * "deutsche", and GDELT, which read the whole article, gives "Germany".
+     *
+     * Only places. GDELT's names of people and organizations come out of a machine's translation of the article:
+     * on 2026-12-24 it gave "Antonio Coast" for António Costa, "Jane Shaheen" and "Thomas Massey" for two members of
+     * the US Congress, and nothing at all for an article headed with Zelensky's name. A place is another matter: it
+     * is a name from a gazetteer, spelled as English spells it. So a place is an entry GDELT wrote with its region
+     * or country ("Milan, Lombardia, Italy"), or one that [Places] knows ("Germany", "Russian", "European Union").
+     * The other names are the same place as a story may write it: "German" where GDELT gives "Germany".
+     */
+    fun places(gdeltNames: List<String>): List<String> {
+        val table = Places.table()
+        val places = gdeltNames.filter { ", " in it || it in table }
+        val ids = places.flatMap { listOfNotNull(table[it], table[it.substringAfterLast(", ")]) }.toSet()
+        return (places + table.filterValues { it in ids }.keys).distinct()
+    }
+
     /** SQL: the article `a` is not one whose headline is a translation. */
     const val NOT_A_TRANSLATION = "NOT EXISTS (SELECT 1 FROM article_translation t WHERE t.source_article_id = a.id)"
 
-    /** Why a cluster whose reports are all translations is held, until the writer reads other languages. */
+    /** Why a cluster whose reports are all translations is held where the writer's prompt says nothing of other languages (before the fifth). */
     const val NOT_READ_YET = "Every report of this event is in another language, and the writer does not read those yet (U-28). " +
         "It is written when a report in English joins it."
 

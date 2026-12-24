@@ -259,7 +259,8 @@ fun EffectiveConfig.gateDefinition(): GateDefinition {
 fun EffectiveConfig.storyPrompt(): String {
     val d = at("pipeline", "story_prompt") ?: return "v2"
     val name = (d as? JsonPrimitive)?.takeIf { it.isString }?.content
-    if (name != "v2" && name != "v3" && name != "v4") throw ConfigError("pipeline.story_prompt must be \"v2\", \"v3\" or \"v4\", not $d.")
+    // "v5" (DEV-36) is v4 with the passage on SOURCES in other languages: the first under which the writer reads them.
+    if (name == null || name !in setOf("v2", "v3", "v4", "v5")) throw ConfigError("pipeline.story_prompt must be \"v2\", \"v3\", \"v4\" or \"v5\", not $d.")
     return name
 }
 

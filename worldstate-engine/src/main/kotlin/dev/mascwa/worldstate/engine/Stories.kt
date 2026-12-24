@@ -17,7 +17,21 @@ import java.time.Instant
 import java.util.Locale
 
 /** One article a story is written from, as the prompt's SOURCES list numbers it. */
-class StorySource(val index: Int, val articleId: String, val outlet: String, val tier: String, val date: String?, val title: String, val text: String?)
+class StorySource(
+    val index: Int, val articleId: String, val outlet: String, val tier: String, val date: String?, val title: String, val text: String?,
+    /**
+     * Of a report in another language (U-28, DEV-36): the language, by GDELT's code; the outlet's own headline, of
+     * which [title] is a translation; and the places GDELT read in the article, by their English names.
+     */
+    val language: String? = null, val originalTitle: String? = null, val places: List<String> = emptyList(),
+) {
+    /**
+     * The outlet's own words, which are all that a check reads: its headline and its text. Of a report in another
+     * language the headline is the outlet's own, never the translation the writer is shown: a model's words
+     * ground nothing a model writes.
+     */
+    val own: List<String> get() = listOfNotNull(if (language == null) title else originalTitle, text)
+}
 
 /**
  * §18.3 (ETH-09): what a draft says of an image, an audio recording or a video of uncertain origin that the story
@@ -141,9 +155,11 @@ class StoryJob(
                     counts.merge("corroboration_holds", 1L, { a, b -> a + b })
                     continue
                 }
-                // U-28 (A11), until the writer reads other languages: a cluster whose reports are all translations
-                // has nothing the writer may read. It is held, and written when an English report has joined it.
-                val chosen = Fetcher.choose(store, cluster, MAX_ARTICLES, act)
+                // U-28 (A11): a writer whose prompt says nothing of other languages (before the fifth) is given no
+                // translated report, and a cluster whose reports are all translations has nothing it may read. It is
+                // held, and written when an English report has joined it. From the fifth prompt on the writer reads
+                // them, and the checks read the outlets' own words (DEV-36).
+                val chosen = Fetcher.choose(store, cluster, MAX_ARTICLES, act, translations = readsLanguages(prompt))
                 if (chosen.isEmpty() && Translate.onlyTranslations(store, cluster)) {
                     hold(store, cluster, size, "HOLD", Translate.NOT_READ_YET, null, now)
                     counts.merge("translated_holds", 1L) { a, b -> a + b }
@@ -152,6 +168,7 @@ class StoryJob(
                 // U-10: under the owner's definition the gate's kind travels with the cluster and can fix its role.
                 val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
                 toWriter++
+                chosen.count { it.language != null }.takeIf { it > 0 }?.let { n -> counts.merge("translated_reports", n.toLong()) { a, b -> a + b } }
                 val written = write(context, client, fetch, extractor, prompt, chosen, gateKind, notStory = null, now = now)
                 when (val answer = written.answer) {
                     is Answer.Ok -> {
@@ -384,14 +401,21 @@ class StoryJob(
         val sources = chosen.mapIndexed { i, c ->
             val got = fetch.fetch(c.id, c.url, c.outlet, c.tier, c.publishedAt, c.title)
             Fetcher.record(store, got, now)
-            StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text)
+            StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text, c.language, c.originalTitle, Translate.places(c.gdeltNames))
         }
         val limited = sources.none { it.text != null }
         val storylines = storylines(store)
         val candidates = candidates(store).filter { it[0] != notStory }
         val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000), gateKind)
-        val sourceTexts = sources.flatMap { listOfNotNull(it.title, it.text) }
-        val reading = Context(sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind, asksMedia(prompt))
+        // What a draft's names are looked for in: each outlet's own words and, for a report in another language, the
+        // places GDELT read in it. What its numbers are looked for in: the outlets' own words alone, a report in
+        // another language read with its own digits and marks (DEV-36). A translated headline is in neither.
+        val sourceTexts = sources.flatMap { it.own + it.places }
+        val figureTexts = sources.flatMap { s -> s.own.map { words -> s.language?.let { Voice.figuresInEnglish(words, it) } ?: words } }
+        val reading = Context(
+            sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind,
+            asksMedia(prompt), figureTexts,
+        )
         // The retry is the second request, whether or not the first answer could be read as a draft. And a hold is
         // of form only when the draft refused last was: an answer that was no draft at all is not a fault of form.
         var lastRead = 0
@@ -412,6 +436,8 @@ class StoryJob(
         val gateKind: ConsequenceKind? = null,
         /** Whether the prompt asks about media of uncertain origin (§18.3): the fourth story prompt and later ones. */
         val asksMedia: Boolean = false,
+        /** What a draft's numbers are looked for in. It is [sourceTexts] unless a source is a report in another language (DEV-36). */
+        val figureTexts: List<String> = sourceTexts,
     ) {
         /** Whether the draft [read] last refused failed for form alone: a length or a count, and nothing else (DEV-19). */
         var formOnly: Boolean = false
@@ -675,6 +701,54 @@ class StoryJob(
         /** Whether [prompt] asks the writer about media of uncertain origin: the fourth story prompt and every later one. */
         fun asksMedia(prompt: Prompt): Boolean = prompt.id == PROMPT.id && prompt.version >= PROMPT_V4.version
 
+        /**
+         * EC-29 (U-28, DEV-36): what the writer is told of a SOURCE in another language. It reads the outlet's own
+         * text and writes in English, and the passage says how the checks on numbers, names and the quote are read
+         * for such a SOURCE, because they read the outlet's own words and never a translation:
+         * - a number is in the SOURCE's digits, read as its language writes numbers ([Voice.figuresInEnglish]);
+         * - a place goes by its English name, which the check finds among the places GDELT read in the article
+         *   ([Translate.places]);
+         * - a person or an organization is named only where the SOURCE writes the name as English does, and is
+         *   otherwise described: nothing a machine reads can say how "Selenskyj", "Poutine" or a name in another
+         *   script is spelled in English;
+         * - no quote: words in another language are no quote for an English reader.
+         */
+        val LANGUAGES: String = listOf(
+            "SOURCES IN OTHER LANGUAGES",
+            "A SOURCE that has a language is a report in that language. Its text and its original_title are the " +
+                "outlet's own words. Its title is a translation of original_title, made for you to read. Read such a " +
+                "SOURCE as you read the others, and write every part of your answer in English.",
+            "The program checks your answer against the outlet's own words, never against a translation. For what " +
+                "you take from a SOURCE that has a language, checks 2, 3 and 6 are read this way.",
+            "Numbers. Give a number in the digits the SOURCE writes it in, read as its language writes numbers: " +
+                "\"3,8 Prozent\" is 3.8 percent, and \"1.500\" in a German text is 1,500. Leave out a number that the " +
+                "SOURCE writes in words, or in a unit that English does not have.",
+            "Places. Write a country, a region or a city by its English name: \"Germany\" for \"Deutschland\".",
+            "People and organizations. Write a name only where the SOURCE writes it in the same letters as English " +
+                "does, as it does \"Bundestag\" and most surnames. Where its language spells or abbreviates the name " +
+                "in another way, or writes it in another script, leave the name out and say who or what it is: " +
+                "\"the country's president\", \"the central bank\".",
+            "The quote. Take no quote from a SOURCE that has a language.",
+        ).joinToString("\n")
+
+        /**
+         * The story prompt under which the writer reads reports in other languages (EC-29, U-28; A11 of the audit of
+         * Phases 0 to 2). It is [PROMPT_V4] with [LANGUAGES] placed after the passage on the checks, and nothing
+         * else changed. Staging tries it first; production moves to it only on the owner's word.
+         */
+        val PROMPT_V5 = Prompt(
+            id = "story", version = 5, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = PROMPT_V4.task.also {
+                require(it.split("\n$CHECKS\n").size == 2) { "The story prompt's passage on the checks must occur once." }
+            }.replace("\n$CHECKS\n", "\n$CHECKS\n\n$LANGUAGES\n"),
+        )
+
+        /**
+         * Whether the writer is given reports in other languages: under the fifth story prompt and every later one,
+         * which tell it how to read them. Under an earlier prompt it is given none ([Fetcher.choose]).
+         */
+        fun readsLanguages(prompt: Prompt): Boolean = prompt.id == PROMPT.id && prompt.version >= PROMPT_V5.version
+
         /** How a hold's reason begins when a story rests on media of uncertain origin that no strong source verified (§18.3). */
         const val MEDIA_UNVERIFIED = "The story rests on an image, audio or video of uncertain origin"
 
@@ -692,10 +766,10 @@ class StoryJob(
             RegexOption.IGNORE_CASE,
         )
 
-        /** Whether [words] stand in [source]'s title or text, letter for letter apart from case, quotation marks and spacing. */
+        /** Whether [words] stand in [source]'s own headline or text, letter for letter apart from case, quotation marks and spacing. */
         private fun standsIn(source: StorySource?, words: String): Boolean {
             fun norm(s: String) = s.lowercase(Locale.ROOT).replace(Regex("[\"“”’']"), "").replace(Regex("\\s+"), " ").trim()
-            return source != null && words.isNotEmpty() && norm(listOfNotNull(source.title, source.text).joinToString(" ")).contains(norm(words))
+            return source != null && words.isNotEmpty() && norm(source.own.joinToString(" ")).contains(norm(words))
         }
 
         /**
@@ -741,6 +815,7 @@ class StoryJob(
          */
         fun prompt(config: EffectiveConfig): Prompt = when {
             !config.gateDefinition().namesKinds -> PROMPT
+            config.storyPrompt() == "v5" -> PROMPT_V5
             config.storyPrompt() == "v4" -> PROMPT_V4
             config.storyPrompt() == "v3" -> PROMPT_V3
             else -> PROMPT_V2
@@ -916,6 +991,8 @@ class StoryJob(
                     sources.forEach { s ->
                         add(buildJsonObject {
                             put("index", s.index); put("outlet", s.outlet); put("tier", s.tier); put("date", s.date)
+                            // DEV-36: a report in another language says so, and gives the outlet's own headline beside its translation.
+                            if (s.language != null) { put("language", Translate.languageName(s.language)); put("original_title", s.originalTitle) }
                             put("title", s.title); put("text", s.text?.let { Fetcher.capWords(it, wordsPerArticle) })
                         })
                     }
@@ -1025,7 +1102,7 @@ class StoryJob(
             val crawl = str(tx, "crawl") ?: run { e += "crawl is missing."; "" }
             val worldLine = str(tx, "world_line") ?: run { e += "world_line is missing."; "" }
             val cfg = c.config
-            val values = Voice.sourceValues(c.sourceTexts)
+            val values = Voice.sourceValues(c.figureTexts)
             // DEV-19: on the retry a cover line with any fault is dropped, and the story publishes without one.
             val cover = coverGiven?.takeUnless {
                 dropOptional && (Voice.wordCount(it) > limitInt(cfg, "cover_line_words") || sensitiveFlags.isNotEmpty() ||
@@ -1079,6 +1156,8 @@ class StoryJob(
                 val text = str(quoteGiven, "text").orEmpty()
                 if (Voice.wordCount(text) > limitInt(cfg, "quote_words_max")) quoteFaults += "quote is over ${limitInt(cfg, "quote_words_max")} words."
                 val source = c.sources.firstOrNull { it.index == int(quoteGiven, "source_index") }
+                // DEV-36: words in another language are no quote for an English reader, and a translation of them is not the speaker's words.
+                if (source?.language != null) quoteFaults += "quote is taken from a SOURCE in another language."
                 if (!standsIn(source, text)) quoteFaults += "quote is not found word for word in the source it cites."
                 if (str(quoteGiven, "speaker").isNullOrEmpty()) quoteFaults += "quote needs a speaker."
             }

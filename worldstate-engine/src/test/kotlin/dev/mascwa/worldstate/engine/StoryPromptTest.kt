@@ -23,8 +23,9 @@ class StoryPromptTest {
                 "prompt.story.v2" to "ee79dde6a0e3b2e20ff37ded682555ce3da64c4b080e4733ca03cfb89df00b7d",
                 "prompt.story.v3" to "32b663a67941042f7936c88425ae8200cd52f5df49e219ff9ff1f53f45cf2f83",
                 "prompt.story.v4" to "fff313cc9fe3e78d9955eb813354f46e75d0faf4be06db495a048e81d794e1f2",
+                "prompt.story.v5" to "5701daa70a527ead5e6a6cc710ec9d616c1c5728a5f61f2c8ce9036246a2a279",
             ),
-            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4).map { it.name to digest(it) },
+            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5).map { it.name to digest(it) },
         )
     }
 
@@ -83,22 +84,46 @@ class StoryPromptTest {
         assertEquals(2, Voice.sentences("The US Senate passed the bill. It takes effect in March.").size)
     }
 
+    // Story prompt v5 is v4 with the passage on SOURCES in other languages placed after the passage on the checks,
+    // which it reads again for such a SOURCE, and nothing else (EC-29, U-28, DEV-36). It is the first under which
+    // the writer is given a report in another language.
+    @Test
+    fun theFifthStoryPromptAddsThePassageOnOtherLanguagesAndNothingElse() {
+        val v5 = StoryJob.PROMPT_V5.task
+        assertEquals(1, v5.split(StoryJob.LANGUAGES).size - 1)
+        assertEquals(StoryJob.PROMPT_V4.task, v5.replace("\n" + StoryJob.LANGUAGES + "\n", ""))
+        assertTrue("the passage stands after the checks and before OUTPUT",
+            v5.indexOf(StoryJob.CHECKS) < v5.indexOf(StoryJob.LANGUAGES) && v5.indexOf(StoryJob.LANGUAGES) < v5.indexOf("\nOUTPUT\n"))
+        assertEquals(listOf(StoryJob.PROMPT_V4.tier, StoryJob.PROMPT_V4.maxTokens, StoryJob.PROMPT_V4.reasoning),
+            listOf(StoryJob.PROMPT_V5.tier, StoryJob.PROMPT_V5.maxTokens, StoryJob.PROMPT_V5.reasoning))
+        val all = listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5)
+        assertEquals(listOf(false, false, false, false, true), all.map { StoryJob.readsLanguages(it) })
+        assertEquals(listOf(false, false, false, true, true), all.map { StoryJob.asksMedia(it) })
+        assertEquals(false, StoryJob.readsLanguages(GateJob.PROMPT_V5))
+        // Each of the three checks it reads again is named by the number it has in the passage on the checks.
+        for (check in listOf("2. Numbers.", "3. Names.", "6. The quote.")) assertTrue(check, check in StoryJob.CHECKS)
+        assertTrue("checks 2, 3 and 6" in StoryJob.LANGUAGES)
+    }
+
     // Which story prompt a profile writes with. Staging tried v3 first (U-14), and production writes with it on
-    // the owner's word (U-17). Staging tries v4 since 2026-12-24 (ETH-09). A profile that names none writes with v2. A value the engine does not know is
+    // the owner's word (U-17). Staging tried v4 on 2026-12-24 (ETH-09) and writes with v5 since (EC-29). A profile that names none writes with v2. A value the engine does not know is
     // refused when the configuration is read, and under specification 1.0's gate the story prompt is the first
     // one whatever the key says.
     @Test
     fun theProfileChoosesTheStoryPromptAndAnUnknownValueIsRefused() {
-        assertEquals("prompt.story.v4", StoryJob.prompt(ConfigLoader.load("staging")).name)
+        assertEquals("prompt.story.v5", StoryJob.prompt(ConfigLoader.load("staging")).name)
         assertEquals("prompt.story.v3", StoryJob.prompt(ConfigLoader.load("production")).name)
+        // So staging's writer is given reports in other languages, and production's is given none.
+        assertEquals(listOf(true, false), listOf("staging", "production").map { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         fun profile(pipeline: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{$pipeline}}""")
         fun prompt(pipeline: String) = StoryJob.prompt(ConfigLoader.load("staging", profile(pipeline))).name
         assertEquals("prompt.story.v2", prompt(""""gate_definition":"u12""""))
         assertEquals("prompt.story.v2", prompt(""""gate_definition":"u12","story_prompt":"v2""""))
         assertEquals("prompt.story.v3", prompt(""""gate_definition":"u11","story_prompt":"v3""""))
         assertEquals("prompt.story.v4", prompt(""""gate_definition":"u12","story_prompt":"v4""""))
+        assertEquals("prompt.story.v5", prompt(""""gate_definition":"u12","story_prompt":"v5""""))
         assertEquals("prompt.story.v1", prompt(""""gate_definition":"spec-1.0","story_prompt":"v4""""))
-        for (bad in listOf("\"v5\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
+        for (bad in listOf("\"v6\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
             assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(""""gate_definition":"u12","story_prompt":$bad""")) }
         }
     }

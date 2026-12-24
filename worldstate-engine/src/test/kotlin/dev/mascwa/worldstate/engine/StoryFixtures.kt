@@ -124,6 +124,13 @@ open class StoryFixtures {
         return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
     }
 
+    /** Staging's profile writing with another story prompt ("v4", "v3"). */
+    protected fun writingWith(storyPrompt: String): EffectiveConfig {
+        val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
+        val p = JsonObject((staging["pipeline"] as? JsonObject).orEmpty() + ("story_prompt" to JsonPrimitive(storyPrompt)))
+        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
+    }
+
     /** A cluster the deployed gate passed, with articles of the given tiers (the first from wire.example). */
     protected fun Store.passed(id: String, vararg tiers: String) {
         insertCluster(id, ago(180), ago(60))

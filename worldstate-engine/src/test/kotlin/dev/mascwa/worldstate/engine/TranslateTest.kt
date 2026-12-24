@@ -324,8 +324,12 @@ class TranslateTest : StoryFixtures() {
 
     // Until the writer reads other languages, it is given no report whose headline is a translation. A cluster whose
     // reports are all translations is held, with the reason, and written when a report in English has joined it.
+    // That is so under every story prompt before the fifth, which say nothing of other languages. Under the fifth the
+    // writer reads such reports (StoryLanguageTest).
     @Test
     fun theWriterIsGivenNoTranslatedReportAndAClusterOfTranslationsWaits() {
+        val v4 = writingWith("v4")
+        assertTrue(!StoryJob.readsLanguages(StoryJob.prompt(v4)))
         migratedStore().use { store ->
             store.passed("c1", "TIER_1", "TIER_2")
             store.execute(
@@ -334,7 +338,7 @@ class TranslateTest : StoryFixtures() {
             )
             assertTrue(Translate.onlyTranslations(store, "c1"))
             val net = network(draft())
-            val first = run(store, net)
+            val first = run(store, net, v4)
             assertEquals(first.error, JobStatus.OK, first.status)
             assertEquals("${first.counts}", listOf(1L, 0L, 0L), listOf(first.counts["translated_holds"], first.counts["written"], first.counts["requests"]))
             assertEquals(0, net.calls.size)
@@ -344,7 +348,7 @@ class TranslateTest : StoryFixtures() {
             store.execute("UPDATE source_article SET tier = 'TIER_1' WHERE id = 'c1-en'")
             store.insertMember("c1", "c1-en", "SIMILAR", ago(20))
             assertTrue(!Translate.onlyTranslations(store, "c1"))
-            val second = run(store, net)
+            val second = run(store, net, v4)
             assertEquals("${second.counts}", 1L, second.counts["written"])
             val fetched = net.calls.map { it.url }.filter { !it.endsWith("/robots.txt") && it != ModelClient.CHAT_URL }
             assertEquals(listOf(store.string("SELECT url FROM source_article WHERE id = 'c1-en'")), fetched)

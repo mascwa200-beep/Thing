@@ -432,7 +432,7 @@ class GateTest {
         val production = ConfigLoader.load("production")
         // Staging tried the third story prompt first (U-14), and production writes with it since U-17. Staging tries
         // the fourth, which asks about media of uncertain origin (ETH-09), since 2026-12-24.
-        assertEquals(listOf("prompt.gate.v4", "prompt.story.v4"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
+        assertEquals(listOf("prompt.gate.v4", "prompt.story.v5"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
         assertEquals(listOf("prompt.gate.v4", "prompt.story.v3"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
         assertEquals(listOf(GateDefinition.U12, GateDefinition.U12), listOf(staging.gateDefinition(), production.gateDefinition()))
         // What the tests of the gate's mechanics rely on: gate v4 names a kind and marks a "not yet", as v3 does.
