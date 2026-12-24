@@ -8,6 +8,8 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.longOrNull
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
@@ -49,11 +51,54 @@ data class ConsoleManifest(
         val storiesLive: Long?,
         val reviewOpen: Long?,
         val review: List<Review>,
-    )
+        /** The gate's pass rate by UTC day, oldest first (PIP-11). The last is today, which is not over. Empty from an older engine. */
+        val days: List<GateDay> = emptyList(),
+        /** For how many whole days in a row, up to yesterday, the rate stood outside the band. */
+        val daysOutsideBand: Int = 0,
+    ) {
+        /** 12.8: the owner is alerted when the pass rate is outside the band for three days. */
+        val gateAlert: Boolean get() = daysOutsideBand >= ALERT_DAYS
 
-    /** One open task in the owner's review queue: a held draft, or a story waiting for corroboration. */
-    data class Review(val kind: String?, val clusterId: String, val headline: String, val reason: String?, val createdAt: Instant?) {
+        /** Whether [rate] is outside the band, as far as the manifest gives one. */
+        fun outside(rate: Double): Boolean = band.size == 2 && (rate < band[0] || rate > band[1])
+    }
+
+    /** One UTC day of the gate: the clusters it judged, each once, and how many of them it passed. */
+    data class GateDay(val date: String, val clusters: Long, val passed: Long) {
+        /** The day's pass rate, or null when the gate judged nothing that day. */
+        val rate: Double? get() = if (clusters > 0) passed.toDouble() / clusters else null
+
+        /** "17 Dec": the day as the chart names it. A date that cannot be read is shown as written. */
+        val label: String get() = runCatching { LocalDate.parse(date).format(DAY_LABEL) }.getOrDefault(date)
+    }
+
+    /**
+     * One open task in the owner's review queue: a held draft, or a story waiting for corroboration. With its
+     * [sources] (PIP-34): the held cluster's reports, the strongest first, of which the cluster holds [sourcesTotal].
+     */
+    data class Review(
+        val kind: String?, val clusterId: String, val headline: String, val reason: String?, val createdAt: Instant?,
+        val sources: List<ReviewSource> = emptyList(), val sourcesTotal: Int = 0,
+    ) {
         val key: String get() = "$kind:$clusterId"
+
+        /** How many of the cluster's reports the manifest does not list. */
+        val sourcesNotShown: Int get() = (sourcesTotal - sources.size).coerceAtLeast(0)
+    }
+
+    /** One report of a held cluster: its outlet, its tier, its headline and its link. */
+    data class ReviewSource(val outlet: String, val tier: String?, val title: String, val url: String) {
+        /** A Tier 1 outlet or an official source: what corroboration and verification ask for. */
+        val strong: Boolean get() = tier == "PRIMARY" || tier == "TIER_1"
+
+        val tierLabel: String
+            get() = when (tier) {
+                "PRIMARY" -> "OFFICIAL"
+                "TIER_1" -> "TIER 1"
+                "TIER_2" -> "TIER 2"
+                "TIER_3" -> "TIER 3"
+                else -> "?"
+            }
     }
 
     data class Budget(val state: String?, val spentUsdToday: Double?, val alertUsdPerDay: Double?, val stopUsdPerDay: Double?)
@@ -86,6 +131,21 @@ data class ConsoleManifest(
 
     companion object {
         const val ALERT_FAILURES = 3
+
+        /** 12.8: the gate's pass rate outside the band for this many days is an alert. */
+        const val ALERT_DAYS = 3
+
+        private val DAY_LABEL: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.US)
+
+        /**
+         * The top of the chart's scale: the band's upper end or the highest day, whichever is more, so that
+         * neither is cut off. Never nothing, so a chart of empty days divides by no zero.
+         */
+        fun chartTop(days: List<GateDay>, band: List<Double>): Double =
+            maxOf(band.getOrNull(1) ?: 0.0, days.mapNotNull { it.rate }.maxOrNull() ?: 0.0, 0.01)
+
+        /** "6.4%": a rate as the console writes it. */
+        fun percent(rate: Double): String = String.format(Locale.US, "%.1f%%", rate * 100)
 
         /** The manifest in [text], or null when [text] is not a JSON object at all. */
         fun parse(text: String): ConsoleManifest? {
@@ -131,8 +191,21 @@ data class ConsoleManifest(
                         // Keyed by kind and cluster in the console's list: a task named twice is shown once.
                         review = p.objects("review").mapNotNull { r ->
                             val cluster = r.str("cluster_id") ?: return@mapNotNull null
-                            Review(r.str("kind"), cluster, r.str("headline") ?: "(no headline)", r.str("reason"), r.instant("created_at"))
+                            Review(
+                                r.str("kind"), cluster, r.str("headline") ?: "(no headline)", r.str("reason"), r.instant("created_at"),
+                                // A report without a link cannot be opened, so it is not listed; one listed twice is shown once.
+                                sources = r.objects("sources").mapNotNull { s ->
+                                    val url = s.str("url") ?: return@mapNotNull null
+                                    ReviewSource(s.str("outlet") ?: "?", s.str("tier"), s.str("title") ?: "(no headline)", url)
+                                }.distinctBy { it.url },
+                                sourcesTotal = r.int("sources_total") ?: 0,
+                            )
                         }.distinctBy { it.key },
+                        days = gate?.objects("days").orEmpty().mapNotNull { d ->
+                            val date = d.str("date") ?: return@mapNotNull null
+                            GateDay(date, d.long("clusters") ?: 0L, d.long("passed") ?: 0L)
+                        }.distinctBy { it.date },
+                        daysOutsideBand = gate?.int("days_outside_band") ?: 0,
                     )
                 },
             )

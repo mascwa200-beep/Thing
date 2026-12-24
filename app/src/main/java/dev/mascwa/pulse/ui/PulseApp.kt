@@ -557,7 +557,17 @@ fun PulseApp(
             }
             composable(Routes.WORLD_STATE_CONSOLE) {
                 val vm: dev.mascwa.pulse.feature.worldstate.WorldStateConsoleViewModel = viewModel(factory = factory)
-                dev.mascwa.pulse.feature.worldstate.WorldStateConsoleScreen(vm, onBack = { navController.popBackStack() })
+                dev.mascwa.pulse.feature.worldstate.WorldStateConsoleScreen(
+                    vm,
+                    onBack = { navController.popBackStack() },
+                    // PIP-34: a held story's source opens in the reader, as a story's source does in News.
+                    onOpen = { title, url ->
+                        navController.navigate(
+                            "${Routes.READER}?url=${android.net.Uri.encode(url)}" +
+                                "&title=${android.net.Uri.encode(title)}",
+                        )
+                    },
+                )
             }
         }
         }
