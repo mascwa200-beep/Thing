@@ -257,6 +257,7 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
     8. it restored a different wrong thing than the real defect.
 - **Compute every expected value from the shipped function on real data** before writing the
   assertion. Guessing has been wrong about 25 times.
+- **What production does now is said only from its newest state** (12-24).
 - **Measure before deciding,** with a live probe, a run over the real corpus, or `javap` on the
   published artifact. Recalled API details have been wrong repeatedly. A number given to the owner to
   decide by is computed from the data first (one was not, 12-17).
@@ -309,8 +310,8 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
   restart, check the files against the hashes taken before the run. `scratchpad/neg2.py` keeps the original
   beside the file it breaks and restores it when it starts.
 - A regex rewrite across code it cannot parse silently mangles it.
-- A push while a staging run is pending cancels the pending run: read the run that did start.
-- GDELT's zips answer 404 here at `data.gdeltproject.org`; fetch `storage.googleapis.com/data.gdeltproject.org/gdeltv2/…`.
+- A push cancels a staging run that is still pending.
+- GDELT's zips are 404 here; fetch `storage.googleapis.com/data.gdeltproject.org/gdeltv2/…`.
 
 ## World State (current arc — branch `claude/world-state`)
 
@@ -444,8 +445,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
-      Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's and both stopped on 12-24
-      (Ultra 404 since 12-23); staging tries `particle-ai/particle-1:free` as writer. Of the account's 1,000 free requests a day
+      Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's: Ultra is 404 since 12-23,
+      Super VL was silent for an hour on 12-24; staging tries `particle-ai/particle-1:free` as writer. Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's

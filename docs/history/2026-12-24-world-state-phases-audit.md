@@ -64,9 +64,17 @@ holds each decision in full, and `docs/world-state/AUDIT-phases-0-2.md` holds wh
   engine from the tier of the SOURCE named and its own words; the prompt names no tier and no consequence, and
   what a first draft said the retry cannot take back.
 
-## The models' outage
+## The models' outage, and a statement of mine that was out of date
 
-Both of the owner's models are NVIDIA's. The writer's has answered 404 since 23:05 UTC on 23 Dec, and the fast one
-stopped at about 08:39 UTC on 24 Dec, so production gated and wrote nothing from then on. Staging tries
-Particle-1 as writer with Flint behind it; its first run with them was #87. Production's models are the owner's
-to move.
+Both of the owner's models are NVIDIA's. The writer's has answered 404 since 23:05 UTC on 23 Dec. The fast one gave
+no answer from about 08:39 UTC on 24 Dec, so production's run of 08:43 gated and wrote nothing. It was silent for
+under an hour: by 09:00 it answered staging again, and production's next run (09:44 to 10:22 UTC) gated 90 clusters
+and wrote two stories with it.
+
+At 10:46 UTC I told the owner that production was still not gating or writing. That was what the 09:00 listing
+and the 08:43 run had shown; I had not read production's state since, and its state of 10:22 said otherwise. The
+check-in a minute later found it. **A statement about what production is doing now is read from production's
+newest state, at the time it is made.**
+
+Staging tries Particle-1 as writer with Flint behind it; its first run with them was #87. Production's models are
+the owner's to move.
