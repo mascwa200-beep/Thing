@@ -1,0 +1,72 @@
+# 24 Dec 2026: finishing Phases 0 to 2 (U-25 to U-28)
+
+The owner stopped Phase 3 until Phases 0 to 2 are finished (U-25), approved the two blind labelers on the
+condition that they run last and that everything else is done first, step by step (U-26), and answered eight
+questions in two sittings (U-27, U-28). This is what was done, in the order it was done. `docs/world-state/DECISIONS.md`
+holds each decision in full, and `docs/world-state/AUDIT-phases-0-2.md` holds where every requirement stands.
+
+## The audit, and its order
+
+- Phase 0's digests give each of the 415 requirements a phase: 35 to Phase 1 and 72 to Phase 2; with G-01 to G-10
+  that is 117 rows. The rows live in the tests' index (`requirements-phases-0-2.json`), `RequirementsTest` holds
+  it, and `tools/worldstate/render_audit.py` writes the audit file from it.
+- U-26's order: Phase 1's leftovers (the owner's); Phase 2's engineering; Phase 2's questions for the owner; the
+  story test sets, with the two labelers last; Phase 2's done-when and its demo.
+- An item is open while its state begins with the word "Open", so a state can say how far it has come.
+
+## What was built
+
+| Item | What | Where it stands |
+|---|---|---|
+| A1, A2, A6, A7 | the index and its test; an end-to-end test; job limits from configuration; ISO country codes | done (`ccb56d0`) |
+| A8, A9 | the restore drill; the sources' terms read (F-05) | done |
+| A4 | the urgent path inside an hourly run (DEV-33) | done (`c93ad6b`) |
+| A5 | a story that rests on media of uncertain origin is held (DEV-34, `prompt.story.v4`) | on staging (`5b10036`); production on the owner's word (B9) |
+| A3 | the pass rate by day, the three-day alert, the console's chart | engine `46d8568`, app `8c80471`, built in #2265 |
+| A10 | a held story's sources in the console; no draft (U-28) | the same pushes |
+| A11 | sources in other languages (U-28: "Build it now") | measured; the scope of outlets is with the owner |
+
+## The owner's answers
+
+- **U-27** (Phase 1's leftovers): the Guardian's API stays off; the tier list is approved as it stands; a story is
+  re-written only when the act arrives; staging keeps the shared key.
+- **U-28**: no refused draft is kept or shown; the pass band is 3 to 15%; other languages are built now; the
+  account's privacy setting stays.
+
+## Numbers that were measured, and one that was wrong
+
+- **The urgent path:** of production's 401 passed clusters, 23 met §9.11's test, and one had waited 477 minutes.
+- **Media of uncertain origin:** none of production's 170 stories rests on such evidence.
+- **The pass rate by day, by the shipped function:** 8.2, 6.4, 8.3, 5.4, 4.3, 5.8 and 4.3% on 17 to 23 Dec. I had
+  noted other figures that morning (14.0, 6.8, 8.3, 4.8, 4.1, 5.6, 4.0, 5.5%), counted by hand another way. The
+  function's are the ones the owner decided by.
+- **The translated feed:** about 208,000 rows a day against the English file's 68,000, every headline in its own
+  language. Everything GDELT's English metadata flags would take about 700 translation requests a day, more than
+  production's ceiling.
+
+## Lessons
+
+- **A push while a staging run waits cancels the waiting run.** The concurrency group keeps one pending run, so
+  runs #86, #88 and #89 never ran. The later commit holds the earlier one's changes, so nothing is lost, but a run
+  that was meant to be read does not happen. The Particle-1 trial's first run was #87, not #86.
+- **A rule break that fails nothing may have removed a condition another one repeats.** Taking the day's outer
+  end out of the pass-rate query failed no test, because the inner query has the same end. Broken there, the test
+  fails. The rule lives where its removal changes the answer.
+- **The resolve gate reports every new Compose name in a file that had none** (Canvas, Offset, Size, Stroke). The
+  way to settle them is a typed probe: the same code with stand-in types, compiled against the real Compose
+  libraries with `tools/android_compile_check.sh -l …`, and seen to fail on a planted typo.
+- **App work can be saved unbuilt:** a commit whose message carries `[skip ci]` starts no workflow, and the build
+  is started by the next commit that touches an app path. That kept the console's half safe through the wait for
+  the owner's answer without a second 706 MB download.
+- **From this container GDELT's zip files answer 404 at `data.gdeltproject.org`,** though its file lists answer.
+  The same files are served at `https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/`.
+- **A hold that the writer could talk its way out of is not put to the writer.** The media hold is decided by the
+  engine from the tier of the SOURCE named and its own words; the prompt names no tier and no consequence, and
+  what a first draft said the retry cannot take back.
+
+## The models' outage
+
+Both of the owner's models are NVIDIA's. The writer's has answered 404 since 23:05 UTC on 23 Dec, and the fast one
+stopped at about 08:39 UTC on 24 Dec, so production gated and wrote nothing from then on. Staging tries
+Particle-1 as writer with Flint behind it; its first run with them was #87. Production's models are the owner's
+to move.

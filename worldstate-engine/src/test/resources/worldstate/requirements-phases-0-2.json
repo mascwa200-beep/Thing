@@ -1457,7 +1457,7 @@
    "key": "A11",
    "rows": "EC-29",
    "what": "Sources in other languages, built now on the owner's word (U-28): read GDELT's translated feed, put the headlines into English at US$0, and test the gate and the merge judge again on them.",
-   "state": "Open"
+   "state": "Open: measured on 24 Dec. GDELT's translated feed is three times the English one and every headline is in its own language, so all of it cannot be translated at US$0. The mechanism is built for the tier list's own outlets first; a wider list of outlets is the owner's to approve."
   }
  ],
  "owner": [

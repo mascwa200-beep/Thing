@@ -64,7 +64,7 @@ step that needs to be done first before moving on". So what is left is taken in 
 | A8 | ARC-20 | A restore drill for this phase: a daily copy brought back and read by the engine, and recorded. | **Done 24 Dec.** The copy of 24 Dec (01:23 UTC, 32 MB) was sound, needed no migration and gave the payloads. |
 | A9 | SRC-11, G-07 | GDELT's and OpenRouter's terms read as they stand now, and recorded. | **Done 24 Dec** (F-05). The Guardian's page refused the request, so its terms stay with the owner (B2). One thing found is the owner's (B7). |
 | A10 | PIP-34 | The sources and the draft of each held story in the console. | Open: built on both sides, without a draft (U-28); the app's half waits for its build to pass. |
-| A11 | EC-29 | Sources in other languages, built now on the owner's word (U-28): read GDELT's translated feed, put the headlines into English at US$0, and test the gate and the merge judge again on them. | Open |
+| A11 | EC-29 | Sources in other languages, built now on the owner's word (U-28): read GDELT's translated feed, put the headlines into English at US$0, and test the gate and the merge judge again on them. | Open: measured on 24 Dec. GDELT's translated feed is three times the English one and every headline is in its own language, so all of it cannot be translated at US$0. The mechanism is built for the tier list's own outlets first; a wider list of outlets is the owner's to approve. |
 
 ## Unfinished, and the owner's
 

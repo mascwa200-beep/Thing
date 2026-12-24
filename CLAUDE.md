@@ -309,6 +309,8 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
   restart, check the files against the hashes taken before the run. `scratchpad/neg2.py` keeps the original
   beside the file it breaks and restores it when it starts.
 - A regex rewrite across code it cannot parse silently mangles it.
+- A push while a staging run is pending cancels the pending run: read the run that did start.
+- GDELT's zips answer 404 here at `data.gdeltproject.org`; fetch `storage.googleapis.com/data.gdeltproject.org/gdeltv2/…`.
 
 ## World State (current arc — branch `claude/world-state`)
 
@@ -517,12 +519,13 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
+- **2026-12-24** — World State U-25 to U-28: the audit of Phases 0 to 2 and its order, the urgent path
+  (DEV-33), the media hold (DEV-34), the pass rate's chart and band, a held story's sources. Detail in
+  `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
   `docs/history/2026-12-24-on-stop-writes.md`.
 - **2026-12-19** — World State: a place is one name when a cluster looks for its story; F-04; the story fold
   (U-23, DEV-28); the join window (DEV-29, DEV-30); merge prompt v4 (DEV-31); the request limit (DEV-32). Detail in `docs/history/2026-12-19-world-state-places.md`.
-- **2026-12-18** — World State: the third merge prompt on staging (U-20, DEV-24), gates v5 and v6 as candidates
-  (U-21, DEV-25, DEV-26), the reading fixes in the story checks and the guard on re-writes. Detail in `docs/history/2026-12-18-world-state-u20.md`.
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
 - **Merged to `main` before that** (all in the archive): keyboard K1–K5 (#481); the Android takeover
   (#479, #480); the console as Home and lock screen (#477, #478); the widget calendar (#476); the star map
