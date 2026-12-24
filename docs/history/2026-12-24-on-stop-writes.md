@@ -4,63 +4,90 @@ The owner asked: "when do we get an app update? Or are we still not ready?"
 
 ## What the phone had
 
-Build 1.0.2262-debug (#2262), built from `claude/world-state` at `33ae633` on 13 Dec, and it is the newest
-there is. None of the 156 commits since touch `app/`, `core/` or the build files. They are the World State
-engine and its records, and what they change reaches the phone as data, with no app update.
+Build 1.0.2262-debug (#2262), built from `claude/world-state` at `33ae633` on 13 Dec, and it was the newest
+there was. None of the 156 commits since touched `app/`, `core/` or the build files. They are the World
+State engine and its records, and what they change reaches the phone as data, with no app update.
 
 ## What the phone was reporting
 
-The eight newest reports on `debug-reports` are all of one kind: nonfatal, `flush.<store>`, "Job was
-cancelled", with the note "The <store> store could not be written to disk. Anything recorded since the last
-successful write is lost."
+On 24 Dec the `debug-reports` branch held 782 reports. **756 of them were one fault** (LCARS 746, the
+standalone nutrition app 10): nonfatal, `flush.<store>`, "Job was cancelled", with the note "The <store>
+store could not be written to disk. Anything recorded since the last successful write is lost."
 
-| When the fault happened | Stores reported |
-|---|---|
-| 21 Dec, one moment | securityAuditStore, oracleLearningStore, sensoriumStore, plateStore, mailNoticeStore |
-| 21 Dec, twelve minutes later | memoryStream, diaryStore |
-| 23 Dec | usageRepository |
-
-Each batch carries one timestamp, and its stores stand in the order `MainActivity.onStop` writes them.
+- They come from 41 builds: 2066 (27 Aug) to 2262 (23 Dec).
+- 744 of them carry the app's own breadcrumbs, and in every one the fault follows "backgrounded" by 0.0 to
+  0.2 seconds.
+- The reporter keeps one report per store per process. So one moment gives a run of reports, one for each
+  store that was loaded, in the order `MainActivity.onStop` writes them, and later moments in the same
+  process add only stores not yet reported. Build 2262 alone reported seven such moments from 13 to 23 Dec.
+- The archive records the change that let a store report a failed write at all ("Three stores lied about
+  what they wrote"). The first such report on the branch is build 2066's. From that build on, this fault was
+  most of what the phone reported, and it was not traced until today.
 
 ## Cause
 
 `onStop` launched its twenty writes from `lifecycleScope`. That scope is cancelled when the Activity is
-destroyed, and closing the app from the recents list destroys it within milliseconds of `onStop`. The write
-in flight was cancelled, every write after it threw at its first suspension, and each was reported as a
-failed write. The reporter keeps one report per store per process, which is why a later batch names only the
-stores an earlier one had not.
+destroyed, and an Activity that is closed outright, not just hidden, is stopped and destroyed in one pass
+of the main thread. The first write was cancelled in flight, and every later one was refused before it
+began (`withContext` on a cancelled job).
 
-The stores also write on a timer of their own, so what was owed was usually written a little later. It was
-lost only when the process died first. What they hold cannot be fetched again: the diary, the assistant's
-memory, the health record, the Oracle's learning.
+The reports do not say which gesture closed the screen. They say only that it was destroyed as it stopped.
+
+## What it cost
+
+- Each store also saves by itself two to five seconds after a change (`FLUSH_DELAY_MS`). But `flushNow`
+  cancels that timed save first, and its own write was then refused. So what the last seconds before the
+  close had changed stayed in memory, and was written at that store's next change or at the next stop that
+  was not a close. It was lost when the process died first: an update installing, a restart, a kill. What
+  the stores hold cannot be fetched again: the diary, the assistant's memory, the health record, the
+  Oracle's learning.
+- The pending self-update was committed in the same coroutine, after the writes. So it was never installed
+  at such a stop; the background worker installed it later.
+- 97 in 100 of the reports on the branch were this one fault.
 
 ## Fix
 
-`onStop` launches the same block on the application's scope (`app.appScope`), which lives as long as the
-process, and on the main dispatcher as before, because `pendingInstall` belongs to that thread. Nothing else
-in the block changed: the twenty writes in their order, the unread badge, and the pending install last.
-Four other screens already used `app.appScope` for work that must outlive them.
+- **LCARS** (`439b1ef`, build 2264, published 06:30 UTC on 24 Dec). `onStop` launches the same block on the
+  application's scope (`app.appScope`), which lives as long as the process, and on the main dispatcher as
+  before, because `pendingInstall` belongs to that thread. Nothing else in the block changed: the twenty
+  writes in their order, the unread badge, and the pending install last. Four other screens already used
+  `app.appScope` for work that must outlive them.
+- **Nutrition** (`df9a787`). The same: `flushAll` and the install after it run on the application's scope.
+  `NutritionApplication.scope`, private until now, is that scope under the name `appScope`.
+- **Star Map: left as it is.** Its `onStop` writes nothing; it commits a downloaded update there, in the
+  screen's scope. Nothing can be lost, the install is tried again at the next stop, and a Star Map build is
+  a 291 MB download. The same change belongs in its next build.
+- `SensoriumService.onDestroy` was read too: it cancels its scope only when its last write has completed.
 
 ## Checks
 
-- `OnStopWritesOutliveTheScreenTest` reads `onStop` from the source, because nothing on the JVM can destroy
-  an Activity. Run against the app as build 2262 has it, it failed with "the writes are not launched on the
-  application's scope" and "onStop uses lifecycleScope". After the fix it passes. Its reader is a pure
-  function, and a second test proves it on fixtures: the wrong scope, a store missing, the install not last,
-  a write outside the block.
-- `tools/check_changed.sh`: import, parse, missing return, duplicates and the cross-module gate are clean.
-  The resolve gate reported "unresolved reference 'appScope'". A reference to
-  `PulseApplication.newImageLoader()`, which certainly exists, was planted beside it and reported the same
-  way: the gate cannot see that class's members, and the file was restored byte for byte.
-- There is no Android SDK in the container, so CI is the compile gate.
+- `OnStopWritesOutliveTheScreenTest` reads each `onStop` from the source, because nothing on the JVM can
+  destroy an Activity. Against LCARS as build 2262 has it, and against the nutrition app before its change,
+  it failed with "the writes are not launched on the application's scope" and "onStop uses lifecycleScope".
+  It passes on both now. Its readers are pure functions, proven on fixtures: the wrong scope, a store
+  missing, the install not last, a write outside the block, the install before the writes.
+- CI: build 2264's unit tests passed, which is the `:app` compile gate, and the APK was built and published.
+- `tools/check_changed.sh`: clean. The resolve gate reported "unresolved reference 'appScope'" on the first
+  change. A reference to `PulseApplication.newImageLoader()`, which certainly exists, was planted beside it
+  and reported the same way: the gate cannot see that class's members. The file was restored byte for byte.
+- The nutrition app's whole-app compile check could not run here: Gradle could not fetch
+  `kotlin-stdlib-jdk7-1.9.10` through the proxy. Its CI build is its compile gate.
+
+## Corrected the same morning
+
+The first record of this (`fcb5100`, and the comments in `439b1ef`) said the reports were of 21 and 23 Dec
+and that closing the app from the recents list was the cause. Both came from reading the eight newest
+reports only. The whole branch says: since 27 Aug, in 41 builds, and no gesture is named. The comments and
+this file were corrected; the code of the fix did not change.
 
 ## Also found
 
 The Gaia TAP service, down since 29 Nov, reports itself available again (checked 24 Dec), and the app built
-on 12 and 13 Dec. CLAUDE.md said every build fails at the star catalogue; that line is corrected.
+on 12, 13 and 24 Dec. CLAUDE.md said every build fails at the star catalogue; that line is corrected.
 
 ## Owner-verify, on the Pixel
 
-1. Settings shows a build number above 2262 once the update has installed itself.
-2. Open LCARS, write a diary line, close the app from the recents list, open it again: the line is there.
-3. No new "flush" report appears on `debug-reports` after that.
+1. Settings shows build 2264 or later once the update has installed itself.
+2. Open LCARS, write a diary line, and leave at once with the back gesture. Open LCARS again: the line is
+   there. Do it once more, this time closing LCARS from the recents list.
+3. No new "flush" report reaches `debug-reports` from build 2264 or later.

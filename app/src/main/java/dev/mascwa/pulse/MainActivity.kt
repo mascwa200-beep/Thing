@@ -441,11 +441,13 @@ class MainActivity : ComponentActivity() {
         // Best-effort: persist any buffered on-device learning before the process may be reclaimed.
         //
         // ⚠️ **On the application's scope, not this Activity's.** The Activity's own scope is cancelled
-        // when the Activity is destroyed, and closing the app from the recents list destroys it within
-        // milliseconds of onStop. Every write still queued below was then cancelled where it stood and
-        // reported as "could not be written to disk": build 2262 sent such reports on 21 and 23 Dec
-        // 2026, each a run of stores from one point of this list to its end, at one timestamp, each
-        // with "Job was cancelled". The application's scope lives as long as the process does.
+        // when the Activity is destroyed, and an Activity that is closed outright, not just hidden, is
+        // stopped and destroyed in one pass of the main thread. The first write below was then
+        // cancelled in flight and every later one refused before it began, each reported as "could not
+        // be written to disk ... Job was cancelled": 746 reports from 41 builds, 27 Aug to 23 Dec
+        // 2026, every one within 0.2 s of leaving the screen. And `flushNow` cancels a store's own
+        // timed write first, so the last seconds' changes stayed in memory until the next change.
+        // The application's scope lives as long as the process does.
         //
         // Still on the main dispatcher, as before: `pendingInstall` belongs to this thread, and each
         // store moves to its own dispatcher for the write. `OnStopWritesOutliveTheScreenTest` holds it.

@@ -86,6 +86,7 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
   is the only clock. Re-read it after anything that waited on the owner.
 - **When the owner says a feature "doesn't work"**, read the newest report on `debug-reports` first.
   Its `build:` line often shows the phone is simply on an older build.
+  - Before app work, count that branch by fault: one fault nobody traced was 756 of its 782 reports (12-24).
 
 ## Build, CI, release
 
@@ -512,7 +513,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24** — LCARS: the saves at `onStop` outlive the screen (the build after #2262). Detail in
+- **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
   `docs/history/2026-12-24-on-stop-writes.md`.
 - **2026-12-19** — World State: a place is one name when a cluster looks for its story; F-04; the story fold
   (U-23, DEV-28); the join window (DEV-29, DEV-30); merge prompt v4 (DEV-31); the request limit (DEV-32). Detail in `docs/history/2026-12-19-world-state-places.md`.
@@ -529,4 +530,4 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
 - **Merged to `main` before that** (all in the archive): keyboard K1–K5 (#481); the Android takeover
   (#479, #480); the console as Home and lock screen (#477, #478); the widget calendar (#476); the star map
-  S1–S7 (#474, #475); earlier, Sensorium, TROVE, nutrition, the interrogator, Theater and the study arcs.
+  S1–S7 (#474, #475).
