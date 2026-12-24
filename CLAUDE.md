@@ -449,7 +449,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's: Ultra is 404 since 12-23,
-      Super VL was silent for an hour on 12-24; staging tries `particle-ai/particle-1:free` as writer (mostly 429; its one draft passed at once). Of the account's 1,000 free requests a day
+      Super VL was silent for an hour on 12-24; staging tries `particle-ai/particle-1:free` as writer (mostly 429). Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
@@ -478,7 +478,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       where it reports the story's act.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
-      kept on `claude/world-state-wip`, where no workflow runs.
+      kept on `claude/world-state-wip`, pushed with `[skip ci]` (without it a push there built both apps, 12-24).
     - Still the owner's to settle: "certain" as "some"; how
       many pairs the merge judge is asked a run; a golden set for the attach judge; whether new stories go before re-writes.
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change

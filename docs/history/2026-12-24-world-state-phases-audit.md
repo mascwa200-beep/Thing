@@ -137,3 +137,16 @@ real pages in six languages before the push.
 - **A model's words ground nothing a model writes.** That is why the translated headline is shown and not read.
 - **A plan made before the data is a guess.** This one was written into a task and a check-in before a single row
   of GDELT's names had been read beside its article.
+
+## A work-in-progress push that built the apps (13:53 UTC)
+
+While the rule breaks of slice 2 ran, the slice was saved on `claude/world-state-wip`, so that a reclaimed
+container could not lose it. The commit changed only the engine. But GitHub measures a push against the branch's
+last tip, and that tip was a day old: the push carried a day of changes with it, the two apps' among them, and
+both app workflows started.
+
+- Nutrition #183 was published at 13:56 UTC. Its code is build #182's.
+- LCARS #2266 was cancelled at 14:05 UTC in its build step, before it published. `latest` still holds build 2265.
+
+**A push to the work-in-progress branch carries the skip mark.** "No workflow runs there" was never a property of
+the branch. It only looked so while the branch moved in step with `claude/world-state`.
