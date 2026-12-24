@@ -592,6 +592,64 @@ them storm forecasts from Alabama and from Delaware, told apart by their station
 On `merge-v4` the three answers that differ are all the fourth's gain: p040 and p074, which it rightly calls one
 event, and p156, the third's one wrong "same". On the live set it gains L001 and loses L067 so far.
 
+## 24 Dec: the night, the writer's model gone again, and a writer on trial
+
+Read at 07:50 UTC from production's state after its run that ended at 06:10, and staging's after its run
+that ended at 07:43.
+
+**Production, six runs (22:38 UTC on 23 Dec to 06:10 on 24 Dec).** Every job OK.
+
+| Run began (UTC) | Engine, minutes | Story job, minutes | Written |
+|---|---|---|---|
+| 22:38 | 44 | 17 | 2 |
+| 23:24 | 29 | 5 | 1 |
+| 00:51 | 33 | 5 | 1 |
+| 02:20 | 60 | 33 | 1 |
+| 03:31 | 59 | 27 | 1 |
+| 05:28 | 43 | 16 | 2 |
+
+- **The stories' own model.** Nemotron Ultra last answered at 19:55 UTC on 23 Dec. One request was ended at
+  ten minutes (DEV-32). From 23:05 it answers 404 at its provider ("Function ... not found"), once a run,
+  as it did on 21 Dec. OpenRouter's catalogue still lists it.
+- **The fast model wrote all eight stories.** Of its 24 askings 8 passed, 5 were refused by the checks and
+  11 were cut off at the 16,000-token cap.
+- **The spot-check** (`story_spot_check.py`) on the ten stories that model has written since 20:51 UTC on
+  23 Dec: 105 numbers, every one in the pages its writer read. 27 pages were asked for once; one answered
+  403 and was left alone. The pages were deleted after the check.
+- **Four joins**, each the same event against the headline its story had then: Australia's cyberattacks (39
+  articles), the Somali refugees order (100 hours after the story's first report), the gene therapy trial in
+  Toronto, and the EU's sanctions on Kyrgyz banks (149 hours). Past 72 hours DEV-30 has the judge asked.
+- **79 merges** under the first prompt. Of the newest five, four are one event and one is doubtful: a
+  Virginia station's weather alert with alerts from Maryland and Georgia.
+- No fold question. 325 requests on 23 Dec, and 95 on 24 Dec by 06:10.
+- All eight stories carry the magnitude WAVE; so do 153 of production's 167.
+
+**Staging, one run by hand (`93f6ed0`, 06:37 to 07:43 UTC).** Every job OK.
+
+- 20 merges under `prompt.merge.v4`: 18 one event, 2 doubtful. Both doubtful ones put a ransomware group's
+  claim against Apple with Apple's security fix for an attack on its users.
+- 13 pairs kept apart. Of the eight read, two are probably one event: an OpenAI experiment shut down, told
+  with two different details, and a data-centre lawsuit in Yukon, Oklahoma, told with two different sums.
+  Where the outlets decided (a storm on Long Island against one in Ontario) the judge read them rightly.
+- Under the fourth prompt so far: **62 merges, 59 one event, 3 doubtful, none wrong.**
+- `merge-live-v4`: 96 of 176 answered.
+
+| On the same 96 pairs | Right "same" | Wrong "same" | Missed | Precision | Recall |
+|---|---|---|---|---|---|
+| The fourth prompt | 81 | 0 | 9 | 1.00 | 0.90 |
+| The third prompt | 82 | 0 | 8 | 1.00 | 0.91 |
+
+  They differ on three pairs: L001 (the fourth right), L067 and L071 (the third right).
+
+**A writer on trial (DEV-16).** With Ultra gone, each tier has one model that answers, not two: if the fast
+model stops, nothing is gated and nothing is written, as on 16 Dec. So staging asks `z-ai/glm-5.3:free`
+first for stories from this push on (`staging.json`). It lists reasoning effort and structured output; on
+16 Dec it answered 429 on every try of a run. The fast model and Ultra stand behind it. The gate and the
+judges still ask the fast model first, and the golden sets are answered only by the model they are named
+for. Production keeps `owner.json` until the owner's word.
+`ConfigTest.stagingTriesAWriterAndProductionKeepsTheOwnersModels` pins both profiles: 464 tests, and two rule
+breaks seen to fail (staging without the trial model; production with it).
+
 ## Open with the owner
 
 - "certain" where it means "some" (ten refusals now, all of that sense). Nothing is changed.

@@ -133,8 +133,8 @@ range with `sed -n 'A,Bp'`, or grep the archive by keyword. When a code comment 
     workflows.
   - The **star catalogue** (Gaia DR3, G<15, 36.9M stars) is built by `.github/actions/star-catalogue`,
     which takes 65–100 min cold.
-  - ⚠️ The Gaia TAP service was **down from 2026-11-29** (DR4 preparation): it answered HTML, which the
-    builder reads as 0 stars, and builds failed at "The star catalogue". It answers again (12-24).
+  - ⚠️ When the Gaia TAP service is down it answers HTML, which the builder reads as 0 stars, and the build
+    fails at "The star catalogue" (2026-11-29 into December).
   - ⚠️ That step runs **before** "Run unit tests", because `SkyCatalogBundleTest` reads the asset. So
     when it fails CI compiles nothing, and the local gates are the only compile check.
   - An open option is a fallback that copies `stars.skycat` out of the published Star Map APK, where it
@@ -441,7 +441,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
-      Nemotron Ultra (main tier: stories), each behind the other. Of the account's 1,000 free requests a day
+      Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Ultra answers 404 since 12-23, so Super VL
+      writes; staging tries `z-ai/glm-5.3:free` as writer. Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
@@ -452,10 +453,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       state or company: 7 of the 8 wrong merges.
       **A round-up is the same event as a story in it (U-20).** The first two prompts say the opposite, so
       staging's judge became `prompt.merge.v3` (DEV-24, 12-18): golden 0.99/0.93 and 1.00/0.90; live, 132 of 146 one event and 7 wrong, each one kind of thing in two places.
-      **Since 12-23 staging's judge is `prompt.merge.v4`** (DEV-31): v3 with each headline's outlets shown (six by name, then `more_outlets`), which count toward "different" only. Three runs: 42 merges, 41 one event, 1 doubtful; `merge-v4` 1.00/0.95 (v3: 0.99/0.93), `merge-live-v4` 48 of 176 so far. Production moves on the owner's word. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
+      **Since 12-23 staging's judge is `prompt.merge.v4`** (DEV-31): v3 with each headline's outlets shown (six by name, then `more_outlets`), which count toward "different" only. Four runs: 62 merges, 59 one event, 3 doubtful; `merge-v4` 1.00/0.95 (v3: 0.99/0.93), `merge-live-v4` 96 of 176. Production moves on the owner's word. ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart: v3 stands at 51 of 190 there. A
-      draft takes 1.5 to 4 minutes. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
+      apart. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
       record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
       `stories_per_run`)**, both read strictly.
       ⚠️ A story from one country's

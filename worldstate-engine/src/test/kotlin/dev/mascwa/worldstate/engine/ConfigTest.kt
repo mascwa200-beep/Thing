@@ -119,19 +119,30 @@ class ConfigTest {
 
     // Staging tried the fast model as its writer from 00:19 UTC on 2026-12-18 and ended the trial the same day: of 37
     // askings 19 were cut off at the 16,000-token cap, 11 passed and 7 were refused, and the owner's main model is
-    // never cut off. Both profiles write with the owner's main model, with the fast model behind it.
+    // never cut off.
+    //
+    // A second trial began on 2026-12-24. The owner's main model has answered 404 at its provider since 23:05 UTC on
+    // 23 Dec (it was down from 19 to 22 Dec, and took 15 to 27 minutes a draft on the 23rd), so the fast model wrote
+    // every story, and 11 of its 24 askings in production that night were cut off at the cap. Staging asks GLM-5.3
+    // first for stories (DEV-16: a replacement is tried on staging first). Production keeps the owner's two models,
+    // each behind the other, until the owner's word.
     @Test
-    fun theWriterTrialHasEndedAndBothProfilesWriteWithTheOwnersMainModel() {
+    fun stagingTriesAWriterAndProductionKeepsTheOwnersModels() {
         val staging = ConfigLoader.load("staging")
         val production = ConfigLoader.load("production")
         val fast = production.models().getValue("fast")
         val main = production.models().getValue("main")
         assertTrue(fast != main)
-        assertEquals(production.models(), staging.models())
-        for (profile in listOf(staging, production)) {
-            assertEquals(listOf(main, fast), ModelClient.chain(profile, Tier.MAIN))
-            assertEquals(listOf(fast, main), ModelClient.chain(profile, Tier.FAST))
-        }
+        assertEquals(listOf(main, fast), ModelClient.chain(production, Tier.MAIN))
+        assertEquals(listOf(fast, main), ModelClient.chain(production, Tier.FAST))
+
+        val trial = staging.models().getValue("main")
+        assertEquals("z-ai/glm-5.3:free", trial)
+        // Nothing but the writer differs between the two profiles.
+        assertEquals(production.models() - "main", staging.models() - "main")
+        // The trial model is asked first for stories only: the gate and the judges still ask the fast model first.
+        assertEquals(listOf(trial, fast, main), ModelClient.chain(staging, Tier.MAIN))
+        assertEquals(listOf(fast, trial, main), ModelClient.chain(staging, Tier.FAST))
     }
 
     @Test
