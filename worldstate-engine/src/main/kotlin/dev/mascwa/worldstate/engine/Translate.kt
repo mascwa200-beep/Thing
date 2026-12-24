@@ -56,7 +56,8 @@ object Translate {
     /**
      * The English of every headline [asked], by its id. Every id has to be answered once. An empty string is an
      * answer: the model could not read that headline. A line of English that is too long, broken over lines, or
-     * holds letters of another script is refused, and so is the whole answer: a 2xx is not an answer.
+     * holds letters of another script is refused, and so is the whole answer: a 2xx is not an answer. Digits belong
+     * to no script, so a number left in another script's digits is not a fault: it is written in English digits.
      */
     fun read(o: JsonObject, asked: List<Headline>): Checked<Map<Int, String>> {
         val list = o["translations"] as? JsonArray ?: return Checked.fail("translations must be an array.")
@@ -84,7 +85,9 @@ object Translate {
                 errors += fault
                 faulty += id
             } else {
-                out[id] = english!!
+                // A number the model left in the digits of the headline's own script is the number it is: an English
+                // headline came back as "more than ۱۵۰ defense centers" (staging, 2026-12-24).
+                out[id] = Voice.westernDigits(english!!)
             }
         }
         val missing = (ids - out.keys - faulty).sorted()

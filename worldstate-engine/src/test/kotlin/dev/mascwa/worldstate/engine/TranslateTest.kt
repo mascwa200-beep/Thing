@@ -255,6 +255,13 @@ class TranslateTest : StoryFixtures() {
         fun read(json: String) = Translate.read(Json.parseToJsonElement(json).jsonObject, asked)
         val good = read("""{"translations":[{"id":2,"english":" Kyiv discusses the minimum wage "},{"id":1,"english":"Ceasefire agreed in Gaza"}]}""")
         assertEquals(mapOf(2 to "Kyiv discusses the minimum wage", 1 to "Ceasefire agreed in Gaza"), good.value)
+        // A number the model left in the digits of the headline's script is the number it is. The first seen was the
+        // Persian "۱۵۰" in an English headline (staging, 2026-12-24).
+        val digits = read("""{"translations":[{"id":1,"english":"Drone flight restrictions imposed around more than ۱۵۰ defense centers in Britain"},{"id":2,"english":"Poverty rose to ٣٦٫٦%, ７ in 10 say"}]}""")
+        assertEquals(
+            mapOf(1 to "Drone flight restrictions imposed around more than 150 defense centers in Britain", 2 to "Poverty rose to 36.6%, 7 in 10 say"),
+            digits.value,
+        )
         // Names with accents are Latin letters; digits and signs belong to no script.
         assertEquals(listOf(true, true, false, false, false), listOf("São Paulo raises fares 5% – Łódź follows", "12 µg limit", "Київ discusses wages", "北京 talks", "Αθήνα votes").map(Translate::latin))
         for ((why, json, fault) in listOf(

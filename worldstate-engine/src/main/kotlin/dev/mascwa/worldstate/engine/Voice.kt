@@ -291,6 +291,14 @@ object Voice {
     private val DECIMAL = Regex("(?<![\\p{L}\\d.,])(\\d+),(\\d+)(?!\\d)")
 
     /**
+     * [text] with every digit written as English writes it: "۱۵۰", "١٥٠" and "１５０" are 150. The Arabic decimal
+     * mark becomes a full stop and the Arabic thousands mark goes. Nothing else changes.
+     */
+    fun westernDigits(text: String): String = buildString(text.length) {
+        for (c in text) append(if (c !in '0'..'9' && Character.isDigit(c)) ('0' + Character.digit(c, 10)) else c)
+    }.replace('\u066B', '.').replace("\u066C", "")
+
+    /**
      * The own words of a source in [language] (GDELT's code), with their numbers written as English writes them,
      * so that the numeric check reads them (DEV-36). Only the numbers change, and nothing is translated:
      * - a digit of any script becomes the digit it is: "٧" and "７" are 7;
@@ -301,9 +309,7 @@ object Voice {
      * This is for a report in another language only. An English source is read as it always was.
      */
     fun figuresInEnglish(text: String, language: String): String {
-        val digits = buildString(text.length) {
-            for (c in text) append(if (c !in '0'..'9' && Character.isDigit(c)) ('0' + Character.digit(c, 10)) else c)
-        }.replace('\u066B', '.').replace("\u066C", "")
+        val digits = westernDigits(text)
         if (language !in DECIMAL_COMMA) return digits
         val grouped = GROUPED.replace(digits) { m ->
             m.groupValues[1].filter { it in '0'..'9' } + m.groupValues[2].let { if (it.isEmpty()) "" else ".$it" }
