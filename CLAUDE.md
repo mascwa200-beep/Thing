@@ -390,7 +390,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     cannot be reverted alone. Stepping production's state below V11 drops the marks of the re-written stories,
     and on the way up every one of them is due again (DEV-20).
   - **Merging clusters (DEV-15).** Nothing merges without the fast model's answer, and a
-    "different" stands. A cluster with a story never merges. The gate reads a merged cluster again before a
+    "different" stands. A cluster with a story never merges. **A request left unanswered is re-asked pair by pair; a pair unanswered alone is not asked again (DEV-37, V16).** The gate reads a merged cluster again before a
     story is written from it, and every merge logs the articles it moved.
   - **The judge's lead-up side is taken only where the facts allow it (DEV-22, `prompt.merge.v2`).** The cluster
     named has to be the one seen first, and the gate's latest verdict on it must not be a pass by a gate that
@@ -457,11 +457,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Merging (DEV-15):** both profiles judge by `prompt.merge.v4` (DEV-31; production since 12-24, U-29): each
       headline's outlets are shown and count toward "different" only; six pairs a request, held acts' pairs first.
       Staging: 105 merges read, 99 one event, 6 doubtful, none wrong; `merge-v4` 1.00/0.95, `merge-live-v4` 1.00/0.90.
-      Split check 12-20: 12 of 100 clusters
-      are fragments (41 before merging).
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state or company: 7 of v1's 8 wrong merges. **A round-up is the same event as a story in it (U-20).**
-      ⚠️ A later prompt asks an earlier one's "different" pairs once more (2,453 in production on 12-24), and v4
+      ⚠️ A later prompt asks an earlier one's "different" pairs once more (2,453 on 12-24), and v4
       settles 26–36 pairs a run where v1 settled 40: tell the owner both when a prompt's move is asked.
       ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries

@@ -828,6 +828,8 @@ class ClusterMergeJob(
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val prompt = ClusterMerge.prompt(config)
         val sides = ClusterMerge.namesLeadUp(prompt)
+        // DEV-37: a new prompt is a new question. What an earlier one could not answer does not count against it.
+        store.execute("DELETE FROM cluster_pair_try WHERE prompt <> ?", prompt.name)
 
         // U-12: a pair that an earlier version of the prompt called different is asked once more under this one,
         // while both its clusters can still merge. The question is new, so it waits from now, and the cluster that
@@ -857,13 +859,26 @@ class ClusterMergeJob(
         // 2,471 of which a run asks 60.
         val held = if (merge.heldFirst) ClusterMerge.heldActs(store) else emptySet()
         val heldPairs = if (held.isEmpty()) emptyList() else store.query(
-            "SELECT p.id, p.a_id, p.b_id FROM cluster_pair p WHERE p.state = 'PENDING' ORDER BY p.similarity DESC, p.id",
+            "SELECT p.id, p.a_id, p.b_id FROM cluster_pair p WHERE p.state = 'PENDING' AND $NOT_TRIED ORDER BY p.similarity DESC, p.id",
         ) { r -> Triple(r.getLong(1), r.getString(2), r.getString(3)) }.filter { it.second in held || it.third in held }.map { it.first }
+        // DEV-37: a pair whose request came back with no usable answer is not put in a batch again, because nothing
+        // says which pair of a batch the judge could not settle. After one such request it is asked alone, before the
+        // batches and [ALONE_PER_RUN] a run, a held act's pair first and then the closest. After a second, alone, it
+        // is not asked again, and waits out its time like a question that was never reached. Until 2026-12-24 a
+        // batch that got no answer stood first again at every run: in production the same six pairs took eight of
+        // the job's twelve minutes, run after run.
+        val alone = store.query(
+            """
+            SELECT p.id, p.a_id, p.b_id FROM cluster_pair p JOIN cluster_pair_try t ON t.pair_id = p.id
+            WHERE p.state = 'PENDING' AND t.tries = 1 ORDER BY p.similarity DESC, p.id
+            """,
+        ) { r -> Triple(r.getLong(1), r.getString(2), r.getString(3)) }
+            .sortedByDescending { it.second in held || it.third in held }.map { it.first }.take(minOf(ALONE_PER_RUN, merge.requestsPerRun))
         // Then pairs with a cluster the gate has not read: merged before the gate, one event is read once.
-        val room = (merge.requestsPerRun - merge.oldestRequests) * merge.pairsPerRequest
+        val room = (merge.requestsPerRun - merge.oldestRequests - alone.size).coerceAtLeast(0) * merge.pairsPerRequest
         val usual = store.query(
             """
-            SELECT p.id FROM cluster_pair p WHERE p.state = 'PENDING'
+            SELECT p.id FROM cluster_pair p WHERE p.state = 'PENDING' AND $NOT_TRIED
             ORDER BY (EXISTS (SELECT 1 FROM gate_verdict g WHERE g.cluster_id = p.a_id)
                   AND EXISTS (SELECT 1 FROM gate_verdict g WHERE g.cluster_id = p.b_id)), p.similarity DESC, p.id
             LIMIT ?
@@ -875,7 +890,7 @@ class ClusterMergeJob(
         // U-13: and the last batches go to the pairs that have waited longest, so that none ages out unasked
         // only because closer pairs kept arriving.
         val oldest = if (merge.oldestRequests == 0) emptyList() else store.query(
-            "SELECT p.id FROM cluster_pair p WHERE p.state = 'PENDING' ORDER BY p.found_at, p.id LIMIT ?",
+            "SELECT p.id FROM cluster_pair p WHERE p.state = 'PENDING' AND $NOT_TRIED ORDER BY p.found_at, p.id LIMIT ?",
             merge.oldestRequests * merge.pairsPerRequest + closest.size,
         ) { it.getLong(1) }.filter { it !in closest }.take(merge.oldestRequests * merge.pairsPerRequest)
         val waiting = closest + oldest
@@ -887,8 +902,11 @@ class ClusterMergeJob(
             add("pairs_dropped")
         }
         var largest = 0L
-        for (batch in waiting.chunked(merge.pairsPerRequest)) {
+        var aloneFailed = false
+        for ((batch, isAlone) in alone.map { listOf(it) to true } + waiting.chunked(merge.pairsPerRequest).map { it to false }) {
             if (context.expired()) break
+            // DEV-37: one pair the judge cannot answer even alone is enough for a run. It took two full requests to learn.
+            if (isAlone && aloneFailed) continue
             // An earlier answer of this run may have merged a cluster of a later pair, and a cluster may have
             // gained a story since the pair was found: each pair is read as it stands, and dropped if it cannot merge.
             val live = batch.mapNotNull { pair(store, it) }.filter { p ->
@@ -897,6 +915,7 @@ class ClusterMergeJob(
                 both
             }
             if (live.isEmpty()) continue
+            if (isAlone) add("asked_alone")
             val ids = live.associateBy { "p${it.id}" }
             val outlets = ClusterMerge.showsOutlets(prompt)
             val input = ClusterMerge.inputOf(
@@ -926,6 +945,7 @@ class ClusterMergeJob(
                                 "UPDATE cluster_pair SET state = 'DIFFERENT', judged_at = ?, prompt = ?, model = ?, reason = ? WHERE id = ?",
                                 now, prompt.name, answer.model, if (why == null) v.reason else "Kept apart: $why The judge: ${v.reason}", row.id,
                             )
+                            store.execute("DELETE FROM cluster_pair_try WHERE pair_id = ?", row.id)
                             // The cluster that asked may ask about its next-closest partner, until it has heard "different" enough.
                             store.execute(
                                 "UPDATE cluster_search SET tries = tries + 1, retry = CASE WHEN tries + 1 < ? THEN 1 ELSE 0 END WHERE cluster_id = ?",
@@ -960,12 +980,36 @@ class ClusterMergeJob(
                 }
                 is Answer.Failed -> {
                     add("refused_batches")
-                    context.log("merge: a batch of ${live.size} pairs was left for the next run: ${answer.reason}")
                     // When no model answers, the next batch would only spend the gate's requests finding that out again.
-                    if (GateJob.endsTheRun(answer.reason)) break
+                    // That is the models' fault and no pair's: the batch is asked again as it is.
+                    if (GateJob.endsTheRun(answer.reason)) {
+                        context.log("merge: a batch of ${live.size} pairs was left for the next run: ${answer.reason}")
+                        break
+                    }
+                    // DEV-37: the judge answered and the answer could not be used, or it ran out of room. Each pair of
+                    // the request has that counted against it, which is what takes it out of the batches.
+                    store.transaction {
+                        for (pair in live) {
+                            store.execute(
+                                "INSERT INTO cluster_pair_try (pair_id, tries, prompt, last_at) VALUES (?, 1, ?, ?) " +
+                                    "ON CONFLICT (pair_id) DO UPDATE SET tries = tries + 1, last_at = excluded.last_at",
+                                pair.id, prompt.name, now,
+                            )
+                        }
+                    }
+                    add("unanswered_pairs", live.size.toLong())
+                    if (isAlone) {
+                        aloneFailed = true
+                        add("given_up")
+                        context.log("merge: pair p${live.single().id} got no usable answer when asked alone, and is not asked again: ${answer.reason}")
+                    } else {
+                        context.log("merge: a batch of ${live.size} pairs got no usable answer, and each is asked alone from the next run: ${answer.reason}")
+                    }
                 }
             }
         }
+        val givenUp = store.long("SELECT COUNT(*) FROM cluster_pair p JOIN cluster_pair_try t ON t.pair_id = p.id WHERE p.state = 'PENDING' AND t.tries >= 2")
+        if (givenUp > 0) counts["pairs_given_up"] = givenUp
         // The size of the largest cluster a merge made this run: a chain that runs away shows here first.
         if (largest > 0) counts["largest_merged"] = largest
         counts["requests"] = client.requests
@@ -979,6 +1023,12 @@ class ClusterMergeJob(
 
     companion object {
         const val NAME = "merge"
+
+        /** How many pairs a run asks alone, after a request that held them came back with no usable answer (DEV-37). */
+        const val ALONE_PER_RUN = 2
+
+        /** SQL: no request that held the pair `p` has come back with no usable answer. */
+        private const val NOT_TRIED = "NOT EXISTS (SELECT 1 FROM cluster_pair_try t WHERE t.pair_id = p.id)"
 
         /** The first run over a full window compares every open headline with every other; later runs are quick. */
         val TIMEOUT: Duration = Duration.ofMinutes(10)

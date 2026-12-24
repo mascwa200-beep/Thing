@@ -150,3 +150,18 @@ both app workflows started.
 
 **A push to the work-in-progress branch carries the skip mark.** "No workflow runs there" was never a property of
 the branch. It only looked so while the branch moved in step with `claude/world-state`.
+
+## The batch that stood first in every run (15:05 UTC, DEV-37)
+
+Production's second run under the new merge prompt began as its first had: the same six pairs in the first
+request, the judge out of room at 8,000 tokens and again at 16,000, eight of the job's twelve minutes gone. The
+two runs' requests carried the same number of tokens to the digit, which is how the batch was known for the same.
+
+The six are the pairs of held acts that stand closest, and all of them are hard: the US and measles, the
+cyberattacks on US states, the war in Ukraine. A request that got no answer left its pairs where they were, so
+they stood first again. Now such a pair is asked alone, and one the judge cannot answer alone is not asked again.
+
+- **One run is not a pattern, and neither is its absence.** After the first run I looked at staging, saw the
+  first request cut off in one run of eleven, and called production's a one-off. Staging's queue is not
+  production's: production had just had 2,445 old questions put back at the head of its queue.
+- **What decides is the thing itself.** The token counts of the two requests were in the state file all along.

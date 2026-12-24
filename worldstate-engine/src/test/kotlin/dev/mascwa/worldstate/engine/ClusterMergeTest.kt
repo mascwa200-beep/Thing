@@ -1277,4 +1277,146 @@ class ClusterMergeTest {
         assertEquals(false, MergeRules.from(config()).heldFirst)
         assertThrows(ConfigError::class.java) { MergeRules.from(config("merge_held_first" to JsonPrimitive("yes"))) }
     }
+
+    // ── DEV-37: a request the judge could not answer ──────────────────────────────────────────────────
+    //
+    // A request holds several pairs. When the judge runs out of room on it, nothing says which pair it could not
+    // settle, and the same batch stood first in the queue at every run: in production the same six pairs took
+    // eight of the merge job's twelve minutes, run after run (2026-12-24). So a pair whose request got no usable
+    // answer is asked alone the next time, and one the judge cannot answer alone is not asked again.
+
+    /** An answer that ran out of room: nothing in it, and the model stopped at its limit. */
+    private fun cutOff() = json(200, buildJsonObject {
+        put("choices", buildJsonArray {
+            add(buildJsonObject { put("message", buildJsonObject { put("role", "assistant"); put("content", "") }); put("finish_reason", "length") })
+        })
+        put("usage", buildJsonObject { put("prompt_tokens", 120); put("completion_tokens", 100); put("cost", 0) })
+    }.toString())
+
+    /** "Different" for every pair of the request, in the shape the second prompt and every later one ask for. */
+    private fun allDifferent(call: HttpCall) = completion(buildJsonObject {
+        put("pairs", buildJsonArray {
+            for ((id, _, _) in pairsOf(call)) add(buildJsonObject { put("pair_id", id); put("same_event", false); put("lead_up", null as String?); put("reason", "One sentence.") })
+        })
+    }.toString())
+
+    /** A judge that calls every pair different, and the pair ids of each request it was sent. */
+    private fun recording(asked: MutableList<List<String>>, answer: (HttpCall) -> HttpAnswer = ::allDifferent) = FakeTransport { call ->
+        asked += pairsOf(call).map { it.first }
+        answer(call)
+    }
+
+    /**
+     * Waiting pairs, numbered from [from] in the order given: each is two clusters of one article about an event
+     * of its own, with the closeness given. No cluster of one event is near a cluster of another.
+     */
+    private fun Store.waitingPairs(vararg closeness: Double, from: Int = 1) {
+        closeness.forEachIndexed { i, similarity ->
+            val n = from + i
+            article("x$n", "Event $n as one outlet has it", at(0.1f, n)); article("y$n", "Event $n as another outlet has it", at(0.1f, n))
+            cluster("a$n", "x$n"); cluster("b$n", "y$n")
+            searched("a$n"); searched("b$n")
+            pair("a$n", "b$n", "PENDING", "x$n", "y$n", "a$n", similarity)
+        }
+    }
+
+    private fun Store.tries() = query("SELECT pair_id, tries FROM cluster_pair_try ORDER BY 1") { it.getLong(1) to it.getInt(2) }
+
+    /** Three pairs a request and four requests a run. */
+    private val threeARequest = arrayOf("merge_pairs_per_request" to JsonPrimitive(3), "merge_requests_per_run" to JsonPrimitive(4))
+
+    @Test
+    fun aBatchTheJudgeCannotAnswerIsAskedPairByPairFromTheNextRun() {
+        migratedStore().use { store ->
+            store.waitingPairs(0.90, 0.80, 0.70)
+            val cfg = config(*threeARequest)
+            // The judge runs out of room on the batch of three: at the first try, and again with twice the room.
+            val asked = ArrayList<List<String>>()
+            val first = run(store, recording(asked) { cutOff() }, cfg)
+            assertEquals(listOf(listOf("p1", "p2", "p3"), listOf("p1", "p2", "p3")), asked)
+            assertEquals("${first.counts}", listOf(1L, 3L, 2L, null), listOf(first.counts["refused_batches"], first.counts["unanswered_pairs"], first.counts["requests"], first.counts["asked_alone"]))
+            assertEquals(listOf(1L to 1, 2L to 1, 3L to 1), store.tries())
+            assertEquals(listOf("PENDING", "PENDING", "PENDING"), store.pairs().map { it[2] })
+            // A fourth pair is found. At the next run the two closest of the three are asked alone, each in a request
+            // of its own and before the batches; then the new pair in its batch. The third waits its turn alone.
+            store.waitingPairs(0.95, from = 4)
+            asked.clear()
+            val second = run(store, recording(asked), cfg)
+            assertEquals(listOf(listOf("p1"), listOf("p2"), listOf("p4")), asked)
+            assertEquals("${second.counts}", listOf(2L, 3L, null, null), listOf(second.counts["asked_alone"], second.counts["answered_different"], second.counts["refused_batches"], second.counts["pairs_given_up"]))
+            // An answer clears the count. The third is still to be asked, alone.
+            assertEquals(listOf(3L to 1), store.tries())
+            asked.clear()
+            val third = run(store, recording(asked), cfg)
+            assertEquals(listOf(listOf("p3")), asked)
+            assertEquals("${third.counts}", 1L, third.counts["asked_alone"])
+            assertEquals(emptyList<Pair<Long, Int>>(), store.tries())
+        }
+    }
+
+    @Test
+    fun aPairTheJudgeCannotAnswerAloneIsNotAskedAgain() {
+        migratedStore().use { store ->
+            store.waitingPairs(0.90, 0.80, 0.70)
+            val cfg = config(*threeARequest)
+            run(store, FakeTransport { cutOff() }, cfg)
+            // Alone, the closest pair gets no answer either: at the first try, and with twice the room. That is
+            // enough for one run, and the second pair is not tried alone in it.
+            val asked = ArrayList<List<String>>()
+            val second = run(store, recording(asked) { cutOff() }, cfg)
+            assertEquals(listOf(listOf("p1"), listOf("p1")), asked)
+            assertEquals("${second.counts}", listOf(1L, 1L, 1L, 1L), listOf(second.counts["asked_alone"], second.counts["given_up"], second.counts["refused_batches"], second.counts["pairs_given_up"]))
+            assertEquals(listOf(1L to 2, 2L to 1, 3L to 1), store.tries())
+            // From then on it is not asked, alone or in a batch. The others are, alone.
+            asked.clear()
+            val third = run(store, recording(asked), cfg)
+            assertEquals(listOf(listOf("p2"), listOf("p3")), asked)
+            // It waits, as a question the judge never answered: nothing says "different" for it.
+            assertEquals(
+                listOf(listOf("a1", "b1", "PENDING"), listOf("a2", "b2", "DIFFERENT"), listOf("a3", "b3", "DIFFERENT")),
+                store.pairs().map { it.take(3) },
+            )
+            assertEquals("${third.counts}", 1L, third.counts["pairs_given_up"])
+            // And a pair found later is asked in a batch as ever, the one given up beside it or not.
+            store.waitingPairs(0.60, from = 4)
+            asked.clear()
+            run(store, recording(asked), cfg)
+            assertEquals(listOf(listOf("p4")), asked)
+        }
+    }
+
+    // When no model answers at all, that is the models' fault and no pair's: the batch is asked again as it is.
+    @Test
+    fun whenNoModelAnswersNoPairIsBlamed() {
+        migratedStore().use { store ->
+            store.waitingPairs(0.90, 0.80, 0.70)
+            val cfg = config(*threeARequest)
+            val r = run(store, FakeTransport { json(429, "{\"error\":{\"message\":\"rate limited\"}}") }, cfg)
+            assertEquals("${r.counts}", listOf(1L, null), listOf(r.counts["refused_batches"], r.counts["unanswered_pairs"]))
+            assertEquals(emptyList<Pair<Long, Int>>(), store.tries())
+            val asked = ArrayList<List<String>>()
+            run(store, recording(asked), cfg)
+            assertEquals(listOf(listOf("p1", "p2", "p3")), asked)
+        }
+    }
+
+    // A new prompt is a new question. What an earlier one could not answer does not count against it.
+    @Test
+    fun aLaterPromptAsksAgainWhatAnEarlierOneCouldNotAnswer() {
+        migratedStore().use { store ->
+            store.waitingPairs(0.90)
+            val v1 = config(*threeARequest)
+            run(store, FakeTransport { cutOff() }, v1)
+            run(store, FakeTransport { cutOff() }, v1)
+            assertEquals(listOf(1L to 2), store.tries())
+            assertEquals(listOf(ClusterMerge.PROMPT.name), store.query("SELECT prompt FROM cluster_pair_try") { it.getString(1) })
+            val asked = ArrayList<List<String>>()
+            run(store, recording(asked), v1)
+            assertEquals(emptyList<List<String>>(), asked)
+            val later = run(store, recording(asked), config(*threeARequest, "merge_prompt" to JsonPrimitive("v2")))
+            assertEquals(listOf(listOf("p1")), asked)
+            assertEquals("${later.counts}", listOf(null, 1L), listOf(later.counts["asked_alone"], later.counts["answered_different"]))
+            assertEquals(emptyList<Pair<Long, Int>>(), store.tries())
+        }
+    }
 }
