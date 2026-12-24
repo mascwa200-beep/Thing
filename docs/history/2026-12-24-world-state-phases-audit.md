@@ -175,3 +175,16 @@ its page and wrote plain English, and the checks refused the draft for "four", "
 **A check that reads letters cannot check a translation.** Twelve real pages had shown that digits and places
 come through; they could not show what a draft would be refused for, because no draft had been written from
 them. The slice was verified on what it reads, and not on what a writer does with it.
+
+## A conclusion from one run, corrected by the next (16:27 UTC)
+
+An hour after the first story from a foreign report was refused, the next run wrote it. The retry is told which
+words were refused, and it wrote without them: "a strait", "several oil tankers". True, checked and vague; and
+the fold job then joined it to the English story of the same event.
+
+I had told the owner that such a story "will seldom get through". **That was one run read as a rule, twice in
+one afternoon:** the merge job's cut-off batch was called a one-off from staging's runs, and this was called a
+pattern from one refusal. What a second run would show was an hour away both times.
+
+Production's stuck batch, for its part, was answered at its third asking. The fix for it is in, and has not had
+to act.
