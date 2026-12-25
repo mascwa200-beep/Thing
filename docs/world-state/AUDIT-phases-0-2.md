@@ -47,7 +47,7 @@ step that needs to be done first before moving on". So what is left is taken in 
 | 1 | Phase 1's leftovers, which were the owner's to settle: the Guardian (B2), the tier list (B3), the wider re-write (B6), staging's own key (B8). | **Done 24 Dec** (U-27). Phase 1 has nothing open. |
 | 2 | Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources (A10), with one app build for A3 and A10; and, since U-28, sources in other languages (A11). | A4, A3 and A10 done. A5 is in both profiles since 25 Dec (U-32), and so is A11, other languages (U-31). Left: production's first runs under each are read; the first with the translated feed is read and clean. |
 | 3 | Phase 2's questions for the owner: the pass band (B5), other languages (B4), the account's privacy setting (B7), production's move to the fourth story prompt (B9). | **Done 25 Dec.** The band (B5) and the privacy setting (B7) are settled, other languages (B4) answered "Build it now" (U-28), and production's move to the fourth story prompt (B9) answered "Move to story v4" (U-32). |
-| 4 | The story test sets (B1): their design, the hundred stories, the two blind labelers (approved by U-26, to run last), the owner's correction, the scores against §21.2's targets. | Open |
+| 4 | The story test sets (B1): their design, the hundred stories, the two blind labelers (approved by U-26, to run last), the owner's correction, the scores against §21.2's targets. | Begun 25 Dec: the design (DEV-39) and the hundred stories. Open: the run that asks each case again, the two labelers (last), the owner's correction, the scores. |
 | 5 | Phase 2's done-when read again, and its demo to the owner (§20.2). | Open |
 
 ## Unfinished, and the engineer's to finish (1 of 11 still open)
@@ -70,7 +70,7 @@ step that needs to be done first before moving on". So what is left is taken in 
 
 | | Rows | What is owed | State |
 |---|---|---|---|
-| B1 | TST-02 | The three story test sets. By the rule that whoever writes a prompt never labels its set alone, the draft labels need two blind labelers, which the owner has to approve; then the owner corrects them. | Open |
+| B1 | TST-02 | The three story test sets. By the rule that whoever writes a prompt never labels its set alone, the draft labels need two blind labelers, which the owner has to approve; then the owner corrects them. | Open. The design is recorded (DEV-39) and the hundred stories are drawn (`golden/story-v1.json`, 25 Dec). Still to do, in this order: the run that asks each case again (TST-03); then, last of all, the two labelers; the owner's correction; the scores. |
 | B2 | SRC-02 | The Guardian's terms have to be read before its reader is switched on, or the owner decides to leave it off. The terms page refuses automated readers. | **Settled 24 Dec** (U-27): "Leave it off". The Guardian's own API stays unused. |
 | B3 | ETH-08 | The owner reviews the tier list for balance. | **Settled 24 Dec** (U-27): "Approve as it stands", with all 100 entries shown. |
 | B4 | EC-29 | O-04 put sources in other languages in Phase 2. GDELT's translated feed is not read. Whether to build it now, and how the headlines get into English at US$0, is the owner's call. | **Answered 24 Dec** (U-28): "Build it now". It is the engineer's now (A11). |
@@ -255,7 +255,7 @@ EC-01 ("also carried by N outlets": the Sources panel, Phase 4), EC-05 (a notice
 
 | ID | Phase | Level | Requirement | Status | Note | Held by |
 |---|---|---|---|---|---|---|
-| TST-02 | 2 | MUST | Golden sets exist, owner-corrected, with §21.2 targets. | **Partly** | The gate's set exists and is the owner's. The three story sets (plot role, world system, magnitude) do not exist (B1). | `GoldenTest.theBundledSetHoldsTwoHundredClustersAsTheGateReadsThem` |
+| TST-02 | 2 | MUST | Golden sets exist, owner-corrected, with §21.2 targets. | **Partly** | The gate's set exists and is the owner's. For the three story sets (plot role, world system, magnitude) the hundred stories are drawn and the scoring is built (story-v1, DEV-39); they carry no labels yet. Two blind labelers draft those last of all (U-26), and the owner corrects them (B1). | `GoldenTest.theBundledSetHoldsTwoHundredClustersAsTheGateReadsThem`<br>`GoldenStoryTest.theBundledStorySetHoldsAHundredStoriesAndNoArticleText`<br>`GoldenStoryTest.theScoreCountsAgreementOnRoleSystemAndTheClassOfMagnitude` |
 | TST-03 | 2 | MUST | Golden sets re-run on every prompt or model change (LLM-10). | **Done** |  | `GoldenTest.aNewModelIsANewRun`<br>`GoldenTest.theSetAlsoRunsUnderTheEarlierDefinitionsThatAreNamed` |
 | TST-06 | 2 | MUST | End-to-end fixture tests per §21.5. | **Done** | On fixtures of articles, pages and model answers. Market responses belong to Phase 8. | `EndToEndTest.fromGdeltsFileToThePublishedStoryAndTheSameInputAgainAddsNothing` |
 | TST-07 | 1 | MUST | Job idempotency tests. | **Done** |  | `EndToEndTest.fromGdeltsFileToThePublishedStoryAndTheSameInputAgainAddsNothing`<br>`IngestTest.aRerunReadsOnlyNewFilesAndStoresNothingTwice`<br>`ClusterTest.theJobSeedsJoinsAndBumpsAVersionOnce` |
