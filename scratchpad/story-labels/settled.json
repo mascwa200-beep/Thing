@@ -1,0 +1,1005 @@
+{
+ "set": "story-v1",
+ "labels": [
+  {
+   "id": "s001",
+   "role": "INCITING_INCIDENT",
+   "follows": null,
+   "system": "INFORMATION_MEDIA",
+   "breadth": 2,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s002",
+   "role": "WORLD_DETAIL",
+   "follows": null,
+   "system": "POWER_GOVERNANCE",
+   "breadth": 0,
+   "depth": 0,
+   "durability": 0,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s003",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 1,
+   "depth": 0,
+   "durability": 0,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s004",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s005",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CLIMATE_ENVIRONMENT",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s006",
+   "role": "WORLD_DETAIL",
+   "follows": null,
+   "system": "RIGHTS_SOCIETY",
+   "breadth": 1,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s007",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 0,
+   "depth": 2,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s008",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "RIGHTS_SOCIETY",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s009",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 0,
+   "note": "role: MARKED; system: all three; class: two of three"
+  },
+  {
+   "id": "s010",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s011",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s012",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "INFRASTRUCTURE_CITIES",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 0,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s013",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s014",
+   "role": "WORLD_DETAIL",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 0,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s015",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "INFRASTRUCTURE_CITIES",
+   "breadth": 1,
+   "depth": 0,
+   "durability": 0,
+   "note": "role: MARKED; system: two of three; class: all three"
+  },
+  {
+   "id": "s016",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s017",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "POWER_GOVERNANCE",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s018",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 0,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s019",
+   "role": "FALLOUT",
+   "follows": "e9",
+   "system": "LABOR_ECONOMY",
+   "breadth": 2,
+   "depth": 0,
+   "durability": 0,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s020",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 1,
+   "depth": 0,
+   "durability": 0,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s021",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: two of three"
+  },
+  {
+   "id": "s022",
+   "role": "FORESHADOWING",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 0,
+   "durability": 2,
+   "note": "role: two of three; system: two of three; class: two of three"
+  },
+  {
+   "id": "s023",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s024",
+   "role": "INCITING_INCIDENT",
+   "follows": null,
+   "system": "POWER_GOVERNANCE",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s025",
+   "role": "FALLOUT",
+   "follows": "e11",
+   "system": "HEALTH_BIOLOGY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: two of three"
+  },
+  {
+   "id": "s026",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 0,
+   "note": "role: all three; system: all three; class: two of three"
+  },
+  {
+   "id": "s027",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "POWER_GOVERNANCE",
+   "breadth": 0,
+   "depth": 2,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: two of three"
+  },
+  {
+   "id": "s028",
+   "role": "FORESHADOWING",
+   "follows": null,
+   "system": "HEALTH_BIOLOGY",
+   "breadth": 0,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s029",
+   "role": "FORESHADOWING",
+   "follows": null,
+   "system": "POWER_GOVERNANCE",
+   "breadth": 1,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: two of three; system: all three; class: all three"
+  },
+  {
+   "id": "s030",
+   "role": "WORLD_DETAIL",
+   "follows": null,
+   "system": "TECH_AI",
+   "breadth": 1,
+   "depth": 0,
+   "durability": 2,
+   "note": "role: two of three; system: all three; class: two of three"
+  },
+  {
+   "id": "s031",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "TECH_AI",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s032",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s033",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s034",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 0,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s035",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 3,
+   "depth": 2,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s036",
+   "role": "WORLD_DETAIL",
+   "follows": null,
+   "system": "TECH_AI",
+   "breadth": 0,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s037",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "TECH_AI",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s038",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 2,
+   "durability": 1,
+   "note": "role: two of three; system: all three; class: all three"
+  },
+  {
+   "id": "s039",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "POWER_GOVERNANCE",
+   "breadth": 0,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s040",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s041",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s042",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 0,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s043",
+   "role": "INCITING_INCIDENT",
+   "follows": null,
+   "system": "HEALTH_BIOLOGY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s044",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CLIMATE_ENVIRONMENT",
+   "breadth": 3,
+   "depth": 0,
+   "durability": 3,
+   "note": "role: MARKED; system: all three; class: two of three"
+  },
+  {
+   "id": "s045",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s046",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "TECH_AI",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s047",
+   "role": "INCITING_INCIDENT",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s048",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "POWER_GOVERNANCE",
+   "breadth": 0,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s049",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s050",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 0,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s051",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "HEALTH_BIOLOGY",
+   "breadth": 2,
+   "depth": 3,
+   "durability": 2,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: two of three"
+  },
+  {
+   "id": "s052",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s053",
+   "role": "FORESHADOWING",
+   "follows": null,
+   "system": "INFORMATION_MEDIA",
+   "breadth": 0,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s054",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s055",
+   "role": "INCITING_INCIDENT",
+   "follows": null,
+   "system": "TECH_AI",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s056",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CLIMATE_ENVIRONMENT",
+   "breadth": 2,
+   "depth": 2,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s057",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: two of three"
+  },
+  {
+   "id": "s058",
+   "role": "WORLD_DETAIL",
+   "follows": null,
+   "system": "TECH_AI",
+   "breadth": 0,
+   "depth": 0,
+   "durability": 2,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s059",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "TECH_AI",
+   "breadth": 3,
+   "depth": 2,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s060",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s061",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "RIGHTS_SOCIETY",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s062",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s063",
+   "role": "INCITING_INCIDENT",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s064",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s065",
+   "role": "FORESHADOWING",
+   "follows": null,
+   "system": "TECH_AI",
+   "breadth": 0,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s066",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s067",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s068",
+   "role": "WORLD_DETAIL",
+   "follows": null,
+   "system": "INFRASTRUCTURE_CITIES",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 3,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s069",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CLIMATE_ENVIRONMENT",
+   "breadth": 3,
+   "depth": 2,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s070",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "RIGHTS_SOCIETY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s071",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "TECH_AI",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s072",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 2,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s073",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "HEALTH_BIOLOGY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s074",
+   "role": "TURNING_POINT",
+   "follows": null,
+   "system": "HEALTH_BIOLOGY",
+   "breadth": 1,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s075",
+   "role": "INCITING_INCIDENT",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s076",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s077",
+   "role": "FORESHADOWING",
+   "follows": null,
+   "system": "TECH_AI",
+   "breadth": 0,
+   "depth": 0,
+   "durability": 0,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s078",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: two of three; system: all three; class: all three"
+  },
+  {
+   "id": "s079",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "POWER_GOVERNANCE",
+   "breadth": 0,
+   "depth": 0,
+   "durability": 0,
+   "note": "role: MARKED; system: all three; class: two of three"
+  },
+  {
+   "id": "s080",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 1,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s081",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "RIGHTS_SOCIETY",
+   "breadth": 0,
+   "depth": 3,
+   "durability": 2,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s082",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "POWER_GOVERNANCE",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s083",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "LABOR_ECONOMY",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s084",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 3,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s085",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: two of three; class: all three"
+  },
+  {
+   "id": "s086",
+   "role": "INCITING_INCIDENT",
+   "follows": null,
+   "system": "INFORMATION_MEDIA",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s087",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s088",
+   "role": "INCITING_INCIDENT",
+   "follows": null,
+   "system": "INFORMATION_MEDIA",
+   "breadth": 0,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s089",
+   "role": "TURNING_POINT",
+   "follows": null,
+   "system": "POWER_GOVERNANCE",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s090",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "RIGHTS_SOCIETY",
+   "breadth": 1,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: MARKED; system: all three; class: all three"
+  },
+  {
+   "id": "s091",
+   "role": "INCITING_INCIDENT",
+   "follows": null,
+   "system": "RIGHTS_SOCIETY",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: all three; system: all three; class: two of three"
+  },
+  {
+   "id": "s092",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CLIMATE_ENVIRONMENT",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: MARKED; system: all three; class: two of three"
+  },
+  {
+   "id": "s093",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "RIGHTS_SOCIETY",
+   "breadth": 2,
+   "depth": 3,
+   "durability": 2,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: two of three"
+  },
+  {
+   "id": "s094",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "HEALTH_BIOLOGY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s095",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: two of three; class: two of three"
+  },
+  {
+   "id": "s096",
+   "role": "FORESHADOWING",
+   "follows": null,
+   "system": "HEALTH_BIOLOGY",
+   "breadth": 1,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: all three"
+  },
+  {
+   "id": "s097",
+   "role": "FORESHADOWING",
+   "follows": null,
+   "system": "HEALTH_BIOLOGY",
+   "breadth": 2,
+   "depth": 0,
+   "durability": 1,
+   "note": "role: all three; system: all three; class: two of three"
+  },
+  {
+   "id": "s098",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "INFRASTRUCTURE_CITIES",
+   "breadth": 1,
+   "depth": 1,
+   "durability": 2,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s099",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "INFRASTRUCTURE_CITIES",
+   "breadth": 2,
+   "depth": 2,
+   "durability": 1,
+   "note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
+  },
+  {
+   "id": "s100",
+   "role": "ESCALATION",
+   "follows": null,
+   "system": "CONFLICT_SECURITY",
+   "breadth": 2,
+   "depth": 1,
+   "durability": 0,
+   "note": "role: all three; system: all three; class: two of three"
+  }
+ ]
+}
