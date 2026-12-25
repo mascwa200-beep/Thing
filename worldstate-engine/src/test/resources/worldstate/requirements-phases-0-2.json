@@ -793,8 +793,9 @@
    "level": "MUST",
    "requirement": "Media of uncertain origin held unless verified by Tier 1 or primary source.",
    "status": "PARTLY",
-   "note": "DEV-34: built, and in force on staging, where the writer is asked by the fourth story prompt and the engine holds the story unless a Tier 1 or primary source's own words say it was verified (A5). Production writes with the third prompt until the owner's word (B9).",
+   "note": "DEV-34, U-32: built, and in both profiles: the writer is asked by the fourth story prompt and the engine holds the story unless a Tier 1 or primary source's own words say it was verified (A5). Staging writes with it since 24 Dec and production since 25 Dec, on the owner's word (U-32, B9). Production's first runs under it are still to be read.",
    "tests": [
+    "EndToEndTest.underProductionsProfileAStoryThatRestsOnUnverifiedMediaIsHeld",
     "StoryMediaTest.onlyAStrongSourcesOwnWordsOfVerificationReleaseTheStory",
     "StoryMediaTest.wordsThatSayItCouldNotBeVerifiedVerifyNothing",
     "StoryMediaTest.aStoryThatRestsOnUnverifiedMediaIsHeldAndWrittenAgainWhenItsClusterGrows",
@@ -1387,12 +1388,12 @@
   {
    "step": "2",
    "what": "Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources (A10), with one app build for A3 and A10; and, since U-28, sources in other languages (A11).",
-   "state": "A4, A3 and A10 done. A5 built and in force on staging; production's move is B9. A11 (other languages): read by both profiles since 25 Dec (U-31); production's first runs with it are to be read."
+   "state": "A4, A3 and A10 done. A5 is in both profiles since 25 Dec (U-32), and so is A11, other languages (U-31). Left: production's first runs under each are read; the first with the translated feed is read and clean."
   },
   {
    "step": "3",
    "what": "Phase 2's questions for the owner: the pass band (B5), other languages (B4), the account's privacy setting (B7), production's move to the fourth story prompt (B9).",
-   "state": "The band (B5) and the privacy setting (B7) are settled, and other languages (B4) answered \"Build it now\" (U-28). Open: production's move to the fourth story prompt (B9), which waits for staging's runs."
+   "state": "**Done 25 Dec.** The band (B5) and the privacy setting (B7) are settled, other languages (B4) answered \"Build it now\" (U-28), and production's move to the fourth story prompt (B9) answered \"Move to story v4\" (U-32)."
   },
   {
    "step": "4",
@@ -1434,7 +1435,7 @@
    "key": "A5",
    "rows": "ETH-09",
    "what": "A story whose central evidence is an image, audio or video of uncertain origin is held unless a Tier 1 outlet or a primary source has verified it. It needs a new story prompt version, tried on staging first.",
-   "state": "**Built 24 Dec** (DEV-34): in force on staging with `prompt.story.v4`. Production moves on the owner's word (B9)."
+   "state": "**Built 24 Dec** (DEV-34), and in both profiles since 25 Dec (U-32): staging and production write with `prompt.story.v4`. Production's first runs under it are to be read."
   },
   {
    "key": "A6",
@@ -1526,7 +1527,7 @@
    "key": "B9",
    "rows": "ETH-09",
    "what": "Production's move to the fourth story prompt, which asks about media of uncertain origin (DEV-34). Staging tries it first; the third prompt moved on the owner's word too (U-17).",
-   "state": "Open"
+   "state": "**Settled 25 Dec** (U-32): \"Move to story v4\". Production writes with the fourth story prompt."
   }
  ]
 }

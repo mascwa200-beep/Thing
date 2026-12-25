@@ -437,7 +437,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
-    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes with `prompt.story.v3` (U-17), staging with v4 (DEV-34). One test reads both real profiles
+    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Both profiles write with `prompt.story.v4` (DEV-34; U-32, 12-25). One test reads both real profiles
     (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").

@@ -52,6 +52,9 @@ class EndToEndTest : StoryFixtures() {
 
     private var gdelt: Transport = NoNetwork
 
+    /** The draft the writer's model answers with. */
+    private var drafted: () -> String = { draft() }
+
     /** OpenRouter: the key and the catalogue for the probes, a verdict for every cluster the gate asks about, and the recorded draft for the writer. */
     private val model = FakeTransport { call ->
         when (call.url) {
@@ -80,7 +83,7 @@ class EndToEndTest : StoryFixtures() {
                             }
                         })
                     }.toString())
-                } else completion(draft())
+                } else completion(drafted())
             }
             else -> error("unexpected ${call.url}")
         }
@@ -223,6 +226,26 @@ class EndToEndTest : StoryFixtures() {
                 store.query("SELECT job, outcome FROM model_call ORDER BY id") { it.getString(1) to it.getString(2) },
             )
             assertEquals(listOf(StoryJob.prompt(ConfigLoader.load("production")).name), store.query("SELECT prompt FROM story") { it.getString(1) })
+        }
+    }
+
+    // U-32 under production's profile: its writer is asked about media of uncertain origin (§18.3, ETH-09). A story
+    // that rests on such media, which no source says was verified, is held with its reason and is not published.
+    @Test
+    fun underProductionsProfileAStoryThatRestsOnUnverifiedMediaIsHeld() {
+        assertTrue(StoryJob.asksMedia(StoryJob.prompt(ConfigLoader.load("production"))))
+        drafted = { draft(media = media(central = true)) }
+        gdelt = gdelt("20261213114500", mapOf("20261213114500" to file("20261213114500")))
+        run()
+        clock.advance(Duration.ofHours(2))
+        gdelt = gdelt("20261213134500", mapOf("20261213134500" to quiet("20261213134500")))
+        val second = run()
+        assertTrue(second.toString(), second.any { it.startsWith("World State production: OK") })
+        assertEquals(0, payload(STORIES_NAME)["stories"]!!.jsonArray.size)
+        saved { store ->
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story"))
+            val reason = store.string("SELECT reason FROM review_task WHERE status = 'OPEN'").orEmpty()
+            assertTrue(reason, reason.startsWith(StoryJob.MEDIA_UNVERIFIED))
         }
     }
 

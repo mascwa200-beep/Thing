@@ -190,12 +190,13 @@ class StoryMediaTest : StoryFixtures() {
     }
 
     // Under an earlier story prompt nothing is asked, so nothing is read: a draft without the field passes, and one
-    // that volunteers it is not held. Production writes with the third prompt until the owner's word.
+    // that volunteers it is not held. Both profiles write with the fourth prompt, which asks: staging since 2026-12-24
+    // and production since the owner's word of 2026-12-25 (U-32).
     @Test
     fun underAnEarlierStoryPromptNothingIsAskedAndNothingIsHeld() {
         val v3 = stagingWithTestModels(pipeline = mapOf("story_prompt" to JsonPrimitive("v3")))
         assertEquals("prompt.story.v3", StoryJob.prompt(v3).name)
-        assertEquals("prompt.story.v3", StoryJob.prompt(ConfigLoader.load("production")).name)
+        assertEquals(listOf(true, true), listOf("staging", "production").map { StoryJob.asksMedia(StoryJob.prompt(ConfigLoader.load(it))) })
         for (answer in listOf(draft(media = null), draft(media = media(central = true)))) {
             migratedStore().use { store ->
                 store.passed("c1", "TIER_1", "TIER_2")

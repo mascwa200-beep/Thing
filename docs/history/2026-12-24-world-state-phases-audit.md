@@ -234,3 +234,15 @@ all faithfully, and four were kept. One joined the English cluster of its event,
 address; three stood alone and the gate turned them down. No story came from them. On staging in the same hour
 Euronews in Turkish joined a cluster that held Euronews in English and counted as no new source: the morning's
 rule, met by a real case within two hours of being written.
+
+## Production writes with the fourth story prompt (U-32, 25 Dec)
+
+The one question left in step 3 of the order. The owner: "Move to story v4". Staging had written with it for a
+day: 39 requests, 17 stories, none refused or held over the question on media.
+
+- **What the numbers could and could not say.** No real case had come up on staging, so the hold had only been
+  seen in tests. The owner was told that, and offered "wait for a real case" beside the move.
+- **A "yes" that leaves no mark.** A draft that says its story rests on such media and names a strong source
+  that verified it passes like any other, and nothing records that it said so. So "the writer has never said
+  yes" could not be claimed, only that no story was held and no draft refused. If the hold's rate is ever to be
+  measured, the answer has to be kept.
