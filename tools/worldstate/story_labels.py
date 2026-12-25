@@ -3,7 +3,7 @@
 
     story_labels.py compare <cases.json> <labels-A.json> <labels-B.json> [<written.json>]
     story_labels.py settle  <cases.json> <labels-A.json> <labels-B.json> <labels-C.json> <out-labels.json> <out-table.md> [<labels-D.json>]
-    story_labels.py apply   <cases.json> <labels.json> <out.json> [--reviewed]
+    story_labels.py apply   <cases.json> <labels.json> <out.json> [--reviewed] [--owner <answers.json>]
 
 `compare` checks that each labeler answered every case once and in the terms of the brief, counts where the two
 agree, and lists every case where they split: those are the owner's to settle, since nobody labels a set alone.
@@ -24,9 +24,11 @@ C read the second, which carries the ruling.
     gives another, the row stays marked and shows both.
 A marked row is not settled: the table lists it first.
 
-`apply` writes one label a case into the set and marks it labelled.
+`apply` writes one label a case into the set and marks it labelled. With --owner, the owner's own answers are laid
+over the draft first: a file {"note": …, "answers": {"s003": {"role": "INCITING_INCIDENT"}, …}}. What the owner
+answers is the label, whatever the labelers said.
 """
-import json, sys
+import json, os, sys
 
 ROLES = ['FORESHADOWING', 'INCITING_INCIDENT', 'ESCALATION', 'TURNING_POINT', 'FALLOUT', 'REVERSAL', 'WORLD_DETAIL']
 SYSTEMS = ['TECH_AI', 'LABOR_ECONOMY', 'POWER_GOVERNANCE', 'RIGHTS_SOCIETY', 'CLIMATE_ENVIRONMENT', 'HEALTH_BIOLOGY',
@@ -240,9 +242,26 @@ def settle(argv):
 def apply(argv):
     reviewed = '--reviewed' in argv
     argv = [x for x in argv if x != '--reviewed']
+    owner = None
+    if '--owner' in argv:
+        at = argv.index('--owner')
+        owner = json.load(open(argv[at + 1]))
+        del argv[at:at + 2]
     d = json.load(open(argv[0]))
     ids = [c['id'] for c in d['cases']]
+    rows = json.load(open(argv[1]))
+    rows = rows['labels'] if isinstance(rows, dict) else rows
+    if owner:
+        by = {r['id']: r for r in rows}
+        for i, answer in owner['answers'].items():
+            if i not in by: sys.exit(f'{i}: the owner answered a case the draft does not hold')
+            if set(answer) - {'role', 'follows', 'system', 'breadth', 'depth', 'durability'}: sys.exit(f'{i}: an answer names what a label does not hold')
+            by[i].update(answer)
+            by[i]['note'] = owner['note']
+        json.dump({'labels': rows}, open(argv[2] + '.labels', 'w'))
+        argv[1] = argv[2] + '.labels'
     labels, faults = load_labels(argv[1], ids)
+    if owner: os.remove(argv[1])
     if faults: sys.exit('faults: ' + '; '.join(faults[:12]))
     for c in d['cases']:
         r = labels[c['id']]

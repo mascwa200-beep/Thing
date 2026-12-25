@@ -443,3 +443,20 @@ under the second brief, in two batches made by `story_label_batches.py` from a l
   sentence about the app's list had been put to the owner before any labeler read it.
 - **The record.** `docs/world-state/drafts/story-labels/` holds each labeler's answers with its reasons, the
   settled draft, and `TABLE.md`, which the owner checks. `story-v1.json` is untouched until then.
+
+## The owner's check, and the labels in the set (25 Dec, 21:05 UTC)
+
+The owner was sent the table and asked four things in one go: the role of each of the three stories the two
+labelers under the ruling had split on, and whether the other 97 stand. The answers: INCITING INCIDENT for the
+cyberattack on Libya's sites, WORLD DETAIL for the two figures, and "They stand" (U-36).
+
+- **In all three the owner chose what three of the four labelers had said**, against the one who had read the
+  ruling most widely. A cyberattack whose own text names no earlier one starts something, even in a year full
+  of them; a count of who uses a thing is a "new normal" and not an escalation.
+- **The labels went into the set before anything that scores them.** One commit holds the labels, the tests that
+  pin them and no answer of any model. What the writer classed the stories as is bundled after it, and the job
+  that asks each case again starts with the next staging run.
+- **As labelled:** 68 escalations, 11 inciting incidents, 9 world details, 8 foreshadowings, 2 fallouts, 2
+  turning points; 58 waves, 38 ripples, 4 tectonic.
+- **How a label can change now:** on the owner's word only. `GoldenStoryTest` holds a digest of all hundred, so
+  a changed role or level fails the build.

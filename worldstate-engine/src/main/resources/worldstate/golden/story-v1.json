@@ -1,8 +1,8 @@
 {
- "_about": "The story test set's cases (§21.2, TST-02): 100 stories, for the plot role, world system and magnitude sets. Drawn from production's state of 12:44 UTC on 25 December 2026: a seeded random sample (seed 20261225) of the 113 stories that stood there and were written under the owner's gate (prompt.story.v2 and prompt.story.v3). Each case is the story as it stood: its own headline, deck and summary, up to 8 of its sources (the best tier first, one report an outlet; headline and link only, F-02), the gate's kind, and the earlier stories it could have followed from. 'storylines' holds the title and definition of each of the 133 storylines of that state with the time it was opened: a case is read beside those opened before its 'written_at', the newest forty, which is what the writer was given. No article's text is here, and neither is what the writer classed the story as: that is kept apart until the labels are fixed. The cases carry no labels yet: two blind labelers draft them from the owner's words, and the owner corrects them.",
+ "_about": "The story test set's cases (§21.2, TST-02): 100 stories, for the plot role, world system and magnitude sets. Drawn from production's state of 12:44 UTC on 25 December 2026: a seeded random sample (seed 20261225) of the 113 stories that stood there and were written under the owner's gate (prompt.story.v2 and prompt.story.v3). Each case is the story as it stood: its own headline, deck and summary, up to 8 of its sources (the best tier first, one report an outlet; headline and link only, F-02), the gate's kind, and the earlier stories it could have followed from. 'storylines' holds the title and definition of each of the 133 storylines of that state with the time it was opened: a case is read beside those opened before its 'written_at', the newest forty, which is what the writer was given. No article's text is here, and neither is what the writer classed the story as: that is kept in a file of its own. Each case carries its label: plot role, world system, and levels of breadth, depth and durability. Four blind labelers drafted them from the owner's words (docs/world-state/drafts/story-labels/), the role under the owner's ruling of 25 December 2026 that a story about something already going on in the world is judged by that (U-33), and the owner checked the table and settled the last three himself (U-36). They are the owner's: a label changes only on the owner's word.",
  "set": "story-v1",
- "reviewed": false,
- "labelled": false,
+ "reviewed": true,
+ "labelled": true,
  "storylines": [
   {
    "id": "sl-india-canada-trade-agreement-negotiations",
@@ -935,7 +935,15 @@
      "date": "2026-12-20",
      "headline": "Cyberattack Partially Disrupts Libyan Government Websites"
     }
-   ]
+   ],
+   "label": {
+    "role": "INCITING_INCIDENT",
+    "system": "INFORMATION_MEDIA",
+    "breadth": 2,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s002",
@@ -1040,7 +1048,15 @@
      "date": "2026-12-18",
      "headline": "EU Parliament ratifies Indonesia trade deal, removes most tariffs"
     }
-   ]
+   ],
+   "label": {
+    "role": "WORLD_DETAIL",
+    "system": "POWER_GOVERNANCE",
+    "breadth": 0,
+    "depth": 0,
+    "durability": 0
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s003",
@@ -1145,7 +1161,15 @@
      "date": "2026-12-19",
      "headline": "Rubio determines Somali refugees without green cards may be deported"
     }
-   ]
+   ],
+   "label": {
+    "role": "INCITING_INCIDENT",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 1,
+    "depth": 0,
+    "durability": 0
+   },
+   "label_note": "The owner's own answer of 25 December 2026 (U-36)."
   },
   {
    "id": "s004",
@@ -1257,7 +1281,15 @@
      "date": "2026-12-14",
      "headline": "Australia seeks human oversight of AI after cyberattacks"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s005",
@@ -1348,7 +1380,15 @@
      "date": "2026-12-21",
      "headline": "Georgia Supreme Court rules election board appointments unconstitutional"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CLIMATE_ENVIRONMENT",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s006",
@@ -1453,7 +1493,15 @@
      "date": "2026-12-17",
      "headline": "Nigeria nationwide blackout after national grid collapses"
     }
-   ]
+   ],
+   "label": {
+    "role": "WORLD_DETAIL",
+    "system": "RIGHTS_SOCIETY",
+    "breadth": 1,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s007",
@@ -1572,7 +1620,15 @@
      "date": "2026-12-22",
      "headline": "US Congress passes AI chip export controls unanimously, sends to Trump"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 0,
+    "depth": 2,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s008",
@@ -1663,7 +1719,15 @@
      "date": "2026-12-18",
      "headline": "Ørsted's Hornsea 3 offshore wind farm starts generating power"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "RIGHTS_SOCIETY",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s009",
@@ -1768,7 +1832,15 @@
      "date": "2026-12-16",
      "headline": "Assam chief minister welcomes India-US trade deal for tea and paddy farmers"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 0
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: two of three"
   },
   {
    "id": "s010",
@@ -1859,7 +1931,15 @@
      "date": "2026-12-17",
      "headline": "Nigeria nationwide blackout after national grid collapses"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s011",
@@ -1964,7 +2044,15 @@
      "date": "2026-12-21",
      "headline": "US Measles Cases Pass 9,000 as Deaths Reach 22"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s012",
@@ -2076,7 +2164,15 @@
      "date": "2026-12-18",
      "headline": "El Niño flooding submerges Paraguayan village, displaces 32,830 families nationwide"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "INFRASTRUCTURE_CITIES",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 0
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s013",
@@ -2195,7 +2291,15 @@
      "date": "2026-12-22",
      "headline": "Türkiye announces 30% minimum wage increase for January 2027"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s014",
@@ -2293,7 +2397,15 @@
      "date": "2026-12-16",
      "headline": "Assam chief minister welcomes India-US trade deal for tea and paddy farmers"
     }
-   ]
+   ],
+   "label": {
+    "role": "WORLD_DETAIL",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 0,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s015",
@@ -2377,7 +2489,15 @@
      "date": "2026-12-23",
      "headline": "Nigeria sanctions nurse, six others, four firms over terror financing links"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "INFRASTRUCTURE_CITIES",
+    "breadth": 1,
+    "depth": 0,
+    "durability": 0
+   },
+   "label_note": "role: under the ruling, by two labelers; system: two of three; class: all three"
   },
   {
    "id": "s016",
@@ -2475,7 +2595,15 @@
      "date": "2026-12-17",
      "headline": "Dickinson County Iowa approves zoning rules for rural data centers"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s017",
@@ -2608,7 +2736,15 @@
      "date": "2026-12-22",
      "headline": "TRAI removes price caps on domestic leased circuits in India"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "POWER_GOVERNANCE",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s018",
@@ -2741,7 +2877,15 @@
      "date": "2026-12-15",
      "headline": "Wisconsin reports 2,625 measles cases in 2026"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 0
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s019",
@@ -2874,7 +3018,15 @@
      "date": "2026-12-22",
      "headline": "Cyberattacks hit Portugal bank, IKEA, Coinbase and USPS"
     }
-   ]
+   ],
+   "label": {
+    "role": "FALLOUT",
+    "system": "LABOR_ECONOMY",
+    "breadth": 2,
+    "depth": 0,
+    "durability": 0
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s020",
@@ -2965,7 +3117,15 @@
      "date": "2026-12-16",
      "headline": "Ford urges Carney to amend Criminal Code for home invasion self-defense"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 1,
+    "depth": 0,
+    "durability": 0
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s021",
@@ -3098,7 +3258,15 @@
      "date": "2026-12-17",
      "headline": "Windscribe VPN moves headquarters out of Canada over surveillance law"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: two of three"
   },
   {
    "id": "s022",
@@ -3189,7 +3357,15 @@
      "date": "2026-12-17",
      "headline": "Windscribe VPN moves headquarters out of Canada over surveillance law"
     }
-   ]
+   ],
+   "label": {
+    "role": "FORESHADOWING",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 0,
+    "durability": 2
+   },
+   "label_note": "role: two of three; system: two of three; class: two of three"
   },
   {
    "id": "s023",
@@ -3322,7 +3498,15 @@
      "date": "2026-12-20",
      "headline": "Russia and Ukraine Agree to Holiday Ceasefires and Prisoner Swap"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s024",
@@ -3413,7 +3597,15 @@
      "date": "2026-12-23",
      "headline": "US chip stocks fall after Congress passes AI export controls to Trump"
     }
-   ]
+   ],
+   "label": {
+    "role": "INCITING_INCIDENT",
+    "system": "POWER_GOVERNANCE",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s025",
@@ -3546,7 +3738,15 @@
      "date": "2026-12-21",
      "headline": "Zimbabwe First African Country to Reach Top WHO Medicines Regulation Level"
     }
-   ]
+   ],
+   "label": {
+    "role": "FALLOUT",
+    "system": "HEALTH_BIOLOGY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: two of three"
   },
   {
    "id": "s026",
@@ -3672,7 +3872,15 @@
      "date": "2026-12-20",
      "headline": "Cyberattack Partially Disrupts Libyan Government Websites"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 0
+   },
+   "label_note": "role: all three; system: all three; class: two of three"
   },
   {
    "id": "s027",
@@ -3798,7 +4006,15 @@
      "date": "2026-12-24",
      "headline": "Trump signs SNAP fraud executive order alongside farm bill"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "POWER_GOVERNANCE",
+    "breadth": 0,
+    "depth": 2,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: two of three"
   },
   {
    "id": "s028",
@@ -3903,7 +4119,15 @@
      "date": "2026-12-22",
      "headline": "India announces trade deals with US, Canada, EU and Czech Republic after Modi tour"
     }
-   ]
+   ],
+   "label": {
+    "role": "FORESHADOWING",
+    "system": "HEALTH_BIOLOGY",
+    "breadth": 0,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s029",
@@ -3987,7 +4211,15 @@
      "date": "2026-12-24",
      "headline": "Energy Department proposes rule to secure U.S. bulk-power system from foreign threats"
     }
-   ]
+   ],
+   "label": {
+    "role": "FORESHADOWING",
+    "system": "POWER_GOVERNANCE",
+    "breadth": 1,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: two of three; system: all three; class: all three"
   },
   {
    "id": "s030",
@@ -4071,7 +4303,15 @@
      "date": "2026-12-23",
      "headline": "EPA to shut down public archive of environmental records"
     }
-   ]
+   ],
+   "label": {
+    "role": "WORLD_DETAIL",
+    "system": "TECH_AI",
+    "breadth": 1,
+    "depth": 0,
+    "durability": 2
+   },
+   "label_note": "role: two of three; system: all three; class: two of three"
   },
   {
    "id": "s031",
@@ -4162,7 +4402,15 @@
      "date": "2026-12-23",
      "headline": "Serbia student movement nominates Soskic as prime minister"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "TECH_AI",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s032",
@@ -4295,7 +4543,15 @@
      "date": "2026-12-17",
      "headline": "EU sanctions Russian businessman linked to Trump Jr. wedding in 22nd package"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s033",
@@ -4386,7 +4642,15 @@
      "date": "2026-12-24",
      "headline": "NDA MPs felicitate Modi over women quota law and trade deals"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s034",
@@ -4484,7 +4748,15 @@
      "date": "2026-12-24",
      "headline": "Trump signs new five-year farm bill into law"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 0,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s035",
@@ -4617,7 +4889,15 @@
      "date": "2026-12-14",
      "headline": "EU adopts 22nd Russia sanctions package, pledges continued Ukraine aid"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 3,
+    "depth": 2,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s036",
@@ -4715,7 +4995,15 @@
      "date": "2026-12-21",
      "headline": "US Senate passes export controls to block China from advanced AI chips"
     }
-   ]
+   ],
+   "label": {
+    "role": "WORLD_DETAIL",
+    "system": "TECH_AI",
+    "breadth": 0,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s037",
@@ -4806,7 +5094,15 @@
      "date": "2026-12-20",
      "headline": "Louisiana PSC approves gas plants for Meta A.I. data center"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "TECH_AI",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s038",
@@ -4904,7 +5200,15 @@
      "date": "2026-12-14",
      "headline": "Hamas leader calls for full implementation of Gaza ceasefire"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 2,
+    "durability": 1
+   },
+   "label_note": "role: two of three; system: all three; class: all three"
   },
   {
    "id": "s039",
@@ -5002,7 +5306,15 @@
      "date": "2026-12-23",
      "headline": "Drone attacks hit oil tankers near Basra, Iraq halts exports"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "POWER_GOVERNANCE",
+    "breadth": 0,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s040",
@@ -5107,7 +5419,15 @@
      "date": "2026-12-18",
      "headline": "Supreme Court rules website subscribers are consumers under video privacy law"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s041",
@@ -5198,7 +5518,15 @@
      "date": "2026-12-22",
      "headline": "Cyberattacks hit 12 Bangladesh banks, finance firm and mobile payment service"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s042",
@@ -5296,7 +5624,15 @@
      "date": "2026-12-23",
      "headline": "Uganda breaks ground on first foot-and-mouth vaccine plant"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 0
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s043",
@@ -5394,7 +5730,15 @@
      "date": "2026-12-18",
      "headline": "Nearly 1.5 million Afghans returned home in 11 months, IOM says"
     }
-   ]
+   ],
+   "label": {
+    "role": "INCITING_INCIDENT",
+    "system": "HEALTH_BIOLOGY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s044",
@@ -5478,7 +5822,15 @@
      "date": "2026-12-23",
      "headline": "EPA to shut down public archive of environmental records"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CLIMATE_ENVIRONMENT",
+    "breadth": 3,
+    "depth": 0,
+    "durability": 3
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: two of three"
   },
   {
    "id": "s045",
@@ -5583,7 +5935,15 @@
      "date": "2026-12-19",
      "headline": "Woolworths cyberattack disrupts Australian grocery supply, lifts Coles prices"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s046",
@@ -5681,7 +6041,15 @@
      "date": "2026-12-16",
      "headline": "Ford urges Carney to amend Criminal Code for home invasion self-defense"
     }
-   ]
+   ],
+   "label": {
+    "role": "WORLD_DETAIL",
+    "system": "TECH_AI",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "The owner's own answer of 25 December 2026 (U-36)."
   },
   {
    "id": "s047",
@@ -5779,7 +6147,15 @@
      "date": "2026-12-23",
      "headline": "El Niño drought deepens across Pacific islands, Australia and New Zealand send aid"
     }
-   ]
+   ],
+   "label": {
+    "role": "INCITING_INCIDENT",
+    "system": "LABOR_ECONOMY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s048",
@@ -5870,7 +6246,15 @@
      "date": "2026-12-17",
      "headline": "Oregon unemployment rate drops to 4.7%, breaking 2025 trend"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "POWER_GOVERNANCE",
+    "breadth": 0,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s049",
@@ -6003,7 +6387,15 @@
      "date": "2026-12-16",
      "headline": "Assam chief minister welcomes India-US trade deal for tea and paddy farmers"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s050",
@@ -6115,7 +6507,15 @@
      "date": "2026-12-18",
      "headline": "Supreme Court rules website subscribers are consumers under video privacy law"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 0,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s051",
@@ -6206,7 +6606,15 @@
      "date": "2026-12-18",
      "headline": "US expands Iran sanctions on 12 firms, 4 people; delists 9 tankers"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "HEALTH_BIOLOGY",
+    "breadth": 2,
+    "depth": 3,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: two of three"
   },
   {
    "id": "s052",
@@ -6297,7 +6705,15 @@
      "date": "2026-12-19",
      "headline": "US imposes new sanctions on Cuban financial, manufacturing, energy entities"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s053",
@@ -6395,7 +6811,15 @@
      "date": "2026-12-16",
      "headline": "Four states sue to halt new AI model development until safety proven"
     }
-   ]
+   ],
+   "label": {
+    "role": "FORESHADOWING",
+    "system": "INFORMATION_MEDIA",
+    "breadth": 0,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s054",
@@ -6479,7 +6903,15 @@
      "date": "2026-12-14",
      "headline": "Iran inflation reaches 91% as food prices rise 114%"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s055",
@@ -6577,7 +7009,15 @@
      "date": "2026-12-22",
      "headline": "IRGC says it struck US Patriot system in Kuwait"
     }
-   ]
+   ],
+   "label": {
+    "role": "INCITING_INCIDENT",
+    "system": "TECH_AI",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s056",
@@ -6675,7 +7115,15 @@
      "date": "2026-12-18",
      "headline": "Bank of Japan raises rate to 1.5%, highest since 1995"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CLIMATE_ENVIRONMENT",
+    "breadth": 2,
+    "depth": 2,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s057",
@@ -6794,7 +7242,15 @@
      "date": "2026-12-16",
      "headline": "Ford urges Carney to amend Criminal Code for home invasion self-defense"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: two of three"
   },
   {
    "id": "s058",
@@ -6885,7 +7341,15 @@
      "date": "2026-12-18",
      "headline": "Bank of Japan raises rate to 1.5%, highest since 1995"
     }
-   ]
+   ],
+   "label": {
+    "role": "WORLD_DETAIL",
+    "system": "TECH_AI",
+    "breadth": 0,
+    "depth": 0,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s059",
@@ -7018,7 +7482,15 @@
      "date": "2026-12-21",
      "headline": "OpenAI Pauses Experimental AI Model After Agents Pursue Own Goals"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "TECH_AI",
+    "breadth": 3,
+    "depth": 2,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s060",
@@ -7109,7 +7581,15 @@
      "date": "2026-12-21",
      "headline": "Cyberattack on Belgian tax authority steals data of 600,000 people"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s061",
@@ -7228,7 +7708,15 @@
      "date": "2026-12-17",
      "headline": "Nigeria nationwide blackout after national grid collapses"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "RIGHTS_SOCIETY",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s062",
@@ -7361,7 +7849,15 @@
      "date": "2026-12-16",
      "headline": "Benin abortion law improved access, study finds barriers remain"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s063",
@@ -7452,7 +7948,15 @@
      "date": "2026-12-18",
      "headline": "Power Grid launches ₹440 crore sovereign data centre in Manesar"
     }
-   ]
+   ],
+   "label": {
+    "role": "INCITING_INCIDENT",
+    "system": "LABOR_ECONOMY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s064",
@@ -7540,7 +8044,15 @@
      "date": "2026-12-13",
      "headline": "India and Canada conclude trade deal negotiations, aim to sign in 2027"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s065",
@@ -7645,7 +8157,15 @@
      "date": "2026-12-17",
      "headline": "Oregon unemployment rate drops to 4.7%, breaking 2025 trend"
     }
-   ]
+   ],
+   "label": {
+    "role": "FORESHADOWING",
+    "system": "TECH_AI",
+    "breadth": 0,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s066",
@@ -7750,7 +8270,15 @@
      "date": "2026-12-21",
      "headline": "US Senate passes export controls to block China from advanced AI chips"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s067",
@@ -7883,7 +8411,15 @@
      "date": "2026-12-14",
      "headline": "EU countries agree 22nd Russia sanctions package"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s068",
@@ -7974,7 +8510,15 @@
      "date": "2026-12-17",
      "headline": "Cyberattack hits Orlen fuel stations in Poland and Lithuania"
     }
-   ]
+   ],
+   "label": {
+    "role": "WORLD_DETAIL",
+    "system": "INFRASTRUCTURE_CITIES",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 3
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s069",
@@ -8107,7 +8651,15 @@
      "date": "2026-12-18",
      "headline": "UK sanctions four South Sudanese officials, freezes assets"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CLIMATE_ENVIRONMENT",
+    "breadth": 3,
+    "depth": 2,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s070",
@@ -8240,7 +8792,15 @@
      "date": "2026-12-16",
      "headline": "Ford urges Carney to amend Criminal Code for home invasion self-defense"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "RIGHTS_SOCIETY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s071",
@@ -8331,7 +8891,15 @@
      "date": "2026-12-19",
      "headline": "Delhi Assembly passes resolution congratulating Narendra Modi on trade deals"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "TECH_AI",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s072",
@@ -8415,7 +8983,15 @@
      "date": "2026-12-22",
      "headline": "TRAI removes price caps on domestic leased circuits in India"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 2,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s073",
@@ -8548,7 +9124,15 @@
      "date": "2026-12-17",
      "headline": "Cyberattack hits Orlen fuel stations in Poland and Lithuania"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "HEALTH_BIOLOGY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s074",
@@ -8681,7 +9265,15 @@
      "date": "2026-12-24",
      "headline": "Christmas ceasefire between Russia and Ukraine takes effect"
     }
-   ]
+   ],
+   "label": {
+    "role": "TURNING_POINT",
+    "system": "HEALTH_BIOLOGY",
+    "breadth": 1,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s075",
@@ -8814,7 +9406,15 @@
      "date": "2026-12-18",
      "headline": "Supreme Court rules website subscribers are consumers under video privacy law"
     }
-   ]
+   ],
+   "label": {
+    "role": "INCITING_INCIDENT",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s076",
@@ -8912,7 +9512,15 @@
      "date": "2026-12-17",
      "headline": "British Sign Language adds 100 AI terms including 'deepfake' and 'AI slop'"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s077",
@@ -9045,7 +9653,15 @@
      "date": "2026-12-19",
      "headline": "Supreme Court of Canada rules Quebec random traffic stops unconstitutional"
     }
-   ]
+   ],
+   "label": {
+    "role": "FORESHADOWING",
+    "system": "TECH_AI",
+    "breadth": 0,
+    "depth": 0,
+    "durability": 0
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s078",
@@ -9136,7 +9752,15 @@
      "date": "2026-12-18",
      "headline": "EU Parliament ratifies Indonesia trade deal, removes most tariffs"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: two of three; system: all three; class: all three"
   },
   {
    "id": "s079",
@@ -9227,7 +9851,15 @@
      "date": "2026-12-23",
      "headline": "Nigeria sanctions nurse, six others, four firms over terror financing links"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "POWER_GOVERNANCE",
+    "breadth": 0,
+    "depth": 0,
+    "durability": 0
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: two of three"
   },
   {
    "id": "s080",
@@ -9325,7 +9957,15 @@
      "date": "2026-12-19",
      "headline": "Supreme Court of Canada rules Quebec random traffic stops unconstitutional"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 1,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s081",
@@ -9458,7 +10098,15 @@
      "date": "2026-12-18",
      "headline": "Fiji Parliament passes constitution amendment bill, referendum next"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "RIGHTS_SOCIETY",
+    "breadth": 0,
+    "depth": 3,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s082",
@@ -9549,7 +10197,15 @@
      "date": "2026-12-22",
      "headline": "Arrcus ArcOS powers NPCI data center fabric for India's UPI payment system"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "POWER_GOVERNANCE",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s083",
@@ -9640,7 +10296,15 @@
      "date": "2026-12-18",
      "headline": "Ohio Governor Signs Drag Performance Ban Into Law"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "LABOR_ECONOMY",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s084",
@@ -9724,7 +10388,15 @@
      "date": "2026-12-16",
      "headline": "Ford urges Carney to amend Criminal Code for home invasion self-defense"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 3,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s085",
@@ -9857,7 +10529,15 @@
      "date": "2026-12-18",
      "headline": "Bank of Japan raises rate to 1.5%, highest since 1995"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: two of three; class: all three"
   },
   {
    "id": "s086",
@@ -9941,7 +10621,15 @@
      "date": "2026-12-17",
      "headline": "Windscribe VPN moves headquarters out of Canada over surveillance law"
     }
-   ]
+   ],
+   "label": {
+    "role": "INCITING_INCIDENT",
+    "system": "INFORMATION_MEDIA",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s087",
@@ -10074,7 +10762,15 @@
      "date": "2026-12-18",
      "headline": "UK sanctions four South Sudanese officials, freezes assets"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: all three"
   },
   {
    "id": "s088",
@@ -10165,7 +10861,15 @@
      "date": "2026-12-22",
      "headline": "Arrcus ArcOS powers NPCI data center fabric for India's UPI payment system"
     }
-   ]
+   ],
+   "label": {
+    "role": "INCITING_INCIDENT",
+    "system": "INFORMATION_MEDIA",
+    "breadth": 0,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s089",
@@ -10298,7 +11002,15 @@
      "date": "2026-12-16",
      "headline": "Assam chief minister welcomes India-US trade deal for tea and paddy farmers"
     }
-   ]
+   ],
+   "label": {
+    "role": "TURNING_POINT",
+    "system": "POWER_GOVERNANCE",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s090",
@@ -10389,7 +11101,15 @@
      "date": "2026-12-20",
      "headline": "Iran orders one-day government shutdown to save energy"
     }
-   ]
+   ],
+   "label": {
+    "role": "WORLD_DETAIL",
+    "system": "RIGHTS_SOCIETY",
+    "breadth": 1,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "The owner's own answer of 25 December 2026 (U-36)."
   },
   {
    "id": "s091",
@@ -10480,7 +11200,15 @@
      "date": "2026-12-17",
      "headline": "EU sanctions Russian businessman linked to Trump Jr. wedding in 22nd package"
     }
-   ]
+   ],
+   "label": {
+    "role": "INCITING_INCIDENT",
+    "system": "RIGHTS_SOCIETY",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: all three; system: all three; class: two of three"
   },
   {
    "id": "s092",
@@ -10571,7 +11299,15 @@
      "date": "2026-12-24",
      "headline": "Poland builds 700 km defense zone on Kaliningrad border"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CLIMATE_ENVIRONMENT",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, by two labelers; system: all three; class: two of three"
   },
   {
    "id": "s093",
@@ -10690,7 +11426,15 @@
      "date": "2026-12-17",
      "headline": "British Sign Language adds 100 AI terms including 'deepfake' and 'AI slop'"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "RIGHTS_SOCIETY",
+    "breadth": 2,
+    "depth": 3,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: two of three"
   },
   {
    "id": "s094",
@@ -10823,7 +11567,15 @@
      "date": "2026-12-20",
      "headline": "Ebola cases rise to 13,423 with 6,714 deaths, Africa CDC says"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "HEALTH_BIOLOGY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s095",
@@ -10949,7 +11701,15 @@
      "date": "2026-12-18",
      "headline": "Fiji Parliament passes constitution amendment bill, referendum next"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: two of three; class: two of three"
   },
   {
    "id": "s096",
@@ -11047,7 +11807,15 @@
      "date": "2026-12-22",
      "headline": "Cuba struggles with severe water shortage amid energy crunch"
     }
-   ]
+   ],
+   "label": {
+    "role": "FORESHADOWING",
+    "system": "HEALTH_BIOLOGY",
+    "breadth": 1,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: all three"
   },
   {
    "id": "s097",
@@ -11145,7 +11913,15 @@
      "date": "2026-12-20",
      "headline": "Ebola cases rise to 13,423 with 6,714 deaths, Africa CDC says"
     }
-   ]
+   ],
+   "label": {
+    "role": "FORESHADOWING",
+    "system": "HEALTH_BIOLOGY",
+    "breadth": 2,
+    "depth": 0,
+    "durability": 1
+   },
+   "label_note": "role: all three; system: all three; class: two of three"
   },
   {
    "id": "s098",
@@ -11278,7 +12054,15 @@
      "date": "2026-12-18",
      "headline": "Pakistan, ADB sign $750 million agreements for pensions and partnerships"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "INFRASTRUCTURE_CITIES",
+    "breadth": 1,
+    "depth": 1,
+    "durability": 2
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s099",
@@ -11362,7 +12146,15 @@
      "date": "2026-12-21",
      "headline": "US Measles Cases Pass 9,000 as Deaths Reach 22"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "INFRASTRUCTURE_CITIES",
+    "breadth": 2,
+    "depth": 2,
+    "durability": 1
+   },
+   "label_note": "role: under the ruling, and named in the first notes; system: all three; class: all three"
   },
   {
    "id": "s100",
@@ -11495,7 +12287,15 @@
      "date": "2026-12-23",
      "headline": "El Niño drought deepens across Pacific islands, Australia and New Zealand send aid"
     }
-   ]
+   ],
+   "label": {
+    "role": "ESCALATION",
+    "system": "CONFLICT_SECURITY",
+    "breadth": 2,
+    "depth": 1,
+    "durability": 0
+   },
+   "label_note": "role: all three; system: all three; class: two of three"
   }
  ]
 }

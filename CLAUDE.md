@@ -352,7 +352,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     under its name (LLM-10). A change to a prompt's text is a new version.
   - **Golden labels are fixed before the prompt they score is run.** Whoever writes a prompt never labels
     its set alone: two blind labelers work from the owner's words, and a row the owner reviewed changes only
-    on the owner's word. A labelers' brief carries the owner's words and no sentence of the prompt's.
+    on the owner's word. A labelers' brief carries the owner's words and no sentence of the prompt's. A sentence
+    that narrows a test of the owner's is a ruling: ask first (12-25).
   - **After a "not yet", a story is built from the articles the gate has not recorded as reports of the
     lead-up** (U-11, DEV-14, DEV-20): its date, the articles fetched and §9.4's count. The record is each
     article's own (`lead_up_report`), so a merge cannot lose it. Lead-up reports never corroborate the act.
@@ -449,7 +450,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's: Ultra is 404 since 12-23,
-      Super VL was silent for an hour on 12-24; staging tries `particle-ai/particle-1:free` as writer (mostly 429). Of the account's 1,000 free requests a day
+      staging tries `particle-ai/particle-1:free` as writer (mostly 429). Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
@@ -476,12 +477,12 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       where it reports the story's act.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
-      kept on `claude/world-state-wip`, pushed with `[skip ci]` (without it a push there built both apps, 12-24).
+      kept on `claude/world-state-wip`, pushed with `[skip ci]`.
     - Still the owner's to settle: "certain" as "some"; how
       many pairs the merge judge is asked a run; a golden set for the attach judge; new stories before re-writes; a source's hedge kept.
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change
       a row in the tests' index (`RequirementsTest`), then run `tools/worldstate/render_audit.py`.
-      **U-26: in its row's order (DECISIONS.md), step by step; the two approved labelers run last.**
+      **U-26:** its order. `story-v1`'s labels are the owner's (U-33–36): a role is judged by the world (U-33).
       **U-28:** band 3–15%; no held drafts.
       Spot-check: `story_spot_check.py --set`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 

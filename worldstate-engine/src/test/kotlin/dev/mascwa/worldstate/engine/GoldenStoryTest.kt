@@ -74,17 +74,19 @@ class GoldenStoryTest : StoryFixtures() {
         "SELECT case_id, tries, role, system, breadth, depth, durability, usable FROM golden_story_answer ORDER BY case_id",
     ) { r -> (1..8).map { r.getString(it) } }
 
-    // Golden labels are fixed before the prompt they score is run. The bundled set has none yet, so nothing is
-    // asked of any model, here or anywhere; and production, where golden sets do not run, asks nothing either.
+    // Golden labels are fixed before the prompt they score is run. A set that has none is put to no model, here or
+    // anywhere: the bundled set was such a set until the owner had corrected its labels (U-36, 2026-12-25). And
+    // production, where golden sets do not run, asks nothing either.
     @Test
     fun theSetIsNotPutToAPromptBeforeItsLabelsAreFixed() {
         migratedStore().use { store ->
-            val unlabelled = golden(store, NoNetwork, StorySet.bundled(StorySet.STORY_V1))
+            val none = StorySet("story-test", reviewed = false, labelled = false, storylines = storylines, cases = listOf(storyCase("a", null), storyCase("b", null)))
+            val unlabelled = golden(store, NoNetwork, none)
             assertEquals(JobStatus.SKIPPED, unlabelled.status)
             assertTrue(unlabelled.error, unlabelled.error!!.contains("has no labels yet"))
             assertEquals(
-                listOf("golden story-v1: 100 stories, not labelled yet. Nothing is scored, and nothing is asked, before the labels are fixed."),
-                GoldenStoryJob.lines(store, profile(), StorySet.bundled(StorySet.STORY_V1), null),
+                listOf("golden story-test: 2 stories, not labelled yet. Nothing is scored, and nothing is asked, before the labels are fixed."),
+                GoldenStoryJob.lines(store, profile(), none, null),
             )
             val production = golden(store, NoNetwork, cfg = ConfigLoader.load("production"))
             assertEquals(JobStatus.SKIPPED, production.status)
@@ -273,8 +275,10 @@ class GoldenStoryTest : StoryFixtures() {
     private val wave = """{"role":"ESCALATION","system":"LABOR_ECONOMY","breadth":2,"depth":1,"durability":2}"""
 
     // The hundred stories of 25 Dec 2026, as the tool drew them from production's state. They carry the engine's own
-    // text and their sources' headlines and links, and nothing that could be an article (F-02). They carry no labels
-    // yet: two blind labelers draft those, last of all (U-26), and the owner corrects them.
+    // text and their sources' headlines and links, and nothing that could be an article (F-02). Their labels are the
+    // owner's since 2026-12-25: drafted by four blind labelers, the role under the owner's ruling that a story about
+    // something already going on in the world is judged by that (U-33), then checked by the owner, who settled the
+    // last three himself (U-36). A label changes only on the owner's word, so every one of them is pinned here.
     @Test
     fun theBundledStorySetHoldsAHundredStoriesAndNoArticleText() {
         val set = StorySet.bundled(StorySet.STORY_V1)!!
@@ -286,8 +290,24 @@ class GoldenStoryTest : StoryFixtures() {
         assertEquals(220, set.cases.maxOf { it.summary.split(Regex("\\s+")).size })
         // One report an outlet, as the writer's own choice of sources goes.
         assertTrue(set.cases.all { c -> c.sources.map { it.outlet }.toSet().size == c.sources.size })
-        // Not labelled yet, so not the owner's yet, and no case carries a label.
-        assertEquals(listOf(false, false, 0), listOf(set.labelled, set.reviewed, set.reference.size))
+        assertEquals(listOf(true, true, 100), listOf(set.labelled, set.reviewed, set.reference.size))
+        val labels = set.cases.map { it.label!! }
+        assertEquals(
+            mapOf(PlotRole.ESCALATION to 68, PlotRole.INCITING_INCIDENT to 11, PlotRole.WORLD_DETAIL to 9, PlotRole.FORESHADOWING to 8, PlotRole.FALLOUT to 2, PlotRole.TURNING_POINT to 2),
+            labels.groupingBy { it.role }.eachCount(),
+        )
+        assertEquals(mapOf(Magnitude.WAVE to 58, Magnitude.RIPPLE to 38, Magnitude.TECTONIC to 4), labels.groupingBy { it.magnitude }.eachCount())
+        assertEquals(9, labels.map { it.system }.toSet().size)
+        // The three the owner settled himself: a cyberattack that names no earlier one starts something, and two
+        // figures of a "new normal" are world details.
+        assertEquals(
+            listOf(PlotRole.INCITING_INCIDENT, PlotRole.WORLD_DETAIL, PlotRole.WORLD_DETAIL),
+            listOf("s003", "s046", "s090").map { set.reference.getValue(it).role },
+        )
+        assertEquals(
+            "afdccf2ff599613b3354b9cf921ed6d0dede937861814a03bb0c97dd9075b17c",
+            sha256(set.cases.joinToString("\n") { c -> c.label!!.let { "${c.id} ${it.role} ${it.system} ${it.breadth} ${it.depth} ${it.durability}" } }),
+        )
         // Every storyline of that state, each a title and a sentence or two. A case is read beside those opened before
         // it was written, at most the forty the writer is given: never one opened with it or after it.
         assertEquals(listOf(133, 133), listOf(set.storylines.size, set.storylines.map { it.id }.toSet().size))

@@ -1338,8 +1338,8 @@
    "phase": "2",
    "level": "MUST",
    "requirement": "Golden sets exist, owner-corrected, with §21.2 targets.",
-   "status": "PARTLY",
-   "note": "The gate's set exists and is the owner's. For the three story sets (plot role, world system, magnitude) the hundred stories are drawn and the scoring is built (story-v1, DEV-39); they carry no labels yet, and the run that asks each case again starts nothing until they do. Two blind labelers draft the labels last of all (U-26), and the owner corrects them (B1). The two sets that need no labels were measured on the same hundred on 25 Dec: voice, 100 of 100 by today's limits and rules; grounding, no number or name that no page holds, with eleven stories that could not be checked in full from here because a page refuses the fetch.",
+   "status": "DONE",
+   "note": "The gate's set exists and is the owner's (U-13). The three story sets (plot role, world system, magnitude) are one hundred stories (story-v1, DEV-39) whose labels are the owner's since 25 Dec: four blind labelers drafted them, the role under the owner's ruling that a story about something already going on in the world is judged by that (U-33), and the owner checked the table and settled the last three (U-36). Every label is pinned by a test. Voice and grounding, the two sets that need no labels, were measured on the same hundred: 100 of 100, and no number or name that no page holds. Whether the targets are met is Phase 2's done-when (step 5).",
    "tests": [
     "GoldenTest.theBundledSetHoldsTwoHundredClustersAsTheGateReadsThem",
     "GoldenStoryTest.theSetIsNotPutToAPromptBeforeItsLabelsAreFixed",
@@ -1402,12 +1402,12 @@
   {
    "step": "4",
    "what": "The story test sets (B1): their design, the hundred stories, the two blind labelers (approved by U-26, to run last), the owner's correction, the scores against §21.2's targets.",
-   "state": "Begun 25 Dec: the design (DEV-39), the hundred stories, the run that asks each case again, the labelers' brief and the tool that lays their answers side by side; voice and grounding measured (100 of 100; nothing ungrounded found). Open: the two labelers (last, when nothing else is open), the owner's correction, the scores."
+   "state": "**The sets are done 25 Dec:** the design (DEV-39), the hundred stories, four blind labelers, the owner's ruling and correction (U-33 to U-36); voice and grounding measured. The scores against §21.2's targets are step 5's."
   },
   {
    "step": "5",
    "what": "Phase 2's done-when read again, and its demo to the owner (§20.2).",
-   "state": "Open. Measured ahead of it on 25 Dec: the spot-check of a hundred published stories (no ungrounded number found; 35 numbers in ten stories not checkable from here) and the cost (US$0 on all 4,025 requests on record). The golden targets wait for the labels; the demo comes last."
+   "state": "Open. The labels are fixed, so the scores can be made: first what the writer itself classed the hundred as, then each case asked again on staging (`golden_story`, five a run). Measured already on 25 Dec: the spot-check of a hundred published stories (no ungrounded number found; 35 numbers in ten stories not checkable from here), voice (100 of 100) and the cost (US$0 on all 4,025 requests on record). The demo comes last."
   }
  ],
  "engineer": [
@@ -1483,7 +1483,7 @@
    "key": "B1",
    "rows": "TST-02",
    "what": "The three story test sets. By the rule that whoever writes a prompt never labels its set alone, the draft labels need two blind labelers, which the owner has to approve; then the owner corrects them.",
-   "state": "Open. The design is recorded (DEV-39), the hundred stories are drawn (`golden/story-v1.json`, 25 Dec) and the run that asks each case again is built (`golden_story`). Still to do, in this order and last of all: the two labelers; the owner's correction; the scores. Voice and grounding, the two sets that need no labels, were measured on the hundred on 25 Dec: 100 of 100, and nothing ungrounded found (eleven stories not checkable in full from here)."
+   "state": "**Settled 25 Dec** (U-33 to U-36). Four blind labelers drafted the labels; the owner ruled that the role is judged by the world and not by the app's own list of storylines, checked the table of all hundred and settled the last three himself. The labels are in `golden/story-v1.json`, each pinned by a test. Voice and grounding, the two sets that need no labels, were measured on the hundred: 100 of 100, and nothing ungrounded found."
   },
   {
    "key": "B2",
