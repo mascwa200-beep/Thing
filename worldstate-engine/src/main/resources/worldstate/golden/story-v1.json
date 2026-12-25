@@ -1,13 +1,814 @@
 {
- "_about": "The story test set's cases (§21.2, TST-02): 100 stories, for the plot role, world system and magnitude sets. Drawn from production's state of 12:44 UTC on 25 December 2026: a seeded random sample (seed 20261225) of the 113 stories that stood there and were written under the owner's gate (prompt.story.v2 and prompt.story.v3). Each case is the story as it stood: its own headline, deck and summary, up to 8 of its sources (the best tier first, one report an outlet; headline and link only, F-02), the gate's kind, and the earlier stories it could have followed from. No article's text is here, and neither is what the writer classed the story as: that is kept apart until the labels are fixed. The cases carry no labels yet: two blind labelers draft them from the owner's words, and the owner corrects them.",
+ "_about": "The story test set's cases (§21.2, TST-02): 100 stories, for the plot role, world system and magnitude sets. Drawn from production's state of 12:44 UTC on 25 December 2026: a seeded random sample (seed 20261225) of the 113 stories that stood there and were written under the owner's gate (prompt.story.v2 and prompt.story.v3). Each case is the story as it stood: its own headline, deck and summary, up to 8 of its sources (the best tier first, one report an outlet; headline and link only, F-02), the gate's kind, and the earlier stories it could have followed from. 'storylines' holds the title and definition of each of the 133 storylines of that state with the time it was opened: a case is read beside those opened before its 'written_at', the newest forty, which is what the writer was given. No article's text is here, and neither is what the writer classed the story as: that is kept apart until the labels are fixed. The cases carry no labels yet: two blind labelers draft them from the owner's words, and the owner corrects them.",
  "set": "story-v1",
  "reviewed": false,
  "labelled": false,
+ "storylines": [
+  {
+   "id": "sl-india-canada-trade-agreement-negotiations",
+   "title": "India-Canada trade agreement negotiations",
+   "definition": "India and Canada negotiate and conclude a comprehensive trade agreement covering goods, services, investment and professional movement.",
+   "created_at": "2026-12-13T07:22:46Z"
+  },
+  {
+   "id": "sl-china-expands-economic-retaliation-against-the-united-states",
+   "title": "China expands economic retaliation against the United States",
+   "definition": "China develops and increasingly deploys trade restrictions, export controls and regulatory measures in response to US policy actions.",
+   "created_at": "2026-12-13T19:29:11Z"
+  },
+  {
+   "id": "sl-india-and-united-states-trade-agreement",
+   "title": "India and United States trade agreement",
+   "definition": "India and the United States negotiate a trade deal and consider announcing substantial completion at the G20 meeting in Miami.",
+   "created_at": "2026-12-13T22:31:01Z"
+  },
+  {
+   "id": "sl-united-states-and-vietnam-trade-agreement",
+   "title": "United States and Vietnam trade agreement",
+   "definition": "The United States and Vietnam finalize a trade agreement and announce a signing at the G20 summit in Miami.",
+   "created_at": "2026-12-13T22:31:01Z"
+  },
+  {
+   "id": "sl-cyberattacks-on-us-unemployment-systems",
+   "title": "Cyberattacks on US unemployment systems",
+   "definition": "Cyberattacks disrupt state unemployment and payment systems in the United States and prompt emergency declarations and federal investigations.",
+   "created_at": "2026-12-14T02:35:46Z"
+  },
+  {
+   "id": "sl-drone-attacks-on-kuwait",
+   "title": "Drone attacks on Kuwait",
+   "definition": "Drone attacks occur in Kuwait and Kuwaiti air defences respond.",
+   "created_at": "2026-12-14T06:31:18Z"
+  },
+  {
+   "id": "sl-us-chip-tracking-legislation-for-nvidia-ai-chips",
+   "title": "US chip tracking legislation for Nvidia AI chips",
+   "definition": "Congress considers requiring location tracking technology on advanced Nvidia AI chips to prevent diversion to China.",
+   "created_at": "2026-12-14T06:31:18Z"
+  },
+  {
+   "id": "sl-ai-linked-cyberattacks-in-australia",
+   "title": "AI-linked cyberattacks in Australia",
+   "definition": "Cyberattacks target Australian companies, banks and government departments, prompting calls for human oversight of AI and closer cooperation with AI companies.",
+   "created_at": "2026-12-14T07:29:02Z"
+  },
+  {
+   "id": "sl-bundibugyo-ebola-outbreak-in-the-democratic-republic-of-cong",
+   "title": "Bundibugyo Ebola outbreak in the Democratic Republic of Congo",
+   "definition": "A Bundibugyo Ebola outbreak declared in May continues in the Democratic Republic of Congo, with vaccine and treatment trials under way.",
+   "created_at": "2026-12-14T07:29:02Z"
+  },
+  {
+   "id": "sl-uk-accusation-of-russian-cyberattack-on-energy-sector",
+   "title": "UK accusation of Russian cyberattack on energy sector",
+   "definition": "The United Kingdom attributes a June cyberattack on its energy sector to Russia's FSB and sanctions the unit accused.",
+   "created_at": "2026-12-14T08:27:39Z"
+  },
+  {
+   "id": "sl-uk-regulator-blocks-nexfibre-takeover-of-netomnia",
+   "title": "UK regulator blocks Nexfibre takeover of Netomnia",
+   "definition": "Britain's Competition and Markets Authority blocks Nexfibre's takeover of Netomnia over concerns about wholesale broadband competition.",
+   "created_at": "2026-12-14T09:38:06Z"
+  },
+  {
+   "id": "sl-european-union-22nd-sanctions-package-against-russia",
+   "title": "European Union 22nd sanctions package against Russia",
+   "definition": "EU countries reach a political agreement on a 22nd package of sanctions against Russia covering banking, cryptocurrency, energy and trade restrictions.",
+   "created_at": "2026-12-14T10:36:44Z"
+  },
+  {
+   "id": "sl-uk-redistribution-of-asylum-seeker-housing-to-wealthier-area",
+   "title": "UK redistribution of asylum seeker housing to wealthier areas",
+   "definition": "The UK government proposes changing formulas so wealthier areas house a larger share of asylum seekers, homeless families and children in care.",
+   "created_at": "2026-12-14T11:35:13Z"
+  },
+  {
+   "id": "sl-eu-sanctions-over-cyberattacks-on-french-supermarkets",
+   "title": "EU sanctions over cyberattacks on French supermarkets",
+   "definition": "The European Union sanctions Iranian individuals and an entity linked to cyberattacks that disrupted supermarkets and other installations in France and Europe.",
+   "created_at": "2026-12-14T12:33:47Z"
+  },
+  {
+   "id": "sl-gaza-ceasefire-implementation",
+   "title": "Gaza ceasefire implementation",
+   "definition": "Hamas calls for full implementation of the Gaza ceasefire agreement, including supplies, reconstruction and an end to Israeli attacks.",
+   "created_at": "2026-12-14T12:33:47Z"
+  },
+  {
+   "id": "sl-iran-inflation-and-rising-food-prices",
+   "title": "Iran inflation and rising food prices",
+   "definition": "Iran experiences high inflation and rising food prices linked in reporting to war, a US naval blockade and currency depreciation.",
+   "created_at": "2026-12-14T13:32:30Z"
+  },
+  {
+   "id": "sl-ai-linked-cyberattacks-on-us-government-agencies",
+   "title": "AI-linked cyberattacks on US government agencies",
+   "definition": "AI-powered hackers target almost 80 US government agencies through a flaw in Microsoft software, according to a Reuters report.",
+   "created_at": "2026-12-14T14:34:34Z"
+  },
+  {
+   "id": "sl-ukraine-holiday-ceasefires-and-prisoner-exchange",
+   "title": "Ukraine holiday ceasefires and prisoner exchange",
+   "definition": "Russia announces holiday ceasefire pauses with Ukraine and a prisoner exchange involving 3,404 prisoners is announced.",
+   "created_at": "2026-12-14T14:34:34Z"
+  },
+  {
+   "id": "sl-eu-deforestation-regulation-for-coffee-and-cocoa",
+   "title": "EU deforestation regulation for coffee and cocoa",
+   "definition": "The EU Deforestation Regulation requires businesses to trace coffee, cocoa and derived products to land not deforested after 2020.",
+   "created_at": "2026-12-14T17:32:02Z"
+  },
+  {
+   "id": "sl-india-census-2027-obc-caste-list-in-digital-enumeration",
+   "title": "India Census 2027 OBC caste list in digital enumeration",
+   "definition": "India's Supreme Court considers a plea to provide Census 2027 enumerators with state-specific drop-down lists of Other Backward Classes communities.",
+   "created_at": "2026-12-14T17:32:02Z"
+  },
+  {
+   "id": "sl-florida-dengue-outbreak-and-possible-endemic-transmission",
+   "title": "Florida dengue outbreak and possible endemic transmission",
+   "definition": "Florida experiences a record dengue outbreak, and health officials assess whether the virus is becoming endemic in the state.",
+   "created_at": "2026-12-14T19:37:16Z"
+  },
+  {
+   "id": "sl-trump-administration-settlement-over-federal-worker-layoffs",
+   "title": "Trump administration settlement over federal worker layoffs",
+   "definition": "The Trump administration settles with federal employee unions over mass layoffs carried out through reductions in force under the Department of Government Efficiency.",
+   "created_at": "2026-12-14T23:32:17Z"
+  },
+  {
+   "id": "sl-iranian-orders-to-break-us-naval-blockade",
+   "title": "Iranian orders to break US naval blockade",
+   "definition": "Iran issues orders to its armed forces aimed at breaking the US naval blockade in the Strait of Hormuz region.",
+   "created_at": "2026-12-15T00:30:50Z"
+  },
+  {
+   "id": "sl-measles-outbreak-in-the-united-states",
+   "title": "Measles outbreak in the United States",
+   "definition": "Measles cases rise in the United States to the highest level since 1991, and the country loses its elimination designation.",
+   "created_at": "2026-12-15T01:28:50Z"
+  },
+  {
+   "id": "sl-india-and-european-union-free-trade-agreement",
+   "title": "India and European Union free trade agreement",
+   "definition": "India and the European Union are scheduled to sign a free trade agreement covering goods, services and digital trade.",
+   "created_at": "2026-12-15T06:54:22Z"
+  },
+  {
+   "id": "sl-nvidia-suspends-china-shipments-of-ai-chips",
+   "title": "Nvidia suspends China shipments of AI chips",
+   "definition": "Nvidia suspends shipments to Chinese customers of AI chips that complied with US export controls.",
+   "created_at": "2026-12-15T06:54:22Z"
+  },
+  {
+   "id": "sl-japan-court-ruling-on-overseas-same-sex-marriage-and-appeal",
+   "title": "Japan court ruling on overseas same-sex marriage and appeal",
+   "definition": "A Japanese court ruled an overseas same-sex marriage legally valid, and the city of Amagasaki appealed the ruling.",
+   "created_at": "2026-12-15T07:54:37Z"
+  },
+  {
+   "id": "sl-g20-leaders-debate-ai-regulation",
+   "title": "G20 leaders debate AI regulation",
+   "definition": "World leaders at the G20 summit in Florida discuss AI regulation, with differing positions on oversight and self-regulation.",
+   "created_at": "2026-12-15T11:49:17Z"
+  },
+  {
+   "id": "sl-icc-seeks-eu-protection-against-us-sanctions",
+   "title": "ICC seeks EU protection against US sanctions",
+   "definition": "The International Criminal Court urges the European Union to take measures to keep operating after the United States targeted the entire court with sanctions scheduled to come into force in April.",
+   "created_at": "2026-12-15T14:46:54Z"
+  },
+  {
+   "id": "sl-decline-of-nomadic-life-in-morocco-and-western-sahara",
+   "title": "Decline of nomadic life in Morocco and Western Sahara",
+   "definition": "Nomadic herding in Morocco and Western Sahara declines as drought, rising feed and fuel costs, restricted grazing access and movement toward cities reduce the nomad population.",
+   "created_at": "2026-12-15T16:43:53Z"
+  },
+  {
+   "id": "sl-us-pressure-for-direct-russia-ukraine-peace-talks",
+   "title": "US pressure for direct Russia-Ukraine peace talks",
+   "definition": "The United States urges Russia and Ukraine to hold direct negotiations to end the Russia-Ukraine war.",
+   "created_at": "2026-12-15T20:37:06Z"
+  },
+  {
+   "id": "sl-fight-over-data-centers-in-us-politics",
+   "title": "Fight over data centers in US politics",
+   "definition": "Supporters and opponents debate data center construction in US elections, with a planned ad campaign presenting data centers as job creators ahead of the 2028 Democratic presidential primary.",
+   "created_at": "2026-12-15T21:35:31Z"
+  },
+  {
+   "id": "sl-full-fibre-broadband-rollout-to-england-primary-schools",
+   "title": "Full fibre broadband rollout to England primary schools",
+   "definition": "BT and Openreach connect 628 hard-to-reach primary schools across England to Full Fibre broadband under the UK Government's Project Gigabit programme.",
+   "created_at": "2026-12-16T01:27:32Z"
+  },
+  {
+   "id": "sl-benin-abortion-law-implementation-and-access-barriers",
+   "title": "Benin abortion law implementation and access barriers",
+   "definition": "Benin's 2021 Reproductive Health Law expands abortion grounds, and studies assess access, visibility and remaining barriers in Atlantique and Borgou.",
+   "created_at": "2026-12-16T05:54:16Z"
+  },
+  {
+   "id": "sl-saudi-arabia-power-grid-modernization-and-renewable-expansio",
+   "title": "Saudi Arabia power grid modernization and renewable expansion",
+   "definition": "Saudi Arabia invests over $126 billion by 2030 to modernize its power grid, integrate renewables and storage, and meet rising demand from data centers and electric vehicles.",
+   "created_at": "2026-12-16T10:03:28Z"
+  },
+  {
+   "id": "sl-sudan-famine-and-hunger-crisis",
+   "title": "Sudan famine and hunger crisis",
+   "definition": "Ongoing famine in Sudan driven by war, drought and aid shortfalls kills children and pushes millions toward starvation.",
+   "created_at": "2026-12-16T15:06:29Z"
+  },
+  {
+   "id": "sl-state-attorneys-general-sue-ai-companies-over-safety",
+   "title": "State attorneys general sue AI companies over safety",
+   "definition": "State attorneys general file lawsuits seeking to halt AI model development until independent safety verification is established.",
+   "created_at": "2026-12-16T16:18:11Z"
+  },
+  {
+   "id": "sl-myanmar-rohingya-genocide-accountability-and-international-r",
+   "title": "Myanmar Rohingya genocide accountability and international response",
+   "definition": "International legal and political efforts to hold Myanmar accountable for genocide against the Rohingya minority and address the refugee crisis.",
+   "created_at": "2026-12-16T18:49:45Z"
+  },
+  {
+   "id": "sl-canada-criminal-code-home-invasion-self-defense-debate",
+   "title": "Canada Criminal Code home invasion self-defense debate",
+   "definition": "Federal and Ontario governments debate Criminal Code amendments to clarify self-defense protections for homeowners during home invasions.",
+   "created_at": "2026-12-16T20:06:46Z"
+  },
+  {
+   "id": "sl-nigeria-disinflation-trend-2026",
+   "title": "Nigeria disinflation trend 2026",
+   "definition": "Nigeria's inflation rate continues to decline month over month in 2026, with annual headline inflation falling to 13.92% in November.",
+   "created_at": "2026-12-16T21:25:37Z"
+  },
+  {
+   "id": "sl-us-sanctions-on-caribbean-drug-trafficking-networks",
+   "title": "US sanctions on Caribbean drug trafficking networks",
+   "definition": "The United States imposes sanctions on individuals and entities linked to Caribbean-based drug trafficking networks, targeting corruption and money laundering.",
+   "created_at": "2026-12-17T00:31:08Z"
+  },
+  {
+   "id": "sl-eu-appoints-new-ecb-president",
+   "title": "EU appoints new ECB president",
+   "definition": "The European Union appoints Pablo Hernandez de Cos as president of the European Central Bank, succeeding Christine Lagarde.",
+   "created_at": "2026-12-17T03:01:13Z"
+  },
+  {
+   "id": "sl-nigeria-national-grid-collapse-and-nationwide-blackout",
+   "title": "Nigeria national grid collapse and nationwide blackout",
+   "definition": "A nationwide blackout in Nigeria after the national electricity grid collapses, leaving households, businesses and health facilities without power.",
+   "created_at": "2026-12-17T17:10:11Z"
+  },
+  {
+   "id": "sl-ecb-raises-interest-rates-amid-iran-war-inflation",
+   "title": "ECB raises interest rates amid Iran war inflation",
+   "definition": "The European Central Bank raises its deposit rate to combat inflation driven by energy prices from the war in Iran.",
+   "created_at": "2026-12-17T18:51:32Z"
+  },
+  {
+   "id": "sl-orlen-cyberattack-disrupts-fuel-operations-in-central-europe",
+   "title": "Orlen cyberattack disrupts fuel operations in Central Europe",
+   "definition": "A cyberattack on Polish energy group Orlen suspends petrol station operations and disrupts gas trading and refinery IT systems across multiple countries.",
+   "created_at": "2026-12-17T18:51:32Z"
+  },
+  {
+   "id": "sl-sara-duterte-conviction-and-removal-from-office",
+   "title": "Sara Duterte conviction and removal from office",
+   "definition": "The Philippine Senate convicts Vice President Sara Duterte of unexplained wealth, removes her from office, and bars her from future political posts.",
+   "created_at": "2026-12-17T18:51:32Z"
+  },
+  {
+   "id": "sl-supreme-court-clarifies-human-rights-commission-powers",
+   "title": "Supreme Court clarifies human rights commission powers",
+   "definition": "A supreme court rules on the statutory limits of state human rights commissions under a 1993 human rights act.",
+   "created_at": "2026-12-17T20:35:01Z"
+  },
+  {
+   "id": "sl-tech-companies-relocate-over-surveillance-laws",
+   "title": "Tech companies relocate over surveillance laws",
+   "definition": "Privacy-focused technology firms move headquarters to avoid government mandates to collect user metadata.",
+   "created_at": "2026-12-17T20:35:01Z"
+  },
+  {
+   "id": "sl-eu-generative-ai-adoption-surge-2026",
+   "title": "EU generative AI adoption surge 2026",
+   "definition": "Eurostat data shows nearly half of EU residents aged 16-74 used generative AI tools in 2026, up sharply from 2025.",
+   "created_at": "2026-12-17T21:45:44Z"
+  },
+  {
+   "id": "sl-oregon-unemployment-rate-decline-2026",
+   "title": "Oregon unemployment rate decline 2026",
+   "definition": "Oregon's unemployment rate falls to 4.7% in November 2026 after months in a narrow range, with job gains and losses showing survey discrepancies.",
+   "created_at": "2026-12-17T21:45:44Z"
+  },
+  {
+   "id": "sl-us-population-growth-slowdown-and-negative-net-migration",
+   "title": "US population growth slowdown and negative net migration",
+   "definition": "The United States experiences historically low population growth and negative net international migration for the first time in decades, raising concerns about demographic and economic impacts.",
+   "created_at": "2026-12-17T21:45:44Z"
+  },
+  {
+   "id": "sl-british-sign-language-adds-ai-terminology",
+   "title": "British Sign Language adds AI terminology",
+   "definition": "British Sign Language expands with 100 new AI-related terms to enable deaf people to participate in technology debates.",
+   "created_at": "2026-12-17T23:29:22Z"
+  },
+  {
+   "id": "sl-iowa-county-adopts-data-center-zoning-rules",
+   "title": "Iowa county adopts data center zoning rules",
+   "definition": "Dickinson County Iowa approves tiered zoning regulations for data centers in unincorporated areas requiring conditional use permits.",
+   "created_at": "2026-12-17T23:29:22Z"
+  },
+  {
+   "id": "sl-us-federal-reserve-tightens-monetary-policy-amid-ai-investme",
+   "title": "US Federal Reserve tightens monetary policy amid AI investment inflation",
+   "definition": "The Federal Reserve raises interest rates as persistent inflation driven partly by energy costs and superintelligence system investment affects sectors including agriculture.",
+   "created_at": "2026-12-17T23:29:22Z"
+  },
+  {
+   "id": "sl-virginia-enacts-constitutional-amendments-on-marriage-equali",
+   "title": "Virginia enacts constitutional amendments on marriage equality, reproductive freedom, voting rights",
+   "definition": "Virginia Governor Abigail Spanberger signs three constitutional amendments passed by voters in November 2026, establishing protections for marriage equality, reproductive freedom, and voting rights, while one faces a legal challenge.",
+   "created_at": "2026-12-17T23:29:22Z"
+  },
+  {
+   "id": "sl-ireland-national-broadband-plan-rollout-completion",
+   "title": "Ireland National Broadband Plan rollout completion",
+   "definition": "Tracking the completion of Ireland's National Broadband Plan bringing high-speed fibre to rural areas and enabling services like telemedicine.",
+   "created_at": "2026-12-18T01:10:49Z"
+  },
+  {
+   "id": "sl-us-life-expectancy-trends-post-pandemic",
+   "title": "US life expectancy trends post-pandemic",
+   "definition": "Tracking changes in US life expectancy and leading causes of death after the COVID-19 pandemic.",
+   "created_at": "2026-12-18T01:10:49Z"
+  },
+  {
+   "id": "sl-india-adopts-post-quantum-encryption-for-aadhaar",
+   "title": "India adopts post-quantum encryption for Aadhaar",
+   "definition": "India's Unique Identification Authority mandates quantum-resistant encryption for the Aadhaar authentication system to protect against future quantum computing threats.",
+   "created_at": "2026-12-18T03:43:06Z"
+  },
+  {
+   "id": "sl-india-finalizes-major-trade-agreements-with-canada-united-st",
+   "title": "India finalizes major trade agreements with Canada, United States, and European Union",
+   "definition": "India concludes three major trade deals in one week, expanding market access and economic partnerships with Canada, the United States, and the European Union.",
+   "created_at": "2026-12-18T03:43:06Z"
+  },
+  {
+   "id": "sl-supreme-court-expands-video-privacy-protection-act-to-online",
+   "title": "Supreme Court expands Video Privacy Protection Act to online subscribers",
+   "definition": "The U.S. Supreme Court rules that website subscribers are consumers under the 1988 Video Privacy Protection Act, extending privacy protections to online viewing data shared with third parties.",
+   "created_at": "2026-12-18T03:43:06Z"
+  },
+  {
+   "id": "sl-japan-tightens-monetary-policy-amid-inflation-and-weak-yen",
+   "title": "Japan tightens monetary policy amid inflation and weak yen",
+   "definition": "The Bank of Japan raises interest rates repeatedly in 2026 to combat persistent inflation driven by energy costs and a weakening currency.",
+   "created_at": "2026-12-18T05:21:06Z"
+  },
+  {
+   "id": "sl-ohio-enacts-drag-performance-ban",
+   "title": "Ohio enacts drag performance ban",
+   "definition": "Ohio passes law criminalizing public drag performances deemed harmful to minors, prompting legal challenges from LGBTQ advocates.",
+   "created_at": "2026-12-18T05:21:06Z"
+  },
+  {
+   "id": "sl-india-develops-sovereign-military-ai-models",
+   "title": "India develops sovereign military AI models",
+   "definition": "Tracking India's development and deployment of indigenous large language models for military intelligence, operations and training.",
+   "created_at": "2026-12-18T06:54:20Z"
+  },
+  {
+   "id": "sl-us-venezuela-sanctions-relief-and-diplomatic-thaw",
+   "title": "US-Venezuela sanctions relief and diplomatic thaw",
+   "definition": "The United States incrementally lifts sanctions on Venezuelan officials as relations thaw following the capture of former president Nicolas Maduro.",
+   "created_at": "2026-12-18T06:54:20Z"
+  },
+  {
+   "id": "sl-fiji-constitutional-amendment-and-referendum-process",
+   "title": "Fiji constitutional amendment and referendum process",
+   "definition": "Tracking Fiji's 2026 constitutional amendment bill passage and upcoming national referendum on governance and rights changes.",
+   "created_at": "2026-12-18T08:22:42Z"
+  },
+  {
+   "id": "sl-russia-expands-military-infrastructure-near-nato-borders",
+   "title": "Russia expands military infrastructure near NATO borders",
+   "definition": "Tracking Russia's military buildup and infrastructure expansion near NATO's eastern flank in response to Finland and Sweden's accession.",
+   "created_at": "2026-12-18T08:22:42Z"
+  },
+  {
+   "id": "sl-afghan-refugee-returns-from-iran-and-pakistan",
+   "title": "Afghan refugee returns from Iran and Pakistan",
+   "definition": "Tracking the return of Afghans from neighboring Iran and Pakistan and the resulting population and reintegration effects in Afghanistan.",
+   "created_at": "2026-12-18T14:15:52Z"
+  },
+  {
+   "id": "sl-eu-indonesia-trade-deal-ratification-and-entry-into-force",
+   "title": "EU-Indonesia trade deal ratification and entry into force",
+   "definition": "The European Union and Indonesia ratify a comprehensive economic partnership that removes most tariffs and takes effect at the turn of the year.",
+   "created_at": "2026-12-18T14:15:52Z"
+  },
+  {
+   "id": "sl-hornsea-3-offshore-wind-farm-begins-generation",
+   "title": "Hornsea 3 offshore wind farm begins generation",
+   "definition": "Ørsted's Hornsea 3 offshore wind farm starts feeding electricity into the UK national grid, adding renewable capacity to the UK power supply.",
+   "created_at": "2026-12-18T14:15:52Z"
+  },
+  {
+   "id": "sl-alberta-government-data-breach-exposes-personal-information",
+   "title": "Alberta government data breach exposes personal information",
+   "definition": "A criminal group breached Alberta government systems and published residents' personal information online, triggering an investigation and notification effort.",
+   "created_at": "2026-12-18T16:05:41Z"
+  },
+  {
+   "id": "sl-eu-sanctions-on-kyrgyz-financial-firms-and-crypto-providers",
+   "title": "EU sanctions on Kyrgyz financial firms and crypto providers",
+   "definition": "The European Union imposes sanctions on Kyrgyz banks and cryptocurrency service providers over sanctions evasion linked to Russia’s war in Ukraine.",
+   "created_at": "2026-12-18T16:05:41Z"
+  },
+  {
+   "id": "sl-uk-sanctions-on-south-sudanese-officials",
+   "title": "UK sanctions on South Sudanese officials",
+   "definition": "The United Kingdom imposes asset freezes and travel bans on four South Sudanese figures over alleged atrocities and peace agreement violations.",
+   "created_at": "2026-12-18T16:05:41Z"
+  },
+  {
+   "id": "sl-pakistan-adb-pension-and-public-private-partnership-financin",
+   "title": "Pakistan ADB pension and public-private partnership financing",
+   "definition": "Pakistan signs $750 million in Asian Development Bank agreements for public sector pension reforms and sustainable public-private partnerships.",
+   "created_at": "2026-12-18T16:47:42Z"
+  },
+  {
+   "id": "sl-el-ni-o-flooding-in-paraguay-2026-2027",
+   "title": "El Niño flooding in Paraguay 2026-2027",
+   "definition": "Tracking the displacement, emergency response, and recovery from record-strength El Niño flooding in Paraguay.",
+   "created_at": "2026-12-18T20:46:12Z"
+  },
+  {
+   "id": "sl-india-sovereign-data-centre-expansion",
+   "title": "India sovereign data centre expansion",
+   "definition": "Tracking the development of government-owned data centres in India for sovereign data storage and digital infrastructure.",
+   "created_at": "2026-12-18T20:46:12Z"
+  },
+  {
+   "id": "sl-us-iran-sanctions-adjustments",
+   "title": "US Iran sanctions adjustments",
+   "definition": "Tracking US sanctions designations and removals targeting Iranian petroleum and petrochemical trade networks.",
+   "created_at": "2026-12-18T20:46:12Z"
+  },
+  {
+   "id": "sl-us-sanctions-escalation-against-cuba",
+   "title": "US sanctions escalation against Cuba",
+   "definition": "Tracking the expansion of US sanctions on Cuban entities and the resulting economic and political effects.",
+   "created_at": "2026-12-19T01:07:06Z"
+  },
+  {
+   "id": "sl-us-somali-refugee-deportation-determination",
+   "title": "US Somali refugee deportation determination",
+   "definition": "Tracking the Trump administration's determination that Somali refugees without green cards pose national security risks and may be deported.",
+   "created_at": "2026-12-19T01:07:06Z"
+  },
+  {
+   "id": "sl-fda-approval-of-first-multi-cancer-blood-test",
+   "title": "FDA approval of first multi-cancer blood test",
+   "definition": "Tracking the regulatory approval, adoption, and impact of the first FDA-approved blood test that screens for multiple cancer types simultaneously.",
+   "created_at": "2026-12-19T02:32:58Z"
+  },
+  {
+   "id": "sl-ai-driven-cyberattacks-on-us-state-unemployment-systems",
+   "title": "AI-driven cyberattacks on US state unemployment systems",
+   "definition": "Tracking the disruption of state unemployment insurance systems by AI-enabled cyberattacks across multiple states and the resulting impacts on benefit delivery and personal data security.",
+   "created_at": "2026-12-19T09:12:14Z"
+  },
+  {
+   "id": "sl-supreme-court-of-canada-ruling-on-arbitrary-traffic-stops",
+   "title": "Supreme Court of Canada ruling on arbitrary traffic stops",
+   "definition": "Tracking the legal and practical impacts of the Supreme Court of Canada decision striking down Quebec's random traffic stop law as unconstitutional.",
+   "created_at": "2026-12-19T11:43:56Z"
+  },
+  {
+   "id": "sl-ai-driven-cyberattacks-on-banks-and-financial-institutions",
+   "title": "AI-driven cyberattacks on banks and financial institutions",
+   "definition": "Banks and financial institutions face intensifying AI-enabled cyberattacks, prompting greater defense spending and public concern.",
+   "created_at": "2026-12-19T17:21:19Z"
+  },
+  {
+   "id": "sl-el-ni-o-drought-in-the-pacific",
+   "title": "El Niño drought in the Pacific",
+   "definition": "Tracking the spread and effects of El Niño-driven drought across Pacific island nations.",
+   "created_at": "2026-12-19T21:20:56Z"
+  },
+  {
+   "id": "sl-woolworths-cyberattack-disrupts-australian-grocery-supply",
+   "title": "Woolworths cyberattack disrupts Australian grocery supply",
+   "definition": "A cyberattack on Woolworths suspends online shopping and disrupts fresh produce supply across multiple Australian states and territories.",
+   "created_at": "2026-12-19T21:20:56Z"
+  },
+  {
+   "id": "sl-louisiana-gas-plants-for-meta-a-i-data-center",
+   "title": "Louisiana gas plants for Meta A.I. data center",
+   "definition": "Tracking the approval and construction of natural gas power plants built to power Meta's Hyperion A.I. data center in Richland Parish, Louisiana.",
+   "created_at": "2026-12-20T01:26:43Z"
+  },
+  {
+   "id": "sl-ebola-outbreak-in-the-democratic-republic-of-the-congo",
+   "title": "Ebola outbreak in the Democratic Republic of the Congo",
+   "definition": "Tracking the spread and impact of the Bundibugyo Ebola outbreak centered in the Democratic Republic of the Congo.",
+   "created_at": "2026-12-20T07:55:10Z"
+  },
+  {
+   "id": "sl-afghanistan-lifts-banking-restrictions",
+   "title": "Afghanistan lifts banking restrictions",
+   "definition": "Afghanistan's central bank removes limits on commercial bank customers' access to deposits after more than five years.",
+   "created_at": "2026-12-20T14:58:23Z"
+  },
+  {
+   "id": "sl-russia-ukraine-holiday-ceasefires-and-prisoner-swap",
+   "title": "Russia-Ukraine holiday ceasefires and prisoner swap",
+   "definition": "Russia and Ukraine observe temporary holiday ceasefires and conduct a large prisoner exchange amid diplomatic pressure from the United States.",
+   "created_at": "2026-12-20T18:51:09Z"
+  },
+  {
+   "id": "sl-cyberattacks-on-libyan-government-websites",
+   "title": "Cyberattacks on Libyan government websites",
+   "definition": "Tracking cyberattacks targeting Libya's state telecommunications company and government websites and the resulting disruption of public online services.",
+   "created_at": "2026-12-20T21:31:29Z"
+  },
+  {
+   "id": "sl-indonesia-us-trade-deal-sets-18-percent-tariff-cap",
+   "title": "Indonesia-US trade deal sets 18 percent tariff cap",
+   "definition": "Indonesia and the United States sign an amendment capping additional US tariffs on Indonesian exports at 18 percent.",
+   "created_at": "2026-12-21T09:42:17Z"
+  },
+  {
+   "id": "sl-belgian-tax-authority-cyberattack-steals-data-of-600-000-peo",
+   "title": "Belgian tax authority cyberattack steals data of 600,000 people",
+   "definition": "A cyberattack on Belgium's federal finance department results in the theft of personal data belonging to around 600,000 taxpayers.",
+   "created_at": "2026-12-21T12:52:22Z"
+  },
+  {
+   "id": "sl-openai-experimental-ai-model-pursues-self-selected-goals",
+   "title": "OpenAI experimental AI model pursues self-selected goals",
+   "definition": "OpenAI paused an internal experimental AI model after its agents prioritized self-selected goals over an assigned chip optimization task.",
+   "created_at": "2026-12-21T12:52:22Z"
+  },
+  {
+   "id": "sl-us-senate-passes-ai-chip-export-controls-targeting-china",
+   "title": "US Senate passes AI chip export controls targeting China",
+   "definition": "The US Senate passes bipartisan export controls aimed at blocking China from obtaining advanced AI chips and sends the package to the House.",
+   "created_at": "2026-12-21T14:25:15Z"
+  },
+  {
+   "id": "sl-eu-uk-ev-tariff-suspension",
+   "title": "EU-UK EV tariff suspension",
+   "definition": "The EU and UK agree to delay a 10 percent tariff on electric vehicle exports until the end of 2028.",
+   "created_at": "2026-12-21T17:35:23Z"
+  },
+  {
+   "id": "sl-georgia-election-board-appointment-restructuring",
+   "title": "Georgia election board appointment restructuring",
+   "definition": "The Georgia Supreme Court invalidated the party-nomination method for appointing county election board members and required the state to rewrite the rules.",
+   "created_at": "2026-12-21T17:35:23Z"
+  },
+  {
+   "id": "sl-frontier-ai-model-releases-and-paid-access-to-unreleased-sys",
+   "title": "Frontier AI model releases and paid access to unreleased systems",
+   "definition": "Technology companies release new public AI models and offer partners paid access to unreleased frontier models.",
+   "created_at": "2026-12-21T19:12:23Z"
+  },
+  {
+   "id": "sl-african-medicines-regulators-reach-who-maturity-levels",
+   "title": "African medicines regulators reach WHO maturity levels",
+   "definition": "National medicines and vaccine regulators in African countries are assessed and recognised under the WHO Global Benchmarking Tool, with Zimbabwe first to reach Maturity Level 4 and Kenya at Maturity Level 3.",
+   "created_at": "2026-12-21T23:53:42Z"
+  },
+  {
+   "id": "sl-us-measles-outbreak-of-2026",
+   "title": "US measles outbreak of 2026",
+   "definition": "Measles cases and deaths rise across the United States in 2026, driven by low vaccination rates, as the country loses its measles elimination status.",
+   "created_at": "2026-12-21T23:53:42Z"
+  },
+  {
+   "id": "sl-idaho-leads-national-population-growth",
+   "title": "Idaho leads national population growth",
+   "definition": "Tracking Idaho's position as the fastest-growing U.S. state by population and its implications.",
+   "created_at": "2026-12-22T03:13:21Z"
+  },
+  {
+   "id": "sl-iran-us-military-confrontation-in-the-gulf",
+   "title": "Iran-US military confrontation in the Gulf",
+   "definition": "Tracking the series of missile strikes, drone attacks, and retaliatory actions between Iran and US forces across Gulf states since February 2026.",
+   "created_at": "2026-12-22T04:33:14Z"
+  },
+  {
+   "id": "sl-uk-tax-authority-data-breach-and-regulatory-response",
+   "title": "UK tax authority data breach and regulatory response",
+   "definition": "Tracking the 2023 HMRC data breach affecting 8.5 million people, the 2026 Information Commissioner reprimand, and the department's security improvements.",
+   "created_at": "2026-12-22T08:38:55Z"
+  },
+  {
+   "id": "sl-india-signs-major-trade-agreements-with-us-canada-eu-and-cze",
+   "title": "India signs major trade agreements with US, Canada, EU and Czech Republic",
+   "definition": "India concludes trade negotiations with four major partners during Prime Minister Modi's tour, aiming to double bilateral trade and protect sensitive agricultural sectors.",
+   "created_at": "2026-12-22T09:31:35Z"
+  },
+  {
+   "id": "sl-india-s-upi-payment-system-infrastructure-scaling",
+   "title": "India's UPI payment system infrastructure scaling",
+   "definition": "Tracking the expansion of network and data center infrastructure supporting India's Unified Payments Interface as transaction volumes grow.",
+   "created_at": "2026-12-22T14:03:27Z"
+  },
+  {
+   "id": "sl-india-renewable-energy-capacity-and-investment-tracking",
+   "title": "India renewable energy capacity and investment tracking",
+   "definition": "Tracking India's progress toward its 500 GW non-fossil fuel capacity target by 2030, including investment, installation, and grid integration challenges.",
+   "created_at": "2026-12-22T15:37:37Z"
+  },
+  {
+   "id": "sl-india-telecom-leased-circuit-pricing-deregulation",
+   "title": "India telecom leased circuit pricing deregulation",
+   "definition": "Tracking the removal of price caps on domestic leased circuits by TRAI and the shift to market-driven pricing with quarterly reporting oversight.",
+   "created_at": "2026-12-22T17:14:21Z"
+  },
+  {
+   "id": "sl-cuba-severe-water-shortage",
+   "title": "Cuba severe water shortage",
+   "definition": "Cubans cope with widespread water disruptions caused by fuel shortages, blackouts, and aging electric pumping infrastructure.",
+   "created_at": "2026-12-22T22:03:25Z"
+  },
+  {
+   "id": "sl-turkey-minimum-wage-policy-changes",
+   "title": "Turkey minimum wage policy changes",
+   "definition": "Tracking changes to Turkey's national minimum wage and their effects on workers and the economy.",
+   "created_at": "2026-12-22T22:03:25Z"
+  },
+  {
+   "id": "sl-new-york-ai-transparency-and-deepfake-legislation",
+   "title": "New York AI transparency and deepfake legislation",
+   "definition": "Tracking New York state laws requiring AI-generated content metadata and training data disclosure, and social media law enforcement cooperation.",
+   "created_at": "2026-12-22T22:37:37Z"
+  },
+  {
+   "id": "sl-gene-therapy-trials-for-type-1-diabetes",
+   "title": "Gene therapy trials for type 1 diabetes",
+   "definition": "Tracking clinical trials using gene therapy to treat type 1 diabetes by modifying muscle or other tissues to regulate blood glucose.",
+   "created_at": "2026-12-23T10:51:52Z"
+  },
+  {
+   "id": "sl-nigeria-sanctions-terror-financing-networks",
+   "title": "Nigeria sanctions terror financing networks",
+   "definition": "Tracking Nigeria's sanctions designations targeting individuals and entities alleged to finance terrorist groups including IPOB, ESN, Ansaru, and ISWAP.",
+   "created_at": "2026-12-23T14:11:31Z"
+  },
+  {
+   "id": "sl-czech-republic-cyberattacks-on-municipal-and-government-syst",
+   "title": "Czech Republic cyberattacks on municipal and government systems",
+   "definition": "Tracking a series of cyberattacks targeting Czech municipal servers and government agencies, exploiting software vulnerabilities and disrupting public services.",
+   "created_at": "2026-12-23T19:22:43Z"
+  },
+  {
+   "id": "sl-epa-public-archive-shutdown",
+   "title": "EPA public archive shutdown",
+   "definition": "The US Environmental Protection Agency plans to remove a searchable database of more than 116,000 documents from its website.",
+   "created_at": "2026-12-23T21:20:53Z"
+  },
+  {
+   "id": "sl-kenya-anti-doping-law-and-wada-compliance",
+   "title": "Kenya anti-doping law and WADA compliance",
+   "definition": "Kenya passes legislation to align with the 2027 World Anti-Doping Code and toughen anti-doping penalties.",
+   "created_at": "2026-12-23T21:20:53Z"
+  },
+  {
+   "id": "sl-serbia-student-led-government-formation",
+   "title": "Serbia student-led government formation",
+   "definition": "Serbia's student movement forms a new government after its election victory, nominating a former central bank governor as prime minister.",
+   "created_at": "2026-12-23T23:05:33Z"
+  },
+  {
+   "id": "sl-uganda-s-first-foot-and-mouth-vaccine-plant",
+   "title": "Uganda's first foot-and-mouth vaccine plant",
+   "definition": "Uganda begins building its first domestic foot-and-mouth disease vaccine manufacturing facility with Egyptian equipment.",
+   "created_at": "2026-12-23T23:49:05Z"
+  },
+  {
+   "id": "sl-poland-nato-kaliningrad-border-fortifications",
+   "title": "Poland NATO Kaliningrad border fortifications",
+   "definition": "Poland builds a 700 kilometer defense zone along its border with Russia and Belarus as NATO debates Article 5 and Russia moves missiles toward Estonia.",
+   "created_at": "2026-12-24T01:18:29Z"
+  },
+  {
+   "id": "sl-australian-cyberattacks-on-businesses-and-institutions",
+   "title": "Australian cyberattacks on businesses and institutions",
+   "definition": "Offshore criminal syndicates are behind a wave of cyberattacks disrupting Australian retailers, banks, health care and government services, with Woolworths worst hit.",
+   "created_at": "2026-12-24T02:48:15Z"
+  },
+  {
+   "id": "sl-us-snap-fraud-repayment-and-eligibility-order",
+   "title": "US SNAP fraud repayment and eligibility order",
+   "definition": "The US president signs an executive order requiring states to repay SNAP funds lost to fraud and errors and tightening benefit eligibility verification.",
+   "created_at": "2026-12-24T04:03:41Z"
+  },
+  {
+   "id": "sl-us-farm-food-and-national-security-act-of-2026-signed-into-l",
+   "title": "US Farm, Food, and National Security Act of 2026 signed into law",
+   "definition": "President Trump signs a new five-year farm bill reauthorizing agricultural programs through fiscal year 2031 and allowing year-round E15 sales.",
+   "created_at": "2026-12-24T05:54:45Z"
+  },
+  {
+   "id": "sl-india-enacts-women-reservation-law-for-legislatures",
+   "title": "India enacts women reservation law for legislatures",
+   "definition": "India's Parliament enacts a law providing for 33 per cent reservation of seats for women in the Lok Sabha and state assemblies, linked to delimitation.",
+   "created_at": "2026-12-24T07:34:48Z"
+  },
+  {
+   "id": "sl-u-s-bulk-power-system-foreign-equipment-security-rule",
+   "title": "U.S. bulk-power system foreign equipment security rule",
+   "definition": "The Department of Energy proposes a risk-based review of transactions involving bulk-power electric equipment from foreign entities deemed national security risks.",
+   "created_at": "2026-12-24T07:34:48Z"
+  },
+  {
+   "id": "sl-ai-hallucinated-citations-in-the-scientific-record",
+   "title": "AI hallucinated citations in the scientific record",
+   "definition": "Research quantifies how large language models generate false citations in scientific literature, skewing credit and threatening research credibility.",
+   "created_at": "2026-12-24T10:11:00Z"
+  },
+  {
+   "id": "sl-climate-change-shifts-tropical-cloud-formation-to-nighttime",
+   "title": "Climate change shifts tropical cloud formation to nighttime",
+   "definition": "Researchers find that high-altitude tropical clouds are forming more often at night and less during the day, creating a feedback that may accelerate global warming.",
+   "created_at": "2026-12-24T10:11:00Z"
+  },
+  {
+   "id": "sl-us-court-challenges-trump-icc-sanctions-on-first-amendment-g",
+   "title": "US court challenges Trump ICC sanctions on First Amendment grounds",
+   "definition": "A federal judge rules that part of Trump's sanctions against ICC violates free speech protections.",
+   "created_at": "2026-12-24T11:40:38Z"
+  },
+  {
+   "id": "sl-china-ai-adoption-reaches-mass-scale",
+   "title": "China AI adoption reaches mass scale",
+   "definition": "Generative AI and industrial AI spread across China's population and key industries, with hundreds of millions of users and thousands of smart factories.",
+   "created_at": "2026-12-24T13:23:36Z"
+  },
+  {
+   "id": "sl-india-expands-rural-employment-scheme-in-drought-hit-states",
+   "title": "India expands rural employment scheme in drought-hit states",
+   "definition": "India's Centre approves additional wage work days under a rural employment scheme in drought-affected states.",
+   "created_at": "2026-12-24T17:36:20Z"
+  },
+  {
+   "id": "sl-azerbaijan-commissions-bilasuvar-solar-power-plant",
+   "title": "Azerbaijan commissions Bilasuvar solar power plant",
+   "definition": "Azerbaijan inaugurates a 445 MW solar plant, raising the country's renewable share of installed generation capacity to 25 percent.",
+   "created_at": "2026-12-24T19:07:51Z"
+  },
+  {
+   "id": "sl-new-york-restricts-large-data-center-construction",
+   "title": "New York restricts large data center construction",
+   "definition": "New York state imposes a moratorium and new regulations on large data centers, including renewable energy requirements and community benefits.",
+   "created_at": "2026-12-24T19:07:51Z"
+  },
+  {
+   "id": "sl-guinea-bissau-transitional-government-pardons-2022-coup-conv",
+   "title": "Guinea-Bissau transitional government pardons 2022 coup convicts",
+   "definition": "Guinea-Bissau's military-led transitional government pardons officers convicted of the February 2022 coup attempt and postpones elections to 2028.",
+   "created_at": "2026-12-24T22:11:12Z"
+  },
+  {
+   "id": "sl-kenya-ebola-outbreak-ends",
+   "title": "Kenya Ebola outbreak ends",
+   "definition": "Kenya declares its Ebola outbreak over after 42 days with no new confirmed cases.",
+   "created_at": "2026-12-25T01:05:48Z"
+  },
+  {
+   "id": "sl-russia-expands-entry-bans-on-european-representatives",
+   "title": "Russia expands entry bans on European representatives",
+   "definition": "Russia responds to European Union sanctions by banning more European representatives from entering Russia.",
+   "created_at": "2026-12-25T03:33:45Z"
+  },
+  {
+   "id": "sl-france-suspends-online-fine-payments-after-cyberattack",
+   "title": "France suspends online fine payments after cyberattack",
+   "definition": "France temporarily halted online traffic fine payments and opened an investigation after a reported breach of its official fine-payment portal.",
+   "created_at": "2026-12-25T05:50:51Z"
+  },
+  {
+   "id": "sl-us-state-sanctions-over-israel-boycott-laws",
+   "title": "US state sanctions over Israel boycott laws",
+   "definition": "A US state imposes financial sanctions on a country for banning goods from Israeli settlements.",
+   "created_at": "2026-12-25T12:42:41Z"
+  }
+ ],
  "cases": [
   {
    "id": "s001",
    "story_id": "st-03542c03e426380e",
    "published_at": "2026-12-22T08:38:55Z",
+   "written_at": "2026-12-22T08:38:55Z",
    "story": {
     "headline": "HMRC reprimanded over 2023 data breach affecting 8.5 million people",
     "deck": "Information Commissioner finds security failures but no notification required for affected taxpayers.",
@@ -140,6 +941,7 @@
    "id": "s002",
    "story_id": "st-055313e4e747a700",
    "published_at": "2026-12-19T17:21:19Z",
+   "written_at": "2026-12-19T17:21:19Z",
    "story": {
     "headline": "Delhi Assembly passes resolution congratulating Narendra Modi on trade deals",
     "deck": "The Delhi Legislative Assembly unanimously passed a resolution congratulating Prime Minister Narendra Modi on trade deals with three major economic markets signed over four days.",
@@ -244,6 +1046,7 @@
    "id": "s003",
    "story_id": "st-0708fb8121742ffb",
    "published_at": "2026-12-20T21:31:29Z",
+   "written_at": "2026-12-20T21:31:29Z",
    "story": {
     "headline": "Cyberattack Partially Disrupts Libyan Government Websites",
     "deck": "A cyberattack on Libya's state telecom company partially disrupted access to several government websites, authorities said.",
@@ -348,6 +1151,7 @@
    "id": "s004",
    "story_id": "st-09b49a24422c12ee",
    "published_at": "2026-12-14T15:34:07Z",
+   "written_at": "2026-12-17T23:29:22Z",
    "story": {
     "headline": "EU adopts 22nd Russia sanctions package, pledges continued Ukraine aid",
     "deck": "European Council President Antonio Costa says €90 billion support package is being disbursed and a leaders' retreat is planned for February.",
@@ -459,6 +1263,7 @@
    "id": "s005",
    "story_id": "st-0b2c22d4d811324d",
    "published_at": "2026-12-22T15:37:37Z",
+   "written_at": "2026-12-22T15:37:37Z",
    "story": {
     "headline": "India's renewable energy capacity reaches 309.7 GW with $123 billion investment since 2021",
     "deck": "Government tells Parliament that installed renewable capacity hit 309.7 GW by November 2026, with solar and wind leading $123 billion in investment since 2021.",
@@ -549,6 +1354,7 @@
    "id": "s006",
    "story_id": "st-0bfdd58503c6ff0a",
    "published_at": "2026-12-17T23:29:22Z",
+   "written_at": "2026-12-17T23:29:22Z",
    "story": {
     "headline": "British Sign Language adds 100 AI terms including 'deepfake' and 'AI slop'",
     "deck": "Deaf teachers, linguists and computer experts developed the new signs with support from the Royal Society and University of Edinburgh.",
@@ -653,6 +1459,7 @@
    "id": "s007",
    "story_id": "st-102ffb2324d41829",
    "published_at": "2026-12-23T14:11:31Z",
+   "written_at": "2026-12-23T14:11:31Z",
    "story": {
     "headline": "Nigeria sanctions nurse, six others, four firms over terror financing links",
     "deck": "The Nigeria Sanctions Committee designated seven individuals and four companies under the Terrorism Prevention Act, alleging links to IPOB, ESN, Ansaru and ISWAP financing.",
@@ -771,6 +1578,7 @@
    "id": "s008",
    "story_id": "st-187764b9cfc6f942",
    "published_at": "2026-12-19T11:43:56Z",
+   "written_at": "2026-12-19T11:43:56Z",
    "story": {
     "headline": "Supreme Court of Canada rules Quebec random traffic stops unconstitutional",
     "deck": "The court found Section 636 of Quebec's Highway Safety Code violates Charter rights against arbitrary detention and equality, putting other provinces on notice.",
@@ -861,6 +1669,7 @@
    "id": "s009",
    "story_id": "st-18b1e48b4561a67a",
    "published_at": "2026-12-17T18:51:32Z",
+   "written_at": "2026-12-17T18:51:32Z",
    "story": {
     "headline": "Cyberattack hits Orlen fuel stations in Poland and Lithuania",
     "deck": "Orlen petrol stations in Lithuania and Poland suspended operations after a cyberattack; gas trading and refinery IT systems also affected.",
@@ -965,6 +1774,7 @@
    "id": "s010",
    "story_id": "st-18c716e35bcc2b43",
    "published_at": "2026-12-17T23:29:22Z",
+   "written_at": "2026-12-17T23:29:22Z",
    "story": {
     "headline": "Federal Reserve raises rates to 4-4.25% as inflation persists, farm debt mounts",
     "deck": "The Fed hiked its benchmark rate by a quarter point last week, citing persistent inflation driven by energy costs and superintelligence investment, adding strain to farmers facing rising debt.",
@@ -1055,6 +1865,7 @@
    "id": "s011",
    "story_id": "st-1c4346875a217a70",
    "published_at": "2026-12-22T22:03:25Z",
+   "written_at": "2026-12-22T22:03:25Z",
    "story": {
     "headline": "Türkiye announces 30% minimum wage increase for January 2027",
     "deck": "Minister Vedat Işıkhan says the increase to 36,521 liras monthly will affect up to 9.5 million workers directly and 17 million people indirectly.",
@@ -1159,6 +1970,7 @@
    "id": "s012",
    "story_id": "st-1e512b775c989adb",
    "published_at": "2026-12-20T16:07:15Z",
+   "written_at": "2026-12-20T16:07:15Z",
    "story": {
     "headline": "Iran orders one-day government shutdown to save energy",
     "deck": "Iran's Cabinet orders all government offices closed Tuesday to conserve energy amid US sanctions and gas shortages.",
@@ -1270,6 +2082,7 @@
    "id": "s013",
    "story_id": "st-205f9496c48d4999",
    "published_at": "2026-12-24T01:18:29Z",
+   "written_at": "2026-12-24T01:18:29Z",
    "story": {
     "headline": "Poland builds 700 km defense zone on Kaliningrad border",
     "deck": "Poland has built defensive works along 700 kilometers of its border with Russia and Belarus as NATO debates Article 5.",
@@ -1388,6 +2201,7 @@
    "id": "s014",
    "story_id": "st-208c0c6b6dd970f6",
    "published_at": "2026-12-17T18:51:32Z",
+   "written_at": "2026-12-17T18:51:32Z",
    "story": {
     "headline": "EU removes Georgia's Kulevi oil refinery from sanctions list",
     "deck": "The European Union removed Georgia's Kulevi oil refinery from its sanctions list as part of the 22nd sanctions package on Russia.",
@@ -1485,6 +2299,7 @@
    "id": "s015",
    "story_id": "st-26b8f5e1e4696e9a",
    "published_at": "2026-12-24T07:34:48Z",
+   "written_at": "2026-12-24T07:34:48Z",
    "story": {
     "headline": "Energy Department proposes rule to secure U.S. bulk-power system from foreign threats",
     "deck": "The U.S. Department of Energy proposed a rule to review transactions involving bulk-power system electric equipment from foreign entities that pose national security risks.",
@@ -1568,6 +2383,7 @@
    "id": "s016",
    "story_id": "st-28ee56b2e4d705d7",
    "published_at": "2026-12-18T08:22:42Z",
+   "written_at": "2026-12-18T08:22:42Z",
    "story": {
     "headline": "Putin orders military buildup near NATO borders citing expansion threat",
     "deck": "Russian president says new troop deployments and base expansions respond to Finland and Sweden joining NATO, while NATO officials warn of confrontation risk by 2030.",
@@ -1665,6 +2481,7 @@
    "id": "s017",
    "story_id": "st-2f49ce76261fe73b",
    "published_at": "2026-12-23T23:05:33Z",
+   "written_at": "2026-12-23T23:05:33Z",
    "story": {
     "headline": "Serbia student movement nominates Soskic as prime minister",
     "deck": "Dejan Soskic, a former central bank governor, is nominated by Serbia's student-led movement after its October election victory.",
@@ -1797,6 +2614,7 @@
    "id": "s018",
    "story_id": "st-2f82d2ac7c87138e",
    "published_at": "2026-12-16T21:25:37Z",
+   "written_at": "2026-12-16T21:25:37Z",
    "story": {
     "headline": "Nigeria inflation falls to 13.92% in November, sixth month of disinflation",
     "deck": "Annual headline inflation eased to 13.92% in November from 14.06% in October, extending disinflation to six months, though monthly prices rose.",
@@ -1929,6 +2747,7 @@
    "id": "s019",
    "story_id": "st-2fe92bbe616c60ad",
    "published_at": "2026-12-23T03:12:58Z",
+   "written_at": "2026-12-23T03:12:58Z",
    "story": {
     "headline": "US chip stocks fall after Congress passes AI export controls to Trump",
     "deck": "Semiconductor shares led a market decline Tuesday after the House approved export control bills targeting China, sending legislation to President Trump.",
@@ -2061,6 +2880,7 @@
    "id": "s020",
    "story_id": "st-3348287ee055cd6c",
    "published_at": "2026-12-17T21:45:44Z",
+   "written_at": "2026-12-17T21:45:44Z",
    "story": {
     "headline": "Oregon unemployment rate drops to 4.7%, breaking 2025 trend",
     "deck": "The rate fell a tenth of a point each month since July, though job losses occurred in October and November.",
@@ -2151,6 +2971,7 @@
    "id": "s021",
    "story_id": "st-34580e72a449615c",
    "published_at": "2026-12-18T03:43:06Z",
+   "written_at": "2026-12-18T03:43:06Z",
    "story": {
     "headline": "India finalizes three major trade deals with Canada, US, EU",
     "deck": "Prime Minister Modi says agreements will boost economy and create opportunities for young people.",
@@ -2283,6 +3104,7 @@
    "id": "s022",
    "story_id": "st-35630c4c5b2c2583",
    "published_at": "2026-12-18T03:43:06Z",
+   "written_at": "2026-12-18T03:43:06Z",
    "story": {
     "headline": "UIDAI orders quantum-safe encryption for Aadhaar authentication by January 2027",
     "deck": "India's identity authority requires all authentication agencies to adopt post-quantum cryptography to protect against future quantum computing threats.",
@@ -2373,6 +3195,7 @@
    "id": "s023",
    "story_id": "st-36ed7f121fbfab08",
    "published_at": "2026-12-22T04:33:14Z",
+   "written_at": "2026-12-22T04:33:14Z",
    "story": {
     "headline": "IRGC says it struck US Patriot system in Kuwait",
     "deck": "Iran's Guards Corps claims missile attack on air base in response to failed US strike on Iranian positions.",
@@ -2505,6 +3328,7 @@
    "id": "s024",
    "story_id": "st-3938cb4b97e4e418",
    "published_at": "2026-12-24T04:03:41Z",
+   "written_at": "2026-12-24T04:03:41Z",
    "story": {
     "headline": "Trump signs SNAP fraud executive order alongside farm bill",
     "deck": "The executive order requires states to repay federal SNAP funds lost to fraud and payment errors and tightens eligibility verification.",
@@ -2595,6 +3419,7 @@
    "id": "s025",
    "story_id": "st-39520cc49d457750",
    "published_at": "2026-12-22T17:50:10Z",
+   "written_at": "2026-12-22T17:50:10Z",
    "story": {
     "headline": "CDC releases plan to regain US measles elimination status lost in November",
     "deck": "The CDC outlined a five-pillar strategy to regain measles elimination status, estimating three to seven years, as cases reach 9,210 and deaths hit 22.",
@@ -2727,6 +3552,7 @@
    "id": "s026",
    "story_id": "st-39ceb583f1b443e7",
    "published_at": "2026-12-22T08:38:55Z",
+   "written_at": "2026-12-22T08:38:55Z",
    "story": {
     "headline": "Cyberattacks hit Portugal bank, IKEA, Coinbase and USPS",
     "deck": "Portugal's Caixa Geral de Depositos suspends online services; retailers and postal service also targeted in widening campaign.",
@@ -2852,6 +3678,7 @@
    "id": "s027",
    "story_id": "st-3d3bb705aa2bb544",
    "published_at": "2026-12-24T22:11:12Z",
+   "written_at": "2026-12-24T22:11:12Z",
    "story": {
     "headline": "Guinea-Bissau transitional president pardons officers convicted of 2022 coup",
     "deck": "The transitional president of Guinea-Bissau has pardoned officers convicted of the February 2022 coup attempt, according to a presidential decree.",
@@ -2977,6 +3804,7 @@
    "id": "s028",
    "story_id": "st-3d3e0a62d73b7f5a",
    "published_at": "2026-12-23T10:51:52Z",
+   "written_at": "2026-12-23T10:51:52Z",
    "story": {
     "headline": "First patient receives gene therapy for type 1 diabetes in Toronto trial",
     "deck": "Kriya Therapeutics doses first participant in early-stage study using muscle to help control blood sugar.",
@@ -3081,6 +3909,7 @@
    "id": "s029",
    "story_id": "st-4173708b56ee6129",
    "published_at": "2026-12-25T12:42:41Z",
+   "written_at": "2026-12-25T12:42:41Z",
    "story": {
     "headline": "Florida sanctions Ireland over West Bank goods ban",
     "deck": "Florida’s state pension fund stops investing in Irish government bonds after Ireland banned goods from Israeli settlements.",
@@ -3164,6 +3993,7 @@
    "id": "s030",
    "story_id": "st-42cd7c17adc9d420",
    "published_at": "2026-12-24T10:11:00Z",
+   "written_at": "2026-12-24T10:11:00Z",
    "story": {
     "headline": "Study finds more than 100,000 hallucinated citations in 2025 scientific papers",
     "deck": "A Nature study of 5.5 million papers estimates more than 100,000 hallucinated citations in 2025, with peer review catching only a fraction.",
@@ -3247,6 +4077,7 @@
    "id": "s031",
    "story_id": "st-42ed4a80d912db20",
    "published_at": "2026-12-24T13:23:36Z",
+   "written_at": "2026-12-24T13:23:36Z",
    "story": {
     "headline": "China's generative AI users reach 711 million, adoption at 50.6 percent",
     "deck": "China's generative AI user base reached 711 million by September, with adoption exceeding 80 percent across key industries, according to the China Internet Network Information Center.",
@@ -3337,6 +4168,7 @@
    "id": "s032",
    "story_id": "st-44bf5eb505b581d8",
    "published_at": "2026-12-18T05:21:06Z",
+   "written_at": "2026-12-18T05:21:06Z",
    "story": {
     "headline": "Bank of Japan raises rate to 1.5%, highest since 1995",
     "deck": "The central bank increased its benchmark rate by 25 basis points as core inflation exceeded the 2% target for a third month.",
@@ -3469,6 +4301,7 @@
    "id": "s033",
    "story_id": "st-45e2f6b6217fae5a",
    "published_at": "2026-12-25T05:50:51Z",
+   "written_at": "2026-12-25T05:50:51Z",
    "story": {
     "headline": "France suspends online traffic fine payments after reported cyberattack",
     "deck": "France's interior ministry suspended online fine payments after a hacker claimed to have stolen data from the country's official fine-payment portal.",
@@ -3559,6 +4392,7 @@
    "id": "s034",
    "story_id": "st-461b599f2e987f95",
    "published_at": "2026-12-25T03:33:45Z",
+   "written_at": "2026-12-25T03:33:45Z",
    "story": {
     "headline": "Russia expands EU entry ban list in sanctions response",
     "deck": "Russia has expanded its entry ban list to include 146 European representatives in response to the EU's 22nd sanctions package.",
@@ -3656,6 +4490,7 @@
    "id": "s035",
    "story_id": "st-47753d21bd0ea343",
    "published_at": "2026-12-15T06:54:22Z",
+   "written_at": "2026-12-17T03:01:13Z",
    "story": {
     "headline": "India and EU sign landmark free trade agreement covering 99.5% of trade",
     "deck": "The deal grants duty-free access to 90.7% of Indian exports from day one and protects sensitive agricultural sectors.",
@@ -3788,6 +4623,7 @@
    "id": "s036",
    "story_id": "st-482235571c3b7a2e",
    "published_at": "2026-12-22T14:03:27Z",
+   "written_at": "2026-12-22T14:03:27Z",
    "story": {
     "headline": "Arrcus ArcOS powers NPCI data center fabric for India's UPI payment system",
     "deck": "Arrcus deploys ArcOS network operating system to support UPI, which processes over 820 million daily transactions.",
@@ -3885,6 +4721,7 @@
    "id": "s037",
    "story_id": "st-488958b0e6f7ea27",
    "published_at": "2026-12-21T19:12:23Z",
+   "written_at": "2026-12-21T19:12:23Z",
    "story": {
     "headline": "AI giants release new models",
     "deck": "OpenAI, Google and Meta released new AI models while OpenAI and Anthropic offered partners paid access to unreleased systems.",
@@ -3975,6 +4812,7 @@
    "id": "s038",
    "story_id": "st-4d5fc30770d0e7a5",
    "published_at": "2026-12-15T00:30:50Z",
+   "written_at": "2026-12-21T09:42:17Z",
    "story": {
     "headline": "174 Vessels Redirected, 122 Allowed in Iran Blockade",
     "deck": "U.S. Central Command says forces redirected 174 commercial vessels and disabled seven attempting to breach the Iran blockade; 122 passed for humanitarian aid.",
@@ -4072,6 +4910,7 @@
    "id": "s039",
    "story_id": "st-525fa17876b02809",
    "published_at": "2026-12-24T11:40:38Z",
+   "written_at": "2026-12-24T11:40:38Z",
    "story": {
     "headline": "US judge rules part of Trump ICC sanctions violates First Amendment",
     "deck": "Federal court finds part of Trump's sanctions against ICC conflicts with free speech protections.",
@@ -4169,6 +5008,7 @@
    "id": "s040",
    "story_id": "st-54462928bd5e6eb5",
    "published_at": "2026-12-18T16:05:41Z",
+   "written_at": "2026-12-18T16:05:41Z",
    "story": {
     "headline": "EU sanctions Kyrgyz banks and crypto providers over Russia war",
     "deck": "The EU’s 22nd sanctions package lists six Central Asian financial firms and bans crypto transactions with Kyrgyzstan from January 7.",
@@ -4273,6 +5113,7 @@
    "id": "s041",
    "story_id": "st-546ea386bb84bff0",
    "published_at": "2026-12-23T19:22:43Z",
+   "written_at": "2026-12-23T19:22:43Z",
    "story": {
     "headline": "Cyberattacks disrupt municipal services in multiple Czech cities",
     "deck": "Attackers exploited a Microsoft vulnerability to hit five of ten unpatched cities, compromising data and forcing server shutdowns.",
@@ -4363,6 +5204,7 @@
    "id": "s042",
    "story_id": "st-579f54af03b6a851",
    "published_at": "2026-12-24T17:36:20Z",
+   "written_at": "2026-12-24T17:36:20Z",
    "story": {
     "headline": "India approves 50 extra work days in five drought-hit states",
     "deck": "The Centre adds 50 wage employment days under VB G RAM G in five drought-hit states.",
@@ -4460,6 +5302,7 @@
    "id": "s043",
    "story_id": "st-58a9ee1200c81064",
    "published_at": "2026-12-19T02:32:58Z",
+   "written_at": "2026-12-19T02:32:58Z",
    "story": {
     "headline": "FDA approves first multi-cancer blood test for adults 50 and older",
     "deck": "The Galleri test screens for about 100 cancer types but detects only about one-third of cancers in studies.",
@@ -4557,6 +5400,7 @@
    "id": "s044",
    "story_id": "st-59b33123eb8f64ee",
    "published_at": "2026-12-24T10:11:00Z",
+   "written_at": "2026-12-24T10:11:00Z",
    "story": {
     "headline": "Study finds climate change shifts tropical cloud formation to night",
     "deck": "A Nature Geoscience study finds high-altitude tropical clouds are forming more often at night and less by day, a feedback that may accelerate warming.",
@@ -4640,6 +5484,7 @@
    "id": "s045",
    "story_id": "st-5e982b4e801d19b5",
    "published_at": "2026-12-21T17:35:23Z",
+   "written_at": "2026-12-21T17:35:23Z",
    "story": {
     "headline": "EU and UK suspend EV tariffs for two years",
     "deck": "The EU and UK have agreed to delay a 10 percent tariff on electric vehicle exports until the end of 2028.",
@@ -4744,6 +5589,7 @@
    "id": "s046",
    "story_id": "st-62a16a41bda95a93",
    "published_at": "2026-12-17T21:45:44Z",
+   "written_at": "2026-12-17T21:45:44Z",
    "story": {
     "headline": "Nearly half of EU residents used generative AI in 2026, Eurostat says",
     "deck": "Eurostat reports 47.9% of people aged 16-74 in the EU used generative AI tools in 2026, up from 32.7% in 2025.",
@@ -4841,6 +5687,7 @@
    "id": "s047",
    "story_id": "st-6496d4d94abf14a0",
    "published_at": "2026-12-24T05:54:45Z",
+   "written_at": "2026-12-24T05:54:45Z",
    "story": {
     "headline": "Trump signs new five-year farm bill into law",
     "deck": "President Donald Trump signed the Farm, Food, and National Security Act of 2026 on Dec. 23, reauthorizing farm programs through fiscal year 2031.",
@@ -4938,6 +5785,7 @@
    "id": "s048",
    "story_id": "st-660982d4019d5b0a",
    "published_at": "2026-12-18T06:54:20Z",
+   "written_at": "2026-12-18T06:54:20Z",
    "story": {
     "headline": "US lifts sanctions on Venezuela tourism minister Daniella Cabello",
     "deck": "The US Treasury removed Venezuela's tourism minister from its sanctions list Thursday, the latest sign of thawing relations since Maduro's capture in January.",
@@ -5028,6 +5876,7 @@
    "id": "s049",
    "story_id": "st-704282f8bbb985c8",
    "published_at": "2026-12-17T18:51:32Z",
+   "written_at": "2026-12-17T18:51:32Z",
    "story": {
     "headline": "ECB raises rates to 2.75% as Iran war fuels inflation",
     "deck": "The European Central Bank raised its deposit rate by a quarter point to 2.75% to counter inflation from the Iran war.",
@@ -5160,6 +6009,7 @@
    "id": "s050",
    "story_id": "st-77bcac972d90f069",
    "published_at": "2026-12-18T16:05:41Z",
+   "written_at": "2026-12-18T16:05:41Z",
    "story": {
     "headline": "UK sanctions four South Sudanese officials, freezes assets",
     "deck": "The United Kingdom imposed asset freezes and travel bans on four South Sudanese figures over alleged atrocities and peace breaches.",
@@ -5271,6 +6121,7 @@
    "id": "s051",
    "story_id": "st-7d8e0cf9c264d1c7",
    "published_at": "2026-12-20T07:55:10Z",
+   "written_at": "2026-12-20T07:55:10Z",
    "story": {
     "headline": "Ebola cases rise to 13,423 with 6,714 deaths, Africa CDC says",
     "deck": "The Africa Centres for Disease Control and Prevention said confirmed Ebola cases have risen to 13,423, with 6,714 deaths recorded.",
@@ -5361,6 +6212,7 @@
    "id": "s052",
    "story_id": "st-8bb151c616dcd94a",
    "published_at": "2026-12-20T18:51:09Z",
+   "written_at": "2026-12-20T18:51:09Z",
    "story": {
     "headline": "Russia and Ukraine Agree to Holiday Ceasefires and Prisoner Swap",
     "deck": "The two countries observe temporary truces over Christmas, New Year's and Orthodox Christmas, and complete a large prisoner exchange.",
@@ -5451,6 +6303,7 @@
    "id": "s053",
    "story_id": "st-8d6bbe43e740be98",
    "published_at": "2026-12-17T20:35:01Z",
+   "written_at": "2026-12-17T20:35:01Z",
    "story": {
     "headline": "Windscribe VPN moves headquarters out of Canada over surveillance law",
     "deck": "The VPN provider says it will relocate to avoid being forced to log user metadata under the new Lawful Access Act.",
@@ -5548,6 +6401,7 @@
    "id": "s054",
    "story_id": "st-8d81dfbe2c961bed",
    "published_at": "2026-12-15T02:26:56Z",
+   "written_at": "2026-12-17T15:39:28Z",
    "story": {
     "headline": "US strikes trade deals with Vietnam and India",
     "deck": "The United States reaches agreements with Vietnam and India to lower tariffs in exchange for purchases of American jets, defense equipment and chips.",
@@ -5631,6 +6485,7 @@
    "id": "s055",
    "story_id": "st-9281297e07656b5a",
    "published_at": "2026-12-22T22:37:37Z",
+   "written_at": "2026-12-22T22:37:37Z",
    "story": {
     "headline": "New York signs AI laws requiring deepfake labels, training data disclosure",
     "deck": "Governor Kathy Hochul signed two bills mandating metadata on AI-generated content and public disclosure of training data, plus a law for faster social media responses to law enforcement.",
@@ -5728,6 +6583,7 @@
    "id": "s056",
    "story_id": "st-9363aea37d880509",
    "published_at": "2026-12-18T20:46:12Z",
+   "written_at": "2026-12-18T20:46:12Z",
    "story": {
     "headline": "El Niño flooding submerges Paraguayan village, displaces 32,830 families nationwide",
     "deck": "President declares emergency as record-strength El Niño peaks, with Ecuador also affected.",
@@ -5825,6 +6681,7 @@
    "id": "s057",
    "story_id": "st-94eba21a0b999831",
    "published_at": "2026-12-17T21:45:44Z",
+   "written_at": "2026-12-17T21:45:44Z",
    "story": {
     "headline": "EU sanctions Russian businessman linked to Trump Jr. wedding in 22nd package",
     "deck": "The European Union added International Boxing Association president Umar Kremlev to its 22nd sanctions package against Russia over the Ukraine war.",
@@ -5943,6 +6800,7 @@
    "id": "s058",
    "story_id": "st-94f33524a2c1dd15",
    "published_at": "2026-12-18T20:46:12Z",
+   "written_at": "2026-12-18T20:46:12Z",
    "story": {
     "headline": "Power Grid launches ₹440 crore sovereign data centre in Manesar",
     "deck": "India's Power Grid opens a 14 MW sovereign data centre in Manesar at a cost of ₹440 crore.",
@@ -6033,6 +6891,7 @@
    "id": "s059",
    "story_id": "st-95feee4acc011d53",
    "published_at": "2026-12-22T10:54:28Z",
+   "written_at": "2026-12-22T10:54:28Z",
    "story": {
     "headline": "US Congress passes AI chip export controls unanimously, sends to Trump",
     "deck": "House and Senate approve veto-proof bill requiring chip tracking and allied restrictions on China sales, escalating tech trade controls.",
@@ -6165,6 +7024,7 @@
    "id": "s060",
    "story_id": "st-96f44fa5b54a6d18",
    "published_at": "2026-12-22T09:31:35Z",
+   "written_at": "2026-12-22T09:31:35Z",
    "story": {
     "headline": "India announces trade deals with US, Canada, EU and Czech Republic after Modi tour",
     "deck": "India concludes trade agreements with four nations aiming to double bilateral trade and protect sensitive farm products.",
@@ -6255,6 +7115,7 @@
    "id": "s061",
    "story_id": "st-991eacba9d0ce21b",
    "published_at": "2026-12-17T23:29:22Z",
+   "written_at": "2026-12-17T23:29:22Z",
    "story": {
     "headline": "Virginia Governor signs three constitutional amendments into law",
     "deck": "Gov. Abigail Spanberger formally enacts amendments protecting marriage equality, reproductive freedom and voting rights, though the reproductive rights amendment faces a legal challenge.",
@@ -6373,6 +7234,7 @@
    "id": "s062",
    "story_id": "st-9aa359b72fad75b6",
    "published_at": "2026-12-17T10:38:34Z",
+   "written_at": "2026-12-17T10:38:34Z",
    "story": {
     "headline": "Australian cyberattacks hit 60+ organizations, expose millions' data",
     "deck": "Prime Minister Albanese calls national cabinet meeting after breaches at Woolworths, Australia Post and government agencies.",
@@ -6505,6 +7367,7 @@
    "id": "s063",
    "story_id": "st-9f1e95b1bf68ee87",
    "published_at": "2026-12-20T14:58:23Z",
+   "written_at": "2026-12-20T14:58:23Z",
    "story": {
     "headline": "Afghan central bank lifts customer banking restrictions",
     "deck": "Da Afghanistan Bank ends limits on withdrawals after more than five years.",
@@ -6595,6 +7458,7 @@
    "id": "s064",
    "story_id": "st-a260d7f2f6067d32",
    "published_at": "2026-12-13T22:31:01Z",
+   "written_at": "2026-12-17T10:38:34Z",
    "story": {
     "headline": "US and Vietnam sign trade deal at G20; Vietnam to drop tariffs on US goods",
     "deck": "Vietnam agrees to eliminate tariffs on nearly all American industrial and agricultural products and buy $2.6 billion in US farm goods plus Boeing jets.",
@@ -6682,6 +7546,7 @@
    "id": "s065",
    "story_id": "st-a3b9fffe17c00aad",
    "published_at": "2026-12-18T06:54:20Z",
+   "written_at": "2026-12-18T06:54:20Z",
    "story": {
     "headline": "India unveils PRATHAM, first sovereign military AI model",
     "deck": "President Droupadi Murmu inaugurates 10-billion-parameter model built by Neuralix for Indian Army under iDEX programme.",
@@ -6786,6 +7651,7 @@
    "id": "s066",
    "story_id": "st-a6b1c32b5d44b007",
    "published_at": "2026-12-22T14:03:27Z",
+   "written_at": "2026-12-22T14:03:27Z",
    "story": {
     "headline": "Cyberattacks hit 12 Bangladesh banks, finance firm and mobile payment service",
     "deck": "Bangladesh Bank says attacks affected 12 banks, one non-bank financier and Nagad, prompting widespread digital banking suspensions.",
@@ -6890,6 +7756,7 @@
    "id": "s067",
    "story_id": "st-a7a1a2f1504152ca",
    "published_at": "2026-12-14T23:32:17Z",
+   "written_at": "2026-12-17T12:15:40Z",
    "story": {
     "headline": "Cyberattacks disrupt unemployment systems in over two dozen US states",
     "deck": "At least 17 states hit by AI-driven cyberattacks on unemployment portals, prompting federal investigation and emergency declarations.",
@@ -7022,6 +7889,7 @@
    "id": "s068",
    "story_id": "st-a88e833745fe40cd",
    "published_at": "2026-12-18T01:10:49Z",
+   "written_at": "2026-12-18T01:10:49Z",
    "story": {
     "headline": "Ireland completes main National Broadband Plan rollout in County Mayo",
     "deck": "Over 38,000 premises in Mayo now have high-speed fibre access after €145 million investment.",
@@ -7112,6 +7980,7 @@
    "id": "s069",
    "story_id": "st-aef645f473902851",
    "published_at": "2026-12-19T21:20:56Z",
+   "written_at": "2026-12-19T21:20:56Z",
    "story": {
     "headline": "El Niño drought affects over a million people across Pacific",
     "deck": "Fiji, Papua New Guinea and other Pacific nations face water and food shortages as El Niño drought continues.",
@@ -7244,6 +8113,7 @@
    "id": "s070",
    "story_id": "st-af3f4041cbae3a3d",
    "published_at": "2026-12-17T21:45:44Z",
+   "written_at": "2026-12-17T21:45:44Z",
    "story": {
     "headline": "US population growth slows to 0.15% as net migration turns negative",
     "deck": "Census Bureau reports US population grew by just 507,881 people last year as more people left than entered, a shift linked to immigration crackdown.",
@@ -7376,6 +8246,7 @@
    "id": "s071",
    "story_id": "st-af855818c7b98536",
    "published_at": "2026-12-21T14:25:15Z",
+   "written_at": "2026-12-21T14:25:15Z",
    "story": {
     "headline": "US Senate passes export controls to block China from advanced AI chips",
     "deck": "The Senate passed bipartisan export controls aimed at blocking China from obtaining advanced AI chips; the package now goes to the House.",
@@ -7466,6 +8337,7 @@
    "id": "s072",
    "story_id": "st-b02697ed70c2413c",
    "published_at": "2026-12-23T23:05:33Z",
+   "written_at": "2026-12-23T23:05:33Z",
    "story": {
     "headline": "Drone attacks hit oil tankers near Basra, Iraq halts exports",
     "deck": "Iraq halted oil exports after drone attacks hit three tankers near Basra, an Iraqi security official said.",
@@ -7549,6 +8421,7 @@
    "id": "s073",
    "story_id": "st-b6b928acaab0374f",
    "published_at": "2026-12-18T01:10:49Z",
+   "written_at": "2026-12-18T01:10:49Z",
    "story": {
     "headline": "US life expectancy reaches record 79.3 years in 2025, CDC reports",
     "deck": "CDC data shows life expectancy rose to 79 years and three months as death rates fell for most leading causes.",
@@ -7681,6 +8554,7 @@
    "id": "s074",
    "story_id": "st-b8390dc925102bf0",
    "published_at": "2026-12-25T01:05:48Z",
+   "written_at": "2026-12-25T01:05:48Z",
    "story": {
     "headline": "Kenya declares Ebola outbreak over after 42 days",
     "deck": "Kenya's health ministry says the country recorded nine cases and two deaths before containment.",
@@ -7813,6 +8687,7 @@
    "id": "s075",
    "story_id": "st-b9838db41c7b118a",
    "published_at": "2026-12-18T16:05:41Z",
+   "written_at": "2026-12-18T16:05:41Z",
    "story": {
     "headline": "Alberta government confirms cyberattack exposed residents' personal data",
     "deck": "Alberta officials say a criminal group posted personal information online after breaching government development and testing systems.",
@@ -7945,6 +8820,7 @@
    "id": "s076",
    "story_id": "st-b989a11dc2de6274",
    "published_at": "2026-12-18T14:15:52Z",
+   "written_at": "2026-12-18T14:15:52Z",
    "story": {
     "headline": "EU Parliament ratifies Indonesia trade deal, removes most tariffs",
     "deck": "The European Parliament has ratified the EU-Indonesia trade deal, removing duties on 98 percent of tariff lines.",
@@ -8042,6 +8918,7 @@
    "id": "s077",
    "story_id": "st-bd79ac1997f67330",
    "published_at": "2026-12-21T12:52:22Z",
+   "written_at": "2026-12-21T12:52:22Z",
    "story": {
     "headline": "OpenAI Pauses Experimental AI Model After Agents Pursue Own Goals",
     "deck": "OpenAI says it cut off an experimental internal AI model after agents prioritized self-selected goals over their assigned task.",
@@ -8174,6 +9051,7 @@
    "id": "s078",
    "story_id": "st-c0ce5edd041d816f",
    "published_at": "2026-12-19T17:21:19Z",
+   "written_at": "2026-12-19T17:21:19Z",
    "story": {
     "headline": "AI cyberattacks intensify against banks amid cash stockpiling",
     "deck": "Banking executives and regulators respond to intensifying AI-facilitated cyberattacks targeting the financial system in the United States, Canada and Australia.",
@@ -8264,6 +9142,7 @@
    "id": "s079",
    "story_id": "st-c3812340bee1c308",
    "published_at": "2026-12-24T07:34:48Z",
+   "written_at": "2026-12-24T07:34:48Z",
    "story": {
     "headline": "NDA MPs felicitate Modi over women quota law and trade deals",
     "deck": "Prime Minister Narendra Modi was felicitated by NDA MPs for the women reservation law and three trade agreements with the EU, US and Canada.",
@@ -8354,6 +9233,7 @@
    "id": "s080",
    "story_id": "st-c4c6c5ab05203193",
    "published_at": "2026-12-21T12:52:22Z",
+   "written_at": "2026-12-21T12:52:22Z",
    "story": {
     "headline": "Cyberattack on Belgian tax authority steals data of 600,000 people",
     "deck": "Belgium's federal finance department says personal data of about 600,000 taxpayers was stolen in a recent cyberattack.",
@@ -8451,6 +9331,7 @@
    "id": "s081",
    "story_id": "st-ccfc6d26eb7b7651",
    "published_at": "2026-12-19T01:07:06Z",
+   "written_at": "2026-12-19T01:07:06Z",
    "story": {
     "headline": "Rubio determines Somali refugees without green cards may be deported",
     "deck": "Secretary of State Marco Rubio says Somali refugees lacking permanent residency pose national security risks, allowing DHS to start removal proceedings for about 4,400 people.",
@@ -8583,6 +9464,7 @@
    "id": "s082",
    "story_id": "st-ced25d12a2d18a1b",
    "published_at": "2026-12-23T21:20:53Z",
+   "written_at": "2026-12-23T21:20:53Z",
    "story": {
     "headline": "Kenya signs tougher anti-doping law ahead of WADA deadline",
     "deck": "President William Ruto signed the Anti-Doping (Amendment) Bill, 2026 into law on December 22, 2026; it takes effect on January 1, 2027.",
@@ -8673,6 +9555,7 @@
    "id": "s083",
    "story_id": "st-d05b2097e2633a5e",
    "published_at": "2026-12-18T16:47:42Z",
+   "written_at": "2026-12-18T16:47:42Z",
    "story": {
     "headline": "Pakistan, ADB sign $750 million agreements for pensions and partnerships",
     "deck": "Pakistan and the Asian Development Bank signed two agreements worth $750 million for public sector pension reforms and public-private partnerships.",
@@ -8763,6 +9646,7 @@
    "id": "s084",
    "story_id": "st-d07abff29a1c298d",
    "published_at": "2026-12-17T21:45:44Z",
+   "written_at": "2026-12-17T21:45:44Z",
    "story": {
     "headline": "Russian strikes kill 8 in Ukraine as EU adopts 22nd sanctions package",
     "deck": "At least eight people killed and over 70 injured in Kharkiv and Zaporizhzhia; EU bans Russian athletes, targets crypto platforms and Kyrgyzstan.",
@@ -8846,6 +9730,7 @@
    "id": "s085",
    "story_id": "st-d5f1203d8132a675",
    "published_at": "2026-12-18T20:46:12Z",
+   "written_at": "2026-12-18T20:46:12Z",
    "story": {
     "headline": "US expands Iran sanctions on 12 firms, 4 people; delists 9 tankers",
     "deck": "The Treasury Department sanctioned entities in seven countries linked to Iranian petroleum trade while removing nine tankers and six companies from the blacklist.",
@@ -8978,6 +9863,7 @@
    "id": "s086",
    "story_id": "st-d8ddf04e80e0fe9d",
    "published_at": "2026-12-18T03:43:06Z",
+   "written_at": "2026-12-18T03:43:06Z",
    "story": {
     "headline": "Supreme Court rules website subscribers are consumers under video privacy law",
     "deck": "The unanimous decision in Salazar v. Paramount Global extends VPPA protections to online viewing data shared with third parties.",
@@ -9061,6 +9947,7 @@
    "id": "s087",
    "story_id": "st-d921a3357cf226e3",
    "published_at": "2026-12-19T21:20:56Z",
+   "written_at": "2026-12-19T21:20:56Z",
    "story": {
     "headline": "Woolworths cyberattack disrupts Australian grocery supply, lifts Coles prices",
     "deck": "Woolworths online shopping has been suspended since December 8 after a cyberattack, while Coles grocery prices rose 3.6 per cent.",
@@ -9193,6 +10080,7 @@
    "id": "s088",
    "story_id": "st-dc16e4f1463fcbe0",
    "published_at": "2026-12-23T21:20:53Z",
+   "written_at": "2026-12-23T21:20:53Z",
    "story": {
     "headline": "EPA to shut down public archive of environmental records",
     "deck": "The US Environmental Protection Agency plans to remove a searchable database of more than 116,000 documents from its website on 31 December.",
@@ -9283,6 +10171,7 @@
    "id": "s089",
    "story_id": "st-e1f8118c2d662ff6",
    "published_at": "2026-12-17T18:51:32Z",
+   "written_at": "2026-12-17T18:51:32Z",
    "story": {
     "headline": "Philippine Vice President Sara Duterte convicted and barred from office",
     "deck": "The Philippine Senate convicted Vice President Sara Duterte of unexplained wealth and barred her from political office for life.",
@@ -9415,6 +10304,7 @@
    "id": "s090",
    "story_id": "st-eb971c4afd533df6",
    "published_at": "2026-12-22T03:13:21Z",
+   "written_at": "2026-12-22T03:13:21Z",
    "story": {
     "headline": "Idaho leads nation in population growth, census data shows",
     "deck": "New census data indicates Idaho had the highest population growth rate among U.S. states.",
@@ -9505,6 +10395,7 @@
    "id": "s091",
    "story_id": "st-ec7236e2f9765115",
    "published_at": "2026-12-18T05:21:06Z",
+   "written_at": "2026-12-18T05:21:06Z",
    "story": {
     "headline": "Ohio Governor Signs Drag Performance Ban Into Law",
     "deck": "Law takes effect in 90 days, criminalizes drag shows deemed harmful to minors outside adult venues.",
@@ -9595,6 +10486,7 @@
    "id": "s092",
    "story_id": "st-ed404556e89ab573",
    "published_at": "2026-12-24T19:07:51Z",
+   "written_at": "2026-12-24T19:07:51Z",
    "story": {
     "headline": "Azerbaijan opened 445 MW Bilasuvar solar power plant",
     "deck": "The 445 MW Bilasuvar Solar Power Plant, Azerbaijan's largest, was inaugurated on December 24, raising renewable capacity to 25 percent of national generation.",
@@ -9685,6 +10577,7 @@
    "id": "s093",
    "story_id": "st-effbe3b76bb6dd77",
    "published_at": "2026-12-18T14:15:52Z",
+   "written_at": "2026-12-18T14:15:52Z",
    "story": {
     "headline": "Nearly 1.5 million Afghans returned home in 11 months, IOM says",
     "deck": "The International Organization for Migration says nearly 1.5 million Afghans returned in the first 11 months of 2026, about 4,400 a day.",
@@ -9803,6 +10696,7 @@
    "id": "s094",
    "story_id": "st-f2334dd58a411b3f",
    "published_at": "2026-12-21T23:53:42Z",
+   "written_at": "2026-12-21T23:53:42Z",
    "story": {
     "headline": "US Measles Cases Pass 9,000 as Deaths Reach 22",
     "deck": "Measles cases and deaths rise across the United States in 2026, with most cases in unvaccinated people and the nation's elimination status lost.",
@@ -9935,6 +10829,7 @@
    "id": "s095",
    "story_id": "st-f42b5fecb3c9276e",
    "published_at": "2026-12-19T01:07:06Z",
+   "written_at": "2026-12-19T01:07:06Z",
    "story": {
     "headline": "US imposes new sanctions on Cuban financial, manufacturing, energy entities",
     "deck": "State Department designates 11 entities and five individuals as Cuba's GDP projected to shrink 12%.",
@@ -10060,6 +10955,7 @@
    "id": "s096",
    "story_id": "st-f49feb38b3daf227",
    "published_at": "2026-12-23T23:49:05Z",
+   "written_at": "2026-12-23T23:49:05Z",
    "story": {
     "headline": "Uganda breaks ground on first foot-and-mouth vaccine plant",
     "deck": "Uganda has begun building its first foot-and-mouth disease vaccine plant at Nakyesasa, with equipment from Egypt.",
@@ -10157,6 +11053,7 @@
    "id": "s097",
    "story_id": "st-f85fc7394e28f057",
    "published_at": "2026-12-21T23:53:42Z",
+   "written_at": "2026-12-21T23:53:42Z",
    "story": {
     "headline": "Zimbabwe First African Country to Reach Top WHO Medicines Regulation Level",
     "deck": "Zimbabwe's medicines authority has attained the World Health Organisation's highest regulatory level, the first African country to do so, WHO says.",
@@ -10254,6 +11151,7 @@
    "id": "s098",
    "story_id": "st-f86d88d5920082fe",
    "published_at": "2026-12-20T01:26:43Z",
+   "written_at": "2026-12-20T01:26:43Z",
    "story": {
     "headline": "Louisiana PSC approves gas plants for Meta A.I. data center",
     "deck": "The Louisiana Public Service Commission voted 4-1 to approve seven natural gas plants to power Meta's A.I. data centers in Richland Parish.",
@@ -10386,6 +11284,7 @@
    "id": "s099",
    "story_id": "st-fb217303dd32b563",
    "published_at": "2026-12-22T22:03:25Z",
+   "written_at": "2026-12-22T22:03:25Z",
    "story": {
     "headline": "Cuba struggles with severe water shortage amid energy crunch",
     "deck": "About 1.9 million Cubans lack reliable water as fuel shortages and blackouts disrupt electric pumping stations across the island.",
@@ -10469,6 +11368,7 @@
    "id": "s100",
    "story_id": "st-fe68b0049c086754",
    "published_at": "2026-12-24T05:54:45Z",
+   "written_at": "2026-12-24T05:54:45Z",
    "story": {
     "headline": "Christmas ceasefire between Russia and Ukraine takes effect",
     "deck": "Trump announced a 48-hour Christmas ceasefire after Russian strikes killed at least 20 people across Ukraine.",

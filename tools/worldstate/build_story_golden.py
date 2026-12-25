@@ -4,8 +4,11 @@
     build_story_golden.py <state.db> <seed> <cases.json> <written.json> "<where the state came from>"
 
 A case is one story as it stood in that state: its own headline, deck and summary, the headlines and links of up
-to eight of its sources, the gate's kind, and the earlier stories it could have followed from. That is the
-engine's own text, headlines and links, and never an article's text (F-02).
+to eight of its sources, the gate's kind, and the earlier stories it could have followed from. The set also holds
+every storyline's title and definition with the time it was opened, so that each case can be read beside the
+storylines that existed when it was written: §10.1 tells an inciting incident from an escalation by whether a
+storyline already captures the event. All of it is the engine's own text, headlines and links, and never an
+article's text (F-02).
 
 What the writer classed the story as goes to a second file, which is kept away from whoever labels the cases
 until the labels are fixed: a label is made without sight of the answer it will score.
@@ -49,9 +52,11 @@ def main():
             """SELECT id, published_at, headline FROM story WHERE published_at < ? AND id <> ?
                AND id NOT IN (SELECT folded_id FROM story_fold) ORDER BY published_at DESC, id LIMIT ?""",
             (s['published_at'], sid, EARLIER))]
+        # When the text that stands was written: at the story's last re-write, or else when it was published.
+        rewritten = db.execute('SELECT MAX(replaced_at) FROM story_revision WHERE story_id = ?', (sid,)).fetchone()[0]
         case_id = f's{n:03d}'
         cases.append({
-            'id': case_id, 'story_id': sid, 'published_at': s['published_at'],
+            'id': case_id, 'story_id': sid, 'published_at': s['published_at'], 'written_at': rewritten or s['published_at'],
             'story': {'headline': s['headline'], 'deck': s['deck'], 'summary': s['summary']},
             'gate_kind': kind['kind'] if kind else None,
             'sources': ranked[:SOURCES], 'sources_in_all': len(rows),
@@ -61,17 +66,21 @@ def main():
             'id': case_id, 'story_id': sid, 'prompt': s['prompt'], 'model': s['model'], 'version': s['version'],
             'role': s['primary_role'], 'system': s['primary_system'], 'breadth': s['breadth'], 'depth': s['depth'],
             'durability': s['durability'], 'magnitude': s['magnitude'], 'follows_from_id': s['follows_from_id'],
-            'unconfirmed': bool(s['unconfirmed']),
+            'unconfirmed': bool(s['unconfirmed']), 'storyline_id': s['storyline_id'],
         })
+    storylines = [{'id': r['id'], 'title': r['title'], 'definition': r['definition'], 'created_at': r['created_at']}
+                  for r in db.execute('SELECT id, title, definition, created_at FROM storyline ORDER BY created_at, id')]
     about = (
         "The story test set's cases (§21.2, TST-02): 100 stories, for the plot role, world system and magnitude sets. "
         f"Drawn from {origin}: a seeded random sample (seed {seed}) of the {len(frame)} stories that stood there and were written under the owner's gate "
         f"({' and '.join(FRAME_PROMPTS)}). Each case is the story as it stood: its own headline, deck and summary, up to {SOURCES} of its sources "
         "(the best tier first, one report an outlet; headline and link only, F-02), the gate's kind, and the earlier stories it could have followed from. "
+        f"'storylines' holds the title and definition of each of the {len(storylines)} storylines of that state with the time it was opened: a case is read beside those "
+        "opened before its 'written_at', the newest forty, which is what the writer was given. "
         "No article's text is here, and neither is what the writer classed the story as: that is kept apart until the labels are fixed. "
         "The cases carry no labels yet: two blind labelers draft them from the owner's words, and the owner corrects them."
     )
-    json.dump({'_about': about, 'set': 'story-v1', 'reviewed': False, 'labelled': False, 'cases': cases},
+    json.dump({'_about': about, 'set': 'story-v1', 'reviewed': False, 'labelled': False, 'storylines': storylines, 'cases': cases},
               open(cases_path, 'w'), indent=1, ensure_ascii=False)
     open(cases_path, 'a').write('\n')
     json.dump({'set': 'story-v1', 'origin': origin, 'written': written}, open(written_path, 'w'), indent=1, ensure_ascii=False)

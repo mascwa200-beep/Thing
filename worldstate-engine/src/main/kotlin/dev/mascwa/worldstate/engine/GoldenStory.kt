@@ -17,6 +17,9 @@ class StoryCaseSource(val outlet: String, val tier: String, val publishedAt: Str
 /** A story published before the case's own, which it could have followed from (FALLOUT and REVERSAL name one). */
 class EarlierStory(val id: String, val date: String, val headline: String)
 
+/** A storyline as the set keeps it: its title and definition, and when it was opened. */
+class SetStoryline(val id: String, val title: String, val definition: String, val createdAt: String)
+
 /**
  * What a story is classed as, for §21.2's three story sets: its plot role, its world system, and the three levels
  * its class of magnitude follows from (§10's rule, [Magnitude.of]).
@@ -31,12 +34,15 @@ class StoryLabel(val role: PlotRole, val system: WorldSystem, val breadth: Int, 
 
 /**
  * One case of the story set: a story as it stood. Its own headline, deck and summary, the headlines and links of
- * its sources, the gate's kind, and the stories published before it. [label] is null until the set is labelled.
+ * its sources, the gate's kind, and the stories published before it. [writtenAt] is when the text that stands
+ * was written: at the story's last re-write, or else when it was published. [label] is null until the set is
+ * labelled.
  */
 class StoryCase(
     val id: String,
     val storyId: String,
     val publishedAt: String,
+    val writtenAt: String,
     val headline: String,
     val deck: String,
     val summary: String,
@@ -58,15 +64,29 @@ class StoryCase(
  * - **What the writer classed a story as** is not in the set. A label is made without sight of the answer it
  *   will score.
  */
-class StorySet(val name: String, val reviewed: Boolean, val labelled: Boolean, val cases: List<StoryCase>) {
+class StorySet(val name: String, val reviewed: Boolean, val labelled: Boolean, val storylines: List<SetStoryline>, val cases: List<StoryCase>) {
 
     val reference: Map<String, StoryLabel> get() = cases.mapNotNull { c -> c.label?.let { c.id to it } }.toMap()
+
+    /**
+     * The storylines [case] is read beside: those opened before it was written, the newest first and at most as
+     * many as the writer is given. §10.1 tells an inciting incident from an escalation by whether a storyline
+     * already captures the event, so a case without them could not be labelled, or asked again, by that test.
+     */
+    fun storylinesFor(case: StoryCase): List<SetStoryline> =
+        storylines.filter { it.createdAt < case.writtenAt }.sortedWith(compareByDescending<SetStoryline> { it.createdAt }.thenBy { it.id }).take(MAX_STORYLINES)
 
     companion object {
         /** The set drawn on 2026-12-25 from production's state (`resources/worldstate/golden/story-v1.json`). */
         const val STORY_V1 = "story-v1"
 
         const val MAX_SOURCES = 8
+
+        /** As many storylines as the writer is given (`StoryJob.storylines`). */
+        const val MAX_STORYLINES = 40
+
+        /** A storyline's definition is a sentence or two. */
+        const val MAX_DEFINITION_WORDS = 80
 
         /** A story's summary runs to about 220 words. Anything much longer in a case is not a summary. */
         const val MAX_SUMMARY_WORDS = 300
@@ -78,6 +98,19 @@ class StorySet(val name: String, val reviewed: Boolean, val labelled: Boolean, v
             val reviewed = root.flag("reviewed") ?: throw IllegalArgumentException("$name: reviewed must be true or false.")
             val labelled = root.flag("labelled") ?: throw IllegalArgumentException("$name: labelled must be true or false.")
             require(labelled || !reviewed) { "$name is marked reviewed, but it is not labelled." }
+            val lines = (root["storylines"] as? JsonArray ?: throw IllegalArgumentException("$name: storylines must be an array.")).map { e ->
+                val o = e as? JsonObject ?: throw IllegalArgumentException("$name: a storyline is not an object.")
+                require(o.keys.all { it in setOf("id", "title", "definition", "created_at") }) { "$name: a storyline holds its id, title, definition and time only." }
+                val definition = o.string("definition") ?: throw IllegalArgumentException("$name: a storyline has no definition.")
+                require(definition.split(Regex("\\s+")).size <= MAX_DEFINITION_WORDS) { "$name: a storyline's definition is longer than a definition is." }
+                SetStoryline(
+                    o.string("id") ?: throw IllegalArgumentException("$name: a storyline has no id."),
+                    o.string("title") ?: throw IllegalArgumentException("$name: a storyline has no title."),
+                    definition,
+                    o.string("created_at") ?: throw IllegalArgumentException("$name: a storyline has no time."),
+                )
+            }
+            require(lines.map { it.id }.toSet().size == lines.size) { "$name: a storyline appears twice." }
             val list = root["cases"] as? JsonArray ?: throw IllegalArgumentException("$name: cases must be an array.")
             require(list.isNotEmpty()) { "$name has no cases." }
             val seen = HashSet<String>()
@@ -133,12 +166,13 @@ class StorySet(val name: String, val reviewed: Boolean, val labelled: Boolean, v
                     id,
                     o.string("story_id") ?: throw IllegalArgumentException("$name: $id names no story."),
                     o.string("published_at") ?: throw IllegalArgumentException("$name: $id has no time."),
+                    o.string("written_at") ?: throw IllegalArgumentException("$name: $id does not say when it was written."),
                     story.string("headline") ?: throw IllegalArgumentException("$name: $id has no headline."),
                     story.string("deck") ?: throw IllegalArgumentException("$name: $id has no deck."),
                     summary, kind, sources, earlier, label,
                 )
             }
-            return StorySet(name, reviewed, labelled, cases)
+            return StorySet(name, reviewed, labelled, lines, cases)
         }
 
         /** A set bundled with the engine, or null when there is none of that name. */
@@ -266,7 +300,7 @@ class GoldenStoryJob(
         var read = 0L
         for (case in set.cases.filter { it.id !in settled }.take(perRun)) {
             if (context.expired()) break
-            val (input, reading) = asking(case, config, extractor, prompt)
+            val (input, reading) = asking(set, case, config, extractor, prompt)
             var classes: StoryLabel? = null
             val answer = client.askOnlyCounted(model, prompt, input) { o, attempt ->
                 classOf(o)?.let { classes = it }
@@ -349,19 +383,23 @@ class GoldenStoryJob(
 
         /**
          * A case as the writer's request: up to as many of its sources as the writer reads, the first of them
-         * carrying the story's deck and summary as its text; the gate's kind; and the earlier stories it may name.
-         * A case keeps no earlier story's role and no storyline, so those are given as none.
+         * carrying the story's deck and summary as its text; the gate's kind; the storylines that existed when
+         * the story was written; and the earlier stories it may name. A case keeps no earlier story's role, so
+         * that is given as none.
          */
-        fun asking(case: StoryCase, config: EffectiveConfig, extractor: EntityExtractor, prompt: Prompt): Pair<String, StoryJob.Context> {
+        fun asking(set: StorySet, case: StoryCase, config: EffectiveConfig, extractor: EntityExtractor, prompt: Prompt): Pair<String, StoryJob.Context> {
             val sources = case.sources.take(StoryJob.MAX_ARTICLES).mapIndexed { i, s ->
                 StorySource(i + 1, "${case.id}-${i + 1}", s.outlet, s.tier, s.publishedAt, s.title, if (i == 0) "${case.deck}\n\n${case.summary}" else null)
             }
-            return StoryJob.asking(sources, emptyList(), case.earlier.map { listOf(it.id, it.date, it.headline, "") }, config, extractor, case.gateKind, prompt)
+            return StoryJob.asking(
+                sources, set.storylinesFor(case).map { Triple(it.id, it.title, it.definition) },
+                case.earlier.map { listOf(it.id, it.date, it.headline, "") }, config, extractor, case.gateKind, prompt,
+            )
         }
 
         /** What identifies the set's requests: a changed case, or a changed way of asking, is a new run. */
         fun inputs(set: StorySet, config: EffectiveConfig, extractor: EntityExtractor, prompt: Prompt): String =
-            GoldenRuns.fingerprint(set.cases.joinToString("\n") { asking(it, config, extractor, prompt).first })
+            GoldenRuns.fingerprint(set.cases.joinToString("\n") { asking(set, it, config, extractor, prompt).first })
 
         /** The classes kept for a run, by case. */
         fun answers(store: Store, run: Long): Map<String, StoryLabel> = store.query(

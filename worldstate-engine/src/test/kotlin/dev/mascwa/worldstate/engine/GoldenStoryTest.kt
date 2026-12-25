@@ -24,7 +24,7 @@ class GoldenStoryTest : StoryFixtures() {
 
     /** A case whose story is the fixtures' own: the default draft is a right answer to it. */
     private fun storyCase(id: String, label: StoryLabel?) = StoryCase(
-        id, "st-$id", "2026-12-12T10:00:00Z", "Estonia passes pay transparency law for large employers",
+        id, "st-$id", "2026-12-12T10:00:00Z", "2026-12-12T10:00:00Z", "Estonia passes pay transparency law for large employers",
         "Companies with more than 250 employees must publish their gender pay gap, starting in March 2027.", text, ConsequenceKind.CHANGE_NOW,
         listOf(
             StoryCaseSource("wire.example", "TIER_1", "2026-12-12T09:00:00Z", "Estonia approves pay transparency law ($id)", "https://wire.example/$id"),
@@ -33,8 +33,15 @@ class GoldenStoryTest : StoryFixtures() {
         listOf(EarlierStory("st-earlier", "2026-12-11", "Estonia to vote on pay transparency law")), label,
     )
 
+    /** Two storylines opened before the cases were written, and one opened after, which no case is read beside. */
+    private val storylines = listOf(
+        SetStoryline("sl-old", "Pay transparency laws", "Laws that make employers publish what they pay.", "2026-12-10T08:00:00Z"),
+        SetStoryline("sl-newer", "Estonia's labour reforms", "Changes to Estonia's labour law.", "2026-12-11T08:00:00Z"),
+        SetStoryline("sl-later", "Baltic wage rules", "Wage rules in the Baltic states.", "2026-12-12T10:00:00Z"),
+    )
+
     /** Three cases. The default draft agrees with the first on everything, with the second on all but the role, and with the third on the role alone. */
-    private val labelled = StorySet("story-test", reviewed = false, labelled = true, cases = listOf(
+    private val labelled = StorySet("story-test", reviewed = false, labelled = true, storylines = storylines, cases = listOf(
         storyCase("a", escalation),
         storyCase("b", StoryLabel(PlotRole.FORESHADOWING, WorldSystem.LABOR_ECONOMY, 2, 1, 2)),
         storyCase("c", StoryLabel(PlotRole.ESCALATION, WorldSystem.RIGHTS_SOCIETY, 1, 1, 1)),
@@ -119,7 +126,9 @@ class GoldenStoryTest : StoryFixtures() {
                 listOf(listOf("st-earlier", "2026-12-11", "Estonia to vote on pay transparency law", "")),
                 asked["CANDIDATE_STORIES"]!!.jsonArray.map { c -> listOf("id", "date", "headline", "role").map { c.jsonObject[it]!!.jsonPrimitive.content } },
             )
-            assertEquals(0, asked["STORYLINES"]!!.jsonArray.size)
+            // The storylines that existed when the story was written, the newest first; one opened at that moment or after is not among them.
+            assertEquals(listOf("sl-newer", "sl-old"), asked["STORYLINES"]!!.jsonArray.map { it.jsonObject["id"]!!.jsonPrimitive.content })
+            assertEquals("Laws that make employers publish what they pay.", asked["STORYLINES"]!!.jsonArray[1].jsonObject["definition"]!!.jsonPrimitive.content)
             assertEquals(
                 listOf("a", "b", "c").map { listOf(it, "1", "ESCALATION", "LABOR_ECONOMY", "2", "1", "2", "1") },
                 rows(store),
@@ -153,7 +162,7 @@ class GoldenStoryTest : StoryFixtures() {
     @Test
     fun aDraftTheChecksRefuseStillSaysWhatItClassedTheStoryAs() {
         migratedStore().use { store ->
-            val one = StorySet("story-test", reviewed = true, labelled = true, cases = listOf(storyCase("a", escalation)))
+            val one = StorySet("story-test", reviewed = true, labelled = true, storylines = storylines, cases = listOf(storyCase("a", escalation)))
             val net = model(draft(role = "FORESHADOWING", crawl = "FORESHADOWING: Estonia approves pay transparency law, 68 votes to 21", deck = badDeck))
             val r = golden(store, net, one)
             assertEquals(r.error, JobStatus.OK, r.status)
@@ -173,7 +182,7 @@ class GoldenStoryTest : StoryFixtures() {
     @Test
     fun aCaseAnsweredThreeTimesWithNoClassesIsLeft() {
         migratedStore().use { store ->
-            val two = StorySet("story-test", reviewed = false, labelled = true, cases = listOf(storyCase("a", escalation), storyCase("b", escalation)))
+            val two = StorySet("story-test", reviewed = false, labelled = true, storylines = storylines, cases = listOf(storyCase("a", escalation), storyCase("b", escalation)))
             val cfg = profile("""{"run":true,"story_cases_per_run":1,"story_model_tier":"fast"}""")
             for (tries in 1..3) {
                 val r = golden(store, model("""{"text":{}}"""), two, cfg)
@@ -241,7 +250,7 @@ class GoldenStoryTest : StoryFixtures() {
                 lines,
             )
             // Answers kept for another set say nothing of this one.
-            assertEquals(emptyList<String>(), GoldenStoryJob.lines(store, profile("""{"run":true}"""), StorySet("other", false, true, labelled.cases), w))
+            assertEquals(emptyList<String>(), GoldenStoryJob.lines(store, profile("""{"run":true}"""), StorySet("other", false, true, storylines, labelled.cases), w))
         }
         // The file is read strictly, and nothing is bundled until the labels are fixed.
         assertThrows(IllegalArgumentException::class.java) { written(row("a", "one:free"), row("a", "one:free")) }
@@ -253,12 +262,13 @@ class GoldenStoryTest : StoryFixtures() {
     // ── The file and the score ────────────────────────────────────────────────────────────────────────────────
 
     private fun case(id: String, label: String? = null, story: String = """"headline":"H","deck":"D","summary":"One two three."""", source: String = "") =
-        """{"id":"$id","story_id":"st-$id","published_at":"2026-12-20T10:00:00Z","story":{$story},"gate_kind":"CHANGE_NOW",
+        """{"id":"$id","story_id":"st-$id","published_at":"2026-12-20T10:00:00Z","written_at":"2026-12-20T10:00:00Z","story":{$story},"gate_kind":"CHANGE_NOW",
            "sources":[{"outlet":"wire.example","tier":"TIER_1","published_at":"2026-12-20T09:00:00Z","title":"T","url":"https://wire.example/a"$source}],
            "earlier_stories":[{"id":"st-0","date":"2026-12-19","headline":"Earlier"}]${label?.let { ""","label":$it""" } ?: ""}}"""
 
-    private fun set(vararg cases: String, labelled: Boolean = false, reviewed: Boolean = false) =
-        """{"set":"story-test","reviewed":$reviewed,"labelled":$labelled,"cases":[${cases.joinToString(",")}]}"""
+    private fun set(vararg cases: String, labelled: Boolean = false, reviewed: Boolean = false, storyline: String = """"definition":"What it follows."""") =
+        """{"set":"story-test","reviewed":$reviewed,"labelled":$labelled,
+           "storylines":[{"id":"sl-1","title":"A line","created_at":"2026-12-19T10:00:00Z",$storyline}],"cases":[${cases.joinToString(",")}]}"""
 
     private val wave = """{"role":"ESCALATION","system":"LABOR_ECONOMY","breadth":2,"depth":1,"durability":2}"""
 
@@ -278,6 +288,11 @@ class GoldenStoryTest : StoryFixtures() {
         assertTrue(set.cases.all { c -> c.sources.map { it.outlet }.toSet().size == c.sources.size })
         // Not labelled yet, so not the owner's yet, and no case carries a label.
         assertEquals(listOf(false, false, 0), listOf(set.labelled, set.reviewed, set.reference.size))
+        // Every storyline of that state, each a title and a sentence or two. A case is read beside those opened before
+        // it was written, at most the forty the writer is given: never one opened with it or after it.
+        assertEquals(listOf(133, 133), listOf(set.storylines.size, set.storylines.map { it.id }.toSet().size))
+        assertTrue(set.cases.all { c -> set.storylinesFor(c).let { l -> l.size <= StorySet.MAX_STORYLINES && l.all { it.createdAt < c.writtenAt } } })
+        assertTrue(set.cases.all { it.writtenAt >= it.publishedAt })
     }
 
     @Test
@@ -301,6 +316,11 @@ class GoldenStoryTest : StoryFixtures() {
         refused(set(case("a", source = ""","text":"The article's words."""")), "headline and link only")
         refused(set(case("a", story = """"headline":"H","deck":"D","summary":"S","text":"The article's words."""")), "headline, deck and summary only")
         refused(set(case("a", story = """"headline":"H","deck":"D","summary":"${"word ".repeat(301).trim()}"""")), "longer than a story's summary")
+        refused(set(case("a"), storyline = """"definition":"D","text":"The article's words.""""), "title, definition and time only")
+        refused(set(case("a"), storyline = """"definition":"${"word ".repeat(81).trim()}""""), "longer than a definition")
+        // A case is read beside the storylines opened before it was written, and its file says when that was.
+        assertEquals(listOf("sl-1"), StorySet.parse(set(case("a"))).let { s -> s.storylinesFor(s.cases.single()).map { it.id } })
+        refused(set(case("a").replace(""""written_at":"2026-12-20T10:00:00Z",""", "")), "does not say when it was written")
     }
 
     @Test
