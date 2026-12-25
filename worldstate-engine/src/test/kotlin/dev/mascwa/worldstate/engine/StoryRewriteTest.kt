@@ -49,6 +49,41 @@ class StoryRewriteTest : StoryFixtures() {
         }
     }
 
+    // U-30: the writer is given no translated report. So an act that only reports in another language tell of
+    // re-writes nothing: the story stands, nothing is asked and no try is recorded. An opinion piece in English among
+    // them is no report to read either. The re-write is made when a report of the act in English joins.
+    @Test
+    fun anActThatOnlyTranslatedReportsTellOfReWritesNothingUntilAnEnglishOneJoins() {
+        migratedStore().use { store ->
+            store.storyWithAnActAttached()
+            store.execute(
+                "INSERT INTO article_translation (source_article_id, language, original_title, english_names, model, prompt, translated_at) " +
+                    "SELECT m.source_article_id, 'deu', 'Estland beschliesst Gesetz', '[]', 'm:free', 'prompt.translate.v1', ? FROM cluster_member m WHERE m.cluster_id = 'act'",
+                ago(100),
+            )
+            val before = whole(store)
+            val net = network(draft())
+            val first = run(store, net)
+            assertEquals(first.error, JobStatus.OK, first.status)
+            assertEquals("${first.counts}", listOf(null, 1L), listOf(first.counts["rewritten"], first.counts["rewrites_await_english"]))
+            assertEquals(0, asked(net))
+            assertEquals(before, whole(store))
+
+            store.insertArticle("act-op", "Why Estonia's pay law matters", "comment.example", ago(15))
+            store.execute("UPDATE source_article SET tier = 'TIER_2', is_opinion = 1 WHERE id = 'act-op'")
+            store.insertMember("act", "act-op", "SIMILAR", ago(15))
+            val second = run(store, net)
+            assertEquals("${second.counts}", listOf(null, 1L), listOf(second.counts["rewritten"], second.counts["rewrites_await_english"]))
+            assertEquals(0, asked(net))
+
+            store.insertArticle("act-en", "Estonia approves pay transparency law", "wire.example", ago(10))
+            store.execute("UPDATE source_article SET tier = 'TIER_1' WHERE id = 'act-en'")
+            store.insertMember("act", "act-en", "SIMILAR", ago(10))
+            val third = run(store, net)
+            assertEquals("${third.counts}", listOf(1L, null), listOf(third.counts["rewritten"], third.counts["rewrites_await_english"]))
+        }
+    }
+
     // Rule 5: a LIVE story is never left half-written. The last statement but one of the re-write is made to fail.
     @Test
     fun aRewriteThatFailsHalfWayLeavesTheStoryExactlyAsItWas() {

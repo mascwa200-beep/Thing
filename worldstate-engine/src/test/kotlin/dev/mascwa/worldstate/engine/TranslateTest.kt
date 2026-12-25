@@ -407,6 +407,42 @@ class TranslateTest : StoryFixtures() {
         }
     }
 
+    // After a "not yet" a story rests on the reports of the act alone (U-11). Where every one of those is a
+    // translation, the lead-up's reports in English are no reading for it: the cluster waits for a report of the act
+    // in English, and the writer is not asked with nothing to read.
+    @Test
+    fun afterANotYetAnActReportedOnlyInTranslationWaitsForEnglish() {
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            // Both reports so far told of the lead-up, and the gate recorded them so.
+            store.execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) SELECT id, ?, 'GATE' FROM source_article", ago(120))
+            // The act is reported by a Tier 1 outlet, in German.
+            store.insertArticle("c1-de", "Estonia approves pay transparency law", "dw.example", ago(40))
+            store.execute("UPDATE source_article SET tier = 'TIER_1' WHERE id = 'c1-de'")
+            store.insertMember("c1", "c1-de", "SIMILAR", ago(40))
+            store.execute(
+                "INSERT INTO article_translation (source_article_id, language, original_title, english_names, model, prompt, translated_at) " +
+                    "VALUES ('c1-de', 'deu', 'Estland beschliesst Gesetz', '[]', 'm:free', 'prompt.translate.v1', ?)", ago(40),
+            )
+            assertTrue(StoryJob.actOnly(store, "c1"))
+            assertEquals(listOf(false, true), listOf(false, true).map { Translate.onlyTranslations(store, "c1", actOnly = it) })
+            val net = network(draft())
+            val first = run(store, net)
+            assertEquals(first.error, JobStatus.OK, first.status)
+            assertEquals("${first.counts}", listOf(1L, 0L, 0L), listOf(first.counts["translated_holds"], first.counts["written"], first.counts["requests"]))
+            assertEquals(0, net.calls.size)
+            assertEquals(listOf(Translate.ACT_NOT_READ_YET), store.query("SELECT reason FROM review_task WHERE status = 'OPEN'") { it.getString(1) })
+            // A report of the act in English joins, and the story is written from it alone.
+            store.insertArticle("c1-en", "Estonia approves pay transparency law", "wire.example", ago(20))
+            store.execute("UPDATE source_article SET tier = 'TIER_1' WHERE id = 'c1-en'")
+            store.insertMember("c1", "c1-en", "SIMILAR", ago(20))
+            val second = run(store, net)
+            assertEquals("${second.counts}", 1L, second.counts["written"])
+            val fetched = net.calls.map { it.url }.filter { !it.endsWith("/robots.txt") && it != ModelClient.CHAT_URL }
+            assertEquals(listOf(store.string("SELECT url FROM source_article WHERE id = 'c1-en'")), fetched)
+        }
+    }
+
     // A headline the model put into English is not the outlet's own words, and every payload that shows it says so.
     // Inside the engine it is stored and compared without the words.
     @Test

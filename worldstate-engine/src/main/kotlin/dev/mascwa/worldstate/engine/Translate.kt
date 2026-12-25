@@ -167,12 +167,24 @@ object Translate {
      */
     const val NOT_READ_YET = "Every report of this event is in another language. Its story is written when a report in English joins it (U-30)."
 
-    /** Whether [cluster] holds reports, and every one that is no opinion piece is a translation. */
-    fun onlyTranslations(store: Store, cluster: String): Boolean {
+    /**
+     * Why a cluster is held when every report that the act has happened is a translation, though its lead-up was
+     * reported in English. After a "not yet" a story rests on the reports of the act alone (U-11), so the lead-up's
+     * reports are no reading for it.
+     */
+    const val ACT_NOT_READ_YET = "Every report that the act has happened is in another language. Its story is written when a report of the act in English joins it (U-30)."
+
+    /**
+     * Whether [cluster] holds reports a story would rest on, and every one of them is a translation. An opinion piece
+     * is no such report. With [actOnly], neither is a report of a lead-up: after a "not yet" the story rests on the
+     * reports of the act alone (`StoryJob.actOnly`), whatever language the lead-up was reported in.
+     */
+    fun onlyTranslations(store: Store, cluster: String, actOnly: Boolean = false): Boolean {
         val (all, english) = store.query(
             "SELECT COUNT(*), COALESCE(SUM(CASE WHEN $NOT_A_TRANSLATION THEN 1 ELSE 0 END), 0) FROM cluster_member m " +
-                "JOIN source_article a ON a.id = m.source_article_id WHERE m.cluster_id = ? AND a.is_opinion = 0",
-            cluster,
+                "JOIN source_article a ON a.id = m.source_article_id " +
+                "WHERE m.cluster_id = ? AND a.is_opinion = 0 AND (? = 0 OR ${StoryJob.NOT_A_LEAD_UP})",
+            cluster, actOnly,
         ) { it.getLong(1) to it.getLong(2) }.single()
         return all > 0 && english == 0L
     }
