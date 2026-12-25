@@ -454,6 +454,13 @@ class TranslateTest : StoryFixtures() {
         assertEquals("Wages rise [translated from another language]", Translate.shown("Wages rise", "xxx"))
         assertEquals("Wages rise", Translate.shown("Wages rise", null))
         assertEquals(listOf("Ukrainian", "Chinese", "Arabic", "Turkish"), listOf("ukr", "zho", "ara", "tur").map(Translate::languageName))
+        // Every language met in the feed is told by name: the 47 of three quarter hours of 24 and 25 Dec 2026, and Swahili
+        // and Urdu from the runs' logs. GDELT gave 18 rows the code "axe", which names no language this table knows.
+        val met = ("spa rus zho tur deu ell fra por ita srp ukr ron ara kor vie hin sqi ind hrv ben pol jpn nld slv mkd bos nep pan fin bul dan ces hun " +
+            "swe tel mal tam lit heb fas nor est tha hye isl cat mon swa urd").split(" ")
+        assertEquals(49, met.toSet().size)
+        assertEquals(emptyList<String>(), met.filter { Translate.languageName(it) == "another language" })
+        assertEquals(listOf("Macedonian", "another language"), listOf("mkd", "axe").map(Translate::languageName))
         migratedStore().use { store ->
             store.passed("c1", "TIER_1", "TIER_2")
             store.execute(

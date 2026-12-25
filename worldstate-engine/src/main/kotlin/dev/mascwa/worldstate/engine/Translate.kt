@@ -105,15 +105,23 @@ object Translate {
         }
     }
 
-    /** GDELT's codes of the languages a reader is told by name. Any other reads "another language". */
+    /**
+     * GDELT's codes of the languages a reader is told by name. Any other reads "another language". The first hold
+     * production made for want of an English report (2026-12-25) was of a report in Macedonian and read "another
+     * language", so the table now names every language met in the feed, and the others GDELT's codes give a name to.
+     */
     private val LANGUAGES = mapOf(
-        "ara" to "Arabic", "ben" to "Bengali", "bul" to "Bulgarian", "ces" to "Czech", "dan" to "Danish", "deu" to "German",
-        "ell" to "Greek", "est" to "Estonian", "fas" to "Persian", "fin" to "Finnish", "fra" to "French", "heb" to "Hebrew",
-        "hin" to "Hindi", "hrv" to "Croatian", "hun" to "Hungarian", "ind" to "Indonesian", "ita" to "Italian", "jpn" to "Japanese",
-        "kor" to "Korean", "lav" to "Latvian", "lit" to "Lithuanian", "msa" to "Malay", "nld" to "Dutch", "nor" to "Norwegian",
-        "pol" to "Polish", "por" to "Portuguese", "ron" to "Romanian", "rus" to "Russian", "slk" to "Slovak", "slv" to "Slovenian",
-        "spa" to "Spanish", "sqi" to "Albanian", "srp" to "Serbian", "swe" to "Swedish", "tha" to "Thai", "tur" to "Turkish",
-        "ukr" to "Ukrainian", "urd" to "Urdu", "vie" to "Vietnamese", "zho" to "Chinese",
+        "afr" to "Afrikaans", "ara" to "Arabic", "aze" to "Azerbaijani", "ben" to "Bengali", "bod" to "Tibetan", "bos" to "Bosnian",
+        "bul" to "Bulgarian", "cat" to "Catalan", "ces" to "Czech", "dan" to "Danish", "deu" to "German", "ell" to "Greek",
+        "est" to "Estonian", "fas" to "Persian", "fin" to "Finnish", "fra" to "French", "glg" to "Galician", "guj" to "Gujarati",
+        "heb" to "Hebrew", "hin" to "Hindi", "hrv" to "Croatian", "hun" to "Hungarian", "hye" to "Armenian", "ind" to "Indonesian",
+        "isl" to "Icelandic", "ita" to "Italian", "jpn" to "Japanese", "kan" to "Kannada", "kat" to "Georgian", "kaz" to "Kazakh",
+        "kor" to "Korean", "lav" to "Latvian", "lit" to "Lithuanian", "mal" to "Malayalam", "mar" to "Marathi", "mkd" to "Macedonian",
+        "mon" to "Mongolian", "msa" to "Malay", "nep" to "Nepali", "nld" to "Dutch", "nno" to "Norwegian", "nob" to "Norwegian",
+        "nor" to "Norwegian", "pan" to "Punjabi", "pol" to "Polish", "por" to "Portuguese", "ron" to "Romanian", "rus" to "Russian",
+        "sin" to "Sinhala", "slk" to "Slovak", "slv" to "Slovenian", "som" to "Somali", "spa" to "Spanish", "sqi" to "Albanian",
+        "srp" to "Serbian", "swa" to "Swahili", "swe" to "Swedish", "tam" to "Tamil", "tel" to "Telugu", "tha" to "Thai",
+        "tur" to "Turkish", "ukr" to "Ukrainian", "urd" to "Urdu", "vie" to "Vietnamese", "zho" to "Chinese",
     )
 
     fun languageName(code: String): String = LANGUAGES[code] ?: "another language"
