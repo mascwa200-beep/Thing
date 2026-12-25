@@ -390,7 +390,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     cannot be reverted alone. Stepping production's state below V11 drops the marks of the re-written stories,
     and on the way up every one of them is due again (DEV-20).
   - **Merging clusters (DEV-15).** Nothing merges without the fast model's answer, and a
-    "different" stands. A cluster with a story never merges. The gate reads a merged cluster again before a
+    "different" stands. A cluster with a story never merges. **A request left unanswered is re-asked pair by pair; a pair unanswered alone is not asked again (DEV-37, V16).** The gate reads a merged cluster again before a
     story is written from it, and every merge logs the articles it moved.
   - **The judge's lead-up side is taken only where the facts allow it (DEV-22, `prompt.merge.v2`).** The cluster
     named has to be the one seen first, and the gate's latest verdict on it must not be a pass by a gate that
@@ -415,9 +415,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     TECTONIC, with a Tier 1 or primary report of the act.
   - **A story resting on an image, audio or video of uncertain origin is held** unless a Tier 1 or primary
     SOURCE's own words say it was verified (§18.3, DEV-34; `prompt.story.v4`). The writer is never told the rule.
-  - **Other languages (U-28, DEV-35; staging):** `ingest_gdelt_translated` reads GDELT's translated feed for outlets
+  - **Other languages (U-28, U-30, DEV-35; staging):** `ingest_gdelt_translated` reads GDELT's translated feed for outlets
     with a tier; the fast model puts flagged headlines into English (`prompt.translate.v1`; originals in
-    `article_translation`, V15). The writer reads no translated report yet.
+    `article_translation`, V15). **U-30: a story waits for an English report;** translated ones corroborate. `prompt.story.v5` reads them (DEV-36), unused.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only); `workflow_dispatch` on that ref makes a staging run without a push.
@@ -449,7 +449,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's: Ultra is 404 since 12-23,
-      Super VL was silent for an hour on 12-24; staging tries `particle-ai/particle-1:free` as writer (mostly 429; its one draft passed at once). Of the account's 1,000 free requests a day
+      Super VL was silent for an hour on 12-24; staging tries `particle-ai/particle-1:free` as writer (mostly 429). Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
@@ -457,11 +457,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Merging (DEV-15):** both profiles judge by `prompt.merge.v4` (DEV-31; production since 12-24, U-29): each
       headline's outlets are shown and count toward "different" only; six pairs a request, held acts' pairs first.
       Staging: 105 merges read, 99 one event, 6 doubtful, none wrong; `merge-v4` 1.00/0.95, `merge-live-v4` 1.00/0.90.
-      Under v1 production's first 440 merges were 417 one event and 8 wrong. Split check 12-20: 12 of 100 clusters
-      are fragments (41 before merging).
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state or company: 7 of v1's 8 wrong merges. **A round-up is the same event as a story in it (U-20).**
-      ⚠️ A later prompt asks an earlier one's "different" pairs once more (2,453 in production on 12-24), and v4
+      ⚠️ A later prompt asks an earlier one's "different" pairs once more (2,453 on 12-24), and v4
       settles 26–36 pairs a run where v1 settled 40: tell the owner both when a prompt's move is asked.
       ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
@@ -478,7 +476,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       where it reports the story's act.
     - **A push goes out as soon as it is verified** (the stop hook asks for it). "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
-      kept on `claude/world-state-wip`, where no workflow runs.
+      kept on `claude/world-state-wip`, pushed with `[skip ci]` (without it a push there built both apps, 12-24).
     - Still the owner's to settle: "certain" as "some"; how
       many pairs the merge judge is asked a run; a golden set for the attach judge; whether new stories go before re-writes.
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change

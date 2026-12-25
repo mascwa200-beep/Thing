@@ -235,11 +235,14 @@ class TranslateTest : StoryFixtures() {
     // Where the profile does not switch it on, and where no key is set, the job says so and asks for nothing.
     @Test
     fun whereItIsSwitchedOffNothingIsAskedFor() {
-        assertTrue(TranslatedIngest.enabled(ConfigLoader.load("staging")))
-        assertTrue(!TranslatedIngest.enabled(ConfigLoader.load("production")))
+        // Both profiles read the feed: staging since U-28, production since U-31. Each of them, and no default, says so.
+        assertEquals(listOf(true, true), listOf("staging", "production").map { TranslatedIngest.enabled(ConfigLoader.load(it)) })
+        fun profile(sources: String) = ConfigLoader.load("staging", layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging"$sources}"""))
+        assertTrue(!TranslatedIngest.enabled(profile("")))
+        val switchedOff = profile(""","sources":{"gdelt":{"translated":false}}""")
         migratedStore().use { store ->
             val net = feed(file, english)
-            val off = ingest(store, net, ConfigLoader.load("production"))
+            val off = ingest(store, net, switchedOff)
             assertEquals(JobStatus.SKIPPED, off.status)
             assertTrue(off.error, off.error!!.contains("sources.gdelt.translated"))
             val keyless = JobRunner(store, config, clock, null).run(TranslatedIngest.NAME, TranslatedIngest.TIMEOUT, translatedIngest(net, key = null))
@@ -255,6 +258,13 @@ class TranslateTest : StoryFixtures() {
         fun read(json: String) = Translate.read(Json.parseToJsonElement(json).jsonObject, asked)
         val good = read("""{"translations":[{"id":2,"english":" Kyiv discusses the minimum wage "},{"id":1,"english":"Ceasefire agreed in Gaza"}]}""")
         assertEquals(mapOf(2 to "Kyiv discusses the minimum wage", 1 to "Ceasefire agreed in Gaza"), good.value)
+        // A number the model left in the digits of the headline's script is the number it is. The first seen was the
+        // Persian "۱۵۰" in an English headline (staging, 2026-12-24).
+        val digits = read("""{"translations":[{"id":1,"english":"Drone flight restrictions imposed around more than ۱۵۰ defense centers in Britain"},{"id":2,"english":"Poverty rose to ٣٦٫٦%, ７ in 10 say"}]}""")
+        assertEquals(
+            mapOf(1 to "Drone flight restrictions imposed around more than 150 defense centers in Britain", 2 to "Poverty rose to 36.6%, 7 in 10 say"),
+            digits.value,
+        )
         // Names with accents are Latin letters; digits and signs belong to no script.
         assertEquals(listOf(true, true, false, false, false), listOf("São Paulo raises fares 5% – Łódź follows", "12 µg limit", "Київ discusses wages", "北京 talks", "Αθήνα votes").map(Translate::latin))
         for ((why, json, fault) in listOf(
@@ -274,6 +284,47 @@ class TranslateTest : StoryFixtures() {
         // The input names each headline's id, language and outlet, and holds the headline as it was published.
         val input = Json.parseToJsonElement(Translate.input(asked)).jsonObject
         assertEquals("""[{"id":1,"language":"deu","outlet":"spiegel.de","text":"$ceasefire"},{"id":2,"language":"ukr","outlet":"dw.com","text":"$wage"}]""", input["HEADLINES"].toString())
+    }
+
+    // A number the translator copied in the marks of the headline's language is written as English writes it. The
+    // first seen was "41.000 homes without power" from a Greek headline (staging, 2026-12-25).
+    @Test
+    fun aNumberCopiedInTheOriginalsMarksIsWrittenAsEnglishWritesIt() {
+        fun english(original: String, language: String, made: String): String = Translate.read(
+            Json.parseToJsonElement("""{"translations":[{"id":1,"english":${JsonPrimitive(made)}}]}""").jsonObject,
+            listOf(Translate.Headline(1, language, "outlet.example", original)),
+        ).value!!.getValue(1)
+        assertEquals(
+            "Rio de Janeiro on maximum heatwave alert, 41,000 homes without power",
+            english("Ρίο ντε Ζανέιρο σε μέγιστο συναγερμό καύσωνα, 41.000 σπίτια χωρίς ρεύμα", "ell", "Rio de Janeiro on maximum heatwave alert, 41.000 homes without power"),
+        )
+        assertEquals(
+            "Inflation at 3.8 percent, 1,234,567.89 euros lost",
+            english("Inflation bei 3,8 Prozent, 1.234.567,89 Euro verloren", "deu", "Inflation at 3,8 percent, 1.234.567,89 euros lost"),
+        )
+        // What the translator already put into English is left as it is.
+        assertEquals("Inflation at 3.8 percent, 41,000 homes", english("Inflation bei 3,8 Prozent, 41.000 Häuser", "deu", "Inflation at 3.8 percent, 41,000 homes"))
+        // So are a number that is not the original's, three places after a comma, a decimal point and a date.
+        val untouched = "Version 2.5 on 24.12.2026 costs 1,500 pesos and 7.000 more"
+        assertEquals(untouched, english("La versión 2.5 del 24.12.2026 cuesta 1,500 pesos", "spa", untouched))
+        // And every number of a language that writes numbers as English does.
+        val arabic = "Poverty rose to 36.6% among 41.000 families"
+        assertEquals(arabic, english("ارتفاع الفقر إلى 36.6% بين 41.000 أسرة", "ara", arabic))
+    }
+
+    // An outlet's edition in another language is that outlet. It is stored under the outlet's own address, so its
+    // report is no second source beside the outlet's English one (§9.3 step 5), and its tier is the outlet's.
+    @Test
+    fun anEditionInAnotherLanguageIsStoredAsItsOutlet() {
+        migratedStore().use { store ->
+            val zip = gkgZip(line("https://hu.euronews.com/2026/12/24/a", "Tűzszünetről állapodtak meg Gázában", "hun", "CEASEFIRE,45"))
+            val r = ingest(store, feed(zip, """{"translations":[{"id":1,"english":"Ceasefire agreed in Gaza"}]}"""))
+            assertEquals("${r.counts} ${r.error}", 1L, r.counts["stored"])
+            assertEquals(
+                listOf(listOf("euronews.com", "TIER_2", "https://hu.euronews.com/2026/12/24/a", "hun")),
+                store.query("SELECT outlet_domain, tier, url, language FROM source_article") { row -> (1..4).map { row.getString(it) } },
+            )
+        }
     }
 
     // The translation prompt as shipped (LLM-10): a change to its text is a new version.
@@ -324,12 +375,14 @@ class TranslateTest : StoryFixtures() {
 
     // Until the writer reads other languages, it is given no report whose headline is a translation. A cluster whose
     // reports are all translations is held, with the reason, and written when a report in English has joined it.
-    // That is so under every story prompt before the fifth, which say nothing of other languages. Under the fifth the
-    // writer reads such reports (StoryLanguageTest).
+    // The owner, U-30: "Wait for English". That is so under every story prompt before the fifth, and both profiles
+    // write with one of those. Under the fifth the writer reads such reports (StoryLanguageTest); no profile does.
     @Test
     fun theWriterIsGivenNoTranslatedReportAndAClusterOfTranslationsWaits() {
         val v4 = writingWith("v4")
         assertTrue(!StoryJob.readsLanguages(StoryJob.prompt(v4)))
+        assertEquals(StoryJob.prompt(v4).name, StoryJob.prompt(config).name)
+        assertTrue(listOf("staging", "production").none { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         migratedStore().use { store ->
             store.passed("c1", "TIER_1", "TIER_2")
             store.execute(
@@ -354,6 +407,42 @@ class TranslateTest : StoryFixtures() {
             assertEquals(listOf(store.string("SELECT url FROM source_article WHERE id = 'c1-en'")), fetched)
             // The story still names every report as a source: the translated ones corroborate it.
             assertEquals(3L, store.long("SELECT COUNT(*) FROM story_source"))
+        }
+    }
+
+    // After a "not yet" a story rests on the reports of the act alone (U-11). Where every one of those is a
+    // translation, the lead-up's reports in English are no reading for it: the cluster waits for a report of the act
+    // in English, and the writer is not asked with nothing to read.
+    @Test
+    fun afterANotYetAnActReportedOnlyInTranslationWaitsForEnglish() {
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            // Both reports so far told of the lead-up, and the gate recorded them so.
+            store.execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) SELECT id, ?, 'GATE' FROM source_article", ago(120))
+            // The act is reported by a Tier 1 outlet, in German.
+            store.insertArticle("c1-de", "Estonia approves pay transparency law", "dw.example", ago(40))
+            store.execute("UPDATE source_article SET tier = 'TIER_1' WHERE id = 'c1-de'")
+            store.insertMember("c1", "c1-de", "SIMILAR", ago(40))
+            store.execute(
+                "INSERT INTO article_translation (source_article_id, language, original_title, english_names, model, prompt, translated_at) " +
+                    "VALUES ('c1-de', 'deu', 'Estland beschliesst Gesetz', '[]', 'm:free', 'prompt.translate.v1', ?)", ago(40),
+            )
+            assertTrue(StoryJob.actOnly(store, "c1"))
+            assertEquals(listOf(false, true), listOf(false, true).map { Translate.onlyTranslations(store, "c1", actOnly = it) })
+            val net = network(draft())
+            val first = run(store, net)
+            assertEquals(first.error, JobStatus.OK, first.status)
+            assertEquals("${first.counts}", listOf(1L, 0L, 0L), listOf(first.counts["translated_holds"], first.counts["written"], first.counts["requests"]))
+            assertEquals(0, net.calls.size)
+            assertEquals(listOf(Translate.ACT_NOT_READ_YET), store.query("SELECT reason FROM review_task WHERE status = 'OPEN'") { it.getString(1) })
+            // A report of the act in English joins, and the story is written from it alone.
+            store.insertArticle("c1-en", "Estonia approves pay transparency law", "wire.example", ago(20))
+            store.execute("UPDATE source_article SET tier = 'TIER_1' WHERE id = 'c1-en'")
+            store.insertMember("c1", "c1-en", "SIMILAR", ago(20))
+            val second = run(store, net)
+            assertEquals("${second.counts}", 1L, second.counts["written"])
+            val fetched = net.calls.map { it.url }.filter { !it.endsWith("/robots.txt") && it != ModelClient.CHAT_URL }
+            assertEquals(listOf(store.string("SELECT url FROM source_article WHERE id = 'c1-en'")), fetched)
         }
     }
 

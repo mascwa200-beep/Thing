@@ -22,8 +22,15 @@ import org.junit.Test
  * - Nothing else stands in for the outlet's words: not the headline as a model put it into English, and not what
  *   GDELT calls a person or an organization, which comes out of a machine's translation.
  * - No quote is taken from such a report.
+ *
+ * The owner then chose to wait for English (U-30): a story is written when a report in English joins, and no
+ * profile writes with the fifth prompt. These tests hold what that prompt does, which is where a later decision
+ * would start from. What every profile does today is in `TranslateTest`.
  */
 class StoryLanguageTest : StoryFixtures() {
+    /** Staging's profile writing with the fifth story prompt, the only one under which the writer is given a report in another language. */
+    private val fifth = writingWith("v5")
+
     /** The fixtures' report as a German outlet would write it: the same facts, German words, German numbers. */
     private val german = "Das estnische Parlament hat am Donnerstag mit 68 zu 21 Stimmen ein Gesetz zur Lohntransparenz beschlossen. " +
         "Das Gesetz verpflichtet Unternehmen mit mehr als 250 Beschäftigten, den Unterschied zwischen den Gehältern von Männern und Frauen zu veröffentlichen. " +
@@ -64,7 +71,7 @@ class StoryLanguageTest : StoryFixtures() {
             store.germanReport("Kaja Callas", "Estonia", "European Union", "Tallinn, Harjumaa, Estonia")
             assertTrue(Translate.onlyTranslations(store, "c1"))
             val net = pageAndModel(german, draft())
-            val r = run(store, net)
+            val r = run(store, net, fifth)
             assertEquals(r.error, JobStatus.OK, r.status)
             assertEquals("${r.counts} ${notes(store)}", listOf(1L, 1L, 1L, null), listOf(r.counts["written"], r.counts["translated_reports"], r.counts["requests"], r.counts["translated_holds"]))
             assertEquals(listOf(1 to ""), notes(store))
@@ -90,7 +97,7 @@ class StoryLanguageTest : StoryFixtures() {
             store.germanReport("Kaja Callas")
             store.execute("UPDATE source_article SET title = 'Estonia approves pay transparency law by 68 votes to 21'")
             val net = pageAndModel(german.replace("mit 68 zu 21 Stimmen", "mit großer Mehrheit").also { assertTrue(it != german) }, draft())
-            val r = run(store, net)
+            val r = run(store, net, fifth)
             assertEquals("${r.counts}", listOf(0L, 1L, 2L), listOf(r.counts["written"], r.counts["held"], r.counts["requests"]))
             assertEquals(0L, store.long("SELECT COUNT(*) FROM story"))
             val refused = notes(store)
@@ -110,14 +117,14 @@ class StoryLanguageTest : StoryFixtures() {
         assertTrue(named != draft())
         migratedStore().use { store ->
             store.germanReport("Kaja Callas", "Estonia", "European Union")
-            val r = run(store, pageAndModel(german, named))
+            val r = run(store, pageAndModel(german, named), fifth)
             assertEquals("${r.counts}", listOf(0L, 1L), listOf(r.counts["written"], r.counts["held"]))
             for ((valid, note) in notes(store)) assertTrue("$valid $note", valid == 0 && "The summary names what SOURCES do not: kaja, callas" in note)
         }
         migratedStore().use { store ->
             modelCalls = 0
             store.germanReport("Estonia", "European Union")
-            val r = run(store, pageAndModel("$german Ministerpräsidentin Kaja Callas begrüßte die Abstimmung.", named))
+            val r = run(store, pageAndModel("$german Ministerpräsidentin Kaja Callas begrüßte die Abstimmung.", named), fifth)
             assertEquals("${r.counts} ${notes(store)}", 1L, r.counts["written"])
         }
     }
@@ -131,13 +138,13 @@ class StoryLanguageTest : StoryFixtures() {
         assertTrue(estonian != draft())
         migratedStore().use { store ->
             store.germanReport("Estonia", "European Union")
-            val r = run(store, pageAndModel(german, estonian))
+            val r = run(store, pageAndModel(german, estonian), fifth)
             assertEquals("${r.counts} ${notes(store)}", 1L, r.counts["written"])
         }
         migratedStore().use { store ->
             modelCalls = 0
             store.passed("c1", "TIER_1")
-            val r = run(store, network(estonian))
+            val r = run(store, network(estonian), fifth)
             assertEquals("${r.counts}", listOf(0L, 1L), listOf(r.counts["written"], r.counts["held"]))
             for ((valid, note) in notes(store)) assertTrue("$valid $note", valid == 0 && "The summary names what SOURCES do not: estonian" in note)
         }
@@ -152,7 +159,7 @@ class StoryLanguageTest : StoryFixtures() {
         val quoted = draft(quote = buildJsonObject { put("text", words); put("speaker", "the labour ministry"); put("source_index", 1) })
         migratedStore().use { store ->
             store.germanReport("Estonia", "European Union")
-            val r = run(store, pageAndModel(german, quoted))
+            val r = run(store, pageAndModel(german, quoted), fifth)
             assertEquals("${r.counts} ${notes(store)}", listOf(1L, 2L), listOf(r.counts["written"], r.counts["requests"]))
             assertEquals(listOf(0 to "quote is taken from a SOURCE in another language.", 1 to ""), notes(store))
         }

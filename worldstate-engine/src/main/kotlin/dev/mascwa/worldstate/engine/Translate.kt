@@ -56,7 +56,8 @@ object Translate {
     /**
      * The English of every headline [asked], by its id. Every id has to be answered once. An empty string is an
      * answer: the model could not read that headline. A line of English that is too long, broken over lines, or
-     * holds letters of another script is refused, and so is the whole answer: a 2xx is not an answer.
+     * holds letters of another script is refused, and so is the whole answer: a 2xx is not an answer. Digits belong
+     * to no script, so a number left in another script's digits is not a fault: it is written in English digits.
      */
     fun read(o: JsonObject, asked: List<Headline>): Checked<Map<Int, String>> {
         val list = o["translations"] as? JsonArray ?: return Checked.fail("translations must be an array.")
@@ -84,7 +85,12 @@ object Translate {
                 errors += fault
                 faulty += id
             } else {
-                out[id] = english!!
+                // A number the model left in the digits of the headline's own script is the number it is: an English
+                // headline came back as "more than ۱۵۰ defense centers" (staging, 2026-12-24).
+                // And a number copied in the marks of the headline's language is written as English writes it
+                // ("41.000 homes" from a Greek headline, staging, 2026-12-25).
+                val from = asked.first { it.id == id }
+                out[id] = Voice.numbersInEnglish(Voice.westernDigits(english!!), from.text, from.language)
             }
         }
         val missing = (ids - out.keys - faulty).sorted()
@@ -154,16 +160,31 @@ object Translate {
     /** SQL: the article `a` is not one whose headline is a translation. */
     const val NOT_A_TRANSLATION = "NOT EXISTS (SELECT 1 FROM article_translation t WHERE t.source_article_id = a.id)"
 
-    /** Why a cluster whose reports are all translations is held where the writer's prompt says nothing of other languages (before the fifth). */
-    const val NOT_READ_YET = "Every report of this event is in another language, and the writer does not read those yet (U-28). " +
-        "It is written when a report in English joins it."
+    /**
+     * Why a cluster whose reports are all translations is held. The owner, U-30: "Wait for English". A story is
+     * written from a report in English; a report in another language corroborates it and is shown among its
+     * sources. So it is under every story prompt before the fifth, which no profile writes with.
+     */
+    const val NOT_READ_YET = "Every report of this event is in another language. Its story is written when a report in English joins it (U-30)."
 
-    /** Whether [cluster] holds reports, and every one that is no opinion piece is a translation. */
-    fun onlyTranslations(store: Store, cluster: String): Boolean {
+    /**
+     * Why a cluster is held when every report that the act has happened is a translation, though its lead-up was
+     * reported in English. After a "not yet" a story rests on the reports of the act alone (U-11), so the lead-up's
+     * reports are no reading for it.
+     */
+    const val ACT_NOT_READ_YET = "Every report that the act has happened is in another language. Its story is written when a report of the act in English joins it (U-30)."
+
+    /**
+     * Whether [cluster] holds reports a story would rest on, and every one of them is a translation. An opinion piece
+     * is no such report. With [actOnly], neither is a report of a lead-up: after a "not yet" the story rests on the
+     * reports of the act alone (`StoryJob.actOnly`), whatever language the lead-up was reported in.
+     */
+    fun onlyTranslations(store: Store, cluster: String, actOnly: Boolean = false): Boolean {
         val (all, english) = store.query(
             "SELECT COUNT(*), COALESCE(SUM(CASE WHEN $NOT_A_TRANSLATION THEN 1 ELSE 0 END), 0) FROM cluster_member m " +
-                "JOIN source_article a ON a.id = m.source_article_id WHERE m.cluster_id = ? AND a.is_opinion = 0",
-            cluster,
+                "JOIN source_article a ON a.id = m.source_article_id " +
+                "WHERE m.cluster_id = ? AND a.is_opinion = 0 AND (? = 0 OR ${StoryJob.NOT_A_LEAD_UP})",
+            cluster, actOnly,
         ) { it.getLong(1) to it.getLong(2) }.single()
         return all > 0 && english == 0L
     }

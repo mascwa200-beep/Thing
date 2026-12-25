@@ -97,12 +97,20 @@ class Clusterer(private val rules: ClusterRules, private val distinctive: (Strin
 
     companion object {
         /**
+         * Two addresses of one outlet. The BBC publishes under both, and its services in other languages under
+         * one of them: its report at one address is no second source beside its report at the other.
+         */
+        private val SAME_OUTLET = mapOf("bbc.co.uk" to "bbc.com")
+
+        private fun outletOf(domain: String): String = SAME_OUTLET[domain] ?: domain
+
+        /**
          * §9.3 step 5: an article is an independent source when it comes from an outlet the cluster does
          * not already have, is not a copy, and does not carry a wire service the cluster already carries.
          */
         fun independent(item: Item, rule: JoinRule, members: List<Item>): Boolean {
             if (rule == JoinRule.COPY) return false
-            if (members.any { it.domain == item.domain }) return false
+            if (members.any { outletOf(it.domain) == outletOf(item.domain) }) return false
             if (item.wire != null && members.any { it.wire == item.wire }) return false
             return true
         }

@@ -692,8 +692,33 @@ object Migrations {
         down = listOf("DROP TABLE article_translation"),
     )
 
+    /**
+     * V16: a question the merge judge could not answer (DEV-37).
+     *
+     * The merge job asks about several pairs in one request. When the judge runs out of room on a request, nothing
+     * says which of its pairs it could not settle, and the same batch stood first in the queue at every run. This
+     * side table keeps, for a waiting pair, how many requests that held it came back with no usable answer, and
+     * under which prompt. After one the pair is asked alone; after two it is not asked again under that prompt.
+     * The row goes with its pair.
+     */
+    private val V16 = Migration(
+        version = 16,
+        name = "cluster_pair_try",
+        up = listOf(
+            """
+            CREATE TABLE cluster_pair_try (
+              pair_id INTEGER PRIMARY KEY REFERENCES cluster_pair(id) ON DELETE CASCADE,
+              tries   INTEGER NOT NULL,
+              prompt  TEXT NOT NULL,
+              last_at TEXT NOT NULL
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE cluster_pair_try"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16)
 
     val LATEST: Int get() = ALL.last().version
 

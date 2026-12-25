@@ -109,3 +109,95 @@ newest state, at the time it is made.**
 
 Staging tries Particle-1 as writer with Flint behind it; its first run with them was #87. Production's models are
 the owner's to move.
+
+Flint was taken out of staging at 13:22 UTC, after it held a job for ten minutes and answered nothing.
+
+## Production's first run under the new merge prompt (13:03 UTC)
+
+Read from production's state of 13:30 UTC. The merge job asked 2,445 earlier "different" pairs once more and put
+36 pairs of held acts first. Its first batch was cut off at the token limit twice, at 8,000 tokens and again at
+16,000, which took six of its twelve minutes; two requests were answered. 12 pairs were settled, 2 of them merges,
+and both merges are one event. One gave a lone report its second source, and the story was written in the same run.
+
+**The cost was as told to the owner, and more on this run:** 12 pairs settled where the first prompt settled 40.
+Whether the same hard batch is cut off in every run is the next thing to read.
+
+## The writer reads other languages (slice 2, DEV-36)
+
+The plan of the morning was that GDELT's English names would ground the names of a story written from a report in
+another language. **It was measured before it was built, and the measurement overturned it:** GDELT's names of
+people come out of a machine's translation ("Antonio Coast" for António Costa, "Moses Erkan" for Musa Erkan), and
+an article headed with Zelensky's name had no person at all. Its places are another matter: names from a gazetteer.
+
+So the checks read the outlet's own words, as for an English report. A number is read in its own digits and marks,
+a place may go by the English name GDELT read, a person is named only where the page writes the name as English
+does, and the headline as a model put it into English grounds nothing. The engine's own readers were run on twelve
+real pages in six languages before the push.
+
+- **A model's words ground nothing a model writes.** That is why the translated headline is shown and not read.
+- **A plan made before the data is a guess.** This one was written into a task and a check-in before a single row
+  of GDELT's names had been read beside its article.
+
+## A work-in-progress push that built the apps (13:53 UTC)
+
+While the rule breaks of slice 2 ran, the slice was saved on `claude/world-state-wip`, so that a reclaimed
+container could not lose it. The commit changed only the engine. But GitHub measures a push against the branch's
+last tip, and that tip was a day old: the push carried a day of changes with it, the two apps' among them, and
+both app workflows started.
+
+- Nutrition #183 was published at 13:56 UTC. Its code is build #182's.
+- LCARS #2266 was cancelled at 14:05 UTC in its build step, before it published. `latest` still holds build 2265.
+
+**A push to the work-in-progress branch carries the skip mark.** "No workflow runs there" was never a property of
+the branch. It only looked so while the branch moved in step with `claude/world-state`.
+
+## The batch that stood first in every run (15:05 UTC, DEV-37)
+
+Production's second run under the new merge prompt began as its first had: the same six pairs in the first
+request, the judge out of room at 8,000 tokens and again at 16,000, eight of the job's twelve minutes gone. The
+two runs' requests carried the same number of tokens to the digit, which is how the batch was known for the same.
+
+The six are the pairs of held acts that stand closest, and all of them are hard: the US and measles, the
+cyberattacks on US states, the war in Ukraine. A request that got no answer left its pairs where they were, so
+they stood first again. Now such a pair is asked alone, and one the judge cannot answer alone is not asked again.
+
+- **One run is not a pattern, and neither is its absence.** After the first run I looked at staging, saw the
+  first request cut off in one run of eleven, and called production's a one-off. Staging's queue is not
+  production's: production had just had 2,445 old questions put back at the head of its queue.
+- **What decides is the thing itself.** The token counts of the two requests were in the state file all along.
+
+## The first story tried from another language (14:57 UTC)
+
+A Hungarian report passed the gate alone: four tankers hitting mines in the Strait of Hormuz. The writer was given
+its page and wrote plain English, and the checks refused the draft for "four", "three", "two", "eleven", "Basra",
+"Hormuz" and "American". All seven were true. The page says "négy tanker", "Bászra" and "Hormuzi-szoros".
+
+**A check that reads letters cannot check a translation.** Twelve real pages had shown that digits and places
+come through; they could not show what a draft would be refused for, because no draft had been written from
+them. The slice was verified on what it reads, and not on what a writer does with it.
+
+## A conclusion from one run, corrected by the next (16:27 UTC)
+
+An hour after the first story from a foreign report was refused, the next run wrote it. The retry is told which
+words were refused, and it wrote without them: "a strait", "several oil tankers". True, checked and vague; and
+the fold job then joined it to the English story of the same event.
+
+I had told the owner that such a story "will seldom get through". **That was one run read as a rule, twice in
+one afternoon:** the merge job's cut-off batch was called a one-off from staging's runs, and this was called a
+pattern from one refusal. What a second run would show was an hour away both times.
+
+Production's stuck batch, for its part, was answered at its third asking. The fix for it is in, and has not had
+to act.
+
+## The owner's answer: wait for English (U-30, 22:34 UTC)
+
+Asked three times in the afternoon, with what each run had shown. The owner's answer: "Wait for English". No story
+is written from reports in another language alone. They are found, translated, clustered, gated, shown as sources
+and counted as corroboration, and a cluster of them is held until an English report joins.
+
+Staging's writer went back to the fourth prompt the same evening. The fifth prompt and its reading stay in the
+engine, held by their tests and used by no profile.
+
+- **What was built for the writer in the morning was set aside by the evening.** It was built before a single
+  draft had been written from a foreign page. One staging run with a writer that was simply handed such a page,
+  before any of the machinery, would have shown the question for the owner a day's work earlier.

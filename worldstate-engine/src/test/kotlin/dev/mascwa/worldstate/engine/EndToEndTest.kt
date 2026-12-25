@@ -61,7 +61,12 @@ class EndToEndTest : StoryFixtures() {
             ModelClient.CHAT_URL -> {
                 val user = Json.parseToJsonElement(call.body!!.toString(Charsets.UTF_8)).jsonObject["messages"]!!.jsonArray[1]
                     .jsonObject["content"]!!.jsonPrimitive.content
-                if ("\"CLUSTERS\"" in user) {
+                if ("\"HEADLINES\"" in user) {
+                    // The translated feed's one headline, put into English (prompt.translate.v1).
+                    completion(buildJsonObject {
+                        put("translations", buildJsonArray { add(buildJsonObject { put("id", 1); put("english", headline) }) })
+                    }.toString())
+                } else if ("\"CLUSTERS\"" in user) {
                     val clusters = Json.parseToJsonElement(user.substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject["CLUSTERS"]!!.jsonArray
                     completion(buildJsonObject {
                         put("verdicts", buildJsonArray {
@@ -168,6 +173,57 @@ class EndToEndTest : StoryFixtures() {
         assertEquals(afterSecond, saved { rows(it) })
         assertEquals(2, chats())
         assertEquals(listOf(story["id"]), payload(STORIES_NAME)["stories"]!!.jsonArray.map { it.jsonObject["id"] })
+    }
+
+    // U-30 and U-31 under production's profile, from GDELT's translated file to the published story. A report of
+    // the same event in another language is put into English and joins the cluster. The writer is not given it,
+    // so nothing is fetched from its outlet, and the story names it among its sources as a translation.
+    @Test
+    fun aReportInAnotherLanguageCorroboratesTheStoryAndTheWriterDoesNotReadIt() {
+        val german = "https://www.dw.com/de/estland-lohntransparenz/a-1"
+        val foreign = gkgZip(
+            gkgLine(
+                german, "Estlands Parlament beschließt Gesetz zur Lohntransparenz", slot = "20261213114500", language = "deu",
+                themes = "ESTONIA_PARLIAMENT_PASSES_PAY_TRANSPARENCY_LAW,5", locations = "1#Estonia#EN#EN#59#26#EN,30",
+            ),
+        )
+        gdelt = gdelt("20261213114500", mapOf("20261213114500" to file("20261213114500")), translated = mapOf("20261213114500" to foreign))
+        run()
+        // One request: the headline is put into English. The cluster is too new for the gate.
+        assertEquals(1, chats())
+        saved { store ->
+            assertEquals(
+                listOf(listOf("dw.com", "TIER_1", "deu", headline, "Estlands Parlament beschließt Gesetz zur Lohntransparenz")),
+                store.query(
+                    "SELECT a.outlet_domain, a.tier, a.language, a.title, t.original_title FROM source_article a JOIN article_translation t ON t.source_article_id = a.id",
+                ) { r -> (1..5).map { r.getString(it) } },
+            )
+            assertEquals(listOf(4L, 1L, 4L), listOf("source_article", "event_cluster", "cluster_member").map { store.long("SELECT COUNT(*) FROM $it") })
+        }
+
+        clock.advance(Duration.ofHours(2))
+        gdelt = gdelt("20261213134500", mapOf("20261213134500" to quiet("20261213134500")))
+        val second = run()
+        assertTrue(second.toString(), second.any { it.startsWith("World State production: OK") })
+        val story = payload(STORIES_NAME)["stories"]!!.jsonArray.single().jsonObject
+        val sources = story["sources"]!!.jsonArray.map { it.jsonObject }
+        assertEquals((articles.map { it.first } + german).map { it.removeSuffix("/") }.toSet(), sources.map { it["url"]!!.jsonPrimitive.content.removeSuffix("/") }.toSet())
+        // Wherever its headline is shown, it says that it is a translation and from which language.
+        assertEquals(
+            "$headline [translated from German]",
+            sources.single { it["url"]!!.jsonPrimitive.content.startsWith("https://www.dw.com/") }["title"]!!.jsonPrimitive.content,
+        )
+        // The writer was given the English reports alone: nothing was fetched from the outlet of the translated one.
+        assertTrue(pages.calls.map { it.url }.toString(), pages.calls.isNotEmpty() && pages.calls.none { "dw.com" in it.url })
+        // Three requests in all: the translation, the gate's batch and one draft.
+        assertEquals(3, chats())
+        saved { store ->
+            assertEquals(
+                listOf(TranslatedIngest.NAME to "ANSWERED", "gate" to "ANSWERED", "story" to "ANSWERED"),
+                store.query("SELECT job, outcome FROM model_call ORDER BY id") { it.getString(1) to it.getString(2) },
+            )
+            assertEquals(listOf(StoryJob.prompt(ConfigLoader.load("production")).name), store.query("SELECT prompt FROM story") { it.getString(1) })
+        }
     }
 
     private companion object {

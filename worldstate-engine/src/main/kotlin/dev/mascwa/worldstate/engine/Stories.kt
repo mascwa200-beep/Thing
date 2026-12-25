@@ -155,13 +155,16 @@ class StoryJob(
                     counts.merge("corroboration_holds", 1L, { a, b -> a + b })
                     continue
                 }
-                // U-28 (A11): a writer whose prompt says nothing of other languages (before the fifth) is given no
-                // translated report, and a cluster whose reports are all translations has nothing it may read. It is
-                // held, and written when an English report has joined it. From the fifth prompt on the writer reads
-                // them, and the checks read the outlets' own words (DEV-36).
+                // U-30 (the owner: "Wait for English"): the writer is given no translated report, and a cluster whose
+                // reports are all translations has nothing it may read. It is held, and written when an English report
+                // has joined it. That is so under every prompt before the fifth. Under the fifth the writer reads them
+                // and the checks read the outlets' own words (DEV-36); no profile writes with it.
+                // After a "not yet" the reports that count are the act's: where those are all translations the cluster
+                // is held the same way, though its lead-up was reported in English. The writer is never asked with
+                // nothing to read.
                 val chosen = Fetcher.choose(store, cluster, MAX_ARTICLES, act, translations = readsLanguages(prompt))
-                if (chosen.isEmpty() && Translate.onlyTranslations(store, cluster)) {
-                    hold(store, cluster, size, "HOLD", Translate.NOT_READ_YET, null, now)
+                if (chosen.isEmpty() && Translate.onlyTranslations(store, cluster, act)) {
+                    hold(store, cluster, size, "HOLD", if (act) Translate.ACT_NOT_READ_YET else Translate.NOT_READ_YET, null, now)
                     counts.merge("translated_holds", 1L) { a, b -> a + b }
                     continue
                 }
@@ -229,9 +232,13 @@ class StoryJob(
             val corroboration = Corroborate.outcome(members.map { Corroborate.Source(it.tier, it.independent, it.opinion) })
             // §9.4: a single Tier 3 report of the act re-writes nothing. The story waits for a second source.
             if (corroboration == Corroboration.HOLD) continue
-            // U-28 (A11): reports of the act that are all translations re-write nothing yet. The writer does not read them.
+            // U-30: reports of the act that are all translations re-write nothing. The writer is not given them, and
+            // an opinion piece among them is no report to read either. The story waits for a report in English.
             val chosenReports = Fetcher.chooseAmong(store, members.map { it.articleId }, MAX_ARTICLES)
-            if (chosenReports.isEmpty() && members.isNotEmpty() && Translate.allTranslations(store, members.map { it.articleId })) continue
+            if (chosenReports.isEmpty() && Translate.allTranslations(store, members.filter { !it.opinion }.map { it.articleId })) {
+                counts.merge("rewrites_await_english", 1L) { x, y -> x + y }
+                continue
+            }
             rewritesTried++
             val cluster = StoryRewrite.mainCluster(store, due.clusters, reports)
             val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
