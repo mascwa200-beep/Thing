@@ -403,3 +403,25 @@ several parts.
     owner's. It should have been put to the owner before the labelers ran, not found in their notes after.
 - **What is not done yet.** The owner's reading of that test; the owner's settling of the splits; then the labels
   go into the set, and only then is anything scored or asked.
+
+## The third labeler, and a plan with one voice (25 Dec, 20:42 UTC)
+
+The owner ruled on the test (U-33: "Judge by the world") and chose a third blind labeler to settle what was open
+(U-34). The second brief carries the ruling in the owner's words and drops the engineer's sentence.
+
+- **Two things told to the owner with the question were wrong, and both were the engineer's.**
+  - "This touches about 22 of the 100 labels." The count came from a pattern run over the labelers' notes. Read
+    one by one, the notes show the sentence decided most roles. A number given to the owner to decide by is
+    computed from the data; a pattern over prose is an estimate, and it should have been called one and checked
+    by reading before it was given.
+  - "Where two of three agree, that stands." For the system and the class that works. For the role it cannot:
+    the ruling changes the test, so the two who read under the old sentence are no voices under the new one, and
+    the third labeler stands alone wherever their notes do not happen to name its role.
+- **What the third labeler found.** 71 of the 100 stories are an ESCALATION under the ruling, and 10 an inciting
+  incident. It follows from the ruling and from §10.1's own example: most of what passes the gate is a further
+  step of something already going on. While the app is young the role says "escalation" of most stories, where
+  under the engineer's sentence it said "inciting incident" of most. Neither tells a reader much; the roles tell
+  more once the app holds the storylines its stories belong to, and keeping those is Phase 4's work.
+- **Where it stands.** System and class: settled by two of three on every story. Role: 63 backed by the first two
+  (they agree, two of three agree, or their own note names the role), 37 resting on the third labeler alone.
+  Those 37 are put to the owner.
