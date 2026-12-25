@@ -418,7 +418,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     SOURCE's own words say it was verified (§18.3, DEV-34; `prompt.story.v4`). The writer is never told the rule.
   - **Other languages (U-28, U-30, U-31, DEV-35; both profiles):** `ingest_gdelt_translated` reads GDELT's translated feed for outlets
     with a tier; the fast model puts flagged headlines into English (`prompt.translate.v1`; originals in
-    `article_translation`). **U-30: a story waits for an English report;** translated ones corroborate. **One outlet is one source whatever its edition or address (DEV-38).** `prompt.story.v5` (DEV-36) is unused.
+    `article_translation`). **U-30: a story waits for an English report;** translated ones corroborate. **One outlet is one source whatever its edition or address (DEV-38).** Story v5 (DEV-36) is unused.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only); `workflow_dispatch` on that ref makes a staging run without a push.
@@ -438,7 +438,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
-    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Both profiles write with `prompt.story.v4` (DEV-34; U-32, 12-25). One test reads both real profiles
+    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes story v4 (U-32); staging tries v6, the owner's four rulings (U-37). One test reads both real profiles
     (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
@@ -478,11 +478,11 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, pushed with `[skip ci]`.
     - Still the owner's to settle: "certain" as "some"; how
-      many pairs the merge judge is asked a run; a golden set for the attach judge; new stories before re-writes; a source's hedge kept.
+      many pairs the merge judge is asked a run; a golden set for the attach judge; new stories before re-writes; production onto story v6.
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Rows:
       the tests' index (`RequirementsTest`), then `render_audit.py`.
       **U-26:** its order. `story-v1`'s labels are the owner's (U-33–36): a role is judged by the world (U-33).
-      As written .45/.78/.59/.99 (targets .75/.85/.70/.95): done-when not met.
+      As written .45/.78/.59/.99 (targets .75/.85/.70/.95): not met.
       **U-28:** band 3–15%; no held drafts.
       Spot-check: `story_spot_check.py --set`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 

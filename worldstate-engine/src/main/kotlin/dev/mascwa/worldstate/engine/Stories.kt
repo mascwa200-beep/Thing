@@ -742,10 +742,50 @@ class StoryJob(
         )
 
         /**
-         * Whether the writer is given reports in other languages: under the fifth story prompt and every later one,
-         * which tell it how to read them. Under an earlier prompt it is given none ([Fetcher.choose]).
+         * Whether the writer is given reports in other languages: under the fifth story prompt, which tells it how
+         * to read them. Under every other prompt it is given none ([Fetcher.choose]); the sixth is built on the
+         * fourth, so its writer waits for a report in English as the owner chose (U-30).
          */
-        fun readsLanguages(prompt: Prompt): Boolean = prompt.id == PROMPT.id && prompt.version >= PROMPT_V5.version
+        fun readsLanguages(prompt: Prompt): Boolean = prompt.id == PROMPT.id && prompt.version == PROMPT_V5.version
+
+        /**
+         * U-37 (2026-12-25): what the owner ruled after the story sets' first score, each ruling in the owner's own
+         * words. Against the owner's labels the writer's own classes missed three of §21.2's four targets (plot
+         * role 0.45, world system 0.78, class of magnitude 0.59 exact), and the misses were of these kinds:
+         * - the role: 40 of 55 were stories about something already going on, which the writer called an inciting
+         *   incident or a world detail because the app held no storyline for it (U-33);
+         * - the class: on 38 of 41 the writer scored the larger matter and came out a class higher;
+         * - the system: seven stories about sanctions were filed under government;
+         * - and production's first story under the fourth prompt stated flatly what its source called "highly
+         *   likely".
+         * The passage says how the rulings stand beside the taxonomy and adds nothing to them: a sentence that
+         * narrows one of the owner's tests is a ruling, and these four are the rulings.
+         */
+        val RULINGS: String = listOf(
+            "RULINGS",
+            "These four are the owner's rulings. Read them with the TAXONOMY and the house rules; where they differ " +
+                "from either, the rulings stand.",
+            "The plot role. A story about something that was already going on in the world is judged by that: an " +
+                "outbreak in its seventh month is an ESCALATION, even where the app has no storyline for it yet. " +
+                "INCITING INCIDENT is kept for the event that starts something.",
+            "Magnitude. Score the event this story reports, not the larger matter it belongs to.",
+            "The world system. A measure one state takes against another in a conflict, such as a sanction or an " +
+                "entry ban, belongs to CONFLICT_SECURITY.",
+            "Certainty. Where a source says likely, suspected or alleged, the story says so too, in its headline as well.",
+        ).joinToString("\n")
+
+        /**
+         * The story prompt that carries the owner's four rulings (U-37). It is [PROMPT_V4] with [RULINGS] placed
+         * before the passage on media, and nothing else changed. It is not built on the fifth, so its writer is
+         * given no report in another language (U-30). Staging tries it first and the story set scores it there
+         * (`golden_story`); production moves to it only on the owner's word (`pipeline.story_prompt`).
+         */
+        val PROMPT_V6 = Prompt(
+            id = "story", version = 6, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = PROMPT_V4.task.also {
+                require(it.split("\n$MEDIA\n").size == 2) { "The story prompt's passage on media must occur once." }
+            }.replace("\n$MEDIA\n", "\n$RULINGS\n\n$MEDIA\n"),
+        )
 
         /** How a hold's reason begins when a story rests on media of uncertain origin that no strong source verified (§18.3). */
         const val MEDIA_UNVERIFIED = "The story rests on an image, audio or video of uncertain origin"
@@ -813,6 +853,7 @@ class StoryJob(
          */
         fun prompt(config: EffectiveConfig): Prompt = when {
             !config.gateDefinition().namesKinds -> PROMPT
+            config.storyPrompt() == "v6" -> PROMPT_V6
             config.storyPrompt() == "v5" -> PROMPT_V5
             config.storyPrompt() == "v4" -> PROMPT_V4
             config.storyPrompt() == "v3" -> PROMPT_V3

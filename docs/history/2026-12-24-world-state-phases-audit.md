@@ -485,3 +485,17 @@ What production's writer classed the hundred stories as, when it wrote them, aga
   write the same stories, so part of that is the stories.
 - **What it does not show yet:** the fourth story prompt, which production writes with. Staging asks each case
   again under it, five a run.
+
+## The sixth story prompt (U-37, 25 Dec, 21:40 UTC)
+
+The owner was shown the first score and four passages a new story prompt could carry, each in the words it would
+stand in, and chose all four. `prompt.story.v6` is the fourth prompt with those four sentences and one line that
+says where they stand.
+
+- **Every sentence was the owner's before it was the prompt's.** The first labelers' pass went wrong on one
+  sentence of the engineer's; this time each sentence was put to the owner in its final words first.
+- **It is built on the fourth.** The fifth, which lets the writer read other languages, stays unused (U-30).
+- **What will show whether it works:** the story set, asked again under it on staging, five cases a run. Nothing
+  else measures the role, the system or the magnitude.
+- **What nothing measures:** whether a story keeps its source's hedge. That is read by hand in staging's stories.
+- **Production** writes with the fourth until staging's score is in and the owner says so.

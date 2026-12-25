@@ -24,8 +24,9 @@ class StoryPromptTest {
                 "prompt.story.v3" to "32b663a67941042f7936c88425ae8200cd52f5df49e219ff9ff1f53f45cf2f83",
                 "prompt.story.v4" to "fff313cc9fe3e78d9955eb813354f46e75d0faf4be06db495a048e81d794e1f2",
                 "prompt.story.v5" to "5701daa70a527ead5e6a6cc710ec9d616c1c5728a5f61f2c8ce9036246a2a279",
+                "prompt.story.v6" to "211ced8a942e940a04b7cb7fd51723c12d20e1ea5acfbb49a1dcd774f250250c",
             ),
-            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5).map { it.name to digest(it) },
+            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5, StoryJob.PROMPT_V6).map { it.name to digest(it) },
         )
     }
 
@@ -105,6 +106,30 @@ class StoryPromptTest {
         assertTrue("checks 2, 3 and 6" in StoryJob.LANGUAGES)
     }
 
+    // The sixth story prompt is the fourth with the owner's four rulings and nothing else (U-37, DEV-40). Each
+    // ruling stands in it in the words the owner chose, the first of them being the ruling of U-33. It is not built
+    // on the fifth: its writer is asked about media, and is given no report in another language (U-30).
+    @Test
+    fun theSixthStoryPromptIsTheFourthWithTheOwnersFourRulings() {
+        val v6 = StoryJob.PROMPT_V6.task
+        assertEquals(1, v6.split(StoryJob.RULINGS).size - 1)
+        assertEquals(StoryJob.PROMPT_V4.task, v6.replace("\n" + StoryJob.RULINGS + "\n", ""))
+        assertTrue("the rulings stand after the TAXONOMY and before the passage on media",
+            v6.indexOf("TAXONOMY\n") < v6.indexOf(StoryJob.RULINGS) && v6.indexOf(StoryJob.RULINGS) < v6.indexOf(StoryJob.MEDIA))
+        for (ruling in listOf(
+            "A story about something that was already going on in the world is judged by that: an outbreak in its seventh month is an ESCALATION, " +
+                "even where the app has no storyline for it yet. INCITING INCIDENT is kept for the event that starts something.",
+            "Score the event this story reports, not the larger matter it belongs to.",
+            "A measure one state takes against another in a conflict, such as a sanction or an entry ban, belongs to CONFLICT_SECURITY.",
+            "Where a source says likely, suspected or alleged, the story says so too, in its headline as well.",
+        )) assertEquals(ruling, 1, StoryJob.RULINGS.split(ruling).size - 1)
+        assertEquals(6, StoryJob.RULINGS.lines().size)
+        assertEquals(listOf(StoryJob.PROMPT_V4.tier, StoryJob.PROMPT_V4.maxTokens, StoryJob.PROMPT_V4.reasoning),
+            listOf(StoryJob.PROMPT_V6.tier, StoryJob.PROMPT_V6.maxTokens, StoryJob.PROMPT_V6.reasoning))
+        assertEquals(listOf(true, false), listOf(StoryJob.asksMedia(StoryJob.PROMPT_V6), StoryJob.readsLanguages(StoryJob.PROMPT_V6)))
+        assertEquals(listOf(true, false), listOf(StoryJob.readsLanguages(StoryJob.PROMPT_V5), StoryJob.readsLanguages(GateJob.PROMPT_V6)))
+    }
+
     // Which story prompt a profile writes with. Staging tried v3 first (U-14), and production wrote with it on
     // the owner's word (U-17). Staging writes with v4 since 2026-12-24 (ETH-09), and production since the owner's
     // word of 2026-12-25 (U-32). It tried v5 for three runs that day (EC-29), until the owner chose to wait for English (U-30). A profile that names none writes with v2. A value the engine does not know is
@@ -112,7 +137,9 @@ class StoryPromptTest {
     // one whatever the key says.
     @Test
     fun theProfileChoosesTheStoryPromptAndAnUnknownValueIsRefused() {
-        assertEquals(listOf("prompt.story.v4", "prompt.story.v4"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
+        // Staging tries the sixth, with the owner's four rulings, since 2026-12-25 (U-37); production stays on the
+        // fourth until the owner's word.
+        assertEquals(listOf("prompt.story.v6", "prompt.story.v4"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
         // U-30 (the owner: "Wait for English"): no profile's writer is given a report in another language.
         assertEquals(listOf(false, false), listOf("staging", "production").map { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         fun profile(pipeline: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{$pipeline}}""")
@@ -122,8 +149,9 @@ class StoryPromptTest {
         assertEquals("prompt.story.v3", prompt(""""gate_definition":"u11","story_prompt":"v3""""))
         assertEquals("prompt.story.v4", prompt(""""gate_definition":"u12","story_prompt":"v4""""))
         assertEquals("prompt.story.v5", prompt(""""gate_definition":"u12","story_prompt":"v5""""))
+        assertEquals("prompt.story.v6", prompt(""""gate_definition":"u12","story_prompt":"v6""""))
         assertEquals("prompt.story.v1", prompt(""""gate_definition":"spec-1.0","story_prompt":"v4""""))
-        for (bad in listOf("\"v6\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
+        for (bad in listOf("\"v7\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
             assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(""""gate_definition":"u12","story_prompt":$bad""")) }
         }
     }
