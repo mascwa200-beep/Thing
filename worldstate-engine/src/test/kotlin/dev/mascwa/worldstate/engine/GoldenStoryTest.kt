@@ -92,7 +92,12 @@ class GoldenStoryTest : StoryFixtures() {
             assertEquals(JobStatus.SKIPPED, production.status)
             assertTrue(production.error, production.error!!.contains("golden.run"))
             // Staging says how many cases a run asks and which tier's model answers; a profile that says neither asks none.
-            assertEquals(listOf(5, 0), listOf(ConfigLoader.load("staging"), profile("""{"run":true}""")).map { GoldenStoryJob.casesPerRun(it) })
+            // Ten a run since 2026-12-25, with 45 minutes for the job: at five a run the hundred would take twenty runs.
+            assertEquals(listOf(10, 0), listOf(ConfigLoader.load("staging"), profile("""{"run":true}""")).map { GoldenStoryJob.casesPerRun(it) })
+            assertEquals(
+                listOf(45L, 20L),
+                listOf("staging", "production").map { JobLimits.of(ConfigLoader.load(it), GoldenStoryJob.NAME, GoldenStoryJob.TIMEOUT).toMinutes() },
+            )
             assertEquals(Tier.FAST, GoldenStoryJob.tier(ConfigLoader.load("staging")))
             assertEquals(JobStatus.SKIPPED, golden(store, NoNetwork, cfg = profile("""{"run":true}""")).status)
             assertEquals(JobStatus.SKIPPED, golden(store, NoNetwork, k = null).status)

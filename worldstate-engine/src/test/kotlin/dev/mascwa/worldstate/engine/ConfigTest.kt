@@ -154,6 +154,8 @@ class ConfigTest {
     }
 
     // ARC-04, G-05: the owner's file holds §12.4's table, with the limits the jobs were built with, in both profiles.
+    // One limit differs in one profile: on staging the job that asks the story set has 45 minutes since 2026-12-25,
+    // for ten cases a run where it asked five.
     @Test
     fun theOwnersFileGivesEveryJobItsLimit() {
         val builtIn = mapOf(
@@ -170,7 +172,8 @@ class ConfigTest {
             val config = ConfigLoader.load(environment)
             for ((job, limit) in builtIn) {
                 assertTrue("$environment names $job", config.at("jobs", job, "timeout_minutes") != null)
-                assertEquals("$environment, $job", limit, JobLimits.of(config, job, java.time.Duration.ZERO))
+                val expected = if (environment == "staging" && job == GoldenStoryJob.NAME) java.time.Duration.ofMinutes(45) else limit
+                assertEquals("$environment, $job", expected, JobLimits.of(config, job, java.time.Duration.ZERO))
             }
         }
     }
