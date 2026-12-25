@@ -196,8 +196,8 @@ object StoryAttach {
                     """
                     INSERT OR IGNORE INTO story_source (story_id, source_article_id, is_independent)
                     SELECT ?, m.source_article_id,
-                           CASE WHEN m.is_independent = 1 AND a.outlet_domain NOT IN (
-                             SELECT a2.outlet_domain FROM story_source s2 JOIN source_article a2 ON a2.id = s2.source_article_id
+                           CASE WHEN m.is_independent = 1 AND ${Clusterer.outletSql("a.outlet_domain")} NOT IN (
+                             SELECT ${Clusterer.outletSql("a2.outlet_domain")} FROM story_source s2 JOIN source_article a2 ON a2.id = s2.source_article_id
                              WHERE s2.story_id = ?) THEN 1 ELSE 0 END
                     FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id WHERE m.cluster_id = ?
                     """,
@@ -209,8 +209,8 @@ object StoryAttach {
                         """
                         INSERT OR IGNORE INTO story_source (story_id, source_article_id, is_independent)
                         SELECT ?, a.id,
-                               CASE WHEN ? = 1 AND a.outlet_domain NOT IN (
-                                 SELECT a2.outlet_domain FROM story_source s2 JOIN source_article a2 ON a2.id = s2.source_article_id
+                               CASE WHEN ? = 1 AND ${Clusterer.outletSql("a.outlet_domain")} NOT IN (
+                                 SELECT ${Clusterer.outletSql("a2.outlet_domain")} FROM story_source s2 JOIN source_article a2 ON a2.id = s2.source_article_id
                                  WHERE s2.story_id = ?) THEN 1 ELSE 0 END
                         FROM source_article a WHERE a.id = ?
                         """,

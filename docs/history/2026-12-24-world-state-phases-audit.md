@@ -201,3 +201,48 @@ engine, held by their tests and used by no profile.
 - **What was built for the writer in the morning was set aside by the evening.** It was built before a single
   draft had been written from a foreign page. One staging run with a writer that was simply handed such a page,
   before any of the machinery, would have shown the question for the owner a day's work earlier.
+
+## Production reads other languages (U-31, 25 Dec)
+
+Asked whether production should read the translated feed, the owner answered: "As long as anything that needs
+to be done beforehand is done, yes." So the morning went to finding what that was. Four things, in four pushes,
+came before the switch:
+
+- **One outlet, one source.** An article was known by its exact address, so Euronews in Spanish and Euronews in
+  English were two sources. Under U-30 a translated report corroborates, and an outlet must not corroborate
+  itself. A sub-site of a Tier 1 or Tier 2 outlet is now stored as the outlet (DEV-38).
+- **The BBC's two addresses.** The first push made them one outlet where a cluster grows. Listing every place
+  that compares two addresses then found two more, in SQL: a cluster joining a story, and a fold.
+- **Number marks.** A Greek "41.000 homes" had been kept as written. A number that the translation copied
+  letter for letter is now written as English writes it.
+- **An act reported only in translation.** After a "not yet" a story rests on the act's reports alone. With
+  those all translated and the lead-up in English, the writer would have been asked with nothing to read.
+
+**What found them.** The first and the third came from data: staging's state, and a run's log. The other two
+came from reading the code against the owner's rule before anything had gone wrong, and no state held a case of
+either. The question that worked was a list and not a judgment: every place an address is compared, and every
+path by which a cluster reaches the writer.
+
+- **A test that passes with its rule taken out proves nothing, once more.** The test for the BBC's addresses
+  joined two clusters to one story in turn. By the second join the story held both addresses, so the rule could
+  be taken out of that path and the test still passed. Each case has a store of its own now.
+- **One direction holds one side.** A comparison of two addresses has two sides. A test with the story at
+  `bbc.co.uk` and the newcomer at `bbc.com` holds one of them; it takes both orders to hold both.
+
+**The first run (12:26 UTC).** One request, and under two minutes. Seventeen headlines were put into English,
+all faithfully, and four were kept. One joined the English cluster of its event, stored under its outlet's own
+address; three stood alone and the gate turned them down. No story came from them. On staging in the same hour
+Euronews in Turkish joined a cluster that held Euronews in English and counted as no new source: the morning's
+rule, met by a real case within two hours of being written.
+
+## Production writes with the fourth story prompt (U-32, 25 Dec)
+
+The one question left in step 3 of the order. The owner: "Move to story v4". Staging had written with it for a
+day: 39 requests, 17 stories, none refused or held over the question on media.
+
+- **What the numbers could and could not say.** No real case had come up on staging, so the hold had only been
+  seen in tests. The owner was told that, and offered "wait for a real case" beside the move.
+- **A "yes" that leaves no mark.** A draft that says its story rests on such media and names a strong source
+  that verified it passes like any other, and nothing records that it said so. So "the writer has never said
+  yes" could not be claimed, only that no story was held and no draft refused. If the hold's rate is ever to be
+  measured, the answer has to be kept.

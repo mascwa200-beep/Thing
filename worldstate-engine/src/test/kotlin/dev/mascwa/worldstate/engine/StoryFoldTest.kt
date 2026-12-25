@@ -175,6 +175,24 @@ class StoryFoldTest {
         }
     }
 
+    // DEV-38: the BBC's two addresses are one outlet. A story folded into another brings no second BBC source with it,
+    // whichever of the two addresses the story that stands has.
+    @Test
+    fun theBbcsTwoAddressesAreOneOutletWhenAStoryIsFolded() {
+        for ((has, brings) in listOf("bbc.co.uk" to "bbc.com", "bbc.com" to "bbc.co.uk")) {
+            migratedStore().use { store ->
+                store.story("st-big", grid, at(1.0), listOf("a.example", "b.example", has), published = 20)
+                store.story("st-small", gridAgain, at(0.9), listOf(brings, "d.example"), published = 4)
+                assertEquals(1L, run(store, judge(same("st-big"))).counts["folded"])
+                assertEquals(
+                    "$has, then $brings",
+                    listOf("st-big-a0" to 1, "st-big-a1" to 1, "st-big-a2" to 1, "st-small-a0" to 0, "st-small-a1" to 1),
+                    sources(store, "st-big"),
+                )
+            }
+        }
+    }
+
     @Test
     fun theStoryWithMoreSourcesStandsAndThenTheOnePublishedFirst() {
         fun story(id: String, sources: Int, published: String) = StoryFold.Story(id, "h", "s", published, null, sources, true)
