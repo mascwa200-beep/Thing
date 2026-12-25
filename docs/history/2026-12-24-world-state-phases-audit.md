@@ -201,3 +201,30 @@ engine, held by their tests and used by no profile.
 - **What was built for the writer in the morning was set aside by the evening.** It was built before a single
   draft had been written from a foreign page. One staging run with a writer that was simply handed such a page,
   before any of the machinery, would have shown the question for the owner a day's work earlier.
+
+## Production reads other languages (U-31, 25 Dec)
+
+Asked whether production should read the translated feed, the owner answered: "As long as anything that needs
+to be done beforehand is done, yes." So the morning went to finding what that was. Four things, in four pushes,
+came before the switch:
+
+- **One outlet, one source.** An article was known by its exact address, so Euronews in Spanish and Euronews in
+  English were two sources. Under U-30 a translated report corroborates, and an outlet must not corroborate
+  itself. A sub-site of a Tier 1 or Tier 2 outlet is now stored as the outlet (DEV-38).
+- **The BBC's two addresses.** The first push made them one outlet where a cluster grows. Listing every place
+  that compares two addresses then found two more, in SQL: a cluster joining a story, and a fold.
+- **Number marks.** A Greek "41.000 homes" had been kept as written. A number that the translation copied
+  letter for letter is now written as English writes it.
+- **An act reported only in translation.** After a "not yet" a story rests on the act's reports alone. With
+  those all translated and the lead-up in English, the writer would have been asked with nothing to read.
+
+**What found them.** The first and the third came from data: staging's state, and a run's log. The other two
+came from reading the code against the owner's rule before anything had gone wrong, and no state held a case of
+either. The question that worked was a list and not a judgment: every place an address is compared, and every
+path by which a cluster reaches the writer.
+
+- **A test that passes with its rule taken out proves nothing, once more.** The test for the BBC's addresses
+  joined two clusters to one story in turn. By the second join the story held both addresses, so the rule could
+  be taken out of that path and the test still passed. Each case has a store of its own now.
+- **One direction holds one side.** A comparison of two addresses has two sides. A test with the story at
+  `bbc.co.uk` and the newcomer at `bbc.com` holds one of them; it takes both orders to hold both.

@@ -142,10 +142,21 @@ fun listing(slot: String, zip: ByteArray, size: Int = zip.size, md5: String = md
         "$size $md5 http://data.gdeltproject.org/gdeltv2/$slot.gkg.csv.zip\n"
 
 /** A GDELT whose newest GKG file is [newest]; it serves [files] by slot, and anything else is a 404. */
-fun gdelt(newest: String, files: Map<String, ByteArray>, list: String? = null) = FakeTransport { call ->
+fun gdelt(newest: String, files: Map<String, ByteArray>, list: String? = null, translated: Map<String, ByteArray> = emptyMap()) = FakeTransport { call ->
     val name = call.url.removePrefix(GdeltFeed.BASE)
+    // GDELT's translated feed has a list and files of its own (U-28). Where a test gives none, the newest quarter
+    // hour holds one report in another language, from an outlet without a tier, which nothing keeps.
+    val foreign = translated.ifEmpty {
+        mapOf(newest to gkgZip(gkgLine("https://www.example.org/fete-du-village", "Une fête de village a lieu sur la place", slot = newest, language = "fra")))
+    }
+    val newestForeign = foreign.keys.max()
     when {
         name == GdeltFeed.LAST_UPDATE -> json(200, list ?: listing(newest, files.getValue(newest)))
+        name == GdeltFeed.LAST_UPDATE_TRANSLATED -> foreign.getValue(newestForeign).let { zip ->
+            json(200, "${zip.size} ${md5(zip)} http://data.gdeltproject.org/gdeltv2/$newestForeign.translation.gkg.csv.zip\n")
+        }
+        name.endsWith(GdeltFeed.TRANSLATED_SUFFIX) ->
+            foreign[name.removeSuffix(GdeltFeed.TRANSLATED_SUFFIX)]?.let { HttpAnswer(200, body = it) } ?: json(404, "Not Found")
         name.endsWith(GdeltFeed.GKG_SUFFIX) ->
             files[name.removeSuffix(GdeltFeed.GKG_SUFFIX)]?.let { HttpAnswer(200, body = it) } ?: json(404, "Not Found")
         else -> json(404, "Not Found")

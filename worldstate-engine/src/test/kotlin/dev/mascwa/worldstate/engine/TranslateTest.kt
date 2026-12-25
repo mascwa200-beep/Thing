@@ -235,11 +235,14 @@ class TranslateTest : StoryFixtures() {
     // Where the profile does not switch it on, and where no key is set, the job says so and asks for nothing.
     @Test
     fun whereItIsSwitchedOffNothingIsAskedFor() {
-        assertTrue(TranslatedIngest.enabled(ConfigLoader.load("staging")))
-        assertTrue(!TranslatedIngest.enabled(ConfigLoader.load("production")))
+        // Both profiles read the feed: staging since U-28, production since U-31. Each of them, and no default, says so.
+        assertEquals(listOf(true, true), listOf("staging", "production").map { TranslatedIngest.enabled(ConfigLoader.load(it)) })
+        fun profile(sources: String) = ConfigLoader.load("staging", layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging"$sources}"""))
+        assertTrue(!TranslatedIngest.enabled(profile("")))
+        val switchedOff = profile(""","sources":{"gdelt":{"translated":false}}""")
         migratedStore().use { store ->
             val net = feed(file, english)
-            val off = ingest(store, net, ConfigLoader.load("production"))
+            val off = ingest(store, net, switchedOff)
             assertEquals(JobStatus.SKIPPED, off.status)
             assertTrue(off.error, off.error!!.contains("sources.gdelt.translated"))
             val keyless = JobRunner(store, config, clock, null).run(TranslatedIngest.NAME, TranslatedIngest.TIMEOUT, translatedIngest(net, key = null))

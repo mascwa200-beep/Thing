@@ -108,10 +108,14 @@ class RunTest {
         assertEquals(err, 0, code)
         val manifest = Json.parseToJsonElement(github.asset("world-state", MANIFEST_NAME).bytes.toString(Charsets.UTF_8)).jsonObject
         val jobs = manifest["jobs"]!!.jsonArray.map { it.jsonObject }.associateBy { it["name"]!!.jsonPrimitive.content }
-        // Golden sets run on staging only, and sources in other languages are read there first (U-28).
-        for (job in listOf("golden_gate", "golden_merge", "ingest_gdelt_translated")) assertEquals(job, "skipped", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
-        // Skipped because production's profile does not switch it on, and not for want of a key.
-        assertTrue(jobs.getValue("ingest_gdelt_translated").toString(), jobs.getValue("ingest_gdelt_translated").toString().contains("sources.gdelt.translated"))
+        // Golden sets run on staging only.
+        for (job in listOf("golden_gate", "golden_merge")) assertEquals(job, "skipped", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
+        // U-31: production reads sources in other languages. Its profile switches the job on, and here it is
+        // skipped only because this run has no key to put a headline into English with.
+        assertTrue(TranslatedIngest.enabled(production))
+        assertEquals("skipped", jobs.getValue("ingest_gdelt_translated")["status"]!!.jsonPrimitive.content)
+        assertTrue(jobs.getValue("ingest_gdelt_translated").toString(), jobs.getValue("ingest_gdelt_translated").toString().contains("OPENROUTER_API_KEY is not set"))
+        assertTrue(jobs.getValue("ingest_gdelt_translated").toString(), !jobs.getValue("ingest_gdelt_translated").toString().contains("sources.gdelt.translated"))
         for (job in listOf("cluster", "merge")) assertEquals(job, "ok", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
         assertEquals("""{"pairs_waiting":0}""", jobs.getValue("merge")["counts"].toString())
         val db = Files.createTempDirectory("ws-saved").resolve("worldstate.db")

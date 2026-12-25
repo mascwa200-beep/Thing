@@ -415,9 +415,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     TECTONIC, with a Tier 1 or primary report of the act.
   - **A story resting on an image, audio or video of uncertain origin is held** unless a Tier 1 or primary
     SOURCE's own words say it was verified (§18.3, DEV-34; `prompt.story.v4`). The writer is never told the rule.
-  - **Other languages (U-28, U-30, DEV-35; staging):** `ingest_gdelt_translated` reads GDELT's translated feed for outlets
+  - **Other languages (U-28, U-30, U-31, DEV-35; both profiles):** `ingest_gdelt_translated` reads GDELT's translated feed for outlets
     with a tier; the fast model puts flagged headlines into English (`prompt.translate.v1`; originals in
-    `article_translation`, V15). **U-30: a story waits for an English report;** translated ones corroborate. `prompt.story.v5` reads them (DEV-36), unused.
+    `article_translation`). **U-30: a story waits for an English report;** translated ones corroborate. **One outlet is one source whatever its edition or address (DEV-38).** `prompt.story.v5` (DEV-36) is unused.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only); `workflow_dispatch` on that ref makes a staging run without a push.
@@ -456,7 +456,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       55-minute timer starts when it ends.
     - **Merging (DEV-15):** both profiles judge by `prompt.merge.v4` (DEV-31; production since 12-24, U-29): each
       headline's outlets are shown and count toward "different" only; six pairs a request, held acts' pairs first.
-      Staging: 105 merges read, 99 one event, 6 doubtful, none wrong; `merge-v4` 1.00/0.95, `merge-live-v4` 1.00/0.90.
+      Staging: 105 merges read, none wrong; `merge-v4` 1.00/0.95, `merge-live-v4` 1.00/0.90.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state or company: 7 of v1's 8 wrong merges. **A round-up is the same event as a story in it (U-20).**
       ⚠️ A later prompt asks an earlier one's "different" pairs once more (2,453 on 12-24), and v4
@@ -482,7 +482,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change
       a row in the tests' index (`RequirementsTest`), then run `tools/worldstate/render_audit.py`.
       **U-26: in its row's order (DECISIONS.md), step by step; the two approved labelers run last.**
-      **U-28:** band 3–15%; no held drafts; **other languages now (A11)**.
+      **U-28:** band 3–15%; no held drafts.
       Spot-check: `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
 ## Open items
@@ -524,8 +524,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24** — World State U-25 to U-28: the audit of Phases 0 to 2 and its order, the urgent path
-  (DEV-33), the media hold (DEV-34), the pass rate's chart and band, a held story's sources. Detail in
+- **2026-12-24/25** — World State U-25 to U-31: the audit of Phases 0 to 2 and its order, the urgent path
+  (DEV-33), the media hold (DEV-34), the pass band, a held story's sources, other languages. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
   `docs/history/2026-12-24-on-stop-writes.md`.
