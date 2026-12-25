@@ -425,3 +425,21 @@ The owner ruled on the test (U-33: "Judge by the world") and chose a third blind
 - **Where it stands.** System and class: settled by two of three on every story. Role: 63 backed by the first two
   (they agree, two of three agree, or their own note names the role), 37 resting on the third labeler alone.
   Those 37 are put to the owner.
+
+## The fourth labeler (25 Dec, 20:55 UTC), and where the labels stand
+
+The owner chose a fourth blind labeler for the 37 roles that rested on one labeler (U-35). It read those stories
+under the second brief, in two batches made by `story_label_batches.py` from a list of case ids.
+
+- **It gave the third labeler's role on 34 of 37.** Two labelers who read the owner's ruling, apart, agree on
+  those. On the three where they differ, the fourth sides with the first two: it kept WORLD_DETAIL for two
+  figures of a "new normal", and INCITING_INCIDENT for a cyberattack whose own text names no earlier one.
+- **How each label is made** (`story_labels.py settle`):
+  - the system and the class of magnitude by two of the first three, on every story;
+  - the role by all three (37), by two of three (5), by the third labeler where a note of the first two names
+    its role (21), by the third and fourth together (34); three are marked and are the owner's.
+- **What it cost.** Four runs, fourteen agent calls, about 2.3 million tokens: 1.36 for the first two labelers,
+  0.66 for the third, 0.30 for the fourth. The first pass would not have needed a second and a third if the
+  sentence about the app's list had been put to the owner before any labeler read it.
+- **The record.** `docs/world-state/drafts/story-labels/` holds each labeler's answers with its reasons, the
+  settled draft, and `TABLE.md`, which the owner checks. `story-v1.json` is untouched until then.

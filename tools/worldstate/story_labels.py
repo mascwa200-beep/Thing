@@ -178,9 +178,12 @@ def settle(argv):
         return text if len(text) <= n else text[:n - 1] + '…'
 
     lines = ['# The story test set: every settled label, for the owner to check', '',
-             'Made by `tools/worldstate/story_labels.py settle` from the three blind labelers. A and B read the first',
-             'brief; C read the second, which carries the ruling of 25 December (U-33). No answer of any model is',
-             'shown here. Each cell reads A / B / C, and A / B / C / D where the fourth labeler read the story (U-35).', '']
+             'Made by `tools/worldstate/story_labels.py settle` from the blind labelers. A and B read the first brief.',
+             'C read the second, which carries the ruling of 25 December (U-33)'
+             + ('; so did D, who read the stories whose role' if D else '.'),
+             ('rested on C alone (U-35). ' if D else '') + 'No answer of any model is shown here. Each cell reads A / B / C'
+             + (', and A / B / C / D' if D else '') + ('.' if not D else ''),
+             ('where the fourth labeler read the story.' if D else ''), '']
     marked = [r for r in rows if r[1]]
     ruled = [r for r in rows if not r[1] and r[2].startswith('under the ruling')]
     split = [r for r in rows if not r[1] and not r[2].startswith('under the ruling') and 'two of three' in (r[2], r[3], r[4])]
@@ -190,6 +193,12 @@ def settle(argv):
               'or the fourth labeler gave it too.',
               f'- {len(split)} stories had a split that **two of three** settle.',
               f'- {len(whole)} stories have all three labelers agreeing on role, system and class.', '']
+
+    lines.extend(['## Every story at a glance', '', '| Case | Story | Role | System | Class | |', '|---|---|---|---|---|---|'])
+    for i, marks, how, show, chow, role, system, klass in rows:
+        mark = 'not settled: ' + ', '.join(marks) if marks else ''
+        lines.append(f'| {i} | {short(head[i], 80)} | {role} | {system} | {klass} | {mark} |')
+    lines.append('')
 
     def table(title, group, notes):
         if not group:
@@ -210,7 +219,7 @@ def settle(argv):
                 lines.append('')
 
     table('Marked for the owner', marked, True)
-    table('Changed under the ruling', ruled, True)
+    table('Read under the ruling, and backed', ruled, True)
     table('Settled by two of three', split, True)
     if whole:
         lines.extend(['## All three agree', '', '| Case | Story | Role | System | Class |', '|---|---|---|---|---|'])
