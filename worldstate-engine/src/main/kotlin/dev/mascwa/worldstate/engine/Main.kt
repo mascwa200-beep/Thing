@@ -128,6 +128,7 @@ class Cli(
                 val golden = GoldenGateJob.summaries(store, config, if (sets) GoldenGateJob.load() else emptyList()) +
                     GoldenMergeJob.summaries(store, config, if (sets) GoldenMergeJob.load(config) else emptyList())
                 golden.forEach { out.println(GoldenGateJob.line(it)) }
+                if (sets) GoldenStoryJob.lines(store, config, StorySet.bundled(StorySet.STORY_V1), StoryWritten.bundled(StorySet.STORY_V1)).forEach { out.println(it) }
                 // The run's one time, carried by every payload it publishes (see HealthRun.build).
                 val runAt = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS)
                 val stories = StoryPayload.stories(store, config, runAt)
@@ -275,6 +276,9 @@ class Cli(
         runner.run(GoldenGateJob.NAME, GoldenGateJob.TIMEOUT, GoldenGateJob(http, env["OPENROUTER_API_KEY"], sleep, GoldenGateJob::load))
         // And the merge judge's set, under the same rule and in the same place.
         runner.run(GoldenMergeJob.NAME, GoldenMergeJob.TIMEOUT, GoldenMergeJob(http, env["OPENROUTER_API_KEY"], sleep, GoldenMergeJob::load))
+        // And §21.2's story sets, each case put to the deployed story prompt again (TST-03, DEV-39). It starts
+        // nothing until the set's labels are fixed.
+        runner.run(GoldenStoryJob.NAME, GoldenStoryJob.TIMEOUT, GoldenStoryJob(http, env["OPENROUTER_API_KEY"], sleep) { StorySet.bundled(StorySet.STORY_V1) })
     }
 
     /** The run's secret values, which [JobRunner] keeps out of everything it stores. */

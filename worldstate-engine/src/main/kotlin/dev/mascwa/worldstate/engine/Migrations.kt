@@ -717,8 +717,40 @@ object Migrations {
         down = listOf("DROP TABLE cluster_pair_try"),
     )
 
+    /**
+     * §21.2's story sets, asked again (DEV-39, TST-03): what one story prompt and one model classed each case of
+     * the story set as, when it was put to them again. The gate's set keeps a yes or a no for each case
+     * (`golden_prediction`); a story case's answer is a role, a system and three levels, so it has a table of its
+     * own. `tries` counts the askings that were answered with no classes to read: after three the case is left.
+     * `usable` says whether the whole draft passed every check after the one retry, and `faults` why it did not.
+     */
+    private val V17 = Migration(
+        version = 17,
+        name = "golden_story_answer",
+        up = listOf(
+            """
+            CREATE TABLE golden_story_answer (
+              run_id     INTEGER NOT NULL REFERENCES golden_run(id),
+              case_id    TEXT NOT NULL,
+              tries      INTEGER NOT NULL,
+              role       TEXT,
+              system     TEXT,
+              breadth    INTEGER,
+              depth      INTEGER,
+              durability INTEGER,
+              usable     INTEGER NOT NULL,
+              faults     TEXT,
+              model      TEXT NOT NULL,
+              at         TEXT NOT NULL,
+              PRIMARY KEY (run_id, case_id)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE golden_story_answer"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17)
 
     val LATEST: Int get() = ALL.last().version
 

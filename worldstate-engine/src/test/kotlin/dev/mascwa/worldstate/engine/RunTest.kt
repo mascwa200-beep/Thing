@@ -109,7 +109,7 @@ class RunTest {
         val manifest = Json.parseToJsonElement(github.asset("world-state", MANIFEST_NAME).bytes.toString(Charsets.UTF_8)).jsonObject
         val jobs = manifest["jobs"]!!.jsonArray.map { it.jsonObject }.associateBy { it["name"]!!.jsonPrimitive.content }
         // Golden sets run on staging only.
-        for (job in listOf("golden_gate", "golden_merge")) assertEquals(job, "skipped", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
+        for (job in listOf("golden_gate", "golden_merge", "golden_story")) assertEquals(job, "skipped", jobs.getValue(job)["status"]!!.jsonPrimitive.content)
         // U-31: production reads sources in other languages. Its profile switches the job on, and here it is
         // skipped only because this run has no key to put a headline into English with.
         assertTrue(TranslatedIngest.enabled(production))
@@ -155,7 +155,7 @@ class RunTest {
         assertEquals(github.asset(data, StateCarrier.STATE).bytes.size, state["saved_bytes"]!!.jsonPrimitive.int)
         val jobs = manifest["jobs"]!!.jsonArray.map { it.jsonObject }.associateBy { it["name"]!!.jsonPrimitive.content }
         assertEquals(
-            setOf("ingest_gdelt", "ingest_guardian", "ingest_gdelt_translated", "embed", "cluster", "merge", "gate", "story", "fold", "golden_gate", "golden_merge", "retention_cleanup"),
+            setOf("ingest_gdelt", "ingest_guardian", "ingest_gdelt_translated", "embed", "cluster", "merge", "gate", "story", "fold", "golden_gate", "golden_merge", "golden_story", "retention_cleanup"),
             jobs.keys,
         )
         // No OPENROUTER_API_KEY here, so the gate says so and sends nothing (the fake network would fail it).

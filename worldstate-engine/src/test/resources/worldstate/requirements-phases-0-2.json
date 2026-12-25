@@ -1339,9 +1339,10 @@
    "level": "MUST",
    "requirement": "Golden sets exist, owner-corrected, with §21.2 targets.",
    "status": "PARTLY",
-   "note": "The gate's set exists and is the owner's. For the three story sets (plot role, world system, magnitude) the hundred stories are drawn and the scoring is built (story-v1, DEV-39); they carry no labels yet. Two blind labelers draft those last of all (U-26), and the owner corrects them (B1).",
+   "note": "The gate's set exists and is the owner's. For the three story sets (plot role, world system, magnitude) the hundred stories are drawn and the scoring is built (story-v1, DEV-39); they carry no labels yet, and the run that asks each case again starts nothing until they do. Two blind labelers draft the labels last of all (U-26), and the owner corrects them (B1).",
    "tests": [
     "GoldenTest.theBundledSetHoldsTwoHundredClustersAsTheGateReadsThem",
+    "GoldenStoryTest.theSetIsNotPutToAPromptBeforeItsLabelsAreFixed",
     "GoldenStoryTest.theBundledStorySetHoldsAHundredStoriesAndNoArticleText",
     "GoldenStoryTest.theScoreCountsAgreementOnRoleSystemAndTheClassOfMagnitude"
    ]
@@ -1355,7 +1356,8 @@
    "note": "",
    "tests": [
     "GoldenTest.aNewModelIsANewRun",
-    "GoldenTest.theSetAlsoRunsUnderTheEarlierDefinitionsThatAreNamed"
+    "GoldenTest.theSetAlsoRunsUnderTheEarlierDefinitionsThatAreNamed",
+    "GoldenStoryTest.eachCaseIsPutOnceToTheDeployedStoryPromptAndTheNamedModel"
    ]
   },
   {
@@ -1400,7 +1402,7 @@
   {
    "step": "4",
    "what": "The story test sets (B1): their design, the hundred stories, the two blind labelers (approved by U-26, to run last), the owner's correction, the scores against §21.2's targets.",
-   "state": "Begun 25 Dec: the design (DEV-39) and the hundred stories. Open: the run that asks each case again, the two labelers (last), the owner's correction, the scores."
+   "state": "Begun 25 Dec: the design (DEV-39), the hundred stories, and the run that asks each case again. Open: the two labelers (last, when nothing else is open), the owner's correction, the scores."
   },
   {
    "step": "5",
@@ -1481,7 +1483,7 @@
    "key": "B1",
    "rows": "TST-02",
    "what": "The three story test sets. By the rule that whoever writes a prompt never labels its set alone, the draft labels need two blind labelers, which the owner has to approve; then the owner corrects them.",
-   "state": "Open. The design is recorded (DEV-39) and the hundred stories are drawn (`golden/story-v1.json`, 25 Dec). Still to do, in this order: the run that asks each case again (TST-03); then, last of all, the two labelers; the owner's correction; the scores."
+   "state": "Open. The design is recorded (DEV-39), the hundred stories are drawn (`golden/story-v1.json`, 25 Dec) and the run that asks each case again is built (`golden_story`). Still to do, in this order and last of all: the two labelers; the owner's correction; the scores."
   },
   {
    "key": "B2",

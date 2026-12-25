@@ -130,6 +130,10 @@ class ModelClient(
     fun <T> askOnly(model: String, prompt: Prompt, input: String, read: (JsonObject) -> Checked<T>): Answer<T> =
         ask(prompt, chain(prompt.tier).filter { it == model }, input) { o, _ -> read(o) }
 
+    /** [askOnly], with a reader that is told which request the answer is to, as [askCounted]'s is. */
+    fun <T> askOnlyCounted(model: String, prompt: Prompt, input: String, read: (JsonObject, Int) -> Checked<T>): Answer<T> =
+        ask(prompt, chain(prompt.tier).filter { it == model }, input, read)
+
     private fun <T> ask(prompt: Prompt, chain: List<String>, input: String, read: (JsonObject, Int) -> Checked<T>): Answer<T> {
         if (key.isNullOrBlank()) return Answer.Failed("OPENROUTER_API_KEY is not set.", 0)
         if (chain.isEmpty()) return Answer.Failed("No free model is configured, and the daily stop is US\$0.", 0)

@@ -181,6 +181,8 @@ object ConfigLoader {
         StoryJob.timeout(config)
         StoryJob.perRun(config)
         GoldenGateJob.definitions(config)
+        GoldenStoryJob.casesPerRun(config)
+        GoldenStoryJob.tier(config)
         config.configVersion
         config.double("budget", "alert_usd_per_day")
         val stop = config.double("budget", "stop_usd_per_day")

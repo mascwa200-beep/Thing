@@ -410,19 +410,10 @@ class StoryJob(
             Fetcher.record(store, got, now)
             StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text, c.language, c.originalTitle, Translate.places(c.gdeltNames))
         }
-        val limited = sources.none { it.text != null }
         val storylines = storylines(store)
         val candidates = candidates(store).filter { it[0] != notStory }
-        val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000), gateKind)
-        // What a draft's names are looked for in: each outlet's own words and, for a report in another language, the
-        // places GDELT read in it. What its numbers are looked for in: the outlets' own words alone, a report in
-        // another language read with its own digits and marks (DEV-36). A translated headline is in neither.
-        val sourceTexts = sources.flatMap { it.own + it.places }
-        val figureTexts = sources.flatMap { s -> s.own.map { words -> s.language?.let { Voice.figuresInEnglish(words, it) } ?: words } }
-        val reading = Context(
-            sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind,
-            asksMedia(prompt), figureTexts,
-        )
+        val (input, reading) = asking(sources, storylines, candidates, config, extractor, gateKind, prompt)
+        val limited = reading.limited
         // The retry is the second request, whether or not the first answer could be read as a draft. And a hold is
         // of form only when the draft refused last was: an answer that was no draft at all is not a fault of form.
         var lastRead = 0
@@ -981,6 +972,27 @@ class StoryJob(
             "SELECT id, first_reported_at, headline, primary_role FROM story WHERE ${StoryFold.standing()} ORDER BY first_reported_at DESC, id LIMIT ?",
             max,
         ) { listOf(it.getString(1), it.getString(2), it.getString(3), it.getString(4)) }
+
+        /**
+         * The writer's request for these sources, and what its answer is read against. One making of both, for the
+         * story job and for the story set's run (§21.2, DEV-39), so that the set measures the request as deployed.
+         */
+        fun asking(
+            sources: List<StorySource>, storylines: List<Triple<String, String, String>>, candidates: List<List<String>>,
+            config: EffectiveConfig, extractor: EntityExtractor, gateKind: ConsequenceKind?, prompt: Prompt,
+        ): Pair<String, Context> {
+            val limited = sources.none { it.text != null }
+            val input = input(sources, storylines, candidates, setting(config, "prompt_words_per_article", 2000), gateKind)
+            // What a draft's names are looked for in: each outlet's own words and, for a report in another language, the
+            // places GDELT read in it. What its numbers are looked for in: the outlets' own words alone, a report in
+            // another language read with its own digits and marks (DEV-36). A translated headline is in neither.
+            val sourceTexts = sources.flatMap { it.own + it.places }
+            val figureTexts = sources.flatMap { s -> s.own.map { words -> s.language?.let { Voice.figuresInEnglish(words, it) } ?: words } }
+            return input to Context(
+                sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind,
+                asksMedia(prompt), figureTexts,
+            )
+        }
 
         fun input(
             sources: List<StorySource>, storylines: List<Triple<String, String, String>>, candidates: List<List<String>>, wordsPerArticle: Int,

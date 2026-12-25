@@ -419,6 +419,7 @@
     "fold": { "timeout_minutes": 8 },
     "golden_gate": { "timeout_minutes": 20 },
     "golden_merge": { "timeout_minutes": 20 },
+    "golden_story": { "timeout_minutes": 20 },
     "retention_cleanup": { "timeout_minutes": 15 }
   },
 

@@ -162,6 +162,7 @@ class ConfigTest {
             "embed" to Cli.STEP_TIMEOUT, "cluster" to Cli.STEP_TIMEOUT,
             ClusterMergeJob.NAME to ClusterMergeJob.TIMEOUT, GateJob.NAME to GateJob.TIMEOUT, StoryFoldJob.NAME to StoryFoldJob.TIMEOUT,
             GoldenGateJob.NAME to GoldenGateJob.TIMEOUT, GoldenMergeJob.NAME to GoldenMergeJob.TIMEOUT,
+            GoldenStoryJob.NAME to GoldenStoryJob.TIMEOUT,
             RetentionCleanup.NAME to RetentionCleanup.TIMEOUT,
         )
         assertEquals(JobLimits.JOBS, builtIn.keys)

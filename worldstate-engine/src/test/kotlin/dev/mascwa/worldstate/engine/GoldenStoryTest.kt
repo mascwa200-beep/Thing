@@ -1,5 +1,12 @@
 package dev.mascwa.worldstate.engine
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -9,7 +16,241 @@ import org.junit.Test
  * §21.2's three story sets (plot role, world system, magnitude; TST-02, DEV-39): the hundred stories, how the file
  * is read, and how an answer is scored against its labels.
  */
-class GoldenStoryTest {
+class GoldenStoryTest : StoryFixtures() {
+
+    // ── The run that puts each case to the deployed story prompt again (TST-03) ───────────────────────────────
+
+    private val escalation = StoryLabel(PlotRole.ESCALATION, WorldSystem.LABOR_ECONOMY, 2, 1, 2)
+
+    /** A case whose story is the fixtures' own: the default draft is a right answer to it. */
+    private fun storyCase(id: String, label: StoryLabel?) = StoryCase(
+        id, "st-$id", "2026-12-12T10:00:00Z", "Estonia passes pay transparency law for large employers",
+        "Companies with more than 250 employees must publish their gender pay gap, starting in March 2027.", text, ConsequenceKind.CHANGE_NOW,
+        listOf(
+            StoryCaseSource("wire.example", "TIER_1", "2026-12-12T09:00:00Z", "Estonia approves pay transparency law ($id)", "https://wire.example/$id"),
+            StoryCaseSource("second.example", "TIER_2", "2026-12-12T08:00:00Z", "Estonia's parliament backs pay law", "https://second.example/$id"),
+        ),
+        listOf(EarlierStory("st-earlier", "2026-12-11", "Estonia to vote on pay transparency law")), label,
+    )
+
+    /** Three cases. The default draft agrees with the first on everything, with the second on all but the role, and with the third on the role alone. */
+    private val labelled = StorySet("story-test", reviewed = false, labelled = true, cases = listOf(
+        storyCase("a", escalation),
+        storyCase("b", StoryLabel(PlotRole.FORESHADOWING, WorldSystem.LABOR_ECONOMY, 2, 1, 2)),
+        storyCase("c", StoryLabel(PlotRole.ESCALATION, WorldSystem.RIGHTS_SOCIETY, 1, 1, 1)),
+    ))
+
+    /** Staging's own profile with the tests' models, and `golden` as given. */
+    private fun profile(golden: String = """{"run":true,"story_cases_per_run":5,"story_model_tier":"fast"}"""): EffectiveConfig {
+        val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
+        val models = JsonObject((staging["models"] as JsonObject) + TEST_MODELS.mapValues { JsonPrimitive(it.value) } + ("token_budget_factor" to JsonPrimitive(1)))
+        return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("models" to models) + ("golden" to Json.parseToJsonElement(golden))).toString()))
+    }
+
+    /** A model that answers each request with the next of [answers], and the last of them from then on. */
+    private fun model(vararg answers: String): FakeTransport {
+        var n = 0
+        return FakeTransport { call ->
+            if (call.url != ModelClient.CHAT_URL) throw AssertionError("only the model was expected: ${call.url}")
+            completion(answers[(answers.size - 1).coerceAtMost(n++)])
+        }
+    }
+
+    private fun golden(store: Store, net: Transport, set: StorySet? = labelled, cfg: EffectiveConfig = profile(), k: String? = key) =
+        JobRunner(store, cfg, clock, null).run(GoldenStoryJob.NAME, GoldenStoryJob.TIMEOUT, GoldenStoryJob(net, k, {}) { set })
+
+    private fun body(call: HttpCall) = Json.parseToJsonElement(String(call.body!!)).jsonObject
+    private fun message(call: HttpCall) = body(call)["messages"]!!.jsonArray[1].jsonObject["content"]!!.jsonPrimitive.content
+    private fun input(call: HttpCall) = Json.parseToJsonElement(message(call).substringAfter("INPUT\n").substringBefore("\n\nReturn only")).jsonObject
+
+    private fun rows(store: Store) = store.query(
+        "SELECT case_id, tries, role, system, breadth, depth, durability, usable FROM golden_story_answer ORDER BY case_id",
+    ) { r -> (1..8).map { r.getString(it) } }
+
+    // Golden labels are fixed before the prompt they score is run. The bundled set has none yet, so nothing is
+    // asked of any model, here or anywhere; and production, where golden sets do not run, asks nothing either.
+    @Test
+    fun theSetIsNotPutToAPromptBeforeItsLabelsAreFixed() {
+        migratedStore().use { store ->
+            val unlabelled = golden(store, NoNetwork, StorySet.bundled(StorySet.STORY_V1))
+            assertEquals(JobStatus.SKIPPED, unlabelled.status)
+            assertTrue(unlabelled.error, unlabelled.error!!.contains("has no labels yet"))
+            assertEquals(
+                listOf("golden story-v1: 100 stories, not labelled yet. Nothing is scored, and nothing is asked, before the labels are fixed."),
+                GoldenStoryJob.lines(store, profile(), StorySet.bundled(StorySet.STORY_V1), null),
+            )
+            val production = golden(store, NoNetwork, cfg = ConfigLoader.load("production"))
+            assertEquals(JobStatus.SKIPPED, production.status)
+            assertTrue(production.error, production.error!!.contains("golden.run"))
+            // Staging says how many cases a run asks and which tier's model answers; a profile that says neither asks none.
+            assertEquals(listOf(5, 0), listOf(ConfigLoader.load("staging"), profile("""{"run":true}""")).map { GoldenStoryJob.casesPerRun(it) })
+            assertEquals(Tier.FAST, GoldenStoryJob.tier(ConfigLoader.load("staging")))
+            assertEquals(JobStatus.SKIPPED, golden(store, NoNetwork, cfg = profile("""{"run":true}""")).status)
+            assertEquals(JobStatus.SKIPPED, golden(store, NoNetwork, k = null).status)
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM golden_story_answer"))
+        }
+    }
+
+    // Each case is asked once, of the model the set is named for, with the writer's own request. Where an article's
+    // text stood, the story's deck and summary stand: no article's text is kept (F-02). The answers are kept, so the
+    // next run asks nothing again, and a corrected label is scored without a request.
+    @Test
+    fun eachCaseIsPutOnceToTheDeployedStoryPromptAndTheNamedModel() {
+        migratedStore().use { store ->
+            val cfg = profile()
+            val net = model(draft())
+            val first = golden(store, net, cfg = cfg)
+            assertEquals(first.error, JobStatus.OK, first.status)
+            assertEquals(mapOf("cases" to 3L, "answered" to 3L, "usable" to 3L, "asked" to 3L, "read" to 3L, "requests" to 3L), first.counts)
+            // The model named by golden.story_model_tier, and no other.
+            assertEquals(listOf("test/fast-model:free"), net.calls.map { body(it)["model"]!!.jsonPrimitive.content }.distinct())
+            assertEquals("test/fast-model:free", GoldenStoryJob.model(cfg))
+            // The deployed story prompt's own text, and the request the story job makes.
+            val prompt = StoryJob.prompt(cfg)
+            assertEquals("prompt.story.v4", prompt.name)
+            assertTrue(message(net.calls.first()).startsWith(prompt.task + "\n\nINPUT\n"))
+            val asked = input(net.calls.first())
+            assertEquals("CHANGE_NOW", asked["GATE"]!!.jsonObject["kind"]!!.jsonPrimitive.content)
+            val sources = asked["SOURCES"]!!.jsonArray.map { it.jsonObject }
+            assertEquals(listOf("wire.example", "second.example"), sources.map { it["outlet"]!!.jsonPrimitive.content })
+            assertEquals(labelled.cases[0].deck + "\n\n" + text, sources[0]["text"]!!.jsonPrimitive.content)
+            assertEquals(JsonNull, sources[1]["text"])
+            assertEquals(
+                listOf(listOf("st-earlier", "2026-12-11", "Estonia to vote on pay transparency law", "")),
+                asked["CANDIDATE_STORIES"]!!.jsonArray.map { c -> listOf("id", "date", "headline", "role").map { c.jsonObject[it]!!.jsonPrimitive.content } },
+            )
+            assertEquals(0, asked["STORYLINES"]!!.jsonArray.size)
+            assertEquals(
+                listOf("a", "b", "c").map { listOf(it, "1", "ESCALATION", "LABOR_ECONOMY", "2", "1", "2", "1") },
+                rows(store),
+            )
+            // The score, against the labels: two of three roles, two of three systems, two classes exact and all within one.
+            val s = StoryScore.of(labelled.reference, GoldenStoryJob.answers(store, store.long("SELECT id FROM golden_run")))
+            assertEquals(listOf(3, 2, 2, 2, 3), listOf(s.cases, s.role, s.system, s.magnitudeExact, s.magnitudeWithinOne))
+            assertEquals(
+                listOf(
+                    "golden story-test (draft reference), asked again: prompt.story.v4 on test/fast-model:free, 3 of 3 answered, 3 of them drafts that passed every check: " +
+                        "plot role 0.67 (target 0.75), world system 0.67 (target 0.85), magnitude 0.67 exact (target 0.70) and 1.00 within one class (target 0.95): BELOW target (§21.2).",
+                ),
+                GoldenStoryJob.lines(store, cfg, labelled, null),
+            )
+            // Nothing is asked twice.
+            val second = golden(store, NoNetwork, cfg = cfg)
+            assertEquals(listOf(JobStatus.OK, 0L, 3L), listOf(second.status, second.counts["requests"], second.counts["answered"]))
+        }
+        // A run asks as many cases as the profile says, and the next carries on.
+        migratedStore().use { store ->
+            val two = profile("""{"run":true,"story_cases_per_run":2,"story_model_tier":"fast"}""")
+            assertEquals(listOf(2L, 2L), golden(store, model(draft()), cfg = two).let { listOf(it.counts["asked"], it.counts["answered"]) })
+            assertEquals("so the score waits for the rest.", GoldenStoryJob.lines(store, two, labelled, null).single().substringAfter("2 of 3 answered, "))
+            assertEquals(listOf(1L, 3L), golden(store, model(draft()), cfg = two).let { listOf(it.counts["asked"], it.counts["answered"]) })
+        }
+    }
+
+    // The classes a draft gives are kept whether or not its text passes the checks: the set scores what the story was
+    // classed as, and `usable` says whether the draft would have been a story. Here the deck names a number that is
+    // not in the story, on the first draft and on the retry.
+    @Test
+    fun aDraftTheChecksRefuseStillSaysWhatItClassedTheStoryAs() {
+        migratedStore().use { store ->
+            val one = StorySet("story-test", reviewed = true, labelled = true, cases = listOf(storyCase("a", escalation)))
+            val net = model(draft(role = "FORESHADOWING", crawl = "FORESHADOWING: Estonia approves pay transparency law, 68 votes to 21", deck = badDeck))
+            val r = golden(store, net, one)
+            assertEquals(r.error, JobStatus.OK, r.status)
+            assertEquals(mapOf("cases" to 1L, "answered" to 1L, "usable" to 0L, "asked" to 1L, "read" to 1L, "requests" to 2L), r.counts)
+            assertEquals(listOf(listOf("a", "1", "FORESHADOWING", "LABOR_ECONOMY", "2", "1", "2", "0")), rows(store))
+            assertTrue(store.string("SELECT faults FROM golden_story_answer").orEmpty().contains("300"))
+            assertEquals(
+                "golden story-test (owner-reviewed reference), asked again: prompt.story.v4 on test/fast-model:free, 1 of 1 answered, 0 of them drafts that passed every check: " +
+                    "plot role 0.00 (target 0.75), world system 1.00 (target 0.85), magnitude 1.00 exact (target 0.70) and 1.00 within one class (target 0.95): BELOW target (§21.2).",
+                GoldenStoryJob.lines(store, profile(), one, null).single(),
+            )
+        }
+    }
+
+    // An answer with no classes to read says nothing of the case. It is asked again at the next runs, three times
+    // in all, and then left, so one case can never take every run's requests. The score does not wait for it.
+    @Test
+    fun aCaseAnsweredThreeTimesWithNoClassesIsLeft() {
+        migratedStore().use { store ->
+            val two = StorySet("story-test", reviewed = false, labelled = true, cases = listOf(storyCase("a", escalation), storyCase("b", escalation)))
+            val cfg = profile("""{"run":true,"story_cases_per_run":1,"story_model_tier":"fast"}""")
+            for (tries in 1..3) {
+                val r = golden(store, model("""{"text":{}}"""), two, cfg)
+                assertEquals("try $tries: ${r.counts}", listOf(1L, 0L, 0L), listOf(r.counts["asked"], r.counts["read"], r.counts["answered"]))
+                assertEquals(listOf(listOf("a", "$tries", null, null, null, null, null, "0")), rows(store))
+            }
+            // The fourth run passes over it and asks the next case.
+            val fourth = golden(store, model(draft()), two, cfg)
+            assertEquals(listOf(1L, 1L, 1L), listOf(fourth.counts["asked"], fourth.counts["read"], fourth.counts["answered"]))
+            assertEquals(listOf("a" to "3", "b" to "1"), rows(store).map { it[0]!! to it[1]!! })
+            assertEquals(0L, golden(store, NoNetwork, two, cfg).counts["requests"])
+            val line = GoldenStoryJob.lines(store, cfg, two, null).single()
+            assertTrue(line, line.contains("1 of 2 answered and 1 left after 3 answers with no classes to read, 1 of them drafts that passed every check: plot role 1.00"))
+        }
+    }
+
+    // When no model answers, nothing was learned of the case: no row, no try, and the run asks no further case.
+    @Test
+    fun whenNoModelAnswersNothingIsRecordedAndNothingMoreIsAsked() {
+        migratedStore().use { store ->
+            val silent = FakeTransport { json(503, "{\"error\":{\"message\":\"no instances\"}}") }
+            val r = golden(store, silent)
+            assertEquals(r.error, JobStatus.OK, r.status)
+            assertEquals(listOf(0L, 0L), listOf(r.counts["asked"], r.counts["answered"]))
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM golden_story_answer"))
+            // Only the first case was tried: the others would have learned the same.
+            assertTrue(silent.calls.all { "(a)" in message(it) })
+        }
+    }
+
+    @Test
+    fun theStorySetsSettingsAreReadStrictly() {
+        fun refused(golden: String, words: String) {
+            val e = assertThrows(ConfigError::class.java) { profile(golden) }
+            assertTrue(e.message, e.message!!.contains(words))
+        }
+        refused("""{"run":true,"story_cases_per_run":21}""", "golden.story_cases_per_run must be a whole number from 0 to 20")
+        refused("""{"run":true,"story_cases_per_run":"5"}""", "golden.story_cases_per_run")
+        refused("""{"run":true,"story_model_tier":"strongest"}""", "golden.story_model_tier must be \"main\" or \"fast\"")
+        // Unset: no case is asked, and the model would be the writer's own.
+        val unset = profile("""{"run":true}""")
+        assertEquals(listOf<Any?>(0, Tier.MAIN, "test/main-model:free"), listOf(GoldenStoryJob.casesPerRun(unset), GoldenStoryJob.tier(unset), GoldenStoryJob.model(unset)))
+    }
+
+    // What the writer classed the stories as when it wrote them is the set's first score, and takes no request. It is
+    // given for each model that wrote them, and for all of them together.
+    @Test
+    fun whatTheWriterClassedTheStoriesAsIsScoredModelByModel() {
+        fun written(vararg rows: String) = StoryWritten.parse("""{"set":"story-test","origin":"a test","written":[${rows.joinToString(",")}]}""")
+        fun row(id: String, model: String, role: String = "ESCALATION", extra: String = "") =
+            """{"id":"$id","story_id":"st-$id","prompt":"prompt.story.v3","model":"$model","role":"$role","system":"LABOR_ECONOMY","breadth":2,"depth":1,"durability":2$extra}"""
+        val w = written(row("a", "one:free"), row("b", "one:free"), row("c", "two:free"))
+        assertEquals(listOf("one:free", "one:free", "two:free"), w.answers.values.map { it.model })
+        migratedStore().use { store ->
+            val lines = GoldenStoryJob.lines(store, profile("""{"run":true}"""), labelled, w)
+            assertEquals(
+                listOf(
+                    "golden story-test (draft reference), as written by one:free, 2 stories: plot role 0.50 (target 0.75), world system 1.00 (target 0.85), " +
+                        "magnitude 1.00 exact (target 0.70) and 1.00 within one class (target 0.95): BELOW target (§21.2).",
+                    "golden story-test (draft reference), as written by two:free, 1 stories: plot role 1.00 (target 0.75), world system 0.00 (target 0.85), " +
+                        "magnitude 0.00 exact (target 0.70) and 1.00 within one class (target 0.95): BELOW target (§21.2).",
+                    "golden story-test (draft reference), as written by all 2 models, 3 stories: plot role 0.67 (target 0.75), world system 0.67 (target 0.85), " +
+                        "magnitude 0.67 exact (target 0.70) and 1.00 within one class (target 0.95): BELOW target (§21.2).",
+                ),
+                lines,
+            )
+            // Answers kept for another set say nothing of this one.
+            assertEquals(emptyList<String>(), GoldenStoryJob.lines(store, profile("""{"run":true}"""), StorySet("other", false, true, labelled.cases), w))
+        }
+        // The file is read strictly, and nothing is bundled until the labels are fixed.
+        assertThrows(IllegalArgumentException::class.java) { written(row("a", "one:free"), row("a", "one:free")) }
+        assertThrows(IllegalArgumentException::class.java) { written(row("a", "one:free", role = "CLIMAX")) }
+        assertThrows(IllegalArgumentException::class.java) { written(row("a", "one:free").replace("\"depth\":1", "\"depth\":7")) }
+        assertEquals(null, StoryWritten.bundled(StorySet.STORY_V1))
+    }
+
+    // ── The file and the score ────────────────────────────────────────────────────────────────────────────────
 
     private fun case(id: String, label: String? = null, story: String = """"headline":"H","deck":"D","summary":"One two three."""", source: String = "") =
         """{"id":"$id","story_id":"st-$id","published_at":"2026-12-20T10:00:00Z","story":{$story},"gate_kind":"CHANGE_NOW",

@@ -7,6 +7,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
+import java.time.Duration
+import java.util.Locale
 import kotlin.math.abs
 
 /** One source of a story case: a headline and a link, and never the article's text (F-02). */
@@ -178,6 +180,241 @@ class StoryScore(val cases: Int, val role: Int, val system: Int, val magnitudeEx
                 magnitudeExact = both.count { reference.getValue(it).magnitude == answered.getValue(it).magnitude },
                 magnitudeWithinOne = both.count { abs(reference.getValue(it).magnitude.ordinal - answered.getValue(it).magnitude.ordinal) <= 1 },
             )
+        }
+    }
+}
+
+/**
+ * What production's writer classed each case of a story set as when it wrote the story from the articles (DEV-39):
+ * the first of the set's two scores, and one that takes no request. It is a file of its own, bundled only once the
+ * set's labels are fixed, so that nobody who labels a case has it before them.
+ */
+class StoryWritten(val set: String, val answers: Map<String, Written>) {
+
+    class Written(val prompt: String, val model: String, val label: StoryLabel)
+
+    companion object {
+        fun parse(text: String): StoryWritten {
+            val root = Json.parseToJsonElement(text) as? JsonObject ?: throw IllegalArgumentException("The writer's answers are a JSON object.")
+            val set = root.text("set") ?: throw IllegalArgumentException("The writer's answers name no set.")
+            val list = root["written"] as? JsonArray ?: throw IllegalArgumentException("$set: written must be an array.")
+            val answers = LinkedHashMap<String, Written>()
+            for (e in list) {
+                val o = e as? JsonObject ?: throw IllegalArgumentException("$set: an answer is not an object.")
+                val id = o.text("id") ?: throw IllegalArgumentException("$set: an answer names no case.")
+                val label = GoldenStoryJob.classOf(JsonObject(mapOf("classification" to JsonObject(mapOf(
+                    "primary_role" to (o["role"] ?: JsonNull), "primary_system" to (o["system"] ?: JsonNull),
+                    "breadth" to (o["breadth"] ?: JsonNull), "depth" to (o["depth"] ?: JsonNull), "durability" to (o["durability"] ?: JsonNull),
+                ))))) ?: throw IllegalArgumentException("$set: $id gives no role, system and three levels.")
+                require(answers.put(id, Written(
+                    o.text("prompt") ?: throw IllegalArgumentException("$set: $id names no prompt."),
+                    o.text("model") ?: throw IllegalArgumentException("$set: $id names no model."), label,
+                )) == null) { "$set: $id appears twice." }
+            }
+            return StoryWritten(set, answers)
+        }
+
+        /** The answers bundled beside a set, or null while there are none. */
+        fun bundled(name: String): StoryWritten? =
+            StoryWritten::class.java.getResourceAsStream("/worldstate/golden/$name-written.json")?.use { parse(it.readBytes().toString(Charsets.UTF_8)) }
+
+        private fun JsonObject.text(key: String): String? =
+            (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+    }
+}
+
+/**
+ * `golden_story` (§21.2's plot role, world system and magnitude sets; TST-03, DEV-39): each case of the story set,
+ * put to the deployed story prompt again.
+ *
+ * - **Where.** Only where golden sets run (staging), and only once the set is labelled: golden labels are fixed
+ *   before the prompt they score is run.
+ * - **What the model reads.** The writer's own request ([StoryJob.asking]), with the story's deck and summary
+ *   standing where an article's text stood, since no article's text is kept (F-02). The labelers read the same.
+ * - **One model.** A set is answered by the model it is named for (DEV-14): `golden.story_model_tier` names the
+ *   tier whose model that is.
+ * - **A draft, as in production.** The answer is read with the story job's own reader and its one retry. The
+ *   classes it gives are kept whether or not the draft passed the checks; `usable` says which.
+ * - **A few a run.** `golden.story_cases_per_run`, since a draft takes minutes; the next run carries on. A case
+ *   answered three times with no classes to read is left.
+ */
+class GoldenStoryJob(
+    private val http: Transport,
+    private val key: String?,
+    private val sleep: (Long) -> Unit,
+    private val load: () -> StorySet?,
+) : Job {
+
+    override fun run(context: JobContext): JobResult {
+        val config = context.config
+        if (!GoldenGateJob.enabled(config)) return JobResult(skipped = "Golden sets run only where golden.run is on (staging).")
+        val set = load() ?: return JobResult(skipped = "No story golden set is bundled.")
+        if (!set.labelled) return JobResult(skipped = "${set.name} has no labels yet, and a set is not put to a prompt before its labels are fixed.")
+        val perRun = casesPerRun(config)
+        if (perRun == 0) return JobResult(skipped = "The story set is not asked again here (golden.story_cases_per_run).")
+        if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
+        val prompt = StoryJob.prompt(config)
+        val model = model(config) ?: return JobResult(skipped = "The story set's model is not one the story prompt may ask (golden.story_model_tier).")
+        val store = context.store
+        val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
+        val extractor = EntityExtractor.bundled()
+        val run = GoldenRuns.open(store, set.name, inputs(set, config, extractor, prompt), prompt, model, context)
+        val settled = store.query(
+            "SELECT case_id FROM golden_story_answer WHERE run_id = ? AND (role IS NOT NULL OR tries >= ?)", run, MAX_TRIES,
+        ) { it.getString(1) }.toSet()
+        var asked = 0L
+        var read = 0L
+        for (case in set.cases.filter { it.id !in settled }.take(perRun)) {
+            if (context.expired()) break
+            val (input, reading) = asking(case, config, extractor, prompt)
+            var classes: StoryLabel? = null
+            val answer = client.askOnlyCounted(model, prompt, input) { o, attempt ->
+                classOf(o)?.let { classes = it }
+                StoryJob.read(o, reading, dropOptional = attempt >= 2)
+            }
+            val label = when (answer) {
+                is Answer.Ok -> answer.value.let { StoryLabel(it.role, it.system, it.breadth, it.depth, it.durability) }
+                is Answer.Failed -> classes
+            }
+            val faults = (answer as? Answer.Failed)?.reason
+            if (label == null && faults != null && GateJob.endsTheRun(faults)) {
+                // No model answered: nothing was learned of the case, and the next would learn the same.
+                context.log("golden: ${case.id} of ${set.name} was left for the next run: $faults")
+                break
+            }
+            asked++
+            if (label != null) read++
+            store.execute(
+                """
+                INSERT INTO golden_story_answer (run_id, case_id, tries, role, system, breadth, depth, durability, usable, faults, model, at)
+                VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (run_id, case_id) DO UPDATE SET tries = tries + 1, role = excluded.role, system = excluded.system,
+                  breadth = excluded.breadth, depth = excluded.depth, durability = excluded.durability, usable = excluded.usable,
+                  faults = excluded.faults, model = excluded.model, at = excluded.at
+                """,
+                run, case.id, label?.role?.name, label?.system?.name, label?.breadth, label?.depth, label?.durability,
+                answer is Answer.Ok, faults, model, context.now(),
+            )
+        }
+        val answers = answers(store, run)
+        return JobResult(sortedMapOf(
+            "cases" to set.cases.size.toLong(), "answered" to answers.size.toLong(), "usable" to usable(store, run),
+            "asked" to asked, "read" to read, "requests" to client.requests,
+        ))
+    }
+
+    companion object {
+        const val NAME = "golden_story"
+        val TIMEOUT: Duration = Duration.ofMinutes(20)
+
+        /** A case answered this many times with no classes to read is not asked again under that prompt and model. */
+        const val MAX_TRIES = 3
+
+        val CASES_RANGE = 0..20
+
+        /** `golden.story_cases_per_run`: how many cases of the story set a run puts to the prompt. None where it is not said. */
+        fun casesPerRun(config: EffectiveConfig): Int {
+            val e = config.at("golden", "story_cases_per_run") ?: return 0
+            return (e as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it in CASES_RANGE }
+                ?: throw ConfigError("golden.story_cases_per_run must be a whole number from ${CASES_RANGE.first} to ${CASES_RANGE.last}, not $e.")
+        }
+
+        /** `golden.story_model_tier`: the tier whose model answers the story set. The writer's own where it is not said. */
+        fun tier(config: EffectiveConfig): Tier {
+            val e = config.at("golden", "story_model_tier") ?: return StoryJob.prompt(config).tier
+            val named = (e as? JsonPrimitive)?.takeIf { it.isString }?.content
+            return listOf(Tier.MAIN, Tier.FAST).firstOrNull { it.key == named }
+                ?: throw ConfigError("golden.story_model_tier must be \"main\" or \"fast\", not $e.")
+        }
+
+        /** The one model that answers the story set: the named tier's own, where the story prompt may ask it. */
+        fun model(config: EffectiveConfig): String? =
+            ModelClient.chain(config, tier(config)).firstOrNull()?.takeIf { it in ModelClient.chain(config, StoryJob.prompt(config).tier) }
+
+        /**
+         * The classes a draft gives, where it gives all five: a role, a system and three levels. Nothing else of
+         * the draft is looked at, so a draft that the checks refuse for its text still says what it classed the
+         * story as.
+         */
+        fun classOf(o: JsonObject): StoryLabel? {
+            val cl = o["classification"] as? JsonObject ?: return null
+            fun name(key: String) = (cl[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            fun level(key: String) = (cl[key] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it in 0..3 }
+            return StoryLabel(
+                PlotRole.entries.firstOrNull { it.name == name("primary_role") } ?: return null,
+                WorldSystem.entries.firstOrNull { it.name == name("primary_system") } ?: return null,
+                level("breadth") ?: return null, level("depth") ?: return null, level("durability") ?: return null,
+            )
+        }
+
+        /**
+         * A case as the writer's request: up to as many of its sources as the writer reads, the first of them
+         * carrying the story's deck and summary as its text; the gate's kind; and the earlier stories it may name.
+         * A case keeps no earlier story's role and no storyline, so those are given as none.
+         */
+        fun asking(case: StoryCase, config: EffectiveConfig, extractor: EntityExtractor, prompt: Prompt): Pair<String, StoryJob.Context> {
+            val sources = case.sources.take(StoryJob.MAX_ARTICLES).mapIndexed { i, s ->
+                StorySource(i + 1, "${case.id}-${i + 1}", s.outlet, s.tier, s.publishedAt, s.title, if (i == 0) "${case.deck}\n\n${case.summary}" else null)
+            }
+            return StoryJob.asking(sources, emptyList(), case.earlier.map { listOf(it.id, it.date, it.headline, "") }, config, extractor, case.gateKind, prompt)
+        }
+
+        /** What identifies the set's requests: a changed case, or a changed way of asking, is a new run. */
+        fun inputs(set: StorySet, config: EffectiveConfig, extractor: EntityExtractor, prompt: Prompt): String =
+            GoldenRuns.fingerprint(set.cases.joinToString("\n") { asking(it, config, extractor, prompt).first })
+
+        /** The classes kept for a run, by case. */
+        fun answers(store: Store, run: Long): Map<String, StoryLabel> = store.query(
+            "SELECT case_id, role, system, breadth, depth, durability FROM golden_story_answer WHERE run_id = ? AND role IS NOT NULL", run,
+        ) { r ->
+            r.getString(1) to StoryLabel(PlotRole.valueOf(r.getString(2)), WorldSystem.valueOf(r.getString(3)), r.getInt(4), r.getInt(5), r.getInt(6))
+        }.toMap()
+
+        private fun usable(store: Store, run: Long): Long =
+            store.long("SELECT COUNT(*) FROM golden_story_answer WHERE run_id = ? AND role IS NOT NULL AND usable = 1", run)
+
+        private fun scores(s: StoryScore): String {
+            fun pct(agreed: Int) = String.format(Locale.ROOT, "%.2f", s.share(agreed) ?: 0.0)
+            fun target(t: Double) = String.format(Locale.ROOT, "%.2f", t)
+            return "plot role ${pct(s.role)} (target ${target(StoryScore.ROLE_TARGET)}), world system ${pct(s.system)} (target ${target(StoryScore.SYSTEM_TARGET)}), " +
+                "magnitude ${pct(s.magnitudeExact)} exact (target ${target(StoryScore.MAGNITUDE_EXACT_TARGET)}) and ${pct(s.magnitudeWithinOne)} within one class " +
+                "(target ${target(StoryScore.MAGNITUDE_NEAR_TARGET)}): ${if (s.meetsTargets == true) "meets all four targets" else "BELOW target (§21.2)"}."
+        }
+
+        /**
+         * The run's lines on the story set, which the workflow shows as annotations: what the writer classed the
+         * stories as when it wrote them, model by model, and what the deployed prompt answers when asked again.
+         * Until the set is labelled there is one line, which says so.
+         */
+        fun lines(store: Store, config: EffectiveConfig, set: StorySet?, written: StoryWritten?): List<String> {
+            if (set == null) return emptyList()
+            if (!set.labelled) return listOf("golden ${set.name}: ${set.cases.size} stories, not labelled yet. Nothing is scored, and nothing is asked, before the labels are fixed.")
+            val reference = set.reference
+            val kind = if (set.reviewed) "owner-reviewed" else "draft"
+            val out = ArrayList<String>()
+            written?.takeIf { it.set == set.name }?.let { w ->
+                val models = w.answers.values.groupingBy { it.model }.eachCount().entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+                for ((model, _) in models) {
+                    val s = StoryScore.of(reference, w.answers.filterValues { it.model == model }.mapValues { it.value.label })
+                    out += "golden ${set.name} ($kind reference), as written by $model, ${s.cases} stories: ${scores(s)}"
+                }
+                if (models.size > 1) {
+                    val s = StoryScore.of(reference, w.answers.mapValues { it.value.label })
+                    out += "golden ${set.name} ($kind reference), as written by all ${models.size} models, ${s.cases} stories: ${scores(s)}"
+                }
+            }
+            val prompt = StoryJob.prompt(config)
+            val model = model(config) ?: return out
+            if (casesPerRun(config) == 0) return out
+            val run = GoldenRuns.find(store, set.name, inputs(set, config, EntityExtractor.bundled(), prompt), prompt, model)
+            val answers = run?.let { answers(store, it) }.orEmpty()
+            // A case answered three times with nothing to read is left, and the score does not wait for it.
+            val left = run?.let { store.long("SELECT COUNT(*) FROM golden_story_answer WHERE run_id = ? AND role IS NULL AND tries >= ?", it, MAX_TRIES) } ?: 0L
+            val head = "golden ${set.name} ($kind reference), asked again: ${prompt.name} on $model, ${answers.size} of ${set.cases.size} answered" +
+                if (left > 0) " and $left left after $MAX_TRIES answers with no classes to read" else ""
+            out += if (answers.size + left < set.cases.size || answers.isEmpty()) "$head, so the score waits for the rest."
+            else "$head, ${usable(store, run!!)} of them drafts that passed every check: ${scores(StoryScore.of(reference, answers))}"
+            return out
         }
     }
 }
