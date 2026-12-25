@@ -236,8 +236,8 @@ object StoryFold {
                 """
                 INSERT OR IGNORE INTO story_source (story_id, source_article_id, is_independent)
                 SELECT ?, s.source_article_id,
-                       CASE WHEN s.is_independent = 1 AND a.outlet_domain NOT IN (
-                         SELECT a2.outlet_domain FROM story_source s2 JOIN source_article a2 ON a2.id = s2.source_article_id
+                       CASE WHEN s.is_independent = 1 AND ${Clusterer.outletSql("a.outlet_domain")} NOT IN (
+                         SELECT ${Clusterer.outletSql("a2.outlet_domain")} FROM story_source s2 JOIN source_article a2 ON a2.id = s2.source_article_id
                          WHERE s2.story_id = ?) THEN 1 ELSE 0 END
                 FROM story_source s JOIN source_article a ON a.id = s.source_article_id WHERE s.story_id = ?
                 """,

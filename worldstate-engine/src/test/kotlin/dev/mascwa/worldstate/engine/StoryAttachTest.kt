@@ -504,6 +504,38 @@ class StoryAttachTest {
         }
     }
 
+    // DEV-38: the BBC publishes under two addresses, and its services in other languages under one of them. Its report
+    // at one address is no second source beside its report at the other, so it cannot confirm a story. That holds
+    // whichever address the story has, and also after a "not yet", where only the act's reports become sources.
+    @Test
+    fun theBbcsTwoAddressesAreOneOutletWhenAClusterJoinsAStory() {
+        fun independent(store: Store, article: String) = store.query("SELECT is_independent FROM story_source WHERE source_article_id = ?", article) { it.getInt(1) }.single()
+        fun unconfirmed(store: Store) = store.query("SELECT unconfirmed FROM story WHERE id = 'st-1'") { it.getInt(1) }.single()
+        for ((has, joins) in listOf("bbc.co.uk" to "bbc.com", "bbc.com" to "bbc.co.uk")) for (afterNotYet in listOf(false, true)) {
+            migratedStore().use { store ->
+                store.article("s1", "Estonia passes pay transparency law", has, "TIER_2", base)
+                store.story("st-1", "s1", unconfirmed = true)
+                store.article("other", "Estonia's pay law passes", joins, "TIER_2", near)
+                if (afterNotYet) {
+                    // The lead-up's report is no source, and the act's is the BBC again.
+                    store.article("lead", "Estonia to vote on pay law", "c.example", "TIER_2", near)
+                    store.passed("c-other", "lead", "other")
+                    store.execute("INSERT INTO lead_up_report (source_article_id, marked_at, source) VALUES ('lead', ?, 'GATE')", ago(2))
+                } else {
+                    store.passed("c-other", "other")
+                }
+                assertEquals(afterNotYet, StoryJob.actOnly(store, "c-other"))
+                StoryAttach.attach(store, "c-other", "st-1", now)
+                assertEquals("$has, then $joins; after a not yet: $afterNotYet", listOf(0, 1), listOf(independent(store, "other"), unconfirmed(store)))
+                // The control: an outlet the story has no report from confirms it.
+                store.article("new", "Estonia's pay law is passed", "b.example", "TIER_2", near)
+                store.passed("c-new", "new")
+                StoryAttach.attach(store, "c-new", "st-1", now)
+                assertEquals(listOf(1, 0), listOf(independent(store, "new"), unconfirmed(store)))
+            }
+        }
+    }
+
     @Test
     fun theModelsAnswerMustNameACandidateOrNone() {
         val ids = setOf("st-1", "st-2")

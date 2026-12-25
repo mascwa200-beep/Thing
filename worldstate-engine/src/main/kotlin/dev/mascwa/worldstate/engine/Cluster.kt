@@ -105,6 +105,13 @@ class Clusterer(private val rules: ClusterRules, private val distinctive: (Strin
         private fun outletOf(domain: String): String = SAME_OUTLET[domain] ?: domain
 
         /**
+         * SQL: the outlet of the address in [column], as [independent] counts outlets. A story's sources are counted
+         * in SQL where a cluster joins it ([StoryAttach]) and where another story is folded into it ([StoryFold]).
+         */
+        fun outletSql(column: String): String =
+            "CASE $column " + SAME_OUTLET.entries.joinToString(" ") { (address, outlet) -> "WHEN '$address' THEN '$outlet'" } + " ELSE $column END"
+
+        /**
          * §9.3 step 5: an article is an independent source when it comes from an outlet the cluster does
          * not already have, is not a copy, and does not carry a wire service the cluster already carries.
          */
