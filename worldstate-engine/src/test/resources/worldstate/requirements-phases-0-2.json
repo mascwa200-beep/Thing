@@ -1407,7 +1407,7 @@
   {
    "step": "5",
    "what": "Phase 2's done-when read again, and its demo to the owner (§20.2).",
-   "state": "Open. The labels are fixed, so the scores can be made: first what the writer itself classed the hundred as, then each case asked again on staging (`golden_story`, five a run). Measured already on 25 Dec: the spot-check of a hundred published stories (no ungrounded number found; 35 numbers in ten stories not checkable from here), voice (100 of 100) and the cost (US$0 on all 4,025 requests on record). The demo comes last."
+   "state": "Open, and **not met by what was written** (25 Dec): against the owner's labels the writer's own answers score 0.45 on the plot role (target 0.75), 0.78 on the world system (0.85), 0.59 on the exact class of magnitude (0.70) and 0.99 within one class (0.95). Staging now asks each case again under the deployed story prompt, five a run. Meeting the targets needs a story prompt that carries the owner's ruling on the role (U-33) and holds the magnitude rubric closer: a new prompt version, the owner's to ask for. Measured and met on 25 Dec: the spot-check of a hundred published stories (no ungrounded number found; 35 numbers in ten stories not checkable from here), voice (100 of 100) and the cost (US$0 on all 4,025 requests on record). The demo comes last."
   }
  ],
  "engineer": [

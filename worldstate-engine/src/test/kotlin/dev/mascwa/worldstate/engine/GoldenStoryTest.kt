@@ -254,11 +254,38 @@ class GoldenStoryTest : StoryFixtures() {
             // Answers kept for another set say nothing of this one.
             assertEquals(emptyList<String>(), GoldenStoryJob.lines(store, profile("""{"run":true}"""), StorySet("other", false, true, storylines, labelled.cases), w))
         }
-        // The file is read strictly, and nothing is bundled until the labels are fixed.
+        // The file is read strictly.
         assertThrows(IllegalArgumentException::class.java) { written(row("a", "one:free"), row("a", "one:free")) }
         assertThrows(IllegalArgumentException::class.java) { written(row("a", "one:free", role = "CLIMAX")) }
         assertThrows(IllegalArgumentException::class.java) { written(row("a", "one:free").replace("\"depth\":1", "\"depth\":7")) }
-        assertEquals(null, StoryWritten.bundled(StorySet.STORY_V1))
+    }
+
+    // What production's writer classed the hundred stories as when it wrote them. The file was bundled only after
+    // the owner's labels were fixed (U-36, 2026-12-25), and is scored against them with no request. Both files are
+    // fixed (the labels are the owner's, and what was written was written), so the score is pinned: it falls short
+    // of three of §21.2's four targets, and Phase 2's done-when is not met by what was written.
+    @Test
+    fun whatTheWriterClassedTheHundredAsFallsShortOfThreeTargets() {
+        val set = StorySet.bundled(StorySet.STORY_V1)!!
+        val written = StoryWritten.bundled(StorySet.STORY_V1)!!
+        assertEquals(listOf("story-v1", 100), listOf(written.set, written.answers.size))
+        assertEquals(set.cases.map { it.id }.toSet(), written.answers.keys)
+        val all = StoryScore.of(set.reference, written.answers.mapValues { it.value.label })
+        assertEquals(listOf(100, 45, 78, 59, 99), listOf(all.cases, all.role, all.system, all.magnitudeExact, all.magnitudeWithinOne))
+        assertEquals(false, all.meetsTargets)
+        migratedStore().use { store ->
+            assertEquals(
+                listOf(
+                    "golden story-v1 (owner-reviewed reference), as written by nvidia/nemotron-3.5-super-vl:free, 52 stories: plot role 0.33 (target 0.75), " +
+                        "world system 0.73 (target 0.85), magnitude 0.58 exact (target 0.70) and 0.98 within one class (target 0.95): BELOW target (§21.2).",
+                    "golden story-v1 (owner-reviewed reference), as written by nvidia/nemotron-3-ultra-550b-a55b:free, 48 stories: plot role 0.58 (target 0.75), " +
+                        "world system 0.83 (target 0.85), magnitude 0.60 exact (target 0.70) and 1.00 within one class (target 0.95): BELOW target (§21.2).",
+                    "golden story-v1 (owner-reviewed reference), as written by all 2 models, 100 stories: plot role 0.45 (target 0.75), " +
+                        "world system 0.78 (target 0.85), magnitude 0.59 exact (target 0.70) and 0.99 within one class (target 0.95): BELOW target (§21.2).",
+                ),
+                GoldenStoryJob.lines(store, profile("""{"run":true}"""), set, written),
+            )
+        }
     }
 
     // ── The file and the score ────────────────────────────────────────────────────────────────────────────────

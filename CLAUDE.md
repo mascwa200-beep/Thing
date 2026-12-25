@@ -464,8 +464,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       settles 26–36 pairs a run where v1 settled 40: tell the owner both when a prompt's move is asked.
       ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
-      apart. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`; its
-      record's `minutes` says what a run gave it) and gives the writer at most eight clusters a run (U-19,
+      apart. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`) and gives the writer at most eight clusters a run (U-19,
       `stories_per_run`)**, both read strictly.
       ⚠️ A story from one country's
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
@@ -480,9 +479,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       kept on `claude/world-state-wip`, pushed with `[skip ci]`.
     - Still the owner's to settle: "certain" as "some"; how
       many pairs the merge judge is asked a run; a golden set for the attach judge; new stories before re-writes; a source's hedge kept.
-    - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change
-      a row in the tests' index (`RequirementsTest`), then run `tools/worldstate/render_audit.py`.
+    - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Rows:
+      the tests' index (`RequirementsTest`), then `render_audit.py`.
       **U-26:** its order. `story-v1`'s labels are the owner's (U-33–36): a role is judged by the world (U-33).
+      As written .45/.78/.59/.99 (targets .75/.85/.70/.95): done-when not met.
       **U-28:** band 3–15%; no held drafts.
       Spot-check: `story_spot_check.py --set`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 

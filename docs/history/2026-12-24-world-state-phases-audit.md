@@ -460,3 +460,28 @@ cyberattack on Libya's sites, WORLD DETAIL for the two figures, and "They stand"
   turning points; 58 waves, 38 ripples, 4 tectonic.
 - **How a label can change now:** on the owner's word only. `GoldenStoryTest` holds a digest of all hundred, so
   a changed role or level fails the build.
+
+## The first score (25 Dec, 21:20 UTC)
+
+What production's writer classed the hundred stories as, when it wrote them, against the owner's labels.
+
+| | Target | All 100 | Super VL (52) | Ultra (48) | A rule with one answer |
+|---|---|---|---|---|---|
+| Plot role | 0.75 | **0.45** | 0.33 | 0.58 | 0.68 (always ESCALATION) |
+| World system | 0.85 | **0.78** | 0.73 | 0.83 | 0.30 (always CONFLICT_SECURITY) |
+| Class of magnitude, exact | 0.70 | **0.59** | 0.58 | 0.60 | 0.58 (always WAVE) |
+| Class, within one | 0.95 | 0.99 | 0.98 | 1.00 | |
+
+- **Three of four targets are missed.** Phase 2's done-when is not met by what was written.
+- **The role** is mostly the ruling: 40 of the 55 misses are a story the owner's reading calls an ESCALATION and
+  the writer called an inciting incident or a world detail. The writer reads "no existing storyline" as the
+  app's own list, which is what its prompt's words say and what the engineer's sentence told the first two
+  labelers. It has never been told the ruling.
+- **The class** is no better than calling everything a WAVE. The writer sits a class above the labels on 38 of
+  the 41 misses. Its levels run high on depth most of all.
+- **The system** is the one real skill of the three, and still five points short. A third of its misses are
+  sanctions filed under government where the labels file them under the conflict they belong to.
+- **The model that writes now does worse than the one withdrawn**, on the role by 25 points. They did not
+  write the same stories, so part of that is the stories.
+- **What it does not show yet:** the fourth story prompt, which production writes with. Staging asks each case
+  again under it, five a run.
