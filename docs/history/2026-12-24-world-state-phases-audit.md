@@ -379,3 +379,27 @@ rather than an act" (NATO saying it would strengthen its defences), once the rep
     version, so it is put to the owner.
 - **With this the audit's row ETH-09 is done**, and nothing of Phases 0 to 2 is open but the labels of the three
   story sets. The two labelers, approved by U-26 to run last, run now.
+
+## The two blind labelers (25 Dec, 16:48 UTC)
+
+With ETH-09 done nothing of Phases 0 to 2 was open but the labels, so the workflow the owner approved as U-26
+ran: two labelers, four batches of 25 stories each, eight agent runs, five and a half minutes, about 1.36 million
+tokens. That is more than the earlier labelers' runs cost; most of it is each run reading a batch of 140 KB in
+several parts.
+
+- **What a labeler was given.** The committed brief and one batch, by path, with the instruction to open nothing
+  else. The folder held those five files only, and the batches were the committed tool's, byte for byte.
+- **That they kept to it** is read from each run's own record, not from its word: every run made only reads, of
+  the brief and its own batch, and the line numbers it was served cover both files to the last line.
+- **How far the two agree:** role 92 of 100, system 97, class of magnitude 91 (never more than one class apart),
+  all three 84. Sixteen stories carry a split: eight on the role, three on the system, nine on the class.
+- **The sentence that decided half the roles.** The brief adds to §10.1's test a sentence of the engineer's: an
+  existing storyline is judged against the app's list of that moment "and against nothing else". The labelers
+  followed it and said where it went against the story: "In substance an ESCALATION of a war running since
+  February, but none of the storylines listed for it is the Iran-US confrontation and the brief says to judge
+  against those alone." 22 stories that both called an inciting incident carry such a note from at least one of
+  them. The app has read the news since 13 Dec; the outbreak, the blockade and the war are older than that.
+  - The lesson for a brief: a sentence that narrows one of the owner's tests is a ruling, and a ruling is the
+    owner's. It should have been put to the owner before the labelers ran, not found in their notes after.
+- **What is not done yet.** The owner's reading of that test; the owner's settling of the splits; then the labels
+  go into the set, and only then is anything scored or asked.
