@@ -387,6 +387,25 @@ class SourceRules(
         return "TIER_3"
     }
 
+    /**
+     * The Tier 1 and Tier 2 entries that are an outlet's own address, the longest first. A suffix entry (`.gov`)
+     * and a primary source's entry name a family of institutions, not one outlet.
+     */
+    private val outlets: List<String> = tiers.filterKeys { it == "TIER_1" || it == "TIER_2" }.values.flatten()
+        .map { it.lowercase(Locale.ROOT).trim() }.filter { !it.startsWith(".") }.sortedByDescending { it.length }
+
+    /**
+     * The outlet a host belongs to, which is how an article is stored and its source counted (§9.3 step 5). A
+     * sub-site of a Tier 1 or Tier 2 outlet is that outlet: `es.euronews.com` is Euronews in Spanish, and an
+     * outlet's report in another language is no second source beside its own (U-30: such reports corroborate).
+     * Every other host is its own outlet. A primary source's hosts stay apart: the European Central Bank and the
+     * Commission both stand under `europa.eu`, and they are two sources.
+     */
+    fun outlet(host: String): String {
+        val h = host.lowercase(Locale.ROOT)
+        return outlets.firstOrNull { h.endsWith(".$it") } ?: h
+    }
+
     /** Whether a path segment of [url] names an opinion section. */
     fun isOpinion(url: String): Boolean {
         val path = runCatching { URI(url).rawPath }.getOrNull().orEmpty().lowercase(Locale.ROOT)

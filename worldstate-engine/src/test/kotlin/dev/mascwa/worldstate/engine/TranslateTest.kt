@@ -283,6 +283,47 @@ class TranslateTest : StoryFixtures() {
         assertEquals("""[{"id":1,"language":"deu","outlet":"spiegel.de","text":"$ceasefire"},{"id":2,"language":"ukr","outlet":"dw.com","text":"$wage"}]""", input["HEADLINES"].toString())
     }
 
+    // A number the translator copied in the marks of the headline's language is written as English writes it. The
+    // first seen was "41.000 homes without power" from a Greek headline (staging, 2026-12-25).
+    @Test
+    fun aNumberCopiedInTheOriginalsMarksIsWrittenAsEnglishWritesIt() {
+        fun english(original: String, language: String, made: String): String = Translate.read(
+            Json.parseToJsonElement("""{"translations":[{"id":1,"english":${JsonPrimitive(made)}}]}""").jsonObject,
+            listOf(Translate.Headline(1, language, "outlet.example", original)),
+        ).value!!.getValue(1)
+        assertEquals(
+            "Rio de Janeiro on maximum heatwave alert, 41,000 homes without power",
+            english("Ρίο ντε Ζανέιρο σε μέγιστο συναγερμό καύσωνα, 41.000 σπίτια χωρίς ρεύμα", "ell", "Rio de Janeiro on maximum heatwave alert, 41.000 homes without power"),
+        )
+        assertEquals(
+            "Inflation at 3.8 percent, 1,234,567.89 euros lost",
+            english("Inflation bei 3,8 Prozent, 1.234.567,89 Euro verloren", "deu", "Inflation at 3,8 percent, 1.234.567,89 euros lost"),
+        )
+        // What the translator already put into English is left as it is.
+        assertEquals("Inflation at 3.8 percent, 41,000 homes", english("Inflation bei 3,8 Prozent, 41.000 Häuser", "deu", "Inflation at 3.8 percent, 41,000 homes"))
+        // So are a number that is not the original's, three places after a comma, a decimal point and a date.
+        val untouched = "Version 2.5 on 24.12.2026 costs 1,500 pesos and 7.000 more"
+        assertEquals(untouched, english("La versión 2.5 del 24.12.2026 cuesta 1,500 pesos", "spa", untouched))
+        // And every number of a language that writes numbers as English does.
+        val arabic = "Poverty rose to 36.6% among 41.000 families"
+        assertEquals(arabic, english("ارتفاع الفقر إلى 36.6% بين 41.000 أسرة", "ara", arabic))
+    }
+
+    // An outlet's edition in another language is that outlet. It is stored under the outlet's own address, so its
+    // report is no second source beside the outlet's English one (§9.3 step 5), and its tier is the outlet's.
+    @Test
+    fun anEditionInAnotherLanguageIsStoredAsItsOutlet() {
+        migratedStore().use { store ->
+            val zip = gkgZip(line("https://hu.euronews.com/2026/12/24/a", "Tűzszünetről állapodtak meg Gázában", "hun", "CEASEFIRE,45"))
+            val r = ingest(store, feed(zip, """{"translations":[{"id":1,"english":"Ceasefire agreed in Gaza"}]}"""))
+            assertEquals("${r.counts} ${r.error}", 1L, r.counts["stored"])
+            assertEquals(
+                listOf(listOf("euronews.com", "TIER_2", "https://hu.euronews.com/2026/12/24/a", "hun")),
+                store.query("SELECT outlet_domain, tier, url, language FROM source_article") { row -> (1..4).map { row.getString(it) } },
+            )
+        }
+    }
+
     // The translation prompt as shipped (LLM-10): a change to its text is a new version.
     @Test
     fun theTranslationPromptKeepsItsText() {

@@ -277,4 +277,17 @@ class NormalizeTest {
         assertTrue(refused("Cuba = Cuba"))
         assertTrue(refused("cuba = Cuba,, Cuban"))
     }
+
+    // §9.3 step 5 counts outlets. A sub-site of a Tier 1 or Tier 2 outlet is that outlet, which is how its edition
+    // in another language is stored. A primary source's hosts stay apart, and so does every host without a tier.
+    @Test
+    fun aSubSiteOfATieredOutletIsThatOutlet() {
+        val rules = SourceRules.from(ConfigLoader.load("production"))
+        assertEquals(
+            listOf("euronews.com", "euronews.com", "euronews.com", "dw.com", "bbc.co.uk", "ec.europa.eu", "ecb.europa.eu", "1061fmtalk.iheart.com", "whitehouse.gov"),
+            listOf("es.euronews.com", "ARABIC.Euronews.com", "euronews.com", "dw.com", "bbc.co.uk", "ec.europa.eu", "ecb.europa.eu", "1061fmtalk.iheart.com", "whitehouse.gov").map(rules::outlet),
+        )
+        // The outlet keeps the tier its sub-site had.
+        assertEquals(listOf("TIER_2", "TIER_2"), listOf("es.euronews.com", rules.outlet("es.euronews.com")).map(rules::tier))
+    }
 }

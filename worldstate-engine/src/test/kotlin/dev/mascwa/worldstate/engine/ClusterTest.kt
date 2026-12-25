@@ -112,6 +112,10 @@ class ClusterTest {
         assertFalse(Clusterer.independent(item("d", domain = "bbc.co.uk"), JoinRule.SIMILAR, members))
         assertFalse(Clusterer.independent(item("e", domain = "local.com", wire = "AP"), JoinRule.SIMILAR, members))
         assertFalse(Clusterer.independent(item("f", domain = "other.com"), JoinRule.COPY, members))
+        // The BBC's two addresses are one outlet, whichever of them the cluster holds first.
+        assertFalse(Clusterer.independent(item("g", domain = "bbc.com"), JoinRule.SIMILAR, members))
+        assertFalse(Clusterer.independent(item("h", domain = "bbc.co.uk"), JoinRule.SIMILAR, listOf(item("i", domain = "bbc.com"))))
+        assertTrue(Clusterer.independent(item("j", domain = "cbc.ca"), JoinRule.SIMILAR, listOf(item("i", domain = "bbc.com"))))
     }
 
     @Test

@@ -290,6 +290,29 @@ object Voice {
     /** "3,8": a decimal comma. */
     private val DECIMAL = Regex("(?<![\\p{L}\\d.,])(\\d+),(\\d+)(?!\\d)")
 
+    /** "41.000" or "1.234.567,89", as a language with a decimal comma writes thousands. */
+    private val FOREIGN_GROUPED = Regex("(?<![\\p{L}\\d.,])\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?(?![\\d.,]*\\d)")
+
+    /** "3,8" or "36,65": a decimal comma with one or two places. Three places may be thousands, as Mexico writes them, and are left alone. */
+    private val FOREIGN_DECIMAL = Regex("(?<![\\p{L}\\d.,])\\d+,\\d{1,2}(?![\\d.,]*\\d)")
+
+    /**
+     * An English headline made from [original] in [language], with the numbers that the translator copied in the
+     * original's marks written as English writes them: "41.000 homes" from a Greek headline is 41,000 homes, and
+     * "3,8 percent" from a German one is 3.8 percent. Only a number that stands in the original letter for letter
+     * is touched, and only where the language writes a decimal comma. Any other was already put into English.
+     */
+    fun numbersInEnglish(english: String, original: String, language: String): String {
+        if (language !in DECIMAL_COMMA) return english
+        val source = westernDigits(original)
+        fun copied(m: MatchResult) = source.contains(m.value)
+        val grouped = FOREIGN_GROUPED.replace(english) { m ->
+            if (!copied(m)) m.value
+            else m.value.substringBefore(',').replace('.', ',') + m.value.substringAfter(',', "").let { if (it.isEmpty()) "" else ".$it" }
+        }
+        return FOREIGN_DECIMAL.replace(grouped) { m -> if (!copied(m)) m.value else m.value.replace(',', '.') }
+    }
+
     /**
      * [text] with every digit written as English writes it: "۱۵۰", "١٥٠" and "１５０" are 150. The Arabic decimal
      * mark becomes a full stop and the Arabic thousands mark goes. Nothing else changes.

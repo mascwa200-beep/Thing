@@ -55,7 +55,8 @@ class ArticleWriter(
 
     fun write(c: Candidate): Outcome {
         val canonical = CanonicalUrl.of(c.url, trackingParams) ?: return Outcome.REJECTED
-        val domain = CanonicalUrl.domain(canonical)
+        // The outlet, not the host: an outlet's edition in another language is stored as the outlet ([SourceRules.outlet]).
+        val domain = rules.outlet(CanonicalUrl.domain(canonical))
         val title = headline(c.title, domain)?.take(TITLE_CHARS) ?: return Outcome.REJECTED
         val lead = clean(c.lead)?.let { excerpt(it) }
         val id = idFor(canonical)

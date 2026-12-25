@@ -87,7 +87,10 @@ object Translate {
             } else {
                 // A number the model left in the digits of the headline's own script is the number it is: an English
                 // headline came back as "more than ۱۵۰ defense centers" (staging, 2026-12-24).
-                out[id] = Voice.westernDigits(english!!)
+                // And a number copied in the marks of the headline's language is written as English writes it
+                // ("41.000 homes" from a Greek headline, staging, 2026-12-25).
+                val from = asked.first { it.id == id }
+                out[id] = Voice.numbersInEnglish(Voice.westernDigits(english!!), from.text, from.language)
             }
         }
         val missing = (ids - out.keys - faulty).sorted()
