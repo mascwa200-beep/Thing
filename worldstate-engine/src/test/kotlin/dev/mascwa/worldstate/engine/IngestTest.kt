@@ -170,6 +170,22 @@ class IngestTest {
         assertTrue(HeadlineMatcher(mapOf("X" to listOf("...", ""))).isEmpty)
     }
 
+    // 2026-12-25: a truce is found as a ceasefire is. The headlines are real ones of 23 to 25 Dec that no phrase found:
+    // six quarter hours of GDELT's files held 24 of them beside the 149 matched, and production had five small
+    // outlets' reports of the trade truce's extension where the agencies' own headlines had been passed over.
+    @Test
+    fun theKeywordGroupsFindATruceAsTheyFindACeasefire() {
+        for (profile in listOf("staging", "production")) {
+            val m = HeadlineMatcher(ConfigLoader.load(profile).listsByKey("pipeline", "queries"))
+            assertTrue(profile, m.matches("US and China agree to extend their trade truce for 6 months until July"))
+            assertTrue(profile, m.matches("Ukraine, Russia say Christmas truce largely holding despite violations reported by both sides"))
+            assertTrue(profile, m.matches("Russia and Ukraine agree two truces for the holidays"))
+            assertTrue(profile, m.matches("Russia Rejects Ukraine's Call to Extend Christmas Ceasefire"))
+            assertFalse(profile, m.matches("Bruce Springsteen plays a surprise set in Dublin"))
+            assertFalse(profile, m.matches("Inside Hagley Christmas Trees as new owners take over after 20 years"))
+        }
+    }
+
     // The file list names the newest English GKG file, never the translated one beside it.
     @Test
     fun theFileListNamesTheNewestEnglishFile() {
