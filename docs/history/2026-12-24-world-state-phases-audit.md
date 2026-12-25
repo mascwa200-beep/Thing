@@ -246,3 +246,98 @@ day: 39 requests, 17 stories, none refused or held over the question on media.
   that verified it passes like any other, and nothing records that it said so. So "the writer has never said
   yes" could not be claimed, only that no story was held and no draft refused. If the hold's rate is ever to be
   measured, the answer has to be kept.
+
+## The two story sets that need no labels: voice and grounding (25 Dec)
+
+§21.2 lists five sets of a hundred stories. Three need labels (plot role, world system, magnitude: DEV-39). Two
+need none, and Phase 2's done-when asks for the second in words of its own: "a spot-check of 100 published
+stories finds no ungrounded numbers".
+
+| Set | §21.2's metric | Target | Measured on the hundred |
+|---|---|---|---|
+| Voice | Length and forbidden-word passes after retries | 100% | 100 of 100 |
+| Grounding | Ungrounded numbers or entities after retries | 0 | none found; 11 stories could not be checked in full from here |
+
+- **What was read.** The hundred stories of `golden/story-v1.json` as they stood in production's state of
+  15:23 UTC on 25 Dec. 98 were written from the text of pages and 2 from headlines alone; 67 are marked
+  Unconfirmed.
+- **Every draft already meets these checks** before it is published, against what its writer was shown. A draft
+  that fails is tried once more and then held. So by the engine's own count nothing ungrounded and nothing out of
+  voice is ever published, by construction. A measurement on the stories that stand adds two things: today's
+  limits and rules on stories written under earlier ones, and a reading that is not the engine's.
+
+### Voice
+`StorySetVoice` (in the engine's test sources, so every build compiles it against the engine's own functions)
+reads each story's headline, deck, summary, cover line, script, crawl and world line by today's limits (a headline
+of 90 characters, a deck of 30 words, a summary of 120 to 220, a cover line of 6, a script of 2 to 4 sentences
+and 70 words, a crawl of 90 characters that begins with its role) and by `Voice.words`.
+- **100 of 100 pass both.**
+- Seen to fail: with "This will certainly be a crisis!" planted in one summary and an over-long crawl without its
+  role in another, it named all five faults.
+
+### Grounding, by a reading apart from the engine's
+`tools/worldstate/story_spot_check.py`, now with `--set` to read the set's stories out of a whole state file.
+- **The pages.** 278 pages behind the hundred have a fetch on record that robots.txt did not close; 245 of them
+  gave the writer text. Each was fetched once, as a reader would. 252 answered. 26 did not: 403 from eleven, 406
+  from four, 503 from two, 502 from two, 410, 404, and five connections that failed. The nine that had failed
+  without refusing were tried once more, and the five failed connections once over HTTP/1.1; none answered. A
+  page that refuses is left alone. Of the 245 pages the writer read, 224 could be read here.
+- **The numbers.** 916 in the hundred stories. 878 are in a page or a headline. 3 are only in a page's own
+  data. 35, in ten stories, could not be checked because a page of that story did not answer. **None is missing
+  where every page could be read.**
+- **The three in a page's own data.** Two are figures a script spells out ("thirty-five percent", "seven hundred
+  ninety-nine dollars"), and the engine's reading finds them in the article as 35 and 799. The third ("one in
+  ten") is in a story whose Guardian page refused.
+- **Found on the way, and mended in the tool.** One story was written from two headlines alone, because both
+  pages are closed to robots, and its summary says when each report ran. The writer is shown each source's date
+  of publication beside its headline, and the tool did not look there: it called those two days and the year not
+  found. It now looks for a date or a year, and for nothing else, in the sources' own dates. A day of the month
+  and a figure of the same value are counted apart, so the one cannot stand in for the other.
+- Seen to fail: a planted "987,654 pounds" was reported, and so were a planted "March 3, 2019" and "21 towns"
+  in the story whose sources ran on the 21st.
+- Also mended: a page fetched again for a re-write was counted as two pages in the summary line.
+
+### Grounding, by the engine's reading
+`StorySetGrounding` (test sources): every number in every field and every name in the summary, by
+`Voice.ungroundedNumbers` and `Voice.ungroundedEntities`, against the pages as they stand today. First against
+what the engine takes for the article, then against the whole visible page, which tells a change in the page's
+layout from a number that no page holds. It reads the key figures too and counts every mention: 1,364 numbers.
+- 89 stories have nothing missed in today's article text, and 90 nothing missed in the whole pages (in one, the
+  newspaper a report cites is named outside the article's own block).
+- **No story has a miss where every page could be read.** Ten have one where a page could not be read here.
+- Seen to fail: the planted "987,654 pounds, said Zebulon Quixley" came back as a number and a name that no page
+  holds.
+
+### What could not be checked from here: eleven stories
+The ten of each reading are not quite the same ten: the tool counts a date that the engine does not, and the
+engine reads names that the tool does not. Together they are eleven. In each, a page the writer read refuses an
+automated reader or gave no answer from this machine, so what the story takes from that page could not be
+looked up. Nothing suggests a fault in any of them; they are simply unread. Anyone with a browser can open the
+page and look.
+
+| Case | Story | Not checked | The page |
+|---|---|---|---|
+| s062 | Australian cyberattacks hit 60+ organizations, expose millions' data (12-17) | 14 million, 335000, 70000, five million; names: australian, english, woolworths, bunnings, monash, ivf, wesfarmers, medicare, queensland, tafe, nsw, anthony, albanese | [en.shafaqna.com](https://en.shafaqna.com/500446/australia-cyberattacks-data-breaches/) gave no answer |
+| s006 | British Sign Language adds 100 AI terms including 'deepfake' and 'AI slop' (12-17) | 7000, 2007 | [theguardian.com](https://www.theguardian.com/society/2026/dec/16/deepfake-ai-slop-new-terms-british-sign-language) refused (403); [en.shafaqna.com](https://en.shafaqna.com/500450/british-sign-language-ai-terms/) gave no answer |
+| s083 | Pakistan, ADB sign $750 million agreements for pensions and partnerships (12-18) | 3.7 per cent, 2027, 3.2 per cent, 7.1 per cent, 0.7, 8.3 per cent, 9.0 per cent | [arynews.tv](https://arynews.tv/adb-extends-750-million-support-to-pakistan-for-two-major-reform-programmes) refused (403) |
+| s080 | Cyberattack on Belgian tax authority steals data of 600,000 people (12-21) | 27000; names: belgium, belga, spf, apd, myminfin, france | [euronews.com](https://www.euronews.com/2026/12/21/belgian-tax-authority-hit-by-cyberattack-affecting-600000-people) refused (406) |
+| s045 | EU and UK suspend EV tariffs for two years (12-21) | 31, 1.8 billion; names: jonathan, reynolds, mike, hawes, chinese | [just-auto.com](https://www.just-auto.com/news/eu-and-uk-strike-deal-on-ev-tariffs-and-rules-of-origin/) refused (403); [theguardian.com](https://www.theguardian.com/business/2026/dec/21/eu-uk-suspend-tariffs-ev-exports-car-industry-brexit) refused (403) |
+| s025 | CDC releases plan to regain US measles elimination status lost in November (12-22) | 9210, ten | [theguardian.com](https://www.theguardian.com/us-news/2026/dec/22/measles-plan-outbreak-vaccine) refused (403) |
+| s047 | Trump signs new five-year farm bill into law (12-24) | 11 | [ocj.com](https://ocj.com/2026/12/new-farm-bill-and-year-round-e15-signed-into-law/) gave no answer |
+| s030 | Study finds more than 100,000 hallucinated citations in 2025 scientific papers (12-24) | 100000, 2025, 5.5 million, four; names: ssrn, pubmed, zhenyue, zhao, yihe, wang, paul, ginsparg, yian, cornell, california, los, angeles, berkeley | [nature.com](https://www.nature.com/articles/s41586-026-11457-9) answered 503, twice |
+| s044 | Study finds climate change shifts tropical cloud formation to night (12-24) | 15, 2000, 2024; names: jakob, deutloff, hamburg, germany | [nature.com](https://www.nature.com/articles/d41586-026-04180-y) answered 503, twice |
+| s031 | China's generative AI users reach 711 million, adoption at 50.6 percent (12-24) | 2025, 1245, 955, 200 million, 60000, 13000, 757, 49, 20000, 1000, 2028, 700 million; names: smes | [bignewsnetwork.com](http://www.bignewsnetwork.com/news/279522361/ai-adoption-tops-80-in-china-key-industries-generative-ai-reaches-over-50-of-population) refused (403) |
+| s027 | Guinea-Bissau transitional president pardons officers convicted of 2022 coup (12-24) | 11; names: afp, n'tam | [africanews.com](https://www.africanews.com/2026/12/24/guinea-bissaus-interim-leader-pardons-9-jailed-over-failed-2022-coup/) refused (406) |
+
+### Cost
+Production's own record of its model requests (`model_call`, 13 to 25 Dec): 4,025 requests, every one to a model
+whose id ends `:free`, and a cost of US$0 on every row. The busiest day had 497 requests (17 Dec), under the
+ceiling of that day and of this one.
+
+### To repeat it
+1. Download production's state and work on a copy.
+2. `python3 -I tools/worldstate/story_spot_check.py list <state.db> --set <story-v1.json>` prints the pages; fetch
+   each once into a directory outside the repository, and delete them afterwards.
+3. `python3 -I tools/worldstate/story_spot_check.py check <state.db> <pages> --set <story-v1.json>`.
+4. Compile the engine with its tests (CLAUDE.md, "Pure Kotlin locally") and run
+   `dev.mascwa.worldstate.engine.StorySetVoice <state.db>` and `…StorySetGrounding <state.db> <pages>`.

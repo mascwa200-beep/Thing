@@ -8,13 +8,18 @@ own reading (Voice.kt), so a fault in that reading does not hide here.
     story_spot_check.py list  <state.db>               prints "<name> <address>" for each page to fetch
     story_spot_check.py check <state.db> <pages dir>   reads <pages dir>/<name>.html and reports
 
+With --set <golden/story-v1.json> both read only the stories of that test set (§21.2's Grounding set is the
+same hundred stories as the plot-role set, DEV-39).
+
 Fetch each page once, as a reader would, and keep the pages out of the repository: full article text
 is never stored (F-02). A page the engine was told by robots.txt not to read is not listed, and a page
 that refuses the fetch is left alone: its numbers are reported as "not checkable here", never as found.
 
 What it reports for each number of a story (headline, deck, summary, cover line, script, crawl, world
 line, quote, key figures, affected groups):
-  found          in the visible text of a page, or in a source's headline
+  found          in the visible text of a page, or in a source's headline; a date or a year also in a source's own
+                 date of publication, which the writer is shown beside each headline (and nothing but a date or a
+                 year is looked for there: a day of the month proves no figure)
   embedded       only in a page's own data (a live blog keeps its text there); read these by hand
   NOT FOUND      in no page, and every page the writer read was read here: a number to look into
   not checkable  in no page read here, and a page the writer read could not be read here
@@ -167,23 +172,44 @@ def main(argv):
         return 2
     db = sqlite3.connect(argv[2])
     db.row_factory = sqlite3.Row
+    only = None
+    if '--set' in argv:
+        at = argv.index('--set')
+        only = {case['story_id'] for case in json.load(open(argv[at + 1], encoding='utf-8'))['cases']}
+        del argv[at:at + 2]
+        absent = only - {row['id'] for row in db.execute("select id from story")}
+        if absent:
+            print(f"{len(absent)} of the set's {len(only)} stories are not in this state file: {sorted(absent)[:5]}")
+            return 2
     if argv[1] == 'list':
-        for row in db.execute("""select distinct sa.id, sa.url from story_source ss
+        seen_pages = set()
+        for row in db.execute("""select distinct ss.story_id, sa.id, sa.url from story_source ss
                 join source_fetch sf on sf.article_id = ss.source_article_id
                 join source_article sa on sa.id = ss.source_article_id
                 where sf.outcome <> 'ROBOTS_DISALLOW' order by sa.id"""):
-            print(name_of(row['id']), row['url'])
+            if (only is None or row['story_id'] in only) and row['id'] not in seen_pages:
+                seen_pages.add(row['id'])
+                print(name_of(row['id']), row['url'])
         return 0
     pages = argv[3]
     context = '--context' in argv
     total = collections.Counter()
     report = []
     for story in db.execute("select * from story order by published_at, id"):
-        seen_text, data_text, read_by_writer, read_here, missing = [], [], 0, 0, []
-        for a in db.execute("""select sa.id, sa.title, sa.outlet_domain, sf.outcome from story_source ss
-                join source_article sa on sa.id = ss.source_article_id
-                left join source_fetch sf on sf.article_id = sa.id where ss.story_id = ?""", (story['id'],)):
+        if only is not None and story['id'] not in only:
+            continue
+        seen_text, data_text, read_by_writer, read_here, missing, dates = [], [], 0, 0, [], []
+        # A page fetched again for a re-write has two fetches on record, and is still one page: the fetch that
+        # gave the writer text is the one that counts.
+        for a in db.execute("""select sa.id, sa.title, sa.outlet_domain, coalesce(sa.published_at, sa.fetched_at) as at,
+                (select sf.outcome from source_fetch sf where sf.article_id = sa.id
+                 order by sf.outcome = 'TEXT' desc, sf.outcome <> 'ROBOTS_DISALLOW' desc limit 1) as outcome
+                from story_source ss join source_article sa on sa.id = ss.source_article_id
+                where ss.story_id = ?""", (story['id'],)):
             seen_text.append(a['title'] or '')
+            # Only a source that was put to the writer has a fetch on record, and its date went with it.
+            if a['outcome'] is not None:
+                dates.append((a['at'] or '')[:10])
             if a['outcome'] is None or a['outcome'] == 'ROBOTS_DISALLOW':
                 continue
             wrote_from = a['outcome'] == 'TEXT'
@@ -196,16 +222,21 @@ def main(argv):
                 read_here += wrote_from
             elif wrote_from:
                 missing.append(a['outlet_domain'])
-        hay, hay_data = norm(' \n '.join(seen_text)), norm(' \n '.join(data_text))
+        hay, hay_data, hay_dates = norm(' \n '.join(seen_text)), norm(' \n '.join(data_text)), ' '.join(dates)
         seen, lines = set(), []
         for field, text in story_texts(db, story):
             for token in tokens(text):
-                key = (token[0], token[1])
+                # A day of the month and a figure of the same value are two things to find: the one may stand in a
+                # source's date, the other only in what a page says.
+                key = (token[0], token[1], token[2] in ('date', 'year'))
                 if key in seen:
                     continue
                 seen.add(key)
                 total['numbers'] += 1
                 verdict = found(token, hay)
+                if verdict is not True and token[2] in ('date', 'year') and found(token, hay_dates) is True:
+                    verdict = True
+                    total["of them in a source's date"] += 1
                 label = None
                 if verdict is True:
                     total['found'] += 1
