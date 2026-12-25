@@ -228,3 +228,9 @@ path by which a cluster reaches the writer.
   be taken out of that path and the test still passed. Each case has a store of its own now.
 - **One direction holds one side.** A comparison of two addresses has two sides. A test with the story at
   `bbc.co.uk` and the newcomer at `bbc.com` holds one of them; it takes both orders to hold both.
+
+**The first run (12:26 UTC).** One request, and under two minutes. Seventeen headlines were put into English,
+all faithfully, and four were kept. One joined the English cluster of its event, stored under its outlet's own
+address; three stood alone and the gate turned them down. No story came from them. On staging in the same hour
+Euronews in Turkish joined a cluster that held Euronews in English and counted as no new source: the morning's
+rule, met by a real case within two hours of being written.
