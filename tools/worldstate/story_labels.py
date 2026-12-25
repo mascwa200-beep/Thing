@@ -2,12 +2,24 @@
 """The story test set's labels (§21.2, TST-02, DEV-39): what two blind labelers answered, side by side.
 
     story_labels.py compare <cases.json> <labels-A.json> <labels-B.json> [<written.json>]
+    story_labels.py settle  <cases.json> <labels-A.json> <labels-B.json> <labels-C.json> <out-labels.json> <out-table.md>
     story_labels.py apply   <cases.json> <labels.json> <out.json> [--reviewed]
 
 `compare` checks that each labeler answered every case once and in the terms of the brief, counts where the two
 agree, and lists every case where they split: those are the owner's to settle, since nobody labels a set alone.
 With the writer's answers it also lists the cases where both labelers agree with each other and not with the
 writer, which are the ones the score turns on.
+
+`settle` makes one draft label a case from three labelers, as the owner ruled on 25 Dec 2026 (U-33, U-34), and
+writes the table the owner checks. A and B read the first brief, whose sentence on storylines the owner overruled;
+C read the second, which carries the ruling.
+  - The system and the class of magnitude: what two of three say. The levels kept are those of the first labeler,
+    in the order A, B, C, whose class is the settled one; only the class is scored.
+  - The role: where all three agree, or where A and B split and C agrees with one, that stands. Where A and B
+    agree and C does not, C's role stands if A's or B's own note names it (as the close call, or as what the story
+    is in substance); otherwise the row is marked for the owner, with C's role shown as the one made under the
+    ruling. Three different roles are marked too.
+A marked row is not settled: the table lists it first.
 
 `apply` writes one label a case into the set and marks it labelled.
 """
@@ -84,6 +96,124 @@ def compare(argv):
         print(f'\nwhere the two agree, the writer differs on: role {counts["role"]}, system {counts["system"]}, class {counts["class"]}')
 
 
+def settle(argv):
+    import re
+    cases = json.load(open(argv[0]))['cases']
+    ids = [c['id'] for c in cases]
+    head = {c['id']: c['story']['headline'] for c in cases}
+    A, fa = load_labels(argv[1], ids)
+    B, fb = load_labels(argv[2], ids)
+    C, fc = load_labels(argv[3], ids)
+    for name, faults in (('A', fa), ('B', fb), ('C', fc)):
+        if faults:
+            sys.exit(f'labeler {name}: {len(faults)} faults: ' + '; '.join(faults[:12]))
+
+    def named(role, row):
+        return bool(re.search(r'\b' + role + r'\b', row.get('note') or ''))
+
+    out, rows, count = [], [], {'role': {}, 'system': {}, 'class': {}}
+
+    def tally(field, how):
+        count[field][how] = count[field].get(how, 0) + 1
+
+    for i in ids:
+        a, b, c = A[i], B[i], C[i]
+        marks = []
+        # the role
+        if a['role'] == b['role'] == c['role']:
+            role, how = c['role'], 'all three'
+        elif a['role'] != b['role'] and c['role'] in (a['role'], b['role']):
+            role, how = c['role'], 'two of three'
+        elif a['role'] == b['role'] and (named(c['role'], a) or named(c['role'], b)):
+            role, how = c['role'], 'under the ruling, and named in the first notes'
+        else:
+            role, how = c['role'], 'MARKED'
+            marks.append('role')
+        tally('role', how)
+        follows = c.get('follows') if role in ('FALLOUT', 'REVERSAL') else None
+        # the system
+        systems = [a['system'], b['system'], c['system']]
+        top = max(set(systems), key=systems.count)
+        if systems.count(top) >= 2:
+            system, show = top, ('all three' if systems.count(top) == 3 else 'two of three')
+        else:
+            system, show = c['system'], 'MARKED'
+            marks.append('system')
+        tally('system', show)
+        # the class of magnitude
+        classes = [cls(a), cls(b), cls(c)]
+        top = max(set(classes), key=classes.count)
+        if classes.count(top) >= 2:
+            klass, chow = top, ('all three' if classes.count(top) == 3 else 'two of three')
+        else:
+            klass, chow = 'WAVE', 'MARKED'
+            marks.append('class')
+        tally('class', chow)
+        levels = next((r for r in (a, b, c) if cls(r) == klass), c)
+        basis = f'role: {how}; system: {show}; class: {chow}'
+        out.append({'id': i, 'role': role, 'follows': follows, 'system': system, 'breadth': levels['breadth'],
+                    'depth': levels['depth'], 'durability': levels['durability'], 'note': basis})
+        rows.append((i, marks, how, show, chow, role, system, klass))
+    json.dump({'set': 'story-v1', 'labels': out}, open(argv[4], 'w'), indent=1, ensure_ascii=False)
+
+    def answers(i, field):
+        f = cls if field == 'class' else (lambda r: r[field])
+        return ' / '.join(f(r[i]) for r in (A, B, C))
+
+    def short(text, n=260):
+        text = ' '.join((text or '').split()).replace('|', '/')
+        return text if len(text) <= n else text[:n - 1] + '…'
+
+    lines = ['# The story test set: every settled label, for the owner to check', '',
+             'Made by `tools/worldstate/story_labels.py settle` from the three blind labelers. A and B read the first',
+             'brief; C read the second, which carries the ruling of 25 December (U-33). No answer of any model is',
+             'shown here. Each cell reads A / B / C.', '']
+    marked = [r for r in rows if r[1]]
+    ruled = [r for r in rows if not r[1] and r[2].startswith('under the ruling')]
+    split = [r for r in rows if not r[1] and not r[2].startswith('under the ruling') and 'two of three' in (r[2], r[3], r[4])]
+    whole = [r for r in rows if not r[1] and r not in ruled and r not in split]
+    lines += [f'- {len(marked)} stories are **marked**: something in them is not settled, and they come first.',
+              f'- {len(ruled)} stories have a role that changed **under the ruling**, with support in the first notes.',
+              f'- {len(split)} stories had a split that **two of three** settle.',
+              f'- {len(whole)} stories have all three labelers agreeing on role, system and class.', '']
+
+    def table(title, group, notes):
+        if not group:
+            return
+        lines.extend(['## ' + title, ''])
+        for i, marks, how, show, chow, role, system, klass in group:
+            lines.append(f'### {i} · {head[i]}')
+            lines.append('')
+            lines.append('| | A / B / C | Draft label | How |')
+            lines.append('|---|---|---|---|')
+            lines.append(f'| Role | {answers(i, "role")} | **{role}**' + (' (not settled)' if 'role' in marks else '') + f' | {how} |')
+            lines.append(f'| System | {answers(i, "system")} | **{system}**' + (' (not settled)' if 'system' in marks else '') + f' | {show} |')
+            lines.append(f'| Class | {answers(i, "class")} | **{klass}**' + (' (not settled)' if 'class' in marks else '') + f' | {chow} |')
+            lines.append('')
+            if notes:
+                for name, r in (('A', A[i]), ('B', B[i]), ('C', C[i])):
+                    lines.append(f'- {name}: {short(r["note"], 420)}')
+                lines.append('')
+
+    table('Marked for the owner', marked, True)
+    table('Changed under the ruling', ruled, True)
+    table('Settled by two of three', split, True)
+    if whole:
+        lines.extend(['## All three agree', '', '| Case | Story | Role | System | Class |', '|---|---|---|---|---|'])
+        for i, marks, how, show, chow, role, system, klass in whole:
+            lines.append(f'| {i} | {short(head[i], 90)} | {role} | {system} | {klass} |')
+        lines.append('')
+    open(argv[5], 'w').write('\n'.join(lines))
+    print(f'{len(ids)} stories: {len(marked)} marked for the owner, {len(ruled)} changed under the ruling with support, '
+          f'{len(split)} settled by two of three, {len(whole)} with all three agreeing')
+    for field in ('role', 'system', 'class'):
+        print(f'  {field}: ' + ', '.join(f'{k} {v}' for k, v in sorted(count[field].items())))
+    roles = {}
+    for r in out:
+        roles[r['role']] = roles.get(r['role'], 0) + 1
+    print('  draft roles: ' + ', '.join(f'{k} {v}' for k, v in sorted(roles.items(), key=lambda x: -x[1])))
+
+
 def apply(argv):
     reviewed = '--reviewed' in argv
     argv = [x for x in argv if x != '--reviewed']
@@ -103,4 +233,4 @@ def apply(argv):
 
 
 if __name__ == '__main__':
-    {'compare': compare, 'apply': apply}[sys.argv[1]](sys.argv[2:])
+    {'compare': compare, 'settle': settle, 'apply': apply}[sys.argv[1]](sys.argv[2:])
