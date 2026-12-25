@@ -478,12 +478,12 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, pushed with `[skip ci]` (without it a push there built both apps, 12-24).
     - Still the owner's to settle: "certain" as "some"; how
-      many pairs the merge judge is asked a run; a golden set for the attach judge; whether new stories go before re-writes.
+      many pairs the merge judge is asked a run; a golden set for the attach judge; new stories before re-writes; a source's hedge kept.
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Change
       a row in the tests' index (`RequirementsTest`), then run `tools/worldstate/render_audit.py`.
       **U-26: in its row's order (DECISIONS.md), step by step; the two approved labelers run last.**
       **U-28:** band 3–15%; no held drafts.
-      Spot-check: `tools/worldstate/story_spot_check.py`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
+      Spot-check: `story_spot_check.py --set`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
 ## Open items
 
@@ -524,7 +524,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/25** — World State U-25 to U-31: the audit of Phases 0 to 2 and its order, the urgent path
+- **2026-12-24/25** — World State U-25 to U-32: the audit of Phases 0 to 2 and its order, the urgent path
   (DEV-33), the media hold (DEV-34), the pass band, a held story's sources, other languages. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in

@@ -341,3 +341,41 @@ ceiling of that day and of this one.
 3. `python3 -I tools/worldstate/story_spot_check.py check <state.db> <pages> --set <story-v1.json>`.
 4. Compile the engine with its tests (CLAUDE.md, "Pure Kotlin locally") and run
    `dev.mascwa.worldstate.engine.StorySetVoice <state.db>` and `…StorySetGrounding <state.db> <pages>`.
+
+## Production's first story under the fourth story prompt (16:35 UTC, 25 Dec)
+
+Three runs after the move had asked the writer nothing: the gate passed no cluster on a quiet Christmas afternoon.
+The run of 16:19 UTC did. Its gate passed a cluster it had turned down at 13:51 as "an announced future response
+rather than an act" (NATO saying it would strengthen its defences), once the reports of the act itself had joined:
+**"Finland shoots down Russian cruise missile in its airspace"**.
+
+- **How it was written.** By the urgent path (DEV-33): a HIGH pass that looked TECTONIC with a Tier 1 report of the
+  act, so it went before everything else. The withdrawn model answered 404, the second model wrote it in one draft
+  of three minutes, and every check passed at once. Seven sources, six of them independent, among them Politico
+  (Tier 1) and the New York Post (Tier 2); three pages read. It is not marked Unconfirmed. The writer classed it
+  ESCALATION, CONFLICT_SECURITY, levels 2, 2, 2, which is a WAVE.
+- **The question on media.** The story rests on no image, audio or video, and nothing was held. A "no" leaves no
+  mark, as noted above, so all that can be said is that the request went out under `prompt.story.v4` and the draft
+  passed.
+- **Read by hand** against the two pages that answer (Politico refuses an automated reader):
+  - The quote, "Finland is not facing a military threat.", stands word for word in President Stubb's statement.
+  - The F-18s, the forest near Lake Pyhäjärvi, the summoned ambassador, Russia's "could have come from anywhere",
+    the 830-mile border and the missile's range of 4,000 kilometres are all there.
+  - Three things rest on Politico's page and could not be looked up: the border's 1,340 kilometres, the
+    investigation by the Border Guard and the Central Criminal Police, and the sentence that this is the first
+    known Russian cruise missile to cross into the Nordic or Baltic countries.
+- **One thing the story says more firmly than its source.** President Stubb's words are that the object "was
+  highly likely a Russian Kh-101 cruise missile", with the investigation still under way; both pages that answer
+  keep the hedge in their own words too ("most likely", "may have been"). The story's deck says
+  "Finland says it shot down a Russian Kh-101 cruise missile", its summary that officials "identified the object
+  as" one, and its headline states it flatly. Politico's own headline states it flatly too. Nothing in the story
+  is false to its sources, and Russia's answer is reported. But the hedge is gone, and the specification's first
+  rule for a doubtful case is "Honesty about uncertainty".
+  - No check of the engine looks for this, and none easily could. Chapter 14's house rules, which every prompt
+    carries, tell the writer to attribute figures and to give each version where sources disagree; they do not
+    say to keep a source's own hedge. §17.1's third rule ("Attribute every figure and every claim that is not an
+    observable fact") is wider than they are.
+  - What would mend it is a passage in the next story prompt, tried on staging first. That is a new prompt
+    version, so it is put to the owner.
+- **With this the audit's row ETH-09 is done**, and nothing of Phases 0 to 2 is open but the labels of the three
+  story sets. The two labelers, approved by U-26 to run last, run now.

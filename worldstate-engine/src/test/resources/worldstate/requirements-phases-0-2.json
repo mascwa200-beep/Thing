@@ -562,7 +562,7 @@
    "level": "MUST",
    "requirement": "Generated text follows the six rules in §17.1",
    "status": "DONE",
-   "note": "",
+   "note": "Rules 4 to 6 and the forbidden list are checked on every draft. Rules 1 to 3 are house rules in every prompt, in Chapter 14's own words, with no automated check; the owner's voice review (CPY-11) is Phase 11. Read on 25 Dec: one headline states flatly what its source's speaker called \"highly likely\", while its deck attributes it.",
    "tests": [
     "VoiceTest.theHouseVoiceRefusesJudgmentAndForecastWordsOutsideQuotes",
     "StoriesTest.lengthsAndTheCrawlLabelAreChecked"
@@ -792,8 +792,8 @@
    "phase": "2",
    "level": "MUST",
    "requirement": "Media of uncertain origin held unless verified by Tier 1 or primary source.",
-   "status": "PARTLY",
-   "note": "DEV-34, U-32: built, and in both profiles: the writer is asked by the fourth story prompt and the engine holds the story unless a Tier 1 or primary source's own words say it was verified (A5). Staging writes with it since 24 Dec and production since 25 Dec, on the owner's word (U-32, B9). Production's first runs under it are still to be read.",
+   "status": "DONE",
+   "note": "DEV-34, U-32: built, and in both profiles: the writer is asked by the fourth story prompt and the engine holds the story unless a Tier 1 or primary source's own words say it was verified (A5). Staging writes with it since 24 Dec and production since 25 Dec, on the owner's word (U-32, B9). Production's first story under it was written at 16:35 UTC on 25 Dec, in one draft and with no hold, and was read by hand against the pages that answer.",
    "tests": [
     "EndToEndTest.underProductionsProfileAStoryThatRestsOnUnverifiedMediaIsHeld",
     "StoryMediaTest.onlyAStrongSourcesOwnWordsOfVerificationReleaseTheStory",
@@ -1392,7 +1392,7 @@
   {
    "step": "2",
    "what": "Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources (A10), with one app build for A3 and A10; and, since U-28, sources in other languages (A11).",
-   "state": "A4, A3, A10 and A11 done; A11 (other languages) is in both profiles since 25 Dec (U-31), and production's first runs with it are read. A5 is in both profiles since 25 Dec (U-32); production has written no story under it yet, and its first is still to be read."
+   "state": "**Done 25 Dec.** A4, A3, A10, A11 and A5. Other languages (A11) are in both profiles since 25 Dec (U-31) and production's first runs with them are read. The fourth story prompt (A5) is in both profiles since 25 Dec (U-32), and production's first story under it is read."
   },
   {
    "step": "3",
@@ -1439,7 +1439,7 @@
    "key": "A5",
    "rows": "ETH-09",
    "what": "A story whose central evidence is an image, audio or video of uncertain origin is held unless a Tier 1 outlet or a primary source has verified it. It needs a new story prompt version, tried on staging first.",
-   "state": "**Built 24 Dec** (DEV-34), and in both profiles since 25 Dec (U-32): staging and production write with `prompt.story.v4`. Production's first runs under it are to be read."
+   "state": "**Built 24 Dec** (DEV-34), and in both profiles since 25 Dec (U-32): staging and production write with `prompt.story.v4`. **Done 25 Dec:** production's first story under it (16:35 UTC) took one draft, was held for nothing and is read."
   },
   {
    "key": "A6",
