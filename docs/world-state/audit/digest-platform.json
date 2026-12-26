@@ -1,0 +1,1223 @@
+{
+ "part": "Sources, safety, breakage, proof, configuration and the backend decision (Ch 12, 15, 18, 19, 21, 22, App A, B, E)",
+ "summary": "I read all the assigned ranges in full: Ch 12, 15, 18, 19, 21, 22 and Appendices A, B and E. I also read the Ch 13.2 enum DDL (B.1 points to it) and the Ch 20 phase map. The ranges define these IDs: ARC-01..20, SRC-01..12, ETH-01..24, EC-01..30 and TST-01..12. Appendix B.3 holds about 110 configuration defaults, and Ch 21.1 holds 15 unit tests whose expected values check out arithmetically. One example: pooling is done in log-odds, so \u03c3(0.5\u00b7logit 0.30 + 0.5\u00b7logit 0.50) = 0.396.\n\nThe repo audit found that the project's only backend platform is GitHub. There are five workflows. Each is triggered by a push. Only nutrition-build has a cron, and it runs monthly (\"17 5 4 * *\"). Each workflow has its own concurrency group. They publish rolling prereleases (latest, nutrition-latest, desktop-latest, plus a manual packs tag). No repository secrets are used beyond github.token. The phone reads releases by tag with the owner-entered repo-scoped token (UpdateRepository, PackRepository). It writes through the contents API (GitHubRepo.putFile, via DebugUploader, to debug-reports). The desktop already runs a headless `--collect` pass through a per-user Windows scheduled task called \"LCARS Long Watch\". It runs every 15 minutes, not hourly as the task assumed. A separate update task runs hourly. Both depend on the shared pure-JVM cores (:core:telemetry, :core:feeds). CI runs Python 3 for the food database and the sky catalogue. The knowledge-base pack pipeline runs by hand and is uploaded by hand.\n\nConflicts found: today's news code uses a NewsAPI.org free key in production (breaks SRC-03). It also uses Google News RSS, which the spec does not cover. The OpenRouter, FRED and NewsAPI keys live on the device (breaks G-01). The theme is dark-only, but \u00a721.4 asks for both themes. Ten other conflicts are listed under app_conflicts. GDELT is not used anywhere yet.\n\nBackend decision (O-01), ranked: C > B > E > A > D. I recommend one small always-on Linux VM. It would run a new Kotlin/JVM :server module that reuses the shared cores, with Postgres and pgvector, and an Anthropic key held as a server secret so it can use Message Batches and prompt caching. The desktop would serve as staging and fallback. A would cost several times the 540 Actions minutes measured per 30 days. It would also put the APK builds at risk and break ARC-15 and ARC-20. D breaks G-01 and ARC-01.",
+ "requirements": [
+  {
+   "id": "ARC-01",
+   "level": "MUST",
+   "gist": "A backend exists and holds every secret.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "ARC-02",
+   "level": "MUST",
+   "gist": "Backend provides Postgres+vectors, scheduler, durable retrying queue, secrets store, HTTPS API, always-on worker.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "ARC-03",
+   "level": "MUST",
+   "gist": "Backend option chosen after repository audit and approved by the owner (O-01).",
+   "layer": "ops",
+   "phase": 1
+  },
+  {
+   "id": "ARC-04",
+   "level": "MUST",
+   "gist": "Jobs run \u00a712.4 schedules, timeouts and retries, from configuration.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "ARC-05",
+   "level": "MUST",
+   "gist": "Jobs idempotent: re-runs never duplicate stories, evidence or snapshots.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "ARC-06",
+   "level": "MUST",
+   "gist": "API follows \u00a712.5, versioned under /v1.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "ARC-07",
+   "level": "MUST",
+   "gist": "Public read endpoints require no account.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "ARC-08",
+   "level": "MUST",
+   "gist": "Owner endpoints require owner authentication and are absent from the reader UI.",
+   "layer": "both",
+   "phase": 1
+  },
+  {
+   "id": "ARC-09",
+   "level": "MUST",
+   "gist": "Client performs \u00a712.6 duties: caches, on-device relevance, local notes, secure token, flag checks.",
+   "layer": "client",
+   "phase": 3
+  },
+  {
+   "id": "ARC-10",
+   "level": "MUST",
+   "gist": "Call notes and profile data never leave the device.",
+   "layer": "client",
+   "phase": 9
+  },
+  {
+   "id": "ARC-11",
+   "level": "MUST",
+   "gist": "Security measures and retention follow \u00a712.7.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "ARC-12",
+   "level": "MUST",
+   "gist": "Account tokens stored hashed; account deletion complete within 24 hours.",
+   "layer": "backend",
+   "phase": 9
+  },
+  {
+   "id": "ARC-13",
+   "level": "MUST",
+   "gist": "Every job run records counts, timings, failures and cost.",
+   "layer": "ops",
+   "phase": 1
+  },
+  {
+   "id": "ARC-14",
+   "level": "MUST",
+   "gist": "Alerts fire on the \u00a712.8 conditions.",
+   "layer": "ops",
+   "phase": 11
+  },
+  {
+   "id": "ARC-15",
+   "level": "MUST",
+   "gist": "Jetstream consumer runs as an always-on worker with automatic restart.",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "ARC-16",
+   "level": "SHOULD",
+   "gist": "Ticker and tree responses served from a job-refreshed cache.",
+   "layer": "backend",
+   "phase": 3
+  },
+  {
+   "id": "ARC-17",
+   "level": "MUST",
+   "gist": "All timestamps stored in UTC.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "ARC-18",
+   "level": "MUST",
+   "gist": "Database migrations are versioned and reversible.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "ARC-19",
+   "level": "SHOULD",
+   "gist": "Staging mirrors production with its own keys and budget limits.",
+   "layer": "ops",
+   "phase": 1
+  },
+  {
+   "id": "ARC-20",
+   "level": "MUST",
+   "gist": "Daily restorable database backups, restore tested once per phase.",
+   "layer": "ops",
+   "phase": 1
+  },
+  {
+   "id": "SRC-01",
+   "level": "MUST",
+   "gist": "GDELT DOC 2.0 is the default discovery source, queried politely.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "SRC-02",
+   "level": "MUST",
+   "gist": "Guardian text used only under the terms of the key held.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "SRC-03",
+   "level": "MUST",
+   "gist": "NewsAPI.org free plan never used outside development.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "SRC-04",
+   "level": "MUST",
+   "gist": "Bluesky Jetstream is default online-reaction source; X requires owner approval.",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "SRC-05",
+   "level": "MUST",
+   "gist": "Reddit is not a dependency.",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "SRC-06",
+   "level": "MUST",
+   "gist": "Congress.gov and Open States supply primary records for legislative nodes.",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "SRC-07",
+   "level": "MUST",
+   "gist": "SEC EDGAR requests stay under 10/second with identifying User-Agent.",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "SRC-08",
+   "level": "MUST",
+   "gist": "Hiring Lab data comes from Hiring Lab's GitHub, with citation.",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "SRC-09",
+   "level": "MUST",
+   "gist": "Wikimedia requests send a descriptive User-Agent.",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "SRC-10",
+   "level": "MUST",
+   "gist": "Anchors record platform, URL, criteria match, and liquidity or forecaster counts.",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "SRC-11",
+   "level": "MUST",
+   "gist": "Every source's terms re-verified at integration and recorded in DECISIONS.md.",
+   "layer": "ops",
+   "phase": 1
+  },
+  {
+   "id": "SRC-12",
+   "level": "MUST",
+   "gist": "The \u00a715.6 data plan is completed before any public release.",
+   "layer": "ops",
+   "phase": 11
+  },
+  {
+   "id": "ETH-01",
+   "level": "MUST",
+   "gist": "Sensitive stories follow every \u00a718.1 rule.",
+   "layer": "both",
+   "phase": 3
+  },
+  {
+   "id": "ETH-02",
+   "level": "MUST",
+   "gist": "No what-if is ever generated for a sensitive subject.",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "ETH-03",
+   "level": "MUST",
+   "gist": "No node concerns deaths, violence, casualties, individuals' health or minors.",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ETH-04",
+   "level": "MUST",
+   "gist": "No victim imagery anywhere.",
+   "layer": "both",
+   "phase": 4
+  },
+  {
+   "id": "ETH-05",
+   "level": "MUST",
+   "gist": "Futures and storylines never named for parties, politicians or ideologies.",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "ETH-06",
+   "level": "MUST",
+   "gist": "No calls on candidates' electoral outcomes unless owner changes O-13.",
+   "layer": "both",
+   "phase": 9
+  },
+  {
+   "id": "ETH-07",
+   "level": "MUST",
+   "gist": "Generated text characterizes no political side.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "ETH-08",
+   "level": "MUST",
+   "gist": "Source tiers never depend on outlet politics; owner reviews list for balance.",
+   "layer": "ops",
+   "phase": 1
+  },
+  {
+   "id": "ETH-09",
+   "level": "MUST",
+   "gist": "Media of uncertain origin held unless verified by Tier 1 or primary source.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "ETH-10",
+   "level": "MUST",
+   "gist": "Retractions displayed as prominently as the original story.",
+   "layer": "both",
+   "phase": 7
+  },
+  {
+   "id": "ETH-11",
+   "level": "MUST",
+   "gist": "No infinite scroll anywhere in the feature.",
+   "layer": "client",
+   "phase": 3
+  },
+  {
+   "id": "ETH-12",
+   "level": "MUST",
+   "gist": "No streaks, goals or loss framing.",
+   "layer": "client",
+   "phase": 9
+  },
+  {
+   "id": "ETH-13",
+   "level": "MUST",
+   "gist": "No advertising, tracking or analytics SDKs without explicit owner approval.",
+   "layer": "client",
+   "phase": 11
+  },
+  {
+   "id": "ETH-14",
+   "level": "MUST",
+   "gist": "Publisher images only under explicit license, with credit.",
+   "layer": "both",
+   "phase": 4
+  },
+  {
+   "id": "ETH-15",
+   "level": "MUST",
+   "gist": "At most one quote per story, under 15 words, attributed.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "ETH-16",
+   "level": "MUST",
+   "gist": "Article text is deleted within 72 hours.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "ETH-17",
+   "level": "MUST",
+   "gist": "Private individuals never get player pages; named only as reporting requires.",
+   "layer": "both",
+   "phase": 4
+  },
+  {
+   "id": "ETH-18",
+   "level": "MUST",
+   "gist": "Public figures described only through sourced facts.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "ETH-19",
+   "level": "MUST",
+   "gist": "What-ifs and epitaphs name no individuals.",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "ETH-20",
+   "level": "MUST",
+   "gist": "Unusual call activity is flagged to the owner.",
+   "layer": "backend",
+   "phase": 10
+  },
+  {
+   "id": "ETH-21",
+   "level": "MUST",
+   "gist": "No synthetic presenters, faces or voices imitating real people.",
+   "layer": "client",
+   "phase": 4
+  },
+  {
+   "id": "ETH-22",
+   "level": "MUST",
+   "gist": "Community figures shown only above thresholds.",
+   "layer": "both",
+   "phase": 10
+  },
+  {
+   "id": "ETH-23",
+   "level": "MUST",
+   "gist": "Sensitive stories never show points on the ticker.",
+   "layer": "both",
+   "phase": 3
+  },
+  {
+   "id": "ETH-24",
+   "level": "SHOULD",
+   "gist": "Before public release, an ethics review checks every Chapter 18 requirement.",
+   "layer": "ops",
+   "phase": 11
+  },
+  {
+   "id": "EC-01",
+   "level": "EDGE",
+   "gist": "Syndicated text in 30 outlets = one source; 'also carried by 29 outlets.'",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "EC-02",
+   "level": "EDGE",
+   "gist": "Conflicting figures: attribute both; higher-tier figure; may publish Unconfirmed.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "EC-03",
+   "level": "EDGE",
+   "gist": "Developing story attaches within 7 days; rewrite on material change; version increments; tags logged.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "EC-04",
+   "level": "EDGE",
+   "gist": "Source retraction: story RETRACTED if dependent; evidence withdrawn; odds recomputed within 1 hour.",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "EC-05",
+   "level": "EDGE",
+   "gist": "Source down: others continue; owner alerted after 6 hours; nothing shown to readers.",
+   "layer": "ops",
+   "phase": 1
+  },
+  {
+   "id": "EC-06",
+   "level": "EDGE",
+   "gist": "Claude API errors: retry with backoff; urgent stories wait; ticker serves cache.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "EC-07",
+   "level": "EDGE",
+   "gist": "Malformed model output: one retry with errors, then the task's fallback.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "EC-08",
+   "level": "EDGE",
+   "gist": "Summary number not in sources: retry, then HOLD for owner.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "EC-09",
+   "level": "EDGE",
+   "gist": "Paywalled text: use title and lead; flag limited text; no figures beyond lead.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "EC-10",
+   "level": "EDGE",
+   "gist": "TECTONIC at 03:00: urgent path synchronous; notifications respect quiet hours.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "EC-11",
+   "level": "EDGE",
+   "gist": "Deadline passes without clear evidence: AMBIGUOUS, 'under review', owner decides.",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "EC-12",
+   "level": "EDGE",
+   "gist": "Unanswered AMBIGUOUS: alert after 7 days; stays under review, out of readouts, unscored.",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "EC-13",
+   "level": "EDGE",
+   "gist": "Market delisted or rules change: anchor removed, pooling stops, snapshot reason ANCHOR.",
+   "layer": "backend",
+   "phase": 8
+  },
+  {
+   "id": "EC-14",
+   "level": "EDGE",
+   "gist": "Every path locks: future dies; graveyard entry; update card published.",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "EC-15",
+   "level": "EDGE",
+   "gist": "Dead future's conditions return: new future proposed, linked 'Returned as'; dead stays dead.",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "EC-16",
+   "level": "EDGE",
+   "gist": "Too many proposals: cap holds; proposals wait; balance rules apply.",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "EC-17",
+   "level": "EDGE",
+   "gist": "REQUIRES parent deadline later than child: activation blocked until fixed.",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "EC-18",
+   "level": "EDGE",
+   "gist": "EXCLUDES siblings above 0.98 combined: normalized proportionally; snapshot written.",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "EC-19",
+   "level": "EDGE",
+   "gist": "Called node later annulled: call not scored; reader sees 'withdrawn.'",
+   "layer": "both",
+   "phase": 9
+  },
+  {
+   "id": "EC-20",
+   "level": "EDGE",
+   "gist": "Account deleted: calls and stances removed within 24h, excluded from aggregates.",
+   "layer": "backend",
+   "phase": 9
+  },
+  {
+   "id": "EC-21",
+   "level": "EDGE",
+   "gist": "Below threshold: show only 'Not enough calls yet to compare.'",
+   "layer": "both",
+   "phase": 10
+  },
+  {
+   "id": "EC-22",
+   "level": "EDGE",
+   "gist": "New-account burst: accounts under 24h don't count; owner flagged on spikes.",
+   "layer": "backend",
+   "phase": 10
+  },
+  {
+   "id": "EC-23",
+   "level": "EDGE",
+   "gist": "Offline days: cached ticker/trees with 'as of'; calls queue, server-arrival time used.",
+   "layer": "client",
+   "phase": 3
+  },
+  {
+   "id": "EC-24",
+   "level": "EDGE",
+   "gist": "Time zone change: display follows device; storage stays UTC.",
+   "layer": "both",
+   "phase": 3
+  },
+  {
+   "id": "EC-25",
+   "level": "EDGE",
+   "gist": "First deployment: 12-month backfill tagged and reviewed; seed futures development-only.",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "EC-26",
+   "level": "EDGE",
+   "gist": "Daily budget stop reached: degrade in \u00a79.11 order; owner alerted.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "EC-27",
+   "level": "EDGE",
+   "gist": "Engine may propose but never reverses an owner override without owner approval.",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "EC-28",
+   "level": "EDGE",
+   "gist": "Config weight change: engine.version increments; history untouched; new snapshots carry version.",
+   "layer": "backend",
+   "phase": 6
+  },
+  {
+   "id": "EC-29",
+   "level": "EDGE",
+   "gist": "Non-English first report: use GDELT translation; English summary crediting original outlet.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "EC-30",
+   "level": "EDGE",
+   "gist": "Storyline quiet six months: marked QUIET; codex stays; fed futures may go DORMANT.",
+   "layer": "backend",
+   "phase": 7
+  },
+  {
+   "id": "TST-01",
+   "level": "MUST",
+   "gist": "Every \u00a721.1 unit test exists and passes.",
+   "layer": "both",
+   "phase": 6
+  },
+  {
+   "id": "TST-02",
+   "level": "MUST",
+   "gist": "Golden sets exist, owner-corrected, with \u00a721.2 targets.",
+   "layer": "ops",
+   "phase": 2
+  },
+  {
+   "id": "TST-03",
+   "level": "MUST",
+   "gist": "Golden sets re-run on every prompt or model change (LLM-10).",
+   "layer": "ops",
+   "phase": 2
+  },
+  {
+   "id": "TST-04",
+   "level": "MUST",
+   "gist": "Backtests before June 2026 labeled smoke tests.",
+   "layer": "ops",
+   "phase": 7
+  },
+  {
+   "id": "TST-05",
+   "level": "MUST",
+   "gist": "Interface tests per \u00a721.4.",
+   "layer": "client",
+   "phase": 3
+  },
+  {
+   "id": "TST-06",
+   "level": "MUST",
+   "gist": "End-to-end fixture tests per \u00a721.5.",
+   "layer": "backend",
+   "phase": 2
+  },
+  {
+   "id": "TST-07",
+   "level": "MUST",
+   "gist": "Job idempotency tests.",
+   "layer": "backend",
+   "phase": 1
+  },
+  {
+   "id": "TST-08",
+   "level": "SHOULD",
+   "gist": "Load targets per \u00a721.5: p95 under 300 ms at 50 rps staging.",
+   "layer": "ops",
+   "phase": 11
+  },
+  {
+   "id": "TST-09",
+   "level": "MUST",
+   "gist": "Cost regression check: fail build if cost per story rises over 25%.",
+   "layer": "ops",
+   "phase": 2
+  },
+  {
+   "id": "TST-10",
+   "level": "MUST",
+   "gist": "Tests reference the requirement IDs they cover.",
+   "layer": "both",
+   "phase": 1
+  },
+  {
+   "id": "TST-11",
+   "level": "MUST",
+   "gist": "Each phase's acceptance criteria verified by tests where automatable.",
+   "layer": "ops",
+   "phase": 1
+  },
+  {
+   "id": "TST-12",
+   "level": "MUST",
+   "gist": "Owner reviews live scorecard monthly once 30 nodes have resolved.",
+   "layer": "ops",
+   "phase": 9
+  }
+ ],
+ "key_rules": [
+  "config: engine.version = \"1.0.0\"",
+  "config: models.fast = claude-haiku-5-5",
+  "config: models.main = claude-sonnet-5-5",
+  "config: models.strongest = claude-opus-5-5",
+  "config: models.escalation = claude-fable-5-2",
+  "config: ticker.window_hours = 72",
+  "config: ticker.half_life_hours = 24",
+  "config: ticker.magnitude_weight = {RIPPLE: 1, WAVE: 2, TECTONIC: 4}",
+  "config: ticker.role_bonus = {TURNING_POINT: 0.6, INCITING_INCIDENT: 0.5, REVERSAL: 0.5, ESCALATION: 0.3, FALLOUT: 0.2, FORESHADOWING: 0.2, WORLD_DETAIL: 0.1}",
+  "config: ticker.attention_coeff = 0.2",
+  "config: ticker.relevance_coeff = 0.5",
+  "config: ticker.update_card_multiplier = 1.2",
+  "config: ticker.diversity.max_consecutive_system = 2",
+  "config: ticker.diversity.max_per_storyline_top10 = 2",
+  "config: ticker.refresh_seconds = 300",
+  "config: ticker.retag_dot_days = 7",
+  "config: pipeline.ingest_minutes = 15",
+  "config: pipeline.gdelt_min_seconds_between_requests = 5",
+  "config: pipeline.simhash_max_distance = 3",
+  "config: pipeline.cluster_similarity = 0.82",
+  "config: pipeline.cluster_tiebreak_low = 0.75",
+  "config: pipeline.cluster_window_hours = 72",
+  "config: pipeline.attach_window_days = 7",
+  "config: pipeline.max_articles_per_story = 3",
+  "config: pipeline.max_words_per_article = 6000",
+  "config: pipeline.source_text_ttl_hours = 72",
+  "config: pipeline.gate_pass_band = [0.05, 0.20]",
+  "config: pipeline.board_candidates = 20",
+  "config: pipeline.node_candidates = 12",
+  "config: pipeline.tracking_params = [\"utm_*\", \"fbclid\", \"gclid\", \"ref\", \"cmpid\"]",
+  "config: pipeline.queries = {TECH_AI: [\"...\"], LABOR_ECONOMY: [\"...\"]} (placeholders; per-world_system GDELT query lists to be authored)",
+  "config: pipeline.wire_patterns = [\"...\"] (placeholder)",
+  "config: limits.headline_chars = 90",
+  "config: limits.deck_words = 30",
+  "config: limits.summary_words = [120, 220]",
+  "config: limits.cover_line_words = 6",
+  "config: limits.script_words = 70",
+  "config: limits.script_sentences = [2, 4]",
+  "config: limits.crawl_chars = 90",
+  "config: limits.key_figures = [2, 4]",
+  "config: limits.quote_words_max = 14",
+  "config: limits.node_statement_chars = 120",
+  "config: limits.node_label_chars = 48",
+  "config: limits.whatif_words = [90, 150]",
+  "config: limits.instead_words = 20",
+  "config: engine.lr_values = [0.2, 0.33, 0.5, 0.67, 1, 1.5, 2, 3, 5]",
+  "config: engine.weights = {PRIMARY_RECORD: 1.0, NEWS_TIER1: 1.0, NEWS_TIER2: 0.6, NEWS_TIER3: 0.2, HARD_DATA: 0.8, ONLINE_REACTION: 0.25, ATTENTION: 0.0}",
+  "config: engine.caps = {PRIMARY_RECORD: 1.0, NEWS_TIER1: 0.7, NEWS_TIER2: 0.5, NEWS_TIER3: 0.2, HARD_DATA: 0.6, ONLINE_REACTION: 0.2}",
+  "config: engine.daily_cap_logit = 1.2",
+  "config: engine.prior_clamp = [0.03, 0.97]",
+  "config: engine.default_priors = {LEGISLATIVE: 0.15, ADOPTION: 0.25, INSTITUTIONAL: 0.30, SCIENTIFIC: 0.20, OTHER: 0.25}",
+  "config: engine.pooling_alpha = {EXACT: 0.5, CLOSE: 0.7}",
+  "config: engine.exclusive_sum_max = 0.98",
+  "config: engine.mc_samples = 20000",
+  "config: engine.min_display_move_pts = 1",
+  "config: engine.calibration_min_resolved = 200",
+  "config: engine.calibration_refit_days = 30",
+  "config: fog.max_months = 36",
+  "config: fog.max_pending_ancestors = 2",
+  "config: reaction.weight = 0.25",
+  "config: reaction.cap = 0.2",
+  "config: reaction.stance_sample_per_day = 200",
+  "config: reaction.flag_near_dup_rate = 0.30",
+  "config: reaction.flag_top1_share = 0.40",
+  "config: reaction.raw_text_ttl_hours = 24",
+  "config: reaction.sample_ids_ttl_days = 7",
+  "config: hindsight.review_days_major = [7, 30, 90, 180, 365]",
+  "config: hindsight.review_days_minor = [30, 180]",
+  "config: hindsight.settle_days = 30",
+  "config: hindsight.confirm_followons = 2",
+  "config: hindsight.confirm_odds_pts = 15",
+  "config: hindsight.fade_days = 180",
+  "config: hindsight.fade_days_slow = 365",
+  "config: hindsight.quiet_days = 120",
+  "config: hindsight.event_review_hours = 24",
+  "config: resolution.daily_check_utc = \"04:00\"",
+  "config: resolution.auto_apply_confidence = \"HIGH\"",
+  "config: resolution.ambiguous_alert_days = 7",
+  "config: resolution.instead_window_days = 90",
+  "config: futures.max_active = 12",
+  "config: futures.max_new_futures_per_week = 2",
+  "config: futures.max_new_nodes_per_week = 10",
+  "config: futures.require_owner_approval = true",
+  "config: futures.balance.min_hopeful_share = 0.25",
+  "config: futures.balance.max_dark_share = 0.50",
+  "config: futures.dormant_after_days = 180",
+  "config: futures.dedupe_similarity = 0.85",
+  "config: futures.proposal_schedule = \"SUN 06:00 UTC\"",
+  "config: community.min_accounts = 20",
+  "config: community.min_account_age_hours = 24",
+  "config: community.refresh_minutes = 10",
+  "config: community.max_call_updates_per_day = 200",
+  "config: calls.min_days_before_deadline = 7",
+  "config: calls.blind_default = false",
+  "config: notifications.enabled = false",
+  "config: notifications.max_per_day = 3",
+  "config: notifications.quiet_hours = [22, 7]",
+  "config: notifications.future_move_pts = 5",
+  "config: budget.alert_usd_per_day = 5",
+  "config: budget.stop_usd_per_day = 10",
+  "enum: B.1 rule = canonical enums are the Ch 13.2 Postgres types; database, backend and app enums MUST be generated from ONE shared definition",
+  "enum: plot_role = [FORESHADOWING, INCITING_INCIDENT, ESCALATION, TURNING_POINT, FALLOUT, REVERSAL, WORLD_DETAIL]",
+  "enum: role_status = [PROVISIONAL, SETTLED, CONFIRMED, FADED, REVERSED]",
+  "enum: world_system = [TECH_AI, LABOR_ECONOMY, POWER_GOVERNANCE, RIGHTS_SOCIETY, CLIMATE_ENVIRONMENT, HEALTH_BIOLOGY, INFRASTRUCTURE_CITIES, INFORMATION_MEDIA, CONFLICT_SECURITY, SCIENCE_FRONTIERS]",
+  "enum: magnitude_class = [RIPPLE, WAVE, TECTONIC]",
+  "enum: velocity = [NOW, MONTHS, YEARS, DECADES]",
+  "enum: story_status = [DRAFT, HELD, LIVE, CORRECTED, RETRACTED]",
+  "enum: source_tier = [PRIMARY, TIER_1, TIER_2, TIER_3]",
+  "enum: license_class = [DISPLAY_LINK_ONLY, TEXT_PROCESSING_ALLOWED, IMAGE_DISPLAY_ALLOWED]",
+  "enum: edge_type = [CAUSED, ENABLED, RESPONDS_TO, CONTRADICTS, SAME_STORYLINE, FEEDS, INVOLVES]",
+  "enum: confidence = [LOW, MEDIUM, HIGH]",
+  "enum: future_status = [PROPOSED, ACTIVE, DORMANT, DEAD, REJECTED]",
+  "enum: valence = [HOPEFUL, DARK, MIXED]",
+  "enum: node_status = [PENDING, HAPPENED, LOCKED, ANNULLED, AMBIGUOUS]",
+  "enum: node_type = [LEGISLATIVE, ADOPTION, INSTITUTIONAL, SCIENTIFIC, OTHER]",
+  "enum: timing_model = [HAZARD, SCHEDULED, MANUAL]",
+  "enum: dependency_kind = [REQUIRES, ENABLES]",
+  "enum: signal_class = [RESOLUTION, PRIMARY_RECORD, NEWS_TIER1, NEWS_TIER2, NEWS_TIER3, HARD_DATA, MARKET_ANCHOR, ONLINE_REACTION, ATTENTION, HISTORY]",
+  "enum: direction = [TOWARD, AWAY, NEUTRAL]",
+  "enum: snapshot_reason = [PRIOR, EVIDENCE, DECAY, ANCHOR, RESOLUTION, RECALIBRATION, OWNER]",
+  "enum: criteria_match = [EXACT, CLOSE, LOOSE, NONE]",
+  "enum: stance = [HOPE, FEAR, NEITHER]",
+  "enum: actor = [ENGINE, OWNER]",
+  "edge: EC-01 same text in 30 outlets (syndication) -> counts as one source for corroboration; one Sources line reading \"also carried by 29 outlets.\"",
+  "edge: EC-02 conflicting figures between outlets -> summary attributes both; key figures show the higher-tier attributed version; story may publish Unconfirmed",
+  "edge: EC-03 developing story gains facts over days -> attaches within 7 days; re-written on material change; version and updated time increment; tag changes logged",
+  "edge: EC-04 source retracts article -> story RETRACTED if it depended on that source; evidence withdrawn; odds recomputed within one hour",
+  "edge: EC-05 news source down for hours -> other sources continue; owner alerted after 6 hours; nothing shown to readers",
+  "edge: EC-06 Claude API errors/rate limits -> jobs retry with backoff; urgent stories wait; ticker serves cached content",
+  "edge: EC-07 malformed/invalid model output -> one retry with the errors; then the fallback for that task",
+  "edge: EC-08 summary contains a number not in sources -> retry; then HOLD for the owner",
+  "edge: EC-09 paywalled article -> proceed on title and lead; flag limited source text; no key figures beyond the lead",
+  "edge: EC-10 likely TECTONIC at 03:00 -> urgent path processes synchronously; notifications respect quiet hours",
+  "edge: EC-11 node deadline passes with no clear evidence -> resolution judge returns AMBIGUOUS; node shows \"under review\"; owner decides",
+  "edge: EC-12 owner never answers AMBIGUOUS -> alert after 7 days; node stays under review, out of readouts, not scored",
+  "edge: EC-13 matched market delisted or rules change -> anchor removed; pooling stops; snapshot written with reason ANCHOR",
+  "edge: EC-14 every path of a future locks -> future dies; graveyard entry created; update card published",
+  "edge: EC-15 conditions for a dead future return -> new future proposed and linked as \"Returned as\"; the dead one stays dead",
+  "edge: EC-16 too many proposals for slots -> cap holds; proposals wait; balance rules apply",
+  "edge: EC-17 REQUIRES parent has later deadline than child -> activation blocked until fixed",
+  "edge: EC-18 two EXCLUDES siblings above combined 0.98 -> normalized proportionally; snapshot written",
+  "edge: EC-19 called node later annulled -> call not scored; reader sees \"withdrawn.\"",
+  "edge: EC-20 reader deletes account -> calls and stances removed within 24 hours and excluded from aggregates",
+  "edge: EC-21 community figures just below threshold -> nothing shown except \"Not enough calls yet to compare.\"",
+  "edge: EC-22 burst of new accounts making identical calls -> accounts under 24 hours do not count; owner flagged on spikes",
+  "edge: EC-23 device offline for days -> cached ticker and trees with \"as of\" times; calls queue locally and send on reconnect, using the time they reach the server",
+  "edge: EC-24 reader's time zone changes -> display follows the device; storage stays UTC",
+  "edge: EC-25 first deployment, no history -> 12-month backfill tagged and reviewed; seed futures available only in development",
+  "edge: EC-26 daily budget stop reached -> degrade in the order in \u00a79.11; owner alerted",
+  "edge: EC-27 owner override conflicts with later engine review -> engine may propose a change but never reverses an owner override without owner approval",
+  "edge: EC-28 configuration changes weights mid-stream -> engine.version increments; history untouched; new snapshots carry new version",
+  "edge: EC-29 story first reported in non-English language -> processed from GDELT translation metadata and source text; summary in English crediting original outlet",
+  "edge: EC-30 storyline quiet six months -> storyline marked QUIET; codex stays; futures it fed may become DORMANT",
+  "test: Log-odds update: p=0.205, LR=2, w=1.0, cap 0.7 -> \u0394\u2113 = 0.6931; p' = 0.340",
+  "test: Per-update cap: p=0.50, LR=5, NEWS_TIER2 (w 0.6, cap 0.5) -> 0.6 \u00d7 ln 5 = 0.966 clipped to 0.5; p' = 0.622",
+  "test: Daily cap and carry-over: three Tier 1 updates of +0.69 on one node in one day -> first +0.69, second +0.51 (cap 1.2 reached), remainder +0.18 and the third update carried to the next day",
+  "test: Decay: p=0.40, D=100 days -> p_next = 1 \u2212 0.6^0.99 = 0.397 (formula p_next = 1 \u2212 (1 \u2212 p)^((D\u22121)/D))",
+  "test: Pooling: p_engine=0.30, p_anchor=0.50, \u03b1=0.5 -> p_display = 0.396 (log-odds pooling: \u03c3(\u03b1\u00b7logit + (1\u2212\u03b1)\u00b7logit))",
+  "test: Brier: p=0.60, outcome 1 -> 0.16",
+  "test: Brier always 50%: p=0.50, any outcome -> 0.25",
+  "test: Simulation REQUIRES chain: two pending nodes p=0.5 each, child requires parent -> overall(child) = 0.25 \u00b1 0.01",
+  "test: Simulation EXCLUDES: two exclusive nodes at 0.6 each -> normalized to 0.49 each; P(both) = 0",
+  "test: Fog by deadline: deadline 40 months away -> fogged = true",
+  "test: Fog by depth: third pending node below nearest happened ancestor -> fogged = true",
+  "test: Magnitude class: breadth 3, depth 3, durability 1 -> M = 7 but durability < 2 -> WAVE",
+  "test: Ticker score: WAVE, age 24 h, TURNING_POINT, att 0, rel 0 -> 0.5 \u00d7 2 \u00d7 1.6 = 1.6",
+  "test: Relevance: city match, field match, no interests, no groups -> 0.40 + 0.35 = 0.75 -> High",
+  "Engine update (App A.8): \u2113 = ln(p/(1\u2212p)); \u0394\u2113 = clip(w \u00d7 ln LR, \u00b1cap[class]); daily |\u0394\u2113| per node \u2264 engine.daily_cap_logit 1.2, excess carried to next day; p' = 1/(1+e^\u2212\u2113')",
+  "Magnitude (App A.4/A.9): M = breadth + depth + durability; TECTONIC needs M \u2265 7 AND breadth \u2265 2 AND durability \u2265 2; worked example M=5 -> WAVE",
+  "Ticker score shape: half-life decay (0.5 at 24 h) \u00d7 magnitude_weight \u00d7 (1 + role_bonus) [+ attention_coeff\u00b7att + relevance_coeff\u00b7rel terms]; update cards \u00d7 1.2",
+  "Turning point: role_status starts PROVISIONAL, label reads \"POSSIBLE TURNING POINT\"; requires two independent Tier 1 sources (PIP-22); single-source stories labeled Unconfirmed and cannot be TECTONIC or TURNING_POINT",
+  "Visible-path change drives Feeds line: product of conditional odds along most probable open path to fog edge; e.g. 0.205\u00d70.62=0.127 -> 0.340\u00d70.62=0.211 => \"Feeds: The Automated Economy \u2191 8 pts\"",
+  "Update card copy: \"Re-tagged 3 months later: TURNING POINT \u00b7 CONFIRMED\"; World line default copy \"Too early to say.\"",
+  "Hindsight confirmation (A.9): at review, code counts \u2265 confirm_followons (2) independent ESCALATION follow-ons, then review prompt returns CONFIRM and may re-score magnitude",
+  "Resolution auto-applies when judge confidence HIGH with two independent Tier 1 sources or a primary record (e.g. Congress.gov status)",
+  "Jobs (\u00a712.4): ingest_news every 15 min staggered per source, none, 5 min, 3 retries backoff; cluster after ingest, fast tie-breaks, 5 min, 3; gate after cluster batched every 30 min (urgent immediate), fast, 10 min, 2; fetch_text after gate, 5 min, 2; classify_write_verify batched every 30 min (urgent immediate), main, 30 min, 1 retry per story; publish after verify, 1 min, 3; link_evidence after publish batched 30 min, main, 30 min, 1; engine_apply after link, 2 min, 3; simulate_futures debounced 5 min after node changes + hourly, 5 min, 3; decay_tick daily 03:00 UTC, 10 min, 3; resolution_check daily 04:00 UTC and within 1 h of resolution evidence, main, 15 min, 2; hindsight_reviews hourly sweep, main, 30 min, 2; codex_refresh on storyline change at most hourly per storyline, main, 10 min, 2; anchors_prices hourly / anchors_match weekly, main (matching), 15 min, 2; signals_pull daily (FRED, Congress, Open States, Wikimedia) weekly (Hiring Lab), 15 min, 3; jetstream_consumer always on with hourly aggregates, fast (daily stance sample), restart on failure; futures_proposals weekly Sunday 06:00 UTC, strongest, 60 min, 1; what_if on lock and future death, main, 5 min, 2; scorecards daily and after resolution/reversion, 10 min, 3; community_aggregates every 10 min, 2 min, 3; retention_cleanup daily, 15 min, 3; budget_watch every 15 min, 1 min, 3",
+  "API (\u00a712.5): /v1, JSON, cursor pagination, ETag caching, errors application/problem+json; public reads no account; account endpoints need account token; owner endpoints need owner auth",
+  "API endpoints: GET /v1/ticker?cursor&systems&roles&future&min_magnitude; GET /v1/ticker/day/{yyyy-mm-dd}; GET /v1/stories/{id}; GET /v1/stories/{id}/board?depth=1|2; GET /v1/codex/{slug}; GET /v1/players/{id}; GET /v1/futures?status=ACTIVE|DORMANT; GET /v1/futures/{id}/tree; GET /v1/nodes/{id}; GET /v1/nodes/{id}/history; GET /v1/record?system&future&storyline&before; GET /v1/graveyard; GET /v1/scorecard/algorithm; POST /v1/accounts; POST /v1/calls (Idempotency-Key header); GET /v1/me/calls; GET /v1/me/scorecard; PUT /v1/me/stances/{future_id}; DELETE /v1/me; GET /v1/community/nodes/{id}; GET /v1/community/futures/{id}; POST /v1/devices; POST /v1/reports; GET /v1/owner/queue; POST /v1/owner/proposals/{id}:approve|:reject; POST /v1/owner/nodes/{id}:resolve|:revert; POST /v1/owner/stories/{id}:override; POST /v1/owner/what-ifs/{id}:regenerate; GET /v1/owner/health; GET /v1/owner/costs; PUT /v1/owner/config/{key}",
+  "Ticker item JSON fields: kind, id, headline, deck, plot_role, role_status, label, primary_system, magnitude, feeds{future_id, future_name, delta_pts, direction, fogged}, first_reported_at, source_count, unconfirmed, sensitive, retagged_recently, base_score, relevance_meta{places, sectors, systems, groups}",
+  "Client duties (\u00a712.6): cache last ticker payload, last 50 stories opened, every tree of the reader's futures; hold 'for you' profile and compute relevance on device; call notes on device only; account token in platform secure storage; check feature flag at launch and on foreground; no analytics unless owner approves",
+  "Security (\u00a712.7): third-party keys only in backend secrets store, rotated if exposed; owner auth via existing strong method or passkey/OAuth restricted to owner; account tokens random 256-bit, stored hashed; per-IP and per-account rate limits on every write endpoint; logs never contain tokens, profile data or call notes",
+  "Retention: fetched article text 72 h; raw Jetstream post text 24 h; sampled post identifiers 7 days; stories/tags/events/snapshots/evidence indefinitely; calls and stances until account deleted; job logs 90 days",
+  "Alerts (\u00a712.8): any job fails 3 consecutive runs; due hindsight reviews >24 h overdue; gate pass rate outside 5\u201320% for 3 days; AMBIGUOUS node waiting >7 days; source erroring >6 hours; daily cost crosses alert or stop threshold. Owner console shows job health, queue depths, source status, gate pass rate, review backlogs, resolution queue, daily cost",
+  "Licensing (\u00a715.5): store metadata, links and own summaries only; no article text beyond 72 h; publisher images only when licence explicitly allows, with credit; attribute every source by outlet name with link; respect robots.txt and site terms; show attribution where terms require (Currents link-back)",
+  "Sensitive (\u00a718.1) = death/violence, disaster casualties, identifiable individuals' health, minors: brief factual tone, no cover line/quote/deck flourish; muted plot-tag chip and Feeds line without points; Page/Broadcast restrained style, Board allowed; can be evidence on structural nodes but card never shows points; no what-ifs; never animated; no victim imagery",
+  "Politics: futures/storylines named for structural outcomes; elections appear as stories only; owner monthly voice review includes neutrality check (CPY-11)",
+  "Copyright: at most one quote per story, under 15 words (limits.quote_words_max 14), attributed",
+  "Manipulation: community calls and displayed odds are never engine inputs (ENG-29); owner console flags spikes from new accounts or sudden one-sided swings",
+  "Golden sets (\u00a721.2): Gate 200 clusters precision \u226580% / recall \u226570%; Plot role 100 stories \u226575%; World system 100 \u226585%; Magnitude 100 exact \u226570% / within one \u226595%; Grounding 100 ungrounded after retries = 0; Voice 100 passes = 100%; Evidence 60 pairs direction \u226585% / LR within one step \u226570%; Resolution 40 nodes \u226590% (AMBIGUOUS counted safe)",
+  "Interface tests (\u00a721.4): snapshots of every component in every state in both themes; accessibility (screen reader, text-size extremes, reduce motion, contrast); offline launch after one successful session; flowchart and board performance on mid-range device",
+  "Integration (\u00a721.5): end-to-end on recorded fixtures; run every job twice and assert no duplicates; load p95 < 300 ms at 50 rps on cached reads in staging; cost per story fails build if >25% above baseline without owner-approved reason",
+  "Backtesting: model knowledge cutoff June 2026; earlier backtests are plumbing smoke tests only",
+  "Env vars (B.5): ANTHROPIC_API_KEY (yes), DATABASE_URL (yes), GUARDIAN_API_KEY (yes, default sources), API_DATA_GOV_KEY (Phase 8), OPENSTATES_API_KEY (Phase 8), FRED_API_KEY (Phase 8), SEC_USER_AGENT (Phase 8), WIKIMEDIA_USER_AGENT (Phase 8), METACULUS_API_TOKEN (Phase 8 optional), X_API_BEARER_TOKEN (only if O-07 approved), PUSH_CREDENTIALS (only if notifications), OWNER_AUTH_CONFIG (yes)",
+  "Sector adjacency (B.4, symmetric, 0.5 adjacent-field credit): Agriculture->Food service, Energy, Science; Construction->Manufacturing, Real estate, Energy; Manufacturing->Construction, Transportation, Technology; Retail->Food service, Transportation, Personal care; Food service->Retail, Agriculture, Personal care; Transportation->Manufacturing, Retail, Energy; Health care->Science, Personal care, Education; Education->Health care, Nonprofit, Government; Finance->Real estate, Technology, Legal; Technology->Media, Science, Finance; Media->Technology, Education; Government->Legal, Security, Education; Energy->Construction, Science, Transportation; Legal->Government, Finance; Real estate->Finance, Construction; Personal care->Health care, Retail; Security->Government, Technology; Science->Health care, Technology, Energy; Nonprofit->Education, Government; Student/not working->none",
+  "Public-release data plan (\u00a715.6): Guardian text needs commercial agreement or stop; NewsAPI Business plan or unused; Reddit never; Metaculus display permission; community features need privacy policy, account deletion, abuse handling; review target store rules"
+ ],
+ "external": [
+  {
+   "name": "GDELT DOC 2.0 API",
+   "purpose": "Primary discovery (default), SRC-01",
+   "needs_key": false,
+   "terms": "Free, keyless REST; full-text search across 65 machine-translated languages; article-list modes about last 3 months, timeline modes back to 2017; returns metadata and links, not text. Polite querying: config 5 s between requests (measured limit 1 request per 5 s)"
+  },
+  {
+   "name": "The Guardian Open Platform",
+   "purpose": "Licensed text for processing while personal; discovery",
+   "needs_key": true,
+   "terms": "Free developer key for non-commercial use; content shown to end users must be for personal non-commercial use; commercial use needs separate agreement (GUARDIAN_API_KEY)"
+  },
+  {
+   "name": "NewsAPI.org",
+   "purpose": "Not used by default",
+   "needs_key": true,
+   "terms": "Free Developer plan is dev/test only, not staging or production even internally; first production plan Business US$449/month"
+  },
+  {
+   "name": "Currents API",
+   "purpose": "Optional secondary news source",
+   "needs_key": true,
+   "terms": "Independent Nov 2026 comparison reports commercial use allowed on all self-service plans incl. Free, with attribution and link to original; confirm with provider"
+  },
+  {
+   "name": "Publisher RSS feeds",
+   "purpose": "Optional, owner-configured news",
+   "needs_key": false,
+   "terms": "Varies by publisher; respect robots.txt and site terms"
+  },
+  {
+   "name": "Bluesky Jetstream",
+   "purpose": "Online reaction aggregates (default), SRC-04",
+   "needs_key": false,
+   "terms": "Public unauthenticated JSON WebSocket stream, public instances run by Bluesky; public data is not a grant of rights, consumers bound by law; raw text kept 24 h, sampled IDs 7 days"
+  },
+  {
+   "name": "X API",
+   "purpose": "Optional online reaction only with owner cost approval (O-07, default No)",
+   "needs_key": true,
+   "terms": "Pay-per-use since Feb 6 2026, about US$0.005 per post read, capped 3M reads/month before Enterprise; Basic/Pro deprecated (X_API_BEARER_TOKEN)"
+  },
+  {
+   "name": "Reddit Data API",
+   "purpose": "Not used (SRC-05)",
+   "needs_key": true,
+   "terms": "Free only for approved non-commercial use, 100 queries/min per OAuth client; reportedly self-service keys ended Nov 2025, new free requests closed Oct 31 2026, free path ends March 2027"
+  },
+  {
+   "name": "Congress.gov API (Library of Congress)",
+   "purpose": "Primary records for federal legislative nodes",
+   "needs_key": true,
+   "terms": "Free key through api.data.gov (API_DATA_GOV_KEY); bills, actions, amendments, committees, summaries; pulled daily"
+  },
+  {
+   "name": "Open States API v3 (Plural)",
+   "purpose": "Primary records for state legislative nodes",
+   "needs_key": true,
+   "terms": "Free API key (OPENSTATES_API_KEY); 50 states, DC, Puerto Rico; pulled daily"
+  },
+  {
+   "name": "FRED API (St. Louis Fed)",
+   "purpose": "HARD_DATA",
+   "needs_key": true,
+   "terms": "Free API key (FRED_API_KEY); 800,000+ series; terms at fred.stlouisfed.org/docs/api/terms_of_use.html; pulled daily"
+  },
+  {
+   "name": "SEC EDGAR (data.sec.gov)",
+   "purpose": "HARD_DATA and primary records for company nodes",
+   "needs_key": false,
+   "terms": "Free JSON APIs; at most 10 requests/second; User-Agent must identify app and contact address (SEC_USER_AGENT)"
+  },
+  {
+   "name": "Indeed Hiring Lab data (GitHub)",
+   "purpose": "HARD_DATA for labor nodes",
+   "needs_key": false,
+   "terms": "Daily job-postings index refreshed weekly, free with citation, CC BY 4.0 per repos; use GitHub copy, not FRED redistribution (needs Indeed pre-approval); pulled weekly"
+  },
+  {
+   "name": "Wikimedia pageviews API",
+   "purpose": "ATTENTION",
+   "needs_key": false,
+   "terms": "Free, no key; daily per-article views from July 2015; send descriptive User-Agent (WIKIMEDIA_USER_AGENT); pulled daily"
+  },
+  {
+   "name": "Google Trends API",
+   "purpose": "Optional (O-07, default No)",
+   "needs_key": true,
+   "terms": "Official alpha since July 24 2025, approved testers only; relative interest, not volumes"
+  },
+  {
+   "name": "Polymarket (Gamma API)",
+   "purpose": "MARKET_ANCHOR",
+   "needs_key": false,
+   "terms": "Public REST market data, no key/auth/wallet; real-money market, check liquidity before pooling"
+  },
+  {
+   "name": "Kalshi",
+   "purpose": "MARKET_ANCHOR",
+   "needs_key": false,
+   "terms": "Public market-data REST without auth; WebSocket streams need API key; regulated exchange, check volume"
+  },
+  {
+   "name": "Manifold",
+   "purpose": "MARKET_ANCHOR at low weight",
+   "needs_key": false,
+   "terms": "REST at api.manifold.markets/v0, some endpoints public; play money"
+  },
+  {
+   "name": "Metaculus",
+   "purpose": "MARKET_ANCHOR where access allows",
+   "needs_key": true,
+   "terms": "Every request needs token from free account (METACULUS_API_TOKEN, optional); community forecast access depends on tier; check display terms"
+  },
+  {
+   "name": "Claude API (Anthropic)",
+   "purpose": "All model calls (gate, write, verify, evidence, resolution, reviews, proposals)",
+   "needs_key": true,
+   "terms": "ANTHROPIC_API_KEY in backend only (G-01); official SDK (G-08); Message Batches and prompt caching per platform docs; models per B.3; budget alert $5/day, stop $10/day"
+  },
+  {
+   "name": "Push service",
+   "purpose": "Optional notifications",
+   "needs_key": true,
+   "terms": "PUSH_CREDENTIALS only if notifications enabled (default off)"
+  }
+ ],
+ "app_conflicts": [
+  {
+   "conflict": "The spec requires a feature backend (D-07, ARC-01/02), and there is no server. The repo's only platform is GitHub: CI, release assets and the contents API.",
+   "resolution": "Choose O-01 per the recommendation: one small always-on VM running a Kotlin/JVM :server module plus Postgres with pgvector. Record the choice and the owner's approval in docs/world-state/DECISIONS.md before Phase 1 (ARC-03)."
+  },
+  {
+   "conflict": "G-01 (no third-party key in the app; every Claude, news and data call goes through the backend) conflicts with today's app. It stores the owner-entered OpenRouter key (jarvis.cloudApiKey), the FRED, NewsAPI, EIA and Finnhub keys (ApiKeys) and the GitHub token on the device, Keystore-encrypted, and calls OpenRouter directly from the phone.",
+   "resolution": "Scope G-01 to World State. All World State model and data calls run on the backend with server-held keys (ANTHROPIC_API_KEY, or the owner's OpenRouter key moved into the server secrets). Leave existing app features alone. The phone holds only a World State owner token, stored with the existing SecretCrypto and Keystore path and covered by allSecretValues() so SecretScrub redacts it."
+  },
+  {
+   "conflict": "DSN-01 forbids names, fonts, layouts, colour schemes and assets from any game, film or series. The owner explicitly wants the LCARS look, and the app already is an LCARS-style homage (Antonio and Orbitron fonts, LcarsFrame, LcarsGeometry).",
+   "resolution": "Record an owner override in DECISIONS.md: personal use, an original homage, no franchise names, logos, sounds or assets. Build World State's screens from the existing feature/common LCARS kit, applying the spec's function, information design and copy. Revisit DSN-01 before any public release (O-02)."
+  },
+  {
+   "conflict": "Community figures, anonymous accounts, thresholds (min_accounts 20), abuse flags and POST /v1/accounts assume many readers. There is one reader.",
+   "resolution": "Replace accounts with a single owner identity and token, and drop POST /v1/accounts. Defer Phase 10 (community) behind a disabled flag. With one account, EC-21 always shows only \"Not enough calls yet to compare.\" Keep the reader's own calls and scorecard (Phase 9)."
+  },
+  {
+   "conflict": "Push service (POST /v1/devices, PUSH_CREDENTIALS). The app has no FCM or push integration. It uses WorkManager (NotificationScheduler and RefreshWorker, periodic and network-constrained).",
+   "resolution": "Keep notifications off by default. If the owner turns them on, poll /v1/ticker from a WorkManager periodic worker and post local notifications, respecting quiet_hours [22,7] and max_per_day 3. No push service is needed."
+  },
+  {
+   "conflict": "Today's NewsRepository calls NewsAPI.org /v2/top-headlines with the owner's key in the production app. That breaks SRC-03 if it is reused. It also uses Google News RSS, which the spec does not cover.",
+   "resolution": "World State ingestion uses GDELT and the Guardian only, on the backend. Do not reuse NewsRepository's NewsAPI or Google News paths for World State. Flag to the owner that the existing News screen's NewsAPI use breaks NewsAPI's free-plan terms."
+  },
+  {
+   "conflict": "The budget defaults (alert $5/day, stop $10/day, so up to about $300/month) are high for a cost-sensitive owner who has hit billing limits before.",
+   "resolution": "Ask O-11 explicitly and propose lower defaults (for example alert $1/day, stop $2/day). Set an Anthropic Console spend limit as a hard backstop. Use Message Batches (50% off) for the 30-minute batch jobs, plus prompt caching."
+  },
+  {
+   "conflict": "Model IDs in B.3 are Anthropic-native (claude-haiku-5-5 and so on). The app's existing cloud path uses OpenRouter IDs (default anthropic/claude-haiku-4.5), and OpenRouter has no Message Batches.",
+   "resolution": "The backend uses the Anthropic API directly with the B.3 IDs held in configuration (G-05). If the owner insists on OpenRouter, map the IDs in configuration and accept the loss of batch pricing in the cost model."
+  },
+  {
+   "conflict": "\u00a721.4 asks for snapshot tests in both themes. The app's Theme.kt builds only a darkColorScheme, and the LCARS kit is dark-only.",
+   "resolution": "Make one theme a recorded deviation in DECISIONS.md. Snapshot every component and state in the single LCARS dark theme, plus the text-size extremes and reduce-motion checks."
+  },
+  {
+   "conflict": "ARC-19 asks for a staging environment that mirrors production with its own keys. TST-08 asks for a load test at 50 rps. Both are oversized for one reader.",
+   "resolution": "Use the desktop companion, or a second database plus a low-budget Anthropic key on the same VM, as staging. Treat TST-08 (SHOULD) as a smoke load test at about 5 rps, and record the deviation."
+  },
+  {
+   "conflict": "ARC-10 and \u00a712.7 say profile and call notes never leave the device and logs never contain them. DebugUploader uploads Breadcrumbs, recent UsageRepository activity labels and a filtered logcat to the debug-reports branch.",
+   "resolution": "World State code must never write call notes or profile fields into Breadcrumbs, usage labels or logs. Add a test asserting that World State's breadcrumb and usage labels hold no profile or call-note content."
+  },
+  {
+   "conflict": "Owner authentication (passkey or OAuth restricted to the owner, OWNER_AUTH_CONFIG). The app has no account or sign-in system. It has only owner-pasted tokens and a paired-device ECDH LAN link (core/telemetry RemoteCrypto).",
+   "resolution": "Use a random 256-bit owner bearer token, stored hashed on the server and pasted into the phone's setup screen (as the GitHub token is today). Optionally accept the existing paired-device identity key. The owner console stays a hidden route."
+  },
+  {
+   "conflict": "ETH-13 (no analytics SDKs) and the client duty \"no analytics\" sit alongside the existing usage and activity log and the auto debug-report upload, which is on by default.",
+   "resolution": "These are first-party and opt-in, not SDKs. Exclude World State screens from UsageRepository activity capture, or record owner approval in DECISIONS.md."
+  },
+  {
+   "conflict": "The spec assumes a vector index and embeddings for clustering (cluster_similarity 0.82). The app's only embedder is LexicalEmbedder: 256-dimensional feature hashing, lexical not semantic. Anthropic offers no embeddings endpoint.",
+   "resolution": "Pick an embedding source on the backend (a small local sentence-embedding model on the VM, or a hosted embeddings API under its own budget line). Recalibrate 0.82 and 0.75 against the Phase 1 100-cluster spot check. Keep LexicalEmbedder only as a tie-break or fallback."
+  }
+ ],
+ "repo_findings": [
+  {
+   "topic": "CI workflows (triggers, cron, concurrency, caches, releases, secrets)",
+   "exists": "There are 5 workflows. android-build runs on push to every branch except debug-reports, with paths-ignore and workflow_dispatch; concurrency build-${ref} with cancel-in-progress; it publishes app-release.apk to the 'latest' prerelease via softprops/action-gh-release@v2 and uses actions/cache restore/save split for food.db. nutrition-build has a path allowlist and the repo's ONLY cron, schedule '17 5 4 * *' (monthly); it publishes nutrition-latest. desktop-build builds on windows-latest and publishes desktop-latest. sky-build publishes its own tag. sky-catalogue is a push-on-own-file cache warmer with timeout-minutes 150 and concurrency without cancel. All use permissions contents: write. No repository secrets are used anywhere; only github.token/GH_TOKEN.",
+   "files": [
+    "/home/user/Thing/.github/workflows/android-build.yml",
+    "/home/user/Thing/.github/workflows/nutrition-build.yml",
+    "/home/user/Thing/.github/workflows/desktop-build.yml",
+    "/home/user/Thing/.github/workflows/sky-build.yml",
+    "/home/user/Thing/.github/workflows/sky-catalogue.yml"
+   ],
+   "reuse": "Follow the release-tag-per-publisher convention (its own tag, e.g. world-state-backups), the separate concurrency group per workflow, the split cache restore/save, and run-name/::notice:: messaging (step summaries do not render on the owner's phone).",
+   "gaps": "Comments in the workflows record that a scheduled run fires only on the DEFAULT branch and workflow_dispatch registers only from main. Every World State cron workflow must therefore live on main. A new workflow must be added to android-build's paths-ignore, or it triggers about 13-minute APK rebuilds. Windows runners bill at 2x on private repos (not re-verified for 2026)."
+  },
+  {
+   "topic": "App reads releases with the owner's token",
+   "exists": "UpdateRepository (core/update) GETs api.github.com/repos/mascwa200-beep/Thing/releases/tags/{tag} with Bearer token and Cache-Control: no-cache, because authenticated responses carry max-age=60. It downloads assets via the API url with Accept: application/octet-stream and gates on workflow-run green status. PackRepository reads tag 'packs', fetches the packs.json catalog asset, verifies size and SHA-256 before installing, and caps downloads at 512 MB.",
+   "files": [
+    "/home/user/Thing/core/update/src/main/java/dev/mascwa/pulse/data/update/UpdateRepository.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/survival/PackRepository.kt",
+    "/home/user/Thing/desktop/src/main/kotlin/dev/mascwa/pulse/desktop/library/PackRepository.kt"
+   ],
+   "reuse": "If an option publishes payloads as release assets (A or E), the phone side already exists: tag lookup, catalog JSON, octet-stream download, digest check, no-cache header.",
+   "gaps": "There is no ETag/If-None-Match handling and no cursor pagination. GitHub's REST rate limit is about 5,000 requests per hour per token. This is not the /v1 API the spec describes."
+  },
+  {
+   "topic": "Writing to the repo through the contents API",
+   "exists": "GitHubRepo is a minimal write client using the repo-scoped token from settings: headSha, tree, createBranch, putFile, PRs and merge. It has an isProtected list. DebugUploader creates the debug-reports branch from main and puts reports/<ms>-<kind>.md, scrubbed by SecretScrub with allSecretValues(). Desktop and core/update have parallel CrashUploader code.",
+   "files": [
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/selfcode/GitHubRepo.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/diagnostics/DebugUploader.kt",
+    "/home/user/Thing/core/update/src/main/java/dev/mascwa/pulse/crash/CrashUploader.kt",
+    "/home/user/Thing/desktop/src/main/kotlin/dev/mascwa/pulse/desktop/diagnostics/CrashUploader.kt"
+   ],
+   "reuse": "In A or E, owner actions (resolve, revert, approve proposal) could be written as JSON to an owner-actions branch via putFile, or sent as repository_dispatch (needs a new endpoint call). Branch-skip patterns like '!debug-reports' must be extended.",
+   "gaps": "The repository_dispatch call is not implemented. Writes are one commit per action, which is slow and not idempotent unless keyed."
+  },
+  {
+   "topic": "Desktop companion as an always-on collector",
+   "exists": "ScheduledCollect registers a per-user Windows task 'LCARS Long Watch' via schtasks every 15 minutes (EVERY_MINUTES = 15, not hourly) that launches the installed app with --collect. LongWatch.headless builds a Collector with its own cache-less repositories. Collector runs due domains (weather, space, markets, radar, safety, orbital) into WorldLedger under a cross-process CollectorLock and prunes. ScheduledUpdate is a separate hourly task. The desktop depends on :core:telemetry and :core:feeds only, and also has a githubToken and a LAN RemoteClient (ECDH and AES-GCM) to the phone.",
+   "files": [
+    "/home/user/Thing/desktop/src/main/kotlin/dev/mascwa/pulse/desktop/ledger/ScheduledCollect.kt",
+    "/home/user/Thing/desktop/src/main/kotlin/dev/mascwa/pulse/desktop/ledger/Collector.kt",
+    "/home/user/Thing/desktop/src/main/kotlin/dev/mascwa/pulse/desktop/ledger/LongWatch.kt",
+    "/home/user/Thing/desktop/src/main/kotlin/dev/mascwa/pulse/desktop/ledger/CollectorLock.kt",
+    "/home/user/Thing/desktop/src/main/kotlin/dev/mascwa/pulse/desktop/update/ScheduledUpdate.kt",
+    "/home/user/Thing/desktop/src/main/kotlin/dev/mascwa/pulse/desktop/remote/RemoteClient.kt",
+    "/home/user/Thing/desktop/build.gradle.kts"
+   ],
+   "reuse": "There is a proven pattern for headless JVM passes with a lock, due-ness read from the ledger (survives process death), one-line pass logs and politeness toward free APIs. The pure-JVM cores could host the World State engine and run under :desktop (staging or fallback) or a new :server module.",
+   "gaps": "The task only runs while the PC is on and the user is logged in. It runs no Postgres. It is Windows-only and not an HTTPS API. It is not always-on through sleep or reboot, so it breaks ARC-15 and puts the Record at risk on a single home disk."
+  },
+  {
+   "topic": "Python tooling in CI as precedent for Python jobs",
+   "exists": "CI runs python3 tools/food/build_food_db.py (about 8 minutes of building after downloads, cached monthly), tools/sky/check_packaged.py and the sky catalogue builder (45\u201360 minutes, polite to ESA). tools/kb (kb_pipeline.py, build_pack.py) is run by hand, and its output is uploaded by hand to the 'packs' release. The comments record two durable rate-limit bans from bursting public services.",
+   "files": [
+    "/home/user/Thing/tools/food/build_food_db.py",
+    "/home/user/Thing/tools/kb/kb_pipeline.py",
+    "/home/user/Thing/tools/kb/build_pack.py",
+    "/home/user/Thing/tools/sky/build_catalogue.py"
+   ],
+   "reuse": "Python batch jobs in Actions are a known pattern here, so a backup-restore test or golden-set run in Actions fits. Strong precedent: obey per-host rate limits (GDELT 1 request per 5 s).",
+   "gaps": "The app and shared logic are Kotlin, so a Python backend would duplicate core/telemetry maths. The spec says to use the owner's and existing code's language."
+  },
+  {
+   "topic": "Existing news and engine-like code to reuse or respect",
+   "exists": "NewsRepository uses Google News RSS (keyless), NewsAPI top-headlines with the owner's key and Hacker News. core/telemetry has LexicalEmbedder (256-dimensional feature hashing, pure Kotlin, CI-tested), StoryLedger, Oracle and MemoryStream. core/feeds has HttpClient (a global USER_AGENT), DiskCache and AsyncLoader. GDELT, Guardian, EDGAR, Wikimedia, Polymarket, Kalshi, Manifold and Jetstream are not referenced anywhere in Kotlin code yet. Only a FRED key field exists in settings.",
+   "files": [
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/news/NewsRepository.kt",
+    "/home/user/Thing/core/telemetry/src/main/java/dev/mascwa/pulse/core/telemetry/LexicalEmbedder.kt",
+    "/home/user/Thing/core/telemetry/src/main/java/dev/mascwa/pulse/core/telemetry/StoryLedger.kt",
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/core/network/HttpClient.kt",
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/core/cache/DiskCache.kt",
+    "/home/user/Thing/core/feeds/src/main/kotlin/dev/mascwa/pulse/core/util/AsyncLoader.kt"
+   ],
+   "reuse": "Put the engine maths (log-odds, caps, decay, pooling, Brier, fog, magnitude, ticker score, relevance) in pure Kotlin in core/telemetry, so the \u00a721.1 unit tests run on the JVM and the server, desktop and app share one implementation and one generated enum definition (B.1). The HttpClient is used for polite fetching.",
+   "gaps": "There are no GDELT, Guardian, Jetstream or anchor clients. HttpClient.USER_AGENT is one global value, while EDGAR and Wikimedia need per-host descriptive agents with a contact address."
+  },
+  {
+   "topic": "LLM access today",
+   "exists": "CloudInferenceEngine posts to an OpenAI-compatible /chat/completions. The provider OPENROUTER has base https://openrouter.ai/api/v1 and default model anthropic/claude-haiku-4.5. RoutingInferenceEngine chooses between cloud and on-device. The key is jarvis.cloudApiKey, encrypted at rest via the Keystore (security.encryptSecretsAtRest default true) and excluded from SettingsBackup.",
+   "files": [
+    "/home/user/Thing/core/model-inference/src/main/java/dev/mascwa/pulse/jarvis/inference/CloudInferenceEngine.kt",
+    "/home/user/Thing/core/model-inference/src/main/java/dev/mascwa/pulse/jarvis/inference/RoutingInferenceEngine.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/settings/AppSettings.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/data/settings/SettingsBackup.kt"
+   ],
+   "reuse": "The secret-handling patterns (allSecretValues, SecretScrub, backup redaction, CredentialCoverageTest) carry over to any new World State owner token on the phone.",
+   "gaps": "There are no Message Batches or structured outputs via the Anthropic SDK. Calls are synchronous chat only."
+  },
+  {
+   "topic": "On-device scheduling and storage (option D baseline)",
+   "exists": "WorkManager periodic workers (RefreshWorker via NotificationScheduler, capped at 240 minutes, network or unmetered constraints). Room 2.6.1 databases in core/database (FoodDatabase, TranscriptDatabase, JarvisDatabase).",
+   "files": [
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/notifications/NotificationScheduler.kt",
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/notifications/RefreshWorker.kt",
+    "/home/user/Thing/core/database/src/main/java/dev/mascwa/pulse/data/jarvis/db/JarvisDatabase.kt",
+    "/home/user/Thing/gradle/libs.versions.toml"
+   ],
+   "reuse": "The client-side cache (\u00a712.6: last ticker, 50 stories, trees) belongs in a new Room database in core/database. A WorkManager worker refreshes the ticker cache and drives optional local notifications.",
+   "gaps": "WorkManager's floor is 15 minutes and Doze defers it. It cannot hold a Jetstream socket. There is no pgvector equivalent."
+  },
+  {
+   "topic": "Theme constraint",
+   "exists": "Theme.kt builds only darkColorScheme from tosPalette; there is no light scheme.",
+   "files": [
+    "/home/user/Thing/app/src/main/java/dev/mascwa/pulse/ui/theme/Theme.kt"
+   ],
+   "reuse": "The single LCARS dark theme for all World State screens.",
+   "gaps": "\u00a721.4 'both themes' snapshot tests cannot apply without a deviation."
+  }
+ ],
+ "recommendation": "RANKED: C > B > E > A > D. RECOMMENDATION: Option C, one small always-on Linux VM running a new Kotlin/JVM `:server` module with Postgres 16 and pgvector on the same box. The desktop companion is staging and fallback.\n\nC (recommended). One container runs the /v1 API, the scheduler, a Postgres-backed durable job queue with retries and leases, the workers and the always-on Jetstream consumer under systemd or Docker with restart=always. Caddy provides automatic TLS.\n- Code: `:server` depends on :core:telemetry and :core:feeds, as :desktop already does, so the \u00a721.1 maths and the generated enums (B.1) are one implementation shared by server, desktop and app. Anthropic ships an official Java SDK usable from Kotlin (G-08).\n- Requirements: meets G-01 and ARC-01..20. Secrets live in a root-only env file, and the phone holds only a World State owner token. ARC-15 is met natively. ARC-20 is a nightly pg_dump, encrypted and uploaded as an asset on a private `world-state-backups` release (the repo's own pattern) or to object storage. A weekly Actions job, about 3 minutes, restores it into a throwaway Postgres to prove it.\n- Cost: about US$4\u20138 per month for a 2 vCPU / 4 GB VM (re-verify at decision time), plus model spend capped by budget_watch.\n- Operations: one box. Unattended security upgrades, one deploy workflow (build the jar, then ssh and restart), and health and alerts in the owner console.\n- Actions minutes: only about 10\u201330 extra per month on top of the measured 540.\n- LLM: an Anthropic key held on the server, using Message Batches (50% off) for the 30-minute batch windows and prompt caching on the long fixed system prompts. This is clearly cheaper than OpenRouter, which offers no batch API.\n- Vector search: trivial at personal volume (a few hundred to a few thousand articles a day).\n\nB (second). Managed Postgres with pgvector (for example Neon or Supabase free or low tiers) plus scheduled serverless functions, plus a tiny always-on worker for Jetstream (for example a small Fly.io machine). About US$0\u201310 per month, but three vendors, three sets of credentials and limits. Free tiers pause or cap compute and storage, and job durability depends on platform cron. It meets the ARC requirements, but with more operations burden than C for no saving.\n\nE (third). The desktop companion as the engine. Cost is $0. It reuses the proven LongWatch and ScheduledCollect headless pattern and keeps keys off the phone (G-01 satisfied). It could publish ticker and tree payloads as release assets the phone already knows how to read. But a home Windows PC sleeps, reboots for updates and loses power, so it breaks ARC-15. The Record sits on one consumer disk (ARC-20 needs extra work). The 15-minute schtasks floor is not a scheduler with retries and leases, and no HTTPS /v1 API is reachable away from home. It is best used as the ARC-19 staging environment with its own low-budget key.\n\nA (fourth). GitHub Actions cron jobs, release assets as storage, the GitHub API as the read API and repository_dispatch for owner actions.\n- Minutes: ingest every 15 minutes means 96 runs a day, about 2,900 runs a month. Each is billed at least 1 minute and realistically 2\u20133 with checkout and setup, so 2,900\u20138,600 minutes. A single combined hourly run (720 runs at about 3 minutes, about 2,200) plus the measured 540 already exceeds Free's 2,000 and approaches Pro's 3,000. I could not verify the current 2026 plan quotas or per-minute prices, so treat those figures as unverified. Overruns would starve or bill the APK builds the owner depends on, and he has hit limits before.\n- Reliability: GitHub documents that scheduled runs can be delayed or dropped under load. The repo's own comments confirm cron runs only on main.\n- Gaps: no Postgres or vectors, unless SQLite is round-tripped through release assets, which is a race-prone Record with weak durability. No always-on worker. Jobs run at most 6 hours.\n- Jetstream replay: replaying with Jetstream's `cursor` (unix microseconds) each hour could stand in for aggregates only if the public instance's replay buffer covers the gap; that must be verified. Even then each run re-downloads an hour of the post firehose (minutes and bandwidth), and it literally breaks ARC-15, needing an owner-approved deviation.\n- Read API: the GitHub API gives no /v1, no ETag control and a 5,000 requests-per-hour token limit.\n\nD (fifth). On-device engine (WorkManager, Room and the owner's OpenRouter key). This breaks G-01 and ARC-01. It has no Batches (higher cost), Doze-deferred 15-minute minimum work, no always-on Jetstream, battery and data drain, and a Record that lives only on the phone. Use it only for the client's offline cache, not as the engine.\n\nWHAT THE OWNER MUST DO:\n1. Approve O-01 = C in DECISIONS.md (ARC-03), and answer O-02 (confirm personal use) and O-11. I suggest lowering the budget to about a $1\u20132/day alert and a $2\u20134/day stop, and setting a matching Anthropic Console spend limit.\n2. Create a VM account with billing and either a DNS name or a dynamic-DNS name for TLS.\n3. Create an Anthropic API key (or explicitly choose to move his OpenRouter key server-side and accept no batch pricing).\n4. Register a Guardian developer key now. Get api.data.gov, Open States and FRED keys before Phase 8.\n5. Supply a contact address for SEC_USER_AGENT and WIKIMEDIA_USER_AGENT.\n6. Add a deploy SSH key and the backup encryption passphrase as repository secrets.\n7. Paste the generated owner token into the phone once.\n8. Approve the recorded deviations: the LCARS look against DSN-01, single-owner instead of community features, one theme, and scaled-down staging and load tests.",
+ "risks": [
+  "The Actions minute quotas and prices for private repos (Free 2,000, Pro 3,000, Windows at 2x) were not verified for 2026. The option A estimates rest on them.",
+  "Retention of the Jetstream public instance's replay buffer is unverified. Any periodic-replay substitute depends on it.",
+  "No embeddings provider is chosen. Anthropic has no embeddings API, so clustering thresholds 0.82 and 0.75 depend on the model picked.",
+  "The default budget of $5\u201310 a day could reach $150\u2013300 a month. budget_watch and the degrade order in \u00a79.11 must be built in Phase 1\u20132, before any batch traffic.",
+  "GDELT allows one request per 5 seconds. Per-system query lists times 15-minute ingest must fit inside that limit (pipeline.queries are placeholders). The repo has been durably banned twice before for bursting public services.",
+  "A VM introduces the owner's first always-on internet-facing service. It needs TLS, a firewall, unattended upgrades, rate limits on write endpoints and token hashing.",
+  "Workflows added for deploy or backup must be added to android-build paths-ignore, or each commit triggers a roughly 13-minute APK rebuild and republish.",
+  "DebugUploader auto-uploads breadcrumbs, activity and logcat by default. World State code must keep profile and call-note data out of them (ARC-10)."
+ ],
+ "open_questions": [
+  "Spec inconsistency: EC-30 says a storyline is marked QUIET after six months, but hindsight.quiet_days = 120 (about 4 months), while futures.dormant_after_days = 180. Which governs QUIET?",
+  "Pooling direction: the test only shows \u03b1 = 0.5. Is \u03b1 the weight on the engine or on the anchor log-odds? It matters for CLOSE at 0.7.",
+  "limits.quote_words_max = 14 against ETH-15's 'under 15 words': consistent, but should the verifier enforce \u226414 words exactly?",
+  "Embeddings: which model or provider supplies the clustering vectors, given no Anthropic embeddings endpoint?",
+  "The \u00a712.4 jobs table gives schedules and retries but not the backoff curve for 'backoff'. What base and maximum delay?",
+  "With a single owner, should Phase 10 (community) and its thresholds be dropped entirely or kept behind a disabled flag for a hypothetical public release?",
+  "Is the desktop companion's PC actually on 24/7? That decides whether E is viable as more than staging.",
+  "Should the existing News screen's NewsAPI.org production use (against SRC-03 terms) be fixed as part of this work or left to the owner?",
+  "Is re-verifying every source's terms at integration (SRC-11) needed for sources the owner opts out of (Currents, X, Google Trends, Metaculus)?"
+ ],
+ "screens": [
+  "Owner console: job health, queue depths, source status, gate pass rate, review backlogs, resolution queue, daily cost, alerts",
+  "Owner queue: held stories, ambiguous nodes, futures proposals, reports",
+  "Report a problem (POST /v1/reports)"
+ ],
+ "entities": [
+  "Job run (counts, timings, failures, cost)",
+  "Source and source terms record",
+  "Anchor (platform, URL, criteria_match, liquidity or forecaster count)",
+  "Account token (hashed) / owner token",
+  "Configuration key-value with engine.version",
+  "Backup artifact",
+  "Retention TTL records (article text 72 h, Jetstream raw 24 h, sample IDs 7 d, job logs 90 d)"
+ ]
+}

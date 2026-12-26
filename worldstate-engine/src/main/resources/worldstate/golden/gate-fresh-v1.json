@@ -1,0 +1,1913 @@
+{
+ "_about": "The gate's second golden set (§21.2, TST-02, U-12): 96 clusters that no gate prompt was written after, each with the articles the gate reads (outlet, tier, time and title of the newest eight; headlines only, F-02) and the reference verdict. Drawn on 2026-12-16 from production's state file as saved at 18:58 UTC: of the 3889 clusters first seen in the 48 hours before and read by a gate at least once, 749 had a pass from the first gate's prompt (on three different models). 100 were drawn with seed 20261216: 50 at random ('stratum': 'random') and 50 more from those a gate had passed ('passed-by-a-gate'), so that the set holds enough passes to measure recall. Labelled by two blind labelers (Claude Code subagents, who saw no model answer and no other label) from the owner's words alone: the definition of U-10, the five points of U-11, and the rulings the owner gave while reviewing the first set. They agreed on 96 of the 100 verdicts, and those are the cases here: 28 pass and 68 do not. The four they split on are left out: 7bc9873c (India-US trade deal: What do Delhi and Washington gain from the $500bn); d46fd82b (India-US trade deal to create opportunities for farmers, MSMEs: Piyush); c9035092 (India US trade deal: Why the 17% headline tariff does not tell the ful); 3ea26822 (Mickoski: Minimum wage to rise on April 1 under wage adjustment law). How to read it. The pass rate is the random half's: 11 of its 49 agreed clusters pass. Recall over the whole set leans on the half the first gate chose, so it is recall among what that gate liked, with the random half as the check. Eight of the passes are reports of one event, the India-United States trade deal of that week, so the passes are fewer independent cases than their number. The labels were fixed, and this file committed, before prompt.gate.v4 was in the engine (LLM-10): its draft was written after the first set's 200 clusters, and not after these. 'kind' is the first labeler's where the two named different kinds, and the note says so. 'not_yet' is recorded where both labelers agree on it. 'stratum' and 'note' are not sent to the gate. 'reviewed' turns true when the owner has corrected the set.",
+ "set": "gate-fresh-v1",
+ "definition": "U-11",
+ "reviewed": false,
+ "cases": [
+  {
+   "id": "b2494a27-beed-418e-a914-3c38b05267b6",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "london-now.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T01:04:00Z",
+     "title": "North West London has highest antibiotic resistance rate"
+    },
+    {
+     "outlet": "kilburntimes.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T01:04:00Z",
+     "title": "North West London has highest antibiotic resistance rate"
+    }
+   ]
+  },
+  {
+   "id": "d3604c35-ea5a-4beb-8173-23545ea263a0",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "techradar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T00:45:00Z",
+     "title": "Texas data center developers want 177 GW of power, yet two-thirds of planned sites have no signed customers — raising major grid and cost questions"
+    }
+   ]
+  },
+  {
+   "id": "b8931a12-c3fe-4ad2-96e3-a5f0bfe8c362",
+   "world_changing": false,
+   "stratum": "random",
+   "note": "The two labelers differ on whether this was \"not yet\", so no mark is recorded.",
+   "articles": [
+    {
+     "outlet": "biopharmadive.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T18:45:00Z",
+     "title": "The expanding role of testing in clinical trial design"
+    }
+   ]
+  },
+  {
+   "id": "6ee8f6de-7e1c-49cb-b9ff-8a37fe848b6d",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "cnbc.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-15T14:20:00Z",
+     "title": "OpenAI's Altman, Brockman try to shape DC's AI regulation push"
+    }
+   ]
+  },
+  {
+   "id": "5251954e-51be-4c2f-aa2c-a74996f2d75a",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T00:45:00Z",
+     "title": "India-US interim BTA: It's a well-rounded trade deal with the Oval Office"
+    }
+   ]
+  },
+  {
+   "id": "388ccbf5-2db1-426e-8b02-d80b7336390f",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "greentechlead.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T05:37:00Z",
+     "title": "Renewable energy news: Geronimo Power, Propow Energy, Rehlko's Clarke Energy"
+    }
+   ]
+  },
+  {
+   "id": "87ddbcc6-0249-41e3-87d4-6701db51d94b",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "manilatimes.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T16:04:00Z",
+     "title": "Hotter Australia faces fire, floods, drought"
+    },
+    {
+     "outlet": "cedarnews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T10:27:00Z",
+     "title": "Hotter Australia Faces Fire, Floods and Drought"
+    },
+    {
+     "outlet": "english.aawsat.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T10:17:00Z",
+     "title": "Hotter Australia Faces Fire, Floods and Drought"
+    },
+    {
+     "outlet": "straitstimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T07:45:00Z",
+     "title": "Hotter Australia faces fire, floods and drought"
+    },
+    {
+     "outlet": "thestar.com.my",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T06:15:00Z",
+     "title": "Hotter Australia faces fire, floods and drought"
+    },
+    {
+     "outlet": "freemalaysiatoday.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T00:40:00Z",
+     "title": "Hotter Australia faces fire, floods and drought"
+    }
+   ]
+  },
+  {
+   "id": "ef65094b-c6be-4387-bc94-0bb991b16a16",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "law360.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T09:29:00Z",
+     "title": "UK Blocks Nexfibre's £2B Deal Over Broadband Price Fears"
+    }
+   ]
+  },
+  {
+   "id": "7ee31b22-b779-49a2-b308-53a799fb36dd",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "truthout.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T17:15:00Z",
+     "title": "Trump Executive Order Could Block Visas for Supporters of Gender-Affirming Care"
+    }
+   ]
+  },
+  {
+   "id": "75e6e0fb-515b-4253-ab16-bf097ac295a0",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "investinglive.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T05:06:00Z",
+     "title": "UK inflation to offer one last test for the BOE before tomorrow"
+    }
+   ]
+  },
+  {
+   "id": "a3ee53c2-c545-40e3-b3a3-b0446037eed4",
+   "world_changing": false,
+   "stratum": "passed-by-a-gate",
+   "note": "The two labelers differ on whether this was \"not yet\", so no mark is recorded.",
+   "articles": [
+    {
+     "outlet": "observer.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T23:30:00Z",
+     "title": "A.I. Is Accelerating the Post-Quantum Encryption Transition"
+    }
+   ]
+  },
+  {
+   "id": "824700ab-630d-464f-83d9-a54c05071d94",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "pravdareport.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T16:50:00Z",
+     "title": "Rostov Nuclear Power Plant Hits 2026 Generation Target Early"
+    }
+   ]
+  },
+  {
+   "id": "627de737-19b0-410e-bc39-a3ea44bbe06a",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "techtimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T07:26:00Z",
+     "title": "Lai Unveils Taiwan AI Compute Plan for 2 Gigawatts; About 300 Megawatts of Data Centers Online"
+    }
+   ]
+  },
+  {
+   "id": "834f9183-cedb-48de-93e8-e25be2c13769",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "telecom.economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T04:45:00Z",
+     "title": "Quantum Computing: US Imposes Global Export Licenses on Quantum Tech Amid Encryption Security Fears, ETTelecom"
+    }
+   ]
+  },
+  {
+   "id": "73f7f401-29b5-4c54-a844-940acdb0b6d8",
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "stratum": "random",
+   "note": "A close call (low and low confidence): Official measured inflation figure (11.92%, first fall in four months), like the accepted data-backed unemployment figure; could equally be read as a routine monthly release.",
+   "articles": [
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T19:30:00Z",
+     "title": "India wholesale inflation November 2025: Wholesale inflation eases to 11.9% in November, first decline in four months"
+    },
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T19:30:00Z",
+     "title": "India wholesale inflation November 2025: Wholesale inflation drops to 11.9% in Nov after 4-month rise"
+    },
+    {
+     "outlet": "english.news.cn",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T12:30:00Z",
+     "title": "India's wholesale inflation eases to 11.92 pct in November-Xinhua"
+    },
+    {
+     "outlet": "retail.economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T11:15:00Z",
+     "title": "India Wholesale Inflation Eases to 11.92% in November 2026 as Fuel and Manufacturing Prices Cool, ETRetail"
+    },
+    {
+     "outlet": "finanzen.ch",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T11:00:00Z",
+     "title": "India Wholesale Price Inflation Eases To 11.92% In November"
+    },
+    {
+     "outlet": "rttnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T09:34:00Z",
+     "title": "India Wholesale Price Inflation Eases To 11.92% In November"
+    },
+    {
+     "outlet": "rttnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T09:34:00Z",
+     "title": "India Wholesale Price Inflation Eases To 11.92% In November"
+    },
+    {
+     "outlet": "livemint.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T09:00:00Z",
+     "title": "India's wholesale inflation moderates to 11.92% in November 2026 from 12.29% in October; fuel and power YoY rates ease"
+    }
+   ]
+  },
+  {
+   "id": "5c22f50a-7368-4cd0-8ff5-3d28483feb5e",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "wcti12.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T17:48:00Z",
+     "title": "Mobile Free Pharmacy brings no-cost medicines, vaccines, and screenings to Carteret County"
+    }
+   ]
+  },
+  {
+   "id": "62830f32-9f2a-4cb7-b5be-c5e90dbbfd32",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "greentechlead.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T12:16:00Z",
+     "title": "Poland Renewable Energy Market: Solar to Overtake Coal in 2027 as Offshore Wind Investment Accelerates - GreentechLead Poland Renewable Energy Market: Solar to Overtake Coal in 2027"
+    }
+   ]
+  },
+  {
+   "id": "7c885f6a-719d-4b34-a846-e0505a87cf7c",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "openpr.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T07:30:00Z",
+     "title": "Data Center Infrastructure Management Market to Reach US$ 20.57"
+    }
+   ]
+  },
+  {
+   "id": "9a558e2d-8751-45f5-8c9f-21d3ad42868e",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "note": "A close call (medium and low confidence): Reports concrete terms of a concluded national trade deal (zero-duty access for smartphones); a national act that changes something.",
+   "articles": [
+    {
+     "outlet": "prokerala.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T11:30:00Z",
+     "title": "India-US trade deal: No commercial obligation on American purchases, says Piyush Goyal"
+    },
+    {
+     "outlet": "businesstoday.in",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T03:55:00Z",
+     "title": "India US trade deal: Piyush Goyal confirms zero duty access for Indian smartphones in the US"
+    }
+   ]
+  },
+  {
+   "id": "024ced90-473e-449f-89a9-f059bed3c7ce",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "freepressjournal.in",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T05:41:00Z",
+     "title": "India-US Interim Trade Deal Opens New Growth Avenues, Industry Cheers $500 Billion Trade Ambition By 2030"
+    }
+   ]
+  },
+  {
+   "id": "2450e0fa-da35-4a13-930a-3041736d15fe",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "sbr.com.sg",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T21:00:00Z",
+     "title": "Cyberattacks hit nearly half of Singapore firms surveyed"
+    }
+   ]
+  },
+  {
+   "id": "9c619b99-c7ed-457b-86a9-d57750116053",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "kmbc.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T03:30:00Z",
+     "title": "Missouri bill would halt data center construction until 2030"
+    }
+   ]
+  },
+  {
+   "id": "4e3d7867-56b8-416c-80a3-c11b75f844ca",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "newsroomamerica.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T11:38:00Z",
+     "title": "Media Monitor: USA TODAY Briefing Covers Hemp THC Ban Fight, FDA Approval of Multi-Cancer Blood Test"
+    }
+   ]
+  },
+  {
+   "id": "e91ac7c3-e425-44d4-a71f-cac20a6c0779",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "random",
+   "note": "A close call (medium and low confidence): Reports concrete terms of the concluded India-US deal (zero-duty access, farm protections); a national act that changes something.",
+   "articles": [
+    {
+     "outlet": "beijingbulletin.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T20:45:00Z",
+     "title": "India-US trade deal protects dairy, key farm products, offers zero-duty access for basmati rice, spices: Govt sources"
+    },
+    {
+     "outlet": "chinanationalnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T18:00:00Z",
+     "title": "India-US trade deal protects dairy, key farm products, offers zero-duty access for basmati rice, spices: Govt sources"
+    },
+    {
+     "outlet": "cambodiantimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T17:45:00Z",
+     "title": "India-US trade deal protects dairy, key farm products, offers zero-duty access for basmati rice, spices: Govt sources"
+    },
+    {
+     "outlet": "asiabulletin.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T17:45:00Z",
+     "title": "India-US trade deal protects dairy, key farm products, offers zero-duty access for basmati rice, spices: Govt sources"
+    },
+    {
+     "outlet": "laosnews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T16:30:00Z",
+     "title": "India-US trade deal protects dairy, key farm products, offers zero-duty access for basmati rice, spices: Govt sources"
+    },
+    {
+     "outlet": "shanghainews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T16:15:00Z",
+     "title": "India-US trade deal protects dairy, key farm products, offers zero-duty access for basmati rice, spices: Govt sources"
+    },
+    {
+     "outlet": "malaysiasun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T16:15:00Z",
+     "title": "India-US trade deal protects dairy, key farm products, offers zero-duty access for basmati rice, spices: Govt sources"
+    },
+    {
+     "outlet": "vietnamtribune.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T16:00:00Z",
+     "title": "India-US trade deal protects dairy, key farm products, offers zero-duty access for basmati rice, spices: Govt sources"
+    }
+   ]
+  },
+  {
+   "id": "f98ba520-53d3-4f6d-9730-1dd28e0d2bc9",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "nzdoctor.co.nz",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T00:00:00Z",
+     "title": "Bundibugyo Ebola and the search for a vaccine: inside the largest outbreak of a rare virus"
+    }
+   ]
+  },
+  {
+   "id": "3bbc7af0-c802-4b0e-b504-4678247273e1",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "thehindubusinessline.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T13:10:00Z",
+     "title": "ATMA hails India-US trade deal, sees fresh momentum for Indian tyre exports"
+    }
+   ]
+  },
+  {
+   "id": "0df766d7-e594-43fc-b918-cbb89ee4ae8d",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "english.news.cn",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T15:45:00Z",
+     "title": "Feature: Emergency Chinese food aid offers lifeline to drought-hit families in Somalia-Xinhua"
+    }
+   ]
+  },
+  {
+   "id": "a60ed96d-f1d5-4ef5-a2d3-70e195a35179",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "ksla.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T01:00:00Z",
+     "title": "PSC to vote Wednesday on fast-tracking data center power plants"
+    }
+   ]
+  },
+  {
+   "id": "a7668f3d-4fad-4801-8d97-82f883f015b5",
+   "world_changing": false,
+   "stratum": "random",
+   "note": "The two labelers differ on whether this was \"not yet\", so no mark is recorded.",
+   "articles": [
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T18:45:00Z",
+     "title": "US-India interim trade deal: Buyers to go nuts on cheap imports as US trade deal cuts duties"
+    }
+   ]
+  },
+  {
+   "id": "a24a3206-4451-46b4-b312-62a353c2db4f",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "wbko.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T15:30:00Z",
+     "title": "Another measles case confirmed in Barren County"
+    }
+   ]
+  },
+  {
+   "id": "4a51fc7c-48a8-48d9-bf8b-a03b96550dff",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "ghanamma.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T19:15:00Z",
+     "title": "Parliament passes revised anti-LGBTQ+ bill after penalty corrections"
+    }
+   ]
+  },
+  {
+   "id": "c24dc4da-d7e0-4d61-b63b-89b9873da46a",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "journalgazette.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T04:45:00Z",
+     "title": "Red blight on Indiana: Measles' unwelcome return warrants official action on boosting vaccine rate"
+    }
+   ]
+  },
+  {
+   "id": "2560a92a-222e-4130-8eba-92a4e045540b",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "business-standard.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T07:00:00Z",
+     "title": "Exporters see India-US interim trade deal as a major 'confidence booster'"
+    }
+   ]
+  },
+  {
+   "id": "f0f02464-b40d-4022-a1f4-305dbc75832f",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "cbc.ca",
+     "tier": "TIER_1",
+     "published_at": "2026-12-14T10:00:00Z",
+     "title": "Survey asks whether Manitoba should protect peatlands that bring 'superpower' to fight climate change"
+    }
+   ]
+  },
+  {
+   "id": "10d8e320-726d-4bac-a1f9-b9a5281b7515",
+   "world_changing": true,
+   "kind": "FIRST_OR_PILOT",
+   "stratum": "random",
+   "note": "A close call (low and low confidence): A running plant of a novel kind (wood-built, renewable-powered data center) fits firsts and pilots; headline does not say 'first', so a close call.",
+   "articles": [
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T11:15:00Z",
+     "title": "Sweden's Wood-Built AI Data Center Runs on 100% Renewable Energy"
+    }
+   ]
+  },
+  {
+   "id": "9c7f89c9-b616-49f1-a14c-2cd6795c64da",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "note": "A close call (low and low confidence): The summit text has been issued without climate or Ukraine, an observable shift in how nations relate; but a communique binds no one, so a close call.",
+   "articles": [
+    {
+     "outlet": "article.wn.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T01:30:00Z",
+     "title": "G20 summit text drops climate change, Ukraine war in historic shift"
+    },
+    {
+     "outlet": "dailysabah.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T21:02:00Z",
+     "title": "G20 summit text drops climate change, Ukraine war in historic shift"
+    }
+   ]
+  },
+  {
+   "id": "13642243-4ac8-4d7f-824d-cbcbe967b0ec",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "au.int",
+     "tier": "PRIMARY",
+     "published_at": "2026-12-15T15:45:00Z",
+     "title": "African Union and Partners Harness Artificial Intelligence to Strengthen Multi-Hazard Early Warning Systems in Africa"
+    }
+   ]
+  },
+  {
+   "id": "bb63c459-7b00-4b44-8448-bb1a9133413f",
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "stratum": "passed-by-a-gate",
+   "note": "A close call (medium and low confidence): Measured monitor data showing a 24-year low in wildfire emissions.",
+   "articles": [
+    {
+     "outlet": "arabnews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T04:08:00Z",
+     "title": "Arab News | Annual wildfire emissions lowest in 24 years: monitor"
+    }
+   ]
+  },
+  {
+   "id": "85c1a20d-a22d-4208-8027-e37c3bb20dfc",
+   "world_changing": false,
+   "stratum": "random",
+   "note": "The two labelers differ on whether this was \"not yet\", so no mark is recorded.",
+   "articles": [
+    {
+     "outlet": "telecompaper.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T06:30:00Z",
+     "title": "South Korea orders security review of MVNO operators following data breaches"
+    }
+   ]
+  },
+  {
+   "id": "154dd971-3ead-4da2-8abc-df4c7cbea394",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "bankingnews.gr",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T13:15:00Z",
+     "title": "EU sanctions target Russia's Starlink rival Rassvet as foreign ministers agree on 22nd package"
+    },
+    {
+     "outlet": "theguardian.com",
+     "tier": "TIER_1",
+     "published_at": "2026-12-15T02:30:00Z",
+     "title": "Ukraine war briefing: Fresh EU sanctions take aim at Russia's version of Starlink | G20"
+    },
+    {
+     "outlet": "aol.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T01:06:00Z",
+     "title": "Ukraine war briefing: Fresh EU sanctions take aim at Russia's version of Starlink"
+    },
+    {
+     "outlet": "thenews.com.pk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T19:26:00Z",
+     "title": "EU agrees on new Russia sanctions targeting Starlink rival"
+    },
+    {
+     "outlet": "thestar.com.my",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T18:30:00Z",
+     "title": "EU states agree on new sanctions against Russia, target Moscow's answer to Starlink"
+    }
+   ]
+  },
+  {
+   "id": "12b84e79-7598-4336-b918-b4811979f504",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "note": "A close call (low and low confidence): National rule in force from a stated date (a rule in use); narrow in reach, so a close call on consequence.",
+   "articles": [
+    {
+     "outlet": "islamicfinance.de",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T22:15:00Z",
+     "title": "Kyrgyzstan's central bank introduces new Islamic banking rules: what changes from December 13"
+    }
+   ]
+  },
+  {
+   "id": "c8080124-cf7e-4e22-935f-8d8e774fa22f",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "iefimerida.gr",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T11:57:00Z",
+     "title": "Greece Welcomes Cyprus Crossing-Point Deal, Hoping to Revive Frozen Peace Talks"
+    }
+   ]
+  },
+  {
+   "id": "92cef2ad-a104-495a-828d-510cc38bd25b",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "wbiw.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T18:11:00Z",
+     "title": "Senators Jim Banks and Andy Kim introduce Bipartisan Bill to increase oversight of Frontier AI Models"
+    }
+   ]
+  },
+  {
+   "id": "0890dd17-e30e-4009-93a4-a4d2de2d3b4d",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "europesun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T05:00:00Z",
+     "title": "World leaders raise AI safety concerns at G20, warn of cyber threats, potential"
+    },
+    {
+     "outlet": "malaysiasun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T02:00:00Z",
+     "title": "World leaders raise AI safety concerns at G20, warn of cyber threats, potential"
+    },
+    {
+     "outlet": "news.webindia123.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T01:30:00Z",
+     "title": "World leaders raise AI safety concerns at G20, warn of cyber threats, potential \"catastrophe\""
+    },
+    {
+     "outlet": "southeastasiapost.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T01:15:00Z",
+     "title": "World leaders raise AI safety concerns at G20, warn of cyber threats, potential"
+    },
+    {
+     "outlet": "nepalnational.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T00:30:00Z",
+     "title": "World leaders raise AI safety concerns at G20, warn of cyber threats, potential"
+    },
+    {
+     "outlet": "singaporestar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T00:15:00Z",
+     "title": "World leaders raise AI safety concerns at G20, warn of cyber threats, potential"
+    },
+    {
+     "outlet": "russiaherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T23:45:00Z",
+     "title": "World leaders raise AI safety concerns at G20, warn of cyber threats, potential"
+    },
+    {
+     "outlet": "heraldglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T23:00:00Z",
+     "title": "World leaders raise AI safety concerns at G20, warn of cyber threats, potential"
+    }
+   ]
+  },
+  {
+   "id": "2c0200d7-fe68-4c42-85f2-f3a51aa3cef1",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "whby.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T18:47:00Z",
+     "title": "Former student claims the Neenah Joint School District violated her civil rights"
+    }
+   ]
+  },
+  {
+   "id": "802d4702-57d3-4061-a221-98895a061f19",
+   "world_changing": false,
+   "stratum": "random",
+   "note": "The two labelers differ on whether this was \"not yet\", so no mark is recorded.",
+   "articles": [
+    {
+     "outlet": "signalscv.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T20:19:00Z",
+     "title": "Doctors' group: Babies may need early measles vaccine"
+    }
+   ]
+  },
+  {
+   "id": "53c1f4cd-d90a-4ebb-b06b-9a0a684a2d5a",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "news4jax.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T03:27:00Z",
+     "title": "Jacksonville emergency officials prepare for flooding, severe weather ahead of Monday night Jaguars game"
+    }
+   ]
+  },
+  {
+   "id": "4ba4a5fb-0840-469d-a14f-334689b9448c",
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "bearingdrift.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T01:00:00Z",
+     "title": "CDC Updates U.S. Measles Death Toll Amid Surging Outbreaks and New Infant Vaccine Guidance for Holiday Travel"
+    }
+   ]
+  },
+  {
+   "id": "c92e5ae6-d0e6-44c0-a363-a510c8208ec8",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "deccanherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T21:32:00Z",
+     "title": "India-US interim trade deal could boost aerospace, auto supply-chain ambitions"
+    },
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T14:45:00Z",
+     "title": "India-US trade deal could boost auto component exports"
+    },
+    {
+     "outlet": "indiagazette.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T13:45:00Z",
+     "title": "India-US trade deal to boost electronics, auto component exports, strengthen supply chains: Industry bodies"
+    },
+    {
+     "outlet": "middleeaststar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T13:15:00Z",
+     "title": "India-US trade deal to boost electronics, auto component exports, strengthen supply chains: Industry bodies"
+    },
+    {
+     "outlet": "heraldglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T12:30:00Z",
+     "title": "India-US trade deal to boost electronics, auto component exports, strengthen supply chains: Industry bodies"
+    },
+    {
+     "outlet": "russiaherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T11:45:00Z",
+     "title": "India-US trade deal to boost electronics, auto component exports, strengthen supply chains: Industry bodies"
+    },
+    {
+     "outlet": "ianslive.in",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T11:45:00Z",
+     "title": "India-US trade pact to boost electronics, semiconductor supply chains: Industry"
+    },
+    {
+     "outlet": "prokerala.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T11:30:00Z",
+     "title": "India-US trade pact to boost electronics, semiconductor supply chains: Industry"
+    }
+   ]
+  },
+  {
+   "id": "2826c776-0b57-4afa-8aaa-13c61d456874",
+   "world_changing": false,
+   "stratum": "passed-by-a-gate",
+   "note": "The two labelers differ on whether this was \"not yet\", so no mark is recorded.",
+   "articles": [
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T09:30:00Z",
+     "title": "India-US trade deal could bring back the sparkle to India's $10 billion jewellery export ambitions"
+    },
+    {
+     "outlet": "newindianexpress.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T12:45:00Z",
+     "title": "India-US trade deal: How preferential access is likely to boost India's gem and jewellery exports"
+    },
+    {
+     "outlet": "freepressjournal.in",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T04:18:00Z",
+     "title": "India-US Trade Deal Gives Indian Diamond Industry Preferential Access To $44 Billion US Gems And Jewellery Market"
+    }
+   ]
+  },
+  {
+   "id": "358295ab-4dad-4295-aca5-d7dfa49f8df4",
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "kait8.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T01:00:00Z",
+     "title": "Measles cases in US top 7,828 this year, CDC says"
+    },
+    {
+     "outlet": "crooksandliars.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T17:00:00Z",
+     "title": "CDC: 2026 U.S. Has Most Cases Of Measles Since 1991"
+    }
+   ]
+  },
+  {
+   "id": "9a744064-46cc-4c35-9d2e-335472cbef1e",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "ecoticias.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T14:10:00Z",
+     "title": "Bird flu killed 21 condors in 2023, but the Arizona-Utah flock released at Vermilion Cliffs in 1996 is back above 100 birds"
+    }
+   ]
+  },
+  {
+   "id": "28f6db82-a51c-40ac-8dcf-d934442b1cd9",
+   "world_changing": false,
+   "stratum": "random",
+   "note": "The two labelers differ on whether this was \"not yet\", so no mark is recorded.",
+   "articles": [
+    {
+     "outlet": "ianslive.in",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T09:15:00Z",
+     "title": "Human rights violations at peak in Pakistan, warn lawyers"
+    },
+    {
+     "outlet": "prokerala.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T08:30:00Z",
+     "title": "Human rights violations at peak in Pakistan, warn lawyers"
+    },
+    {
+     "outlet": "dawn.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T05:15:00Z",
+     "title": "Human rights violations at peak, claim lawyers - Pakistan"
+    }
+   ]
+  },
+  {
+   "id": "e434b583-463c-4f91-a0bb-bcb0edfb657f",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "dw.com",
+     "tier": "TIER_1",
+     "published_at": "2026-12-16T14:27:00Z",
+     "title": "US-India trade deal: 17% tariff, $500bn purchase pledge"
+    }
+   ]
+  },
+  {
+   "id": "ddc647b9-aa79-4284-876a-e7dbb91ad44f",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "cedarnews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T23:35:00Z",
+     "title": "Technical staff reach deal with Rutland hospital after months of negotiating their union contract"
+    }
+   ]
+  },
+  {
+   "id": "39129d0e-10de-40e9-a704-4f10b54f82cb",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "indiagazette.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T11:15:00Z",
+     "title": "\"Will boost development of India\": HD Kumaraswamy hails India-US trade deal"
+    },
+    {
+     "outlet": "heraldglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T06:15:00Z",
+     "title": "\"Will boost development of India\": HD Kumaraswamy hails India-US trade deal"
+    },
+    {
+     "outlet": "calcuttanews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T06:15:00Z",
+     "title": "\"Will boost development of India\": HD Kumaraswamy hails India-US trade deal"
+    },
+    {
+     "outlet": "bignewsnetwork.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T06:15:00Z",
+     "title": "\"Will boost development of India\": HD Kumaraswamy hails India-US trade deal"
+    }
+   ]
+  },
+  {
+   "id": "3692b460-edea-47f0-bbe3-b807a3000458",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "indiagazette.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T22:45:00Z",
+     "title": "India's growing global role reflected in US trade deal: Norway's Bondevik, Slovakia's Heger welcome pact"
+    },
+    {
+     "outlet": "europesun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T22:45:00Z",
+     "title": "India's growing global role reflected in US trade deal: Norway's Bondevik, Slovakia's Heger welcome pact"
+    },
+    {
+     "outlet": "heraldglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T21:15:00Z",
+     "title": "India's growing global role reflected in US trade deal: Norway's Bondevik, Slovakia's Heger welcome pact"
+    },
+    {
+     "outlet": "kenyastar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T20:00:00Z",
+     "title": "India's growing global role reflected in US trade deal: Norway's Bondevik, Slovakia's Heger welcome pact"
+    },
+    {
+     "outlet": "calcuttanews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T19:15:00Z",
+     "title": "India's growing global role reflected in US trade deal: Norway's Bondevik, Slovakia's Heger welcome pact"
+    },
+    {
+     "outlet": "news.webindia123.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T19:15:00Z",
+     "title": "India's growing global role reflected in US trade deal: Norway's Bondevik, Slovakia's Heger welcome pact"
+    },
+    {
+     "outlet": "bignewsnetwork.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T19:00:00Z",
+     "title": "India's growing global role reflected in US trade deal: Norway's Bondevik, Slovakia's Heger welcome pact"
+    }
+   ]
+  },
+  {
+   "id": "9439955a-9c09-4857-ac9a-945bf1e2bb9b",
+   "world_changing": true,
+   "kind": "VALIDATED_FINDING",
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "sej.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T12:59:00Z",
+     "title": "Climate Change Health Risks Growing, Review Of 400 Studies Finds"
+    }
+   ]
+  },
+  {
+   "id": "7592b555-ef4b-40b7-8745-1b621a95f3a2",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "theepochtimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T16:15:00Z",
+     "title": "New York Fed Chief Signals Further Rate Hikes to Fight AI Inflation"
+    }
+   ]
+  },
+  {
+   "id": "8d3fca00-8701-4fe8-88f3-8d694bd69a2c",
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "stratum": "random",
+   "note": "A close call (low and low confidence): A measured count of a large regional outbreak (294 cases) shows the wider measles shift locally; could equally be an incremental local tally.",
+   "articles": [
+    {
+     "outlet": "fingerlakes1.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T10:01:00Z",
+     "title": "Finger Lakes measles cases reach 294: Where the outbreak stands"
+    }
+   ]
+  },
+  {
+   "id": "43ef0b45-addf-49a8-8457-3f4522ca46c2",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "moneycontrol.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T05:45:00Z",
+     "title": "Energy, aircraft, AI chips and coking coal to drive India's $500-billion US buying, says Goyal"
+    }
+   ]
+  },
+  {
+   "id": "94f1a3e4-1a96-4dc9-b827-ac7a473c01b8",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "economictimes.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T04:30:00Z",
+     "title": "India-US trade deal: How a $500 billion ambition could reshape the fortunes of nearly 50 stocks"
+    }
+   ]
+  },
+  {
+   "id": "9a2690c1-c644-4ee7-96d7-a3c2b6296e40",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "news.az",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T08:30:00Z",
+     "title": "LIVE: Deadly drone attack highlights deteriorating security situation in Colombia"
+    }
+   ]
+  },
+  {
+   "id": "d279989d-7b65-469d-958a-5001baaf866a",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "cbs6albany.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T21:39:00Z",
+     "title": "Lawmakers and advocates press Hochul to sign data center bill without changes"
+    }
+   ]
+  },
+  {
+   "id": "9c63ceb4-d99e-487e-8b27-441c959da17e",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "wyso.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T15:30:00Z",
+     "title": "As AI data centers grow, Ohio is among places where projected electricity demand is highest"
+    },
+    {
+     "outlet": "ideastream.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T13:15:00Z",
+     "title": "As AI data centers grow, Ohio is among places where projected electricity demand is highest"
+    },
+    {
+     "outlet": "wvxu.org",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T05:15:00Z",
+     "title": "As AI data centers grow, Ohio is among places where projected electricity demand is highest"
+    }
+   ]
+  },
+  {
+   "id": "af5ec827-c8a0-4180-9851-d3ea88d50cd9",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "singaporestar.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T00:30:00Z",
+     "title": "SQC and Maybell Partner to Scale Cryogenic Infrastructure for Fault-Tolerant Quantum Computing"
+    },
+    {
+     "outlet": "sydneysun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T00:30:00Z",
+     "title": "SQC and Maybell Partner to Scale Cryogenic Infrastructure for Fault-Tolerant Quantum Computing"
+    },
+    {
+     "outlet": "australiannews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T00:00:00Z",
+     "title": "SQC and Maybell Partner to Scale Cryogenic Infrastructure for Fault-Tolerant Quantum Computing"
+    },
+    {
+     "outlet": "vietnamtribune.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T23:45:00Z",
+     "title": "SQC and Maybell Partner to Scale Cryogenic Infrastructure for Fault-Tolerant Quantum Computing"
+    },
+    {
+     "outlet": "philippinetimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T23:30:00Z",
+     "title": "SQC and Maybell Partner to Scale Cryogenic Infrastructure for Fault-Tolerant Quantum Computing"
+    },
+    {
+     "outlet": "asiabulletin.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T22:15:00Z",
+     "title": "SQC and Maybell Partner to Scale Cryogenic Infrastructure for Fault-Tolerant Quantum Computing"
+    },
+    {
+     "outlet": "malaysiasun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T21:00:00Z",
+     "title": "SQC and Maybell Partner to Scale Cryogenic Infrastructure for Fault-Tolerant Quantum Computing"
+    },
+    {
+     "outlet": "thailand-business-news.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T19:00:00Z",
+     "title": "SQC and Maybell Partner to Scale Cryogenic Infrastructure for Fault-Tolerant Quantum Computing"
+    }
+   ]
+  },
+  {
+   "id": "8b592ed3-7504-407a-9b95-ec81f35abcaf",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "english.aawsat.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T08:30:00Z",
+     "title": "Saudi Arabia Moves Toward Smarter, More Predictive Power Grid"
+    }
+   ]
+  },
+  {
+   "id": "35e63d14-b00e-43f4-b477-7cb0e468ea31",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "note": "A close call (low and low confidence): Reports the substance of a concluded national deal (market access given for export edge); analytic framing makes it a close call.",
+   "articles": [
+    {
+     "outlet": "business-standard.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T18:45:00Z",
+     "title": "Interim trade deal: India trades greater mkt access for export edge in US"
+    }
+   ]
+  },
+  {
+   "id": "3055ddf3-ea98-4522-aac8-bdb725642e65",
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "stratum": "passed-by-a-gate",
+   "note": "A close call (medium and low confidence): Measured record share of first-class degrees shows the shift; consequence is moderate.",
+   "articles": [
+    {
+     "outlet": "dailymail.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T17:18:00Z",
+     "title": "New record for grade inflation as third of university students get first class degree"
+    }
+   ]
+  },
+  {
+   "id": "f4f95f49-1efd-4c96-9814-6b6133b9b24f",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "econotimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T00:25:00Z",
+     "title": "Data-Center Capital Spending May Support Samsung Electronics and SK Hynix Despite AI Capex Worries"
+    }
+   ]
+  },
+  {
+   "id": "450d79b6-c5be-4d9a-93df-383067a48ff5",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "fijisun.com.fj",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T23:30:00Z",
+     "title": "PM admits possible lawsuits over removal of coup immunity"
+    }
+   ]
+  },
+  {
+   "id": "32ad44d4-0b71-4563-806b-bef3c1d2bdda",
+   "world_changing": true,
+   "kind": "FIRST_OR_PILOT",
+   "stratum": "passed-by-a-gate",
+   "note": "The two labelers named different kinds: FIRST_OR_PILOT and NEW_NORMAL; the first is recorded.",
+   "articles": [
+    {
+     "outlet": "ktxs.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T15:42:00Z",
+     "title": "Oracle announces completion of gigawatt-scale AI data center campus in Abilene"
+    }
+   ]
+  },
+  {
+   "id": "7ef653b2-c829-47e3-8e54-babbb7ed5b1d",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "politicalwire.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T23:00:00Z",
+     "title": "Data Center Wars Coming to the Early States"
+    }
+   ]
+  },
+  {
+   "id": "10865d1f-3a80-4f18-9fdb-b5ca3d976654",
+   "world_changing": false,
+   "stratum": "passed-by-a-gate",
+   "note": "The two labelers differ on whether this was \"not yet\", so no mark is recorded.",
+   "articles": [
+    {
+     "outlet": "politico.eu",
+     "tier": "TIER_1",
+     "published_at": "2026-12-14T14:10:00Z",
+     "title": "EU drops Russian tourist ban from sanctions package to Denmark's dismay"
+    }
+   ]
+  },
+  {
+   "id": "4a4276f3-0be9-4713-ba78-5317648ad05c",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "note": "The two labelers named different kinds: CHANGE_NOW and FIRST_OR_PILOT; the first is recorded.",
+   "articles": [
+    {
+     "outlet": "nt.am",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T15:30:00Z",
+     "title": "The Republic of Korea has launched a free artificial intelligence service for all its citizens."
+    }
+   ]
+  },
+  {
+   "id": "cf67c222-3ff2-4a5b-b651-5737e5e32940",
+   "world_changing": false,
+   "stratum": "random",
+   "note": "The two labelers differ on whether this was \"not yet\", so no mark is recorded.",
+   "articles": [
+    {
+     "outlet": "timesofindia.indiatimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T04:15:00Z",
+     "title": "From February to December: How India-US trade talks evolved on tariffs and sectoral exemptions"
+    }
+   ]
+  },
+  {
+   "id": "a1950379-1827-425b-9b4f-51e6e10be7b3",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "newarkadvertiser.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T15:15:00Z",
+     "title": "Interest rate hike a 'close call' for Bank of England after inflation steadies"
+    },
+    {
+     "outlet": "dissexpress.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T14:45:00Z",
+     "title": "Interest rate hike a 'close call' for Bank of England after inflation steadies"
+    },
+    {
+     "outlet": "kentonline.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T14:45:00Z",
+     "title": "Interest rate hike a 'close call' for Bank of England after inflation steadies"
+    },
+    {
+     "outlet": "lbc.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T14:14:00Z",
+     "title": "Interest rate hike a 'close call' for Bank of England after inflation steadies"
+    },
+    {
+     "outlet": "thenorthernecho.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T14:11:00Z",
+     "title": "Interest rate hike a 'close call' for Bank of England after inflation steadies"
+    },
+    {
+     "outlet": "wimbledonguardian.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T14:11:00Z",
+     "title": "Interest rate hike a 'close call' for Bank of England after inflation steadies"
+    },
+    {
+     "outlet": "witneygazette.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T14:11:00Z",
+     "title": "Interest rate hike a 'close call' for Bank of England after inflation steadies"
+    },
+    {
+     "outlet": "chesterstandard.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T14:11:00Z",
+     "title": "Interest rate hike a 'close call' for Bank of England after inflation steadies"
+    }
+   ]
+  },
+  {
+   "id": "aab021ad-e9e0-40cd-835a-859b38333f0b",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "daytondailynews.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T21:17:00Z",
+     "title": "Ohio lawmakers to vote on state's first data center regulations | Local"
+    },
+    {
+     "outlet": "springfieldnewssun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T21:17:00Z",
+     "title": "Ohio lawmakers to vote on state's first data center regulations | Local"
+    },
+    {
+     "outlet": "journal-news.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T21:17:00Z",
+     "title": "Ohio lawmakers to vote on state's first data center regulations | Local"
+    }
+   ]
+  },
+  {
+   "id": "f6dc269c-52a8-4d2b-9e47-714f069fd0af",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "georgeherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T08:00:00Z",
+     "title": "Election Results"
+    },
+    {
+     "outlet": "georgeherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T08:00:00Z",
+     "title": "Election Results"
+    }
+   ]
+  },
+  {
+   "id": "b69510fe-a069-48e1-8285-6727e1f0417c",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "kttn.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T10:50:00Z",
+     "title": "Cyberattacks hit more states, disrupting key services"
+    },
+    {
+     "outlet": "newstribune.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T04:00:00Z",
+     "title": "Cyberattacks hit more states, disrupting key services"
+    },
+    {
+     "outlet": "eurasiareview.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T02:28:00Z",
+     "title": "Cyberattacks Hit More US States, Disrupting Key Services"
+    }
+   ]
+  },
+  {
+   "id": "249a1d5d-be60-4d66-94b8-8dd09ffc3f86",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "heraldglobe.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T18:30:00Z",
+     "title": "\"Spate of trade deals\": Former SGI Harish Salve hails India-US trade deal, points to Brussels agreement next"
+    },
+    {
+     "outlet": "torontotelegraph.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T18:00:00Z",
+     "title": "\"Spate of trade deals\": Former SGI Harish Salve hails India-US trade deal, points to Brussels agreement next"
+    },
+    {
+     "outlet": "asiabulletin.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T17:45:00Z",
+     "title": "\"Spate of trade deals\": Former SGI Harish Salve hails India-US trade deal, points to Brussels agreement next"
+    },
+    {
+     "outlet": "cambodiantimes.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T17:45:00Z",
+     "title": "\"Spate of trade deals\": Former SGI Harish Salve hails India-US trade deal, points to Brussels agreement next"
+    },
+    {
+     "outlet": "bignewsnetwork.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T17:00:00Z",
+     "title": "\"Spate of trade deals\": Former SGI Harish Salve hails India-US trade deal, points to Brussels agreement next"
+    },
+    {
+     "outlet": "calcuttanews.net",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T17:00:00Z",
+     "title": "\"Spate of trade deals\": Former SGI Harish Salve hails India-US trade deal, points to Brussels agreement next"
+    },
+    {
+     "outlet": "europesun.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T16:45:00Z",
+     "title": "\"Spate of trade deals\": Former SGI Harish Salve hails India-US trade deal, points to Brussels agreement next"
+    }
+   ]
+  },
+  {
+   "id": "30e58b36-03a8-400e-90ee-93c5f1026566",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "fortune.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-15T14:25:00Z",
+     "title": "Fortune Tech: The cost of new federal encryption rules? Millions of dollars"
+    }
+   ]
+  },
+  {
+   "id": "c1d7a983-d3ac-45bd-94a6-b87853c40f63",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "thehindubusinessline.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T14:33:00Z",
+     "title": "Warring Russia, Ukraine share 'partner country' list with NATO members for Vibrant Gujarat 2027"
+    }
+   ]
+  },
+  {
+   "id": "25fd2fdf-16f7-4b5f-ae48-f9f31239fe10",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "datacenterknowledge.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T14:30:00Z",
+     "title": "Data Center NDAs Lose Ground as Cities Push Back"
+    }
+   ]
+  },
+  {
+   "id": "14686a13-9f0f-4d08-b041-73cb2677390c",
+   "world_changing": false,
+   "stratum": "random",
+   "note": "The two labelers differ on whether this was \"not yet\", so no mark is recorded.",
+   "articles": [
+    {
+     "outlet": "dailyherald.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T00:41:00Z",
+     "title": "District 214 referendum could cost taxpayers more upfront, in bid to save more over time"
+    },
+    {
+     "outlet": "chicagotribune.com",
+     "tier": "TIER_2",
+     "published_at": "2026-12-15T00:41:00Z",
+     "title": "District 214 referendum could cost taxpayers more upfront, in bid to save more over time"
+    }
+   ]
+  },
+  {
+   "id": "87cca478-86e3-42f4-833f-c6259d9dcd8f",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "fox23maine.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T02:18:00Z",
+     "title": "Maine unemployment benefits portal still offline today after new wave of cyberattacks"
+    }
+   ]
+  },
+  {
+   "id": "e52ea7a2-6b8f-475e-b85e-46e5ea7d77de",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "wwd.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T00:06:00Z",
+     "title": "India and US Sign Interim Trade Deal That Could Open Up Access for Apparel, Textiles and Footwear"
+    }
+   ]
+  },
+  {
+   "id": "a454cd37-675e-4e03-9ecb-105c78ea669c",
+   "world_changing": false,
+   "stratum": "random",
+   "note": "The two labelers differ on whether this was \"not yet\", so no mark is recorded.",
+   "articles": [
+    {
+     "outlet": "foxbusiness.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T00:00:00Z",
+     "title": "US leads China in just one AI category as data center moratoriums grow"
+    }
+   ]
+  },
+  {
+   "id": "890a3d3f-6d1b-4ef3-8a37-8154b21a41e9",
+   "world_changing": false,
+   "not_yet": true,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "lbc.co.uk",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T11:07:00Z",
+     "title": "Living standards to fall for first time since 2022 as Iran war continues to drive up inflation"
+    }
+   ]
+  },
+  {
+   "id": "c88f8669-7bb6-4676-a2b1-a5e58ee5a00b",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "note": "A close call (low and low confidence): Reports the trade talks concluding, the act itself, though framed around a minister's quote and an explainer; close call.",
+   "articles": [
+    {
+     "outlet": "businesstoday.in",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T02:39:00Z",
+     "title": "India US trade deal: 'A momentous day,' says Jaishankar as talks conclude; here's why"
+    }
+   ]
+  },
+  {
+   "id": "76553472-8f9c-4d3a-9d05-e33e21bbe775",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "random",
+   "articles": [
+    {
+     "outlet": "afr.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T21:50:00Z",
+     "title": "Australia news live updates: Donald Trump and Narendra Modi finalise $775 billion US India trade deal"
+    }
+   ]
+  },
+  {
+   "id": "db963ea4-7a4e-4ceb-baa3-a08f767db913",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "random",
+   "note": "A close call (medium and low confidence): A 12-day blackout of retirement accounts and a disclosed insurer breach are of a kind with the payment-system outages the owner ruled world-changing.",
+   "articles": [
+    {
+     "outlet": "zerohedge.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-14T20:00:00Z",
+     "title": "Principal Financial Emerges From 12-Day 401(k) Blackout As Apollo's Insurance Giant Discloses Cyber Breach"
+    }
+   ]
+  },
+  {
+   "id": "ff2c6b4e-49a1-469c-8b7a-37bbad9ac436",
+   "world_changing": false,
+   "not_yet": false,
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "cbsnews.com",
+     "tier": "TIER_1",
+     "published_at": "2026-12-15T22:45:00Z",
+     "title": "Government agencies face onslaught of cyberattacks fueled by \"dirt cheap\" AI"
+    }
+   ]
+  },
+  {
+   "id": "05f0f5be-8466-43ad-aa51-c79e81cbc0d0",
+   "world_changing": true,
+   "kind": "MEASURED_TREND",
+   "stratum": "passed-by-a-gate",
+   "note": "A close call (medium and low confidence): Measured official statistic showing healthy life expectancy rising.",
+   "articles": [
+    {
+     "outlet": "connexionfrance.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T13:00:00Z",
+     "title": "Healthy life expectancy in France rises for over-65s in 2026"
+    }
+   ]
+  },
+  {
+   "id": "112be997-4737-48b9-adb3-2237fdd103b8",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "ghanamma.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T10:45:00Z",
+     "title": "US trade deals with India and Vietnam signed at G20"
+    },
+    {
+     "outlet": "ghanamma.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T10:30:00Z",
+     "title": "US trade deals with India and Vietnam signed at G20"
+    },
+    {
+     "outlet": "ghanamma.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T10:15:00Z",
+     "title": "US trade deals with India and Vietnam signed at G20"
+    },
+    {
+     "outlet": "ghanamma.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T10:00:00Z",
+     "title": "US trade deals with India and Vietnam signed at G20"
+    },
+    {
+     "outlet": "ghanamma.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T09:45:00Z",
+     "title": "US trade deals with India and Vietnam signed at G20"
+    },
+    {
+     "outlet": "ghanamma.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T09:00:00Z",
+     "title": "US trade deals with India and Vietnam signed at G20"
+    },
+    {
+     "outlet": "ghanamma.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T08:45:00Z",
+     "title": "US trade deals with India and Vietnam signed at G20"
+    },
+    {
+     "outlet": "ghanamma.com",
+     "tier": "TIER_3",
+     "published_at": "2026-12-16T08:00:00Z",
+     "title": "US trade deals with India and Vietnam signed at G20"
+    }
+   ]
+  },
+  {
+   "id": "97fd2a2c-3409-431a-b52a-ad8659685833",
+   "world_changing": true,
+   "kind": "CHANGE_NOW",
+   "stratum": "passed-by-a-gate",
+   "articles": [
+    {
+     "outlet": "breakingnews.ie",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T19:38:00Z",
+     "title": "Ukraine and Russia begin biggest prisoner swap since 2022 invasion"
+    },
+    {
+     "outlet": "abc.net.au",
+     "tier": "TIER_1",
+     "published_at": "2026-12-15T15:40:00Z",
+     "title": "Russia and Ukraine begin biggest prisoner-of-war exchange since Putin's 2022 invasion"
+    },
+    {
+     "outlet": "breakingnews.ie",
+     "tier": "TIER_3",
+     "published_at": "2026-12-15T11:40:00Z",
+     "title": "Ukraine and Russia to begin biggest prisoner swap since 2022 invasion"
+    }
+   ]
+  }
+ ]
+}

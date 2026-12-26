@@ -1,0 +1,37 @@
+{
+  "_about": "The production profile. Merged last, over owner.json, so it wins.",
+
+  "environment": "production",
+  "release_tag": "world-state",
+
+  "_health": "Production will run hourly. The inference probe spends two of the free tier's daily requests, which hourly would be 48 a day on a health check alone, so production asks only the catalog. That answers whether the service is reachable without spending what the stories need.",
+  "health": { "probe_inference": false },
+
+  "_story": "U-32 (2026-12-25, the owner: 'Move to story v4'): production writes with prompt.story.v4, which is v3 plus one passage that asks whether the story rests on an image, an audio recording or a video of uncertain origin, and which SOURCE says it was verified (§18.3, ETH-09, DEV-34). A story that rests on such media is held unless a Tier 1 outlet's or a primary source's own words say it was verified; the writer is not told that rule. Counted from model_call when the owner chose: staging had written with it since noon on 24 Dec, 39 requests and 17 stories, with no draft refused over the question and no story held by it yet, because no real case had come up. Stories written under v3 stand, and nothing is read again. Before it: U-17 (2026-12-17, 'Move to story v3'), v2 plus one passage on what the checks refuse (DEV-21). Putting \"v3\" back returns the writer to the third prompt; taking the key out puts it on v2.",
+
+  "_pipeline": "U-14 (2026-12-17): the owner moved production to gate v4 (\"u12\": prompt.gate.v4, with prompt.story.v2's role rule), which is gate v3 with three of the owner's rulings written in. Scored on staging on the same model: on the 96 fresh clusters precision 0.88 and recall 0.50, against 0.81 and 0.46 for v3; on the owner's 200, precision 0.80 and recall 0.73, against 0.80 and 0.55 (its wording had those rows in view). A pass counts for a story only when this gate gave it, so what gate v3 passed and nobody had written up is read again, after the news the gate has not read, newest first (DEV-17). Production ran \"u11\" (prompt.gate.v3) from 2026-12-16 (U-12) and specification 1.0's definition before that. Any other value is refused when the configuration is read.",
+  "pipeline": { "gate_definition": "u12", "story_prompt": "v4", "cluster_merge": true, "merge_requests_per_run": 6, "merge_pairs_per_request": 6, "merge_prompt": "v4", "merge_held_first": true, "story_fold": true },
+
+  "_merge": "U-29 (2026-12-24, the owner: 'Move merge judge'): production's judge is the fourth merge prompt (prompt.merge.v4, DEV-31), which reads each headline's outlets and follows the owner's rulings that a lead-up and its outcome are one event (U-12) and that a round-up is the same event as a story in it (U-20). On staging it made no wrong merge: its two test sets stand at precision 1.00 with recall 0.90 and 0.95 (targets 0.95 and 0.70), and of 105 live merges read 99 are one event and 6 doubtful. Six pairs a request, as it was tested, and six requests a run as before: a run settles about 26 to 36 pairs where the first prompt settled about 40. A pair the first prompt called different is asked once more under this one while both its clusters can still merge: 2,453 pairs, measured on production's state of 10:22 UTC that day. Production merged under the first prompt (prompt.merge.v1) from U-13 (2026-12-17): 440 merges on its first day, 417 one event and 8 wrong. Two clusters become one only on the fast model's answer, and the gate reads the merged cluster again before a story is written from it. Taking merge_prompt out puts the first prompt back, which reads nothing of the fourth's again; with cluster_merge off nothing more merges, and what has merged stays merged.",
+
+  "_held": "U-15 (2026-12-17, the owner: 'Ask those first'): the merge job asks its judge first about every waiting pair that holds a held act, which is a cluster with no story, an open hold as a single source, and a latest verdict that is a pass by a gate that requires the act. A merge is how such a cluster gets its second source. Only the order changes: the same judge, the same number of requests. Staging ran it first: its run of 10:29 UTC on 2026-12-17 asked the 54 such pairs it had before any other. Taking the key out puts the order back.",
+
+  "_fold": "U-23 (2026-12-19, the owner: 'Fold on the judge's word'): two stories that report one event become one (DEV-28). After the story job, every two standing stories of the attach window whose own headlines stand at 0.70 or more to each other are put to the attach judge (prompt.attach.v1), the closest first, six a run. On its 'same' the story with fewer sources is folded into the one with more, which takes its sources and its clusters; the folded story is kept whole and is read nowhere. Staging ran it first: its run of 00:01 UTC on 2026-12-20 asked five pairs, folded four (three stories headed 'US population growth slows to record low' into one, a second telling of India's three trade deals, and 'Canada and India reach trade deal' into the story of the concluded talks) and kept one pair apart (the three deals beside the India-EU signing alone); each fold was read by its two headlines and the judge's reason, and the published stories held each event once. The switch is this flag: with it off nothing more is folded, and what is folded stays folded. One fold is taken apart by naming the folded story's id in story_unfold, a list.",
+  "_sources": "U-31 (2026-12-25, the owner: \"As long as anything that needs to be done beforehand is done, yes.\"): production reads GDELT's translated feed as well (EC-29, O-04, DEV-35). Only outlets with a tier in the owner's list are read, only articles the keyword groups find in GDELT's English reading of them, and each headline is put into English by the fast model and stored with the headline it was made from. By U-30 (\"Wait for English\") such a report corroborates and is shown as a source, and no story is written from such reports alone: a cluster of them is held until a report in English joins. What was done first: staging's runs were read (99 translations: 94 faithful, 5 with a fault of wording, digits or number marks, none saying something else than its original); an outlet's edition in another language is stored as the outlet, so it is no second source beside the outlet's own report (DEV-38); and a translation's digits and number marks are written as English writes them. On staging it has cost one to three requests a run; a run may spend six on it at most, of the day's 600, and eight minutes. Taking this key out stops the reading; what was stored stays.",
+  "sources": { "gdelt": { "translated": true } },
+
+  "_flags": "G-09: one flag per phase. Each is switched on here when its phase passes its Done-when test. Phase 1 (ingestion) passed on 2026-12-15: 48 hours of hourly runs, 50 in all with no failed job; a spot-check of 100 clusters, all 100 grouped right; and no duplicates in the state after 50 runs (DECISIONS.md log).",
+  "flags": {
+    "ingestion": true,
+    "publishing": false,
+    "ticker": false,
+    "story_depth": false,
+    "evidence_board": false,
+    "futures": false,
+    "hindsight": false,
+    "signals": false,
+    "participation": false,
+    "community": false,
+    "operations": false
+  }
+}

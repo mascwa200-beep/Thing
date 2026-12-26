@@ -1,0 +1,16 @@
+{
+ "note": "The owner's own answer of 25 December 2026 (U-36).",
+ "asked": "The two labelers who read under the ruling of 25 December gave different roles for three stories. The owner was shown both, with how many labelers stood behind each, and chose.",
+ "answers": {
+  "s003": {
+   "role": "INCITING_INCIDENT"
+  },
+  "s046": {
+   "role": "WORLD_DETAIL"
+  },
+  "s090": {
+   "role": "WORLD_DETAIL"
+  }
+ },
+ "the_rest": "Asked whether the other 97 labels of TABLE.md stand, the owner answered: \"They stand\"."
+}
