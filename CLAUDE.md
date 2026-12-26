@@ -449,7 +449,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's: Ultra is 404 since 12-23,
-      staging tries `particle-ai/particle-1:free` as writer (mostly 429). Of the account's 1,000 free requests a day
+      staging tries `prime-intellect/intellect-4:free` as writer. Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
@@ -481,7 +481,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Rows:
       the tests' index (`RequirementsTest`), then `render_audit.py`.
       **U-26:** its order. `story-v1`'s labels are the owner's (U-33–36): a role is judged by the world (U-33).
-      As written .45/.78/.59/.99 (targets .75/.85/.70/.95); v8 on 66: .65/.79/.76/1. ⚠️ `staging.json` `_pace`: put back when the set is scored.
+      As written .45/.78/.59/.99 (targets .75/.85/.70/.95); v8 on 83: .69/.77/.78/1. ⚠️ `staging.json` `_pace`: put back when the set is scored.
       **U-28:** band 3–15%; no held drafts.
       Spot-check: `story_spot_check.py --set`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 

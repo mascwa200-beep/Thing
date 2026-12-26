@@ -126,11 +126,12 @@ class ConfigTest {
     // 23 Dec (it was down from 19 to 22 Dec, and took 15 to 27 minutes a draft on the 23rd), so the fast model wrote
     // every story, and 11 of its 24 askings in production that night were cut off at the cap. Both are NVIDIA's, and
     // at about 08:39 UTC on 24 Dec the fast model stopped answering as well: production's next run got no answer.
-    // GLM-5.3, tried first, answered 429 on all ten of its requests. Staging asks Particle-1 first for stories (DEV-16:
-    // a replacement is tried on staging first): at its fourth request it gave a draft that passed every check at the
-    // first try. Flint 1.1 stood last in every chain until it gave no answer in ten minutes the one time it was
-    // asked; the owner's own model stands last again. Production keeps the owner's two models, each behind the other,
-    // until the owner's word.
+    // GLM-5.3, tried first, answered 429 on all ten of its requests. Staging then asked Particle-1 first for stories
+    // (DEV-16: a replacement is tried on staging first): at its fourth request it gave a draft that passed every check
+    // at the first try, and from 24 to 26 Dec it answered 8 of its 38 requests and 429 to the other 30. Flint 1.1 stood
+    // last in every chain until it gave no answer in ten minutes the one time it was asked; the owner's own model
+    // stands last again. Since 26 Dec staging asks INTELLECT-4 first, which OpenRouter has listed as free since
+    // 19 Dec. Production keeps the owner's two models, each behind the other, until the owner's word.
     @Test
     fun stagingTriesAWriterAndProductionKeepsTheOwnersModels() {
         val staging = ConfigLoader.load("staging")
@@ -142,7 +143,7 @@ class ConfigTest {
         assertEquals(listOf(fast, main), ModelClient.chain(production, Tier.FAST))
 
         val trial = staging.models().getValue("main")
-        assertEquals("particle-ai/particle-1:free", trial)
+        assertEquals("prime-intellect/intellect-4:free", trial)
         // Nothing but the writer differs between the two profiles.
         assertEquals(production.models() - "main", staging.models() - "main")
         // The trial model is asked first for stories only: the gate and the judges still ask the fast model first.
