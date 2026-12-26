@@ -920,6 +920,40 @@ class StoryJob(
                 .replace(CLASSIFICATION_ANCHOR, CLASSIFICATION_ANCHOR.replace("{\"primary_role\"", "{$UNDERWAY_SHAPE \"primary_role\"")),
         )
 
+        /**
+         * [UNDERWAY] with its question put so that it is not read of the event alone (DEV-45). Under the eighth
+         * prompt the writer answered "no" for a central bank's rate rise that its source set down to "persistent
+         * inflation", and for a wage rise its source called the commission's "regular review": the event was new,
+         * so "was what this story reports already going on" read as no. The labelers called both an escalation, as
+         * a further step in something already going on. The question now asks that, says what a step is, and
+         * keeps "no" for a story whose SOURCES show nothing of the kind. Nothing else of the passage differs.
+         */
+        val UNDERWAY_STEP: String = listOf(
+            "UNDERWAY",
+            "The owner's ruling on the plot role turns on one question, so answer it in classification.underway before you " +
+                "choose the role: was this event a further step in something that was already going on in the world before it?",
+            "already is true when SOURCES themselves show that it was: they speak of something that had begun before this " +
+                "event and was still going on, and the event continues it, repeats it, answers it or adds to it. It is true " +
+                "whether or not STORYLINES, the app's own list, holds a storyline for it, and it is true as well when you " +
+                "match the story to a storyline in STORYLINES. It is false only where SOURCES show nothing of the kind.",
+            "When already is true, give in shown_by the words of SOURCES that show it, at most 20 words, or the id of the " +
+                "storyline. When already is false, shown_by is null.",
+            "When already is true, the primary role is not INCITING_INCIDENT, which is kept for the event that starts " +
+                "something: choose from the other roles by their tests.",
+        ).joinToString("\n")
+
+        /**
+         * The story prompt whose question is [UNDERWAY_STEP] (DEV-45). It is [PROMPT_V8] with that passage in place
+         * of [UNDERWAY], and nothing else changed: the field and the checks are the eighth's. Staging tries it and
+         * the story set scores it there; production moves only on the owner's word.
+         */
+        val PROMPT_V9 = Prompt(
+            id = "story", version = 9, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = PROMPT_V8.task.also {
+                require(it.split("\n$UNDERWAY\n").size == 2) { "The eighth story prompt's question must occur once." }
+            }.replace("\n$UNDERWAY\n", "\n$UNDERWAY_STEP\n"),
+        )
+
         /** Whether [prompt] asks if what the story reports was already going on: the eighth story prompt and every later one. */
         fun asksUnderway(prompt: Prompt): Boolean = prompt.id == PROMPT.id && prompt.version >= PROMPT_V8.version
 
@@ -992,6 +1026,7 @@ class StoryJob(
          */
         fun prompt(config: EffectiveConfig): Prompt = when {
             !config.gateDefinition().namesKinds -> PROMPT
+            config.storyPrompt() == "v9" -> PROMPT_V9
             config.storyPrompt() == "v8" -> PROMPT_V8
             config.storyPrompt() == "v7" -> PROMPT_V7
             config.storyPrompt() == "v6" -> PROMPT_V6

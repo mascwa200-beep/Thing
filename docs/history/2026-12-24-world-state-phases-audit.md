@@ -585,3 +585,32 @@ who reads a brief once; the measurements say it is not enough for this writer.
 
 **The sanctions sentence** may not need new wording after all: with the chapter's full lists, all three sanctions
 stories among the fifteen were filed under CONFLICT_SECURITY. Four more are still to be asked.
+
+## The eighth prompt's first fifteen (26 Dec, 05:35 UTC)
+
+The question moved the role: 11 of 15 right, where the seventh prompt had 8 and the sixth 10 on the same stories.
+The world system came to 11 and the class of magnitude to 12.
+
+The run's log shows the answer beside the role for every story. Read together they say where a wrong role came
+from:
+
+| Said | Chose | Stories | Right by the labels |
+|---|---|---|---|
+| already going on | ESCALATION | 10 | 8 |
+| already going on | WORLD DETAIL | 1 | 1 |
+| not going on | INCITING INCIDENT | 4 | 2 |
+
+- **Two wrong answers.** A rate rise "citing persistent inflation" and a wage rise at a commission's "regular
+  review" were answered "not going on": the question was read of the event, which was new. The ninth prompt
+  asks whether the event was a further step in something already going on (DEV-45).
+- **Two wrong uses of a right answer.** A resolution of congratulation and a refinery taken off a sanctions list
+  were "going on" and were called escalations; the labels call them world details. The ninth says to choose
+  among the other roles by their tests, and no more than that.
+
+**The world system is now the furthest from its target**, and one pattern carries it. The writer's own classes
+file 21 of the hundred under POWER_GOVERNANCE; the labels file 10. In 13 stories the writer said government and
+the labels another system: seven about sanctions, two rules on energy, an AI law, a banking order, a decision
+on refugees, the closing of a public archive. Each labeler wrote the same reason, unprompted: "I chose by what the
+law changes, and not by its being a law." §10.2 lists "Governments, legislatures, courts, elections as
+institutions": read with "as institutions" over all four, a story belongs there when it is about the
+institution itself. That reading is the owner's to give, and it is asked before a prompt says it.

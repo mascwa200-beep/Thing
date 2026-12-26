@@ -27,8 +27,9 @@ class StoryPromptTest {
                 "prompt.story.v6" to "211ced8a942e940a04b7cb7fd51723c12d20e1ea5acfbb49a1dcd774f250250c",
                 "prompt.story.v7" to "0385e74c84f024e79cb8d5c029b00a6af48bf543c6884db187412f50a7657ce5",
                 "prompt.story.v8" to "2bcbbe556b13a23b2a190133bf510739ad596d221cec37276904cce6266dc6b7",
+                "prompt.story.v9" to "0acd8e65d8a08d0a7e67218f47a3b361484453ef7381747f2c4f280c03de80f8",
             ),
-            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5, StoryJob.PROMPT_V6, StoryJob.PROMPT_V7, StoryJob.PROMPT_V8).map { it.name to digest(it) },
+            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5, StoryJob.PROMPT_V6, StoryJob.PROMPT_V7, StoryJob.PROMPT_V8, StoryJob.PROMPT_V9).map { it.name to digest(it) },
         )
     }
 
@@ -208,6 +209,30 @@ class StoryPromptTest {
         assertEquals(false, StoryJob.asksUnderway(GateJob.PROMPT_V6))
     }
 
+    // The ninth story prompt is the eighth with its question put of the matter the event belongs to (DEV-45): under
+    // the eighth the writer said "no" for a rate rise amid "persistent inflation" and for a wage rise at a "regular
+    // review", reading the question of the event alone. One passage stands in the other's place, and nothing else
+    // differs: the field, its place in the shape and the checks are the eighth's.
+    @Test
+    fun theNinthStoryPromptAsksItOfTheMatterAndNotOfTheEventAlone() {
+        val v9 = StoryJob.PROMPT_V9.task
+        assertEquals(listOf(0, 1, 1), listOf(StoryJob.UNDERWAY, StoryJob.UNDERWAY_STEP, StoryJob.UNDERWAY_SHAPE).map { v9.split(it).size - 1 })
+        assertEquals(StoryJob.PROMPT_V8.task, v9.replace(StoryJob.UNDERWAY_STEP, StoryJob.UNDERWAY))
+        for (words in listOf(
+            "was this event a further step in something that was already going on in the world before it?",
+            "the event continues it, repeats it, answers it or adds to it",
+            "whether or not STORYLINES, the app's own list, holds a storyline for it",
+            "It is false only where SOURCES show nothing of the kind.",
+            "the primary role is not INCITING_INCIDENT, which is kept for the event that starts something",
+        )) assertEquals(words, 1, StoryJob.UNDERWAY_STEP.split(words).size - 1)
+        assertEquals(listOf(5, 5), listOf(StoryJob.UNDERWAY, StoryJob.UNDERWAY_STEP).map { it.lines().size })
+        // The second passage's third line, on what a yes gives, is the first's.
+        assertEquals(StoryJob.UNDERWAY.lines()[3], StoryJob.UNDERWAY_STEP.lines()[3])
+        assertEquals(listOf(StoryJob.PROMPT_V8.tier, StoryJob.PROMPT_V8.maxTokens, StoryJob.PROMPT_V8.reasoning),
+            listOf(StoryJob.PROMPT_V9.tier, StoryJob.PROMPT_V9.maxTokens, StoryJob.PROMPT_V9.reasoning))
+        assertEquals(listOf(true, true, false), listOf(StoryJob.asksUnderway(StoryJob.PROMPT_V9), StoryJob.asksMedia(StoryJob.PROMPT_V9), StoryJob.readsLanguages(StoryJob.PROMPT_V9)))
+    }
+
     // Which story prompt a profile writes with. Staging tried v3 first (U-14), and production wrote with it on
     // the owner's word (U-17). Staging writes with v4 since 2026-12-24 (ETH-09), and production since the owner's
     // word of 2026-12-25 (U-32). It tried v5 for three runs that day (EC-29), until the owner chose to wait for English (U-30). A profile that names none writes with v2. A value the engine does not know is
@@ -216,9 +241,10 @@ class StoryPromptTest {
     @Test
     fun theProfileChoosesTheStoryPromptAndAnUnknownValueIsRefused() {
         // Staging tried the sixth, with the owner's four rulings, from 2026-12-25 (U-37); the seventh, the sixth with
-        // Chapter 10's own tables, on 2026-12-26 (DEV-43); and tries the eighth, which asks U-33's question, since
-        // that day (DEV-44). Production stays on the fourth until the owner's word.
-        assertEquals(listOf("prompt.story.v8", "prompt.story.v4"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
+        // Chapter 10's own tables, on 2026-12-26 (DEV-43); the eighth, which asks U-33's question, that day (DEV-44);
+        // and tries the ninth, which asks it of the matter and not of the event alone (DEV-45). Production stays on
+        // the fourth until the owner's word.
+        assertEquals(listOf("prompt.story.v9", "prompt.story.v4"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
         // U-30 (the owner: "Wait for English"): no profile's writer is given a report in another language.
         assertEquals(listOf(false, false), listOf("staging", "production").map { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         fun profile(pipeline: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{$pipeline}}""")
@@ -231,8 +257,9 @@ class StoryPromptTest {
         assertEquals("prompt.story.v6", prompt(""""gate_definition":"u12","story_prompt":"v6""""))
         assertEquals("prompt.story.v7", prompt(""""gate_definition":"u12","story_prompt":"v7""""))
         assertEquals("prompt.story.v8", prompt(""""gate_definition":"u12","story_prompt":"v8""""))
+        assertEquals("prompt.story.v9", prompt(""""gate_definition":"u12","story_prompt":"v9""""))
         assertEquals("prompt.story.v1", prompt(""""gate_definition":"spec-1.0","story_prompt":"v4""""))
-        for (bad in listOf("\"v9\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
+        for (bad in listOf("\"v10\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
             assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(""""gate_definition":"u12","story_prompt":$bad""")) }
         }
     }

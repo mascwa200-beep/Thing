@@ -122,7 +122,7 @@ class GoldenStoryTest : StoryFixtures() {
             // The deployed story prompt's own text, and the request the story job makes.
             val prompt = StoryJob.prompt(cfg)
             // Staging's own: the sixth, which carries the owner's four rulings, since 2026-12-25 (U-37).
-            assertEquals("prompt.story.v8", prompt.name)
+            assertEquals("prompt.story.v9", prompt.name)
             assertTrue(message(net.calls.first()).startsWith(prompt.task + "\n\nINPUT\n"))
             val asked = input(net.calls.first())
             assertEquals("CHANGE_NOW", asked["GATE"]!!.jsonObject["kind"]!!.jsonPrimitive.content)
@@ -146,7 +146,7 @@ class GoldenStoryTest : StoryFixtures() {
             assertEquals(listOf(3, 2, 2, 2, 3), listOf(s.cases, s.role, s.system, s.magnitudeExact, s.magnitudeWithinOne))
             assertEquals(
                 listOf(
-                    "golden story-test (draft reference), asked again: prompt.story.v8 on test/fast-model:free, 3 of 3 answered, 3 of them drafts that passed every check: " +
+                    "golden story-test (draft reference), asked again: prompt.story.v9 on test/fast-model:free, 3 of 3 answered, 3 of them drafts that passed every check: " +
                         "plot role 0.67 (target 0.75), world system 0.67 (target 0.85), magnitude 0.67 exact (target 0.70) and 1.00 within one class (target 0.95): BELOW target (§21.2).",
                 ),
                 GoldenStoryJob.lines(store, cfg, labelled, null),
@@ -178,7 +178,7 @@ class GoldenStoryTest : StoryFixtures() {
             assertEquals(listOf(listOf("a", "1", "FORESHADOWING", "LABOR_ECONOMY", "2", "1", "2", "0")), rows(store))
             assertTrue(store.string("SELECT faults FROM golden_story_answer").orEmpty().contains("300"))
             assertEquals(
-                "golden story-test (owner-reviewed reference), asked again: prompt.story.v8 on test/fast-model:free, 1 of 1 answered, 0 of them drafts that passed every check: " +
+                "golden story-test (owner-reviewed reference), asked again: prompt.story.v9 on test/fast-model:free, 1 of 1 answered, 0 of them drafts that passed every check: " +
                     "plot role 0.00 (target 0.75), world system 1.00 (target 0.85), magnitude 1.00 exact (target 0.70) and 1.00 within one class (target 0.95): BELOW target (§21.2).",
                 GoldenStoryJob.lines(store, profile(), one, null).single(),
             )
