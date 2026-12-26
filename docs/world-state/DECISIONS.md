@@ -2252,6 +2252,41 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Held by** `StoriesTest.aRoleIsReadHoweverTheDraftSpellsIt` and
   `GoldenStoryTest.theClassesOfADraftAreReadHoweverItSpellsThem`. Four rule breaks were seen to fail.
 
+### DEV-42 · 2026-12-26 · §14.1, §14.13, DEV-16, DEV-32 (the room a request may have)
+- **Why.** The owner's writer, Nemotron Ultra, has answered 404 since 23 Dec, so the fast model writes on both
+  profiles. It thinks through far more tokens a draft than Ultra did: 11,447 in the middle of its drafts that
+  passed, against Ultra's 4,835. The engine let no request have more than 16,000.
+- **Measured (2026-12-26, both profiles' states, the 194 drafts asked of that model).**
+  - 61 first requests (31%) were cut off at 16,000.
+  - The retry was then asked for less thought in the same room (DEV-16). It was cut off again 30 times in 60.
+    When it passed it took as many tokens (7,740 to 15,518) as a first request does: asking for less thought
+    does not make this model think less.
+  - 21 of 32 retries after a refused draft were cut off as well. A retry carries the reasons, and the model
+    thinks about those too.
+  - So 51 of the 194 drafts (26%) were lost to the limit, with nothing wrong in them. On the story set, three
+    of the first fourteen cases went the same way.
+  - The 16,000 was this engine's own limit. OpenRouter's list gives that model 131,072 tokens an answer.
+- **What.**
+  - `models.token_budget_ceiling`: the most room one request may have, from 16,000 to 40,000. Unset, it is
+    16,000.
+  - The one retry gets twice the room whatever the first answer was refused for, up to the ceiling. Before,
+    only the retry of a cut-off answer did.
+  - Where no more room can be given, the retry is still asked for less thought.
+- **Staging first.** `staging.json` gives every request three times its prompt's tokens (a first draft 24,000)
+  and lets one request have 32,000. Production keeps twice and 16,000 until staging's runs show what the room
+  does: whether the model stops when it is done or thinks into whatever room it has, and what a draft then
+  takes in minutes.
+- **What it costs.** Nothing in requests or money: free requests are counted, not their tokens. It costs time.
+  That model gave 64 to 75 tokens a second on 24 and 25 Dec (the middle of 121 requests), so 32,000 tokens
+  take seven to eight minutes of the ten a request has (DEV-32). At its slowest tenth, 50 a second, they would
+  not fit.
+- **Not known yet.** How much room the cut-off drafts needed: nothing above 16,000 was ever allowed.
+- **Whose decision.** The engineer's, as DEV-16 was: every model is free, and no prompt, check or model moves.
+  Production's move is told to the owner with staging's numbers.
+- **Held by** `ModelClientTest.aRetryAfterARefusalGetsTwiceTheRoom`,
+  `ModelClientTest.whereTheProfileRaisesTheCeilingACutOffAnswerGetsTheRoom` and
+  `StoriesTest.aDraftTheModelCouldNotFinishIsTriedAgainAtLaterRuns`. Six rule breaks were seen to fail.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -2439,3 +2474,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-25 | **The sixth story prompt, with the owner's four rulings, is on staging (U-37, DEV-40).** `prompt.story.v6` is the fourth with one passage of four sentences in the owner's words: a story about something already going on in the world is judged by that; score the event the story reports and not the larger matter; a measure one state takes against another in a conflict belongs to CONFLICT_SECURITY; where a source says likely, suspected or alleged, the story says so too. Staging writes with it from its next run, and `golden_story` puts five cases of the story set to it each run, so its score comes over about twenty runs. Production stays on the fourth. What the fourth scores when asked again is not measured: one run's five cases at most, before staging moved. The first score stands for it, since the fourth differs from the third only by the passage on media. 539 tests on the tree and on an export of the commit; six rule breaks seen to fail. |
 | 2026-12-25 | **Staging's first run that asked the story set (21:25 to 22:19 UTC, `98e85eb`), and the pace.** Every job OK; 38 requests, 288 of the day's 400. `golden_story` asked five cases under `prompt.story.v4` in 16 minutes with 7 requests. Four answered with a draft that passed every check, one of them on its retry. The fifth was cut off at the token limit on its first try and again on the retry, so it has no classes yet and is asked again. At five a run the hundred would take twenty runs and two days of staging's ceiling. **Changed on staging:** ten cases a run, and 45 minutes for the job that asks them, which is the most a job may have. Four answers say nothing yet of the fourth prompt, and that run was its only one: staging writes with the sixth from `6658dda`. Two rule breaks seen to fail. 539 tests on the tree and on an export of the commit. |
 | 2026-12-26 | **The sixth story prompt's first two runs on staging, and a fault it brought (DEV-41).** Runs of 22:20 to 23:07 and 23:07 to 00:18 UTC, every job OK. `golden_story` asked 5 and then 10 cases (17 and 34 minutes, 7 and 14 requests). **Under the sixth prompt so far: 14 cases asked, 10 with classes.** Of those ten the role agrees with the owner's label on 9, where what the writer itself had classed the same ten as agrees on 5. The world system agrees on 5 (as written: 7) and the class of magnitude on 6 (as written: 4), within one class on all ten. Ten cases are no score. **The four without classes:** three were cut off at the 16,000-token limit with nothing in them, on the draft and on the retry, and one was refused twice because its role was "not a plot role". **That fault is new:** three requests of the sixth prompt's first 26, none of 1,031 under the first five. The ruling's own words spell the role "INCITING INCIDENT", as a reader sees it; the reader now takes that spelling, and a refusal says what was written (DEV-41). **The sentence on sanctions does not hold so far.** Of three stories about sanctions answered, two are still filed under POWER_GOVERNANCE: the EU's 22nd package and Nigeria's listing of a nurse and four firms. In neither does "one state" act "against another", so the sentence as worded does not reach them. The wording was the engineer's, and the owner chose it as shown; a better one is a new prompt version and the owner's word. **Cut off more often:** 9 of 26 requests under the sixth prompt, against 15 of 66 under the fourth and 32 of 179 under the third on staging. **Staging's own stories under it:** three written, read by hand. Each attributes what it reports ("according to reports", "preliminary data"), and none had a source's "likely", "suspected" or "alleged" to keep or to drop. The next run was started by hand at 00:19 UTC, since no push was waiting. 541 tests on the tree and on an export of the commit; four rule breaks seen to fail. |
+| 2026-12-26 | **One draft in four is lost to the token limit, and staging tries more room (DEV-42).** Found while waiting for the story set: under the sixth prompt 9 of 26 requests were cut off at 16,000 tokens. It is not the prompt. Since the owner's writer was withdrawn on 23 Dec the fast model writes on both profiles, and of the 194 drafts asked of it, 61 first requests were cut off, the retry in the same room was cut off again 30 times in 60, and 21 of 32 retries after a refused draft were cut off too: 51 drafts lost with nothing wrong in them. The earlier trial of that model as writer (18 Dec) had counted 19 cut off in 37 and taken the 16,000 as given. It is this engine's own limit: OpenRouter gives the model 131,072. Staging now gives a first draft 24,000 and a retry 32,000; production is unchanged. 543 tests on the tree and on an export of the commit; six rule breaks seen to fail. |

@@ -178,6 +178,7 @@ object ConfigLoader {
         JobLimits.check(config)
         TranslatedIngest.check(config)
         ModelClient.budgetFactor(config)
+        ModelClient.budgetCeiling(config)
         StoryJob.timeout(config)
         StoryJob.perRun(config)
         GoldenGateJob.definitions(config)

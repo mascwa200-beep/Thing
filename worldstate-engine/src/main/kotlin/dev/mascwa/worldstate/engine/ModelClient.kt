@@ -81,13 +81,16 @@ sealed interface Answer<out T> {
  *   once more, so a model that comes back is used again without a change here.
  * - **A 2xx is not an answer (F-01).** Only non-empty content holding one JSON object is read.
  * - **A cut-off answer gets room.** A completion that stopped at the token limit (`finish_reason` length) is
- *   noted as cut off, and the one retry gets twice the budget, up to [MAX_BUDGET]: a reasoning model that
+ *   noted as cut off, and the one retry gets twice the budget, up to the ceiling ([budgetCeiling]): a reasoning model that
  *   spent its budget thinking cannot fix that by being told. A 2xx with nothing in it, from a model that
  *   used every token it was given, is the same thing: it ran out of room before it wrote a word. It is not
  *   a silent model, and no other model is asked to do better in the same room.
  * - **The room follows the model.** How much a model thinks is the model's, not the prompt's, so each
  *   request gets the prompt's budget times `models.token_budget_factor` ([budgetFactor]), and a prompt
  *   version stays as it shipped.
+ * - **A retry gets room too (DEV-42).** The one retry carries the reasons its first answer was refused for, and
+ *   a model that thinks, thinks about those as well. So it gets twice the room whatever the first answer was
+ *   refused for, up to `models.token_budget_ceiling`.
  * - **One retry (§14.13).** An answer the task refuses is asked for again once, with the reasons; a second
  *   refusal is a [Answer.Failed], never a third request.
  * - **The day's ceiling.** Every request is a `model_call` row, and none is sent once today's rows (UTC)
@@ -138,7 +141,8 @@ class ModelClient(
         if (key.isNullOrBlank()) return Answer.Failed("OPENROUTER_API_KEY is not set.", 0)
         if (chain.isEmpty()) return Answer.Failed("No free model is configured, and the daily stop is US\$0.", 0)
         var errors: List<String> = emptyList()
-        var budget = minOf((prompt.maxTokens * budgetFactor(config)).toInt(), MAX_BUDGET)
+        val ceiling = budgetCeiling(config)
+        var budget = minOf((prompt.maxTokens * budgetFactor(config)).toInt(), ceiling)
         var effort = prompt.reasoning
         for (attempt in 1..2) {
             val user = if (attempt == 1) firstText(prompt, input) else retryText(prompt, input, errors)
@@ -147,7 +151,10 @@ class ModelClient(
                 is Completion.Text -> {
                     val obj = jsonObjectIn(got.text)
                     val room = budget
-                    if (got.cutOff) budget = minOf(budget * 2, MAX_BUDGET)
+                    // The one retry gets twice the room, up to the ceiling, whatever this answer is refused for
+                    // (DEV-42). It carries the reasons with the request, and a model that thinks, thinks about
+                    // those too: of 32 retries after a refused draft, 21 were cut off in the first request's room.
+                    budget = minOf(budget * 2, ceiling)
                     val checked: Checked<T> = if (obj == null) {
                         Checked.fail(if (got.cutOff) "$CUT_OFF." else "The answer was not one JSON object.")
                     } else {
@@ -352,8 +359,15 @@ class ModelClient(
          */
         const val REFUSAL_LIMIT = 900
 
-        /** The most a retry may raise a prompt's budget to. */
+        /** The most room a request is given where `models.token_budget_ceiling` is not set. */
         const val MAX_BUDGET = 16_000
+
+        /**
+         * The most `models.token_budget_ceiling` may be. A request has [REQUEST_LIMIT] for its whole answer, and on
+         * 24 and 25 Dec 2026 the model that writes gave 64 to 75 tokens a second (the middle of 121 requests on
+         * the two profiles): ten minutes hold about 40,000.
+         */
+        const val MOST_ROOM = 40_000
 
         /**
          * Used when `models.daily_request_ceiling` is unset: OpenRouter's free allowance for an account that
@@ -379,6 +393,23 @@ class ModelClient(
             val e = config.at("models", "token_budget_factor") ?: return 1.0
             return (e as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull?.takeIf { it in 1.0..4.0 }
                 ?: throw ConfigError("models.token_budget_factor must be a number from 1 to 4, not $e.")
+        }
+
+        /**
+         * `models.token_budget_ceiling`: the most room one request may be given, a whole number from [MAX_BUDGET]
+         * to [MOST_ROOM]; absent means [MAX_BUDGET] (DEV-42). The 16,000 was this engine's own limit: OpenRouter
+         * lets the model that writes now answer in 131,072 tokens.
+         *
+         * Measured on 2026-12-26, on the 194 drafts that model was asked for on the two profiles while it stood in
+         * for the writer: 61 first requests were cut off at 16,000. The retry that asked for less thought in the
+         * same room was cut off again 30 times in 60, and took as many tokens when it passed (7,740 to 15,518) as
+         * a first request does. And 21 of 32 retries after a refused draft were cut off as well. So about one
+         * draft in four was lost to the limit, with nothing wrong in it.
+         */
+        fun budgetCeiling(config: EffectiveConfig): Int {
+            val e = config.at("models", "token_budget_ceiling") ?: return MAX_BUDGET
+            return (e as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it in MAX_BUDGET..MOST_ROOM }
+                ?: throw ConfigError("models.token_budget_ceiling must be a whole number from $MAX_BUDGET to $MOST_ROOM, not $e.")
         }
 
         fun ceiling(config: EffectiveConfig): Int =

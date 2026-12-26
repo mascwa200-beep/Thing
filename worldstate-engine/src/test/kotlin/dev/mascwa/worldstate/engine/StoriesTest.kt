@@ -1075,8 +1075,12 @@ class StoriesTest {
             val first = run(store, net)
             assertEquals(first.error, JobStatus.OK, first.status)
             assertEquals("counts ${first.counts}", listOf(1L, 2L, 0L), listOf(first.counts["held"], first.counts["requests"], first.counts["written"]))
-            val efforts = net.calls.filter { it.url == ModelClient.CHAT_URL }.map { Json.parseToJsonElement(String(it.body!!)).jsonObject["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content }
-            assertEquals("the writer thinks at medium effort, and the retry asks for less", listOf("medium", ModelClient.LESS_THOUGHT), efforts)
+            val asked = net.calls.filter { it.url == ModelClient.CHAT_URL }.map { Json.parseToJsonElement(String(it.body!!)).jsonObject }
+                .map { it["max_tokens"]!!.jsonPrimitive.content.toInt() to it["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content }
+            // Staging's profile gives a request three times the prompt's 8,000 and a retry up to 32,000 (DEV-42), so
+            // the retry gets room and thinks as before. Where no more room can be given, it is asked to think less:
+            // ModelClientTest.whereTheProfileRaisesTheCeilingACutOffAnswerGetsTheRoom.
+            assertEquals("the writer thinks at medium effort, and the retry gets the room", listOf(24_000 to "medium", 32_000 to "medium"), asked)
             val reason = store.string("SELECT reason FROM review_task WHERE status = 'OPEN'")!!
             assertTrue(reason, reason.startsWith(ModelClient.CUT_OFF))
             assertEquals(1L, store.long("SELECT COUNT(*) FROM review_form f JOIN review_task t ON t.id = f.task_id WHERE t.status = 'OPEN' AND t.kind = 'HOLD'"))

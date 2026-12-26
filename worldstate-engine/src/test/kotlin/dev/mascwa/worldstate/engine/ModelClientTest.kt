@@ -442,8 +442,51 @@ class ModelClientTest {
         for (bad in listOf(JsonPrimitive(0.5), JsonPrimitive(5), JsonPrimitive("double"))) {
             assertThrows(bad.toString(), ConfigError::class.java) { stagingWithTestModels(models = mapOf("token_budget_factor" to bad)) }
         }
-        // The owner's file gives the models it names twice the room, in both environments.
-        assertEquals(listOf(2.0, 2.0), listOf("staging", "production").map { ModelClient.budgetFactor(ConfigLoader.load(it)) })
+        // The owner's file gives the models it names twice the room. Staging tries three times (DEV-42).
+        assertEquals(listOf(3.0, 2.0), listOf("staging", "production").map { ModelClient.budgetFactor(ConfigLoader.load(it)) })
+    }
+
+    // A retry carries the reasons its first answer was refused for, and a model that thinks, thinks about those
+    // too. On the model that writes, 21 of 32 retries after a refused draft were cut off in the room the first
+    // request had finished in (2026-12-26). So the one retry gets twice the room whatever the first answer was
+    // refused for.
+    @Test
+    fun aRetryAfterARefusalGetsTwiceTheRoom() {
+        migratedStore().use { store ->
+            var n = 0
+            val net = FakeTransport { n++; if (n == 1) completion("{\"greeting\": \"\"}") else completion("{\"greeting\": \"hello\"}") }
+            val answer = client(store, net).ask(prompt, "x", greeting) as Answer.Ok
+            assertEquals(2, answer.attempts)
+            assertTrue(userOf(net.calls[1]).contains("greeting is missing"))
+            assertEquals(listOf(100, 200), net.calls.map { body(it)["max_tokens"]!!.jsonPrimitive.content.toInt() })
+        }
+    }
+
+    // The 16,000 was this engine's own limit: OpenRouter lets the model that writes answer in 131,072 tokens. Where
+    // a profile raises the ceiling, an answer cut off under it gets the room and is asked to think as before.
+    // Asking for less thought did not make that model think less: such a retry was cut off again 30 times in 60
+    // (2026-12-26). Less thought is still what is asked where there is no more room to give.
+    @Test
+    fun whereTheProfileRaisesTheCeilingACutOffAnswerGetsTheRoom() {
+        fun cfg(ceiling: Int?, factor: Int) = stagingWithTestModels(
+            models = buildMap { put("token_budget_factor", JsonPrimitive(factor)); if (ceiling != null) put("token_budget_ceiling", JsonPrimitive(ceiling)) },
+        )
+        val writer = Prompt("test", 1, Tier.MAIN, "Return {\"greeting\": text}.", 8_000, "medium")
+        fun asked(config: EffectiveConfig): List<Pair<Int, String?>> = migratedStore().use { store ->
+            var n = 0
+            val net = FakeTransport { n++; if (n == 1) json(200, "{\"choices\":[{\"message\":{\"content\":\"\"},\"finish_reason\":\"length\"}]}") else completion("{\"greeting\": \"hello\"}") }
+            client(store, net, config).ask(writer, "x", greeting) as Answer.Ok
+            net.calls.map { body(it)["max_tokens"]!!.jsonPrimitive.content.toInt() to effortOf(it) }
+        }
+        assertEquals("as production is: no more room, so less thought", listOf(16_000 to "medium", 16_000 to "low"), asked(cfg(null, factor = 2)))
+        assertEquals(listOf(16_000 to "medium", 32_000 to "medium"), asked(cfg(32_000, factor = 2)))
+        assertEquals("as staging is", listOf(24_000 to "medium", 32_000 to "medium"), asked(cfg(32_000, factor = 3)))
+        assertEquals("at the ceiling from the start, so less thought", listOf(32_000 to "medium", 32_000 to "low"), asked(cfg(32_000, factor = 4)))
+        for (bad in listOf(JsonPrimitive(15_999), JsonPrimitive(40_001), JsonPrimitive("32000"), JsonPrimitive(20_000.5))) {
+            assertThrows(bad.toString(), ConfigError::class.java) { stagingWithTestModels(models = mapOf("token_budget_ceiling" to bad)) }
+        }
+        // Staging tries the room first. Production keeps the limit it had until staging has shown what the room does.
+        assertEquals(listOf(32_000, ModelClient.MAX_BUDGET), listOf("staging", "production").map { ModelClient.budgetCeiling(ConfigLoader.load(it)) })
     }
 
     @Test

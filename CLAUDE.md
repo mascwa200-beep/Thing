@@ -358,10 +358,10 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     lead-up** (U-11, DEV-14, DEV-20): its date, the articles fetched and §9.4's count. The record is each
     article's own (`lead_up_report`), so a merge cannot lose it. Lead-up reports never corroborate the act.
   - **An empty 2xx is not always silence.** A reasoning model thinks against `max_tokens`. One that used its
-    whole budget and returned nothing ran out of room: the model client retries it with twice the room, and
-    every request gets its prompt's budget times `models.token_budget_factor` (DEV-16). A prompt version's
-    own budget never changes. Where no more room can be given (the writer is at the 16,000 cap) the one retry
-    asks for low reasoning effort, and a cluster whose draft could not be finished waits for the next runs.
+    whole budget and returned nothing ran out of room: its retry gets twice the room, up to
+    `models.token_budget_ceiling` (DEV-42: staging 32,000, production 16,000), and every request gets its
+    prompt's budget times `models.token_budget_factor` (DEV-16). A prompt version's own budget never changes.
+    Where no more room can be given the one retry asks for low effort, and a draft not finished waits.
   - **A withdrawn model is dropped.** OpenRouter answers 404 for a free model it no longer serves. The model
     client does not ask it again in that job, and the health line names it. Try a replacement on staging
     (`staging.json`) before `owner.json` moves production onto it.

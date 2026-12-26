@@ -50,7 +50,7 @@ class GoldenStoryTest : StoryFixtures() {
     /** Staging's own profile with the tests' models, and `golden` as given. */
     private fun profile(golden: String = """{"run":true,"story_cases_per_run":5,"story_model_tier":"fast"}"""): EffectiveConfig {
         val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
-        val models = JsonObject((staging["models"] as JsonObject) + TEST_MODELS.mapValues { JsonPrimitive(it.value) } + ("token_budget_factor" to JsonPrimitive(1)))
+        val models = JsonObject((staging["models"] as JsonObject) + TEST_MODELS.mapValues { JsonPrimitive(it.value) } + ("token_budget_factor" to JsonPrimitive(1)) + ("token_budget_ceiling" to JsonPrimitive(ModelClient.MAX_BUDGET)))
         return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("models" to models) + ("golden" to Json.parseToJsonElement(golden))).toString()))
     }
 
