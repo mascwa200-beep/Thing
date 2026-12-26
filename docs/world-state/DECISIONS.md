@@ -2283,9 +2283,66 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Not known yet.** How much room the cut-off drafts needed: nothing above 16,000 was ever allowed.
 - **Whose decision.** The engineer's, as DEV-16 was: every model is free, and no prompt, check or model moves.
   Production's move is told to the owner with staging's numbers.
+- **Staging's first run with the room** (`00e6cb6`, 01:28 to 02:30 UTC on 26 Dec). None of its 13 drafts was
+  cut off, where about four would have been at 16,000. Three took 16,034, 21,629 and 21,974 tokens and finished
+  in their first request. The other ten took 4,910 to 14,670, as drafts did before: the model does not think
+  into the room it is given. The longest request took 4.6 minutes. The story set's job asked its ten cases in
+  29 minutes with 12 requests, against 33 and 34 minutes with 13 and 14 requests in the two runs before, and
+  every case was answered.
+- **Production's move** (`7309ab0`, the same day). The owner's file now gives both profiles three times a
+  prompt's tokens and 32,000 for one request, and staging's own setting is taken out. Production's two runs on
+  `00e6cb6` before it (01:15 and 01:35 UTC) were clean. One staging run is a small sample; what speaks for
+  moving on it is that no draft in thirteen is unlikely by chance (under one in a hundred at the old rate), and
+  that the change gives a draft more time and takes nothing away.
 - **Held by** `ModelClientTest.aRetryAfterARefusalGetsTwiceTheRoom`,
   `ModelClientTest.whereTheProfileRaisesTheCeilingACutOffAnswerGetsTheRoom` and
   `StoriesTest.aDraftTheModelCouldNotFinishIsTriedAgainAtLaterRuns`. Six rule breaks were seen to fail.
+
+### DEV-43 · 2026-12-26 · §10.1 to §10.3, §14.4, §21.2 (the writer is given Chapter 10 as it was written)
+- **What was found.** The story set scores the writer against labels made by labelers who were given Chapter
+  10's tables in full: each plot role with its definition, its test and its example, all that each world system
+  covers, and what each level of magnitude measures (`drafts/story-labelers-brief-2.md`). The story prompt has
+  carried, since its first version, the roles' definitions alone, shortened; a shorter list for each system;
+  and the levels without what they measure. §14.4 says the TAXONOMY holds the "plot roles, systems, magnitude
+  rubric, vocabularies". The shortening was the engineer's (P2.4), and no test held the prompt to the chapter.
+  So the writer was scored on tests it had never been shown.
+- **How it was found.** The sixth prompt (the owner's four rulings, U-37) after 30 of the set's stories, on
+  staging:
+
+  | | Sixth prompt | The writer's own classes, same 30 | Target |
+  |---|---|---|---|
+  | Plot role | 17 (0.57) | 12 (0.40) | 0.75 |
+  | World system | 20 (0.67) | 23 (0.77) | 0.85 |
+  | Class of magnitude, exact | 18 (0.60) | 15 (0.50) | 0.70 |
+  | Within one class | 29 (0.97) | 29 (0.97) | 0.95 |
+
+  - Nine of its 13 wrong roles are stories the labels call an ESCALATION. It called six an INCITING INCIDENT,
+    two a WORLD DETAIL and one a turning point. §10.1's examples draw that very line: "The first state requires
+    AI systems to disclose themselves" against "A third state passes a disclosure law".
+  - Six of its ten wrong systems were filed under POWER_GOVERNANCE, where a government or a court acted on a
+    data breach, a conflict, a right or the supply of energy. The chapter's list for each system is longer than
+    the prompt's was ("elections as institutions", "public administration", "policing as institution" and
+    "surveillance" were among the words dropped). Whether the full lists change those answers is not known.
+  - Ten of its twelve wrong classes are too high, one of them by two classes. Depth is the level it sets
+    highest above the labels (0.57 on average; breadth 0.17, durability 0.20), and "how much their lives
+    change" is what the prompt left out of it.
+- **The sanctions sentence did not work.** It is U-37's third ruling, in the engineer's wording as the owner
+  chose it. Of four stories about sanctions answered, one came right by it (the EU taking a refinery off its
+  list), one stayed under government (Nigeria's listing of a nurse and four firms), and two that the writer
+  had right came out wrong: the EU's 22nd package, and Florida's measure against Ireland, which the labels file
+  under government. It stands in the seventh prompt as the owner chose it. New wording is the owner's.
+- **What.** `prompt.story.v7` is the sixth with the three passages as the specification wrote them. Nothing
+  else differs, and no definition, test or example in it is the engineer's. Staging writes with it and the
+  story set scores it there, from its first story again. Production writes with the fourth until the owner's
+  word.
+- **What it means for the scores so far.** The first score (0.45, 0.78, 0.59, 0.99) and the sixth prompt's 30
+  stand as measured. They measured a writer that had not been shown the tests.
+- **Not known.** Whether the tables close the gap. The seventh prompt's runs say.
+- **Whose decision.** The engineer's: the prompt is brought to the specification as written, on staging, as a
+  candidate that is scored and not deployed (DEV-18). The owner is told.
+- **Held by** `StoryPromptTest.theSeventhStoryPromptGivesTheTaxonomyAsTheSpecificationWroteIt`, which pins the
+  chapter's words, `theShippedStoryPromptsKeepTheirText` and
+  `theProfileChoosesTheStoryPromptAndAnUnknownValueIsRefused`. Seven rule breaks were seen to fail.
 
 ## Log (append-only, newest last)
 
@@ -2475,3 +2532,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-25 | **Staging's first run that asked the story set (21:25 to 22:19 UTC, `98e85eb`), and the pace.** Every job OK; 38 requests, 288 of the day's 400. `golden_story` asked five cases under `prompt.story.v4` in 16 minutes with 7 requests. Four answered with a draft that passed every check, one of them on its retry. The fifth was cut off at the token limit on its first try and again on the retry, so it has no classes yet and is asked again. At five a run the hundred would take twenty runs and two days of staging's ceiling. **Changed on staging:** ten cases a run, and 45 minutes for the job that asks them, which is the most a job may have. Four answers say nothing yet of the fourth prompt, and that run was its only one: staging writes with the sixth from `6658dda`. Two rule breaks seen to fail. 539 tests on the tree and on an export of the commit. |
 | 2026-12-26 | **The sixth story prompt's first two runs on staging, and a fault it brought (DEV-41).** Runs of 22:20 to 23:07 and 23:07 to 00:18 UTC, every job OK. `golden_story` asked 5 and then 10 cases (17 and 34 minutes, 7 and 14 requests). **Under the sixth prompt so far: 14 cases asked, 10 with classes.** Of those ten the role agrees with the owner's label on 9, where what the writer itself had classed the same ten as agrees on 5. The world system agrees on 5 (as written: 7) and the class of magnitude on 6 (as written: 4), within one class on all ten. Ten cases are no score. **The four without classes:** three were cut off at the 16,000-token limit with nothing in them, on the draft and on the retry, and one was refused twice because its role was "not a plot role". **That fault is new:** three requests of the sixth prompt's first 26, none of 1,031 under the first five. The ruling's own words spell the role "INCITING INCIDENT", as a reader sees it; the reader now takes that spelling, and a refusal says what was written (DEV-41). **The sentence on sanctions does not hold so far.** Of three stories about sanctions answered, two are still filed under POWER_GOVERNANCE: the EU's 22nd package and Nigeria's listing of a nurse and four firms. In neither does "one state" act "against another", so the sentence as worded does not reach them. The wording was the engineer's, and the owner chose it as shown; a better one is a new prompt version and the owner's word. **Cut off more often:** 9 of 26 requests under the sixth prompt, against 15 of 66 under the fourth and 32 of 179 under the third on staging. **Staging's own stories under it:** three written, read by hand. Each attributes what it reports ("according to reports", "preliminary data"), and none had a source's "likely", "suspected" or "alleged" to keep or to drop. The next run was started by hand at 00:19 UTC, since no push was waiting. 541 tests on the tree and on an export of the commit; four rule breaks seen to fail. |
 | 2026-12-26 | **One draft in four is lost to the token limit, and staging tries more room (DEV-42).** Found while waiting for the story set: under the sixth prompt 9 of 26 requests were cut off at 16,000 tokens. It is not the prompt. Since the owner's writer was withdrawn on 23 Dec the fast model writes on both profiles, and of the 194 drafts asked of it, 61 first requests were cut off, the retry in the same room was cut off again 30 times in 60, and 21 of 32 retries after a refused draft were cut off too: 51 drafts lost with nothing wrong in them. The earlier trial of that model as writer (18 Dec) had counted 19 cut off in 37 and taken the 16,000 as given. It is this engine's own limit: OpenRouter gives the model 131,072. Staging now gives a first draft 24,000 and a retry 32,000; production is unchanged. 543 tests on the tree and on an export of the commit; six rule breaks seen to fail. |
+| 2026-12-26 | **The sixth prompt after 30 stories, the room, and a seventh prompt (DEV-42, DEV-43).** Staging's runs of 00:19 to 01:28 and 01:28 to 02:30 UTC, every job OK. **The story set under the sixth prompt, 30 of 100 answered:** plot role 17 right, world system 20, class of magnitude 18 exact and 29 within one, against 12, 23, 15 and 29 for the writer's own classes on the same 30. Short of three targets, and the system is worse than it was. **The cause found:** the labelers were given Chapter 10's tables in full and the story prompt never was (DEV-43). Staging now writes with `prompt.story.v7`, the sixth with the chapter's own tables; the set starts again under it. **The room:** the second of the two runs was the first with 24,000 tokens for a first draft, and none of its 13 drafts was cut off; the owner's file now gives production the same (DEV-42). **Production** ran clean on the new code at 01:15 and 01:35 UTC and wrote two stories, one after a cut-off and its retry. **Staging's stories under the sixth prompt:** five written in all, read by hand; none of their sources' headlines carried a "likely", "suspected" or "alleged" to keep or to drop, so that ruling is still untested. **The pace:** with a draft finished in one request, ten cases took 29 minutes, so staging asks fifteen a run. 544 tests on the tree and on an export of the commit; ten rule breaks seen to fail. |

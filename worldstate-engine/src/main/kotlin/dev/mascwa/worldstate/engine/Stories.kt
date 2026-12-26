@@ -787,6 +787,83 @@ class StoryJob(
             }.replace("\n$MEDIA\n", "\n$RULINGS\n\n$MEDIA\n"),
         )
 
+        /** One passage of the taxonomy as the first story prompt gives it: from [from] through [through]. */
+        private fun shortened(from: String, through: String): String {
+            val task = PROMPT.task
+            val start = task.indexOf(from)
+            val end = if (start < 0) -1 else task.indexOf(through, start)
+            require(start >= 0 && end >= 0) { "The first story prompt's taxonomy has no passage from \"$from\"." }
+            return task.substring(start, end + through.length)
+        }
+
+        /** The plot roles, the world systems and the magnitude rubric as the first six story prompts give them: Chapter 10's, shortened. */
+        val ROLES_SHORTENED: String = shortened("Plot roles:\n", ROLE_ANCHOR)
+        val SYSTEMS_SHORTENED: String = shortened("World systems: ", "fundamental science, new materials).")
+        val MAGNITUDE_SHORTENED: String = shortened("Magnitude, each 0 to 3. ", "3 effectively permanent.")
+
+        /** §10.1's table as the specification wrote it: each plot role with its definition, its test and its example. */
+        val ROLES_AS_WRITTEN: String = listOf(
+            "Plot roles. Each has a definition, a test to apply and an example (invented):",
+            "- FORESHADOWING: A small, early sign of a larger change that has not arrived. Test: Direct effects are small, but it is an early instance of something that would be large if it spread. Example: One town pilots robot mail delivery.",
+            "- INCITING_INCIDENT: The event that starts a new storyline. Test: No existing storyline captures it; it opens a new trajectory. Example: The first state requires AI systems to disclose themselves.",
+            "- ESCALATION: Raises the stakes in a storyline already underway. Test: Same direction as the storyline, at larger scale or speed. Example: A third state passes a disclosure law.",
+            "- TURNING_POINT: Changes a storyline's direction, or opens or closes branches. Test: After it, at least one future's branch structure or odds change materially. Always starts provisional. Example: The first fully robotic car plant opens.",
+            "- FALLOUT: A consequence of an earlier story. Test: Causally downstream of a known story. Must link to it. Example: A union calls a strike vote after the plant opens.",
+            "- REVERSAL: Undoes or rolls back an earlier change. Test: Negates a prior story: repeal, cancellation, overturned ruling, closure. Must link to it. Example: A court strikes down the disclosure law.",
+            "- WORLD_DETAIL: Shows how the changed world now works day to day. Test: Describes new everyday infrastructure, products or behavior that follow from a storyline. Example: A city paints lanes for delivery robots.",
+        ).joinToString("\n")
+
+        /** §10.2's table as the specification wrote it: all that each world system covers. */
+        val SYSTEMS_AS_WRITTEN: String = listOf(
+            "World systems. Each covers:",
+            "- TECH_AI: Computing, artificial intelligence, robotics, consumer and industrial technology.",
+            "- LABOR_ECONOMY: Jobs, wages, work arrangements, prices, markets, trade, cost of living.",
+            "- POWER_GOVERNANCE: Governments, legislatures, courts, elections as institutions, regulation, public administration.",
+            "- RIGHTS_SOCIETY: Civil rights, social norms, demographics, family, religion as social institution, culture.",
+            "- CLIMATE_ENVIRONMENT: Climate, energy transition, ecosystems, pollution, disasters as structural change.",
+            "- HEALTH_BIOLOGY: Medicine, public health systems, biotechnology, aging, food systems as health.",
+            "- INFRASTRUCTURE_CITIES: Transport, housing, utilities, urban form, logistics networks.",
+            "- INFORMATION_MEDIA: News, platforms, misinformation, privacy, surveillance, speech.",
+            "- CONFLICT_SECURITY: War, defense, alliances, cybersecurity, policing as institution.",
+            "- SCIENCE_FRONTIERS: Space, oceans, fundamental science, new materials and energy physics.",
+        ).joinToString("\n")
+
+        /** §10.3's rubric as the specification wrote it: with what each of the three levels measures. */
+        const val MAGNITUDE_AS_WRITTEN: String = "Magnitude, each 0 to 3. " +
+            "breadth (who is directly affected): 0 fewer than about 10,000 people, or one organization; 1 a city, a region, or one sector; " +
+            "2 a country, or a major industry; 3 several countries, or the world. " +
+            "depth (how much their lives change): 0 marginal; 1 noticeable; 2 substantial; 3 transformative. " +
+            "durability (how hard it is to undo): 0 easily reversed; 1 reversible with effort; 2 hard to reverse; 3 effectively permanent."
+
+        /**
+         * The story prompt whose TAXONOMY is Chapter 10's own (DEV-43). §14.4 says the TAXONOMY holds the "plot
+         * roles, systems, magnitude rubric, vocabularies", and §10.1 gives every plot role a definition, a test and
+         * an example. The first six prompts carried the definitions alone, shortened, with a shorter list of what
+         * each world system covers and without what a level of magnitude measures. The labelers whose labels the
+         * story set is scored against were given all three tables in full
+         * (`docs/world-state/drafts/story-labelers-brief-2.md`). So the writer was scored on tests it had never
+         * been shown.
+         *
+         * Found on 2026-12-26, when the sixth prompt had answered 30 of the set's stories: plot role 17 right (the
+         * writer's own classes on the same 30: 12), world system 20 (23), class of magnitude 18 (15). Nine of its
+         * thirteen wrong roles were stories the owner's labels call an ESCALATION: it called six an INCITING
+         * INCIDENT, two a WORLD DETAIL and one a turning point. §10.1's examples draw that line: "The first state
+         * requires AI systems to disclose themselves" against "A third state passes a disclosure law".
+         *
+         * It is [PROMPT_V6] with those three passages as the specification wrote them, and nothing else changed:
+         * the owner's four rulings stand in it as they did. No definition, test or example in it is the
+         * engineer's. Staging tries it and the story set scores it there; production moves only on the owner's
+         * word.
+         */
+        val PROMPT_V7 = Prompt(
+            id = "story", version = 7, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = listOf(ROLES_SHORTENED to ROLES_AS_WRITTEN, SYSTEMS_SHORTENED to SYSTEMS_AS_WRITTEN, MAGNITUDE_SHORTENED to MAGNITUDE_AS_WRITTEN)
+                .fold(PROMPT_V6.task) { task, (short, written) ->
+                    require(task.split(short).size == 2) { "Each shortened passage of the story prompt's taxonomy must occur once." }
+                    task.replace(short, written)
+                },
+        )
+
         /** How a hold's reason begins when a story rests on media of uncertain origin that no strong source verified (§18.3). */
         const val MEDIA_UNVERIFIED = "The story rests on an image, audio or video of uncertain origin"
 
@@ -853,6 +930,7 @@ class StoryJob(
          */
         fun prompt(config: EffectiveConfig): Prompt = when {
             !config.gateDefinition().namesKinds -> PROMPT
+            config.storyPrompt() == "v7" -> PROMPT_V7
             config.storyPrompt() == "v6" -> PROMPT_V6
             config.storyPrompt() == "v5" -> PROMPT_V5
             config.storyPrompt() == "v4" -> PROMPT_V4

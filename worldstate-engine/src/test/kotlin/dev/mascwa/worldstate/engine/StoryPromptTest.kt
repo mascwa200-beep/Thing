@@ -25,8 +25,9 @@ class StoryPromptTest {
                 "prompt.story.v4" to "fff313cc9fe3e78d9955eb813354f46e75d0faf4be06db495a048e81d794e1f2",
                 "prompt.story.v5" to "5701daa70a527ead5e6a6cc710ec9d616c1c5728a5f61f2c8ce9036246a2a279",
                 "prompt.story.v6" to "211ced8a942e940a04b7cb7fd51723c12d20e1ea5acfbb49a1dcd774f250250c",
+                "prompt.story.v7" to "0385e74c84f024e79cb8d5c029b00a6af48bf543c6884db187412f50a7657ce5",
             ),
-            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5, StoryJob.PROMPT_V6).map { it.name to digest(it) },
+            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5, StoryJob.PROMPT_V6, StoryJob.PROMPT_V7).map { it.name to digest(it) },
         )
     }
 
@@ -130,6 +131,57 @@ class StoryPromptTest {
         assertEquals(listOf(true, false), listOf(StoryJob.readsLanguages(StoryJob.PROMPT_V5), StoryJob.readsLanguages(GateJob.PROMPT_V6)))
     }
 
+    // The seventh story prompt is the sixth with Chapter 10's own tables where the first six had them shortened
+    // (DEV-43): each plot role with its test and its example, each world system with all that it covers, and what
+    // each level of magnitude measures. §14.4 says the TAXONOMY holds them, and the labelers of the story set were
+    // given them in full, where the writer had only the definitions. Put back as they were, what is left is the
+    // sixth, letter for letter: the owner's four rulings stand in it unchanged.
+    @Test
+    fun theSeventhStoryPromptGivesTheTaxonomyAsTheSpecificationWroteIt() {
+        val v7 = StoryJob.PROMPT_V7.task
+        val passages = listOf(
+            StoryJob.ROLES_SHORTENED to StoryJob.ROLES_AS_WRITTEN,
+            StoryJob.SYSTEMS_SHORTENED to StoryJob.SYSTEMS_AS_WRITTEN,
+            StoryJob.MAGNITUDE_SHORTENED to StoryJob.MAGNITUDE_AS_WRITTEN,
+        )
+        for ((short, written) in passages) {
+            assertEquals(listOf(1, 0), listOf(short, written).map { StoryJob.PROMPT_V6.task.split(it).size - 1 })
+            assertEquals(listOf(0, 1), listOf(short, written).map { v7.split(it).size - 1 })
+        }
+        assertEquals(StoryJob.PROMPT_V6.task, passages.fold(v7) { task, (short, written) -> task.replace(written, short) })
+        // §10.1, word for word: every role's definition, test and example.
+        assertEquals(
+            listOf(
+                "Plot roles. Each has a definition, a test to apply and an example (invented):",
+                "- FORESHADOWING: A small, early sign of a larger change that has not arrived. Test: Direct effects are small, but it is an early instance of something that would be large if it spread. Example: One town pilots robot mail delivery.",
+                "- INCITING_INCIDENT: The event that starts a new storyline. Test: No existing storyline captures it; it opens a new trajectory. Example: The first state requires AI systems to disclose themselves.",
+                "- ESCALATION: Raises the stakes in a storyline already underway. Test: Same direction as the storyline, at larger scale or speed. Example: A third state passes a disclosure law.",
+                "- TURNING_POINT: Changes a storyline's direction, or opens or closes branches. Test: After it, at least one future's branch structure or odds change materially. Always starts provisional. Example: The first fully robotic car plant opens.",
+                "- FALLOUT: A consequence of an earlier story. Test: Causally downstream of a known story. Must link to it. Example: A union calls a strike vote after the plant opens.",
+                "- REVERSAL: Undoes or rolls back an earlier change. Test: Negates a prior story: repeal, cancellation, overturned ruling, closure. Must link to it. Example: A court strikes down the disclosure law.",
+                "- WORLD_DETAIL: Shows how the changed world now works day to day. Test: Describes new everyday infrastructure, products or behavior that follow from a storyline. Example: A city paints lanes for delivery robots.",
+            ),
+            StoryJob.ROLES_AS_WRITTEN.lines(),
+        )
+        // §10.2: what the first six prompts left out of a system.
+        for (left in listOf(
+            "consumer and industrial technology", "work arrangements", "cost of living", "elections as institutions", "public administration",
+            "family, religion as social institution", "pollution", "food systems as health", "urban form", "surveillance", "policing as institution",
+            "energy physics",
+        )) assertTrue(left, left in StoryJob.SYSTEMS_AS_WRITTEN && left !in StoryJob.SYSTEMS_SHORTENED)
+        assertEquals(listOf("World systems. Each covers:") + WorldSystem.entries.map { "- ${it.name}:" }, StoryJob.SYSTEMS_AS_WRITTEN.lines().map { it.substringBefore(": ").let { head -> if (head.startsWith("- ")) "$head:" else head } })
+        // §10.3: what each of the three levels measures.
+        for (what in listOf("breadth (who is directly affected): ", "depth (how much their lives change): ", "durability (how hard it is to undo): ")) {
+            assertTrue(what, what in StoryJob.MAGNITUDE_AS_WRITTEN && what !in StoryJob.MAGNITUDE_SHORTENED)
+        }
+        // The gate's role rule still follows the roles, and the rulings and the passage on media stand once.
+        assertTrue(v7.contains(StoryJob.ROLES_AS_WRITTEN + "\n" + StoryJob.GATE_RULE))
+        assertEquals(listOf(1, 1), listOf(StoryJob.RULINGS, StoryJob.MEDIA).map { v7.split(it).size - 1 })
+        assertEquals(listOf(StoryJob.PROMPT_V6.tier, StoryJob.PROMPT_V6.maxTokens, StoryJob.PROMPT_V6.reasoning),
+            listOf(StoryJob.PROMPT_V7.tier, StoryJob.PROMPT_V7.maxTokens, StoryJob.PROMPT_V7.reasoning))
+        assertEquals(listOf(true, false), listOf(StoryJob.asksMedia(StoryJob.PROMPT_V7), StoryJob.readsLanguages(StoryJob.PROMPT_V7)))
+    }
+
     // Which story prompt a profile writes with. Staging tried v3 first (U-14), and production wrote with it on
     // the owner's word (U-17). Staging writes with v4 since 2026-12-24 (ETH-09), and production since the owner's
     // word of 2026-12-25 (U-32). It tried v5 for three runs that day (EC-29), until the owner chose to wait for English (U-30). A profile that names none writes with v2. A value the engine does not know is
@@ -137,9 +189,10 @@ class StoryPromptTest {
     // one whatever the key says.
     @Test
     fun theProfileChoosesTheStoryPromptAndAnUnknownValueIsRefused() {
-        // Staging tries the sixth, with the owner's four rulings, since 2026-12-25 (U-37); production stays on the
-        // fourth until the owner's word.
-        assertEquals(listOf("prompt.story.v6", "prompt.story.v4"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
+        // Staging tried the sixth, with the owner's four rulings, from 2026-12-25 (U-37), and tries the seventh, the
+        // sixth with Chapter 10's own tables, since 2026-12-26 (DEV-43); production stays on the fourth until the
+        // owner's word.
+        assertEquals(listOf("prompt.story.v7", "prompt.story.v4"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
         // U-30 (the owner: "Wait for English"): no profile's writer is given a report in another language.
         assertEquals(listOf(false, false), listOf("staging", "production").map { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         fun profile(pipeline: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{$pipeline}}""")
@@ -150,8 +203,9 @@ class StoryPromptTest {
         assertEquals("prompt.story.v4", prompt(""""gate_definition":"u12","story_prompt":"v4""""))
         assertEquals("prompt.story.v5", prompt(""""gate_definition":"u12","story_prompt":"v5""""))
         assertEquals("prompt.story.v6", prompt(""""gate_definition":"u12","story_prompt":"v6""""))
+        assertEquals("prompt.story.v7", prompt(""""gate_definition":"u12","story_prompt":"v7""""))
         assertEquals("prompt.story.v1", prompt(""""gate_definition":"spec-1.0","story_prompt":"v4""""))
-        for (bad in listOf("\"v7\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
+        for (bad in listOf("\"v8\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
             assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(""""gate_definition":"u12","story_prompt":$bad""")) }
         }
     }

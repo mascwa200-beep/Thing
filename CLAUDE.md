@@ -353,15 +353,15 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **Golden labels are fixed before the prompt they score is run.** Whoever writes a prompt never labels
     its set alone: two blind labelers work from the owner's words, and a row the owner reviewed changes only
     on the owner's word. A labelers' brief carries the owner's words and no sentence of the prompt's. A sentence
-    that narrows a test of the owner's is a ruling: ask first.
+    that narrows a test of the owner's is a ruling: ask first. The model is shown what the labelers are (DEV-43).
   - **After a "not yet", a story is built from the articles the gate has not recorded as reports of the
     lead-up** (U-11, DEV-14, DEV-20): its date, the articles fetched and §9.4's count. The record is each
     article's own (`lead_up_report`), so a merge cannot lose it. Lead-up reports never corroborate the act.
   - **An empty 2xx is not always silence.** A reasoning model thinks against `max_tokens`. One that used its
     whole budget and returned nothing ran out of room: its retry gets twice the room, up to
-    `models.token_budget_ceiling` (DEV-42: staging 32,000, production 16,000), and every request gets its
-    prompt's budget times `models.token_budget_factor` (DEV-16). A prompt version's own budget never changes.
-    Where no more room can be given the one retry asks for low effort, and a draft not finished waits.
+    `models.token_budget_ceiling` (32,000, DEV-42), and every request gets its prompt's budget times
+    `models.token_budget_factor` (3; DEV-16). A prompt version's own budget never changes.
+    At the ceiling the one retry asks for low effort, and a draft not finished waits.
   - **A withdrawn model is dropped.** OpenRouter answers 404 for a free model it no longer serves. The model
     client does not ask it again in that job, and the health line names it. Try a replacement on staging
     (`staging.json`) before `owner.json` moves production onto it.
@@ -418,7 +418,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     SOURCE's own words say it was verified (§18.3, DEV-34; `prompt.story.v4`). The writer is never told the rule.
   - **Other languages (U-28, U-30, U-31, DEV-35; both profiles):** `ingest_gdelt_translated` reads GDELT's translated feed for outlets
     with a tier; the fast model puts flagged headlines into English (`prompt.translate.v1`; originals in
-    `article_translation`). **U-30: a story waits for an English report;** translated ones corroborate. **One outlet is one source whatever its edition or address (DEV-38).** Story v5 is unused.
+    `article_translation`). **U-30: a story waits for an English report;** translated ones corroborate. **One outlet is one source whatever its edition or address (DEV-38).**
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only); `workflow_dispatch` on that ref makes a staging run without a push.
@@ -438,7 +438,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
-    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes story v4 (U-32); staging tries v6, the owner's four rulings (U-37). One test reads both real profiles
+    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes story v4 (U-32); staging tries v7: v6 (four rulings, U-37) with Chapter 10 in full (DEV-43). One test reads both real profiles
     (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
@@ -478,11 +478,11 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, pushed with `[skip ci]`.
     - Still the owner's to settle: "certain" as "some"; how
-      many pairs the merge judge is asked a run; a golden set for the attach judge; new stories before re-writes; production onto story v6.
+      many pairs the merge judge is asked a run; a golden set for the attach judge; new stories before re-writes; the story prompt; sanctions' wording.
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Rows:
       the tests' index (`RequirementsTest`), then `render_audit.py`.
       **U-26:** its order. `story-v1`'s labels are the owner's (U-33–36): a role is judged by the world (U-33).
-      As written .45/.78/.59/.99 (targets .75/.85/.70/.95): not met.
+      As written .45/.78/.59/.99 (targets .75/.85/.70/.95); v6 on 30: .57/.67/.60/.97.
       **U-28:** band 3–15%; no held drafts.
       Spot-check: `story_spot_check.py --set`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
@@ -525,8 +525,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/25** — World State U-25 to U-32: the audit of Phases 0 to 2 and its order, the urgent path
-  (DEV-33), the media hold (DEV-34), the pass band, a held story's sources, other languages. Detail in
+- **2026-12-24/26** — World State U-25 to U-37, DEV-33 to DEV-43: the audit of Phases 0 to 2, other languages,
+  the story set's labels and first scores, the room a draft gets. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
   `docs/history/2026-12-24-on-stop-writes.md`.

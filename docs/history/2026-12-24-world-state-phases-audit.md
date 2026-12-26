@@ -499,3 +499,64 @@ says where they stand.
   else measures the role, the system or the magnitude.
 - **What nothing measures:** whether a story keeps its source's hedge. That is read by hand in staging's stories.
 - **Production** writes with the fourth until staging's score is in and the owner says so.
+
+## Three faults found while the sixth prompt was being scored (26 Dec, 00:18 to 03:00 UTC)
+
+Reading each staging run as it ended turned up three faults. None was in the sixth prompt's own sentences.
+
+### A role spelled as a reader sees it (DEV-41)
+
+Three of the sixth prompt's first 26 drafts were refused because their role was "not a plot role". No earlier
+prompt had a draft refused for that in 1,031 requests. The owner's ruling writes the role as a reader sees it,
+"INCITING INCIDENT", and the stored value has an underscore. The reader now takes a role or a system however a
+draft spells it, and a refusal says what was written. What those three drafts wrote is not known: answers are
+not kept.
+
+### The room a request may have (DEV-42)
+
+The owner's writer has answered 404 since 23 Dec, so the fast model writes on both profiles. It thinks through
+8,000 to 22,000 tokens a draft, and the engine let no request have more than 16,000.
+
+| Of the 194 drafts asked of it | |
+|---|---|
+| First request cut off at 16,000 | 61 |
+| The retry in the same room, asked to think less: cut off again | 30 of 60 |
+| The retry after a refused draft: cut off | 21 of 32 |
+| Lost to the limit, nothing wrong in the draft | 51 (26%) |
+
+- The limit was the engine's own. OpenRouter gives that model 131,072 tokens an answer.
+- The earlier trial of that model as writer (18 Dec) counted 19 cut off in 37 and took the 16,000 as given.
+  Then the owner's writer answered, and it never ran out. The question came back when that model was withdrawn.
+- A first draft now gets 24,000 and a retry 32,000. Staging's first run with the room cut off none of 13 drafts;
+  three took 16,034 to 21,974 tokens, and the rest as many as before. Production got the same room that day.
+
+### What the writer had never been shown (DEV-43)
+
+After 30 stories the sixth prompt stood at plot role 17 right, world system 20 and class of magnitude 18,
+against 12, 23 and 15 for the writer's own classes on the same 30. Better on the role, worse on the system,
+short of three targets.
+
+Setting the labelers' brief beside the prompt showed why. The labelers had Chapter 10's tables in full: for
+each role a definition, a test and an example. The prompt had the definitions alone, shortened, since its first
+version, though §14.4 says the TAXONOMY holds the chapter's tables.
+
+- The role's commonest miss, an ESCALATION called an INCITING INCIDENT, is the line the chapter's examples
+  draw: the first state to pass a law against the third.
+- Six of ten wrong systems were filed under government because a government acted. The chapter's list for each
+  system is longer than the prompt's was: "elections as institutions", "public administration", "policing as
+  institution" and "surveillance" were among the words dropped. Whether the full lists change those answers is
+  not known. "Courts" and "utilities" were in the prompt already.
+- Depth was the level set highest above the labels. The chapter says depth is "how much their lives change";
+  the prompt said only "depth".
+
+`prompt.story.v7` is the sixth with the three passages as the chapter wrote them. The owner's four rulings stand
+in it unchanged.
+
+**What this says about method.** The labelers' brief was held to a rule: the owner's words, and no sentence of
+the prompt's. Nothing held the other way round. A prompt that is scored against labels has to give the model
+what the labelers were given, and that is now a standing rule.
+
+**The sanctions sentence** (U-37's third, the engineer's wording) did not do what it was for: of four sanctions
+stories it brought one right, left one wrong and came with two that turned wrong. The labels file a sanction by
+what it is over (a war, terrorism) and not by who it falls on; a court's ruling on sanctions and a lifted
+listing went under government. New wording is the owner's to choose.
