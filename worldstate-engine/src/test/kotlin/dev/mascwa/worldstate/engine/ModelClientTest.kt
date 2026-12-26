@@ -442,8 +442,9 @@ class ModelClientTest {
         for (bad in listOf(JsonPrimitive(0.5), JsonPrimitive(5), JsonPrimitive("double"))) {
             assertThrows(bad.toString(), ConfigError::class.java) { stagingWithTestModels(models = mapOf("token_budget_factor" to bad)) }
         }
-        // The owner's file gives the models it names twice the room. Staging tries three times (DEV-42).
-        assertEquals(listOf(3.0, 2.0), listOf("staging", "production").map { ModelClient.budgetFactor(ConfigLoader.load(it)) })
+        // The owner's file gives the models it names three times the room, in both environments. It was twice
+        // until 2026-12-26; staging tried three times first (DEV-42).
+        assertEquals(listOf(3.0, 3.0), listOf("staging", "production").map { ModelClient.budgetFactor(ConfigLoader.load(it)) })
     }
 
     // A retry carries the reasons its first answer was refused for, and a model that thinks, thinks about those
@@ -478,15 +479,20 @@ class ModelClientTest {
             client(store, net, config).ask(writer, "x", greeting) as Answer.Ok
             net.calls.map { body(it)["max_tokens"]!!.jsonPrimitive.content.toInt() to effortOf(it) }
         }
-        assertEquals("as production is: no more room, so less thought", listOf(16_000 to "medium", 16_000 to "low"), asked(cfg(null, factor = 2)))
+        assertEquals("as both profiles were: no more room, so less thought", listOf(16_000 to "medium", 16_000 to "low"), asked(cfg(null, factor = 2)))
         assertEquals(listOf(16_000 to "medium", 32_000 to "medium"), asked(cfg(32_000, factor = 2)))
-        assertEquals("as staging is", listOf(24_000 to "medium", 32_000 to "medium"), asked(cfg(32_000, factor = 3)))
+        assertEquals("as both profiles are", listOf(24_000 to "medium", 32_000 to "medium"), asked(cfg(32_000, factor = 3)))
         assertEquals("at the ceiling from the start, so less thought", listOf(32_000 to "medium", 32_000 to "low"), asked(cfg(32_000, factor = 4)))
         for (bad in listOf(JsonPrimitive(15_999), JsonPrimitive(40_001), JsonPrimitive("32000"), JsonPrimitive(20_000.5))) {
             assertThrows(bad.toString(), ConfigError::class.java) { stagingWithTestModels(models = mapOf("token_budget_ceiling" to bad)) }
         }
-        // Staging tries the room first. Production keeps the limit it had until staging has shown what the room does.
-        assertEquals(listOf(32_000, ModelClient.MAX_BUDGET), listOf("staging", "production").map { ModelClient.budgetCeiling(ConfigLoader.load(it)) })
+        // Staging tried the room first. In its first run with it none of 13 drafts was cut off, three of them took
+        // more than 16,000 tokens, and the others took as many as before; the owner's file then gave both profiles
+        // the room. A profile that names no ceiling keeps the engine's own.
+        assertEquals(listOf(32_000, 32_000), listOf("staging", "production").map { ModelClient.budgetCeiling(ConfigLoader.load(it)) })
+        val owner = Json.parseToJsonElement(ConfigLoader.resource("owner.json")!!).jsonObject
+        val unset = JsonObject(owner + ("models" to JsonObject(owner["models"]!!.jsonObject - "token_budget_ceiling")))
+        assertEquals(ModelClient.MAX_BUDGET, ModelClient.budgetCeiling(ConfigLoader.load("production", layers("owner.json" to unset.toString()))))
     }
 
     @Test
