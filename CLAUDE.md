@@ -353,7 +353,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **Golden labels are fixed before the prompt they score is run.** Whoever writes a prompt never labels
     its set alone: two blind labelers work from the owner's words, and a row the owner reviewed changes only
     on the owner's word. A labelers' brief carries the owner's words and no sentence of the prompt's. A sentence
-    that narrows a test of the owner's is a ruling: ask first (12-25).
+    that narrows a test of the owner's is a ruling: ask first.
   - **After a "not yet", a story is built from the articles the gate has not recorded as reports of the
     lead-up** (U-11, DEV-14, DEV-20): its date, the articles fetched and §9.4's count. The record is each
     article's own (`lead_up_report`), so a merge cannot lose it. Lead-up reports never corroborate the act.
@@ -410,7 +410,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     against the headline the story had THEN, with the closeness `StoryAttach.candidates` gives on the state
     rebuilt: on 12-21 two late joins re-wrote a story as another event.
   - **A number and a name are read however they are written.** "838MW" is 838, "$920m" is 920 million and "four
-    hundred seventy" is 470, in the sources and in a draft; "G20" is a name. A hyphen between words is read as a
+    hundred seventy" is 470, in the sources and in a draft; "G20" is a name; a role too (DEV-41). A hyphen between words is read as a
     space ("Indonesia-EU" names both), accents do not matter, "U.S." grounds "US", an outlet's address grounds its name and "Dec. 23" is a date; "EU" from "European Union" and "Kyrgyz" from "Kyrgyzstan" are still refused. A cluster looking for its story reads headlines so too, and a place by any of its names (`ofHeadline`, `places.txt`); the clusterer does not yet. At 0.82 with no shared name the judge is asked (DEV-27).
   - **An urgent cluster is written first, before the re-writes (§9.11, DEV-33):** a HIGH pass that looks
     TECTONIC, with a Tier 1 or primary report of the act.
@@ -418,7 +418,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     SOURCE's own words say it was verified (§18.3, DEV-34; `prompt.story.v4`). The writer is never told the rule.
   - **Other languages (U-28, U-30, U-31, DEV-35; both profiles):** `ingest_gdelt_translated` reads GDELT's translated feed for outlets
     with a tier; the fast model puts flagged headlines into English (`prompt.translate.v1`; originals in
-    `article_translation`). **U-30: a story waits for an English report;** translated ones corroborate. **One outlet is one source whatever its edition or address (DEV-38).** Story v5 (DEV-36) is unused.
+    `article_translation`). **U-30: a story waits for an English report;** translated ones corroborate. **One outlet is one source whatever its edition or address (DEV-38).** Story v5 is unused.
   - **"will", "won't" and "going to" are a fault only in a sentence that names no speaker (U-16, DEV-23).**
     Every other forecast word and every judgment word is refused outside quotes, whoever said it.
 - **CI.** `world-state.yml` runs on pushes to `claude/world-state` (engine paths only); `workflow_dispatch` on that ref makes a staging run without a push.

@@ -1065,7 +1065,11 @@ class StoryJob(
         private fun bool(o: JsonObject?, k: String): Boolean? = (o?.get(k) as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
         private fun int(o: JsonObject?, k: String): Int? = (o?.get(k) as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
         private fun isNull(o: JsonObject?, k: String): Boolean { val v = o?.get(k); return v == null || v is JsonNull }
-        private inline fun <reified E : Enum<E>> enumOf(s: String?): E? = s?.let { v -> enumValues<E>().firstOrNull { it.name == v } }
+        private inline fun <reified E : Enum<E>> enumOf(s: String?): E? = storedValue<E>(s)
+
+        /** What a refusal says of a value that is none of [values]: what was written and what there is, so that the retry can choose. */
+        private fun notOneOf(field: String, written: String?, values: List<String>): String =
+            "$field is ${written?.let { "\"${it.take(40)}\"" } ?: "missing"}; it must be one of ${values.joinToString(", ")}."
 
         /**
          * Reads and verifies a draft. [dropOptional] is for §14.13's retry (DEV-19): a fault in a part §9.7 calls
@@ -1082,7 +1086,7 @@ class StoryJob(
             val cl = o["classification"] as? JsonObject ?: return Checked.fail("classification must be an object.")
             val tx = o["text"] as? JsonObject ?: return Checked.fail("text must be an object.")
 
-            val role = enumOf<PlotRole>(str(cl, "primary_role")) ?: run { e += "primary_role is missing or not a plot role."; null }
+            val role = enumOf<PlotRole>(str(cl, "primary_role")) ?: run { e += notOneOf("primary_role", str(cl, "primary_role"), PlotRole.entries.map { it.name }); null }
             val secondary = if (isNull(cl, "secondary_role")) null else enumOf<PlotRole>(str(cl, "secondary_role")) ?: run { e += "secondary_role is not a plot role."; null }
             val follows = if (isNull(cl, "follows_from_story_id")) null else str(cl, "follows_from_story_id")
             if (follows != null && follows !in c.candidates) e += "follows_from_story_id $follows is not in CANDIDATE_STORIES."
@@ -1090,7 +1094,7 @@ class StoryJob(
             // U-10: a first or pilot foreshadows, and a new normal is world detail; the gate's kind fixes the role.
             val required = c.gateKind?.role
             if (role != null && required != null && role != required) e += "The gate classed this cluster as ${c.gateKind}, so its primary role must be $required."
-            val system = enumOf<WorldSystem>(str(cl, "primary_system")) ?: run { e += "primary_system is missing or not a world system."; null }
+            val system = enumOf<WorldSystem>(str(cl, "primary_system")) ?: run { e += notOneOf("primary_system", str(cl, "primary_system"), WorldSystem.entries.map { it.name }); null }
             val secondaries = (cl["secondary_systems"] as? JsonArray)?.map { enumOf<WorldSystem>((it as? JsonPrimitive)?.content) } ?: run { e += "secondary_systems must be an array."; emptyList() }
             if (secondaries.any { it == null }) e += "secondary_systems has an unknown system."
             val secondarySystems = secondaries.filterNotNull().distinct().filter { it != system }

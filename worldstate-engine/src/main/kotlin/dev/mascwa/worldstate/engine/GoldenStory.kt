@@ -375,8 +375,8 @@ class GoldenStoryJob(
             fun name(key: String) = (cl[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
             fun level(key: String) = (cl[key] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it in 0..3 }
             return StoryLabel(
-                PlotRole.entries.firstOrNull { it.name == name("primary_role") } ?: return null,
-                WorldSystem.entries.firstOrNull { it.name == name("primary_system") } ?: return null,
+                storedValue<PlotRole>(name("primary_role")) ?: return null,
+                storedValue<WorldSystem>(name("primary_system")) ?: return null,
                 level("breadth") ?: return null, level("depth") ?: return null, level("durability") ?: return null,
             )
         }

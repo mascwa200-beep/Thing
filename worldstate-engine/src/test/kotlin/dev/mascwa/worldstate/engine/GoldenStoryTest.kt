@@ -266,6 +266,19 @@ class GoldenStoryTest : StoryFixtures() {
         assertThrows(IllegalArgumentException::class.java) { written(row("a", "one:free").replace("\"depth\":1", "\"depth\":7")) }
     }
 
+    // The classes of a draft are kept however the draft spells them: the sixth story prompt's own words write
+    // "INCITING INCIDENT", and a case answered so was being counted as not answered at all.
+    @Test
+    fun theClassesOfADraftAreReadHoweverItSpellsThem() {
+        fun classes(role: String, system: String) = GoldenStoryJob.classOf(Json.parseToJsonElement(
+            """{"classification":{"primary_role":"$role","primary_system":"$system","breadth":2,"depth":1,"durability":1}}""",
+        ).jsonObject)
+        assertEquals(listOf(PlotRole.INCITING_INCIDENT, WorldSystem.CONFLICT_SECURITY), classes("INCITING INCIDENT", "conflict-security")!!.let { listOf(it.role, it.system) })
+        assertEquals(PlotRole.ESCALATION, classes("ESCALATION", "LABOR_ECONOMY")!!.role)
+        assertEquals(null, classes("CLIMAX", "LABOR_ECONOMY"))
+        assertEquals(null, classes("ESCALATION", "SPORT"))
+    }
+
     // What production's writer classed the hundred stories as when it wrote them. The file was bundled only after
     // the owner's labels were fixed (U-36, 2026-12-25), and is scored against them with no request. Both files are
     // fixed (the labels are the owner's, and what was written was written), so the score is pinned: it falls short

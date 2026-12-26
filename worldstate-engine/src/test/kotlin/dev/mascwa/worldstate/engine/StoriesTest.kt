@@ -653,6 +653,35 @@ class StoriesTest {
         }
     }
 
+    // The sixth story prompt carries the owner's ruling in the owner's words, which spell the role as a reader sees
+    // it: "INCITING INCIDENT". Three of its first 26 drafts were refused as naming no plot role, where 1,031 requests
+    // under the first five prompts had none (staging and production, 2026-12-25). A value of the taxonomy is read
+    // however it is written. A word that is none of its values is refused as before, and the refusal now says what
+    // was written and what there is to choose from.
+    @Test
+    fun aRoleIsReadHoweverTheDraftSpellsIt() {
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            run(store, network(draft(role = "INCITING INCIDENT", crawl = "INCITING INCIDENT: Estonia approves pay transparency law, 68 votes to 21")))
+            assertEquals("INCITING_INCIDENT", store.string("SELECT primary_role FROM story"))
+        }
+        assertEquals(PlotRole.INCITING_INCIDENT, storedValue<PlotRole>("Inciting incident"))
+        assertEquals(PlotRole.WORLD_DETAIL, storedValue<PlotRole>(" world-detail "))
+        assertEquals(WorldSystem.CONFLICT_SECURITY, storedValue<WorldSystem>("Conflict  Security"))
+        assertEquals(PlotRole.ESCALATION, storedValue<PlotRole>("ESCALATION"))
+        // Not the label of another state of a role, not a word beside the role, and nothing at all.
+        assertEquals(listOf<PlotRole?>(null, null, null, null, null), listOf("POSSIBLE TURNING POINT", "CLIMAX", "ESCALATION of the war", "", null).map { storedValue<PlotRole>(it) })
+        migratedStore().use { store ->
+            store.passed("c1", "TIER_1", "TIER_2")
+            run(store, network(draft(role = "CLIMAX"), draft(role = "CLIMAX")))
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story"))
+            assertEquals(
+                "Refused twice: primary_role is \"CLIMAX\"; it must be one of FORESHADOWING, INCITING_INCIDENT, ESCALATION, TURNING_POINT, FALLOUT, REVERSAL, WORLD_DETAIL.",
+                store.string("SELECT reason FROM review_task WHERE status = 'OPEN'"),
+            )
+        }
+    }
+
     // §9.4 covers a turning point wherever it is proposed: the secondary role needs the same sources as the primary.
     @Test
     fun aSecondaryTurningPointNeedsTheSameSources() {
