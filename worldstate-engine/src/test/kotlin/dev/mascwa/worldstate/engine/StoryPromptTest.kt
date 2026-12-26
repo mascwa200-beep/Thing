@@ -242,9 +242,10 @@ class StoryPromptTest {
     fun theProfileChoosesTheStoryPromptAndAnUnknownValueIsRefused() {
         // Staging tried the sixth, with the owner's four rulings, from 2026-12-25 (U-37); the seventh, the sixth with
         // Chapter 10's own tables, on 2026-12-26 (DEV-43); the eighth, which asks U-33's question, that day (DEV-44);
-        // and tries the ninth, which asks it of the matter and not of the event alone (DEV-45). Production stays on
-        // the fourth until the owner's word.
-        assertEquals(listOf("prompt.story.v9", "prompt.story.v4"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
+        // and tried the ninth, which asks it of the matter and not of the event alone (DEV-45), for three runs. The
+        // ninth was no better on the stories both answered, and twice called a story a turning point, so staging
+        // writes with the eighth again. Production stays on the fourth until the owner's word.
+        assertEquals(listOf("prompt.story.v8", "prompt.story.v4"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
         // U-30 (the owner: "Wait for English"): no profile's writer is given a report in another language.
         assertEquals(listOf(false, false), listOf("staging", "production").map { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         fun profile(pipeline: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{$pipeline}}""")

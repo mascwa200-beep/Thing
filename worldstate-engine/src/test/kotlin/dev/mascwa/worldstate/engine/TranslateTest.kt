@@ -382,7 +382,7 @@ class TranslateTest : StoryFixtures() {
     fun theWriterIsGivenNoTranslatedReportAndAClusterOfTranslationsWaits() {
         val v4 = writingWith("v4")
         assertTrue(!StoryJob.readsLanguages(StoryJob.prompt(v4)))
-        assertEquals(listOf("prompt.story.v4", "prompt.story.v9"), listOf(StoryJob.prompt(v4).name, StoryJob.prompt(config).name))
+        assertEquals(listOf("prompt.story.v4", "prompt.story.v8"), listOf(StoryJob.prompt(v4).name, StoryJob.prompt(config).name))
         assertTrue(!StoryJob.readsLanguages(StoryJob.prompt(config)))
         assertTrue(listOf("staging", "production").none { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         migratedStore().use { store ->
