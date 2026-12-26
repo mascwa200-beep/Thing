@@ -58,6 +58,7 @@ class StoriesTest {
         places: List<String?> = listOf("EE"),
     ): String = buildJsonObject {
         put("classification", buildJsonObject {
+            put("underway", buildJsonObject { put("already", false); put("shown_by", null as String?) })
             put("primary_role", role); put("secondary_role", secondaryRole); put("role_reason", "It widens an existing trend.")
             put("follows_from_story_id", follows); put("primary_system", "LABOR_ECONOMY")
             put("secondary_systems", buildJsonArray { add("RIGHTS_SOCIETY") })

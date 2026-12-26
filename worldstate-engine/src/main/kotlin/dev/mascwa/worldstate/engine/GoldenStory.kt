@@ -302,8 +302,10 @@ class GoldenStoryJob(
             if (context.expired()) break
             val (input, reading) = asking(set, case, config, extractor, prompt)
             var classes: StoryLabel? = null
+            var underway: Boolean? = null
             val answer = client.askOnlyCounted(model, prompt, input) { o, attempt ->
                 classOf(o)?.let { classes = it }
+                StoryJob.underwayOf(o)?.let { underway = it }
                 StoryJob.read(o, reading, dropOptional = attempt >= 2)
             }
             val label = when (answer) {
@@ -318,6 +320,11 @@ class GoldenStoryJob(
             }
             asked++
             if (label != null) read++
+            // No draft is kept, so what the last one said of U-33's question is written to the log: with the role, it
+            // says whether a wrong role came of the answer or of what was made of it (DEV-44).
+            if (StoryJob.asksUnderway(prompt)) {
+                context.log("golden: ${case.id} of ${set.name}: already going on ${underway ?: "not said"}, role ${label?.role ?: "none"}")
+            }
             store.execute(
                 """
                 INSERT INTO golden_story_answer (run_id, case_id, tries, role, system, breadth, depth, durability, usable, faults, model, at)

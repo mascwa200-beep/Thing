@@ -560,3 +560,28 @@ what the labelers were given, and that is now a standing rule.
 stories it brought one right, left one wrong and came with two that turned wrong. The labels file a sanction by
 what it is over (a war, terrorism) and not by who it falls on; a court's ruling on sanctions and a lifted
 listing went under government. New wording is the owner's to choose.
+
+## The seventh prompt's first fifteen, and the question the labelers asked (26 Dec, 04:10 UTC)
+
+The seventh prompt gave the writer Chapter 10 in full. On its first 15 stories the world system and the class of
+magnitude were a little better than under the sixth (9 and 11 right against 7 and 10) and the plot role was no
+better (8 against 10). Six of its seven wrong roles were the old miss: a story about something already going on,
+called an inciting incident.
+
+- **The chapter's test pulls the wrong way.** "No existing storyline captures it" is §10.1's test for an inciting
+  incident. Against the app's list it is the reading the owner overruled. Giving the writer the test in full
+  gave that reading more weight, with the ruling still a sentence further down.
+- **The labelers had more than the sentence.** Their brief said how the ruling meets the app's list, and their
+  notes show each of them asking one thing of every story: does its own text show that this was already going
+  on? "The text says an April 2026 list of 48 preceded it." "The text calls it the commission's regular review."
+- **So the writer is asked the same thing** (`prompt.story.v8`, DEV-44), as a field it fills in before the role,
+  and a "yes" beside "inciting incident" is refused. The engine already works this way where a rule has to hold:
+  the gate's kind fixes the role for a first and for a new normal, and the question about media is a field with
+  a check behind it.
+
+**What this says about method.** A ruling given to a model as a sentence is weighed against everything else in
+the prompt. A ruling given as a question with a check behind it is applied. The first is enough for a labeler
+who reads a brief once; the measurements say it is not enough for this writer.
+
+**The sanctions sentence** may not need new wording after all: with the chapter's full lists, all three sanctions
+stories among the fifteen were filed under CONFLICT_SECURITY. Four more are still to be asked.

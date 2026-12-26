@@ -438,8 +438,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
-    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes story v4 (U-32); staging tries v7: v6 (four rulings, U-37) with Chapter 10 in full (DEV-43). One test reads both real profiles
-    (`theDefinitionSwitchPicksTheGateAndStoryPrompts`).
+    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes story v4 (U-32); staging tries v8: v6 (four rulings, U-37), Chapter 10 in full (DEV-43), U-33 as a question (DEV-44). One test reads both real profiles.
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
@@ -482,7 +481,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Rows:
       the tests' index (`RequirementsTest`), then `render_audit.py`.
       **U-26:** its order. `story-v1`'s labels are the owner's (U-33–36): a role is judged by the world (U-33).
-      As written .45/.78/.59/.99 (targets .75/.85/.70/.95); v6 on 30: .57/.67/.60/.97.
+      As written .45/.78/.59/.99 (targets .75/.85/.70/.95); v6 on 30: .57/.67/.60/.97; v7 on 15: .53/.60/.73/1.
       **U-28:** band 3–15%; no held drafts.
       Spot-check: `story_spot_check.py --set`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
@@ -525,7 +524,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/26** — World State U-25 to U-37, DEV-33 to DEV-43: the audit of Phases 0 to 2, other languages,
+- **2026-12-24/26** — World State U-25 to U-37, DEV-33 to DEV-44: the audit of Phases 0 to 2, other languages,
   the story set's labels and first scores, the room a draft gets. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in

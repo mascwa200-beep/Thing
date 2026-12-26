@@ -2344,6 +2344,51 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   chapter's words, `theShippedStoryPromptsKeepTheirText` and
   `theProfileChoosesTheStoryPromptAndAnUnknownValueIsRefused`. Seven rule breaks were seen to fail.
 
+### DEV-44 · 2026-12-26 · §10.1, §14.4, U-33 (the owner's ruling on the plot role, asked as a question)
+- **What the seventh prompt showed.** Its first 15 stories of the set (staging, 02:49 to 04:09 UTC), beside the
+  sixth's answers on the same 15 and the writer's own classes:
+
+  | | Seventh | Sixth | As written | Target |
+  |---|---|---|---|---|
+  | Plot role | 8 | 10 | 5 | 0.75 |
+  | World system | 9 | 7 | 10 | 0.85 |
+  | Class of magnitude, exact | 11 | 10 | 7 | 0.70 |
+
+  Fifteen stories are few, and two either way is within what changes between askings. What they do not show is
+  the role getting better. The writer called eight of the 15 an INCITING INCIDENT where the labels have two, and
+  six of its seven wrong roles are stories already going on that it called one.
+- **Why the chapter's tables did not mend the role.** §10.1's test for an inciting incident is "No existing
+  storyline captures it". Read against the app's list, that is the reading the owner overruled (U-33), and 81 of
+  the set's 100 stories opened a storyline of their own. The ruling stands in the prompt as a sentence, and the
+  writer follows the test.
+- **What the labelers did.** Their brief said how the ruling meets the app's list: "where the story's own text
+  shows that what it reports was already going on in the world, that is a storyline already underway too,
+  whether or not the app's list holds it." Their notes show them asking that of each story: "the text says an
+  April 2026 list of 48 preceded it, so the designations were already going on"; "the text calls it the
+  commission's regular review, so the wage floor's rise was already going on and this starts nothing new".
+- **What.** `prompt.story.v8` is the seventh with one passage and one field.
+  - The writer answers first, in `classification.underway`: was what this story reports already going on in the
+    world before this event? It says yes where SOURCES themselves show it, whatever the app's list holds, and
+    where it matches the story to a storyline. A yes gives the words, or the storyline, that show it.
+  - A draft that says yes and calls the story an INCITING INCIDENT is refused, with the reason, as a draft that
+    goes against the gate's kind is. So is one that matches a storyline and says no, and one that leaves the
+    question unanswered.
+  - Nothing of the answer is stored. The story set's job writes it to the run's log beside the role, case by
+    case, so that a wrong role can be told from a wrong answer.
+- **Whose words.** The ruling, and the role it keeps an inciting incident for, are the owner's. The passage's
+  own sentences and the check are the engineer's. They say what the labelers' brief said, in the prompt's terms.
+  It is a candidate on staging (DEV-18), scored and not deployed, and the owner is shown the passage as it
+  stands.
+- **What it may cost.** A story that starts something, whose sources also speak of what came before, may now be
+  kept from the role it should have. The labels have 11 inciting incidents in the hundred against 68
+  escalations.
+- **The world system is still short**, and no one sentence would mend it: the seventh's six wrong systems are
+  six different confusions (privacy or cybersecurity, a legislature's act or what it is about, energy as
+  climate or as a utility). Nothing is proposed for it yet.
+- **Held by** `StoryUnderwayTest` (five tests) and
+  `StoryPromptTest.theEighthStoryPromptAsksWhetherTheMatterWasAlreadyGoingOn`. Ten rule breaks were seen to
+  fail.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -2533,3 +2578,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-26 | **The sixth story prompt's first two runs on staging, and a fault it brought (DEV-41).** Runs of 22:20 to 23:07 and 23:07 to 00:18 UTC, every job OK. `golden_story` asked 5 and then 10 cases (17 and 34 minutes, 7 and 14 requests). **Under the sixth prompt so far: 14 cases asked, 10 with classes.** Of those ten the role agrees with the owner's label on 9, where what the writer itself had classed the same ten as agrees on 5. The world system agrees on 5 (as written: 7) and the class of magnitude on 6 (as written: 4), within one class on all ten. Ten cases are no score. **The four without classes:** three were cut off at the 16,000-token limit with nothing in them, on the draft and on the retry, and one was refused twice because its role was "not a plot role". **That fault is new:** three requests of the sixth prompt's first 26, none of 1,031 under the first five. The ruling's own words spell the role "INCITING INCIDENT", as a reader sees it; the reader now takes that spelling, and a refusal says what was written (DEV-41). **The sentence on sanctions does not hold so far.** Of three stories about sanctions answered, two are still filed under POWER_GOVERNANCE: the EU's 22nd package and Nigeria's listing of a nurse and four firms. In neither does "one state" act "against another", so the sentence as worded does not reach them. The wording was the engineer's, and the owner chose it as shown; a better one is a new prompt version and the owner's word. **Cut off more often:** 9 of 26 requests under the sixth prompt, against 15 of 66 under the fourth and 32 of 179 under the third on staging. **Staging's own stories under it:** three written, read by hand. Each attributes what it reports ("according to reports", "preliminary data"), and none had a source's "likely", "suspected" or "alleged" to keep or to drop. The next run was started by hand at 00:19 UTC, since no push was waiting. 541 tests on the tree and on an export of the commit; four rule breaks seen to fail. |
 | 2026-12-26 | **One draft in four is lost to the token limit, and staging tries more room (DEV-42).** Found while waiting for the story set: under the sixth prompt 9 of 26 requests were cut off at 16,000 tokens. It is not the prompt. Since the owner's writer was withdrawn on 23 Dec the fast model writes on both profiles, and of the 194 drafts asked of it, 61 first requests were cut off, the retry in the same room was cut off again 30 times in 60, and 21 of 32 retries after a refused draft were cut off too: 51 drafts lost with nothing wrong in them. The earlier trial of that model as writer (18 Dec) had counted 19 cut off in 37 and taken the 16,000 as given. It is this engine's own limit: OpenRouter gives the model 131,072. Staging now gives a first draft 24,000 and a retry 32,000; production is unchanged. 543 tests on the tree and on an export of the commit; six rule breaks seen to fail. |
 | 2026-12-26 | **The sixth prompt after 30 stories, the room, and a seventh prompt (DEV-42, DEV-43).** Staging's runs of 00:19 to 01:28 and 01:28 to 02:30 UTC, every job OK. **The story set under the sixth prompt, 30 of 100 answered:** plot role 17 right, world system 20, class of magnitude 18 exact and 29 within one, against 12, 23, 15 and 29 for the writer's own classes on the same 30. Short of three targets, and the system is worse than it was. **The cause found:** the labelers were given Chapter 10's tables in full and the story prompt never was (DEV-43). Staging now writes with `prompt.story.v7`, the sixth with the chapter's own tables; the set starts again under it. **The room:** the second of the two runs was the first with 24,000 tokens for a first draft, and none of its 13 drafts was cut off; the owner's file now gives production the same (DEV-42). **Production** ran clean on the new code at 01:15 and 01:35 UTC and wrote two stories, one after a cut-off and its retry. **Staging's stories under the sixth prompt:** five written in all, read by hand; none of their sources' headlines carried a "likely", "suspected" or "alleged" to keep or to drop, so that ruling is still untested. **The pace:** with a draft finished in one request, ten cases took 29 minutes, so staging asks fifteen a run. 544 tests on the tree and on an export of the commit; ten rule breaks seen to fail. |
+| 2026-12-26 | **The seventh prompt's first fifteen, and an eighth (DEV-44).** Staging's run of 02:49 to 04:09 UTC, every job OK; the story set's job asked 15 cases in 41 minutes with 18 requests and all 15 were answered. **Under the seventh prompt, 15 of 100:** plot role 8 right, world system 9, class of magnitude 11, where the sixth had 10, 7 and 10 on the same 15. The chapter's tables helped the system and the class a little and not the role: the writer still calls a story about something already going on an inciting incident (six of seven wrong roles). The labelers had been told how the owner's ruling meets the app's list and asked it of every story. `prompt.story.v8` asks the writer the same question first and checks the role against its answer. **All three sanctions stories among the 15 were filed under CONFLICT_SECURITY** under the seventh, where the sixth had one of three: with the chapter's full lists the sanctions sentence may need no new wording, and the stories still to come say. **The room:** of the run's 21 drafts one was cut off, at 24,000 tokens, and its retry with 32,000 passed. Five took more than 16,000, which the old limit would have cut off. A second run under the seventh, started at 04:13 UTC, was stopped when the eighth was ready: the eighth carries the same tables, so its answers measure them too, and the day's requests go further. 550 tests on the tree and on an export of the commit; ten rule breaks seen to fail. |

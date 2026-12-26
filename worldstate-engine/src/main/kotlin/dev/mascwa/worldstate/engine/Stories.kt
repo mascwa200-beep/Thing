@@ -436,6 +436,8 @@ class StoryJob(
         val asksMedia: Boolean = false,
         /** What a draft's numbers are looked for in. It is [sourceTexts] unless a source is a report in another language (DEV-36). */
         val figureTexts: List<String> = sourceTexts,
+        /** Whether the prompt asks if what the story reports was already going on (U-33, DEV-44): the eighth story prompt and later ones. */
+        val asksUnderway: Boolean = false,
     ) {
         /** Whether the draft [read] last refused failed for form alone: a length or a count, and nothing else (DEV-19). */
         var formOnly: Boolean = false
@@ -864,6 +866,66 @@ class StoryJob(
                 },
         )
 
+        /** What the OUTPUT shape gains under a prompt that asks whether what the story reports was already going on. */
+        const val UNDERWAY_SHAPE = "\"underway\": {\"already\": boolean, \"shown_by\": string | null},"
+
+        /** Where the OUTPUT shape's classification begins: [UNDERWAY_SHAPE] goes first, so it is answered before the role. */
+        private const val CLASSIFICATION_ANCHOR = "{\"classification\": {\"primary_role\": role,"
+
+        /** How a draft is refused that says the matter was already going on and calls the story an inciting incident (U-33). */
+        const val UNDERWAY_REFUSAL = "underway.already is true, so the primary role is not INCITING_INCIDENT."
+
+        /**
+         * U-33 put as a question the writer answers before it chooses the role (DEV-44). The owner's ruling: "A
+         * story about something that was already going on in the world is judged by that ... even where the app
+         * has no storyline for it yet. INCITING INCIDENT is kept for the event that starts something."
+         *
+         * The sixth and seventh prompts carried that ruling as a sentence, and the writer went on calling such
+         * stories inciting incidents: of the seventh's first 15 it called eight one where the owner's labels have
+         * two, and six of its seven wrong roles were of that kind. The labelers were told how the ruling meets the
+         * app's list ("where the story's own text shows that what it reports was already going on in the world, that
+         * is a storyline already underway too, whether or not the app's list holds it"), and their notes show them
+         * asking exactly this of each story: "the text says an April 2026 list of 48 preceded it, so the designations
+         * were already going on".
+         *
+         * So the writer is asked the same thing, as a field of its own, and what follows from a "yes" is a check
+         * ([read]), as the gate's kind is. The passage's words are the engineer's; the ruling and the role it keeps
+         * an inciting incident for are the owner's.
+         */
+        val UNDERWAY: String = listOf(
+            "UNDERWAY",
+            "The owner's ruling on the plot role turns on one question, so answer it in classification.underway before you " +
+                "choose the role: was what this story reports already going on in the world before this event?",
+            "already is true when SOURCES themselves show that it was, whether or not STORYLINES, the app's own list, holds " +
+                "a storyline for it. It is true as well when you match the story to a storyline in STORYLINES. Otherwise " +
+                "it is false.",
+            "When already is true, give in shown_by the words of SOURCES that show it, at most 20 words, or the id of the " +
+                "storyline. When already is false, shown_by is null.",
+            "When already is true, the primary role is not INCITING_INCIDENT, which is kept for the event that starts " +
+                "something: choose from the other roles.",
+        ).joinToString("\n")
+
+        /**
+         * The story prompt that asks whether what a story reports was already going on (U-33, DEV-44). It is
+         * [PROMPT_V7] with [UNDERWAY] placed after the owner's rulings and [UNDERWAY_SHAPE] put first in the OUTPUT
+         * shape's classification, and nothing else changed. Staging tries it and the story set scores it there;
+         * production moves only on the owner's word.
+         */
+        val PROMPT_V8 = Prompt(
+            id = "story", version = 8, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = PROMPT_V7.task.also {
+                require(it.split("\n$RULINGS\n").size == 2) { "The story prompt's rulings must occur once." }
+                require(it.split(CLASSIFICATION_ANCHOR).size == 2) { "The OUTPUT shape's classification must begin once." }
+            }.replace("\n$RULINGS\n", "\n$RULINGS\n\n$UNDERWAY\n")
+                .replace(CLASSIFICATION_ANCHOR, CLASSIFICATION_ANCHOR.replace("{\"primary_role\"", "{$UNDERWAY_SHAPE \"primary_role\"")),
+        )
+
+        /** Whether [prompt] asks if what the story reports was already going on: the eighth story prompt and every later one. */
+        fun asksUnderway(prompt: Prompt): Boolean = prompt.id == PROMPT.id && prompt.version >= PROMPT_V8.version
+
+        /** What a draft says of it, where it says: for the story set's log, which keeps no draft. */
+        fun underwayOf(draft: JsonObject): Boolean? = bool((draft["classification"] as? JsonObject)?.get("underway") as? JsonObject, "already")
+
         /** How a hold's reason begins when a story rests on media of uncertain origin that no strong source verified (§18.3). */
         const val MEDIA_UNVERIFIED = "The story rests on an image, audio or video of uncertain origin"
 
@@ -930,6 +992,7 @@ class StoryJob(
          */
         fun prompt(config: EffectiveConfig): Prompt = when {
             !config.gateDefinition().namesKinds -> PROMPT
+            config.storyPrompt() == "v8" -> PROMPT_V8
             config.storyPrompt() == "v7" -> PROMPT_V7
             config.storyPrompt() == "v6" -> PROMPT_V6
             config.storyPrompt() == "v5" -> PROMPT_V5
@@ -1109,7 +1172,7 @@ class StoryJob(
             val figureTexts = sources.flatMap { s -> s.own.map { words -> s.language?.let { Voice.figuresInEnglish(words, it) } ?: words } }
             return input to Context(
                 sources, storylines.map { it.first }.toSet(), candidates.map { it[0] }.toSet(), limited, config, sourceTexts, extractor, gateKind,
-                asksMedia(prompt), figureTexts,
+                asksMedia(prompt), figureTexts, asksUnderway(prompt),
             )
         }
 
@@ -1187,6 +1250,20 @@ class StoryJob(
                 line == null -> e += "storyline must be an object."
                 existing != null && existing !in c.storylines -> e += "storyline.existing_id $existing is not in STORYLINES."
                 existing == null && (newTitle == null || newDefinition == null) -> e += "storyline needs an existing_id, or a new_title and new_definition."
+            }
+            // U-33 (DEV-44): under a prompt that asks, the draft says whether what it reports was already going on in
+            // the world, and by the owner's ruling such a story is not an inciting incident. A story the draft itself
+            // matches to a storyline was going on: §10.1's own test for an inciting incident is that none captures it.
+            if (c.asksUnderway) {
+                val underway = cl["underway"] as? JsonObject
+                when (bool(underway, "already")) {
+                    null -> e += "underway.already must be true or false."
+                    true -> {
+                        if (str(underway, "shown_by").isNullOrEmpty()) e += "underway.shown_by must give the words of SOURCES, or the storyline's id, that show it."
+                        if (role == PlotRole.INCITING_INCIDENT) e += UNDERWAY_REFUSAL
+                    }
+                    false -> if (existing != null && existing in c.storylines) e += "The story is matched to storyline $existing, so underway.already is true."
+                }
             }
             // TAX-22: a place names a country by its ISO 3166-1 code, and the code has to be a real one. Two capital
             // letters were enough until 2026-12-24, and one of production's 338 places was "EU", which is no country.

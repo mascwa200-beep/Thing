@@ -209,7 +209,7 @@ class StoryMediaTest : StoryFixtures() {
             }
         }
         // And the fourth does ask, which is what the default profile of these tests writes with, and so does the fifth.
-        for (version in listOf("v4", "v5", "v6", "v7")) migratedStore().use { store ->
+        for (version in listOf("v4", "v5", "v6", "v7", "v8")) migratedStore().use { store ->
             val profile = writingWith(version)
             store.passed("c1", "TIER_1", "TIER_2")
             modelCalls = 0
@@ -220,6 +220,6 @@ class StoryMediaTest : StoryFixtures() {
             assertEquals(listOf("prompt.story.$version"), store.query("SELECT prompt FROM model_call") { it.getString(1) })
         }
         // Staging writes with the sixth since 2026-12-25 (U-37), and production with the fourth: both ask.
-        assertEquals(listOf("prompt.story.v7", "prompt.story.v4"), listOf(config, ConfigLoader.load("production")).map { StoryJob.prompt(it).name })
+        assertEquals(listOf("prompt.story.v8", "prompt.story.v4"), listOf(config, ConfigLoader.load("production")).map { StoryJob.prompt(it).name })
     }
 }

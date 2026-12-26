@@ -54,14 +54,20 @@ open class StoryFixtures {
         quote: JsonObject? = null,
         headline: String = "Estonia passes pay transparency law for large employers",
         media: JsonObject? = media(),
+        underway: JsonObject? = underway(),
+        storyline: String? = null,
     ): String = buildJsonObject {
         put("classification", buildJsonObject {
+            if (underway != null) put("underway", underway)
             put("primary_role", role); put("secondary_role", null as String?); put("role_reason", "It widens an existing trend.")
             put("follows_from_story_id", null as String?); put("primary_system", "LABOR_ECONOMY")
             put("secondary_systems", buildJsonArray { add("RIGHTS_SOCIETY") })
             put("breadth", 2); put("depth", 1); put("durability", 2)
             put("velocity", "MONTHS"); put("magnitude_reason", "A national law covering large employers.")
-            put("storyline", buildJsonObject { put("existing_id", null as String?); put("new_title", "Pay transparency laws"); put("new_definition", "Laws that make employers publish what they pay.") })
+            put("storyline", buildJsonObject {
+                put("existing_id", storyline)
+                put("new_title", if (storyline == null) "Pay transparency laws" else null); put("new_definition", if (storyline == null) "Laws that make employers publish what they pay." else null)
+            })
             put("places", buildJsonArray { add(buildJsonObject { put("country", "EE"); put("subdivision", null as String?); put("city", null as String?) }) })
             put("sectors", buildJsonArray { add("government-public-service") })
             put("affected_groups", buildJsonArray { add(buildJsonObject { put("group", "workers-public-sector"); put("effect_summary", "Pay gaps become public."); put("source_index", 1) }) })
@@ -86,6 +92,12 @@ open class StoryFixtures {
             put("world_line", "Pay transparency rules are spreading across the European Union.")
         })
     }.toString()
+
+    /**
+     * What a draft says of U-33's question (the eighth story prompt): by default that what it reports was not
+     * already going on. With [shownBy], that it was, and what shows it.
+     */
+    protected fun underway(shownBy: String? = null): JsonObject = buildJsonObject { put("already", shownBy != null); put("shown_by", shownBy) }
 
     /**
      * What a draft says of media of uncertain origin (§18.3, the fourth story prompt): by default that the story
