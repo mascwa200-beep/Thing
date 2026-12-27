@@ -268,7 +268,8 @@ fun EffectiveConfig.storyPrompt(): String {
     // "v8" (DEV-44) is v7 with U-33 put as a question the writer answers before it chooses the role.
     // "v9" (DEV-45) is v8 with its question asked of the matter the event belongs to, not of the event alone.
     // "v10" (U-38, DEV-47) is v8 with the owner's ruling on the world system beside the four of U-37.
-    if (name == null || name !in setOf("v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10")) {
+    // "v11" (DEV-53) is v10 with a passage on whose words a sentence may be given to.
+    if (name == null || name !in setOf("v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11")) {
         throw ConfigError("pipeline.story_prompt must be \"v2\" to \"v10\", not $d.")
     }
     return name

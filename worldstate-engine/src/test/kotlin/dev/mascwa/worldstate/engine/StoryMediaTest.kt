@@ -220,6 +220,8 @@ class StoryMediaTest : StoryFixtures() {
             assertEquals(listOf("prompt.story.$version"), store.query("SELECT prompt FROM model_call") { it.getString(1) })
         }
         // Staging writes with the tenth since 2026-12-27 (U-38), and production too since the owner's word that day (U-41): both ask.
-        assertEquals(listOf("prompt.story.v10", "prompt.story.v10"), listOf(config, ConfigLoader.load("production")).map { StoryJob.prompt(it).name })
+        // Staging tries the eleventh since later that day (DEV-53); it is the tenth with one passage more, and asks too.
+        assertEquals(listOf("prompt.story.v11", "prompt.story.v10"), listOf(config, ConfigLoader.load("production")).map { StoryJob.prompt(it).name })
+        assertTrue(StoryJob.asksMedia(StoryJob.PROMPT_V11))
     }
 }

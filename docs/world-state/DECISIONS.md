@@ -2744,6 +2744,30 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Held by** `SpeakerJudgeTest` (twelve tests) and `RunTest`, which names the jobs of a run. Thirty-two rule
   breaks were seen to fail.
 
+### DEV-53 · 2026-12-27 · §14.2 house rule 2, §17 (whose words a sentence may be given to: the eleventh story prompt)
+- **Changed.** `prompt.story.v11` is the tenth with one passage, SPEAKERS, before the checks. It says who
+  "whoever stated them" is in house rule 2 ("Attribute figures to whoever stated them"): the one SOURCES give the
+  words to. A sentence says that a person or a body said something only where a source gives those words to
+  them; what a source states in its own voice is written without a speaker or given to the outlet; and what a
+  source has a speaker say is not joined to what it states elsewhere. Staging writes with it. Production writes
+  with the tenth until the owner's word.
+- **Why.** On 27 Dec production published three sentences that give a speaker what the source states itself, in
+  the five stories it wrote that day: the Maharashtra sentence, corrected on the owner's word; "Modi said the
+  deals ..."; and "The CDC said U.S. life expectancy remains ...". Two of them are in the three stories written
+  with the tenth prompt. Every number and name stood in the sources, so every check passed. The specification's
+  own rule asks the writer to attribute figures, and where a source states a figure beside a speaker it quotes,
+  the writer takes that speaker for whoever stated it.
+- **Not a check.** No program reads the passage, so it stands apart from CHECKS, which lists what a program
+  refuses. What it changes is read from the judge of who said what (DEV-52): its put-ups on the stories staging
+  writes with the eleventh against those written with the eighth to the tenth (7 sentences in 3 of 8 stories).
+- **Its score on the story set waits.** The hundred take about 118 requests. `golden.story_cases_per_run` is 0 on
+  staging until the eleventh is seen to change who said what; then the set is asked, and the owner is brought
+  both before production could move.
+- **The words are the engineer's.** The passage narrows no test of the owner's: the plot role, the world system
+  and the magnitude are as the tenth has them.
+- **Held by** `StoryPromptTest.theEleventhStoryPromptIsTheTenthWithThePassageOnSpeakers`, the digest of every
+  shipped story prompt, and the tests that pin each profile's prompt. Six rule breaks were seen to fail.
+
 
 ## Log (append-only, newest last)
 
@@ -2964,3 +2988,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-27 | **The judge's second wording, first answers (U-43, DEV-52).** Staging's run of 14:18 UTC put the same four stories to `prompt.speaker.v2`: 37 sentences, none put up; the eight sentences of the story on France's decree that the first wording put up are gone. Read by hand against their pages, all four stories are sound on who said what (two were read in the morning, two after this run), so the judge and the reading agree on them. That says nothing yet of what it catches: none of the four holds a fault, and the two known faults are in production's stories, which the screen does not read. Of five requests one was cut off at 15,000 tokens and answered when asked again (2,374 to 9,072 tokens for the others); the job took 8 minutes 18 seconds for four stories. |
 | 2026-12-27 | **The judge's put-ups read by hand, and a planted sentence to measure what it catches (U-43, DEV-52).** After eight stories under the second wording: 72 sentences, 7 put up in 3 stories, none false in substance (five in a story that relays one ministry's review, where the judge is right by the letter; one given to a broadcaster that the source states beside its statement; one false alarm on a sentence of four speakers). The four stories it put nothing up for read sound by hand. Each request now carries one planted sentence, a sentence with no speaker given to a speaker the story names, so that what the judge catches is counted too; it is kept apart and marked. 578 tests; nine more rule breaks seen to fail; rehearsed on a copy of staging's state with the real pages and a stand-in for the model. |
 | 2026-12-27 | **Production's run of 14:50 UTC, and its new story read.** On `04f245a`: every job passed, the state was saved at the first try, and the correction already made was not tried again (no line of it, no fetch of the story's pages after 13:54:18). It wrote one story, "U.S. Life Expectancy Reaches Record High Of 79.3 Years" (the tenth story prompt, Unconfirmed). Read sentence by sentence against its source: nine of its ten summary sentences stand in the source nearly word for word. The tenth reads "The CDC said U.S. life expectancy remains higher than global average but lower than that of peer countries"; the source states that in its own voice, after the figures it gives to the CDC. It is the make of the "Bengal sweep" sentence: the third such in production's stories, and the owner is asked about both. Its three pages were three station sites of one radio network holding the same 243 words (one fingerprint), while the one report of another outlet was not read: the choice of pages takes one per address, not one per outlet. |
+| 2026-12-27 | **Staging writes with the eleventh story prompt (DEV-53).** The tenth with one passage on whose words a sentence may be given to, after production's third sentence of the day that gives a speaker what the source states itself. Production stays on the tenth; the story set is not asked under the eleventh yet. 579 tests; six rule breaks seen to fail. |

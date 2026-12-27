@@ -438,7 +438,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
     `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
-    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Both profiles write story v10 (production: U-41): four rulings (U-37), Chapter 10 in full (DEV-43), U-33 as a question (DEV-44), the system by what the event governs (U-38).
+    place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes story v10 (U-41), staging v11 (DEV-53: who said what); both carry four rulings (U-37), Chapter 10 in full (DEV-43), U-33 as a question (DEV-44), U-38's system.
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6.
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
@@ -468,9 +468,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Page text**: the first `article` element that holds an article, else the best block with
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`.
-    - ⚠️ **No check reads who said what** (3 of 14 stories, 12-27). `pipeline.story_corrections` corrects a
-      published story (U-42, DEV-51); staging's `speaker_screen` asks a judge and refuses nothing (U-43, DEV-52).
-      `attribution_screen.py` misses a report's own sentence beside a quotation: read new stories by hand.
+    - ⚠️ **No check reads who said what:** the writer gives a speaker what a source states itself (12-27).
+      `pipeline.story_corrections` corrects a published story (U-42, DEV-51); staging's `speaker_screen` judges and
+      refuses nothing (U-43, DEV-52). `attribution_screen.py` misses these: read new stories by hand.
     - Gate's first day: `docs/history/2026-12-17-gate-first-day.md`. ⚠️ A cluster the gate turns down cannot join a story, even
       where it reports the story's act.
     - **A push goes out as soon as it is verified.** "Staging first" is done by
@@ -524,7 +524,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/27** — World State U-25 to U-44, DEV-33 to DEV-52: the audit of Phases 0 to 2, other languages,
+- **2026-12-24/27** — World State U-25 to U-44, DEV-33 to DEV-53: the audit of Phases 0 to 2, other languages,
   the story set's labels and scores, a draft's room. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in

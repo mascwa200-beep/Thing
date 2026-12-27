@@ -15,6 +15,29 @@ class StoryPromptTest {
 
     private fun digest(p: Prompt) = java.security.MessageDigest.getInstance("SHA-256").digest(p.task.toByteArray()).joinToString("") { "%02x".format(it) }
 
+    // DEV-53: the eleventh story prompt is the tenth with one passage before the checks, on whose words a sentence may
+    // be given to, and nothing else. No check reads the passage, so it is not among the checks, whose every line a
+    // program holds a draft to.
+    @Test
+    fun theEleventhStoryPromptIsTheTenthWithThePassageOnSpeakers() {
+        val v10 = StoryJob.PROMPT_V10.task
+        val v11 = StoryJob.PROMPT_V11.task
+        assertEquals(v10.replace("\n${StoryJob.CHECKS}\n", "\n${StoryJob.SPEAKERS}\n\n${StoryJob.CHECKS}\n"), v11)
+        assertEquals(listOf(1, 0), listOf(v11, v10).map { it.split(StoryJob.SPEAKERS).size - 1 })
+        assertTrue(v11.indexOf(StoryJob.SPEAKERS) < v11.indexOf(StoryJob.CHECKS) && StoryJob.SPEAKERS !in StoryJob.CHECKS)
+        // The three makes of sentence production published on 2026-12-27, each named in it.
+        for (rule in listOf(
+            "only where a SOURCE gives those words to that same person or body",
+            "Never give it to a person or a body that the SOURCE quotes or names before or after it.",
+            "Never join what a SOURCE has a speaker say with what SOURCES state elsewhere",
+        )) assertTrue(rule, rule in StoryJob.SPEAKERS)
+        assertEquals(
+            listOf(StoryJob.PROMPT_V10.tier, StoryJob.PROMPT_V10.maxTokens, StoryJob.PROMPT_V10.reasoning),
+            listOf(StoryJob.PROMPT_V11.tier, StoryJob.PROMPT_V11.maxTokens, StoryJob.PROMPT_V11.reasoning),
+        )
+        assertEquals(listOf(true, true, false), listOf(StoryJob.asksUnderway(StoryJob.PROMPT_V11), StoryJob.asksMedia(StoryJob.PROMPT_V11), StoryJob.readsLanguages(StoryJob.PROMPT_V11)))
+    }
+
     @Test
     fun theShippedStoryPromptsKeepTheirText() {
         assertEquals(
@@ -29,8 +52,9 @@ class StoryPromptTest {
                 "prompt.story.v8" to "2bcbbe556b13a23b2a190133bf510739ad596d221cec37276904cce6266dc6b7",
                 "prompt.story.v9" to "0acd8e65d8a08d0a7e67218f47a3b361484453ef7381747f2c4f280c03de80f8",
                 "prompt.story.v10" to "0970b0d646bf3245816edf9a7207b0fe5a2aa72dce6a5e8ca2c8b8f3808ada26",
+                "prompt.story.v11" to "ff82fe10c37ad32f19b1e05a70abb530719da446ab09ea88c3680d1a23f1acc7",
             ),
-            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5, StoryJob.PROMPT_V6, StoryJob.PROMPT_V7, StoryJob.PROMPT_V8, StoryJob.PROMPT_V9, StoryJob.PROMPT_V10).map { it.name to digest(it) },
+            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5, StoryJob.PROMPT_V6, StoryJob.PROMPT_V7, StoryJob.PROMPT_V8, StoryJob.PROMPT_V9, StoryJob.PROMPT_V10, StoryJob.PROMPT_V11).map { it.name to digest(it) },
         )
     }
 
@@ -279,7 +303,8 @@ class StoryPromptTest {
         // writes with the eighth again. Production writes with the eighth since the owner's word of 2026-12-27 (U-39).
         // Staging tries the tenth since that day: the eighth with the owner's ruling on the world system (U-38, DEV-47).
         // With its hundred answered (world system 83 right against 78), production writes with it too (U-41, DEV-50).
-        assertEquals(listOf("prompt.story.v10", "prompt.story.v10"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
+        // Staging tries the eleventh since later that day (DEV-53): production's is the tenth until the owner's word.
+        assertEquals(listOf("prompt.story.v11", "prompt.story.v10"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
         // U-30 (the owner: "Wait for English"): no profile's writer is given a report in another language.
         assertEquals(listOf(false, false), listOf("staging", "production").map { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         fun profile(pipeline: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{$pipeline}}""")
@@ -294,8 +319,9 @@ class StoryPromptTest {
         assertEquals("prompt.story.v8", prompt(""""gate_definition":"u12","story_prompt":"v8""""))
         assertEquals("prompt.story.v9", prompt(""""gate_definition":"u12","story_prompt":"v9""""))
         assertEquals("prompt.story.v10", prompt(""""gate_definition":"u12","story_prompt":"v10""""))
+        assertEquals("prompt.story.v11", prompt(""""gate_definition":"u12","story_prompt":"v11""""))
         assertEquals("prompt.story.v1", prompt(""""gate_definition":"spec-1.0","story_prompt":"v4""""))
-        for (bad in listOf("\"v11\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
+        for (bad in listOf("\"v12\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
             assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(""""gate_definition":"u12","story_prompt":$bad""")) }
         }
     }

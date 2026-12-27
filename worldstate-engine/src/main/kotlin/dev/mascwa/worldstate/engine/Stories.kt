@@ -1001,6 +1001,46 @@ class StoryJob(
             }.replace("\n$RULINGS\n", "\n$RULINGS_V10\n"),
         )
 
+        /**
+         * Whose words a sentence may be given to (DEV-53). House rule 2 is the specification's: "Attribute figures to
+         * whoever stated them". Where a source states a figure in its own voice beside a speaker it quotes, the
+         * writer gave the figure to that speaker. On 2026-12-27 production published three such sentences in the
+         * five stories it wrote that day: a minister "told" parliament of a hunger strike that the source reports in
+         * another paragraph; a prime minister "said" what the source states after his quotation ends; an agency
+         * "said" a comparison the source makes itself. Every number and name in them stood in the sources, so every
+         * check passed. On staging the judge of who said what (DEV-52) put up, by the letter, 7 sentences in 3 of
+         * the first 8 stories it read.
+         *
+         * The passage says who "whoever stated them" is, and nothing else: no check reads it, and it stands apart
+         * from [CHECKS], which lists only what a program refuses. Its words are the engineer's.
+         */
+        val SPEAKERS: String = listOf(
+            "SPEAKERS",
+            "House rule 2 has you attribute a figure to whoever stated it. Whoever stated it is the one SOURCES give it " +
+                "to, and no one else.",
+            "Write that a person or a body said, told, announced, reported or warned of something only where a SOURCE " +
+                "gives those words to that same person or body: inside a quotation of theirs, or in a sentence the " +
+                "SOURCE itself gives to them, as in \"the ministry said\" or \"according to the agency\".",
+            "What a SOURCE states in its own voice, giving it to no one, is that outlet's own report. Write it without " +
+                "a speaker, or give it to the outlet by name. Never give it to a person or a body that the SOURCE " +
+                "quotes or names before or after it.",
+            "Never join what a SOURCE has a speaker say with what SOURCES state elsewhere: a sentence of yours that " +
+                "names a speaker holds only what SOURCES have that speaker say.",
+        ).joinToString("\n")
+
+        /**
+         * The story prompt that tells the writer whose words a sentence may be given to (DEV-53). It is
+         * [PROMPT_V10] with [SPEAKERS] placed before [CHECKS], and nothing else changed: the rulings, the question of
+         * U-33, Chapter 10's tables and the checks are the tenth's. Staging tries it; the story set scores it there
+         * before production could move, which is only on the owner's word.
+         */
+        val PROMPT_V11 = Prompt(
+            id = "story", version = 11, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = PROMPT_V10.task.also {
+                require(it.split("\n$CHECKS\n").size == 2) { "The story prompt's checks must occur once." }
+            }.replace("\n$CHECKS\n", "\n$SPEAKERS\n\n$CHECKS\n"),
+        )
+
         /** Whether [prompt] asks if what the story reports was already going on: the eighth story prompt and every later one. */
         fun asksUnderway(prompt: Prompt): Boolean = prompt.id == PROMPT.id && prompt.version >= PROMPT_V8.version
 
@@ -1073,6 +1113,7 @@ class StoryJob(
          */
         fun prompt(config: EffectiveConfig): Prompt = when {
             !config.gateDefinition().namesKinds -> PROMPT
+            config.storyPrompt() == "v11" -> PROMPT_V11
             config.storyPrompt() == "v10" -> PROMPT_V10
             config.storyPrompt() == "v9" -> PROMPT_V9
             config.storyPrompt() == "v8" -> PROMPT_V8

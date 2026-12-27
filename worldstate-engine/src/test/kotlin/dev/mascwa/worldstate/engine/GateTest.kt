@@ -435,7 +435,8 @@ class GateTest {
         // with it since the owner's word of 2026-12-25 (U-32).
         // Staging tries the sixth story prompt, which carries the owner's four rulings, since 2026-12-25 (U-37).
         // Since 2026-12-27 it tries the tenth: the eighth with the owner's ruling on the world system (U-38).
-        assertEquals(listOf("prompt.gate.v4", "prompt.story.v10"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
+        // Later that day it tries the eleventh: the tenth with a passage on whose words a sentence may be given to (DEV-53).
+        assertEquals(listOf("prompt.gate.v4", "prompt.story.v11"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
         // Production wrote with the eighth for some hours of 2026-12-27 (U-39) and writes with the tenth since the
         // owner's word of that day (U-41: "Tenth, record the miss").
         assertEquals(listOf("prompt.gate.v4", "prompt.story.v10"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
