@@ -113,6 +113,43 @@ object SpeakerJudge {
         val sound: Boolean get() = whose in SOUND
     }
 
+    /**
+     * A sentence made to be wrong, to measure what the judge catches: a sentence of the story that names no speaker,
+     * given to a speaker another of its sentences names ("…, the ministry said."). It takes the place of sentence
+     * [index] in what the judge is asked, and nowhere else: no story holds it and nothing publishes it.
+     *
+     * The two faults production published on 2026-12-27 were of this make: something the source states in its own
+     * voice, given to a speaker the source does have speaking. A story with no such sentence, or that names no
+     * speaker in a form read here, gets none. A plant can be true by chance, where the source does give that
+     * sentence to that speaker; so a plant the judge lets pass is read by hand before it counts as a miss.
+     */
+    class Plant(val index: Int, val sentence: String, val speaker: String)
+
+    private val SAYS = Regex(
+        "\\b(said|says|say|saying|told|tells|according to|announced|reported|reports|warned|claimed|claims|claiming|called|stated|added|" +
+            "adding|urged|described|confirmed|criticised|criticized|condemned|noted|argued|vowed|pledged|accused|denied|asked|cited|" +
+            "estimated|predicted|expects|expected|advised|blamed|declared|alleged|insisted|acknowledged|admitted|cautioned|" +
+            "demanded|welcomed|rejected|dismissed|stressed|explained|suggested|believed|reportedly)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+    private val TAIL = Regex(", ([^,;:“”\"]{3,60}) (?:said|says|reported)\\.$")
+    private val HEAD = Regex("^([A-Z][^,;:“”\"]{1,60}?) (?:said|says|told)\\b")
+    private val PRONOUNS = setOf("it", "he", "she", "they", "we", "i", "who", "this", "that", "one")
+
+    /** The plant for a story's [sentences], or null where they offer no speaker or no sentence without one. */
+    fun plant(sentences: List<String>): Plant? {
+        val speaker = sentences.asSequence()
+            .mapNotNull { s -> (TAIL.find(s) ?: HEAD.find(s))?.groupValues?.get(1)?.trim() }
+            .firstOrNull { it.lowercase(Locale.ROOT) !in PRONOUNS && it.split(' ').size <= 8 } ?: return null
+        val name = speaker.split(' ').last().lowercase(Locale.ROOT)
+        val index = sentences.indices.lastOrNull { i ->
+            val s = sentences[i]
+            s.endsWith(".") && !SAYS.containsMatchIn(s) && s.none { it in "\"“”" } && wordCount(s) >= 8 && name !in s.lowercase(Locale.ROOT)
+        } ?: return null
+        val who = if (speaker.startsWith("The ")) "the " + speaker.drop(4) else speaker
+        return Plant(index, sentences[index].dropLast(1) + ", $who said.", speaker)
+    }
+
     /** `pipeline.speaker_screen_per_run`, read strictly. Where it is not set the judge is asked nothing. */
     fun perRun(config: EffectiveConfig): Int {
         val e = config.at("pipeline", KEY) ?: return 0
@@ -172,19 +209,25 @@ object SpeakerJudge {
     fun stands(source: StorySource?, words: String?): Boolean =
         source != null && !words.isNullOrBlank() && source.own.any { plain(words) in plain(it) }
 
-    /** What is kept of an answer: each sentence a check would refuse, with what the judge read. */
-    fun kept(findings: List<Finding>, sentences: List<String>, sources: List<StorySource>): String = buildJsonArray {
-        findings.filterNot { it.sound }.forEach { f ->
-            add(buildJsonObject {
-                put("n", f.n)
-                put("sentence", sentences[f.n - 1])
-                put("speaker", f.speaker)
-                put("whose", f.whose)
-                put("source", f.source)
-                put("words", f.words)
-                put("stands", stands(sources.firstOrNull { it.index == f.source }, f.words))
-            })
+    /**
+     * What is kept of an answer: each sentence a check would refuse, with what the judge read; and, where one was
+     * planted, what the judge said of the [plant], marked as one and never counted among the story's own.
+     */
+    fun kept(findings: List<Finding>, sentences: List<String>, sources: List<StorySource>, plant: Plant? = null): String = buildJsonArray {
+        fun entry(f: Finding, planted: Boolean) = buildJsonObject {
+            if (planted) put("plant", true)
+            put("n", f.n)
+            put("sentence", sentences[f.n - 1])
+            if (planted) put("given_to", plant!!.speaker)
+            put("speaker", f.speaker)
+            put("whose", f.whose)
+            put("source", f.source)
+            put("words", f.words)
+            put("stands", stands(sources.firstOrNull { it.index == f.source }, f.words))
+            if (planted) put("caught", !f.sound)
         }
+        findings.filter { !it.sound && it.n != plant?.index?.plus(1) }.forEach { add(entry(it, planted = false)) }
+        findings.firstOrNull { it.n == plant?.index?.plus(1) }?.let { add(entry(it, planted = true)) }
     }.toString()
 }
 
@@ -227,7 +270,7 @@ class SpeakerScreenJob(
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
         val words = (config.at("pipeline", "prompt_words_per_article") as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 } ?: 2000
-        val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "unread" to 0L, "apart" to 0L, "put_up" to 0L)
+        val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "unread" to 0L, "apart" to 0L, "put_up" to 0L, "planted" to 0L, "caught" to 0L)
         for ((story, deck, summary) in due) {
             if (context.expired()) break
             val sentences = SpeakerJudge.sentences(deck, summary)
@@ -261,12 +304,19 @@ class SpeakerScreenJob(
                 apart("A source reads shorter now than when the story was written: ${shorter.joinToString("; ")}.".take(300))
                 continue
             }
-            when (val a = client.ask(SpeakerJudge.PROMPT, SpeakerJudge.input(sources, sentences, words)) { SpeakerJudge.read(it, sentences.size) }) {
+            // One sentence is made to be wrong, so that what the judge catches is measured with what it puts up.
+            val plant = SpeakerJudge.plant(sentences)
+            val asked = if (plant == null) sentences else sentences.toMutableList().also { it[plant.index] = plant.sentence }
+            when (val a = client.ask(SpeakerJudge.PROMPT, SpeakerJudge.input(sources, asked, words)) { SpeakerJudge.read(it, asked.size) }) {
                 is Answer.Ok -> {
-                    val putUp = a.value.count { !it.sound }
+                    val putUp = a.value.count { !it.sound && it.n != plant?.index?.plus(1) }
                     counts["answered"] = counts.getValue("answered") + 1
                     counts["put_up"] = counts.getValue("put_up") + putUp
-                    keep(a.model, putUp, SpeakerJudge.kept(a.value, sentences, sources), null)
+                    if (plant != null) {
+                        counts["planted"] = counts.getValue("planted") + 1
+                        if (a.value.any { it.n == plant.index + 1 && !it.sound }) counts["caught"] = counts.getValue("caught") + 1
+                    }
+                    keep(a.model, putUp, SpeakerJudge.kept(a.value, asked, sources, plant), null)
                     if (putUp > 0) context.log("speaker_screen: $story has $putUp of ${sentences.size} sentences the judge would not give to their speaker.")
                 }
                 // Where no model answered at all the story waits for a later run, and this run asks no more: a

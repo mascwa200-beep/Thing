@@ -268,6 +268,70 @@ class SpeakerJudgeTest {
         }
     }
 
+    // What the judge catches is measured with what it puts up: one sentence that names no speaker is given, in the
+    // request and nowhere else, to a speaker the story names. The fixture's own three sentences all name one, so
+    // they carry no plant; a fourth that names none does.
+    private val plain = "The agreements cover goods, services and the movement of skilled workers between the three partners."
+    private val planted = "The agreements cover goods, services and the movement of skilled workers between the three partners, the ministry said."
+
+    private fun fourth(whose: String, speaker: String?) = """{"sentences": [
+        {"n": 1, "speaker": "the ministry", "whose": "theirs", "source": 1, "words": null},
+        {"n": 2, "speaker": "The prime minister", "whose": "theirs", "source": 1, "words": null},
+        {"n": 3, "speaker": "The prime minister", "whose": "the report's", "source": 1, "words": "The agreements will connect the country's businesses"},
+        {"n": 4, "speaker": ${speaker?.let { "\"$it\"" }}, "whose": "$whose", "source": null, "words": null}]}"""
+
+    @Test
+    fun aPlantedSentenceIsPutToTheJudgeAndNeverCountedAsTheStorys() {
+        for ((whose, speaker, caught) in listOf(Triple("nowhere", "the ministry", true), Triple("theirs", "the ministry", false), Triple("none", null, false))) {
+            migratedStore().use { store ->
+                store.published()
+                store.execute("UPDATE story SET summary = summary || ' ' || ? WHERE id = 'st-1'", plain)
+                val before = store.story()
+                val net = net(fourth(whose, speaker))
+                val record = run(store, net, asking())
+                assertEquals("$whose: ${record.counts}", listOf(1L, 1L, 1L, if (caught) 1L else 0L), listOf("answered", "put_up", "planted", "caught").map { record.counts[it] })
+                // The judge was shown the plant in the place of the sentence it was made from.
+                val shown = String(net.calls.single { it.url == ModelClient.CHAT_URL }.body!!)
+                assertTrue(shown, "partners, the ministry said." in shown && "three partners.\\\"" !in shown && "three partners.\"" !in shown)
+                // The story's own count is of its own sentences; the plant is kept apart, marked, with whether it was caught.
+                val (sentences, putUp, findings) = store.query("SELECT sentences, put_up, findings FROM story_screen") { r -> Triple(r.getInt(1), r.getInt(2), r.getString(3)) }.single()
+                assertEquals(4 to 1, sentences to putUp)
+                val kept = Json.parseToJsonElement(findings).jsonArray.map { it.jsonObject }
+                assertEquals(listOf("3", "4"), kept.map { it["n"]!!.jsonPrimitive.content })
+                assertEquals(null, kept[0]["plant"])
+                assertEquals(listOf("true", planted, "the ministry", caught.toString()), listOf("plant", "sentence", "given_to", "caught").map { kept[1][it]!!.jsonPrimitive.content })
+                // No story holds the plant.
+                assertEquals(before, store.story())
+                assertEquals(0L, store.long("SELECT COUNT(*) FROM story WHERE summary LIKE '%partners, the ministry said.%' OR deck LIKE '%partners, the ministry said.%'"))
+            }
+        }
+    }
+
+    @Test
+    fun aPlantIsMadeOnlyOfASentenceWithNoSpeakerAndASpeakerTheStoryNames() {
+        fun plant(vararg s: String) = SpeakerJudge.plant(s.toList())?.let { Triple(it.index, it.sentence, it.speaker) }
+        val bare = "The decree covers municipalities across 62 departments of the country."
+        // The speaker is taken from a sentence's end or its head; "The" is written small after a comma.
+        assertEquals(Triple(1, "The decree covers municipalities across 62 departments of the country, Klitschko said.", "Klitschko"), plant("The strikes cut the water supply, Klitschko said.", bare))
+        assertEquals(Triple(0, "The decree covers municipalities across 62 departments of the country, the Defence Ministry said.", "The Defence Ministry"), plant(bare, "The Defence Ministry said its forces hit a power plant."))
+        // A pronoun names no one: the next sentence's speaker is taken.
+        assertEquals("the ministry", plant("It said India passed the mark in July.", "Capacity rose again, the ministry said.", bare)?.third)
+        // The last sentence without a speaker is the one taken.
+        assertEquals(2, plant("Capacity rose again, the ministry said.", bare, "Residents have until the end of January to report damage to their insurers.")?.first)
+        // No speaker named, or no sentence without one: no plant.
+        assertNull(plant(bare, "Residents have until the end of January to report damage to their insurers."))
+        assertNull(plant("Capacity rose again, the ministry said.", "The ministry said the country added 51 GW this year."))
+        // A sentence that already gives its words to someone, holds a quotation, is short, or names the speaker is not taken.
+        assertNull(plant("Capacity rose again, the ministry said.", "According to the agency, capacity rose by a fifth over the year before."))
+        assertNull(plant("Capacity rose again, the ministry said.", "The Red Cross advised people in the valley to monitor forecasts and check on neighbours."))
+        assertNull(plant("Capacity rose again, the ministry said.", "The main culprit is believed to be organised criminals operating from abroad."))
+        assertNull(plant("Capacity rose again, the ministry said.", "The plan was “the largest in a decade” for the whole of the country."))
+        assertNull(plant("Capacity rose again, the ministry said.", "Capacity rose by a fifth."))
+        assertNull(plant("Capacity rose again, the ministry said.", "The decree of the ministry covers municipalities across 62 departments."))
+        // Several speakers in one phrase are not one speaker.
+        assertNull(plant("Fnac Darty, Spain's traffic authority and Poland's grid operator reported attacks; Italy's agency warned of more.", bare))
+    }
+
     @Test
     fun theAnswerIsReadStrictly() {
         fun read(s: String, count: Int = 2) = SpeakerJudge.read(Json.parseToJsonElement(s).jsonObject, count)

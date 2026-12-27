@@ -2720,7 +2720,28 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   gives under four fifths of the words it gave then is set apart with a note and not put to the judge, because
   what the judge would say of it says nothing of the writer. So is a story written from a report in another
   language, and one with no fetch on record.
-- **Held by** `SpeakerJudgeTest` (ten tests) and `RunTest`, which names the jobs of a run. Twenty-three rule
+- **The second wording's first put-ups, read by hand (27 Dec: eight stories, 72 sentences).** It put up 7
+  sentences in 3 stories, and none of the seven is false in substance.
+  - Five are in one story that relays a ministry's review of its year. The source quotes the ministry, states the
+    next figure in its own voice and quotes the ministry again; the story gives each figure to the ministry. By
+    the letter the judge is right: the source gives those sentences to no one. In substance the ministry did say
+    them.
+  - One gives a broadcaster the news that its own bureau was closed, which the source states in its own voice
+    beside the broadcaster's statement. The judge called it "nowhere"; by its own terms it is "the report's".
+  - One is a sentence that sums up four speakers, each of whom the sources do have saying it: a false alarm.
+
+  So the letter of this rule, which is the rule that catches production's second fault, also puts up a sound
+  story that relays one statement. Whether a check that refuses should hold a draft to the letter or to the
+  substance is the owner's to say when the counts are in; every put-up is read both ways until then.
+- **What the judge catches is measured by a planted sentence.** No story it has read holds a fault, and
+  production's two are not staging's. So each request now carries one sentence made to be wrong: a sentence of
+  the story that names no speaker is given to a speaker another of its sentences names ("…, the ministry said."),
+  in the request and nowhere else. That is the make of both of production's faults. What the judge says of it is
+  kept apart, marked as a plant with whether it was caught, and never counted among the story's own; no story
+  holds it and nothing publishes it. Tried on staging's state of 15:15 UTC, the rule makes a plant for 40 of the
+  60 newest stories. A plant can be true by chance, so one the judge lets pass is read by hand before it counts
+  as a miss. It costs no request.
+- **Held by** `SpeakerJudgeTest` (twelve tests) and `RunTest`, which names the jobs of a run. Thirty-two rule
   breaks were seen to fail.
 
 
@@ -2941,3 +2962,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-27 | **The judge of who said what: its first answers, a second wording, and what it is shown (U-43, DEV-52).** Staging's first run with it asked four stories, one request each. Three: nothing put up. One: eight of ten sentences put up that name no speaker at all, a fault of the first wording. `prompt.speaker.v2` names the speaker first; the first wording stays pinned. The screen now reads the articles a story was written from, since today's choice among all its articles is another set for about one story in six, and sets apart a story whose source reads shorter now than it did. 576 tests; twenty-three rule breaks seen to fail. |
 | 2026-12-27 | **The correction is made and live (U-42).** A scheduled production run began at 13:42 UTC, while the chain waited, on `c3b744e`. It read the Maharashtra story's two pages again (moneycontrol.com gave 536 words this time) and made the correction at 13:54:18 UTC: the summary now has the minister tell the Lok Sabha on December 22 that the state's request for Rs 30,221 crore was awaiting a decision, and reports the hunger strike in a sentence of its own. The story's status is CORRECTED and its version 2; what it replaced is kept as revision 1, with one event of the owner's. The published list (`v1.stories.json`, 13:54:34 UTC) carries the new sentence and not the old. Read from the run's log, the saved state and the published file. |
 | 2026-12-27 | **The judge's second wording, first answers (U-43, DEV-52).** Staging's run of 14:18 UTC put the same four stories to `prompt.speaker.v2`: 37 sentences, none put up; the eight sentences of the story on France's decree that the first wording put up are gone. Read by hand against their pages, all four stories are sound on who said what (two were read in the morning, two after this run), so the judge and the reading agree on them. That says nothing yet of what it catches: none of the four holds a fault, and the two known faults are in production's stories, which the screen does not read. Of five requests one was cut off at 15,000 tokens and answered when asked again (2,374 to 9,072 tokens for the others); the job took 8 minutes 18 seconds for four stories. |
+| 2026-12-27 | **The judge's put-ups read by hand, and a planted sentence to measure what it catches (U-43, DEV-52).** After eight stories under the second wording: 72 sentences, 7 put up in 3 stories, none false in substance (five in a story that relays one ministry's review, where the judge is right by the letter; one given to a broadcaster that the source states beside its statement; one false alarm on a sentence of four speakers). The four stories it put nothing up for read sound by hand. Each request now carries one planted sentence, a sentence with no speaker given to a speaker the story names, so that what the judge catches is counted too; it is kept apart and marked. 578 tests; nine more rule breaks seen to fail; rehearsed on a copy of staging's state with the real pages and a stand-in for the model. |
