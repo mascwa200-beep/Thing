@@ -213,6 +213,10 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("production")).map { it.story })
+        // Production names one (U-42): the sentence of 2026-12-27 that had a minister say what another paragraph reports.
+        val made = StoryCorrection.named(ConfigLoader.load("production")).single()
+        assertEquals(listOf("st-1ccd48f370d89522", "summary"), listOf(made.story, made.field))
+        assertTrue(made.from, made.from.contains("told the Lok Sabha that Maratha reservation activist") && made.to.contains("told the Lok Sabha on December 22 that Maharashtra's request for Rs 30,221 crore"))
+        assertTrue(made.to, made.to.endsWith("Manoj Jarange-Patil began an indefinite hunger strike in Beed on December 19."))
     }
 }
