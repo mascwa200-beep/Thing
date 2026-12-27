@@ -43,7 +43,13 @@ object SpeakerJudge {
     val WHOSE = listOf("none", "theirs", "the report's", "another's", "nowhere")
     private val SOUND = setOf("none", "theirs")
 
-    val PROMPT = Prompt(
+    /**
+     * The first wording, kept as what was tried. Of the first four stories it was asked about on staging
+     * (2026-12-27) it answered three as meant and put up eight of the fourth's ten sentences as "the report's",
+     * none of which says that anyone said anything: where a sentence has no speaker and the source states it in
+     * its own voice, both "none" and "the report's" can be read into this text.
+     */
+    val PROMPT_V1 = Prompt(
         id = "speaker", version = 1, tier = Tier.FAST, maxTokens = 3000, reasoning = "low",
         task = """
             TASK
@@ -66,8 +72,44 @@ object SpeakerJudge {
         """.trimIndent(),
     )
 
-    /** What the judge says of sentence [n]: [whose] it is, and the [words] of SOURCE [source] it read. */
-    class Finding(val n: Int, val whose: String, val source: Int?, val words: String?) {
+    /**
+     * The second wording: the judge first reads each sentence alone and names its speaker, and only a sentence
+     * with a speaker is looked for in the sources. [read] holds it to that: no speaker and "none" go together.
+     */
+    val PROMPT = Prompt(
+        // The first wording's four answers took 3,701 to 8,072 tokens of the 9,000 a request of 3,000 is given.
+        id = "speaker", version = 2, tier = Tier.FAST, maxTokens = 5000, reasoning = "low",
+        task = """
+            TASK
+            SENTENCES are the sentences of a news summary that was written from SOURCES. Take them one at a time,
+            in two steps.
+            STEP 1. Read the sentence alone, without SOURCES. Does it say that a person or a body said, told,
+            announced, reported, warned, claimed or called for something, or give something as "according to"
+            them? If it does, "speaker" is that person or body, named as the sentence names them. If it does not,
+            "speaker" is null and "whose" is "none", whatever SOURCES hold: a sentence that only states what
+            happened, what a law or a decree holds, or what someone did has no speaker.
+            STEP 2. Only for a sentence that has a speaker. Find where SOURCES hold what the sentence has the
+            speaker say, and decide whose words those are there.
+            "theirs": a SOURCE has that same speaker say that same thing: inside a quotation of theirs, or in a
+            sentence the SOURCE gives to them by name, by "he said" or "she said", or by "according to". A
+            sentence that gives something to an outlet itself is "theirs" where that outlet's SOURCE states it.
+            "the report's": the SOURCE states it in its own voice and gives it to no one. This is so also where it
+            stands right before or right after a quotation of the speaker's.
+            "another's": the SOURCE gives it to someone else.
+            "nowhere": SOURCES do not hold what the sentence has the speaker say.
+            OUTPUT
+            {"sentences": [{"n": the sentence's number, "speaker": the speaker or null, "whose": "none" or
+            "theirs" or "the report's" or "another's" or "nowhere", "source": the number of the SOURCE you read it
+            in or null, "words": up to 25 words of that SOURCE, word for word, or null}]}
+            Give one entry for every sentence of SENTENCES, in their order.
+        """.trimIndent(),
+    )
+
+    /**
+     * What the judge says of sentence [n]: who the sentence has speaking ([speaker]; null where no one),
+     * [whose] its words are in the sources, and the [words] of SOURCE [source] it read.
+     */
+    class Finding(val n: Int, val speaker: String?, val whose: String, val source: Int?, val words: String?) {
         val sound: Boolean get() = whose in SOUND
     }
 
@@ -112,9 +154,13 @@ object SpeakerJudge {
             val n = (e["n"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull ?: return Checked.fail("an entry has no number n.")
             val whose = (e["whose"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return Checked.fail("entry $n has no whose.")
             if (whose !in WHOSE) return Checked.fail("entry $n: whose must be one of ${WHOSE.joinToString(", ") { "\"$it\"" }}.")
+            val speaker = (e["speaker"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+            // Step 1 decides: a sentence with no speaker is "none", and no other is.
+            if (speaker == null && whose != "none") return Checked.fail("entry $n: a sentence with no speaker is \"none\". Name the speaker the sentence gives, or say \"none\".")
+            if (speaker != null && whose == "none") return Checked.fail("entry $n: \"none\" is for a sentence with no speaker. This one has a speaker: say whose its words are in SOURCES.")
             val source = (e["source"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
             val words = (e["words"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
-            out += Finding(n, whose, source, words)
+            out += Finding(n, speaker, whose, source, words)
         }
         if (out.map { it.n } != (1..count).toList()) return Checked.fail("There must be one entry for each of the $count sentences, in their order.")
         return Checked.ok(out)
@@ -132,6 +178,7 @@ object SpeakerJudge {
             add(buildJsonObject {
                 put("n", f.n)
                 put("sentence", sentences[f.n - 1])
+                put("speaker", f.speaker)
                 put("whose", f.whose)
                 put("source", f.source)
                 put("words", f.words)
@@ -145,9 +192,13 @@ object SpeakerJudge {
  * Puts standing stories to [SpeakerJudge], a few a run, and keeps what it says (U-43, DEV-52). It changes nothing
  * else: no story, no hold, no count that anything reads.
  *
- * A story is put to it once for each version of the judge's prompt. Its sources are read again, as a correction
- * reads them; a story none of whose sources can be read is kept as unread and not tried again. A story no model
- * answered for is not kept: it waits for a later run.
+ * A story is put to it once for each version of the judge's prompt. The articles it was written from are read
+ * again ([writtenFrom]), so that the judge is shown what the writer was shown: of the standing stories of a week,
+ * one in six has gained reports since, and the three articles chosen among them today are others (measured
+ * 2026-12-27: 8 of 54 on staging, 13 of 70 in production). A page can also give less at a later fetch than it gave
+ * the writer. A story whose sources read otherwise now is set apart with a note and not put to the judge: what the
+ * judge would say of it says nothing of the writer. A story no model answered for is not kept: it waits for a
+ * later run.
  */
 class SpeakerScreenJob(
     private val http: Transport,
@@ -176,19 +227,38 @@ class SpeakerScreenJob(
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
         val words = (config.at("pipeline", "prompt_words_per_article") as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 } ?: 2000
-        val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "unread" to 0L, "put_up" to 0L)
+        val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "unread" to 0L, "apart" to 0L, "put_up" to 0L)
         for ((story, deck, summary) in due) {
             if (context.expired()) break
             val sentences = SpeakerJudge.sentences(deck, summary)
-            val articles = store.query("SELECT source_article_id FROM story_source WHERE story_id = ? ORDER BY 1", story) { it.getString(1) }
-            val sources = StoryJob.fetched(store, fetch, Fetcher.chooseAmong(store, articles, StoryJob.MAX_ARTICLES), now)
             fun keep(model: String?, putUp: Int?, findings: String, note: String?) = store.execute(
                 "INSERT INTO story_screen (story_id, at, judge, model, sentences, put_up, findings, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 story, now, SpeakerJudge.PROMPT.name, model, sentences.size, putUp, findings, note,
             )
+            fun apart(note: String) {
+                counts["apart"] = counts.getValue("apart") + 1
+                keep(null, null, "[]", note)
+            }
+            val then = writtenFrom(store, story)
+            val chosen = Fetcher.chooseAmong(store, then.keys.toList(), StoryJob.MAX_ARTICLES)
+            if (then.isEmpty() || chosen.size < then.size) {
+                // No fetch on record, or an article the judge cannot be shown as the writer was: one in another language.
+                apart(if (then.isEmpty()) "The articles it was written from are not on record." else "One of the articles it was written from is in another language.")
+                continue
+            }
+            val sources = StoryJob.fetched(store, fetch, chosen, now)
             if (sentences.isEmpty() || sources.none { it.text != null }) {
                 counts["unread"] = counts.getValue("unread") + 1
                 keep(null, null, "[]", "None of its sources could be read.")
+                continue
+            }
+            val shorter = sources.mapNotNull { s ->
+                val before = then[s.articleId] ?: 0L
+                val words = s.text?.let(::wordCount) ?: 0
+                if (words * SHORTER.second < before * SHORTER.first) "${s.outlet} gave $words words, $before then" else null
+            }
+            if (shorter.isNotEmpty()) {
+                apart("A source reads shorter now than when the story was written: ${shorter.joinToString("; ")}.".take(300))
                 continue
             }
             when (val a = client.ask(SpeakerJudge.PROMPT, SpeakerJudge.input(sources, sentences, words)) { SpeakerJudge.read(it, sentences.size) }) {
@@ -217,5 +287,31 @@ class SpeakerScreenJob(
     companion object {
         const val NAME = "speaker_screen"
         val TIMEOUT: Duration = Duration.ofMinutes(8)
+
+        /** A source reads shorter now where it gives under four fifths of the words it gave the writer. */
+        val SHORTER = 4 to 5
+
+        /**
+         * The articles a story's text was last written from, each with the words its page gave then (0 where it
+         * gave no text): those of its sources that were fetched together at the latest fetch not later than the
+         * story's last change. Every fetch for one draft is recorded at one instant, the draft's own.
+         */
+        internal fun writtenFrom(store: Store, story: String): Map<String, Long> {
+            val at = store.query(
+                """
+                SELECT MAX(f.fetched_at) FROM source_fetch f
+                JOIN story_source ss ON ss.source_article_id = f.article_id JOIN story s ON s.id = ss.story_id
+                WHERE ss.story_id = ? AND f.fetched_at <= s.updated_at
+                """,
+                story,
+            ) { it.getString(1) }.single() ?: return emptyMap()
+            return store.query(
+                """
+                SELECT f.article_id, CASE WHEN f.outcome = 'TEXT' THEN f.words ELSE 0 END FROM source_fetch f
+                JOIN story_source ss ON ss.source_article_id = f.article_id WHERE ss.story_id = ? AND f.fetched_at = ?
+                """,
+                story, at,
+            ) { it.getString(1) to it.getLong(2) }.toMap()
+        }
     }
 }

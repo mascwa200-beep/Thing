@@ -41,8 +41,10 @@ class SpeakerJudgeTest {
     private val reports = "The prime minister said the agreements connect businesses to markets worth more than 60 trillion dollars."
     private val summary = "$theirs $reports"
 
-    private fun Store.published(id: String = "st-1", at: String = ago(5)) {
+    /** A standing story written at [at] from one article, whose page gave [words] words then. */
+    private fun Store.published(id: String = "st-1", at: String = ago(5), words: Int? = wordCount(page)) {
         insertArticle("a-$id", "Three trade agreements in five days", "a.example", at)
+        execute("INSERT INTO source_fetch (article_id, fetched_at, outcome, words, sha256) VALUES (?, ?, ?, ?, ?)", "a-$id", at, if (words == null) "NO_TEXT" else "TEXT", words ?: 0, words?.let { "0f".repeat(32) })
         insertCluster("c-$id", at, at, story = id)
         insertMember("c-$id", "a-$id", "SEED", at)
         execute(
@@ -62,9 +64,12 @@ class SpeakerJudgeTest {
 
     /** The judge's answer for the fixture's three sentences: the ministry's, the prime minister's own, and the report's. */
     private val answer = """{"sentences": [
-        {"n": 1, "whose": "theirs", "source": 1, "words": "signed in the space of five days, the ministry said"},
-        {"n": 2, "whose": "theirs", "source": 1, "words": "I have opened a market across 30 countries"},
-        {"n": 3, "whose": "the report's", "source": 1, "words": "The agreements will connect the country's businesses to markets with a combined value of more than 60 trillion dollars"}]}"""
+        {"n": 1, "speaker": "the ministry", "whose": "theirs", "source": 1, "words": "signed in the space of five days, the ministry said"},
+        {"n": 2, "speaker": "The prime minister", "whose": "theirs", "source": 1, "words": "I have opened a market across 30 countries"},
+        {"n": 3, "speaker": "The prime minister", "whose": "the report's", "source": 1, "words": "The agreements will connect the country's businesses to markets with a combined value of more than 60 trillion dollars"}]}"""
+
+    /** An answer that gives each of three sentences to its speaker or to none: nothing is put up. */
+    private val three = """{"sentences": [{"n": 1, "speaker": "the ministry", "whose": "theirs", "source": 1, "words": null}, {"n": 2, "speaker": "The prime minister", "whose": "theirs", "source": 1, "words": null}, {"n": 3, "speaker": null, "whose": "none", "source": null, "words": null}]}"""
 
     /** A network with the outlet's page and a model that gives [answers] in turn. */
     private fun net(vararg answers: String, pageStatus: Int = 200): FakeTransport {
@@ -94,16 +99,16 @@ class SpeakerJudgeTest {
             val net = net(answer)
             val record = run(store, net, asking())
             assertEquals(JobStatus.OK, record.status)
-            assertEquals(listOf(1L, 1L, 0L, 1L, 1L), listOf("due", "answered", "unread", "put_up", "requests").map { record.counts[it] })
+            assertEquals(listOf(1L, 1L, 0L, 0L, 1L, 1L), listOf("due", "answered", "unread", "apart", "put_up", "requests").map { record.counts[it] })
             // What the judge was shown: the source as the writer was, and every sentence of the deck and the summary.
             val asked = Json.parseToJsonElement(String(net.calls.single { it.url == ModelClient.CHAT_URL }.body!!)).jsonObject
             val shown = asked["messages"]!!.jsonArray.joinToString("\n") { it.jsonObject["content"]!!.jsonPrimitive.content }
             assertTrue(shown, shown.contains("nearly half of what the world produces") && listOf(deck, theirs, reports).all { it.replace("\"", "\\\"") in shown || it in shown })
             // What is kept: the one sentence a check would refuse, whose the judge says it is, and that its words stand in the source.
             val (judge, sentences, putUp, findings, note) = store.query("SELECT judge, sentences, put_up, findings, note FROM story_screen WHERE story_id = 'st-1'") { r -> (1..5).map { r.getString(it) } }.single()
-            assertEquals(listOf("prompt.speaker.v1", "3", "1", null), listOf(judge, sentences, putUp, note))
+            assertEquals(listOf("prompt.speaker.v2", "3", "1", null), listOf(judge, sentences, putUp, note))
             val kept = Json.parseToJsonElement(findings!!).jsonArray.single().jsonObject
-            assertEquals(listOf("3", reports, "the report's", "1", "true"), listOf("n", "sentence", "whose", "source", "stands").map { kept[it]!!.jsonPrimitive.content })
+            assertEquals(listOf("3", reports, "The prime minister", "the report's", "1", "true"), listOf("n", "sentence", "speaker", "whose", "source", "stands").map { kept[it]!!.jsonPrimitive.content })
             // The story itself is as it was, in every column; nothing is held and nothing replaced.
             assertEquals(before, store.story())
             assertEquals(listOf(0L, 0L), listOf(store.long("SELECT COUNT(*) FROM review_task"), store.long("SELECT COUNT(*) FROM story_revision")))
@@ -136,7 +141,7 @@ class SpeakerJudgeTest {
             store.published()
             val before = store.story()
             // Two entries for three sentences, at the first request and at the retry.
-            val short = """{"sentences": [{"n": 1, "whose": "theirs", "source": 1, "words": null}, {"n": 2, "whose": "theirs", "source": 1, "words": null}]}"""
+            val short = """{"sentences": [{"n": 1, "speaker": "the ministry", "whose": "theirs", "source": 1, "words": null}, {"n": 2, "speaker": "The prime minister", "whose": "theirs", "source": 1, "words": null}]}"""
             val record = run(store, net(short, short), asking())
             assertEquals(JobStatus.OK, record.status)
             assertEquals(listOf(0L, 0L, 2L), listOf("answered", "put_up", "requests").map { record.counts[it] })
@@ -168,7 +173,6 @@ class SpeakerJudgeTest {
             // Only the first story's page was read: the run stopped asking.
             assertEquals(1, down.calls.count { it.url != ModelClient.CHAT_URL && !it.url.endsWith("/robots.txt") })
             // The next run, with a model that answers, takes both.
-            val three = """{"sentences": [{"n": 1, "whose": "theirs", "source": 1, "words": null}, {"n": 2, "whose": "theirs", "source": 1, "words": null}, {"n": 3, "whose": "none", "source": null, "words": null}]}"""
             run(store, net(three), asking(2))
             assertEquals(listOf("st-1", "st-2"), store.query("SELECT story_id FROM story_screen ORDER BY 1") { it.getString(1) })
         }
@@ -177,12 +181,74 @@ class SpeakerJudgeTest {
     @Test
     fun aStoryWhoseSourcesCannotBeReadIsNotPutToTheModel() {
         migratedStore().use { store ->
-            store.published()
+            // Its page gave the writer no text either: the story was written from the headline.
+            store.published(words = null)
             val net = net(answer, pageStatus = 404)
             val record = run(store, net, asking())
-            assertEquals(listOf(1L, 0L, 1L, 0L), listOf("due", "answered", "unread", "requests").map { record.counts[it] })
+            assertEquals(listOf(1L, 0L, 1L, 0L, 0L), listOf("due", "answered", "unread", "apart", "requests").map { record.counts[it] })
             assertEquals(0, net.calls.count { it.url == ModelClient.CHAT_URL })
             assertEquals("None of its sources could be read." to null, store.query("SELECT note, put_up FROM story_screen") { it.getString(1) to it.getString(2) }.single())
+        }
+    }
+
+    // The judge is shown what the writer was shown. A story gains reports after it is written, and the three
+    // articles chosen among all of them today are often others: the screen reads the ones it was written from.
+    @Test
+    fun theArticlesReadAreTheOnesTheStoryWasWrittenFrom() {
+        migratedStore().use { store ->
+            store.published()
+            // A newer report of another outlet joined the story an hour ago. Among all its articles it would be chosen first.
+            store.insertArticle("b-st-1", "The agreements, a day on", "b.example", ago(1))
+            store.execute("INSERT INTO story_source (story_id, source_article_id, is_independent) VALUES ('st-1', 'b-st-1', 1)")
+            // It was read since, for something else. A fetch made after the story's last change is not what it was written from.
+            store.execute("INSERT INTO source_fetch (article_id, fetched_at, outcome, words, sha256) VALUES ('b-st-1', ?, 'TEXT', 50, ?)", ago(1), "1e".repeat(32))
+            assertEquals(listOf("b-st-1", "a-st-1"), Fetcher.chooseAmong(store, listOf("a-st-1", "b-st-1"), StoryJob.MAX_ARTICLES).map { it.id })
+            assertEquals(mapOf("a-st-1" to wordCount(page).toLong()), SpeakerScreenJob.writtenFrom(store, "st-1"))
+            val net = net(three)
+            val record = run(store, net, asking())
+            assertEquals(listOf(1L, 0L, 0L), listOf("answered", "apart", "put_up").map { record.counts[it] })
+            val pages = net.calls.map { it.url }.filter { it != ModelClient.CHAT_URL && !it.endsWith("/robots.txt") }
+            assertEquals(listOf("https://www.a.example/a-st-1?ref=feed"), pages)
+            // Nor does this run's own fetch change what it was written from.
+            assertEquals(mapOf("a-st-1" to wordCount(page).toLong()), SpeakerScreenJob.writtenFrom(store, "st-1"))
+        }
+        // A story with no fetch on record cannot be shown to the judge as it was to the writer.
+        migratedStore().use { store ->
+            store.published()
+            store.execute("DELETE FROM source_fetch")
+            val record = run(store, NoNetwork, asking())
+            assertEquals(listOf(1L, 0L), listOf("apart", "requests").map { record.counts[it] })
+            assertEquals("The articles it was written from are not on record.", store.string("SELECT note FROM story_screen"))
+        }
+    }
+
+    // A page can give less at a later fetch than it gave the writer (production, 2026-12-27: 206 words where 534).
+    // What the judge would say of such a story says nothing of the writer: it is set apart, and no model is asked.
+    @Test
+    fun aStoryWhoseSourceReadsShorterNowIsSetApart() {
+        val now = wordCount(page)
+        migratedStore().use { store ->
+            store.published(words = now * 5 / 4 + 1)
+            val net = net(answer)
+            val record = run(store, net, asking())
+            assertEquals(listOf(1L, 0L, 0L, 1L, 0L), listOf("due", "answered", "unread", "apart", "requests").map { record.counts[it] })
+            assertEquals(0, net.calls.count { it.url == ModelClient.CHAT_URL })
+            val (putUp, note) = store.query("SELECT put_up, note FROM story_screen") { it.getString(1) to it.getString(2) }.single()
+            assertNull(putUp)
+            assertEquals("A source reads shorter now than when the story was written: a.example gave $now words, ${now * 5 / 4 + 1} then.", note)
+            assertEquals(JobStatus.SKIPPED, run(store, NoNetwork, asking()).status)
+        }
+        // At four fifths it is still the same page for the judge; a page that cannot be read at all now is not.
+        migratedStore().use { store ->
+            store.published(words = now * 5 / 4)
+            val record = run(store, net(three), asking())
+            assertEquals(listOf(1L, 0L), listOf("answered", "apart").map { record.counts[it] })
+        }
+        migratedStore().use { store ->
+            store.published()
+            val record = run(store, net(answer, pageStatus = 404), asking())
+            assertEquals(listOf(0L, 0L, 0L), listOf("answered", "apart", "requests").map { record.counts[it] })
+            assertEquals(1L, record.counts["unread"])
         }
     }
 
@@ -195,7 +261,6 @@ class SpeakerJudgeTest {
             store.published("st-3", ago(24 * 8))
             store.published("st-4", ago(2))
             store.execute("UPDATE story SET status = 'RETRACTED' WHERE id = 'st-4'")
-            val three = """{"sentences": [{"n": 1, "whose": "theirs", "source": 1, "words": null}, {"n": 2, "whose": "theirs", "source": 1, "words": null}, {"n": 3, "whose": "none", "source": null, "words": null}]}"""
             run(store, net(three), asking(1))
             assertEquals(listOf("st-1"), store.query("SELECT story_id FROM story_screen ORDER BY 1") { it.getString(1) })
             run(store, net(three), asking(5))
@@ -206,18 +271,26 @@ class SpeakerJudgeTest {
     @Test
     fun theAnswerIsReadStrictly() {
         fun read(s: String, count: Int = 2) = SpeakerJudge.read(Json.parseToJsonElement(s).jsonObject, count)
-        val good = read("""{"sentences": [{"n": 1, "whose": "none", "source": null, "words": null}, {"n": 2, "whose": "another's", "source": 2, "words": "the mayor said"}]}""")
+        val good = read("""{"sentences": [{"n": 1, "speaker": null, "whose": "none", "source": null, "words": null}, {"n": 2, "speaker": "the governor", "whose": "another's", "source": 2, "words": "the mayor said"}]}""")
         assertTrue(good.passed)
         assertEquals(listOf(true, false), good.value.map { it.sound })
         assertEquals(listOf(null, 2), good.value.map { it.source })
+        assertEquals(listOf(null, "the governor"), good.value.map { it.speaker })
         for (bad in listOf(
             """{"sentences": "none"}""",
             """{"sentences": [{"n": 1, "whose": "none"}]}""",
             """{"sentences": [{"n": 2, "whose": "none"}, {"n": 1, "whose": "none"}]}""",
-            """{"sentences": [{"n": 1, "whose": "his"}, {"n": 2, "whose": "none"}]}""",
+            """{"sentences": [{"n": 1, "speaker": "he", "whose": "his"}, {"n": 2, "whose": "none"}]}""",
             """{"sentences": [{"n": "1", "whose": "none"}, {"n": 2, "whose": "none"}]}""",
             """{"sentences": [{"n": 1}, {"n": 2, "whose": "none"}]}""",
         )) assertTrue(bad, !read(bad).passed)
+        // The first wording's fault, refused in the second: a sentence with no speaker is "none", and no other is.
+        val noSpeaker = read("""{"sentences": [{"n": 1, "speaker": null, "whose": "the report's", "source": 1, "words": "The decree was published"}, {"n": 2, "speaker": null, "whose": "none"}]}""")
+        assertEquals(listOf("entry 1: a sentence with no speaker is \"none\". Name the speaker the sentence gives, or say \"none\"."), noSpeaker.errors)
+        val unnamed = read("""{"sentences": [{"n": 1, "speaker": "  ", "whose": "theirs", "source": 1, "words": null}, {"n": 2, "speaker": null, "whose": "none"}]}""")
+        assertTrue(!unnamed.passed)
+        val none = read("""{"sentences": [{"n": 1, "speaker": "the mayor", "whose": "none"}, {"n": 2, "speaker": null, "whose": "none"}]}""")
+        assertEquals(listOf("entry 1: \"none\" is for a sentence with no speaker. This one has a speaker: say whose its words are in SOURCES."), none.errors)
         // A sentence is whole for the judge: a short form's full stop ends none.
         assertEquals(
             listOf("Gov. Smith signed the bill on Dec. 18.", "It takes effect in March.", "The decree, dated Dec. 18, covers 62 departments.", "\"We welcome it,\" she said."),
@@ -230,8 +303,12 @@ class SpeakerJudgeTest {
 
     // The judge's prompt is a shipped prompt once it has been asked: its text is pinned, and a change is a new version.
     @Test
-    fun theJudgesPromptIsPinnedByItsDigest() {
-        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(SpeakerJudge.PROMPT.task.toByteArray()).joinToString("") { "%02x".format(it) }
-        assertEquals(listOf("prompt.speaker.v1", Tier.FAST, "9c44ffb604497592e05f25dd4865081dd8bdc661f1d98fcfc1ef1cba97d81416"), listOf(SpeakerJudge.PROMPT.name, SpeakerJudge.PROMPT.tier, digest))
+    fun theJudgesPromptsArePinnedByTheirDigests() {
+        fun digest(p: Prompt) = java.security.MessageDigest.getInstance("SHA-256").digest(p.task.toByteArray()).joinToString("") { "%02x".format(it) }
+        assertEquals(
+            listOf("prompt.speaker.v1", Tier.FAST, 3000, "9c44ffb604497592e05f25dd4865081dd8bdc661f1d98fcfc1ef1cba97d81416"),
+            SpeakerJudge.PROMPT_V1.let { listOf(it.name, it.tier, it.maxTokens, digest(it)) },
+        )
+        assertEquals(listOf("prompt.speaker.v2", Tier.FAST, 5000, "6a8b1b13cd908ff2fea6c40c8fd1904cef89b9bc3de20b4ca15a44f125eb0f4a"), SpeakerJudge.PROMPT.let { listOf(it.name, it.tier, it.maxTokens, digest(it)) })
     }
 }
