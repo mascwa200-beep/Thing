@@ -178,6 +178,100 @@ class SpeakerJudgeTest {
         }
     }
 
+    // Nor is the day's ceiling of requests an answer of the judge's. On 2026-12-27 staging ran at its ceiling, and
+    // four stories were kept as "No usable answer: Today's ceiling of 400 model requests is used up." A story with
+    // a row is not asked about again.
+    @Test
+    fun aRequestTheDaysCeilingStopsIsNoAnswerAndItsStoryWaits() {
+        migratedStore().use { store ->
+            store.published("st-1", ago(5))
+            store.published("st-2", ago(6))
+            val full = stagingWithTestModels(pipeline = mapOf(SpeakerJudge.KEY to JsonPrimitive(2)), models = mapOf("daily_request_ceiling" to JsonPrimitive(0)))
+            val net = net(three)
+            val record = run(store, net, full)
+            assertEquals(JobStatus.OK, record.status)
+            assertEquals("${record.counts}", listOf(2L, 0L, 1L, 0L), listOf("due", "answered", "unanswered", "requests").map { record.counts[it] })
+            assertEquals(0, net.calls.count { it.url == ModelClient.CHAT_URL })
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story_screen"))
+            // Only the first story's page was read: the run stopped asking.
+            assertEquals(1, net.calls.count { it.url != ModelClient.CHAT_URL && !it.url.endsWith("/robots.txt") })
+            // On the next day both are put to the judge.
+            run(store, net(three), asking(2))
+            assertEquals(listOf("st-1", "st-2"), store.query("SELECT story_id FROM story_screen WHERE put_up IS NOT NULL ORDER BY 1") { it.getString(1) })
+        }
+    }
+
+    // The rows that run left are dropped, so that their stories are due again. A row the judge's own failure left stays.
+    @Test
+    fun aRowKeptForARequestThatWasNeverMadeIsDroppedAndItsStoryIsDueAgain() {
+        migratedStore().use { store ->
+            store.published("st-1", ago(5))
+            store.published("st-2", ago(6))
+            fun kept(story: String, note: String) = store.execute(
+                "INSERT INTO story_screen (story_id, at, judge, model, sentences, put_up, findings, note) VALUES (?, ?, ?, NULL, 3, NULL, '[]', ?)",
+                story, ago(1), SpeakerJudge.PROMPT.name, note,
+            )
+            kept("st-1", "No usable answer: Today's ceiling of 400 model requests is used up.")
+            kept("st-2", "No usable answer: The answer gives 2 entries for 3 sentences.")
+            val record = run(store, net(three), asking(2))
+            assertEquals("${record.counts}", listOf(1L, 1L, 1L), listOf("due", "answered", "dropped").map { record.counts[it] })
+            assertEquals(
+                listOf("st-1" to "0", "st-2" to null),
+                store.query("SELECT story_id, put_up FROM story_screen ORDER BY 1") { it.getString(1) to it.getString(2) },
+            )
+            assertEquals("No usable answer: The answer gives 2 entries for 3 sentences.", store.string("SELECT note FROM story_screen WHERE story_id = 'st-2'"))
+            // With nothing left to drop the count is not shown.
+            assertNull(run(store, NoNetwork, asking(2)).counts["dropped"])
+        }
+    }
+
+    /** A story written from the BBC's two addresses, each of which gave the writer the page. */
+    private fun Store.publishedFromTwoAddresses(id: String = "st-1") {
+        published(id)
+        execute("UPDATE source_article SET outlet_domain = 'bbc.com' WHERE id = ?", "a-$id")
+        insertArticle("b-$id", "Three agreements, five days", "bbc.co.uk", ago(5))
+        execute("INSERT INTO story_source (story_id, source_article_id, is_independent) VALUES (?, ?, 0)", id, "b-$id")
+        execute("INSERT INTO source_fetch (article_id, fetched_at, outcome, words, sha256) VALUES (?, ?, 'TEXT', ?, ?)", "b-$id", ago(5), wordCount(page), "1e".repeat(32))
+    }
+
+    // Every article the story was written from is read, two of one outlet too. Today's choice of pages takes one
+    // article an outlet and reads the BBC's two addresses as one (DEV-54): on 2026-12-27 a story written from both
+    // was set apart as if one of its articles were in another language.
+    @Test
+    fun aStoryWrittenFromTwoAddressesOfOneOutletIsReadFromBoth() {
+        migratedStore().use { store ->
+            store.publishedFromTwoAddresses()
+            val ids = listOf("a-st-1", "b-st-1")
+            assertEquals(1, Fetcher.chooseAmong(store, ids, StoryJob.MAX_ARTICLES).size)
+            assertEquals(ids.toSet(), Fetcher.chooseAmong(store, ids, 2, everyArticle = true).map { it.id }.toSet())
+            assertEquals(ids.toSet(), SpeakerScreenJob.writtenFrom(store, "st-1").keys)
+            val net = net(three)
+            val record = run(store, net, asking())
+            assertEquals("${record.counts}", listOf(1L, 0L), listOf("answered", "apart").map { record.counts[it] })
+            assertEquals(2, net.calls.count { it.url != ModelClient.CHAT_URL && !it.url.endsWith("/robots.txt") })
+        }
+        // The row that fault left is dropped. A story that does have an article in another language stays apart.
+        migratedStore().use { store ->
+            store.publishedFromTwoAddresses("st-1")
+            store.published("st-2", ago(6))
+            store.execute(
+                "INSERT INTO article_translation (source_article_id, language, original_title, english_names, model, prompt, translated_at) VALUES ('a-st-2', 'fr', 'Trois accords en cinq jours', '[]', 'm:free', 'prompt.translate.v1', ?)",
+                ago(6),
+            )
+            for (id in listOf("st-1", "st-2")) {
+                store.execute(
+                    "INSERT INTO story_screen (story_id, at, judge, model, sentences, put_up, findings, note) VALUES (?, ?, ?, NULL, 3, NULL, '[]', ?)",
+                    id, ago(1), SpeakerJudge.PROMPT.name, SpeakerScreenJob.LANGUAGE,
+                )
+            }
+            assertEquals(1, SpeakerScreenJob.dropUnread(store, SpeakerJudge.PROMPT.name))
+            assertEquals(listOf("st-2"), store.query("SELECT story_id FROM story_screen") { it.getString(1) })
+            // And put to the judge now, the second story is set apart again for the same reason.
+            val record = run(store, net(three), asking(2))
+            assertEquals("${record.counts}", listOf(1L, 1L, 0L), listOf("due", "answered", "apart").map { record.counts[it] })
+        }
+    }
+
     @Test
     fun aStoryWhoseSourcesCannotBeReadIsNotPutToTheModel() {
         migratedStore().use { store ->

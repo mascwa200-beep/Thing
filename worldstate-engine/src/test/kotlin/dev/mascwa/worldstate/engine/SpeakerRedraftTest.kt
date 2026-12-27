@@ -160,6 +160,45 @@ class SpeakerRedraftTest : StoryFixtures() {
         }
     }
 
+    // Nor is the day's ceiling of requests a draft the checks refused. On 2026-12-27 a story was kept as "No draft
+    // passed the checks: Today's ceiling of 400 model requests is used up." and would not have been drafted again.
+    @Test
+    fun aRequestTheDaysCeilingStopsIsNoDraftAndItsStoryWaits() {
+        migratedStore().use { store ->
+            store.told("st-1", at = ago(100))
+            store.told("st-2", at = ago(110))
+            // The first draft is refused by the checks, and it was the day's last request: the retry cannot be sent.
+            val one = stagingWithTestModels(pipeline = mapOf(SpeakerJudge.REDRAFT_KEY to JsonPrimitive(2)), models = mapOf("daily_request_ceiling" to JsonPrimitive(1)))
+            val net = network(draft(deck = badDeck))
+            val record = redraft(store, net, one)
+            assertEquals(JobStatus.OK, record.status)
+            assertEquals("${record.counts}", listOf(2L, 0L, 0L, 1L, 1L), listOf("due", "drafted", "refused", "unanswered", "requests").map { record.counts[it] })
+            assertEquals(1, net.calls.count { it.url == ModelClient.CHAT_URL })
+            assertEquals(emptyList<String>(), redrafted(store))
+        }
+    }
+
+    // The row that run left is dropped, so that its story is drafted again. A draft the checks did refuse stays.
+    @Test
+    fun aRowKeptForADraftThatWasNeverAskedForIsDroppedAndItsStoryIsDraftedAgain() {
+        migratedStore().use { store ->
+            store.told("st-1", at = ago(100))
+            store.told("st-2", at = ago(110))
+            fun kept(story: String, note: String) = store.execute(
+                "INSERT INTO story_screen (story_id, at, judge, model, sentences, put_up, findings, note) VALUES (?, ?, ?, NULL, 0, NULL, '[]', ?)",
+                story, ago(10), label, note,
+            )
+            kept("st-1", "No draft passed the checks: Today's ceiling of 400 model requests is used up.")
+            kept("st-2", "No draft passed the checks: Refused twice: deck is 31 words; the limit is 30.")
+            val record = redraft(store, network(draft(), judged))
+            assertEquals("${record.counts}", listOf(1L, 1L, 1L, 1L), listOf("due", "drafted", "answered", "dropped").map { record.counts[it] })
+            assertEquals(
+                listOf("st-1" to "0", "st-2" to "1"),
+                store.query("SELECT story_id, put_up IS NULL FROM story_screen WHERE judge = ? ORDER BY 1", label) { it.getString(1) to it.getString(2) },
+            )
+        }
+    }
+
     // The draft is made from what the writer was shown. Where a page gives less now, a draft from it says nothing of
     // the prompt: the story is set apart and no model is asked.
     @Test

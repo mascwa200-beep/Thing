@@ -2748,8 +2748,27 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   holds it and nothing publishes it. Tried on staging's state of 15:15 UTC, the rule makes a plant for 40 of the
   60 newest stories. A plant can be true by chance, so one the judge lets pass is read by hand before it counts
   as a miss. It costs no request.
-- **Held by** `SpeakerJudgeTest` (twelve tests) and `RunTest`, which names the jobs of a run. Thirty-two rule
-  breaks were seen to fail.
+- **A request that was never made is no answer (27 Dec, fixed forward).** Staging's run of 21:17 UTC found the
+  day's ceiling of requests used up. The screen kept four stories as "No usable answer: Today's ceiling of 400
+  model requests is used up.", and the re-draft job kept one as "No draft passed the checks: Today's ceiling
+  ...". A story with a row is not asked about again, so five stories would have been lost to the measure. Both
+  jobs told a service that is down from an answer, and neither told a request that could not be sent from one.
+  Now both go by the story job's own rule (`StoryJob.waitsForTheNextRun`): nothing is kept, the run asks no
+  more, and the story waits. A retry the ceiling stops is no refused draft either.
+- **Every article a story was written from is read again (27 Dec, fixed forward).** The same run set one story
+  apart as having an article in another language. It has none: it was written from the BBC's two addresses,
+  and since DEV-54 today's choice of pages takes one article an outlet, so one of the two was missing. Of the
+  stories of seven days, two of staging's 51 and one of production's 69 were written from such a pair. The
+  screen and the re-draft job now read every article a story was written from: the choice was made when it was
+  written.
+- **The rows those faults left are dropped by the jobs themselves** at their next run (`dropUnread`): a row
+  whose note names a request that was never made, and a row that names another language where none of the
+  story's articles is in one. Six on staging; production runs neither job and has none. A row the judge's own
+  failure left stays, and so does a story that does have an article in another language. Rehearsed on a copy
+  of staging's state of 21:22 UTC with the stories' real pages: four rows dropped and those four stories put
+  to the judge; two rows dropped and those two stories given to the writer, the second from its three pages.
+- **Held by** `SpeakerJudgeTest` (fifteen tests), `SpeakerRedraftTest` and `RunTest`, which names the jobs of a
+  run. Forty-one rule breaks were seen to fail, nine of them for the three points above.
 
 ### DEV-53 · 2026-12-27 · §14.2 house rule 2, §17 (whose words a sentence may be given to: the eleventh story prompt)
 - **Changed.** `prompt.story.v11` is the tenth with one passage, SPEAKERS, before the checks. It says who
@@ -2783,7 +2802,7 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   what does not turn on them. What it cannot tell apart is the prompt's doing from the chance of a second
   draft; a few stories drafted again with the tenth would say, if the difference is small.
 - **Held by** `StoryPromptTest.theEleventhStoryPromptIsTheTenthWithThePassageOnSpeakers`, the digest of every
-  shipped story prompt, the tests that pin each profile's prompt, and `SpeakerRedraftTest` (six tests).
+  shipped story prompt, the tests that pin each profile's prompt, and `SpeakerRedraftTest` (eight tests).
   Twenty-four rule breaks were seen to fail.
 
 ### DEV-54 · 2026-12-27 · §9.6 (the pages a story is written from say different things)
@@ -3043,3 +3062,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-27 | **The pages a story is written from say different things (DEV-54).** Production's story of 15:09 UTC was written from one text three times; 21 of its 183 stories with pages on record had two or three pages of the very same text. Now independent reports are offered before copies, a site's first address before its second, and a page that copies one already kept gives its place to the next of three spare candidates. 589 tests; thirteen rule breaks seen to fail; rehearsed on a copy of production's state with the real pages. Production's run of 17:28 UTC was clean and wrote no story. |
 | 2026-12-27 | **The first runs with the new choice of pages, and the measure after a day (DEV-52, DEV-53, DEV-54).** Production's scheduled run of 19:09 UTC was the first on `ba8b850`: built, every job passed, one cluster joined a story and none was written, so no writer has been given pages by the new order yet. Staging's run on the same commit passed too and ended the day at 399 of its 400 requests. It drafted one more story again under the eleventh prompt (the judge puts up none of its nine sentences; one of eight as published, a false alarm), after a first draft the checks refused; a second story was set apart because one of its pages gave no text to that run. Of four more published stories the judge put up two sentences. One is false in substance: "The bank ... said it had no specific timeline", where the source says the bank has not announced one. The other is a false alarm on "according to official reports", which two sources bear out. After twenty-four published stories under the judge's second wording: 240 sentences, 14 put up in 9 stories (2 false in substance, 8 right by the letter in whole or in part, 4 false alarms); eight planted sentences, seven caught and the eighth true. Three stories drafted again: 8 sentences put up as published, 2 in the drafts. |
 | 2026-12-27 | **Two more corrections on the owner's word (U-45: "Correct both").** Production's profile names them beside U-42's: in the story on the prime minister's year, "Modi said the deals ..." becomes "The report said the deals ..."; in the story on life expectancy, "The CDC said" is dropped and the rest of the sentence stands. Rehearsed twice on a copy of production's state of 20:48 UTC with the stories' real pages. The first rehearsal made the one and passed the other over in silence, because its new words stand inside its old ones: the switch read that as a correction already made (DEV-51, fixed). The second, with the profile as committed, made both: each story CORRECTED, what it replaced kept, one event of the owner's each, the published list carrying the new words, and a second run reading nothing. 590 tests; four rule breaks seen to fail. |
+| 2026-12-27 | **A request never made was kept as an answer, and a story's own articles were chosen again (DEV-52, DEV-53, DEV-54; fixed forward).** Staging's run of 21:17 UTC on `b1e7c6c` found the day's ceiling of requests used up, as expected, and showed two faults in the measuring jobs. The screen kept four stories, and the re-draft job one, as an answer or a draft that could not be used, where no request had been made: those stories would not have been asked about again. And the re-draft job set a story apart as having an article in another language, where it was written from the BBC's two addresses and the choice of pages (DEV-54) now takes one article an outlet. Both jobs now keep nothing for a request that was never made, read every article a story was written from, and drop the six rows at their next run. Nothing published is touched: production runs neither job. 595 tests; nine rule breaks seen to fail; rehearsed on a copy of staging's state with real pages, and production's two corrections rehearsed again on this tree. |

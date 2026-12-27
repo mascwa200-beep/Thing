@@ -306,9 +306,8 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
 - A job that names a missing environment makes GitHub create it, unprotected, with no wait timer
   (`world-state-hourly`, 2026-12-13).
 - A python edit script writes at the END, so one failed assertion means nothing was written.
-- A rule-break run that is killed leaves its file broken (a restart did, 12-17). After any
-  restart, check the files against the hashes taken before the run. `scratchpad/neg2.py` keeps the original
-  beside the file it breaks and restores it when it starts.
+- A killed rule-break run leaves its file broken: after a restart, check the files against the hashes
+  taken before the run. `scratchpad/neg2.py` restores the original when it starts.
 - A regex rewrite across code it cannot parse silently mangles it.
 - A push cancels a staging run that is still pending.
 - GDELT's zips are 404 here; fetch `storage.googleapis.com/data.gdeltproject.org/gdeltv2/…`.
@@ -348,6 +347,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     publishes anything. A damaged state file stops the run and is never saved.
   - **A 2xx is not an answer.** The retired service answered `200 "OK"` to everything, so a probe
     needs a real completion.
+  - **A request the day's ceiling stops is no answer:** keep no row (`waitsForTheNextRun`).
   - **A shipped prompt version never changes** (like a shipped migration): its golden answers are kept
     under its name (LLM-10). A change to a prompt's text is a new version.
   - **Golden labels are fixed before the prompt they score is run.** Whoever writes a prompt never labels
@@ -524,7 +524,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 ## Recent arcs (newest first)
 
 - **2026-12-24/27** — World State U-25 to U-45, DEV-33 to DEV-54: the audit of Phases 0 to 2, other languages,
-  the story set's labels and scores, a draft's room. Detail in
+  the story set's labels and scores. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
   `docs/history/2026-12-24-on-stop-writes.md`.

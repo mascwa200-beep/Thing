@@ -276,6 +276,8 @@ class SpeakerScreenJob(
         val perRun = SpeakerJudge.perRun(config)
         if (perRun == 0) return JobResult(skipped = "The judge of who said what is asked nothing here (pipeline.${SpeakerJudge.KEY}).")
         if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
+        val dropped = dropUnread(store, SpeakerJudge.PROMPT.name)
+        if (dropped > 0) context.log("speaker_screen: $dropped rows that recorded no reading of their story are dropped; the stories are due again.")
         val due = store.query(
             """
             SELECT s.id, s.deck, s.summary FROM story s
@@ -290,6 +292,7 @@ class SpeakerScreenJob(
         val fetch = fetcher(config)
         val words = wordsPerArticle(config)
         val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "unread" to 0L, "apart" to 0L, "put_up" to 0L, "planted" to 0L, "caught" to 0L)
+        if (dropped > 0) counts["dropped"] = dropped.toLong()
         for ((story, deck, summary) in due) {
             if (context.expired()) break
             val sentences = SpeakerJudge.sentences(deck, summary)
@@ -320,7 +323,7 @@ class SpeakerScreenJob(
                     counts["unanswered"] = 1
                     break
                 }
-                is Judged.Unusable -> keep(null, null, "[]", "No usable answer: ${j.why}".take(300))
+                is Judged.Unusable -> keep(null, null, "[]", "$UNUSABLE${j.why}".take(300))
             }
         }
         counts["requests"] = client.requests
@@ -351,6 +354,30 @@ class SpeakerScreenJob(
         val SHORTER = 4 to 5
 
         const val UNREAD = "None of its sources could be read."
+        const val LANGUAGE = "One of the articles it was written from is in another language."
+
+        /** How a row's note begins where the judge's answer, or the writer's draft, could not be used. */
+        const val UNUSABLE = "No usable answer: "
+        const val NO_DRAFT = "No draft passed the checks: "
+
+        /**
+         * Drops the rows under [judge] that record no reading of their story, so that the story is due again, and
+         * returns how many. A fix forward of 2026-12-27, when staging ran at the day's ceiling of requests and
+         * showed two faults in what had been kept:
+         * - a request that was never made, kept as an answer or a draft that could not be used;
+         * - a story written from two addresses of one outlet, set apart as if one of its articles were in another
+         *   language (see [readAgain]).
+         * A row the judge's own failure left stays, and so does a story with an article in another language.
+         */
+        internal fun dropUnread(store: Store, judge: String): Int {
+            val rows = store.query("SELECT story_id, note FROM story_screen WHERE judge = ? AND put_up IS NULL AND note IS NOT NULL", judge) { it.getString(1) to it.getString(2) }
+            val unread = rows.filter { (story, note) ->
+                listOf(UNUSABLE, NO_DRAFT).any { note.startsWith(it) && GateJob.endsTheRun(note.removePrefix(it)) } ||
+                    note == LANGUAGE && writtenFrom(store, story).let { then -> then.isNotEmpty() && Fetcher.chooseAmong(store, then.keys.toList(), then.size, everyArticle = true).size == then.size }
+            }
+            unread.forEach { (story, _) -> store.execute("DELETE FROM story_screen WHERE story_id = ? AND judge = ?", story, judge) }
+            return unread.size
+        }
 
         internal fun wordsPerArticle(config: EffectiveConfig): Int =
             (config.at("pipeline", "prompt_words_per_article") as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 } ?: 2000
@@ -365,9 +392,12 @@ class SpeakerScreenJob(
         internal fun readAgain(store: Store, fetch: Fetcher, story: String, now: Instant): Read {
             val then = writtenFrom(store, story)
             if (then.isEmpty()) return Read.Apart("The articles it was written from are not on record.")
-            val chosen = Fetcher.chooseAmong(store, then.keys.toList(), StoryJob.MAX_ARTICLES)
+            // Every one of them, two of one outlet too: the choice was made when the story was written. Today's
+            // choice takes one article an outlet and reads the BBC's two addresses as one (DEV-54), and on
+            // 2026-12-27 a story written from both was set apart as if one of its articles could not be shown.
+            val chosen = Fetcher.chooseAmong(store, then.keys.toList(), then.size, everyArticle = true)
             // An article the judge cannot be shown as the writer was: one in another language.
-            if (chosen.size < then.size) return Read.Apart("One of the articles it was written from is in another language.")
+            if (chosen.size < then.size) return Read.Apart(LANGUAGE)
             val sources = StoryJob.fetched(store, fetch, chosen, now)
             if (sources.none { it.text != null }) return Read.Unread
             val shorter = sources.mapNotNull { s ->
@@ -382,8 +412,10 @@ class SpeakerScreenJob(
         /**
          * Puts [sentences] to the judge with one of them made to be wrong, so that what the judge catches is measured
          * with what it puts up. Where no model answered at all there is no answer to keep, and the run should ask no
-         * more: a service that is down would be asked six times a story. An answer that could not be read twice is
-         * the judge's own failure with these sentences.
+         * more: a service that is down would be asked six times a story. So too where no request could be made:
+         * on 2026-12-27 the day's ceiling of requests was kept as an answer that could not be used, for four
+         * stories, and a story with a row is not asked about again ([StoryJob.waitsForTheNextRun]). An answer
+         * that could not be read twice is the judge's own failure with these sentences.
          */
         internal fun judge(client: ModelClient, sources: List<StorySource>, sentences: List<String>, words: Int): Judged {
             val plant = SpeakerJudge.plant(sentences)
@@ -393,7 +425,7 @@ class SpeakerScreenJob(
                     a.model, a.value.count { !it.sound && it.n != plant?.index?.plus(1) }, SpeakerJudge.kept(a.value, asked, sources, plant),
                     planted = plant != null, caught = plant != null && a.value.any { it.n == plant.index + 1 && !it.sound },
                 )
-                is Answer.Failed -> if (a.reason.startsWith(ModelClient.NO_ANSWER)) Judged.NoAnswer else Judged.Unusable(a.reason)
+                is Answer.Failed -> if (StoryJob.waitsForTheNextRun(a)) Judged.NoAnswer else Judged.Unusable(a.reason)
             }
         }
 
@@ -449,6 +481,8 @@ class SpeakerRedraftJob(
         if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
         val storyPrompt = StoryJob.prompt(config)
         val label = SpeakerJudge.redraftOf(storyPrompt)
+        val dropped = SpeakerScreenJob.dropUnread(store, label)
+        if (dropped > 0) context.log("speaker_redraft: $dropped rows that recorded no draft of their story are dropped; the stories are due again.")
         val due = store.query(
             """
             SELECT s.id FROM story s JOIN story_screen own ON own.story_id = s.id AND own.judge = ? AND own.put_up IS NOT NULL
@@ -467,6 +501,7 @@ class SpeakerRedraftJob(
             "due" to due.size.toLong(), "drafted" to 0L, "refused" to 0L, "answered" to 0L, "unread" to 0L, "apart" to 0L,
             "put_up" to 0L, "planted" to 0L, "caught" to 0L,
         )
+        if (dropped > 0) counts["dropped"] = dropped.toLong()
         for (story in due) {
             if (context.expired()) break
             fun keep(model: String?, sentences: Int, putUp: Int?, findings: String, note: String?) =
@@ -488,13 +523,15 @@ class SpeakerRedraftJob(
             val draft = when (val a = client.askCounted(storyPrompt, input) { o, attempt -> StoryJob.read(o, reading, dropOptional = attempt >= 2) }) {
                 is Answer.Ok -> a.value
                 is Answer.Failed -> {
-                    if (a.reason.startsWith(ModelClient.NO_ANSWER)) {
+                    // No model answered, or no request could be made: the day's ceiling stops a retry as it
+                    // stops a first request. That is no draft the checks refused, and the story waits.
+                    if (StoryJob.waitsForTheNextRun(a)) {
                         counts["unanswered"] = 1
                         break
                     }
                     // A draft the checks refuse twice would not have been published: there is nothing of it to judge.
                     counts["refused"] = counts.getValue("refused") + 1
-                    keep(null, 0, null, "[]", "No draft passed the checks: ${a.reason}".take(300))
+                    keep(null, 0, null, "[]", "${SpeakerScreenJob.NO_DRAFT}${a.reason}".take(300))
                     continue
                 }
             }
@@ -513,7 +550,7 @@ class SpeakerRedraftJob(
                     counts["unanswered"] = 1
                     break
                 }
-                is SpeakerScreenJob.Judged.Unusable -> keep(null, sentences.size, null, "[]", "No usable answer: ${j.why}".take(300))
+                is SpeakerScreenJob.Judged.Unusable -> keep(null, sentences.size, null, "[]", "${SpeakerScreenJob.UNUSABLE}${j.why}".take(300))
             }
         }
         counts["requests"] = client.requests

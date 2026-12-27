@@ -176,8 +176,12 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
         /**
          * The same choice among the given articles, whichever clusters hold them: a re-written story reads the
          * reports of the act, which may lie in several clusters attached to it ([StoryRewrite]).
+         *
+         * With [everyArticle] nothing is left out for its outlet: two articles of one outlet are both returned, in
+         * the same order. It is for reading again the articles a story was written from, where the choice was
+         * made when it was written and may have been made by an earlier rule.
          */
-        fun chooseAmong(store: Store, articleIds: List<String>, max: Int): List<Candidate> {
+        fun chooseAmong(store: Store, articleIds: List<String>, max: Int, everyArticle: Boolean = false): List<Candidate> {
             if (articleIds.isEmpty()) return emptyList()
             val rows = store.query(
                 """
@@ -190,7 +194,7 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
                 Candidate(r.getString(1), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6),
                     wire = r.getString(7) != null, opinion = r.getInt(8) == 1, independent = r.getInt(9) != 0)
             }
-            return ranked(rows, max)
+            return ranked(rows, max, oneAnOutlet = !everyArticle)
         }
 
         /**
@@ -204,11 +208,11 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
          *   newest of them, 243 words three times, while the one report of another outlet went unread.
          * A higher tier still comes first, so two institutions under one site are not parted by a lesser outlet.
          */
-        private fun ranked(rows: List<Candidate>, max: Int): List<Candidate> {
+        private fun ranked(rows: List<Candidate>, max: Int, oneAnOutlet: Boolean = true): List<Candidate> {
             fun tier(c: Candidate) = TIER_ORDER.indexOf(c.tier).let { i -> if (i < 0) TIER_ORDER.size else i }
             val byRank = rows.filter { !it.opinion }
                 .sortedWith(compareBy<Candidate>({ tier(it) }, { it.wire }).thenByDescending { it.publishedAt.orEmpty() }.thenBy { it.id })
-                .distinctBy { Clusterer.outletOf(it.outlet) }
+                .let { sorted -> if (oneAnOutlet) sorted.distinctBy { Clusterer.outletOf(it.outlet) } else sorted }
             val seen = HashMap<List<Any>, Int>()
             val turn = byRank.map { c -> listOf<Any>(tier(c), c.wire, c.independent, site(c.outlet)).let { k -> (seen[k] ?: 0).also { seen[k] = it + 1 } } }
             // A stable sort: within a tier, a wire rank, a standing and a turn the order stays newest first.
