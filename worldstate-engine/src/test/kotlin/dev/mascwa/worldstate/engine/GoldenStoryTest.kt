@@ -98,10 +98,10 @@ class GoldenStoryTest : StoryFixtures() {
                 listOf(45L, 20L),
                 listOf("staging", "production").map { JobLimits.of(ConfigLoader.load(it), GoldenStoryJob.NAME, GoldenStoryJob.TIMEOUT).toMinutes() },
             )
-            // Since 2026-12-27 the set is put to the writer on trial on staging, under the same prompt: the fast model has
-            // answered the hundred, and each model's answers are kept under its own run.
-            assertEquals(Tier.MAIN, GoldenStoryJob.tier(ConfigLoader.load("staging")))
-            assertEquals(ConfigLoader.load("staging").models().getValue("main"), GoldenStoryJob.model(ConfigLoader.load("staging")))
+            // The fast model answers the set on staging. For two runs on 2026-12-27 it was the writer on trial, to measure a
+            // second model under the same prompt: its provider refused all four requests (429), and the tier went back.
+            assertEquals(Tier.FAST, GoldenStoryJob.tier(ConfigLoader.load("staging")))
+            assertEquals(ConfigLoader.load("staging").models().getValue("fast"), GoldenStoryJob.model(ConfigLoader.load("staging")))
             assertEquals(JobStatus.SKIPPED, golden(store, NoNetwork, cfg = profile("""{"run":true}""")).status)
             assertEquals(JobStatus.SKIPPED, golden(store, NoNetwork, k = null).status)
             assertEquals(0L, store.long("SELECT COUNT(*) FROM golden_story_answer"))

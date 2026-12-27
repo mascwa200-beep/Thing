@@ -449,7 +449,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's: Ultra is 404 since 12-23,
-      staging tries `prime-intellect/intellect-4:free` as writer. Of the account's 1,000 free requests a day
+      staging tries `prime-intellect/intellect-4:free` as writer (answers 1 in 5). Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
@@ -477,11 +477,11 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, pushed with `[skip ci]`.
     - Still the owner's to settle: "certain" as "some"; how
-      many pairs the merge judge is asked a run; a golden set for the attach judge; new stories before re-writes; the story prompt; sanctions' wording.
+      many pairs the merge judge is asked a run; a golden set for the attach judge; new stories before re-writes; the story prompt; the role's target; the system's reading.
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Rows:
       the tests' index (`RequirementsTest`), then `render_audit.py`.
       **U-26:** its order. `story-v1`'s labels are the owner's (U-33–36): a role is judged by the world (U-33).
-      As written .45/.78/.59/.99 (targets .75/.85/.70/.95); v8 on 100: .68/.78/.76/1. ⚠️ `staging.json` `_pace`: put back when the set is scored.
+      As written .45/.78/.59/.99 (targets .75/.85/.70/.95); v8 on 100: .68/.78/.76/1. No other free model answers often enough.
       **U-28:** band 3–15%; no held drafts.
       Spot-check: `story_spot_check.py --set`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
@@ -524,8 +524,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/26** — World State U-25 to U-37, DEV-33 to DEV-45: the audit of Phases 0 to 2, other languages,
-  the story set's labels and first scores, the room a draft gets. Detail in
+- **2026-12-24/27** — World State U-25 to U-37, DEV-33 to DEV-45: the audit of Phases 0 to 2, other languages,
+  the story set's labels and scores, the room a draft gets. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
   `docs/history/2026-12-24-on-stop-writes.md`.

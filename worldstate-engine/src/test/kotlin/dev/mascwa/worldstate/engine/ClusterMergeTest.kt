@@ -1202,10 +1202,10 @@ class ClusterMergeTest {
         assertTrue(ClusterMerge.prompt(staging) === ClusterMerge.PROMPT_V4)
         assertTrue(ClusterMerge.prompt(production) === ClusterMerge.PROMPT_V4)
         assertEquals(listOf(6, 6), listOf(staging, production).map { MergeRules.from(it).pairsPerRequest })
-        // Staging asked ten a run until 2026-12-26; it asks two while the story set is being scored (staging.json, _pace).
-        assertEquals(listOf(2, 6), listOf(staging, production).map { MergeRules.from(it).requestsPerRun })
-        // And the gate three a run there, where the owner's file gives it twelve.
-        assertEquals(listOf("3", "12"), listOf(staging, production).map { it.at("pipeline", "gate_requests_per_run").toString() })
+        // Staging asks ten a run. On 26 and 27 Dec 2026 it asked two, while the story set was being scored (staging.json, _pace).
+        assertEquals(listOf(10, 6), listOf(staging, production).map { MergeRules.from(it).requestsPerRun })
+        // And the gate twelve a run on both, from the owner's file: staging asked three on those two days.
+        assertEquals(listOf("12", "12"), listOf(staging, production).map { it.at("pipeline", "gate_requests_per_run").toString() })
         assertEquals(listOf(true, true), listOf(staging, production).map { MergeRules.from(it).heldFirst })
         // A profile that names no prompt has the first, ten pairs a request.
         assertTrue(ClusterMerge.prompt(config("merge_prompt" to JsonPrimitive("v1"))) === ClusterMerge.PROMPT)

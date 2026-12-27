@@ -614,3 +614,43 @@ on refugees, the closing of a public archive. Each labeler wrote the same reason
 law changes, and not by its being a law." §10.2 lists "Governments, legislatures, courts, elections as
 institutions": read with "as institutions" over all four, a story belongs there when it is about the
 institution itself. That reading is the owner's to give, and it is asked before a prompt says it.
+
+## The eighth prompt on the hundred, and the levers that ran out (26 to 27 Dec)
+
+Staging carried `prompt.story.v8` through the whole set in a day: from 04:47 UTC on 26 Dec to 00:40 on 27 Dec,
+120 requests. The ninth prompt (DEV-45), the eighth with its question reworded, was dropped after 36 cases: on
+the 24 both had answered it was no better (role 16 against 18), and it answered POSSIBLE TURNING POINT three
+times.
+
+| | The writer's own classes | The eighth prompt | Target |
+|---|---|---|---|
+| Plot role | 0.45 | 0.68 | 0.75 |
+| World system | 0.78 | 0.78 | 0.85 |
+| Class of magnitude, exact | 0.59 | 0.76 | 0.70 |
+| Within one class | 0.99 | 1.00 | 0.95 |
+
+- **It holds where nothing was tuned.** On the 70 stories no wording has seen (s031 on): 0.69, 0.77 and 0.77,
+  where the writer's own classes have 0.47, 0.79 and 0.63.
+- **The role's score is not the whole of it.** Since U-33, 68 of the hundred labels are ESCALATION, so that
+  answer every time would have 68 as well. What the eighth changes is where the errors lie: it answers
+  INCITING INCIDENT 24 times (10 rightly) where the writer's own classes say it 41 times. It finds an inciting
+  incident 10 times in 11, an escalation 50 in 68, a world detail 4 in 9 and a foreshadowing 3 in 8.
+- **The world system is one pattern.** 14 of the 22 misses are a story filed under POWER_GOVERNANCE that the
+  labels file by what the act is about, and none goes the other way: 0.92 with those right. Whether a prompt
+  may say so was put to the owner on 26 Dec. All 13 stories about sanctions are filed as the labels file them.
+- **What was tried for the role, and what each showed.**
+  - *Wording.* The tables in full (v7) did not move it (8 of the first 15, where v6 had 10); the ruling as a
+    question with a check (v8) did (11 of 15); the question reworded (v9) was no better. Two similar prompts
+    give the same role on 28 stories of 36, so a difference of two or three in thirty is not a finding.
+  - *Asking again.* The answer two of three prompts gave was right on 19 roles of 30, where the eighth alone
+    had 20.
+  - *Another model.* Every free model tried that is not NVIDIA's is limited by its own provider most of the
+    time: GLM-5.3 answered none of ten requests, Particle-1 8 of 38, INTELLECT-4 one of five (that one a story
+    draft that passed every check in 8,997 tokens). The story-set job leaves a case after two refusals, so the
+    set could not be put to it.
+- **The pace of the eighth prompt.** A draft took a median of 12,998 tokens and 170 seconds on staging (116
+  drafts, 101 of which passed every check), where the fourth took 11,391 tokens. Production has written at
+  most three stories in one run since 21 Dec.
+
+Left for the owner on 27 Dec: the world-system reading, production's story prompt, and the role's target,
+which no lever tried so far reaches with the one free model that answers.
