@@ -432,7 +432,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - A change to that file may carry `[skip ci]`; without the skip, android-build builds `main`.
     - This session's proxy refuses the environments API.
   - The repo variable `WORLD_STATE_ENABLED=false` pauses everything.
-- **Status.** Phases 0 and 1 are done (Phase 1 on 2026-12-15; production's `ingestion` flag is on). The Guardian's API stays off (U-27).
+- **Status.** Phases 0 and 1 are done (production's `ingestion` flag is on). The Guardian's API stays off (U-27).
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped.
   - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
@@ -440,7 +440,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
     place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes story v8 (U-39): four rulings (U-37), Chapter 10 in full (DEV-43), U-33 as a question (DEV-44). Staging scores v10 (U-38): the system by what the event governs.
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
-      them to forecast nodes is Phase 6 (the owner chose "hold now, route later").
+      them to forecast nodes is Phase 6.
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
     - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): v3 0.80/0.55 on the owner's 200 and
@@ -450,13 +450,12 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's: Ultra is 404 since 12-23,
       staging tries `prime-intellect/intellect-4:free` as writer (1 in 5). Of the account's 1,000 free requests a day
-      production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
-      model work and reads DEGRADED until 00:00 UTC.
+      production's ceiling is 600 and staging's 400.
     - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 and the chain's
       55-minute timer starts when it ends.
     - **Merging (DEV-15):** both profiles judge by `prompt.merge.v4` (DEV-31; production since 12-24, U-29): each
       headline's outlets are shown and count toward "different" only; six pairs a request, held acts' pairs first.
-      Staging: 105 merges read, none wrong; `merge-v4` 1.00/0.95, `merge-live-v4` 1.00/0.90.
+      `merge-v4` 1.00/0.95, `merge-live-v4` 1.00/0.90.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state or company: 7 of v1's 8 wrong merges. **A round-up is the same event as a story in it (U-20).**
       ⚠️ A later prompt asks an earlier one's "different" pairs once more (2,453 on 12-24), and v4
@@ -470,6 +469,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Page text**: the first `article` element that holds an article, else the best block with
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`.
+    - ⚠️ **No check reads who said what:** production's first v8 story gave a minister another's sentence
+      (12-27; the owner's to correct). Read each new story so: `tools/worldstate/attribution_screen.py`.
     - **§9.4's single-source hold** is the other narrow place (U-15).
     - **The gate's first day**: `docs/history/2026-12-17-gate-first-day.md`. ⚠️ A cluster the gate turns down cannot join a story, even
       where it reports the story's act.
@@ -530,6 +531,6 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
   `docs/history/2026-12-24-on-stop-writes.md`.
 - **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
-- **Merged to `main` before that** (all in the archive): keyboard K1–K5 (#481); the Android takeover
+- **Merged to `main` before that**: keyboard K1–K5 (#481); the Android takeover
   (#479, #480); the console as Home and lock screen (#477, #478); the widget calendar (#476); the star map
   S1–S7 (#474, #475).
