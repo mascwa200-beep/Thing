@@ -324,7 +324,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - **O-02:** personal use.
   - **O-11:** "Free" = **$0**, with alert = stop = 0.
   - **F-01:** GitHub Models was retired 2026-07-30, so the model provider is **OpenRouter `:free`
-    models** (Phase 2, secret `OPENROUTER_API_KEY`). While the daily stop is $0, config
+    models** (secret `OPENROUTER_API_KEY`). While the daily stop is $0, config
     validation refuses any model ID without `:free` (DEV-05).
   - **F-02:** the repo is public and stays public. World State stores and publishes only headlines,
     links, short excerpts and its own summaries. Its releases and inbox branch are public.
@@ -470,8 +470,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`.
     - ⚠️ **No check reads who said what:** production's first v8 story gave a minister another's sentence
-      (12-27; the owner's to correct). Read each new story so: `tools/worldstate/attribution_screen.py`.
-    - **§9.4's single-source hold** is the other narrow place (U-15).
+      (12-27). `pipeline.story_corrections` corrects a published story (U-42, DEV-51). Read each new story: `tools/worldstate/attribution_screen.py`.
     - Gate's first day: `docs/history/2026-12-17-gate-first-day.md`. ⚠️ A cluster the gate turns down cannot join a story, even
       where it reports the story's act.
     - **A push goes out as soon as it is verified.** "Staging first" is done by
@@ -525,7 +524,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/27** — World State U-25 to U-44, DEV-33 to DEV-50: the audit of Phases 0 to 2, other languages,
+- **2026-12-24/27** — World State U-25 to U-44, DEV-33 to DEV-51: the audit of Phases 0 to 2, other languages,
   the story set's labels and scores, a draft's room. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in

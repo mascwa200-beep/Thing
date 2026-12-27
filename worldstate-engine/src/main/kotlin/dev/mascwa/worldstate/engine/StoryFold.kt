@@ -74,12 +74,12 @@ object StoryFold {
     const val UNFOLDED = "Taken apart on the owner's word (pipeline.story_unfold)."
 
     /**
-     * In a WHERE clause: the story [alias] names is live and has not been folded into another. Every reader of
-     * stories asks for these, so a folded story is offered to no cluster, named by no new story, re-written by
-     * nothing and published nowhere.
+     * In a WHERE clause: the story [alias] names is live, as written or corrected (§7.5; [StoryCorrection]), and
+     * has not been folded into another. Every reader of stories asks for these, so a folded story is offered to no
+     * cluster, named by no new story, re-written by nothing and published nowhere.
      */
     fun standing(alias: String = "story"): String =
-        "$alias.status = 'LIVE' AND NOT EXISTS (SELECT 1 FROM story_fold sf_ WHERE sf_.folded_id = $alias.id)"
+        "$alias.status IN ('LIVE', 'CORRECTED') AND NOT EXISTS (SELECT 1 FROM story_fold sf_ WHERE sf_.folded_id = $alias.id)"
 
     fun asksPerRun(config: EffectiveConfig): Int {
         val e = config.at("pipeline", "fold_asks_per_run") ?: return ASKS_PER_RUN

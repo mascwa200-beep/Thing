@@ -2628,6 +2628,44 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Held by** `StoryPromptTest`, `GateTest` and `StoryMediaTest`, which name each profile's prompt, and the
   prompts' digests. One rule break (production's profile back on the eighth) was seen to fail three tests.
 
+### DEV-51 · 2026-12-27 · §7.5, HND-12, DAT-04, U-42 (a part of a published story corrected on the owner's word, ahead of Phase 7)
+- **Changed.** `pipeline.story_corrections` names a story, one of its text fields, the words to replace, the
+  words that replace them and a note of what was wrong. The story job makes each correction before anything
+  else, once. The owner's word (U-42): "Correct it now". §7.5 is Phase 7's by the plan (HND-01 to HND-20); this
+  part of it is built ahead of its phase, and only this part.
+- **Why now.** Production published a sentence that is false, and none of §9.8's checks could have refused it:
+  every name and number of it is in the sources (the log's rows of 27 Dec). Nothing in the engine could change
+  a published sentence.
+- **What a correction does.**
+  1. The new words go through the checks a draft's do: the words of Chapter 17; their numbers and, in the
+     summary, their names against the story's own sources, read again (§7.5: "re-runs grounding checks"); and
+     the field's length. A field that was past its limit already may stay as far past it, never further.
+  2. The story as it stood is kept in `story_revision`, with the reason and the note (DAT-04: nothing is deleted).
+  3. The story's status becomes CORRECTED, its version goes up by one and its `updated_at` is the run's time.
+  4. A `tag_event` of the owner's holds the old words, the new words, the note and the date: §7.5's "dated
+     note", kept for the reader's surface that Phase 7 builds.
+  A correction that cannot be made changes nothing and is said in the run's log at every run until the profile
+  is put right. One that is made is found made at every later run, which reads no page for it.
+- **What a reader of stories sees.** Every reader asks for the stories that stand (`StoryFold.standing`), which
+  now reads LIVE or CORRECTED, as the specification's own index does. So a corrected story stays in the payload
+  and can be joined, folded and re-written like any other. The payload carries the corrected text and no new
+  field, so the app already installed reads it as before; the note for the reader waits for an app build.
+- **What is not built.** RETRACTED; the reader's note; a correction to the key figures, the quote or a tag (a
+  text field only); and what a correction means for forecast nodes. Those are Phase 7's.
+- **A re-write's kept copy** is made by the same function now (`StoryRewrite.keep`), where it was a stretch of
+  the re-write's own code.
+- **Tried before any profile names a correction.** On two copies of production's state of 09:52 UTC on 27 Dec,
+  with the story's two pages read by the engine's own fetcher. The correction of the Maharashtra story as it is
+  to be made was made in one run: the summary went from 169 words to 189, the status to CORRECTED, one revision
+  and one event of the owner's were kept, and the payload held 14 stories before and after, the corrected
+  sentence among them; the next run read nothing and changed nothing. The same correction with a number the
+  page does not hold (31,221 for 30,221) was refused at both runs with "These numbers are not in SOURCES:
+  31,221" and changed nothing.
+- **Order.** The engine first, with no correction named in either profile. Production's one correction follows
+  in a later push, after staging's run and production's own with this engine are read.
+- **Held by** `StoryCorrectionTest` (six tests) and `StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups`.
+  Fifteen rule breaks were seen to fail.
+
 
 ## Log (append-only, newest last)
 
@@ -2838,3 +2876,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-27 | **The tenth story prompt on the whole set: the world system 0.83 against the eighth's 0.78 and a target of 0.85.** Staging's run of 09:50 UTC (the first on `e41cb9b`; it saved at its first try) answered the last cases. Plot role 67, world system 83, class of magnitude 73, all 100 within one class; the eighth: 68, 78, 76, 100; as written: 45, 78, 59, 99 (DEV-47 has the table). Wrongly under POWER_GOVERNANCE: 14 under the eighth, 5 under the tenth; three stories the labels file there are filed elsewhere, and ten of 13 sanctions stories are right where the eighth had 13. Eleven stories gained and six lost: a lean, not a proof. The target is missed by two stories. **Staging's pace is back** (the merge judge 10 requests a run, the gate the owner's 12). **The audit's step 5 and Phase 2's done-when are brought up to date**: one target of §21.2 is short, the world system. **Production** (state of 09:52 UTC): its first run on `e41cb9b` (09:41) is whole, every job OK, and it saved at its first try; the gate passed 1 of 25 clusters, held as a single Tier 3 source; no new story; 83 of the day's 600 requests in the engine's count. **Put to the owner in one dialog:** the story prompt and the world system's target; reviews of the year at the gate; the false sentence in the Maharashtra story; a check for who said what. |
 | 2026-12-27 | **The owner's four answers** (10:23 UTC; U-41 to U-44). Production moves to the tenth story prompt, and the world system's miss of two stories is a recorded deviation. The false sentence is corrected now, by a small correction switch built ahead of Phase 7. A check for who said what is measured as a candidate that refuses nothing. A review of the year stays news, and the gate is left as it is. The work follows in that order, each part in its own push: production's prompt after a dry run on a copy of its state; the correction, the engine first and production's one correction after staging's run with it is read; the candidate. |
 | 2026-12-27 | **Production writes with the tenth story prompt (U-41, DEV-50).** What came first: the set answered in full (98 of 100 drafts passed every check); the pace measured (a draft's answer about 7 percent longer by the median, where the owner had been told "the same time" from the prompt's length alone: corrected in DEV-50); a dry run under production's profile on a copy of its state of 09:52 UTC, in which a passing draft became a story under `prompt.story.v10` and a draft that broke U-33's rule was refused twice and held; the tests that name production's prompt. What did not: staging wrote no live story with it, because its gate passed nothing while the set was scored, so production's first story under the tenth is the first to be read against its sources. The world system's miss of two stories is a recorded deviation beside the plot role's, and the audit's step 5 has only the demo left. |
+| 2026-12-27 | **The correction switch is in the engine (U-42, DEV-51); no profile names a correction yet.** `pipeline.story_corrections`: a story, a text field, the words to replace, the words that replace them, a note. The new words are checked as a draft's are, against the story's sources read again; what is replaced is kept; the status becomes CORRECTED and the story stays in the payload; an event of the owner's holds the dated note. 566 tests; fifteen rule breaks seen to fail. Rehearsed on two copies of production's state of 09:52 UTC with the real pages: the Maharashtra correction was made once and found made at the next run, and a version with a number the page does not hold was refused. Production's one correction is named in a later push, after staging's run and production's own with this engine are read. |

@@ -2,6 +2,7 @@ package dev.mascwa.worldstate.engine
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
@@ -156,6 +157,55 @@ object StoryRewrite {
     }
 
     /**
+     * Keeps a story as it stands in `story_revision` before something replaces a part of it, and returns its row as
+     * kept (DAT-04: a change deletes nothing): every column of the story, its players and affected groups, and its
+     * sources. A re-write keeps it so, and so does a correction on the owner's word ([StoryCorrection]).
+     */
+    internal fun keep(store: Store, storyId: String, now: Instant, reason: String): JsonObject {
+        fun rows(table: String) = buildJsonArray {
+            store.query("SELECT * FROM $table WHERE story_id = ? ORDER BY 1, 2", storyId) { r ->
+                val meta = r.metaData
+                buildJsonObject {
+                    for (i in 1..meta.columnCount) {
+                        if (meta.getColumnName(i) == "story_id") continue
+                        when (val v = r.getObject(i)) {
+                            null -> put(meta.getColumnName(i), JsonNull)
+                            is Number -> put(meta.getColumnName(i), v)
+                            else -> put(meta.getColumnName(i), v.toString())
+                        }
+                    }
+                }
+            }.forEach { add(it) }
+        }
+        val players = rows("story_player")
+        val groups = rows("story_group")
+        val (version, before) = store.query("SELECT * FROM story WHERE id = ?", storyId) { r ->
+            val meta = r.metaData
+            r.getInt("version") to buildJsonObject {
+                for (i in 1..meta.columnCount) {
+                    when (val v = r.getObject(i)) {
+                        null -> put(meta.getColumnName(i), JsonNull)
+                        is Number -> put(meta.getColumnName(i), v)
+                        else -> put(meta.getColumnName(i), v.toString())
+                    }
+                }
+                put("story_player", players)
+                put("story_group", groups)
+            }
+        }.single()
+        val sources = buildJsonArray {
+            store.query("SELECT source_article_id, is_independent FROM story_source WHERE story_id = ? ORDER BY 1", storyId) {
+                it.getString(1) to (it.getInt(2) == 1)
+            }.forEach { (article, independent) -> add(buildJsonObject { put("article_id", article); put("is_independent", independent) }) }
+        }
+        store.execute(
+            "INSERT INTO story_revision (story_id, version, replaced_at, reason, story, sources) VALUES (?, ?, ?, ?, ?, ?)",
+            storyId, version, now, reason, before.toString(), sources.toString(),
+        )
+        return before
+    }
+
+    /**
      * Saves the re-write over the story: keeps what it replaces, writes a tag event for each tag that changed, and
      * records that the story now rests on the act. One transaction, so a failure leaves the story as it was.
      */
@@ -164,48 +214,8 @@ object StoryRewrite {
         unconfirmed: Boolean, big: Boolean, limited: Boolean, model: String, now: Instant, promptName: String,
     ) {
         store.transaction {
-            // What the re-write replaces, as it stood: every column of the story, its players and affected groups
-            // (the side tables the re-write empties below), and its sources.
-            fun rows(table: String) = buildJsonArray {
-                store.query("SELECT * FROM $table WHERE story_id = ? ORDER BY 1, 2", storyId) { r ->
-                    val meta = r.metaData
-                    buildJsonObject {
-                        for (i in 1..meta.columnCount) {
-                            if (meta.getColumnName(i) == "story_id") continue
-                            when (val v = r.getObject(i)) {
-                                null -> put(meta.getColumnName(i), JsonNull)
-                                is Number -> put(meta.getColumnName(i), v)
-                                else -> put(meta.getColumnName(i), v.toString())
-                            }
-                        }
-                    }
-                }.forEach { add(it) }
-            }
-            val players = rows("story_player")
-            val groups = rows("story_group")
-            val (version, before) = store.query("SELECT * FROM story WHERE id = ?", storyId) { r ->
-                val meta = r.metaData
-                r.getInt("version") to buildJsonObject {
-                    for (i in 1..meta.columnCount) {
-                        when (val v = r.getObject(i)) {
-                            null -> put(meta.getColumnName(i), JsonNull)
-                            is Number -> put(meta.getColumnName(i), v)
-                            else -> put(meta.getColumnName(i), v.toString())
-                        }
-                    }
-                    put("story_player", players)
-                    put("story_group", groups)
-                }
-            }.single()
-            val sources = buildJsonArray {
-                store.query("SELECT source_article_id, is_independent FROM story_source WHERE story_id = ? ORDER BY 1", storyId) {
-                    it.getString(1) to (it.getInt(2) == 1)
-                }.forEach { (article, independent) -> add(buildJsonObject { put("article_id", article); put("is_independent", independent) }) }
-            }
-            store.execute(
-                "INSERT INTO story_revision (story_id, version, replaced_at, reason, story, sources) VALUES (?, ?, ?, ?, ?, ?)",
-                storyId, version, now, REASON, before.toString(), sources.toString(),
-            )
+            // What the re-write replaces is kept as it stood, with the side tables the re-write empties below.
+            val before = keep(store, storyId, now, REASON)
 
             val p = StoryJob.published(d, big)
             // DAT-05: every tag change writes a tag event, with the reports of the act as its evidence.

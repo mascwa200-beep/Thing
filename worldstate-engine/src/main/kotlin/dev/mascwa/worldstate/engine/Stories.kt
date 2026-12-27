@@ -99,6 +99,25 @@ class StoryJob(
                 StoryAttach.Unjoined.NotJoined -> false
             }
         }
+        // The owner's word again (U-42, DEV-51): a part of a published story named in `pipeline.story_corrections` is
+        // corrected before anything is settled. It asks no model; it reads the story's own sources again, and a
+        // correction already made reads nothing.
+        val corrected = StoryCorrection.named(config).count { c ->
+            val outcome = StoryCorrection.apply(store, config, c, now, { EntityExtractor.bundled() }) { articles ->
+                fetched(store, fetcher(config), Fetcher.chooseAmong(store, articles, MAX_ARTICLES), now)
+            }
+            when (outcome) {
+                StoryCorrection.Outcome.Done -> {
+                    context.log("story: ${c.story}'s ${c.field} is corrected on the owner's word (pipeline.story_corrections): ${c.note}")
+                    true
+                }
+                is StoryCorrection.Outcome.Refused -> {
+                    context.log("story: the correction of ${c.story}'s ${c.field} is not made: ${outcome.why}")
+                    false
+                }
+                StoryCorrection.Outcome.Already -> false
+            }
+        }
         if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
         val passed = waiting(store, config, now)
         val extractor = EntityExtractor.bundled()
@@ -106,6 +125,7 @@ class StoryJob(
         // What the run gave this job, so its record says which limit it ran under (U-18).
         counts["minutes"] = (Duration.between(now, context.deadline).seconds + 30) / 60
         if (unjoined > 0) counts["unjoined"] = unjoined.toLong()
+        if (corrected > 0) counts["corrected"] = corrected.toLong()
 
         // U-14: what costs no request does not wait behind the slow work. In production two re-writes and one
         // cluster used the job's twelve minutes while 51 clusters waited, most of them needing no model at all.
@@ -115,7 +135,8 @@ class StoryJob(
 
         // After the joins, because a cluster that has just joined a story may be what makes it due.
         val rewrites = StoryRewrite.due(store, config, now)
-        if (passed.isEmpty() && rewrites.isEmpty()) return JobResult(skipped = "No passed cluster is waiting for its story.")
+        // A run that only made a correction says so in its record, and is no skipped run.
+        if (passed.isEmpty() && rewrites.isEmpty() && corrected == 0) return JobResult(skipped = "No passed cluster is waiting for its story.")
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
         val prompt = prompt(config)
@@ -405,11 +426,7 @@ class StoryJob(
     ): Written {
         val store = context.store
         val config = context.config
-        val sources = chosen.mapIndexed { i, c ->
-            val got = fetch.fetch(c.id, c.url, c.outlet, c.tier, c.publishedAt, c.title)
-            Fetcher.record(store, got, now)
-            StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text, c.language, c.originalTitle, Translate.places(c.gdeltNames))
-        }
+        val sources = fetched(store, fetch, chosen, now)
         val storylines = storylines(store)
         val candidates = candidates(store).filter { it[0] != notStory }
         val (input, reading) = asking(sources, storylines, candidates, config, extractor, gateKind, prompt)
@@ -1207,6 +1224,53 @@ class StoryJob(
                 held += item
                 Member(r.getString(1), r.getString(2), independent, r.getInt(3) == 1)
             }
+        }
+
+        /** Fetches [chosen] and numbers them as the prompt's SOURCES list does. Each fetch is recorded. */
+        internal fun fetched(store: Store, fetch: Fetcher, chosen: List<Fetcher.Candidate>, now: Instant): List<StorySource> =
+            chosen.mapIndexed { i, c ->
+                val got = fetch.fetch(c.id, c.url, c.outlet, c.tier, c.publishedAt, c.title)
+                Fetcher.record(store, got, now)
+                StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text, c.language, c.originalTitle, Translate.places(c.gdeltNames))
+            }
+
+        /**
+         * §7.5, "re-runs grounding checks": what is wrong with [text] as new words in a story's [field], by the
+         * checks a draft's field goes through. Its words (Chapter 17); its numbers and, in the summary, its names
+         * against [sources], read again (§9.8); and the field's length, where [whole] is the field as it would
+         * stand and [was] as it stands. A field that was outside its limit already may stay as far outside, never
+         * further: stories written under earlier limits can be corrected too.
+         */
+        internal fun fieldFaults(
+            field: String, text: String, whole: String, was: String, sources: List<StorySource>, config: EffectiveConfig, extractor: EntityExtractor,
+        ): List<String> {
+            val e = ArrayList<String>()
+            e += Voice.words(field, text)
+            val figureTexts = sources.flatMap { s -> s.own.map { words -> s.language?.let { Voice.figuresInEnglish(words, it) } ?: words } }
+            val ungrounded = Voice.ungroundedNumbers(text, Voice.sourceValues(figureTexts))
+            if (ungrounded.isNotEmpty()) e += "These numbers are not in SOURCES: ${ungrounded.joinToString(", ")} (§9.8)."
+            if (field == "summary") {
+                val names = Voice.ungroundedEntities(text, sources.flatMap { it.own + it.places } + sources.map { it.outlet }, extractor)
+                if (names.isNotEmpty()) e += "The new words name what SOURCES do not: ${names.joinToString(", ")} (§9.8)."
+            }
+            fun atMost(size: Int, before: Int, limit: Int, unit: String) {
+                if (size > limit && size > before) e += "$field would be $size $unit; the limit is $limit."
+            }
+            when (field) {
+                "headline" -> atMost(whole.length, was.length, limitInt(config, "headline_chars"), "characters")
+                "deck" -> atMost(Voice.wordCount(whole), Voice.wordCount(was), limitInt(config, "deck_words"), "words")
+                "cover_line" -> atMost(Voice.wordCount(whole), Voice.wordCount(was), limitInt(config, "cover_line_words"), "words")
+                "broadcast_script" -> atMost(Voice.wordCount(whole), Voice.wordCount(was), limitInt(config, "script_words"), "words")
+                "crawl" -> atMost(whole.length, was.length, limitInt(config, "crawl_chars"), "characters")
+                "summary" -> {
+                    val range = limitRange(config, "summary_words")
+                    val (size, before) = Voice.wordCount(whole) to Voice.wordCount(was)
+                    if ((size > range.last && size > before) || (size < range.first && size < before)) {
+                        e += "summary would be $size words; it must be ${range.first} to ${range.last}."
+                    }
+                }
+            }
+            return e
         }
 
         /** The active storylines the classifier may match, newest first: (id, title, definition). */

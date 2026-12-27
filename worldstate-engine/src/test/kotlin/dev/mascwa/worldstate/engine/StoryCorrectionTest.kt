@@ -1,0 +1,218 @@
+package dev.mascwa.worldstate.engine
+
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Duration
+import java.time.Instant
+
+/**
+ * A part of a published story's text corrected on the owner's word (§7.5, HND-12; U-42, DEV-51).
+ *
+ * On 2026-12-27 production published "…Minister Shivraj Singh Chouhan told the Lok Sabha that … Manoj Jarange-Patil
+ * began an indefinite hunger strike…". The source has the minister speak of drought assistance, and the hunger
+ * strike sixteen paragraphs on. Every name and number of the sentence is in the source, so no check of §9.8
+ * refused it; the fixture below is that fault in small.
+ */
+class StoryCorrectionTest {
+    private val now = Instant.parse("2026-12-27T12:00:00Z")
+    private val clock = MutableClock(now)
+    private val key = listOf("sk", "or", "v1", "abcdef0123456789".repeat(4)).joinToString("-")
+    private val extractor = EntityExtractor.bundled()
+    private val plain = stagingWithTestModels()
+    private fun ago(hours: Long) = now.minus(Duration.ofHours(hours)).toString()
+
+    /** What the outlet's page says: the minister's words and the hunger strike, paragraphs apart. */
+    private val page = "Maharashtra declared drought in 316 of its 358 talukas by December, covering 88.6 percent of its area, the newspaper reported. " +
+        "The state received 19 percent less rain than usual during the monsoon. " +
+        "On December 22, Agriculture Minister Shivraj Singh Chouhan told the Lok Sabha that the request of Maharashtra for 30,221 crore rupees in drought assistance was awaiting a decision. " +
+        "The state government announced a relief package of 57,557 crore rupees during the winter session of the legislature in Nagpur, with 2,000 rupees a month for five months for each farmer. " +
+        "Opposition parties called the package too small and asked for more. " +
+        "Meanwhile, the activist Manoj Jarange-Patil began a hunger strike in Beed on December 19, pressing his demands on reservations."
+    private val wrong = "Agriculture Minister Shivraj Singh Chouhan told the Lok Sabha that the activist Manoj Jarange-Patil began a hunger strike in Beed on December 19."
+    private val right = "Agriculture Minister Shivraj Singh Chouhan told the Lok Sabha on December 22 that the request of Maharashtra for 30,221 crore rupees in " +
+        "drought assistance was awaiting a decision. The activist Manoj Jarange-Patil began a hunger strike in Beed on December 19."
+    private val summary = "Maharashtra declared drought in 316 of its 358 talukas. $wrong The state received 19 percent less rain than usual."
+    private val headline = "Maharashtra declared 316 of 358 talukas drought-hit"
+    private val note = "The minister spoke of drought assistance; the hunger strike is reported apart."
+
+    /** One live story on one cluster, resting on one article of a.example. */
+    private fun Store.published(summaryText: String = summary, headlineText: String = headline) {
+        insertArticle("s1", "Maharashtra in 2026: a drought covering 88.6% of the state", "a.example", ago(5))
+        execute("UPDATE source_article SET tier = 'TIER_1' WHERE id = 's1'")
+        insertCluster("c-1", ago(6), ago(5), story = "st-1")
+        insertMember("c-1", "s1", "SEED", ago(5))
+        execute(
+            """
+            INSERT INTO story (id, cluster_id, status, headline, deck, summary, broadcast_script, crawl, world_line, primary_role,
+                               primary_system, breadth, depth, durability, magnitude, velocity, unconfirmed, first_reported_at, published_at, updated_at, model, prompt)
+            VALUES ('st-1', 'c-1', 'LIVE', ?, 'd', ?, 's', 'ESCALATION: x', 'w', 'ESCALATION', 'CLIMATE_ENVIRONMENT', 2, 1, 2, 'WAVE', 'MONTHS', 1, ?, ?, ?, 'm:free', 'prompt.story.v8')
+            """,
+            headlineText, summaryText, ago(5), ago(5), ago(5),
+        )
+        execute("INSERT INTO story_source (story_id, source_article_id, is_independent) VALUES ('st-1', 's1', 1)")
+    }
+
+    private fun pages(text: String = page) = FakeTransport { call ->
+        if (call.url.endsWith("/robots.txt")) HttpAnswer(404)
+        else HttpAnswer(200, mapOf("Content-Type" to listOf("text/html")), "<html><body><article><p>$text</p></article></body></html>".toByteArray())
+    }
+
+    private fun entry(from: String = wrong, to: String = right, story: String = "st-1", field: String = "summary") =
+        buildJsonObject { put("story", story); put("field", field); put("from", from); put("to", to); put("note", note) }
+
+    private fun correcting(vararg entries: JsonElement) =
+        stagingWithTestModels(pipeline = mapOf(StoryCorrection.KEY to buildJsonArray { entries.forEach { add(it) } }))
+
+    private fun run(store: Store, net: Transport, config: EffectiveConfig) =
+        JobRunner(store, config, clock, null).run(StoryJob.NAME, StoryJob.timeout(config), StoryJob(net, key, {}) { Fetcher(net, "world-state-engine/1", 6000) })
+
+    private fun correction(from: String = wrong, to: String = right, story: String = "st-1", field: String = "summary") =
+        StoryCorrection.Correction(story, field, from, to, note)
+
+    /** The correction made against the page as given, with no network. */
+    private fun apply(store: Store, c: StoryCorrection.Correction, text: String = page): StoryCorrection.Outcome =
+        StoryCorrection.apply(store, plain, c, now, { extractor }) { listOf(StorySource(1, "s1", "a.example", "TIER_1", null, "Maharashtra in 2026", text)) }
+
+    private fun why(o: StoryCorrection.Outcome): String = (o as? StoryCorrection.Outcome.Refused)?.why ?: "not refused: $o"
+
+    private fun Store.summary() = string("SELECT summary FROM story WHERE id = 'st-1'")
+
+    @Test
+    fun aNamedSentenceIsCorrectedOnceAndWhatItReplacedIsKept() {
+        migratedStore().use { store ->
+            store.published()
+            val named = correcting(entry())
+            val net = pages()
+            val version = store.long("SELECT version FROM story WHERE id = 'st-1'")
+            val record = run(store, net, named)
+            assertEquals(JobStatus.OK, record.status)
+            assertEquals(1L, record.counts["corrected"])
+            assertEquals(
+                listOf(summary.replace(wrong, right), "CORRECTED", (version + 1).toString(), now.toString()),
+                store.query("SELECT summary, status, version, updated_at FROM story WHERE id = 'st-1'") { r -> (1..4).map { r.getString(it) } }.single(),
+            )
+            // DAT-04: nothing is deleted. The story as it stood is kept, with the reason and the note.
+            val (reason, kept) = store.query("SELECT reason, story FROM story_revision WHERE story_id = 'st-1'") { it.getString(1) to it.getString(2) }.single()
+            assertEquals("${StoryCorrection.REASON}: $note", reason)
+            assertTrue(kept, kept.contains("told the Lok Sabha that the activist") && kept.contains("\"status\":\"LIVE\""))
+            // The dated note §7.5 asks for is the owner's tag event: what was written, what stands, and why.
+            assertEquals(
+                listOf("summary", wrong, right, note, "OWNER", now.toString()),
+                store.query("SELECT field, old_value, new_value, reason, actor, created_at FROM tag_event WHERE story_id = 'st-1'") { r -> (1..6).map { r.getString(it) } }.single(),
+            )
+            // The page was read once, for the checks.
+            assertEquals(1, net.calls.count { !it.url.endsWith("/robots.txt") })
+            // The next run finds the correction made: it reads nothing, keeps nothing twice, and has nothing to do.
+            val again = run(store, NoNetwork, named)
+            assertEquals(JobStatus.SKIPPED, again.status)
+            assertNull(again.counts["corrected"])
+            assertEquals(listOf(1L, 1L), listOf(store.long("SELECT COUNT(*) FROM story_revision"), store.long("SELECT COUNT(*) FROM tag_event")))
+            assertEquals(StoryCorrection.Outcome.Already, apply(store, correction()))
+        }
+    }
+
+    // §7.5: a corrected story stays where its readers are. Every reader of stories asks for the standing ones.
+    @Test
+    fun aCorrectedStoryStillStands() {
+        migratedStore().use { store ->
+            store.published()
+            assertEquals(listOf(1L, 1), listOf(store.long("SELECT COUNT(*) FROM story WHERE ${StoryFold.standing()}"), StoryPayload.stories(store, plain, now).stories.size.toLong()))
+            assertEquals(StoryCorrection.Outcome.Done, apply(store, correction()))
+            assertEquals("CORRECTED", store.string("SELECT status FROM story WHERE id = 'st-1'"))
+            assertEquals(listOf(1L, 1), listOf(store.long("SELECT COUNT(*) FROM story WHERE ${StoryFold.standing()}"), StoryPayload.stories(store, plain, now).stories.size.toLong()))
+            assertTrue(StoryPayload.stories(store, plain, now).stories.single().toString().contains("told the Lok Sabha on December 22"))
+        }
+    }
+
+    // §7.5: "Re-runs grounding checks." The new words go through what a draft's go through, against the sources read again.
+    @Test
+    fun newWordsThatTheSourcesDoNotBearAreRefused() {
+        migratedStore().use { store ->
+            store.published()
+            assertTrue(why(apply(store, correction(to = right.replace("30,221", "40,000")))), why(apply(store, correction(to = right.replace("30,221", "40,000")))).contains("These numbers are not in SOURCES: 40,000"))
+            val named = why(apply(store, correction(to = right.replace("The activist Manoj Jarange-Patil", "The activist Devendra Fadnavis"))))
+            // The check names them as it reads them: without their capitals, each word apart.
+            assertTrue(named, named.contains("The new words name what SOURCES do not: devendra, fadnavis"))
+            val loud = why(apply(store, correction(to = right.replace("began a hunger strike", "began a shocking hunger strike"))))
+            assertTrue(loud, loud.contains("shocking"))
+            // And against a page that no longer says it, the right words are refused too: the check reads what is there now.
+            val gone = why(apply(store, correction(), text = page.replace("30,221", "30,000")))
+            assertTrue(gone, gone.contains("These numbers are not in SOURCES: 30,221"))
+            // Nothing was changed by any of them.
+            assertEquals(listOf(summary, "LIVE"), store.query("SELECT summary, status FROM story WHERE id = 'st-1'") { listOf(it.getString(1), it.getString(2)) }.single())
+            assertEquals(listOf(0L, 0L), listOf(store.long("SELECT COUNT(*) FROM story_revision"), store.long("SELECT COUNT(*) FROM tag_event")))
+        }
+    }
+
+    @Test
+    fun aCorrectionThatDoesNotFitTheStoryAsItStandsIsRefused() {
+        migratedStore().use { store ->
+            store.published(summaryText = "$summary $wrong")
+            assertEquals("the words to replace stand 2 times in its summary.", why(apply(store, correction())))
+            assertEquals("the words to replace are not in its summary as it stands.", why(apply(store, correction(from = "The minister said nothing."))))
+            assertEquals("it is no story here.", why(apply(store, correction(story = "st-9"))))
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story_revision"))
+        }
+    }
+
+    // A field may not grow past its limit by a correction. One that was past it already, written under an earlier
+    // limit, may be corrected as long as it grows no further.
+    @Test
+    fun aCorrectionMayNotPutAFieldPastItsLimit() {
+        migratedStore().use { store ->
+            store.published()
+            val long = "drought-hit as the state received 19 percent less rain than usual during the monsoon"
+            assertEquals(
+                "headline would be ${headline.replace("drought-hit", long).length} characters; the limit is 90.",
+                why(apply(store, correction(from = "drought-hit", to = long, field = "headline"))),
+            )
+            assertEquals(headline, store.string("SELECT headline FROM story WHERE id = 'st-1'"))
+        }
+        migratedStore().use { store ->
+            val over = "Maharashtra declared drought in 316 of its 358 talukas after the state received 19 percent less rain than usual"
+            assertTrue(over.length > 90)
+            store.published(headlineText = over)
+            assertEquals(StoryCorrection.Outcome.Done, apply(store, correction(from = "declared drought in", to = "put under drought", field = "headline")))
+            // The summary of the fixture is far under its 120 words, and a correction that lengthens it is made.
+            assertEquals(StoryCorrection.Outcome.Done, apply(store, correction()))
+            assertEquals(summary.replace(wrong, right), store.summary())
+        }
+    }
+
+    @Test
+    fun theListOfCorrectionsIsReadStrictly() {
+        fun named(v: JsonElement) = stagingWithTestModels(pipeline = mapOf(StoryCorrection.KEY to v))
+        val one = StoryCorrection.named(named(buildJsonArray { add(entry()) })).single()
+        assertEquals(listOf("st-1", "summary", wrong, right, note), listOf(one.story, one.field, one.from, one.to, one.note))
+        val bad = listOf<JsonElement>(
+            JsonPrimitive("st-1"),
+            buildJsonArray { add("st-1") },
+            buildJsonArray { add(buildJsonObject { put("story", "st-1"); put("field", "summary"); put("from", wrong); put("to", right) }) },
+            buildJsonArray { add(entry(field = "quote")) },
+            buildJsonArray { add(entry(to = wrong)) },
+            buildJsonArray { add(buildJsonObject { entry().forEach { (k, v) -> put(k, v) }; put("why", "x") }) },
+        )
+        for (b in bad) {
+            val e = assertThrows(ConfigError::class.java) { StoryCorrection.named(named(b)) }
+            assertTrue(e.message!!, e.message!!.startsWith("pipeline.story_corrections must be a list of corrections, each with story, field, from, to and note: "))
+        }
+        // A slip stops the story job before it changes anything.
+        migratedStore().use { store ->
+            store.published()
+            assertEquals(JobStatus.FAILED, run(store, NoNetwork, named(JsonPrimitive("st-1"))).status)
+            assertEquals(summary, store.summary())
+        }
+        // What the real profiles name, so that a change to either is a deliberate one.
+        assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
+        assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("production")).map { it.story })
+    }
+}
