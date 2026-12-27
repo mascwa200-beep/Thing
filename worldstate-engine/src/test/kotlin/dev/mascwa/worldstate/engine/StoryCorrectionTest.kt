@@ -86,6 +86,35 @@ class StoryCorrectionTest {
 
     private fun Store.summary() = string("SELECT summary FROM story WHERE id = 'st-1'")
 
+    // U-45: "The CDC said U.S. life expectancy remains higher ...", where the source says so in its own voice. The
+    // correction only takes the speaker away, so its new words stand inside the old sentence. That is not a
+    // correction already made: on 2026-12-27 the rehearsal passed it over without a word.
+    @Test
+    fun aCorrectionThatOnlyTakesWordsAwayIsMadeAndMadeOnce() {
+        val said = "The minister said Maharashtra received 19 percent less rain than usual."
+        val plainly = "Maharashtra received 19 percent less rain than usual."
+        assertTrue(plainly in said)
+        migratedStore().use { store ->
+            // A summary of the length a summary has, so that losing three words leaves it one.
+            store.published("$said $page")
+            val made = apply(store, correction(said, plainly))
+            assertEquals(why(made), StoryCorrection.Outcome.Done, made)
+            assertEquals("$plainly $page", store.summary())
+            assertEquals(StoryCorrection.Outcome.Already, apply(store, correction(said, plainly)))
+            assertEquals(listOf(1L, 1L), listOf("story_revision", "tag_event").map { store.long("SELECT COUNT(*) FROM $it") })
+        }
+        // The other way about, new words that hold the old ones, is still made once.
+        migratedStore().use { store ->
+            store.published(page)
+            val longer = correction("asked for more", "asked for more help")
+            val made = apply(store, longer)
+            assertEquals(why(made), StoryCorrection.Outcome.Done, made)
+            assertEquals(StoryCorrection.Outcome.Already, apply(store, longer))
+            assertEquals(page.replace("asked for more", "asked for more help"), store.summary())
+            assertEquals(1L, store.long("SELECT COUNT(*) FROM story_revision"))
+        }
+    }
+
     @Test
     fun aNamedSentenceIsCorrectedOnceAndWhatItReplacedIsKept() {
         migratedStore().use { store ->
@@ -213,8 +242,24 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names one (U-42): the sentence of 2026-12-27 that had a minister say what another paragraph reports.
-        val made = StoryCorrection.named(ConfigLoader.load("production")).single()
+        // Production names three, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
+        val named = StoryCorrection.named(ConfigLoader.load("production"))
+        assertEquals(
+            listOf("st-1ccd48f370d89522" to "summary", "st-4c1ac345dbd55e86" to "summary", "st-e187eaed64b20d1f" to "summary"),
+            named.map { it.story to it.field },
+        )
+        assertEquals(
+            listOf(
+                "Modi said the deals with the European Union, the United States and Canada connect Indian businesses to markets worth more than USD 60 trillion.",
+                "The report said the deals with the European Union, the United States and Canada connect Indian businesses to markets worth more than USD 60 trillion.",
+            ),
+            listOf(named[1].from, named[1].to),
+        )
+        // The third only takes the speaker away: its new words are the old ones without "The CDC said".
+        assertEquals("The CDC said " + named[2].to, named[2].from)
+        assertEquals("U.S. life expectancy remains higher than global average but lower than that of peer countries.", named[2].to)
+        val made = named.first()
         assertEquals(listOf("st-1ccd48f370d89522", "summary"), listOf(made.story, made.field))
         assertTrue(made.from, made.from.contains("told the Lok Sabha that Maratha reservation activist") && made.to.contains("told the Lok Sabha on December 22 that Maharashtra's request for Rs 30,221 crore"))
         assertTrue(made.to, made.to.endsWith("Manoj Jarange-Patil began an indefinite hunger strike in Beed on December 19."))

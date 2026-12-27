@@ -81,7 +81,9 @@ object StoryCorrection {
         if (found.isEmpty()) return Outcome.Refused("it is no story here.")
         val was = found.single().orEmpty()
         // First, because the new words may hold the old ones: then the old would be found again at every run.
-        if (c.to in was) return Outcome.Already
+        // Where the old words hold the new, as when a correction only takes a speaker away, the new stand in the
+        // field before it is made: there it is made once the old are gone (U-45).
+        if (c.to in was && (c.from !in was || c.from in c.to)) return Outcome.Already
         val times = was.split(c.from).size - 1
         if (times == 0) return Outcome.Refused("the words to replace are not in its ${c.field} as it stands.")
         if (times > 1) return Outcome.Refused("the words to replace stand $times times in its ${c.field}.")
