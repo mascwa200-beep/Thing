@@ -277,6 +277,12 @@ class Cli(
         runner.run(SpeakerScreenJob.NAME, SpeakerScreenJob.TIMEOUT, SpeakerScreenJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
             Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
         })
+        // DEV-53: where pipeline.speaker_redraft_per_run is set, a story the judge has read is drafted again with the
+        // deployed story prompt and the draft is judged, to measure what that prompt changes in who said what. Nothing
+        // is published and no story changes. Elsewhere it says so and asks nothing.
+        runner.run(SpeakerRedraftJob.NAME, SpeakerRedraftJob.TIMEOUT, SpeakerRedraftJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
+            Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
+        })
         // P2.6: the gate's golden set, re-run for each new prompt version or configured model (TST-03), staging only.
         runner.run(GoldenGateJob.NAME, GoldenGateJob.TIMEOUT, GoldenGateJob(http, env["OPENROUTER_API_KEY"], sleep, GoldenGateJob::load))
         // And the merge judge's set, under the same rule and in the same place.

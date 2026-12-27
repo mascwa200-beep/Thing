@@ -2765,8 +2765,19 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   both before production could move.
 - **The words are the engineer's.** The passage narrows no test of the owner's: the plot role, the world system
   and the magnitude are as the tenth has them.
+- **Measured on the same stories.** Staging writes two to four stories a day, so the stories it writes with the
+  eleventh would take a week to say anything. A second job, `speaker_redraft`, takes stories the judge has
+  already read as published and that an earlier prompt wrote, the ones it put most up for first, two a run
+  (`pipeline.speaker_redraft_per_run`, staging only). It drafts each again with the deployed prompt from the
+  articles the story was written from, by the writer's own request and the story job's own reader, and puts the
+  draft to the judge with a planted sentence. The judge's count for the draft is kept beside its count for the
+  story as published, under the name `prompt.speaker.v2 redraft prompt.story.v11`. The draft is not kept and not
+  published, and no story changes. No storyline and no earlier story is offered to the writer there: who said
+  what does not turn on them. What it cannot tell apart is the prompt's doing from the chance of a second
+  draft; a few stories drafted again with the tenth would say, if the difference is small.
 - **Held by** `StoryPromptTest.theEleventhStoryPromptIsTheTenthWithThePassageOnSpeakers`, the digest of every
-  shipped story prompt, and the tests that pin each profile's prompt. Six rule breaks were seen to fail.
+  shipped story prompt, the tests that pin each profile's prompt, and `SpeakerRedraftTest` (six tests).
+  Twenty-four rule breaks were seen to fail.
 
 
 ## Log (append-only, newest last)
@@ -2990,3 +3001,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-27 | **Production's run of 14:50 UTC, and its new story read.** On `04f245a`: every job passed, the state was saved at the first try, and the correction already made was not tried again (no line of it, no fetch of the story's pages after 13:54:18). It wrote one story, "U.S. Life Expectancy Reaches Record High Of 79.3 Years" (the tenth story prompt, Unconfirmed). Read sentence by sentence against its source: nine of its ten summary sentences stand in the source nearly word for word. The tenth reads "The CDC said U.S. life expectancy remains higher than global average but lower than that of peer countries"; the source states that in its own voice, after the figures it gives to the CDC. It is the make of the "Bengal sweep" sentence: the third such in production's stories, and the owner is asked about both. Its three pages were three station sites of one radio network holding the same 243 words (one fingerprint), while the one report of another outlet was not read: the choice of pages takes one per address, not one per outlet. |
 | 2026-12-27 | **Staging writes with the eleventh story prompt (DEV-53).** The tenth with one passage on whose words a sentence may be given to, after production's third sentence of the day that gives a speaker what the source states itself. Production stays on the tenth; the story set is not asked under the eleventh yet. 579 tests; six rule breaks seen to fail. |
 | 2026-12-27 | **The first planted sentences: three made, three caught (U-43, DEV-52).** Staging's run of 15:29 UTC put four more stories to the judge, one request each. It gave none of the three plants to the speaker it was planted on ("the report's" twice, "nowhere" once). Of the stories' own 44 sentences it put up two, both in one story and both a false alarm: each ends "according to reports", which gives the sentence to the reports themselves, and the judge named "reports" as a speaker the source does not have speaking. After twelve stories under the second wording: 116 sentences, 9 put up in 4 stories; none false in substance, 6 right by the letter, 3 false alarms. The job took ten and a half minutes for four stories: two answers took over 12,000 tokens each. |
+| 2026-12-27 | **The eleventh story prompt is measured on stories drafted again (DEV-53).** Staging's first run with the eleventh wrote no story (no cluster had passed). A new job, `speaker_redraft`, drafts two judged stories a run again with the deployed prompt from the articles they were written from, and puts each draft to the judge; nothing is published and no story changes. Staging only. 585 tests; eighteen rule breaks seen to fail; rehearsed on a copy of staging's state with the real pages and no model: it took the two stories the judge had put most up for (five sentences and two) and asked the writer under the eleventh. After sixteen stories under the judge's second wording: 164 sentences, 9 put up in 4 stories; five planted sentences, five caught. |

@@ -9,6 +9,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import java.time.Duration
+import java.time.Instant
 import java.util.Locale
 
 /**
@@ -150,6 +151,24 @@ object SpeakerJudge {
         return Plant(index, sentences[index].dropLast(1) + ", $who said.", speaker)
     }
 
+    const val REDRAFT_KEY = "speaker_redraft_per_run"
+
+    /** How many stories a run may draft again. A draft takes minutes. */
+    val REDRAFTS_PER_RUN = 0..4
+
+    /** `pipeline.speaker_redraft_per_run`, read strictly. Where it is not set no story is drafted again. */
+    fun redraftsPerRun(config: EffectiveConfig): Int {
+        val e = config.at("pipeline", REDRAFT_KEY) ?: return 0
+        val n = (e as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
+        if (n == null || n !in REDRAFTS_PER_RUN) {
+            throw ConfigError("pipeline.$REDRAFT_KEY must be a whole number from ${REDRAFTS_PER_RUN.first} to ${REDRAFTS_PER_RUN.last}, not $e.")
+        }
+        return n
+    }
+
+    /** The name a row is kept under where it is of a story drafted again with [storyPrompt], and not of the story as published. */
+    fun redraftOf(storyPrompt: Prompt): String = "${PROMPT.name} redraft ${storyPrompt.name}"
+
     /** `pipeline.speaker_screen_per_run`, read strictly. Where it is not set the judge is asked nothing. */
     fun perRun(config: EffectiveConfig): Int {
         val e = config.at("pipeline", KEY) ?: return 0
@@ -269,69 +288,59 @@ class SpeakerScreenJob(
         if (due.isEmpty()) return JobResult(skipped = "No story waits for the judge of who said what.")
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
-        val words = (config.at("pipeline", "prompt_words_per_article") as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 } ?: 2000
+        val words = wordsPerArticle(config)
         val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "unread" to 0L, "apart" to 0L, "put_up" to 0L, "planted" to 0L, "caught" to 0L)
         for ((story, deck, summary) in due) {
             if (context.expired()) break
             val sentences = SpeakerJudge.sentences(deck, summary)
-            fun keep(model: String?, putUp: Int?, findings: String, note: String?) = store.execute(
-                "INSERT INTO story_screen (story_id, at, judge, model, sentences, put_up, findings, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                story, now, SpeakerJudge.PROMPT.name, model, sentences.size, putUp, findings, note,
-            )
-            fun apart(note: String) {
-                counts["apart"] = counts.getValue("apart") + 1
-                keep(null, null, "[]", note)
-            }
-            val then = writtenFrom(store, story)
-            val chosen = Fetcher.chooseAmong(store, then.keys.toList(), StoryJob.MAX_ARTICLES)
-            if (then.isEmpty() || chosen.size < then.size) {
-                // No fetch on record, or an article the judge cannot be shown as the writer was: one in another language.
-                apart(if (then.isEmpty()) "The articles it was written from are not on record." else "One of the articles it was written from is in another language.")
-                continue
-            }
-            val sources = StoryJob.fetched(store, fetch, chosen, now)
-            if (sentences.isEmpty() || sources.none { it.text != null }) {
-                counts["unread"] = counts.getValue("unread") + 1
-                keep(null, null, "[]", "None of its sources could be read.")
-                continue
-            }
-            val shorter = sources.mapNotNull { s ->
-                val before = then[s.articleId] ?: 0L
-                val words = s.text?.let(::wordCount) ?: 0
-                if (words * SHORTER.second < before * SHORTER.first) "${s.outlet} gave $words words, $before then" else null
-            }
-            if (shorter.isNotEmpty()) {
-                apart("A source reads shorter now than when the story was written: ${shorter.joinToString("; ")}.".take(300))
-                continue
-            }
-            // One sentence is made to be wrong, so that what the judge catches is measured with what it puts up.
-            val plant = SpeakerJudge.plant(sentences)
-            val asked = if (plant == null) sentences else sentences.toMutableList().also { it[plant.index] = plant.sentence }
-            when (val a = client.ask(SpeakerJudge.PROMPT, SpeakerJudge.input(sources, asked, words)) { SpeakerJudge.read(it, asked.size) }) {
-                is Answer.Ok -> {
-                    val putUp = a.value.count { !it.sound && it.n != plant?.index?.plus(1) }
-                    counts["answered"] = counts.getValue("answered") + 1
-                    counts["put_up"] = counts.getValue("put_up") + putUp
-                    if (plant != null) {
-                        counts["planted"] = counts.getValue("planted") + 1
-                        if (a.value.any { it.n == plant.index + 1 && !it.sound }) counts["caught"] = counts.getValue("caught") + 1
-                    }
-                    keep(a.model, putUp, SpeakerJudge.kept(a.value, asked, sources, plant), null)
-                    if (putUp > 0) context.log("speaker_screen: $story has $putUp of ${sentences.size} sentences the judge would not give to their speaker.")
+            fun keep(model: String?, putUp: Int?, findings: String, note: String?) = keep(store, story, SpeakerJudge.PROMPT.name, now, model, sentences.size, putUp, findings, note)
+            val sources = when (val read = if (sentences.isEmpty()) Read.Unread else readAgain(store, fetch, story, now)) {
+                is Read.Apart -> {
+                    counts["apart"] = counts.getValue("apart") + 1
+                    keep(null, null, "[]", read.note)
+                    continue
                 }
-                // Where no model answered at all the story waits for a later run, and this run asks no more: a
-                // service that is down would be asked six times a story. An answer that could not be read twice is
-                // the judge's own failure with this story, and is kept as that.
-                is Answer.Failed -> if (a.reason.startsWith(ModelClient.NO_ANSWER)) {
+                Read.Unread -> {
+                    counts["unread"] = counts.getValue("unread") + 1
+                    keep(null, null, "[]", UNREAD)
+                    continue
+                }
+                is Read.Sources -> read.list
+            }
+            when (val j = judge(client, sources, sentences, words)) {
+                is Judged.Ok -> {
+                    counts["answered"] = counts.getValue("answered") + 1
+                    counts["put_up"] = counts.getValue("put_up") + j.putUp
+                    if (j.planted) counts["planted"] = counts.getValue("planted") + 1
+                    if (j.caught) counts["caught"] = counts.getValue("caught") + 1
+                    keep(j.model, j.putUp, j.findings, null)
+                    if (j.putUp > 0) context.log("speaker_screen: $story has ${j.putUp} of ${sentences.size} sentences the judge would not give to their speaker.")
+                }
+                Judged.NoAnswer -> {
                     counts["unanswered"] = 1
                     break
-                } else {
-                    keep(null, null, "[]", "No usable answer: ${a.reason}".take(300))
                 }
+                is Judged.Unusable -> keep(null, null, "[]", "No usable answer: ${j.why}".take(300))
             }
         }
         counts["requests"] = client.requests
         return JobResult(counts)
+    }
+
+    /** What reading a story's sources again came to. */
+    internal sealed interface Read {
+        class Sources(val list: List<StorySource>) : Read
+
+        /** Why what the judge would say of it says nothing of the writer. */
+        class Apart(val note: String) : Read
+        data object Unread : Read
+    }
+
+    /** What putting sentences to the judge came to. */
+    internal sealed interface Judged {
+        class Ok(val model: String, val putUp: Int, val findings: String, val planted: Boolean, val caught: Boolean) : Judged
+        data object NoAnswer : Judged
+        class Unusable(val why: String) : Judged
     }
 
     companion object {
@@ -340,6 +349,53 @@ class SpeakerScreenJob(
 
         /** A source reads shorter now where it gives under four fifths of the words it gave the writer. */
         val SHORTER = 4 to 5
+
+        const val UNREAD = "None of its sources could be read."
+
+        internal fun wordsPerArticle(config: EffectiveConfig): Int =
+            (config.at("pipeline", "prompt_words_per_article") as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 } ?: 2000
+
+        internal fun keep(store: Store, story: String, judge: String, now: Instant, model: String?, sentences: Int, putUp: Int?, findings: String, note: String?) =
+            store.execute(
+                "INSERT INTO story_screen (story_id, at, judge, model, sentences, put_up, findings, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                story, now, judge, model, sentences, putUp, findings, note,
+            )
+
+        /** The articles [story] was written from, read again; or why it is set apart. */
+        internal fun readAgain(store: Store, fetch: Fetcher, story: String, now: Instant): Read {
+            val then = writtenFrom(store, story)
+            if (then.isEmpty()) return Read.Apart("The articles it was written from are not on record.")
+            val chosen = Fetcher.chooseAmong(store, then.keys.toList(), StoryJob.MAX_ARTICLES)
+            // An article the judge cannot be shown as the writer was: one in another language.
+            if (chosen.size < then.size) return Read.Apart("One of the articles it was written from is in another language.")
+            val sources = StoryJob.fetched(store, fetch, chosen, now)
+            if (sources.none { it.text != null }) return Read.Unread
+            val shorter = sources.mapNotNull { s ->
+                val before = then[s.articleId] ?: 0L
+                val words = s.text?.let(::wordCount) ?: 0
+                if (words * SHORTER.second < before * SHORTER.first) "${s.outlet} gave $words words, $before then" else null
+            }
+            if (shorter.isNotEmpty()) return Read.Apart("A source reads shorter now than when the story was written: ${shorter.joinToString("; ")}.".take(300))
+            return Read.Sources(sources)
+        }
+
+        /**
+         * Puts [sentences] to the judge with one of them made to be wrong, so that what the judge catches is measured
+         * with what it puts up. Where no model answered at all there is no answer to keep, and the run should ask no
+         * more: a service that is down would be asked six times a story. An answer that could not be read twice is
+         * the judge's own failure with these sentences.
+         */
+        internal fun judge(client: ModelClient, sources: List<StorySource>, sentences: List<String>, words: Int): Judged {
+            val plant = SpeakerJudge.plant(sentences)
+            val asked = if (plant == null) sentences else sentences.toMutableList().also { it[plant.index] = plant.sentence }
+            return when (val a = client.ask(SpeakerJudge.PROMPT, SpeakerJudge.input(sources, asked, words)) { SpeakerJudge.read(it, asked.size) }) {
+                is Answer.Ok -> Judged.Ok(
+                    a.model, a.value.count { !it.sound && it.n != plant?.index?.plus(1) }, SpeakerJudge.kept(a.value, asked, sources, plant),
+                    planted = plant != null, caught = plant != null && a.value.any { it.n == plant.index + 1 && !it.sound },
+                )
+                is Answer.Failed -> if (a.reason.startsWith(ModelClient.NO_ANSWER)) Judged.NoAnswer else Judged.Unusable(a.reason)
+            }
+        }
 
         /**
          * The articles a story's text was last written from, each with the words its page gave then (0 where it
@@ -363,5 +419,109 @@ class SpeakerScreenJob(
                 story, at,
             ) { it.getString(1) to it.getLong(2) }.toMap()
         }
+    }
+}
+
+/**
+ * Drafts a judged story again with the deployed story prompt, from the articles it was written from, and puts the
+ * draft to the judge (DEV-53). It measures what a story prompt changes in who said what on the same stories and the
+ * same sources: the judge's count for the story as published stands beside its count for the draft.
+ *
+ * The request is the writer's own ([StoryJob.asking]) and the answer is read by the story job's reader with its one
+ * retry, so the draft is one that passed every check. No storyline and no earlier story is offered: who said what
+ * does not turn on them. The draft is not kept and not published, and no story is changed: the row holds what the
+ * judge put up of it, under a name of its own ([SpeakerJudge.redraftOf]). Only a story the judge has read as
+ * published is drafted again, the ones it put most up for first, and never one written with the deployed prompt.
+ */
+class SpeakerRedraftJob(
+    private val http: Transport,
+    private val key: String?,
+    private val sleep: (Long) -> Unit,
+    private val fetcher: (EffectiveConfig) -> Fetcher,
+) : Job {
+
+    override fun run(context: JobContext): JobResult {
+        val store = context.store
+        val config = context.config
+        val now = context.now()
+        val perRun = SpeakerJudge.redraftsPerRun(config)
+        if (perRun == 0) return JobResult(skipped = "No story is drafted again here (pipeline.${SpeakerJudge.REDRAFT_KEY}).")
+        if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
+        val storyPrompt = StoryJob.prompt(config)
+        val label = SpeakerJudge.redraftOf(storyPrompt)
+        val due = store.query(
+            """
+            SELECT s.id FROM story s JOIN story_screen own ON own.story_id = s.id AND own.judge = ? AND own.put_up IS NOT NULL
+            WHERE ${StoryFold.standing("s")} AND s.published_at >= ? AND s.prompt <> ?
+              AND NOT EXISTS (SELECT 1 FROM story_screen x WHERE x.story_id = s.id AND x.judge = ?)
+            ORDER BY own.put_up DESC, s.published_at DESC, s.id LIMIT ?
+            """,
+            SpeakerJudge.PROMPT.name, now.minus(SpeakerJudge.WINDOW), storyPrompt.name, label, perRun,
+        ) { it.getString(1) }
+        if (due.isEmpty()) return JobResult(skipped = "No story waits to be drafted again.")
+        val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
+        val fetch = fetcher(config)
+        val extractor = EntityExtractor.bundled()
+        val words = SpeakerScreenJob.wordsPerArticle(config)
+        val counts = sortedMapOf(
+            "due" to due.size.toLong(), "drafted" to 0L, "refused" to 0L, "answered" to 0L, "unread" to 0L, "apart" to 0L,
+            "put_up" to 0L, "planted" to 0L, "caught" to 0L,
+        )
+        for (story in due) {
+            if (context.expired()) break
+            fun keep(model: String?, sentences: Int, putUp: Int?, findings: String, note: String?) =
+                SpeakerScreenJob.keep(store, story, label, now, model, sentences, putUp, findings, note)
+            val sources = when (val read = SpeakerScreenJob.readAgain(store, fetch, story, now)) {
+                is SpeakerScreenJob.Read.Apart -> {
+                    counts["apart"] = counts.getValue("apart") + 1
+                    keep(null, 0, null, "[]", read.note)
+                    continue
+                }
+                SpeakerScreenJob.Read.Unread -> {
+                    counts["unread"] = counts.getValue("unread") + 1
+                    keep(null, 0, null, "[]", SpeakerScreenJob.UNREAD)
+                    continue
+                }
+                is SpeakerScreenJob.Read.Sources -> read.list
+            }
+            val (input, reading) = StoryJob.asking(sources, emptyList(), emptyList(), config, extractor, null, storyPrompt)
+            val draft = when (val a = client.askCounted(storyPrompt, input) { o, attempt -> StoryJob.read(o, reading, dropOptional = attempt >= 2) }) {
+                is Answer.Ok -> a.value
+                is Answer.Failed -> {
+                    if (a.reason.startsWith(ModelClient.NO_ANSWER)) {
+                        counts["unanswered"] = 1
+                        break
+                    }
+                    // A draft the checks refuse twice would not have been published: there is nothing of it to judge.
+                    counts["refused"] = counts.getValue("refused") + 1
+                    keep(null, 0, null, "[]", "No draft passed the checks: ${a.reason}".take(300))
+                    continue
+                }
+            }
+            counts["drafted"] = counts.getValue("drafted") + 1
+            val sentences = SpeakerJudge.sentences(draft.deck, draft.summary)
+            when (val j = SpeakerScreenJob.judge(client, sources, sentences, words)) {
+                is SpeakerScreenJob.Judged.Ok -> {
+                    counts["answered"] = counts.getValue("answered") + 1
+                    counts["put_up"] = counts.getValue("put_up") + j.putUp
+                    if (j.planted) counts["planted"] = counts.getValue("planted") + 1
+                    if (j.caught) counts["caught"] = counts.getValue("caught") + 1
+                    keep(j.model, sentences.size, j.putUp, j.findings, null)
+                    context.log("speaker_redraft: $story drafted again with ${storyPrompt.name}: the judge puts up ${j.putUp} of its ${sentences.size} sentences.")
+                }
+                SpeakerScreenJob.Judged.NoAnswer -> {
+                    counts["unanswered"] = 1
+                    break
+                }
+                is SpeakerScreenJob.Judged.Unusable -> keep(null, sentences.size, null, "[]", "No usable answer: ${j.why}".take(300))
+            }
+        }
+        counts["requests"] = client.requests
+        return JobResult(counts)
+    }
+
+    companion object {
+        const val NAME = "speaker_redraft"
+        val TIMEOUT: Duration = Duration.ofMinutes(14)
     }
 }
