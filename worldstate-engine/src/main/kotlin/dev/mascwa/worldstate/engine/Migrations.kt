@@ -749,8 +749,36 @@ object Migrations {
         down = listOf("DROP TABLE golden_story_answer"),
     )
 
+    /**
+     * A candidate check that refuses nothing (U-43, DEV-52): what the judge of who said what found in a standing
+     * story. One row for each story and version of the judge's prompt: how many sentences were put to it, how many
+     * it would not give to their speaker (`put_up`; NULL where there was no usable answer, and `note` says why) and,
+     * for each of those, the sentence, whose the judge says it is and the source's words it read (`findings`, a
+     * JSON list). Nothing reads this table but the measurement.
+     */
+    private val V18 = Migration(
+        version = 18,
+        name = "story_screen",
+        up = listOf(
+            """
+            CREATE TABLE story_screen (
+              story_id  TEXT NOT NULL REFERENCES story(id),
+              judge     TEXT NOT NULL,
+              at        TEXT NOT NULL,
+              model     TEXT,
+              sentences INTEGER NOT NULL,
+              put_up    INTEGER,
+              findings  TEXT NOT NULL DEFAULT '[]',
+              note      TEXT,
+              PRIMARY KEY (story_id, judge)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE story_screen"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18)
 
     val LATEST: Int get() = ALL.last().version
 

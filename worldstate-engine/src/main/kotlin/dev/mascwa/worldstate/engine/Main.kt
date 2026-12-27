@@ -272,6 +272,11 @@ class Cli(
             val embed: ((List<String>) -> List<FloatArray>)? = embedder?.let { e -> { texts -> e.embed(texts) } }
             runner.run(StoryFoldJob.NAME, StoryFoldJob.TIMEOUT, StoryFoldJob(http, env["OPENROUTER_API_KEY"], sleep, embed))
         }
+        // U-43: a candidate that refuses nothing. Where pipeline.speaker_screen_per_run is set, a few standing stories
+        // a run are put to the judge of who said what, and what it says is kept. Elsewhere it says so and asks nothing.
+        runner.run(SpeakerScreenJob.NAME, SpeakerScreenJob.TIMEOUT, SpeakerScreenJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
+            Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
+        })
         // P2.6: the gate's golden set, re-run for each new prompt version or configured model (TST-03), staging only.
         runner.run(GoldenGateJob.NAME, GoldenGateJob.TIMEOUT, GoldenGateJob(http, env["OPENROUTER_API_KEY"], sleep, GoldenGateJob::load))
         // And the merge judge's set, under the same rule and in the same place.

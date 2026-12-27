@@ -2666,6 +2666,43 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Held by** `StoryCorrectionTest` (six tests) and `StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups`.
   Fifteen rule breaks were seen to fail.
 
+### DEV-52 · 2026-12-27 · §9.8, U-43 (a judge of who said what, measured as a candidate that refuses nothing)
+- **Changed.** A new job, `speaker_screen`, after the fold and before the golden sets. Where
+  `pipeline.speaker_screen_per_run` is set (staging: 4; production does not set it), it puts that many standing
+  stories of the last seven days a run to the fast model, the newest first and each once: for every sentence of
+  the deck and the summary, whose words are these in the story's sources, read again? The judge
+  (`prompt.speaker.v1`) answers none, theirs, the report's, another's or nowhere. What it says is kept in
+  `story_screen` (migration 18): how many sentences were put to it, how many it would not give to their
+  speaker, and for each of those the sentence, whose the judge says it is, the source's words it read and
+  whether those words stand in that source. The owner's word (U-43): "Measure a candidate".
+- **It refuses nothing.** No story is changed, held or refused by it, and nothing reads its table but the
+  measurement. A published story is a draft that passed every check, so what the judge puts up among them is
+  what such a check would have refused.
+- **Why a judge, and not a count of shared words.** On 27 Dec the count of words
+  (`tools/worldstate/attribution_screen.py`) found the Maharashtra sentence and missed the second fault: "Modi
+  said" before a sentence the source states in its own voice, right after his quotation ends. The name stands
+  beside the words, and standing beside is not saying. It also put up five sound sentences, where a source marks
+  a speaker's words only with "he said", takes a place for a speaker or sums up a list. Whose a sentence is has
+  to be read.
+- **Why a job of its own, and not a step of the writer's.** The story job's requests, time and tests stay as
+  they are. And the judge reads stories already published, so staging's stories of the last days are judged
+  within a day or two, where a step of the writer's would wait for new drafts, a few a day.
+- **What it costs.** One request a story where the model answers, two where its first answer cannot be read;
+  four stories a run on staging, whose ceiling is 400 requests a day. Up to three pages a story are fetched
+  again. Where no model answers at all the run asks no more, and that story waits for a later run; an answer
+  that cannot be read twice is kept as the judge's failure with that story, which is not asked again.
+- **Not tried on a real model before it shipped.** This session holds no key. The prompt's first real answers
+  are staging's; if they are poor a second version follows, and the first stays pinned as what was tried.
+  Rehearsed on a copy of staging's state of 11:24 UTC with the stories' real pages and a stand-in for the model:
+  the schema went from 17 to 18, each run took four stories at one request each (5,900 to 14,500 characters, 7
+  to 11 sentences, two or three sources), eight rows were kept in two runs and no story was touched.
+- **What the owner is brought after a few days.** Every sentence the judge put up, read by hand against its
+  passage: how many are faults and how many are sound; and beside it what the count of words puts up on the
+  same stories. Before a judge could ever refuse a draft it would need a golden set of its own, with blind
+  labelers and the owner's word (DEV-43's rule).
+- **Held by** `SpeakerJudgeTest` (eight tests) and `RunTest`, which names the jobs of a run. Fourteen rule
+  breaks were seen to fail.
+
 
 ## Log (append-only, newest last)
 
@@ -2879,3 +2916,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-27 | **The correction switch is in the engine (U-42, DEV-51); no profile names a correction yet.** `pipeline.story_corrections`: a story, a text field, the words to replace, the words that replace them, a note. The new words are checked as a draft's are, against the story's sources read again; what is replaced is kept; the status becomes CORRECTED and the story stays in the payload; an event of the owner's holds the dated note. 566 tests; fifteen rule breaks seen to fail. Rehearsed on two copies of production's state of 09:52 UTC with the real pages: the Maharashtra correction was made once and found made at the next run, and a version with a number the page does not hold was refused. Production's one correction is named in a later push, after staging's run and production's own with this engine are read. |
 | 2026-12-27 | **The first stories under the tenth prompt, read against their sources: a second sentence that gives a speaker what the report says in its own voice.** **Staging**'s first run with the correction engine (`602e7a1`, 10:56 to 11:24 UTC): built and tested in CI, every job OK, saved at its first try, no correction named and none made. With its pace back the gate passed two clusters and staging wrote its first two live stories under `prompt.story.v10`: a minister's speech on three trade deals, and New York's law on data centers (filed under TECH_AI, by what the law governs). Read sentence by sentence against their pages: sound. The screen put up two sentences of the first, both rightly the speaker's: the source reports one man's speech and says "he said". **Production**'s first run under the tenth prompt (10:47 to 11:24 UTC): every job OK; the gate passed 1 of 33; two stories written, in five requests (the owner's writer model 404; one answer empty at 24,000 tokens and made again with more room; one draft refused; two passed, of 17,476 and 20,342 tokens). (1) "Tamil Nadu declared 24 districts drought-hit, earmarked 1,000 crore rupees relief" (`st-3d92f3a22a4883ba`): every sentence stands; one is loose ("urged inclusion" where the source has an official "expressed confidence" of it). (2) "Bengal sweep, women's quota law and trade deals mark Modi's 2026" (`st-4c1ac345dbd55e86`), from a review of the year: one sentence is wrong in the way of the Maharashtra one, though less far: "Modi said the deals with the European Union, the United States and Canada connect Indian businesses to markets worth more than USD 60 trillion." The source ends the prime minister's quotation, on a market of Rs 1,500 lakh crore across 30 countries, with "Modi said at the BJP national executive meeting", and then says in its own voice that the agreements "will connect Indian businesses to markets with a combined economic value of more than USD 60 trillion". **The screen did not put it up:** the name stands beside the words, and standing beside is not saying. So the screen misses a report's own sentence that follows a speaker's quotation, and puts up a speaker's sentences that the source marks only with "he said". A check for who said what has to read whose sentence it is, which a count of shared words cannot; the candidate of U-43 is built with that known. **So far**, of 14 stories read sentence by sentence (production and staging, under the fourth, eighth and tenth prompts) three have a sentence that gives a named speaker what the source does not have them say: one plainly false (Maharashtra), two of this nearer kind (this one, and a deputy minister given the newspaper's description on 26 Dec). **Form:** two summaries open with the source's dateline ("London, Dec 26:", "NEW DELHI:"). **Whether this second sentence is corrected is the owner's**, as each correction is (U-42): asked 27 Dec. The first correction is named after production's run with the correction engine, which starts at about 12:19 UTC. |
 | 2026-12-27 | **Production names its one correction (U-42).** Before it: staging's run with the correction engine (10:56 to 11:24 UTC) and production's own (12:19 to 12:32 UTC, on `6ba31be`) were read: each built and tested the engine, every job OK, the state saved at the first try, no correction named and none made; production's 181 standing stories and its payload of 15 were as before. `production.json` now holds the entry for `st-1ccd48f370d89522`: in its summary, "Union Agriculture Minister Shivraj Singh Chouhan told the Lok Sabha that Maratha reservation activist Manoj Jarange-Patil began an indefinite hunger strike in Beed on December 19." becomes "Union Agriculture Minister Shivraj Singh Chouhan told the Lok Sabha on December 22 that Maharashtra's request for Rs 30,221 crore in additional drought assistance was awaiting a decision by the Centre. Maratha reservation activist Manoj Jarange-Patil began an indefinite hunger strike in Beed on December 19." The words are those rehearsed at 10:47 UTC on a copy of production's state with the story's real pages. Production's next run, at about 13:28 UTC, makes it. The second sentence found today (`st-4c1ac345dbd55e86`) is not named: the owner has not answered on it. |
+| 2026-12-27 | **The candidate check is on staging (U-43, DEV-52): a judge of who said what that refuses nothing.** A new job, `speaker_screen`, puts four standing stories a run to the fast model on staging and keeps what it says in `story_screen` (migration 18); production does not set it, and no story is changed, held or refused. 574 tests; fourteen rule breaks seen to fail; rehearsed on a copy of staging's state with the real pages and a stand-in for the model. The prompt's first real answers are staging's. |
