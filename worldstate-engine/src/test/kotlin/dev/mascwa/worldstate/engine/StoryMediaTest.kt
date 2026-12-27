@@ -219,7 +219,7 @@ class StoryMediaTest : StoryFixtures() {
             assertTrue(String(net.calls.first { it.url == ModelClient.CHAT_URL }.body!!).contains("media_evidence"))
             assertEquals(listOf("prompt.story.$version"), store.query("SELECT prompt FROM model_call") { it.getString(1) })
         }
-        // Staging writes with the tenth since 2026-12-27 (U-38), and production with the eighth (U-39): both ask.
-        assertEquals(listOf("prompt.story.v10", "prompt.story.v8"), listOf(config, ConfigLoader.load("production")).map { StoryJob.prompt(it).name })
+        // Staging writes with the tenth since 2026-12-27 (U-38), and production too since the owner's word that day (U-41): both ask.
+        assertEquals(listOf("prompt.story.v10", "prompt.story.v10"), listOf(config, ConfigLoader.load("production")).map { StoryJob.prompt(it).name })
     }
 }
