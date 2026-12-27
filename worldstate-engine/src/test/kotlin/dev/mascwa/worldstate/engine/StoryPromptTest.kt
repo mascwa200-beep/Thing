@@ -244,8 +244,8 @@ class StoryPromptTest {
         // Chapter 10's own tables, on 2026-12-26 (DEV-43); the eighth, which asks U-33's question, that day (DEV-44);
         // and tried the ninth, which asks it of the matter and not of the event alone (DEV-45), for three runs. The
         // ninth was no better on the stories both answered, and twice called a story a turning point, so staging
-        // writes with the eighth again. Production stays on the fourth until the owner's word.
-        assertEquals(listOf("prompt.story.v8", "prompt.story.v4"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
+        // writes with the eighth again. Production writes with the eighth since the owner's word of 2026-12-27 (U-39).
+        assertEquals(listOf("prompt.story.v8", "prompt.story.v8"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
         // U-30 (the owner: "Wait for English"): no profile's writer is given a report in another language.
         assertEquals(listOf(false, false), listOf("staging", "production").map { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         fun profile(pipeline: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{$pipeline}}""")

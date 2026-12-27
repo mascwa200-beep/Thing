@@ -435,7 +435,8 @@ class GateTest {
         // with it since the owner's word of 2026-12-25 (U-32).
         // Staging tries the sixth story prompt, which carries the owner's four rulings, since 2026-12-25 (U-37).
         assertEquals(listOf("prompt.gate.v4", "prompt.story.v8"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
-        assertEquals(listOf("prompt.gate.v4", "prompt.story.v4"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
+        // Production writes with the eighth too, since the owner's word of 2026-12-27 (U-39).
+        assertEquals(listOf("prompt.gate.v4", "prompt.story.v8"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
         assertEquals(listOf(GateDefinition.U12, GateDefinition.U12), listOf(staging.gateDefinition(), production.gateDefinition()))
         // What the tests of the gate's mechanics rely on: gate v4 names a kind and marks a "not yet", as v3 does.
         assertEquals(listOf(true, true), listOf(GateDefinition.U12.namesKinds, GateDefinition.U12.marksNotYet))

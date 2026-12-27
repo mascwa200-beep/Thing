@@ -106,7 +106,7 @@ class StoryUnderwayTest : StoryFixtures() {
     }
 
     // Under the seventh prompt and those before it nothing is asked, and a draft that says nothing of it is written
-    // as before. The eighth asks, which is what staging writes with; production's fourth does not.
+    // as before. The eighth asks: staging writes with it, and production too since 2026-12-27 (U-39).
     @Test
     fun underAnEarlierStoryPromptNothingIsAsked() {
         for (version in listOf("v4", "v7")) migratedStore().use { store ->
@@ -125,7 +125,7 @@ class StoryUnderwayTest : StoryFixtures() {
             run(store, net)
             assertTrue(requests(net).single().contains("classification.underway"))
         }
-        assertEquals(listOf(true, false), listOf("staging", "production").map { StoryJob.asksUnderway(StoryJob.prompt(ConfigLoader.load(it))) })
+        assertEquals(listOf(true, true), listOf("staging", "production").map { StoryJob.asksUnderway(StoryJob.prompt(ConfigLoader.load(it))) })
         // The eighth asked first, and every later one asks.
         assertEquals(listOf(false, true, true), listOf("v7", "v8", "v9").map { StoryJob.asksUnderway(StoryJob.prompt(writingWith(it))) })
     }
