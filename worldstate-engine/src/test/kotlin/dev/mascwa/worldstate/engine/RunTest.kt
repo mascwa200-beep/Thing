@@ -344,6 +344,23 @@ class RunTest {
         assertNull(github.releases[payloads])
     }
 
+    // A state file whose upload broke off in an earlier run stands in the way of every later upload of that name
+    // until it is deleted, and the release itself does not list it (staging, 2026-12-27; DEV-48). The run clears it
+    // and saves.
+    @Test
+    fun aStateFileLeftHalfUploadedDoesNotStopTheNextRunFromSaving() {
+        val next = StateCarrier.STATE + ".next"
+        github.put(data, next, ByteArray(100), state = "starter")
+        gdelt = gdelt("20261212094500", mapOf("20261212094500" to firstFile))
+        val (code, _) = run()
+        assertEquals(err, 0, code)
+        assertEquals(
+            listOf("list $data", "delete $data/$next", "upload $data/$next", "rename $data/$next -> ${StateCarrier.STATE}"),
+            github.log.filter { it == "list $data" || it.endsWith("/$next") || it.startsWith("rename $data/$next") },
+        )
+        assertTrue(github.names(data).toString(), StateCarrier.STATE in github.names(data) && next !in github.names(data))
+    }
+
     @Test
     fun aRunNeedsTheWorkflowsTokenAndRepository() {
         val (code, _) = run(env - "GITHUB_TOKEN")

@@ -162,7 +162,7 @@ class Cli(
         val commit = env["GITHUB_SHA"]?.takeIf { it.isNotBlank() }
         val saved = try {
             carrier.upload(
-                db, ReleasePublisher(http, github.token, github.repository),
+                db, ReleasePublisher(http, github.token, github.repository, pause = sleep),
                 LocalDate.ofInstant(Instant.now(clock), ZoneOffset.UTC),
                 "World State data — ${config.environment}", stateNotes(config, commit), commit,
             )
@@ -351,7 +351,7 @@ class Cli(
         }
         val title = "World State — ${config.environment}"
         return try {
-            val report = ReleasePublisher(http, github.token, github.repository).publish(config.releaseTag, title, notes, commit, files)
+            val report = ReleasePublisher(http, github.token, github.repository, pause = sleep).publish(config.releaseTag, title, notes, commit, files)
             out.println(
                 "${if (report.created) "Created" else "Updated"} release ${config.releaseTag}: " +
                     report.published.joinToString(", ") + ".",

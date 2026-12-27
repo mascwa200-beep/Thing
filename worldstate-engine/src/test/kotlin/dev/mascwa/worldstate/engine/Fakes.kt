@@ -206,6 +206,11 @@ class FakeGitHub(val repository: String = "owner/repo") {
                 log += "download $tag/$name"
                 releases[tag]?.assets?.firstOrNull { it.name == name }?.let { HttpAnswer(200, body = it.bytes) } ?: json(404, "Not Found")
             }
+            call.method == "GET" && url.startsWith("$api/releases/") && "/assets?" in url -> {
+                val release = releases.values.single { it.id == url.removePrefix("$api/releases/").substringBefore("/").toLong() }
+                log += "list ${release.tag}"
+                json(200, "[" + release.assets.joinToString(",") { """{"id":${it.id},"name":"${it.name}","state":"${it.state}"}""" } + "]")
+            }
             call.method == "GET" && url.startsWith("$api/releases/tags/") ->
                 releases[url.removePrefix("$api/releases/tags/")]?.let { json(200, releaseJson(it)) } ?: json(404, """{"message":"Not Found"}""")
             call.method == "POST" && url == "$api/releases" -> {
@@ -249,8 +254,10 @@ class FakeGitHub(val repository: String = "owner/repo") {
         }
     }
 
+    // As GitHub does (seen on 2026-12-27): a file whose upload broke off is in the release's list of assets, above,
+    // and not in the release itself.
     private fun releaseJson(r: Release): String = """{"id":${r.id},"tag_name":"${r.tag}","assets":[""" +
-        r.assets.joinToString(",") {
+        r.assets.filter { it.state == "uploaded" }.joinToString(",") {
             """{"id":${it.id},"name":"${it.name}","state":"${it.state}","browser_download_url":"https://github.com/$repository/releases/download/${r.tag}/${it.name}"}"""
         } + "]}"
 }

@@ -306,7 +306,7 @@ go to `:desktop` too. Sensors, GPS, notifications and telephony do not.
 - A job that names a missing environment makes GitHub create it, unprotected, with no wait timer
   (`world-state-hourly`, 2026-12-13).
 - A python edit script writes at the END, so one failed assertion means nothing was written.
-- A rule-break run that is killed leaves its file broken (a worker restart did it on 2026-12-17). After any
+- A rule-break run that is killed leaves its file broken (a restart did, 12-17). After any
   restart, check the files against the hashes taken before the run. `scratchpad/neg2.py` keeps the original
   beside the file it breaks and restores it when it starts.
 - A regex rewrite across code it cannot parse silently mangles it.
@@ -340,7 +340,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 - **Rules held by tests:**
   - The tag guard is `world-state(-[a-z0-9]+)*`, so the engine can never touch an app's release.
   - `encodeDefaults = true` is load-bearing.
-  - Publishing goes manifest-last: `.next`, delete, rename, with one retry on 422.
+  - Publishing goes manifest-last: `.next`, delete, rename; one retry on a 422, and on an upload in the way (a hidden `starter`; DEV-48).
   - Unknown flags are refused.
   - The budget rule is `spent + estimate <= stop`; STOPPED only when spent > 0.
   - Probes never throw.
@@ -444,7 +444,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
     - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): v3 0.80/0.55 on the owner's 200 and
-      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording saw those rows) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64, losing two plants in one place; v6 0.86/0.43 and 0.83/0.68. ⚠️ Three or four rows in a hundred change between askings. A golden
+      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording saw those rows) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64, losing two plants in one place; v6 0.86/0.43 and 0.83/0.68. ⚠️ 3–4 rows in 100 change between askings. A golden
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
@@ -452,7 +452,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       staging tries `prime-intellect/intellect-4:free` as writer (1 in 5). Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400. ⚠️ Past its ceiling a run does no
       model work and reads DEGRADED until 00:00 UTC.
-    - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 (the writer's share) and the chain's
+    - **Production** starts every 75 to 105 minutes: a run takes 17 to 48 and the chain's
       55-minute timer starts when it ends.
     - **Merging (DEV-15):** both profiles judge by `prompt.merge.v4` (DEV-31; production since 12-24, U-29): each
       headline's outlets are shown and count toward "different" only; six pairs a request, held acts' pairs first.
@@ -524,7 +524,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/27** — World State U-25 to U-40, DEV-33 to DEV-47: the audit of Phases 0 to 2, other languages,
+- **2026-12-24/27** — World State U-25 to U-40, DEV-33 to DEV-48: the audit of Phases 0 to 2, other languages,
   the story set's labels and scores, the room a draft gets. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in

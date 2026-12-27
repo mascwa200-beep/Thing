@@ -24,6 +24,12 @@ class PublishTest {
     /** A release API with [existing] assets on it, or no release at all when [exists] is false. */
     private class FakeReleases(val exists: Boolean, existing: Map<String, Long> = emptyMap()) {
         val assets = existing.toMutableMap()
+
+        /** Files whose upload broke off: GitHub keeps them, refuses their names, and shows them only in the release's list of assets. */
+        val starters = mutableMapOf<String, Long>()
+
+        /** How many of the next uploads break off: each leaves such a file behind and gives no answer. */
+        var breakOff = 0
         var nextId = 900L
         val log = mutableListOf<String>()
         val net = FakeTransport { call ->
@@ -36,17 +42,32 @@ class PublishTest {
                     json(201, release())
                 }
                 call.method == "PATCH" && path.matches(Regex(".*/releases/\\d+")) -> json(200, release())
+                call.method == "GET" && "/releases/42/assets?" in path -> {
+                    log += "list"
+                    json(200, "[" + (assets.entries.map { """{"id":${it.value},"name":"${it.key}","state":"uploaded"}""" } +
+                        starters.entries.map { """{"id":${it.value},"name":"${it.key}","state":"starter"}""" }).joinToString(",") + "]")
+                }
                 call.method == "POST" && "/assets?name=" in path -> {
                     val name = path.substringAfter("name=")
-                    val id = nextId++
-                    assets[name] = id
-                    log += "upload $name"
-                    json(201, """{"id":$id,"name":"$name"}""")
+                    if (name in assets || name in starters) {
+                        log += "refused $name"
+                        json(422, """{"message":"Validation Failed","errors":[{"code":"already_exists"}]}""")
+                    } else if (breakOff > 0) {
+                        breakOff--
+                        starters[name] = nextId++
+                        log += "broke off $name"
+                        throw java.io.IOException("request timed out")
+                    } else {
+                        val id = nextId++
+                        assets[name] = id
+                        log += "upload $name"
+                        json(201, """{"id":$id,"name":"$name"}""")
+                    }
                 }
                 call.method == "DELETE" -> {
                     val id = path.substringAfterLast("/").toLong()
-                    val name = assets.entries.single { it.value == id }.key
-                    assets.remove(name)
+                    val name = (assets.entries + starters.entries).single { it.value == id }.key
+                    if (!assets.remove(name, id)) starters.remove(name)
                     log += "delete $name"
                     HttpAnswer(204)
                 }
@@ -123,6 +144,80 @@ class PublishTest {
         }
         assertEquals(2, patches)
         assertEquals(1, pauses)
+    }
+
+    // An upload that breaks off leaves a file GitHub keeps in the state "starter". The release's own list does not
+    // show it, and its name is refused until it is deleted. On 2026-12-27 one upload of staging's state file timed
+    // out, and every later run would have failed to save. The publisher finds the file in the release's list of
+    // assets, deletes it and uploads once more (DEV-48).
+    @Test
+    fun aFileLeftHalfUploadedByAnEarlierRunIsClearedAndTheUploadMadeOnceMore() {
+        val api = FakeReleases(exists = true, existing = mapOf(FLAGS_NAME to 1L))
+        api.starters["$FLAGS_NAME.next"] = 2L
+        var pauses = 0
+        ReleasePublisher(api.net, "t0ken", repo, pause = { pauses++ }).publish("world-state-staging", "t", "n", null, listOf(FLAGS_NAME to "{}".toByteArray()))
+        assertEquals(
+            listOf("refused $FLAGS_NAME.next", "list", "delete $FLAGS_NAME.next", "upload $FLAGS_NAME.next", "delete $FLAGS_NAME", "rename $FLAGS_NAME.next -> $FLAGS_NAME"),
+            api.log,
+        )
+        assertEquals(listOf(setOf(FLAGS_NAME), emptySet<String>()), listOf(api.assets.keys.toSet(), api.starters.keys.toSet()))
+        assertEquals(1, pauses)
+    }
+
+    // The same when it is this run's own upload that gets no answer: whether the file arrived is not known, so
+    // what stands under its name is deleted, and the upload is made once more.
+    @Test
+    fun anUploadThatGetsNoAnswerIsMadeOnceMore() {
+        val api = FakeReleases(exists = true, existing = mapOf(FLAGS_NAME to 1L))
+        api.breakOff = 1
+        var pauses = 0
+        ReleasePublisher(api.net, "t0ken", repo, pause = { pauses++ }).publish("world-state-staging", "t", "n", null, listOf(FLAGS_NAME to "{}".toByteArray()))
+        assertEquals(
+            listOf("broke off $FLAGS_NAME.next", "list", "delete $FLAGS_NAME.next", "upload $FLAGS_NAME.next", "delete $FLAGS_NAME", "rename $FLAGS_NAME.next -> $FLAGS_NAME"),
+            api.log,
+        )
+        assertEquals(listOf(setOf(FLAGS_NAME), emptySet<String>()), listOf(api.assets.keys.toSet(), api.starters.keys.toSet()))
+        assertEquals(1, pauses)
+    }
+
+    // A second silence is reported, and the file that was there stands: it is deleted only once its replacement is up.
+    @Test
+    fun anUploadThatFailsTwiceIsReportedAndTheOldFileStands() {
+        val api = FakeReleases(exists = true, existing = mapOf(FLAGS_NAME to 1L))
+        api.breakOff = 2
+        var pauses = 0
+        try {
+            ReleasePublisher(api.net, "t0ken", repo, pause = { pauses++ }).publish("world-state-staging", "t", "n", null, listOf(FLAGS_NAME to "{}".toByteArray()))
+            fail("a second silence should be reported")
+        } catch (e: PublishError) {
+            assertTrue(e.message!!, e.message!!.contains("did not answer") && e.message!!.endsWith("(tried twice)"))
+        }
+        assertEquals(listOf("broke off $FLAGS_NAME.next", "list", "delete $FLAGS_NAME.next", "broke off $FLAGS_NAME.next"), api.log)
+        assertEquals(mapOf(FLAGS_NAME to 1L), api.assets.toMap())
+        assertEquals(1, pauses)
+    }
+
+    // Only a name in the way or a silence is worth a second try: any other answer is reported at once.
+    @Test
+    fun anUploadRefusedForAnotherReasonIsNotTriedAgain() {
+        var uploads = 0
+        var pauses = 0
+        val net = FakeTransport { call ->
+            val path = call.url.substringAfter(".com")
+            when {
+                call.method == "GET" -> json(200, """{"id":42,"assets":[]}""")
+                call.method == "PATCH" -> json(200, "{}")
+                call.method == "POST" -> { uploads++; json(500, """{"message":"Server Error"}""") }
+                else -> throw AssertionError("unexpected ${call.method} $path")
+            }
+        }
+        try {
+            ReleasePublisher(net, "t0ken", repo, pause = { pauses++ }).publish("world-state-staging", "t", "n", null, files.take(1))
+            fail("expected the 500 to be reported")
+        } catch (e: PublishError) {
+            assertTrue(e.message!!, e.message!!.contains("answered 500"))
+        }
+        assertEquals(listOf(1, 0), listOf(uploads, pauses))
     }
 
     @Test

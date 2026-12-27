@@ -3,6 +3,7 @@ package dev.mascwa.worldstate.engine
 import dev.mascwa.worldstate.payload.MANIFEST_NAME
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -13,6 +14,9 @@ import java.net.URLEncoder
 
 /** A publish that could not finish, with what GitHub said. */
 class PublishError(message: String) : Exception(message)
+
+/** An upload GitHub refused as already there, or did not answer: something may stand in its way, and one more try is worth making. */
+private class UploadInTheWay(message: String) : Exception(message)
 
 class PublishReport(val releaseId: Long, val created: Boolean, val published: List<String>)
 
@@ -58,7 +62,7 @@ class ReleasePublisher(
             val staging = "$name.next"
             // A run that died between its upload and its rename leaves the temporary file behind.
             assets.remove(staging)?.let { delete(it, staging) }
-            val fresh = upload(releaseId, staging, bytes, contentType(name))
+            val fresh = uploadClearingTheWay(releaseId, staging, bytes, contentType(name))
             assets.remove(name)?.let { delete(it, name) }
             rename(fresh, name)
         }
@@ -129,17 +133,62 @@ class ReleasePublisher(
         )
     }
 
+    /**
+     * Uploads [name]. Where GitHub refuses it as already there (422) or gives no answer, the upload is made once
+     * more, after whatever the release holds under that name has been deleted.
+     *
+     * An upload that breaks off leaves a file in the state "starter". The release's own list of assets does not
+     * show it, so the look at the start of a publish cannot clear it; the release's assets endpoint does show it;
+     * and until it is deleted GitHub refuses every upload of that name. On 2026-12-27 one upload of staging's
+     * state file timed out after an hour's work, and every run after it would have failed to save (DEV-48).
+     *
+     * A second refusal or a second silence is reported. An answer of any other kind is not tried again.
+     */
+    private fun uploadClearingTheWay(releaseId: Long, name: String, bytes: ByteArray, type: String): Long =
+        try {
+            upload(releaseId, name, bytes, type)
+        } catch (first: UploadInTheWay) {
+            System.err.println("note: ${first.message} What the release holds as $name is deleted and the upload made once more.")
+            pause(UPLOAD_RETRY_MS)
+            listed(releaseId)[name]?.let { delete(it, name) }
+            try {
+                upload(releaseId, name, bytes, type)
+            } catch (second: UploadInTheWay) {
+                throw PublishError("${second.message} (tried twice)")
+            }
+        }
+
     private fun upload(releaseId: Long, name: String, bytes: ByteArray, type: String): Long {
         val url = "$uploads/repos/$repository/releases/$releaseId/assets?name=${encode(name)}"
         val answer = try {
             http.send(HttpCall("POST", url, headers() + ("Content-Type" to type), bytes))
         } catch (e: Exception) {
-            throw PublishError("Uploading $name did not answer: ${e.message}")
+            throw UploadInTheWay("Uploading $name did not answer: ${e.message}")
         }
+        if (answer.status == 422) throw UploadInTheWay("Uploading $name answered 422: " + excerpt(answer.text(), token))
         if (answer.status != 201) {
             throw PublishError("Uploading $name answered ${answer.status}: " + excerpt(answer.text(), token))
         }
         return parse(answer).long("id")
+    }
+
+    /**
+     * Every asset of the release by name, the ones whose upload broke off included: GitHub lists those here and
+     * not in the release itself. It reads at most [PAGES] pages of [PAGE]; World State's releases hold under thirty files.
+     */
+    private fun listed(releaseId: Long): Map<String, Long> {
+        val all = LinkedHashMap<String, Long>()
+        for (page in 1..PAGES) {
+            val answer = call("GET", "$api/repos/$repository/releases/$releaseId/assets?per_page=$PAGE&page=$page", expect = setOf(200))
+            val assets = try {
+                Json.parseToJsonElement(answer.text()) as JsonArray
+            } catch (e: Exception) {
+                throw PublishError("GitHub answered ${answer.status} with something that is not a list of assets.")
+            }
+            all += named(assets)
+            if (assets.size < PAGE) break
+        }
+        return all
     }
 
     private fun delete(assetId: Long, name: String) {
@@ -160,8 +209,10 @@ class ReleasePublisher(
         }
     }
 
-    private fun assets(release: JsonObject): Map<String, Long> =
-        (release["assets"] as? JsonArray).orEmpty()
+    private fun assets(release: JsonObject): Map<String, Long> = named((release["assets"] as? JsonArray).orEmpty())
+
+    private fun named(assets: List<JsonElement>): Map<String, Long> =
+        assets
             .mapNotNull { it as? JsonObject }
             .mapNotNull { a ->
                 val name = (a["name"] as? JsonPrimitive)?.contentOrNull
@@ -192,5 +243,10 @@ class ReleasePublisher(
             else -> "application/octet-stream"
         }
         const val RENAME_RETRY_MS = 3_000L
+
+        /** The wait before an upload that was refused as already there, or got no answer, is made once more. */
+        const val UPLOAD_RETRY_MS = 5_000L
+        private const val PAGE = 100
+        private const val PAGES = 10
     }
 }
