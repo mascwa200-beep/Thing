@@ -344,9 +344,8 @@ class RunTest {
         assertNull(github.releases[payloads])
     }
 
-    // A state file whose upload broke off in an earlier run stands in the way of every later upload of that name
-    // until it is deleted, and the release itself does not list it (staging, 2026-12-27; DEV-48). The run clears it
-    // and saves.
+    // A state file whose upload broke off in an earlier run may stand in the way of a later upload of that name, and
+    // the release itself does not list it (staging, 2026-12-27; DEV-48). Where it does, the run clears it and saves.
     @Test
     fun aStateFileLeftHalfUploadedDoesNotStopTheNextRunFromSaving() {
         val next = StateCarrier.STATE + ".next"

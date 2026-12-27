@@ -13,6 +13,7 @@ import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import java.nio.file.Files
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 
@@ -147,9 +148,9 @@ class PublishTest {
     }
 
     // An upload that breaks off leaves a file GitHub keeps in the state "starter". The release's own list does not
-    // show it, and its name is refused until it is deleted. On 2026-12-27 one upload of staging's state file timed
-    // out, and every later run would have failed to save. The publisher finds the file in the release's list of
-    // assets, deletes it and uploads once more (DEV-48).
+    // show it. GitHub refuses the name of a file that is uploaded; whether it refuses such a file's was not seen (on
+    // 2026-12-27 the run after one saved at its first try). Where it does, the publisher finds the file in the
+    // release's list of assets, deletes it and uploads again (DEV-48).
     @Test
     fun aFileLeftHalfUploadedByAnEarlierRunIsClearedAndTheUploadMadeOnceMore() {
         val api = FakeReleases(exists = true, existing = mapOf(FLAGS_NAME to 1L))
@@ -165,7 +166,8 @@ class PublishTest {
     }
 
     // The same when it is this run's own upload that gets no answer: whether the file arrived is not known, so
-    // what stands under its name is deleted, and the upload is made once more.
+    // what stands under its name is deleted, and the upload is made again. The later try goes out apart: on a
+    // connection of its own, with longer for the answer to begin (DEV-49).
     @Test
     fun anUploadThatGetsNoAnswerIsMadeOnceMore() {
         val api = FakeReleases(exists = true, existing = mapOf(FLAGS_NAME to 1L))
@@ -178,24 +180,52 @@ class PublishTest {
         )
         assertEquals(listOf(setOf(FLAGS_NAME), emptySet<String>()), listOf(api.assets.keys.toSet(), api.starters.keys.toSet()))
         assertEquals(1, pauses)
+        assertEquals(listOf(null, Duration.ofSeconds(180)), uploadsOf(api))
     }
 
-    // A second silence is reported, and the file that was there stands: it is deleted only once its replacement is up.
+    // On 2026-12-27 production's second try, five seconds after the first and through the same client, got no
+    // answer either, and the run's work was lost. There is a third try, half a minute later (DEV-49).
     @Test
-    fun anUploadThatFailsTwiceIsReportedAndTheOldFileStands() {
+    fun anUploadThatGetsNoAnswerTwiceIsMadeAThirdTime() {
         val api = FakeReleases(exists = true, existing = mapOf(FLAGS_NAME to 1L))
         api.breakOff = 2
-        var pauses = 0
-        try {
-            ReleasePublisher(api.net, "t0ken", repo, pause = { pauses++ }).publish("world-state-staging", "t", "n", null, listOf(FLAGS_NAME to "{}".toByteArray()))
-            fail("a second silence should be reported")
-        } catch (e: PublishError) {
-            assertTrue(e.message!!, e.message!!.contains("did not answer") && e.message!!.endsWith("(tried twice)"))
-        }
-        assertEquals(listOf("broke off $FLAGS_NAME.next", "list", "delete $FLAGS_NAME.next", "broke off $FLAGS_NAME.next"), api.log)
-        assertEquals(mapOf(FLAGS_NAME to 1L), api.assets.toMap())
-        assertEquals(1, pauses)
+        val pauses = mutableListOf<Long>()
+        ReleasePublisher(api.net, "t0ken", repo, pause = { pauses += it }).publish("world-state-staging", "t", "n", null, listOf(FLAGS_NAME to "{}".toByteArray()))
+        assertEquals(
+            listOf(
+                "broke off $FLAGS_NAME.next", "list", "delete $FLAGS_NAME.next", "broke off $FLAGS_NAME.next", "list", "delete $FLAGS_NAME.next",
+                "upload $FLAGS_NAME.next", "delete $FLAGS_NAME", "rename $FLAGS_NAME.next -> $FLAGS_NAME",
+            ),
+            api.log,
+        )
+        assertEquals(listOf(setOf(FLAGS_NAME), emptySet<String>()), listOf(api.assets.keys.toSet(), api.starters.keys.toSet()))
+        assertEquals(listOf(5_000L, 30_000L), pauses)
+        assertEquals(listOf(null, Duration.ofSeconds(180), Duration.ofSeconds(180)), uploadsOf(api))
     }
+
+    // A third silence is reported, and the file that was there stands: it is deleted only once its replacement is up.
+    @Test
+    fun anUploadThatFailsThreeTimesIsReportedAndTheOldFileStands() {
+        val api = FakeReleases(exists = true, existing = mapOf(FLAGS_NAME to 1L))
+        api.breakOff = 3
+        val pauses = mutableListOf<Long>()
+        try {
+            ReleasePublisher(api.net, "t0ken", repo, pause = { pauses += it }).publish("world-state-staging", "t", "n", null, listOf(FLAGS_NAME to "{}".toByteArray()))
+            fail("a third silence should be reported")
+        } catch (e: PublishError) {
+            assertTrue(e.message!!, e.message!!.contains("did not answer") && e.message!!.endsWith("(tried three times)"))
+        }
+        assertEquals(
+            listOf("broke off $FLAGS_NAME.next", "list", "delete $FLAGS_NAME.next", "broke off $FLAGS_NAME.next", "list", "delete $FLAGS_NAME.next", "broke off $FLAGS_NAME.next"),
+            api.log,
+        )
+        assertEquals(mapOf(FLAGS_NAME to 1L), api.assets.toMap())
+        assertEquals(listOf(5_000L, 30_000L), pauses)
+    }
+
+    /** How each upload went out: null through the client's kept connection, else apart, with how long it waits. */
+    private fun uploadsOf(api: FakeReleases): List<Duration?> =
+        api.net.calls.filter { it.method == "POST" && "/assets?name=" in it.url }.map { it.apart }
 
     // Only a name in the way or a silence is worth a second try: any other answer is reported at once.
     @Test

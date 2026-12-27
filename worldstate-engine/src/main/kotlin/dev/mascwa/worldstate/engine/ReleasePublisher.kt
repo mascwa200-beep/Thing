@@ -11,6 +11,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.net.URLEncoder
+import java.time.Duration
 
 /** A publish that could not finish, with what GitHub said. */
 class PublishError(message: String) : Exception(message)
@@ -134,34 +135,43 @@ class ReleasePublisher(
     }
 
     /**
-     * Uploads [name]. Where GitHub refuses it as already there (422) or gives no answer, the upload is made once
-     * more, after whatever the release holds under that name has been deleted.
+     * Uploads [name]. Where GitHub refuses it as already there (422) or gives no answer, the upload is made again,
+     * twice at most, each time after whatever the release holds under that name has been deleted.
      *
      * An upload that breaks off leaves a file in the state "starter". The release's own list of assets does not
-     * show it, so the look at the start of a publish cannot clear it; the release's assets endpoint does show it;
-     * and until it is deleted GitHub refuses every upload of that name. On 2026-12-27 one upload of staging's
-     * state file timed out after an hour's work, and every run after it would have failed to save (DEV-48).
+     * show it, so the look at the start of a publish cannot clear it; the release's assets endpoint does show it.
+     * GitHub refuses the name of a file that is uploaded; whether it refuses a starter's was not seen (DEV-48).
      *
-     * A second refusal or a second silence is reported. An answer of any other kind is not tried again.
+     * A try after the first goes out apart ([HttpCall.apart]): on a connection of its own, over HTTP/1.1, with
+     * [UPLOAD_APART] for the answer to begin. On 2026-12-27 production's upload of its 38 MB state file got no
+     * answer in the transport's 60 seconds, and neither did the second try five seconds later through the same
+     * client: seventeen minutes of a run's work were lost (DEV-49). The last try waits [UPLOAD_LAST_RETRY_MS] first.
+     *
+     * A third refusal or silence is reported. An answer of any other kind is not tried again.
      */
-    private fun uploadClearingTheWay(releaseId: Long, name: String, bytes: ByteArray, type: String): Long =
-        try {
-            upload(releaseId, name, bytes, type)
+    private fun uploadClearingTheWay(releaseId: Long, name: String, bytes: ByteArray, type: String): Long {
+        var last = try {
+            return upload(releaseId, name, bytes, type, apart = false)
         } catch (first: UploadInTheWay) {
-            System.err.println("note: ${first.message} What the release holds as $name is deleted and the upload made once more.")
-            pause(UPLOAD_RETRY_MS)
+            first
+        }
+        for ((n, wait) in listOf(UPLOAD_RETRY_MS, UPLOAD_LAST_RETRY_MS).withIndex()) {
+            System.err.println("note: ${last.message} What the release holds as $name is deleted and the upload made again, apart (try ${n + 2} of 3).")
+            pause(wait)
             listed(releaseId)[name]?.let { delete(it, name) }
-            try {
-                upload(releaseId, name, bytes, type)
-            } catch (second: UploadInTheWay) {
-                throw PublishError("${second.message} (tried twice)")
+            last = try {
+                return upload(releaseId, name, bytes, type, apart = true)
+            } catch (again: UploadInTheWay) {
+                again
             }
         }
+        throw PublishError("${last.message} (tried three times)")
+    }
 
-    private fun upload(releaseId: Long, name: String, bytes: ByteArray, type: String): Long {
+    private fun upload(releaseId: Long, name: String, bytes: ByteArray, type: String, apart: Boolean): Long {
         val url = "$uploads/repos/$repository/releases/$releaseId/assets?name=${encode(name)}"
         val answer = try {
-            http.send(HttpCall("POST", url, headers() + ("Content-Type" to type), bytes))
+            http.send(HttpCall("POST", url, headers() + ("Content-Type" to type), bytes, apart = UPLOAD_APART.takeIf { apart }))
         } catch (e: Exception) {
             throw UploadInTheWay("Uploading $name did not answer: ${e.message}")
         }
@@ -244,8 +254,14 @@ class ReleasePublisher(
         }
         const val RENAME_RETRY_MS = 3_000L
 
-        /** The wait before an upload that was refused as already there, or got no answer, is made once more. */
+        /** The wait before an upload that was refused as already there, or got no answer, is made again. */
         const val UPLOAD_RETRY_MS = 5_000L
+
+        /** The wait before its third and last try. */
+        const val UPLOAD_LAST_RETRY_MS = 30_000L
+
+        /** How long a later try of an upload, sent apart, waits for the answer to begin ([HttpCall.apart]). */
+        val UPLOAD_APART: Duration = Duration.ofSeconds(180)
         private const val PAGE = 100
         private const val PAGES = 10
     }

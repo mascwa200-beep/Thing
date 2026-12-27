@@ -19,6 +19,11 @@ internal const val GITHUB_API_VERSION = "2022-11-28"
  * [within] is a limit for the whole exchange, where the caller sets one (DEV-32). The transport's own timeout
  * ends when the response's headers arrive, and a model's service sends those at once and may then write for half
  * an hour. Past [within] the transport gives up and throws [SlowAnswer].
+ *
+ * [apart] sends the call apart from every other (DEV-49): on a connection of its own, over HTTP/1.1, with this
+ * long for the answer to begin in place of the transport's own timeout. It is for the later tries of a large
+ * upload. On 2026-12-27 an upload of production's state file got no answer in the transport's 60 seconds, and
+ * neither did a second try five seconds later through the same client; a run's work was lost.
  */
 class HttpCall(
     val method: String,
@@ -26,6 +31,7 @@ class HttpCall(
     val headers: Map<String, String> = emptyMap(),
     val body: ByteArray? = null,
     val within: Duration? = null,
+    val apart: Duration? = null,
 )
 
 /** No whole answer inside a call's own limit ([HttpCall.within]): the headers may have come, the body did not end. */
@@ -60,23 +66,26 @@ fun interface Transport {
  * which is how a run behind a proxy reaches GitHub; a runner has none and connects directly.
  */
 class JdkTransport(private val timeout: Duration = Duration.ofSeconds(60)) : Transport {
-    private val client: HttpClient = HttpClient.newBuilder()
+    private val client: HttpClient = clients().build()
+
+    private fun clients(): HttpClient.Builder = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(20))
         .followRedirects(HttpClient.Redirect.NORMAL)
-        .build()
 
     override fun send(call: HttpCall): HttpAnswer {
         val body = call.body?.let { HttpRequest.BodyPublishers.ofByteArray(it) }
             ?: HttpRequest.BodyPublishers.noBody()
         val builder = HttpRequest.newBuilder(URI.create(call.url))
-            .timeout(timeout)
+            .timeout(call.apart ?: timeout)
             .method(call.method, body)
         call.headers.forEach { (name, value) -> builder.header(name, value) }
         val request = builder.build()
+        // A call apart shares no connection with the calls before it, and does not speak HTTP/2 (DEV-49).
+        val through = if (call.apart == null) client else clients().version(HttpClient.Version.HTTP_1_1).build()
         val limit = call.within
-        val response = if (limit == null) client.send(request, HttpResponse.BodyHandlers.ofByteArray()) else {
+        val response = if (limit == null) through.send(request, HttpResponse.BodyHandlers.ofByteArray()) else {
             // `timeout` above is met as soon as the headers arrive. This bounds the body as well (DEV-32).
-            val pending = client.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray())
+            val pending = through.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray())
             try {
                 pending.get(limit.toMillis(), TimeUnit.MILLISECONDS)
             } catch (e: TimeoutException) {

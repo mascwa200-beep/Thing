@@ -340,7 +340,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 - **Rules held by tests:**
   - The tag guard is `world-state(-[a-z0-9]+)*`, so the engine can never touch an app's release.
   - `encodeDefaults = true` is load-bearing.
-  - Publishing goes manifest-last: `.next`, delete, rename; one retry on a 422, and on an upload in the way (a hidden `starter`; DEV-48).
+  - Publishing goes manifest-last: `.next`, delete, rename; one retry on a 422; an upload refused or unanswered: two more tries, apart (DEV-49).
   - Unknown flags are refused.
   - The budget rule is `spent + estimate <= stop`; STOPPED only when spent > 0.
   - Probes never throw.
@@ -525,8 +525,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/27** — World State U-25 to U-40, DEV-33 to DEV-48: the audit of Phases 0 to 2, other languages,
-  the story set's labels and scores, the room a draft gets. Detail in
+- **2026-12-24/27** — World State U-25 to U-40, DEV-33 to DEV-49: the audit of Phases 0 to 2, other languages,
+  the story set's labels and scores, a draft's room. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
   `docs/history/2026-12-24-on-stop-writes.md`.

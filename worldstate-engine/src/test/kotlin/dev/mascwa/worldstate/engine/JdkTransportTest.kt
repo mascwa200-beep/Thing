@@ -16,6 +16,8 @@ import java.util.concurrent.TimeUnit
  * The real transport against a server on this machine (DEV-32). Its request timeout ends when a response's
  * headers arrive; a call's own limit bounds the body as well. On 2026-12-23 a model's service sent its headers
  * at once and then wrote for 15 to 27 minutes, and nothing ended the request.
+ *
+ * A call apart (DEV-49) has a connection of its own, speaks HTTP/1.1 and waits its own time for the answer to begin.
  */
 class JdkTransportTest {
 
@@ -69,6 +71,50 @@ class JdkTransportTest {
             x.responseBody.use { it.write(body) }
         }) { url -> JdkTransport().send(HttpCall("POST", url, body = "{}".toByteArray(), within = Duration.ofSeconds(20))) }
         assertEquals(200 to "{\"ok\": true}", answer.status to answer.text())
+    }
+
+    // An upload that got no answer is made again apart (DEV-49). On 2026-12-27 two tries through the client's kept
+    // connection, five seconds apart, both went unanswered for the transport's 60 seconds, and a run's work was lost.
+    @Test
+    fun aCallApartWaitsItsOwnTimeForTheAnswerToBegin() {
+        val slow: (HttpExchange) -> Unit = { x ->
+            x.requestBody.readAllBytes()
+            Thread.sleep(600)
+            val body = "{\"ok\": true}".toByteArray()
+            x.sendResponseHeaders(201, body.size.toLong())
+            x.responseBody.use { it.write(body) }
+        }
+        withServer(slow) { url ->
+            val transport = JdkTransport(Duration.ofMillis(200))
+            assertThrows(java.net.http.HttpTimeoutException::class.java) { transport.send(HttpCall("POST", url, body = ByteArray(1000))) }
+            val answer = transport.send(HttpCall("POST", url, body = ByteArray(1000), apart = Duration.ofSeconds(20)))
+            assertEquals(201 to "{\"ok\": true}", answer.status to answer.text())
+        }
+    }
+
+    @Test
+    fun aCallApartGoesOutOnAConnectionOfItsOwnOverHttp11() {
+        // Each request's port on the client's side, and whether it offered to move to HTTP/2.
+        val seen = java.util.concurrent.CopyOnWriteArrayList<Pair<Int, Boolean>>()
+        val handler: (HttpExchange) -> Unit = { x ->
+            seen += x.remoteAddress.port to (x.requestHeaders.getFirst("Upgrade") != null)
+            val body = "{}".toByteArray()
+            x.sendResponseHeaders(200, body.size.toLong())
+            x.responseBody.use { it.write(body) }
+        }
+        withServer(handler) { url ->
+            val transport = JdkTransport(Duration.ofSeconds(20))
+            transport.send(HttpCall("GET", url))
+            transport.send(HttpCall("GET", url))
+            transport.send(HttpCall("GET", url, apart = Duration.ofSeconds(20)))
+        }
+        val (first, second, third) = seen.toList()
+        // The baseline: the client keeps its connection, and offers HTTP/2 when it opens one.
+        assertEquals("two plain calls share a connection: $seen", first.first, second.first)
+        assertTrue("a plain call offers HTTP/2: $seen", first.second)
+        // The call apart shares nothing with them and speaks HTTP/1.1 only.
+        assertTrue("a call apart opens a connection of its own: $seen", third.first != second.first)
+        assertTrue("a call apart does not offer HTTP/2: $seen", !third.second)
     }
 
     // Without a limit of its own a call waits for the body, as every download of a state file must.
