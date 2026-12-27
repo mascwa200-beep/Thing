@@ -127,6 +127,6 @@ class StoryUnderwayTest : StoryFixtures() {
         }
         assertEquals(listOf(true, true), listOf("staging", "production").map { StoryJob.asksUnderway(StoryJob.prompt(ConfigLoader.load(it))) })
         // The eighth asked first, and every later one asks.
-        assertEquals(listOf(false, true, true), listOf("v7", "v8", "v9").map { StoryJob.asksUnderway(StoryJob.prompt(writingWith(it))) })
+        assertEquals(listOf(false, true, true, true), listOf("v7", "v8", "v9", "v10").map { StoryJob.asksUnderway(StoryJob.prompt(writingWith(it))) })
     }
 }

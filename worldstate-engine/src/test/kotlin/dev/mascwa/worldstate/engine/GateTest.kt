@@ -434,7 +434,8 @@ class GateTest {
         // the fourth, which asks about media of uncertain origin (ETH-09), from 2026-12-24, and production writes
         // with it since the owner's word of 2026-12-25 (U-32).
         // Staging tries the sixth story prompt, which carries the owner's four rulings, since 2026-12-25 (U-37).
-        assertEquals(listOf("prompt.gate.v4", "prompt.story.v8"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
+        // Since 2026-12-27 it tries the tenth: the eighth with the owner's ruling on the world system (U-38).
+        assertEquals(listOf("prompt.gate.v4", "prompt.story.v10"), listOf(GateJob.prompt(staging).name, StoryJob.prompt(staging).name))
         // Production writes with the eighth too, since the owner's word of 2026-12-27 (U-39).
         assertEquals(listOf("prompt.gate.v4", "prompt.story.v8"), listOf(GateJob.prompt(production).name, StoryJob.prompt(production).name))
         assertEquals(listOf(GateDefinition.U12, GateDefinition.U12), listOf(staging.gateDefinition(), production.gateDefinition()))

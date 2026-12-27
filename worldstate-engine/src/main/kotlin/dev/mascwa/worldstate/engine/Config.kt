@@ -267,8 +267,9 @@ fun EffectiveConfig.storyPrompt(): String {
     // "v7" (DEV-43) is v6 with the taxonomy as Chapter 10 wrote it: every role's test and example.
     // "v8" (DEV-44) is v7 with U-33 put as a question the writer answers before it chooses the role.
     // "v9" (DEV-45) is v8 with its question asked of the matter the event belongs to, not of the event alone.
-    if (name == null || name !in setOf("v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9")) {
-        throw ConfigError("pipeline.story_prompt must be \"v2\" to \"v9\", not $d.")
+    // "v10" (U-38, DEV-47) is v8 with the owner's ruling on the world system beside the four of U-37.
+    if (name == null || name !in setOf("v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10")) {
+        throw ConfigError("pipeline.story_prompt must be \"v2\" to \"v10\", not $d.")
     }
     return name
 }

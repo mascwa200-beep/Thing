@@ -28,8 +28,9 @@ class StoryPromptTest {
                 "prompt.story.v7" to "0385e74c84f024e79cb8d5c029b00a6af48bf543c6884db187412f50a7657ce5",
                 "prompt.story.v8" to "2bcbbe556b13a23b2a190133bf510739ad596d221cec37276904cce6266dc6b7",
                 "prompt.story.v9" to "0acd8e65d8a08d0a7e67218f47a3b361484453ef7381747f2c4f280c03de80f8",
+                "prompt.story.v10" to "0970b0d646bf3245816edf9a7207b0fe5a2aa72dce6a5e8ca2c8b8f3808ada26",
             ),
-            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5, StoryJob.PROMPT_V6, StoryJob.PROMPT_V7, StoryJob.PROMPT_V8, StoryJob.PROMPT_V9).map { it.name to digest(it) },
+            listOf(StoryJob.PROMPT, StoryJob.PROMPT_V2, StoryJob.PROMPT_V3, StoryJob.PROMPT_V4, StoryJob.PROMPT_V5, StoryJob.PROMPT_V6, StoryJob.PROMPT_V7, StoryJob.PROMPT_V8, StoryJob.PROMPT_V9, StoryJob.PROMPT_V10).map { it.name to digest(it) },
         )
     }
 
@@ -233,6 +234,37 @@ class StoryPromptTest {
         assertEquals(listOf(true, true, false), listOf(StoryJob.asksUnderway(StoryJob.PROMPT_V9), StoryJob.asksMedia(StoryJob.PROMPT_V9), StoryJob.readsLanguages(StoryJob.PROMPT_V9)))
     }
 
+    // The tenth story prompt is the eighth with the owner's ruling on the world system beside the four of U-37 (U-38,
+    // DEV-47): under the eighth, 14 of the story set's 22 wrong systems were a story filed under POWER_GOVERNANCE that
+    // the owner's labels file by what the act is about. The ruling is in the owner's words, the ruling on sanctions
+    // stays as it stood, and nothing else differs from the eighth.
+    @Test
+    fun theTenthStoryPromptCarriesTheOwnersRulingOnTheWorldSystem() {
+        val v10 = StoryJob.PROMPT_V10.task
+        assertEquals("Choose it by what the event changes or governs, not by the kind of body that acted.", StoryJob.WORLD_SYSTEM_RULING)
+        assertEquals(listOf(0, 1, 1), listOf(StoryJob.RULINGS, StoryJob.RULINGS_V10, StoryJob.WORLD_SYSTEM_RULING).map { v10.split(it).size - 1 })
+        // With the eighth's rulings put back, what is left is the eighth, letter for letter.
+        assertEquals(StoryJob.PROMPT_V8.task, v10.replace(StoryJob.RULINGS_V10, StoryJob.RULINGS))
+        val four = StoryJob.RULINGS.lines()
+        val five = StoryJob.RULINGS_V10.lines()
+        assertEquals(listOf(6, 6), listOf(four.size, five.size))
+        assertEquals("These five are the owner's rulings. Read them with the TAXONOMY and the house rules; where they differ from either, the rulings stand.", five[1])
+        // The new ruling stands first under its heading, and the one on sanctions after it, word for word.
+        assertEquals(
+            "The world system. Choose it by what the event changes or governs, not by the kind of body that acted. A measure one state takes " +
+                "against another in a conflict, such as a sanction or an entry ban, belongs to CONFLICT_SECURITY.",
+            five[4],
+        )
+        assertEquals(four[4].removePrefix("The world system. "), five[4].removePrefix("The world system. " + StoryJob.WORLD_SYSTEM_RULING + " "))
+        // Every other line is the eighth's: the heading, the role, the magnitude and the certainty.
+        assertEquals(listOf(0, 2, 3, 5).map { four[it] }, listOf(0, 2, 3, 5).map { five[it] })
+        // It is built on the eighth and not on the ninth: its question is the eighth's.
+        assertEquals(listOf(1, 0), listOf(StoryJob.UNDERWAY, StoryJob.UNDERWAY_STEP).map { v10.split(it).size - 1 })
+        assertEquals(listOf(StoryJob.PROMPT_V8.tier, StoryJob.PROMPT_V8.maxTokens, StoryJob.PROMPT_V8.reasoning),
+            listOf(StoryJob.PROMPT_V10.tier, StoryJob.PROMPT_V10.maxTokens, StoryJob.PROMPT_V10.reasoning))
+        assertEquals(listOf(true, true, false), listOf(StoryJob.asksUnderway(StoryJob.PROMPT_V10), StoryJob.asksMedia(StoryJob.PROMPT_V10), StoryJob.readsLanguages(StoryJob.PROMPT_V10)))
+    }
+
     // Which story prompt a profile writes with. Staging tried v3 first (U-14), and production wrote with it on
     // the owner's word (U-17). Staging writes with v4 since 2026-12-24 (ETH-09), and production since the owner's
     // word of 2026-12-25 (U-32). It tried v5 for three runs that day (EC-29), until the owner chose to wait for English (U-30). A profile that names none writes with v2. A value the engine does not know is
@@ -245,7 +277,8 @@ class StoryPromptTest {
         // and tried the ninth, which asks it of the matter and not of the event alone (DEV-45), for three runs. The
         // ninth was no better on the stories both answered, and twice called a story a turning point, so staging
         // writes with the eighth again. Production writes with the eighth since the owner's word of 2026-12-27 (U-39).
-        assertEquals(listOf("prompt.story.v8", "prompt.story.v8"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
+        // Staging tries the tenth since that day: the eighth with the owner's ruling on the world system (U-38, DEV-47).
+        assertEquals(listOf("prompt.story.v10", "prompt.story.v8"), listOf("staging", "production").map { StoryJob.prompt(ConfigLoader.load(it)).name })
         // U-30 (the owner: "Wait for English"): no profile's writer is given a report in another language.
         assertEquals(listOf(false, false), listOf("staging", "production").map { StoryJob.readsLanguages(StoryJob.prompt(ConfigLoader.load(it))) })
         fun profile(pipeline: String) = layers("staging.json" to """{"environment":"staging","release_tag":"world-state-staging","pipeline":{$pipeline}}""")
@@ -259,8 +292,9 @@ class StoryPromptTest {
         assertEquals("prompt.story.v7", prompt(""""gate_definition":"u12","story_prompt":"v7""""))
         assertEquals("prompt.story.v8", prompt(""""gate_definition":"u12","story_prompt":"v8""""))
         assertEquals("prompt.story.v9", prompt(""""gate_definition":"u12","story_prompt":"v9""""))
+        assertEquals("prompt.story.v10", prompt(""""gate_definition":"u12","story_prompt":"v10""""))
         assertEquals("prompt.story.v1", prompt(""""gate_definition":"spec-1.0","story_prompt":"v4""""))
-        for (bad in listOf("\"v10\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
+        for (bad in listOf("\"v11\"", "\"v1\"", "\"4\"", "4", "null", "[\"v4\"]")) {
             assertThrows(bad, ConfigError::class.java) { ConfigLoader.load("staging", profile(""""gate_definition":"u12","story_prompt":$bad""")) }
         }
     }

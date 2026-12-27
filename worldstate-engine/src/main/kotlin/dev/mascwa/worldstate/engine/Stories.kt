@@ -954,6 +954,36 @@ class StoryJob(
             }.replace("\n$UNDERWAY\n", "\n$UNDERWAY_STEP\n"),
         )
 
+        /** U-38 (2026-12-27): the owner's ruling on the world system, in the owner's words. */
+        const val WORLD_SYSTEM_RULING = "Choose it by what the event changes or governs, not by the kind of body that acted."
+
+        private const val RULINGS_FOUR = "These four are the owner's rulings."
+        private const val RULINGS_SYSTEM = "The world system. "
+
+        /**
+         * The owner's rulings with U-38's beside the four of U-37. Under the eighth prompt 14 of the story set's 22
+         * wrong systems were a story filed under POWER_GOVERNANCE that the owner's labels file by what the act is
+         * about (a farm law under LABOR_ECONOMY, a state's law on AI under TECH_AI), and none went the other way.
+         * The ruling stands first under the world system's heading, and the one on sanctions after it as it stood:
+         * every story about sanctions in the set was filed as the labels file it.
+         */
+        val RULINGS_V10: String = RULINGS.also {
+            require(it.split(RULINGS_FOUR).size == 2 && it.split(RULINGS_SYSTEM).size == 2) { "The rulings' count and the heading of the world system must each occur once." }
+        }.replace(RULINGS_FOUR, "These five are the owner's rulings.").replace(RULINGS_SYSTEM, "$RULINGS_SYSTEM$WORLD_SYSTEM_RULING ")
+
+        /**
+         * The story prompt that carries the owner's ruling on the world system (U-38, DEV-47). It is [PROMPT_V8] with
+         * [RULINGS_V10] in place of [RULINGS], and nothing else changed: the question of U-33, Chapter 10's tables and
+         * the checks are the eighth's. It is not built on the ninth, whose rewording was no better. Staging tries it
+         * and the story set scores it there; production moves only on the owner's word.
+         */
+        val PROMPT_V10 = Prompt(
+            id = "story", version = 10, tier = PROMPT.tier, maxTokens = PROMPT.maxTokens, reasoning = PROMPT.reasoning,
+            task = PROMPT_V8.task.also {
+                require(it.split("\n$RULINGS\n").size == 2) { "The eighth story prompt's rulings must occur once." }
+            }.replace("\n$RULINGS\n", "\n$RULINGS_V10\n"),
+        )
+
         /** Whether [prompt] asks if what the story reports was already going on: the eighth story prompt and every later one. */
         fun asksUnderway(prompt: Prompt): Boolean = prompt.id == PROMPT.id && prompt.version >= PROMPT_V8.version
 
@@ -1026,6 +1056,7 @@ class StoryJob(
          */
         fun prompt(config: EffectiveConfig): Prompt = when {
             !config.gateDefinition().namesKinds -> PROMPT
+            config.storyPrompt() == "v10" -> PROMPT_V10
             config.storyPrompt() == "v9" -> PROMPT_V9
             config.storyPrompt() == "v8" -> PROMPT_V8
             config.storyPrompt() == "v7" -> PROMPT_V7
