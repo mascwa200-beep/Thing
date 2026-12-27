@@ -183,7 +183,8 @@ class StoryJob(
                 // After a "not yet" the reports that count are the act's: where those are all translations the cluster
                 // is held the same way, though its lead-up was reported in English. The writer is never asked with
                 // nothing to read.
-                val chosen = Fetcher.choose(store, cluster, MAX_ARTICLES, act, translations = readsLanguages(prompt))
+                // More candidates than pages wanted: a page that copies one already read gives its place to the next (DEV-54).
+                val chosen = Fetcher.choose(store, cluster, MAX_ARTICLES + Fetcher.SPARES, act, translations = readsLanguages(prompt))
                 if (chosen.isEmpty() && Translate.onlyTranslations(store, cluster, act)) {
                     hold(store, cluster, size, "HOLD", if (act) Translate.ACT_NOT_READ_YET else Translate.NOT_READ_YET, null, now)
                     counts.merge("translated_holds", 1L) { a, b -> a + b }
@@ -194,6 +195,7 @@ class StoryJob(
                 toWriter++
                 chosen.count { it.language != null }.takeIf { it > 0 }?.let { n -> counts.merge("translated_reports", n.toLong()) { a, b -> a + b } }
                 val written = write(context, client, fetch, extractor, prompt, chosen, gateKind, notStory = null, now = now)
+                if (written.copies > 0) counts.merge("copies_passed_over", written.copies.toLong()) { a, b -> a + b }
                 when (val answer = written.answer) {
                     is Answer.Ok -> {
                         val media = answer.value.media
@@ -255,7 +257,7 @@ class StoryJob(
             if (corroboration == Corroboration.HOLD) continue
             // U-30: reports of the act that are all translations re-write nothing. The writer is not given them, and
             // an opinion piece among them is no report to read either. The story waits for a report in English.
-            val chosenReports = Fetcher.chooseAmong(store, members.map { it.articleId }, MAX_ARTICLES)
+            val chosenReports = Fetcher.chooseAmong(store, members.map { it.articleId }, MAX_ARTICLES + Fetcher.SPARES)
             if (chosenReports.isEmpty() && Translate.allTranslations(store, members.filter { !it.opinion }.map { it.articleId })) {
                 counts.merge("rewrites_await_english", 1L) { x, y -> x + y }
                 continue
@@ -264,6 +266,7 @@ class StoryJob(
             val cluster = StoryRewrite.mainCluster(store, due.clusters, reports)
             val gateKind = if (config.gateDefinition().namesKinds) gateKind(store, cluster) else null
             val written = write(context, client, fetch, extractor, prompt, chosenReports, gateKind, notStory = due.storyId, now = now)
+            if (written.copies > 0) counts.merge("copies_passed_over", written.copies.toLong()) { x, y -> x + y }
             when (val answer = written.answer) {
                 is Answer.Ok -> {
                     // A re-write is of the same event: a cluster joined in error brings the reports of another act,
@@ -413,7 +416,8 @@ class StoryJob(
     }
 
     /** What one writing came to: the answer, whether no source gave text, and whether a refusal was for form alone. */
-    private class Written(val answer: Answer<StoryDraft>, val limited: Boolean, val formOnly: Boolean)
+    /** [copies]: how many pages were passed over because their text copied a page already read (DEV-54). */
+    private class Written(val answer: Answer<StoryDraft>, val limited: Boolean, val formOnly: Boolean, val copies: Int)
 
     /**
      * Fetches the chosen articles and asks the writer once, with §14.13's one retry. The retry reads the draft
@@ -426,7 +430,8 @@ class StoryJob(
     ): Written {
         val store = context.store
         val config = context.config
-        val sources = fetched(store, fetch, chosen, now)
+        var copies = 0
+        val sources = fetched(store, fetch, chosen, now, keep = MAX_ARTICLES) { copies++ }
         val storylines = storylines(store)
         val candidates = candidates(store).filter { it[0] != notStory }
         val (input, reading) = asking(sources, storylines, candidates, config, extractor, gateKind, prompt)
@@ -439,7 +444,7 @@ class StoryJob(
             read(o, reading, dropOptional = attempt >= 2)
         }
         val formOnly = answer is Answer.Failed && answer.attempts == lastRead && reading.formOnly
-        return Written(answer, limited, formOnly)
+        return Written(answer, limited, formOnly, copies)
     }
 
     class Member(val articleId: String, val tier: String, val independent: Boolean, val opinion: Boolean)
@@ -1267,13 +1272,31 @@ class StoryJob(
             }
         }
 
-        /** Fetches [chosen] and numbers them as the prompt's SOURCES list does. Each fetch is recorded. */
-        internal fun fetched(store: Store, fetch: Fetcher, chosen: List<Fetcher.Candidate>, now: Instant): List<StorySource> =
-            chosen.mapIndexed { i, c ->
+        /**
+         * Fetches [chosen] in their order until [keep] pages are kept, and numbers those as the prompt's SOURCES
+         * list does. A page whose text copies one already kept is passed over and the next candidate takes its
+         * place ([Fetcher.copies], DEV-54): three copies of one text tell the writer what one tells it. Each page
+         * kept has its fetch recorded. A page passed over is told to [passedOver] and is not recorded, so that the
+         * fetches recorded at one instant stay the pages a story was written from ([SpeakerScreenJob.writtenFrom]).
+         */
+        internal fun fetched(
+            store: Store, fetch: Fetcher, chosen: List<Fetcher.Candidate>, now: Instant, keep: Int = chosen.size,
+            passedOver: (Fetcher.Candidate) -> Unit = {},
+        ): List<StorySource> {
+            val kept = ArrayList<StorySource>()
+            for (c in chosen) {
+                if (kept.size >= keep) break
                 val got = fetch.fetch(c.id, c.url, c.outlet, c.tier, c.publishedAt, c.title)
+                val text = got.text
+                if (text != null && kept.any { k -> k.text?.let { Fetcher.copies(it, text) } == true }) {
+                    passedOver(c)
+                    continue
+                }
                 Fetcher.record(store, got, now)
-                StorySource(i + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, got.text, c.language, c.originalTitle, Translate.places(c.gdeltNames))
+                kept += StorySource(kept.size + 1, c.id, c.outlet, c.tier, c.publishedAt, c.title, text, c.language, c.originalTitle, Translate.places(c.gdeltNames))
             }
+            return kept
+        }
 
         /**
          * §7.5, "re-runs grounding checks": what is wrong with [text] as new words in a story's [field], by the

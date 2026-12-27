@@ -451,7 +451,6 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's: Ultra is 404 since 12-23,
       staging tries `prime-intellect/intellect-4:free` as writer (1 in 5). Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400.
-    - **Production** starts 65 to 105 minutes apart: a run, then the chain's 55-minute timer.
     - **Merging (DEV-15):** both profiles judge by `prompt.merge.v4` (DEV-31; production since 12-24, U-29): each
       headline's outlets are shown and count toward "different" only; six pairs a request, held acts' pairs first.
       `merge-v4` 1.00/0.95, `merge-live-v4` 1.00/0.90.
@@ -467,7 +466,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
     - **Page text**: the first `article` element that holds an article, else the best block with
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
-      the writer made it up, or the page text is less than the article. Watch `source_fetch.words`.
+      the writer made it up, or the page text is less than the article. Watch `source_fetch.words`. A page that copies one already kept is passed over and not recorded (DEV-54).
     - ⚠️ **No check reads who said what:** the writer gives a speaker what a source states itself (12-27).
       `pipeline.story_corrections` corrects a published story (U-42, DEV-51); staging's `speaker_screen` judges and
       refuses nothing (U-43, DEV-52). `attribution_screen.py` misses these: read new stories by hand.
@@ -524,7 +523,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/27** — World State U-25 to U-44, DEV-33 to DEV-53: the audit of Phases 0 to 2, other languages,
+- **2026-12-24/27** — World State U-25 to U-44, DEV-33 to DEV-54: the audit of Phases 0 to 2, other languages,
   the story set's labels and scores, a draft's room. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in

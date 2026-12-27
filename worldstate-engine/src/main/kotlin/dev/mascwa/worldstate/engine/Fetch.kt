@@ -159,7 +159,7 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
             val rows = store.query(
                 """
                 SELECT a.id, a.url, a.outlet_domain, a.tier, a.published_at, a.title, a.wire_attribution, a.is_opinion,
-                       ${Translate.TRANSLATED_FROM}, ${Translate.ORIGINAL_TITLE}, ${Translate.GDELT_NAMES}
+                       ${Translate.TRANSLATED_FROM}, ${Translate.ORIGINAL_TITLE}, ${Translate.GDELT_NAMES}, m.is_independent
                 FROM cluster_member m JOIN source_article a ON a.id = m.source_article_id
                 WHERE m.cluster_id = ? AND (? = 0 OR ${StoryJob.NOT_A_LEAD_UP}) AND (? = 1 OR ${Translate.NOT_A_TRANSLATION})
                 """,
@@ -167,7 +167,8 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
             ) { r ->
                 Candidate(r.getString(1), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6),
                     wire = r.getString(7) != null, opinion = r.getInt(8) == 1,
-                    language = r.getString(9), originalTitle = r.getString(10), gdeltNames = Translate.names(r.getString(11)))
+                    language = r.getString(9), originalTitle = r.getString(10), gdeltNames = Translate.names(r.getString(11)),
+                    independent = r.getInt(12) != 0)
             }
             return ranked(rows, max)
         }
@@ -180,23 +181,72 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
             if (articleIds.isEmpty()) return emptyList()
             val rows = store.query(
                 """
-                SELECT a.id, a.url, a.outlet_domain, a.tier, a.published_at, a.title, a.wire_attribution, a.is_opinion
+                SELECT a.id, a.url, a.outlet_domain, a.tier, a.published_at, a.title, a.wire_attribution, a.is_opinion,
+                       COALESCE((SELECT MIN(m.is_independent) FROM cluster_member m WHERE m.source_article_id = a.id), 1)
                 FROM source_article a WHERE a.id IN (${articleIds.joinToString(",") { "?" }}) AND ${Translate.NOT_A_TRANSLATION}
                 """,
                 *articleIds.toTypedArray(),
             ) { r ->
                 Candidate(r.getString(1), r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6),
-                    wire = r.getString(7) != null, opinion = r.getInt(8) == 1)
+                    wire = r.getString(7) != null, opinion = r.getInt(8) == 1, independent = r.getInt(9) != 0)
             }
             return ranked(rows, max)
         }
 
-        private fun ranked(rows: List<Candidate>, max: Int): List<Candidate> =
-            rows.filter { !it.opinion }
-                .sortedWith(compareBy<Candidate>({ TIER_ORDER.indexOf(it.tier).let { i -> if (i < 0) TIER_ORDER.size else i } }, { it.wire })
-                    .thenByDescending { it.publishedAt.orEmpty() }.thenBy { it.id })
-                .distinctBy { it.outlet }
-                .take(max)
+        /**
+         * One article an outlet, as corroboration counts outlets ([Clusterer.outletOf]): the BBC's two addresses
+         * are one. Within a tier, among originals as among wire copies (DEV-54):
+         * - a report the clusterer counts as independent comes before one it counts as a copy of another. A
+         *   publisher's thirty local papers carry one report under one headline, and the six newest of them are
+         *   six copies;
+         * - and the first address of every site is offered before a second address of any. A radio network's
+         *   station sites are a hundred outlets of one site: on 2026-12-27 production wrote a story from the three
+         *   newest of them, 243 words three times, while the one report of another outlet went unread.
+         * A higher tier still comes first, so two institutions under one site are not parted by a lesser outlet.
+         */
+        private fun ranked(rows: List<Candidate>, max: Int): List<Candidate> {
+            fun tier(c: Candidate) = TIER_ORDER.indexOf(c.tier).let { i -> if (i < 0) TIER_ORDER.size else i }
+            val byRank = rows.filter { !it.opinion }
+                .sortedWith(compareBy<Candidate>({ tier(it) }, { it.wire }).thenByDescending { it.publishedAt.orEmpty() }.thenBy { it.id })
+                .distinctBy { Clusterer.outletOf(it.outlet) }
+            val seen = HashMap<List<Any>, Int>()
+            val turn = byRank.map { c -> listOf<Any>(tier(c), c.wire, c.independent, site(c.outlet)).let { k -> (seen[k] ?: 0).also { seen[k] = it + 1 } } }
+            // A stable sort: within a tier, a wire rank, a standing and a turn the order stays newest first.
+            return byRank.indices.sortedWith(compareBy<Int>({ tier(byRank[it]) }, { byRank[it].wire }, { !byRank[it].independent }, { turn[it] })).map { byRank[it] }.take(max)
+        }
+
+        private val SECOND_LEVEL = setOf("co", "com", "org", "net", "gov", "ac", "edu")
+
+        /**
+         * The site an address belongs to, for the order pages are offered in and nothing else: its last two
+         * labels, or three where the last is a country's and the one before it names a kind ("co.uk", "com.au").
+         * A wrong guess only changes that order.
+         */
+        internal fun site(host: String): String {
+            val labels = host.lowercase(java.util.Locale.ROOT).split('.').filter { it.isNotEmpty() }
+            val n = if (labels.size > 2 && labels.last().length == 2 && labels[labels.size - 2] in SECOND_LEVEL) 3 else 2
+            return labels.takeLast(n).joinToString(".")
+        }
+
+        /** How many candidates are offered beyond the pages kept, so that a copy can give its place to the next. */
+        const val SPARES = 3
+
+        /** How far apart two texts' SimHashes may be and still be one text ([copies]). */
+        const val COPY_DISTANCE = 3
+
+        /**
+         * Whether [b] says what [a] says: the same text, or one as near to it as one wire story on two sites
+         * (DEV-54). Measured on real pages on 2026-12-27: two stations' pages of one agency report, 623 and 626
+         * words, were 0 of 64 apart, and so were two papers' copies of one agency review at 1,534 and 1,531 words;
+         * different outlets' own reports of one event were 8 to 18 apart. Of production's 183 stories with their
+         * pages on record, 21 were written from two pages of the very same text.
+         */
+        fun copies(a: String, b: String): Boolean {
+            if (a == b) return true
+            val x = SimHash.of(a) ?: return false
+            val y = SimHash.of(b) ?: return false
+            return SimHash.distance(x, y) <= COPY_DISTANCE
+        }
 
         val TIER_ORDER = listOf("PRIMARY", "TIER_1", "TIER_2", "TIER_3")
 
@@ -213,6 +263,8 @@ class Fetcher(private val http: Transport, private val userAgent: String, privat
         val id: String, val url: String, val outlet: String, val tier: String, val publishedAt: String?, val title: String, val wire: Boolean, val opinion: Boolean,
         /** Where the headline is a translation (U-28): the language it was made from, the outlet's own headline, and what GDELT read in the article. */
         val language: String? = null, val originalTitle: String? = null, val gdeltNames: List<String> = emptyList(),
+        /** Whether the clusterer counts it as an independent report, and not as a copy of another in its cluster. */
+        val independent: Boolean = true,
     )
 }
 

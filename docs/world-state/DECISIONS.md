@@ -2779,6 +2779,36 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   shipped story prompt, the tests that pin each profile's prompt, and `SpeakerRedraftTest` (six tests).
   Twenty-four rule breaks were seen to fail.
 
+### DEV-54 · 2026-12-27 · §9.6 (the pages a story is written from say different things)
+- **Changed.** Two things in how a story's pages are chosen and read, in both profiles.
+  - *The order they are offered in.* One article an outlet, as corroboration counts outlets (the BBC's two
+    addresses are one). Within a tier, a report the clusterer counts as independent comes before one it counts
+    as a copy, and the first address of every site before a second address of any. The newest still comes first
+    among equals, and a higher tier before a lower.
+  - *A copy gives its place to the next.* The story job is offered three candidates more than the three it
+    keeps. A page whose text is the text of one already kept, or within 3 of 64 of it by the engine's SimHash, is
+    passed over, and the next candidate is read. The run's line counts them (`copies_passed_over`). A page passed
+    over is not put on record, so the fetches recorded at one instant stay the pages a story was written from.
+- **Why.** Production's story of 15:09 UTC on 27 Dec, with 111 reports, was written from three station sites of
+  one radio network: the same 243 words three times, while another outlet's report of 613 words went unread. It
+  is not rare: of production's 183 stories with their pages on record, 21 were written from two or three pages of
+  the very same text, and of staging's 100, 5. A publisher's local papers, a broadcaster's stations and a
+  syndicate's sites are each an outlet of their own to §9.6's "one per outlet", and the newest three are often
+  one report.
+- **Measured** on real pages, by SimHash of the text as the engine reads it: one agency's report on two sites
+  was 0 of 64 apart (three pairs, of 623 and 626 words, 1,534 and 1,531, and 542 and 542); the BBC's one report at
+  its two addresses, 5; different outlets' own reports of one event, 8 to 18. So the bound is 3.
+- **Rehearsed** on a copy of production's state of 17:51 UTC with the real pages. The story on life expectancy:
+  one station's page and the other outlet's 613 words, four copies passed over. The tax office's data breach
+  (37 reports): three outlets, of 470 and 1,115 words and one not read from the session, where it had been
+  written from three copies of 470. The court ruling in Georgia: three outlets, one of 1,308 words, where it had
+  been three copies of 995. The summit story (84 reports): a Tier 1 report, an agency's of 593 words and one
+  station's, where it had been three stations' copies of 231.
+- **What it does not do.** A page that gives no text still takes one of the three places. The site of an address
+  is guessed from its last labels and is used for the order only. The BBC's report at its two addresses is one
+  outlet by the list corroboration keeps, not by its text.
+- **Held by** `StoryPagesTest` (four tests). Thirteen rule breaks were seen to fail.
+
 
 ## Log (append-only, newest last)
 
@@ -3003,3 +3033,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-27 | **The first planted sentences: three made, three caught (U-43, DEV-52).** Staging's run of 15:29 UTC put four more stories to the judge, one request each. It gave none of the three plants to the speaker it was planted on ("the report's" twice, "nowhere" once). Of the stories' own 44 sentences it put up two, both in one story and both a false alarm: each ends "according to reports", which gives the sentence to the reports themselves, and the judge named "reports" as a speaker the source does not have speaking. After twelve stories under the second wording: 116 sentences, 9 put up in 4 stories; none false in substance, 6 right by the letter, 3 false alarms. The job took ten and a half minutes for four stories: two answers took over 12,000 tokens each. |
 | 2026-12-27 | **The eleventh story prompt is measured on stories drafted again (DEV-53).** Staging's first run with the eleventh wrote no story (no cluster had passed). A new job, `speaker_redraft`, drafts two judged stories a run again with the deployed prompt from the articles they were written from, and puts each draft to the judge; nothing is published and no story changes. Staging only. 585 tests; eighteen rule breaks seen to fail; rehearsed on a copy of staging's state with the real pages and no model: it took the two stories the judge had put most up for (five sentences and two) and asked the writer under the eleventh. After sixteen stories under the judge's second wording: 164 sentences, 9 put up in 4 stories; five planted sentences, five caught. |
 | 2026-12-27 | **The first two stories drafted again under the eleventh prompt, and the judge's first catch (DEV-52, DEV-53).** Staging's run of 16:46 UTC drafted again the two stories the judge had put most up for, each at the first draft (15,446 and 17,763 tokens). The story that relays a ministry's review: five of ten sentences put up as published, two of eight in the draft, where the writer still gave the ministry one sentence the source states itself and joined a second to what the ministry did say. The story on Iran's shutdown: two of twelve as published (both the false alarm on "according to reports"), none of ten in the draft. Two stories say little, and a second draft differs by chance as well. The same run put four more published stories to the judge. One of its three put-ups is false in substance, the first such on staging: "The SSA said no public reporting indicates monthly ... payments were disrupted", where the source is the outlet's own explainer and says no such thing of the agency. One plant was let pass and is true by chance: a sentence of Fox News' own report, given to Fox News. After twenty published stories under the judge's second wording: 202 sentences, 12 put up in 7 stories (1 false in substance, 8 right by the letter in whole or in part, 3 false alarms); seven planted sentences, six caught and the seventh true. Staging has used 372 of its 400 requests of the day, so its next runs are after 00:00 UTC. |
+| 2026-12-27 | **The pages a story is written from say different things (DEV-54).** Production's story of 15:09 UTC was written from one text three times; 21 of its 183 stories with pages on record had two or three pages of the very same text. Now independent reports are offered before copies, a site's first address before its second, and a page that copies one already kept gives its place to the next of three spare candidates. 589 tests; thirteen rule breaks seen to fail; rehearsed on a copy of production's state with the real pages. Production's run of 17:28 UTC was clean and wrote no story. |

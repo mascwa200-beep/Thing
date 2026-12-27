@@ -102,7 +102,7 @@ class Clusterer(private val rules: ClusterRules, private val distinctive: (Strin
          */
         private val SAME_OUTLET = mapOf("bbc.co.uk" to "bbc.com")
 
-        private fun outletOf(domain: String): String = SAME_OUTLET[domain] ?: domain
+        internal fun outletOf(domain: String): String = SAME_OUTLET[domain] ?: domain
 
         /**
          * SQL: the outlet of the address in [column], as [independent] counts outlets. A story's sources are counted
