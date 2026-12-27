@@ -29,10 +29,14 @@ otherwise.
 - **Phase 0.** Met: the plan was approved, and O-01, O-02 and O-11 were answered.
 - **Phase 1.** Met on 15 Dec (the log): 50 runs in 48 hours with no failed job; 100 of 100 clusters grouped
   right; no duplicate after 50 runs. One part of its scope is not live: the Guardian (B2).
-- **Phase 2.** Not met.
+- **Phase 2.** Not met: one target of §21.2 is short.
   - *Golden-set targets (§21.2).* The gate's set meets them on the owner's 200 clusters (0.80 and 0.73 against
-    0.80 and 0.70); on 96 fresh clusters its recall is 0.50. **The three story sets do not exist** (plot role,
-    world system, magnitude: 100 stories each). Grounding and voice are held by the checks every draft passes.
+    0.80 and 0.70); on 96 fresh clusters its recall is 0.50. The story set is one hundred stories for the plot
+    role, the world system and the magnitude (DEV-39), with the owner's labels (U-33 to U-36). Under the prompt
+    production writes with it scores 0.68 on the plot role (target 0.75; a recorded deviation, U-40), **0.78 on
+    the world system (0.85)**, 0.76 on the exact class of magnitude (0.70) and 1.00 within one class (0.95).
+    Under the tenth prompt, on staging, the world system is 0.83 (U-38). Grounding and voice are held by the
+    checks every draft passes.
   - *The spot-check.* 18 Dec: 800 numbers in 102 stories, none missing where every page could be read. 24 Dec:
     105 numbers in the ten newest stories, all found.
   - *Daily cost.* US$0.
@@ -48,7 +52,7 @@ step that needs to be done first before moving on". So what is left is taken in 
 | 2 | Phase 2's engineering: the urgent path (A4); media of uncertain origin (A5); the pass rate's chart and alert (A3); a held story's sources (A10), with one app build for A3 and A10; and, since U-28, sources in other languages (A11). | **Done 25 Dec.** A4, A3, A10, A11 and A5. Other languages (A11) are in both profiles since 25 Dec (U-31) and production's first runs with them are read. The fourth story prompt (A5) is in both profiles since 25 Dec (U-32), and production's first story under it is read. |
 | 3 | Phase 2's questions for the owner: the pass band (B5), other languages (B4), the account's privacy setting (B7), production's move to the fourth story prompt (B9). | **Done 25 Dec.** The band (B5) and the privacy setting (B7) are settled, other languages (B4) answered "Build it now" (U-28), and production's move to the fourth story prompt (B9) answered "Move to story v4" (U-32). |
 | 4 | The story test sets (B1): their design, the hundred stories, the two blind labelers (approved by U-26, to run last), the owner's correction, the scores against §21.2's targets. | **The sets are done 25 Dec:** the design (DEV-39), the hundred stories, four blind labelers, the owner's ruling and correction (U-33 to U-36); voice and grounding measured. The scores against §21.2's targets are step 5's. |
-| 5 | Phase 2's done-when read again, and its demo to the owner (§20.2). | Open, and **not met by what was written** (25 Dec): against the owner's labels the writer's own answers score 0.45 on the plot role (target 0.75), 0.78 on the world system (0.85), 0.59 on the exact class of magnitude (0.70) and 0.99 within one class (0.95). The owner ruled on the four kinds of miss (U-37), and the sixth story prompt carries the rulings in the owner's words (DEV-40). Staging writes with it and asks each case of the set again under it, five a run; production stays on the fourth until the owner's word. Measured and met on 25 Dec: the spot-check of a hundred published stories (no ungrounded number found; 35 numbers in ten stories not checkable from here), voice (100 of 100) and the cost (US$0 on all 4,025 requests on record). The demo comes last. |
+| 5 | Phase 2's done-when read again, and its demo to the owner (§20.2). | Open. **The scores** against the owner's labels (targets: plot role 0.75, world system 0.85, exact class of magnitude 0.70, within one class 0.95): as the stories were written 0.45, 0.78, 0.59 and 0.99; under the eighth story prompt, which production writes with since 27 Dec (U-39), 0.68, 0.78, 0.76 and 1.00; under the tenth, which carries the owner's ruling on the world system (U-38, DEV-47) and which staging writes with, 0.67, 0.83, 0.73 and 1.00. Both targets for the class are met. The plot role's miss is a recorded deviation (U-40, DEV-46). **The world system is the target left:** the tenth misses it by two stories in a hundred, and whether production moves to the tenth and whether what is left of the miss is a deviation are the owner's (asked 27 Dec). Measured and met on 25 Dec: the spot-check of a hundred published stories (no ungrounded number found; 35 numbers in ten stories not checkable from here), voice (100 of 100) and the cost (US$0 on all 4,025 requests on record). **Found on 27 Dec, outside the done-when:** none of §9.8's checks reads who said what, and production published one sentence that gives a minister another paragraph's fact; correcting a published story is §7.5 (HND-12), which the plan builds in Phase 7, so that is the owner's as well. The demo comes last. |
 
 ## Unfinished, and the engineer's to finish (0 of 11 still open)
 

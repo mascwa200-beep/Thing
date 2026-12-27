@@ -79,10 +79,14 @@ otherwise.
 - **Phase 0.** Met: the plan was approved, and O-01, O-02 and O-11 were answered.
 - **Phase 1.** Met on 15 Dec (the log): 50 runs in 48 hours with no failed job; 100 of 100 clusters grouped
   right; no duplicate after 50 runs. One part of its scope is not live: the Guardian (B2).
-- **Phase 2.** Not met.
+- **Phase 2.** Not met: one target of §21.2 is short.
   - *Golden-set targets (§21.2).* The gate's set meets them on the owner's 200 clusters (0.80 and 0.73 against
-    0.80 and 0.70); on 96 fresh clusters its recall is 0.50. **The three story sets do not exist** (plot role,
-    world system, magnitude: 100 stories each). Grounding and voice are held by the checks every draft passes.
+    0.80 and 0.70); on 96 fresh clusters its recall is 0.50. The story set is one hundred stories for the plot
+    role, the world system and the magnitude (DEV-39), with the owner's labels (U-33 to U-36). Under the prompt
+    production writes with it scores 0.68 on the plot role (target 0.75; a recorded deviation, U-40), **0.78 on
+    the world system (0.85)**, 0.76 on the exact class of magnitude (0.70) and 1.00 within one class (0.95).
+    Under the tenth prompt, on staging, the world system is 0.83 (U-38). Grounding and voice are held by the
+    checks every draft passes.
   - *The spot-check.* 18 Dec: 800 numbers in 102 stories, none missing where every page could be read. 24 Dec:
     105 numbers in the ten newest stories, all found.
   - *Daily cost.* US$0.

@@ -482,7 +482,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Rows:
       the tests' index (`RequirementsTest`), then `render_audit.py`.
       **U-26:** its order. `story-v1`'s labels are the owner's (U-33–36): a role is judged by the world.
-      As written .45/.78/.59/.99 (targets .75/.85/.70/.95); v8: .68/.78/.76/1. No other free model can be scored; the role's miss: a deviation (U-40, DEV-46). `_pace`: back after v10.
+      As written .45/.78/.59/.99 (targets .75/.85/.70/.95); v8: .68/.78/.76/1; v10: .67/.83/.73/1. No other free model can be scored; the role's miss: a deviation (U-40, DEV-46).
       **U-28:** band 3–15%; no held drafts.
       Spot-check: `story_spot_check.py --set`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
