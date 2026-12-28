@@ -316,6 +316,13 @@ object SpeakerJudge {
     }
 
     /**
+     * The name an outlet's [address] spells joined to "the": "hindu" at thehindu.com, "guardian" at theguardian.com.
+     * A check that grounds an outlet's name in its address finds "bbc" in bbc.com and not "Hindu" in thehindu.com.
+     */
+    fun spelledWithThe(address: String): List<String> = address.lowercase(Locale.ROOT).split('.').dropLast(1)
+        .filter { it.length >= 6 && it.startsWith("the") }.map { it.removePrefix("the") }.filter { it !in NOT_A_NAME }
+
+    /**
      * Whether [f] gives a report its own words (DEV-52): what a SOURCE states in its own voice, said to be according
      * to that source. The judge calls such a sentence "the report's" and so puts it up, and it is sound: the
      * corrections the owner approved (U-45, U-46) are written so ("The report said the deals ..."). Of the first 22

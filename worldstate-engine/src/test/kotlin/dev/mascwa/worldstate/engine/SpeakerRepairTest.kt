@@ -323,6 +323,29 @@ class SpeakerRepairTest {
         assertEquals(emptyList<String>(), faults(russian, "The US approved the law by 61 votes, the report said, as Russia watched.", "Russian officials"))
     }
 
+    // A new sentence may give a report's own words to its outlet by name. The first trial on staging was refused
+    // for "hindu": the outlet's address is thehindu.com, which a draft's check does not read as "The Hindu".
+    @Test
+    fun aNewSentenceMayNameTheOutletItsAddressSpellsWithThe() {
+        val config = on()
+        val extractor = EntityExtractor.bundled()
+        fun at(address: String) = StorySource(1, "a1", address, "TIER_3", null, "Districts declared drought-affected", "The state government declared 24 districts drought-affected on Wednesday.")
+        val was = "The ministry said the state government declared 24 districts drought-affected."
+        fun faults(to: String, address: String) = SpeakerRepair.faults("summary", was, to, was, "The ministry", listOf(at(address)), config, extractor)
+        assertEquals(emptyList<String>(), faults("The Hindu reported that the state government declared 24 districts drought-affected.", "thehindu.com"))
+        assertEquals(emptyList<String>(), faults("The Guardian reported that the state government declared 24 districts drought-affected.", "theguardian.com"))
+        // Only that outlet's name, and only as its address spells it.
+        assertEquals(
+            listOf("The new words name what SOURCES do not: hindu (§9.8)."),
+            faults("The Hindu reported that the state government declared 24 districts drought-affected.", "a.example"),
+        )
+        assertEquals(
+            listOf("The new words name what SOURCES do not: reuters (§9.8)."),
+            faults("Reuters reported that the state government declared 24 districts drought-affected.", "thehindu.com"),
+        )
+        assertEquals(listOf(listOf("hindu"), listOf("guardian"), emptyList(), emptyList(), emptyList()), listOf("thehindu.com", "www.theguardian.com", "bbc.co.uk", "the.example", "thenews.com.pk").map { SpeakerJudge.spelledWithThe(it) })
+    }
+
     @Test
     fun onlyAStoryOfThisRunIsReadAndOnlyWhereTheSwitchIsOn() {
         // The switch: staging has it, production does not, and where it is off nothing is asked.

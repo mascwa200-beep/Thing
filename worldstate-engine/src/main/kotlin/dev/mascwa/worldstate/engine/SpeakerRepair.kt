@@ -217,7 +217,12 @@ object SpeakerRepair {
             if (ids.isNotEmpty()) !named.containsAll(ids) else name in gone
         }
         if (where.isNotEmpty()) e += "It no longer says where or whose: ${where.joinToString(", ")}."
-        e += StoryJob.fieldFaults(field, to, field2, was, sources, config, extractor)
+        // A new sentence may give a report's own words to its outlet by name, and the name of thehindu.com is
+        // "The Hindu". A draft's check grounds an outlet's name in its address as the address is spelled, so here
+        // the names spelled with "the" are offered beside it. Nothing else of the check is changed.
+        val spelled = sources.flatMap { SpeakerJudge.spelledWithThe(it.outlet) }
+        val beside = if (spelled.isEmpty()) sources else sources + StorySource(0, "outlets", spelled.joinToString(" "), "TIER_3", null, "", null)
+        e += StoryJob.fieldFaults(field, to, field2, was, beside, config, extractor)
         return e
     }
 
