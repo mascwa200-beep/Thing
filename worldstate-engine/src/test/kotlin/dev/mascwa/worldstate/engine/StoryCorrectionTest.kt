@@ -242,7 +242,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names eighteen, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names twenty, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -251,6 +251,8 @@ class StoryCorrectionTest {
         // thousands without heating; its reports have him say it left much of the city without water.
         // U-50 ("Agai, as long as it's the truth."): five parts of one story, which said a trade deal was concluded and
         // said in its own voice what a minister claims for it.
+        // U-51 ("Correct when found, as long as it's the truth"): such a claim is corrected when found. First, two parts
+        // of the story of the strikes on Cuba, which said as its own what the agency's report gives to the president.
         val named = StoryCorrection.named(ConfigLoader.load("production"))
         val somalia = "st-2f20c7bcd56be32d"
         val chips = "st-6aa983819c969af4"
@@ -259,9 +261,30 @@ class StoryCorrectionTest {
                 listOf("headline", "cover_line", "crawl", "broadcast_script", "summary").map { somalia to it } +
                 listOf("summary", "world_line").map { chips to it } + ("st-284ad6e112b10627" to "summary") +
                 listOf("summary", "broadcast_script").map { "st-9e1320b86b5a9ae4" to it } +
-                listOf("headline", "cover_line", "crawl", "summary", "broadcast_script").map { "st-84808163b818d085" to it },
+                listOf("headline", "cover_line", "crawl", "summary", "broadcast_script").map { "st-84808163b818d085" to it } +
+                listOf("headline", "broadcast_script").map { "st-676656d2459a9cf5" to it },
             named.map { it.story to it.field },
         )
+        // U-51: that the strikes were aimed at a drone and missile program is the administration's account, and the
+        // story says whose. That a naval shipyard was attacked is the agency's own report, and stays the story's.
+        assertEquals(
+            listOf(
+                "United States launched airstrikes on Cuba, targeting drone and missile program",
+                "United States launched airstrikes on Cuba, saying it targeted a drone and missile program",
+            ),
+            listOf(named[18].from, named[18].to),
+        )
+        assertEquals(
+            listOf(
+                "The strikes targeted a naval shipyard in Havana and the country's drone and missile program.",
+                "The strikes targeted a naval shipyard in Havana, and the administration said they were aimed at a Cuban drone and missile program.",
+            ),
+            listOf(named[19].from, named[19].to),
+        )
+        for (c in named.subList(18, 20)) {
+            assertTrue(c.to, Regex("saying it targeted|the administration said").containsMatchIn(c.to) && "the country's drone and missile program" !in c.to)
+        }
+        assertTrue(named[18].to, named[18].to.length <= 90)
         // U-50: what was concluded is the negotiations, substantially; and the edge is the minister's claim, of the
         // sector, in the words the report has him use. He names no market, so the story does not either.
         assertEquals(
