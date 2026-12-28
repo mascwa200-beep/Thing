@@ -187,8 +187,8 @@ class SpeakerRepairTest {
     // and the judge gives it to its speaker. Otherwise the story stands as the writer left it.
     @Test
     fun aNewSentenceThatLosesAFactOrFailsACheckOrTheJudgeIsNotTaken() {
-        fun kept(vararg answers: String, requests: Long, why: String, outcome: String = "REFUSED") = migratedStore().use { store ->
-            store.written()
+        fun kept(vararg answers: String, requests: Long, why: String, outcome: String = "REFUSED", summary: String = "$theirs $wrong") = migratedStore().use { store ->
+            store.written(summary = summary)
             val before = store.story()
             val record = run(store, net(*answers))
             assertEquals("${record.counts}", listOf(1L, 0L, 0L, 1L, requests), listOf("judged", "repaired", "sentences", "kept", "requests").map { record.counts[it] })
@@ -216,8 +216,62 @@ class SpeakerRepairTest {
             judged(), rewritten("The agreements connect the country's businesses to markets with a combined value of more than 60 trillion dollars."),
             judged(speaker = "the government", whose = "nowhere", words = null), requests = 3, why = "would still not give it to its speaker",
         )
+        // What a SOURCE has someone else say is given to that one: with no speaker it would be the story's own word.
+        val ministrys = "The trade ministry said the texts would be published once the three partners had finished their own procedures"
+        kept(
+            judged(whose = "another's", words = ministrys),
+            rewritten("The texts of the three agreements are to be published once the three partners have finished their own procedures."),
+            requests = 2, why = "It gives the words to no one, and a SOURCE has someone else say them.",
+            summary = "$theirs The prime minister said the texts would be published once the three partners had finished their own procedures.",
+        )
         // The judge, asked again, gives no answer that can be read.
         kept(judged(), rewritten(right), "{}", requests = 4, why = "no answer for the story as it would read")
+    }
+
+    // The step moves words to whoever has them. Where the judge read them in no SOURCE there is no one to give them
+    // to: taking the speaker away would make the claim the story's own, so the sentence is found, counted and left.
+    @Test
+    fun aSentenceWhoseWordsStandInNoSourceIsFoundAndLeftAsWritten() {
+        fun left(answer: String, whose: String) = migratedStore().use { store ->
+            store.written()
+            val before = store.story()
+            val net = net(answer)
+            val record = run(store, net)
+            assertEquals("${record.counts}", listOf(1L, 0L, 0L, 1L, 1L, 1L), listOf("judged", "clean", "repaired", "kept", "no_source", "requests").map { record.counts[it] })
+            assertEquals(before, store.story())
+            val (outcome, putUp, repaired, note, detail) = store.repair()
+            assertEquals(listOf("KEPT", "1", "0", null), listOf(outcome, putUp, repaired, note))
+            val step = Json.parseToJsonElement(detail!!).jsonArray.single().jsonObject
+            assertEquals(listOf("3", "summary", whose, wrong, wrong, "LEFT", SpeakerRepair.NO_SOURCE), listOf("n", "field", "whose", "from", "to", "outcome", "why").map { step[it]!!.jsonPrimitive.content })
+            assertEquals(listOf(0L, 0L), listOf("story_revision", "tag_event").map { store.long("SELECT COUNT(*) FROM $it") })
+        }
+        // The judge read the words in no SOURCE.
+        left(judged(whose = "nowhere", words = null), "nowhere")
+        // "nowhere" is the judge's word for it, whatever words it then names.
+        left(judged(whose = "nowhere"), "nowhere")
+        // The judge names words of the report's that the SOURCE it names does not hold.
+        left(judged(words = "The agreements connect businesses to markets worth a hundred trillion dollars"), "the report's")
+        // A story with one of each: the sentence a SOURCE bears out is written again, the other is left, and both are on record.
+        migratedStore().use { store ->
+            store.written()
+            val one = buildJsonObject {
+                put("sentences", buildJsonArray {
+                    add(buildJsonObject { put("n", 1); put("speaker", "the ministry"); put("whose", "nowhere"); put("source", null as Int?); put("words", null as String?) })
+                    add(buildJsonObject { put("n", 2); put("speaker", "The prime minister"); put("whose", "theirs"); put("source", 1); put("words", "I have opened a market across 30 countries") })
+                    add(buildJsonObject { put("n", 3); put("speaker", "The prime minister"); put("whose", "the report's"); put("source", 1); put("words", stated) })
+                })
+            }.toString()
+            val net = net(one, rewritten(right), judged(speaker = "the report"))
+            val record = run(store, net)
+            assertEquals("${record.counts}", listOf(1L, 1L, 1L, 0L, 1L, 3L), listOf("judged", "repaired", "sentences", "kept", "no_source", "requests").map { record.counts[it] })
+            assertEquals(listOf(deck, "$theirs $right"), store.query("SELECT deck, summary FROM story WHERE id = 'st-1'") { r -> (1..2).map { r.getString(it) } }.single())
+            val (outcome, putUp, repaired, _, detail) = store.repair()
+            assertEquals(listOf("REPAIRED", "2", "1"), listOf(outcome, putUp, repaired))
+            assertEquals(listOf("3" to "TAKEN", "1" to "LEFT"), Json.parseToJsonElement(detail!!).jsonArray.map { it.jsonObject }.map { it["n"]!!.jsonPrimitive.content to it["outcome"]!!.jsonPrimitive.content })
+            // The writer's model is asked about the one sentence only.
+            val shown = Json.parseToJsonElement(net.asked()[1]).jsonObject["messages"]!!.jsonArray.last().jsonObject["content"]!!.jsonPrimitive.content
+            assertEquals(listOf("3"), Regex("\\{\"n\":(\\d+),\"speaker\"").findAll(shown.substringAfter("\"FAULTS\"")).map { it.groupValues[1] }.toList())
+        }
     }
 
     @Test

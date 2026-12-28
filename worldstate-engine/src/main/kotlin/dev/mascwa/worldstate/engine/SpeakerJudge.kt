@@ -211,13 +211,33 @@ object SpeakerJudge {
      */
     fun givesWords(sentence: String): Boolean = QUOTED.containsMatchIn(sentence) || SAYS.containsMatchIn(AN_ACT.replace(sentence, " "))
 
+    const val ANOTHERS = "another's"
+    private const val NOWHERE = "nowhere"
+
+    /** What a repair makes of one finding of the judge's ([reading]). */
+    enum class Reading { SOUND, REPORTS_OWN, NO_WORDS, NO_SOURCE, TO_REPAIR }
+
     /**
-     * Whether [f] is a fault of who said what that a repair takes up: the judge would not give the sentence to its
-     * speaker, it is not a report given its own words ([reportsOwn]), and the sentence gives someone words
-     * ([givesWords]).
+     * What a repair makes of [f].
+     * - SOUND: the judge gives the sentence to its speaker.
+     * - REPORTS_OWN: a report given its own words ([reportsOwn]).
+     * - NO_WORDS: the sentence gives no one words ([givesWords]).
+     * - NO_SOURCE: the judge read the words in no SOURCE, or the words it names do not stand in the SOURCE it names.
+     *   There is no one to give them to. Taking the speaker away would leave the claim as the story's own word, and
+     *   taking the claim away on a model's word could take a true one: of the sentences the judge read as "nowhere"
+     *   on staging, some were false in substance and some were sound. So the sentence is found and left as written.
+     * - TO_REPAIR: a SOURCE states the words itself, or has someone else say them, and the judge's words stand there.
      */
-    fun toRepair(f: Finding, sentences: List<String>, sources: List<StorySource>): Boolean =
-        !f.sound && !reportsOwn(f, sentences, sources) && givesWords(sentences[f.n - 1])
+    fun reading(f: Finding, sentences: List<String>, sources: List<StorySource>): Reading = when {
+        f.sound -> Reading.SOUND
+        reportsOwn(f, sentences, sources) -> Reading.REPORTS_OWN
+        !givesWords(sentences[f.n - 1]) -> Reading.NO_WORDS
+        f.whose == NOWHERE || !stands(sources.firstOrNull { it.index == f.source }, f.words) -> Reading.NO_SOURCE
+        else -> Reading.TO_REPAIR
+    }
+
+    /** Whether [f] is a fault of who said what that a repair takes up ([Reading.TO_REPAIR]). */
+    fun toRepair(f: Finding, sentences: List<String>, sources: List<StorySource>): Boolean = reading(f, sentences, sources) == Reading.TO_REPAIR
 
     private val SHORT = Regex("\\b(Dec|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Mr|Mrs|Ms|Dr|Gen|Col|Lt|St|Rs|No|Gov|Sen|Rep|Inc|Ltd|Co|vs|U\\.S|U\\.K|U\\.N)\\.")
     private val END = Regex("(?<=[.!?”\"])\\s+(?=[A-Z0-9“\"])")

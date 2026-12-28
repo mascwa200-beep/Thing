@@ -33,6 +33,10 @@ import java.time.Instant
  * The story as the writer left it is kept (`story_revision`, DAT-04), each sentence changed is a `tag_event` of
  * the engine's, and what was found and done is kept in `story_repair`.
  *
+ * What it takes up. Only a sentence that gives someone words, where a SOURCE verifiably states those words itself
+ * or has someone else say them ([SpeakerJudge.reading]). A sentence whose words the judge read in no SOURCE is
+ * found, counted and left as written: this step moves words to whoever has them and takes no claim out of a story.
+ *
  * What it does not do. It refuses nothing and holds nothing (U-43): where the judge or the writer does not
  * answer, a new sentence fails a check, or the time is up, the story is published as the writer left it, as it
  * was before this step. A request the day's ceiling stops keeps no row. It reads the sources the story was
@@ -52,6 +56,10 @@ object SpeakerRepair {
     const val TAKEN = "TAKEN"
     const val STOOD = "STOOD"
     const val REFUSED = "REFUSED"
+
+    /** A sentence found and not sent to the writer ([SpeakerJudge.Reading.NO_SOURCE]). */
+    const val LEFT = "LEFT"
+    const val NO_SOURCE = "The judge read these words in no SOURCE, so there is no one to give them to. Left as the writer wrote it."
 
     fun on(config: EffectiveConfig): Boolean = config.boolean("pipeline", KEY, default = false)
 
@@ -193,12 +201,27 @@ object SpeakerRepair {
             when {
                 r.text == from -> step.outcome = STOOD
                 times != 1 -> { step.outcome = REFUSED; step.why = "The sentence stands $times times in the $field." }
-                else -> faults(field, from, r.text, was, f.speaker, sources, config, extractor).takeIf { it.isNotEmpty() }?.let {
-                    step.outcome = REFUSED
-                    step.why = it.joinToString(" ")
+                else -> {
+                    val why = faults(field, from, r.text, was, f.speaker, sources, config, extractor).toMutableList()
+                    // What someone else said is given to that one. With no speaker it would be the story's own word.
+                    if (f.whose == SpeakerJudge.ANOTHERS && SpeakerJudge.sentences(r.text, "").none { SpeakerJudge.givesWords(it) }) {
+                        why += "It gives the words to no one, and a SOURCE has someone else say them."
+                    }
+                    if (why.isNotEmpty()) {
+                        step.outcome = REFUSED
+                        step.why = why.joinToString(" ")
+                    }
                 }
             }
             step
+        }
+    }
+
+    /** The sentences of [found] as steps that change nothing ([LEFT]). */
+    fun left(deck: String, sentences: List<String>, found: List<SpeakerJudge.Finding>): List<Step> {
+        val inDeck = SpeakerJudge.sentences(deck, "").size
+        return found.sortedBy { it.n }.map { f ->
+            Step(f.n, if (f.n <= inDeck) "deck" else "summary", sentences[f.n - 1], sentences[f.n - 1], f.speaker, f.whose, LEFT, NO_SOURCE)
         }
     }
 
@@ -262,7 +285,9 @@ class SpeakerRepairJob(
         val fetch = fetcher(config)
         val words = SpeakerScreenJob.wordsPerArticle(config)
         val extractor = EntityExtractor.bundled()
-        val counts = sortedMapOf("due" to due.size.toLong(), "judged" to 0L, "clean" to 0L, "repaired" to 0L, "sentences" to 0L, "kept" to 0L, "unread" to 0L)
+        val counts = sortedMapOf(
+            "due" to due.size.toLong(), "judged" to 0L, "clean" to 0L, "repaired" to 0L, "sentences" to 0L, "kept" to 0L, "unread" to 0L, "no_source" to 0L,
+        )
         for ((story, deck, summary) in due) {
             if (context.expired()) {
                 counts["left"] = due.size - counts.getValue("judged") - counts.getValue("unread")
@@ -313,9 +338,19 @@ class SpeakerRepairJob(
                     first.value.count { !it.sound }, SpeakerJudge.kept(first.value, sentences, sources), null,
                 )
             }
+            // A sentence whose words the judge read in no SOURCE is found, counted and left: there is no one to give
+            // the words to, and this step takes no claim out of a story.
+            val left = SpeakerRepair.left(deck, sentences, first.value.filter { SpeakerJudge.reading(it, sentences, sources) == SpeakerJudge.Reading.NO_SOURCE })
+            val found = faults.size + left.size
+            counts["no_source"] = counts.getValue("no_source") + left.size
             if (faults.isEmpty()) {
-                counts["clean"] = counts.getValue("clean") + 1
-                record(SpeakerRepair.CLEAN, 0, emptyList(), null, first.model)
+                if (left.isEmpty()) {
+                    counts["clean"] = counts.getValue("clean") + 1
+                    record(SpeakerRepair.CLEAN, 0, emptyList(), null, first.model)
+                } else {
+                    counts["kept"] = counts.getValue("kept") + 1
+                    record(SpeakerRepair.KEPT, found, left, null, first.model)
+                }
                 continue
             }
             val asked = faults.map { it.n }.toSet()
@@ -327,14 +362,14 @@ class SpeakerRepairJob(
                         break
                     }
                     counts["kept"] = counts.getValue("kept") + 1
-                    record(SpeakerRepair.KEPT, faults.size, emptyList(), "${SpeakerScreenJob.UNUSABLE}${a.reason}", null)
+                    record(SpeakerRepair.KEPT, found, left, "${SpeakerScreenJob.UNUSABLE}${a.reason}", null)
                     continue
                 }
             }
             val steps = SpeakerRepair.plan(deck, summary, sentences, first.value, written.value, sources, config, extractor)
             if (steps.none { it.outcome == SpeakerRepair.TAKEN }) {
                 counts["kept"] = counts.getValue("kept") + 1
-                record(SpeakerRepair.KEPT, faults.size, steps, null, written.model)
+                record(SpeakerRepair.KEPT, found, steps + left, null, written.model)
                 continue
             }
             // The judge once more, of the story as it would read: a new sentence it would not give to its speaker
@@ -353,7 +388,7 @@ class SpeakerRepairJob(
                         it.outcome = SpeakerRepair.REFUSED
                         it.why = "The judge gave no answer for the story as it would read."
                     }
-                    record(SpeakerRepair.KEPT, faults.size, steps, "${SpeakerScreenJob.UNUSABLE}${a.reason}", written.model)
+                    record(SpeakerRepair.KEPT, found, steps + left, "${SpeakerScreenJob.UNUSABLE}${a.reason}", written.model)
                     continue
                 }
             }
@@ -370,7 +405,7 @@ class SpeakerRepairJob(
             val taken = steps.filter { it.outcome == SpeakerRepair.TAKEN }
             if (taken.isEmpty()) {
                 counts["kept"] = counts.getValue("kept") + 1
-                record(SpeakerRepair.KEPT, faults.size, steps, null, written.model)
+                record(SpeakerRepair.KEPT, found, steps + left, null, written.model)
                 continue
             }
             val (deck3, summary3) = SpeakerRepair.made(deck, summary, steps)
@@ -383,7 +418,7 @@ class SpeakerRepairJob(
                         story, step.field, step.from, step.to, "Who said what: the judge read these words as \"${step.whose}\" (DEV-56).", now,
                     )
                 }
-                record(SpeakerRepair.REPAIRED, faults.size, steps, null, written.model)
+                record(SpeakerRepair.REPAIRED, found, steps + left, null, written.model)
             }
             counts["repaired"] = counts.getValue("repaired") + 1
             counts["sentences"] = counts.getValue("sentences") + taken.size

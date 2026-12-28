@@ -2969,6 +2969,16 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   speech; every fault of substance and every fault by the letter holds one. The judge's own count is unchanged,
   and what is kept of its reading marks such a sentence (`no_words`). The second reading, of the story as it
   would read, makes no such allowance: a new sentence the judge puts up is not taken.
+- **It moves words to whoever has them, and takes no claim out of a story (added 11:25 UTC on 28 Dec).** A
+  sentence goes to the writer only where the judge read its words in a SOURCE, as the report's own or as someone
+  else's, and the words it names stand in the SOURCE it names (`SpeakerJudge.reading`). Where the judge read
+  them in no SOURCE there is no one to give them to. As first pushed such a sentence went to the writer too, and
+  a rewrite that only dropped "the agency said" would have passed every guard and left the claim as the story's
+  own word, which is worse than what it replaced. Taking the claim out on a model's word is not this step's
+  either: of the 13 sentences the judge read so on staging, three are false in substance, six are faults by the
+  letter and four are sound. Such a sentence is found, counted (`no_source`) and left as written, with its
+  story's row KEPT and the sentence in it (LEFT). And what a SOURCE has someone else say has to be given to
+  someone: a new sentence for such a fault that holds no word of speech is refused.
 - **It refuses nothing (U-43).** No draft is refused and no story held. Where the judge or the writer gives no
   answer, no new sentence is taken, or the job's twelve minutes are up, the story is published as the writer
   left it, which is what happened before this step. A request the day's ceiling stops keeps no row.
@@ -3000,10 +3010,15 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   "according to the report" in the committee's place (three requests), and a rewrite that drops the country is
   refused ("It no longer says where or whose: nigeria").
 - **Limits.** The judge is the one measured in DEV-52: of the 31 sentences it put up in 51 published stories,
-  16 were false alarms. This step would leave nine or ten of the 31 alone (six or seven a report given its own
-  words, by the engine's reading; three that give no one words) and take up 21 or 22: the 15 faults (three of
-  substance, twelve by the letter) and six or seven false alarms. A false alarm costs a request and can turn
-  "the minister said" into "the report said", which is true and says less. A verb of speech the engine does not
+  16 were false alarms. **Counted from the state with the rules above, this step would take up nine of the 31**
+  (six faults by the letter, five of them one ministry given what a report states itself, and three false
+  alarms), leave six as a report's own words and three as giving no one words, and **find and leave 13 whose
+  words stand in no SOURCE, among them all three faults of substance.** So it mends the commoner fault, a
+  source's own statement given to a speaker, and not the worse one, a speaker given what no source says: that
+  one is counted run by run, and what to do about it is still to settle (drop such a sentence, hold its story,
+  or have it written again from the sources are each more than this step may do without the owner's word). A
+  false alarm that is taken up costs a request and can turn "the minister said" into "the report said", which is
+  true and says less. A verb of speech the engine does not
   know leaves its sentence as the writer wrote it. The guard on where and whose is strict: it also refuses a
   right rewrite where the speaker's country is named nowhere else in the field. What the judge does not put up is not repaired. The names check does not see a
   name made of common words. Only the deck and the summary are read: a headline, a cover line or a world line
@@ -3013,8 +3028,8 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   answers. Every sentence it changes is read by hand, old and new beside the sources, before the owner is
   brought the count; production's profile does not set the switch until the owner's word.
 - **Held by** `SpeakerRepairTest` (eight tests), `SpeakerJudgeTest.aSentenceThatGivesNoOneWordsIsNoFaultToRepair`
-  and `RunTest`, which names the jobs of a run. Thirty rule breaks were seen to fail; one slept until its test
-  case was written.
+  and `RunTest`, which names the jobs of a run. Thirty-seven rule breaks were seen to fail; one slept until its
+  test case was written.
 
 ## Log (append-only, newest last)
 
@@ -3258,3 +3273,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-28 | **The Kyiv story's correction is live (U-48); production's new story; staging's runs of 08:26 and 09:20 UTC.** Production's run of 09:34 UTC ran on `f95855c`: built and tested, every job passed, and it made both parts at 10:03 UTC. The story is CORRECTED at version 5 with what each part replaced kept and two events of the owner's; seven stories are corrected in all and the six earlier are as they were. The list published at 10:10 UTC carries "leaving the city's left bank and part of its right bank without water" in the summary and the broadcast script, and nowhere "were left without heating". *The new story.* "Ukraine says it struck inside Russia with domestically developed missiles" (10:03 UTC, four reports, unconfirmed): read beside the three pages it was written from, each speaker's sentence is in them as given, and what is unverified is said to be. It writes the plant's name two ways, as its sources do. *Staging.* Both runs passed every job. Three more reports were read alone: both of Peru's emergency passed by themselves and a story was written; one, of unrest in Bangladesh, was turned down. Ten read so far: four passed, one "not yet", five turned down; no story has waited or been held. The judge read six more published stories and put up 4 sentences: two of staging's own Peru story, where "the government declared" is an act and not speech (false alarms); "according to government statements" in the Tamil Nadu story, which the report bears out (a false alarm); and "Kriya says the therapy is expected to ... and it is not a cure", where the report states the first part itself and no page has the last: false in substance, the third found. Four more stories were drafted again under the eleventh prompt: 4 put up as published and 1 in the drafts, the new one giving European officials the report's own headline. Six plants, six caught. *Counted from the state of 10:08 UTC.* Published: 51 stories judged, 502 sentences, 31 put up (3 false in substance, 12 right by the letter, 16 false alarms). Drafted again: 17 stories, 26 put up as published and 14 in the drafts; false in substance, 3 and 2. Plants on rows that stand: 39 made, 35 caught, each of the four let pass true by chance. |
 | 2026-12-28 | **The writer's who-said-what faults: a repair before publication, on staging (U-49, DEV-56).** The owner: "Fix the writer first". Built as a step that refuses nothing: each story written in a run is put to the judge, and a sentence it would not give to its speaker is written again by the writer's model, taken only where it loses no number or name, passes a draft's checks, and the judge gives it to its speaker when asked again. `staging.json` sets `pipeline.speaker_repair`; production's profile does not. Migration 20 (`story_repair`). 614 tests; sixteen rule breaks seen to fail; rehearsed on a copy of staging's state of 10:08 UTC with a real story's pages and a stand-in for the models. What comes next, in order: read every sentence it changes on staging by hand; count what it found, changed and left; bring the owner the count and ask before production's profile sets it. |
 | 2026-12-28 | **The repair step before its first real run: two faults of my own, found and fixed (DEV-56).** Reading the guard against real sentences while staging's first run with the step was still waiting: (1) the guard let any name inside the speaker's name go, so a rewrite could drop the country of "Peru's government"; (2) a sentence that reports an act and quotes no one ("the government declared an emergency") went to the writer whenever the judge put it up. Fixed: where or whose the speaker is has to stay in the field, and a sentence with no word of speech is left as the writer wrote it. Measured on the 45 sentences the judge had put up: the second rule leaves out three, all false alarms, and none of the faults. 615 tests; fourteen more rule breaks seen to fail; rehearsed on two real staging stories. Staging only; production's profile does not set the step. |
+| 2026-12-28 | **The repair step: what it takes up, settled before its results are read (DEV-56).** A third fault of the first push, found by reading its logic: a sentence whose words the judge read in no source went to the writer, and a rewrite that only dropped the speaker would have left the claim as the story's own word. Now the step takes up a sentence only where a source verifiably has the words (the report's own, or someone else's), and finds, counts and leaves the rest. Counted on the 31 sentences the judge had put up in staging's published stories: nine would be taken up, six are a report's own words, three give no one words, and 13 stand in no source, among them all three faults of substance. 616 tests; seven more rule breaks seen to fail; rehearsed on the real story that holds one of the three. **What this means for U-49:** the step mends a source's own statement given to a speaker; it does not mend a speaker given what no source says. The second is counted from now on and is the next thing to settle. Staging's run on the first push (10:50 UTC) is the only one that ran the step as first written; everything it did is read by hand. |
