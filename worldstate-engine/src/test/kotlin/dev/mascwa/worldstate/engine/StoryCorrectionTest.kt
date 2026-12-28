@@ -242,7 +242,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names twenty, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names twenty-four, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -253,6 +253,9 @@ class StoryCorrectionTest {
         // said in its own voice what a minister claims for it.
         // U-51 ("Correct when found, as long as it's the truth"): such a claim is corrected when found. First, two parts
         // of the story of the strikes on Cuba, which said as its own what the agency's report gives to the president.
+        // U-52 ("Correct when found"): a line that says what none of the story's reports say is corrected when found.
+        // First, with U-51, four parts of the story of the Christmas cyberattacks, which said South Korea's payment
+        // systems were hit and said as plain fact what its reports give to another outlet's report.
         val named = StoryCorrection.named(ConfigLoader.load("production"))
         val somalia = "st-2f20c7bcd56be32d"
         val chips = "st-6aa983819c969af4"
@@ -262,9 +265,49 @@ class StoryCorrectionTest {
                 listOf("summary", "world_line").map { chips to it } + ("st-284ad6e112b10627" to "summary") +
                 listOf("summary", "broadcast_script").map { "st-9e1320b86b5a9ae4" to it } +
                 listOf("headline", "cover_line", "crawl", "summary", "broadcast_script").map { "st-84808163b818d085" to it } +
-                listOf("headline", "broadcast_script").map { "st-676656d2459a9cf5" to it },
+                listOf("headline", "broadcast_script").map { "st-676656d2459a9cf5" to it } +
+                listOf("headline", "crawl", "deck", "broadcast_script").map { "st-5af3bbd9f49f57c2" to it },
             named.map { it.story to it.field },
         )
+        // U-52: the payment systems hit are China's. In South Korea the reports have a university's portal breached and
+        // suspicious activity at the customs service, so the story names institutions there. U-51: that hackers used AI
+        // tools is a Caixin report's word, of the attacks in China, and the deck and the script say whose it is.
+        assertEquals(
+            listOf(
+                "Cyberattacks hit Chinese and South Korean payment systems",
+                "Cyberattacks hit Chinese payment systems and South Korean institutions",
+            ),
+            listOf(named[20].from, named[20].to),
+        )
+        assertEquals(
+            listOf(
+                "ESCALATION: Cyberattacks hit Chinese and South Korean payment systems",
+                "ESCALATION: Cyberattacks hit Chinese payment systems and South Korean institutions",
+            ),
+            listOf(named[21].from, named[21].to),
+        )
+        assertEquals(
+            listOf(
+                "Hackers used AI tools to breach corporate payment systems in China and South Korea during the Christmas holidays.",
+                "Hackers targeted corporate payment systems in China and university records and government databases in South Korea " +
+                    "during the Christmas holidays; a Caixin report said AI tools were used in China.",
+            ),
+            listOf(named[22].from, named[22].to),
+        )
+        assertEquals(
+            listOf(
+                "Hackers used AI tools to target payment systems and expose personal data.",
+                "Hackers targeted payment systems in China, where a Caixin report said they used AI tools, " +
+                    "and exposed personal data in South Korea.",
+            ),
+            listOf(named[23].from, named[23].to),
+        )
+        for (c in named.subList(20, 24)) {
+            assertTrue(c.to, "South Korean payment systems" !in c.to && "payment systems in China and South Korea" !in c.to)
+        }
+        for (c in named.subList(22, 24)) assertTrue(c.to, "a Caixin report said" in c.to && !c.to.startsWith("Hackers used AI tools"))
+        assertTrue(named[20].to, named[20].to.length <= 90 && named[21].to.length <= 90 && named[21].to.startsWith("ESCALATION: "))
+        assertTrue(named[22].to, named[22].to.split(" ").size <= 30)
         // U-51: that the strikes were aimed at a drone and missile program is the administration's account, and the
         // story says whose. That a naval shipyard was attacked is the agency's own report, and stays the story's.
         assertEquals(
