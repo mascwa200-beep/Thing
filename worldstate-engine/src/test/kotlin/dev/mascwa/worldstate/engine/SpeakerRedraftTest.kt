@@ -102,6 +102,24 @@ class SpeakerRedraftTest : StoryFixtures() {
         }
     }
 
+    // A draft's sentence that gives a report its own words is counted apart, as a published story's is (DEV-52).
+    @Test
+    fun aDraftsSentenceThatGivesAReportItsOwnWordsIsCountedApart() {
+        migratedStore().use { store ->
+            store.told()
+            val own = judged.replace(
+                """{"n": 1, "speaker": null, "whose": "none", "source": null, "words": null}""",
+                """{"n": 1, "speaker": "reports", "whose": "the report's", "source": 1, "words": "The measure follows a directive adopted by the European Union in 2023"}""",
+            ).replace(""""n": 7, "speaker": "the labour ministry"""", """"n": 7, "speaker": "reports"""") // whoever the judge has the plant's speaker be, a plant is never the story's own
+            val record = redraft(store, network(draft(), own))
+            assertEquals("${record.counts}", listOf(1L, 1L, 1L, 1L, 1L), listOf("answered", "put_up", "reports_own", "planted", "caught").map { record.counts[it] })
+            val (putUp, findings) = store.query("SELECT put_up, findings FROM story_screen WHERE judge = ?", label) { it.getString(1) to it.getString(2) }.single()
+            val kept = Json.parseToJsonElement(findings).jsonArray.map { it.jsonObject }
+            assertEquals(listOf("1", "true", null), listOf(putUp, kept[0]["reports_own"]!!.jsonPrimitive.content, kept[1]["reports_own"]))
+            assertEquals(listOf("1", "7"), kept.map { it["n"]!!.jsonPrimitive.content })
+        }
+    }
+
     // Only a story the judge has read as published, of the last seven days, that an earlier prompt wrote; the ones it
     // put most up for first, since those say most of what a prompt changes.
     @Test

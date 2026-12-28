@@ -141,9 +141,9 @@ object SpeakerJudge {
     /**
      * The plant for a story's [sentences], or null where they offer no speaker or no sentence without one.
      *
-     * A plant is never given to one of the story's [outlets] (their addresses), nor to "the outlet" or "the
-     * report". What a source states itself may rightly be given to it, so such a plant is true: of the first
-     * fifteen plants the three the judge let pass were of that make, and they measured nothing.
+     * A plant is never given to one of the story's [outlets] (their addresses), nor to "the outlet", "the
+     * report" or "reports". What a source states itself may rightly be given to it ([reportsOwn]), so such a plant
+     * is true: of the first fifteen plants the three the judge let pass were of that make, and they measured nothing.
      */
     fun plant(sentences: List<String>, outlets: List<String> = emptyList()): Plant? {
         fun squeezed(s: String) = s.lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
@@ -151,7 +151,7 @@ object SpeakerJudge {
         fun anOutlet(speaker: String): Boolean {
             val words = speaker.lowercase(Locale.ROOT).removePrefix("the ").trim()
             val name = squeezed(words)
-            return words.split(' ').last() in AN_OUTLET || (name.length >= 3 && sites.any { name in it })
+            return words.split(' ').last().removeSuffix("s") in AN_OUTLET || (name.length >= 3 && sites.any { name in it })
         }
         val speaker = sentences.asSequence()
             .mapNotNull { s -> (TAIL.find(s) ?: HEAD.find(s))?.groupValues?.get(1)?.trim() }
@@ -242,9 +242,81 @@ object SpeakerJudge {
     fun stands(source: StorySource?, words: String?): Boolean =
         source != null && !words.isNullOrBlank() && source.own.any { plain(words) in plain(it) }
 
+    private const val THE_REPORTS = "the report's"
+    private val ARTICLES = setOf("a", "an", "the")
+    private val AROUND_A_NAME = setOf("report", "reports", "article", "outlet", "newspaper", "website", "site", "by", "from", "in", "of")
+    private val UNNAMED = setOf("report", "outlet", "article")
+    private val NEWS = setOf("media", "news", "press")
+    private val NOT_A_NAME = setOf("www", "com", "org", "net", "gov", "edu", "news")
+    private val A_PAPER = Regex("\\b(study|studies|survey|surveys|audit|assessment|document|filing|paper|analysis|review)\\b")
+
+    private fun squeezed(s: String) = s.lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
+    private fun tokens(s: String): List<String> = s.lowercase(Locale.ROOT).replace('’', '\'').split(Regex("\\s+"))
+        .map { w -> w.trim { !it.isLetterOrDigit() }.removeSuffix("'s") }.filter { it.isNotEmpty() }
+
+    /**
+     * Whether [name], squeezed, is the outlet at [address]: its whole address, or one part of it, "the" or "news"
+     * aside ("the Guardian" at theguardian.com, "BBC News" at bbc.co.uk). A part is matched whole: "the State" is
+     * not thestatesmanonline.com, nor "the Guardian" texasguardian.com.
+     */
+    private fun names(name: String, address: String): Boolean {
+        if (name.length < 2) return false
+        if (name == squeezed(address)) return true
+        return address.lowercase(Locale.ROOT).split('.').dropLast(1).any { part ->
+            part.length >= 3 && part !in NOT_A_NAME && (name == part || "the$name" == part || name == "${part}news" || "${name}news" == part)
+        }
+    }
+
+    /**
+     * Whether [f] gives a report its own words (DEV-52): what a SOURCE states in its own voice, said to be according
+     * to that source. The judge calls such a sentence "the report's" and so puts it up, and it is sound: the
+     * corrections the owner approved (U-45, U-46) are written so ("The report said the deals ..."). Of the first 22
+     * sentences the judge put up in published stories, seven were of this make, and each was right.
+     *
+     * It is read narrowly, and only where the judge's [Finding.words] stand in the SOURCE it names:
+     * - the speaker is that SOURCE's outlet by name ("a Euronews report", "a report by udaipurkiran.com");
+     * - or "reports" or "a report", with no more than "media", "news" or "press" before it;
+     * - or "the report", "the outlet" or "the article", in a story none of whose [sentences] names another report
+     *   or paper than its outlets': after "a United Nations report", "the report" is that body's.
+     * Anyone else stays put up, and so do "official reports" and "the agency", who can be someone the source has
+     * speaking. A sentence read so is kept with its mark and counted apart, so that each can be read by hand.
+     */
+    fun reportsOwn(f: Finding, sentences: List<String>, sources: List<StorySource>): Boolean {
+        if (f.whose != THE_REPORTS) return false
+        val source = sources.firstOrNull { it.index == f.source } ?: return false
+        if (!stands(source, f.words)) return false
+        val spoken = tokens(f.speaker ?: return false)
+        if (spoken.isEmpty()) return false
+        // "reports" and "a report" name no one: any report is one, and this SOURCE says it.
+        val one = spoken.first() == "a" || spoken.first() == "an"
+        val bare = if (one) spoken.drop(1) else spoken
+        if (bare.isNotEmpty() && bare.last() == (if (one) "report" else "reports") && bare.dropLast(1).all { it in NEWS }) return true
+        if (spoken.size == 2 && spoken[0] == "the" && spoken[1] in UNNAMED) return namesNoOther(sentences, sources)
+        val named = spoken.filter { it !in ARTICLES && it !in AROUND_A_NAME }
+        return named.isNotEmpty() && names(squeezed(named.joinToString("")), source.outlet)
+    }
+
+    /** Whether the [sentences] name no report or paper other than "the report" itself and the [sources]' own. */
+    private fun namesNoOther(sentences: List<String>, sources: List<StorySource>): Boolean = sentences.all { sentence ->
+        // A paper is a common noun: "a study by the bank", not "the Centre for Strategic Studies".
+        if (A_PAPER.containsMatchIn(sentence.replaceFirstChar { it.lowercase(Locale.ROOT) })) return@all false
+        val words = tokens(sentence)
+        fun anOutlets(span: List<String>): Boolean {
+            val name = squeezed(span.filter { it !in ARTICLES }.joinToString(""))
+            return sources.any { names(name, it.outlet) }
+        }
+        words.indices.filter { words[it].removeSuffix("s") in UNNAMED }.all { i ->
+            val before = (1..4).any { k -> i - k >= 0 && anOutlets(words.subList(i - k, i)) }
+            val from = if (words.getOrNull(i + 1) in setOf("by", "from", "in", "of")) i + 2 else i + 1
+            val after = (1..4).any { k -> from + k <= words.size && anOutlets(words.subList(from, from + k)) }
+            (words[i] in UNNAMED && i > 0 && words[i - 1] == "the") || before || after
+        }
+    }
+
     /**
      * What is kept of an answer: each sentence a check would refuse, with what the judge read; and, where one was
-     * planted, what the judge said of the [plant], marked as one and never counted among the story's own.
+     * planted, what the judge said of the [plant], marked as one and never counted among the story's own. A
+     * sentence that gives a report its own words ([reportsOwn]) is kept among them with its mark.
      */
     fun kept(findings: List<Finding>, sentences: List<String>, sources: List<StorySource>, plant: Plant? = null): String = buildJsonArray {
         fun entry(f: Finding, planted: Boolean) = buildJsonObject {
@@ -255,9 +327,10 @@ object SpeakerJudge {
             put("speaker", f.speaker)
             put("whose", f.whose)
             put("source", f.source)
+            put("outlet", sources.firstOrNull { it.index == f.source }?.outlet)
             put("words", f.words)
             put("stands", stands(sources.firstOrNull { it.index == f.source }, f.words))
-            if (planted) put("caught", !f.sound)
+            if (planted) put("caught", !f.sound) else if (reportsOwn(f, sentences, sources)) put("reports_own", true)
         }
         findings.filter { !it.sound && it.n != plant?.index?.plus(1) }.forEach { add(entry(it, planted = false)) }
         findings.firstOrNull { it.n == plant?.index?.plus(1) }?.let { add(entry(it, planted = true)) }
@@ -305,7 +378,7 @@ class SpeakerScreenJob(
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
         val words = wordsPerArticle(config)
-        val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "unread" to 0L, "apart" to 0L, "put_up" to 0L, "planted" to 0L, "caught" to 0L)
+        val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "unread" to 0L, "apart" to 0L, "put_up" to 0L, "reports_own" to 0L, "planted" to 0L, "caught" to 0L)
         if (dropped > 0) counts["dropped"] = dropped.toLong()
         for ((story, deck, summary) in due) {
             if (context.expired()) break
@@ -328,10 +401,11 @@ class SpeakerScreenJob(
                 is Judged.Ok -> {
                     counts["answered"] = counts.getValue("answered") + 1
                     counts["put_up"] = counts.getValue("put_up") + j.putUp
+                    counts["reports_own"] = counts.getValue("reports_own") + j.reportsOwn
                     if (j.planted) counts["planted"] = counts.getValue("planted") + 1
                     if (j.caught) counts["caught"] = counts.getValue("caught") + 1
                     keep(j.model, j.putUp, j.findings, null)
-                    if (j.putUp > 0) context.log("speaker_screen: $story has ${j.putUp} of ${sentences.size} sentences the judge would not give to their speaker.")
+                    if (j.putUp > 0) context.log("speaker_screen: $story has ${j.putUp} of ${sentences.size} sentences the judge would not give to their speaker${ownWords(j.reportsOwn)}.")
                 }
                 Judged.NoAnswer -> {
                     counts["unanswered"] = 1
@@ -353,9 +427,9 @@ class SpeakerScreenJob(
         data object Unread : Read
     }
 
-    /** What putting sentences to the judge came to. */
+    /** What putting sentences to the judge came to. [Ok.putUp] is the judge's own count; [Ok.reportsOwn] of them stand ([SpeakerJudge.reportsOwn]). */
     internal sealed interface Judged {
-        class Ok(val model: String, val putUp: Int, val findings: String, val planted: Boolean, val caught: Boolean) : Judged
+        class Ok(val model: String, val putUp: Int, val reportsOwn: Int, val findings: String, val planted: Boolean, val caught: Boolean) : Judged
         data object NoAnswer : Judged
         class Unusable(val why: String) : Judged
     }
@@ -408,6 +482,9 @@ class SpeakerScreenJob(
         internal fun wordsPerArticle(config: EffectiveConfig): Int =
             (config.at("pipeline", "prompt_words_per_article") as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 } ?: 2000
 
+        /** How a notice says that [n] of the sentences put up give a report its own words. */
+        internal fun ownWords(n: Int): String = if (n == 0) "" else "; $n of them give a report its own words, and stand"
+
         internal fun keep(store: Store, story: String, judge: String, now: Instant, model: String?, sentences: Int, putUp: Int?, findings: String, note: String?) =
             store.execute(
                 "INSERT INTO story_screen (story_id, at, judge, model, sentences, put_up, findings, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -448,7 +525,9 @@ class SpeakerScreenJob(
             val asked = if (plant == null) sentences else sentences.toMutableList().also { it[plant.index] = plant.sentence }
             return when (val a = client.ask(SpeakerJudge.PROMPT, SpeakerJudge.input(sources, asked, words)) { SpeakerJudge.read(it, asked.size) }) {
                 is Answer.Ok -> Judged.Ok(
-                    a.model, a.value.count { !it.sound && it.n != plant?.index?.plus(1) }, SpeakerJudge.kept(a.value, asked, sources, plant),
+                    a.model, a.value.count { !it.sound && it.n != plant?.index?.plus(1) },
+                    a.value.count { !it.sound && it.n != plant?.index?.plus(1) && SpeakerJudge.reportsOwn(it, asked, sources) },
+                    SpeakerJudge.kept(a.value, asked, sources, plant),
                     planted = plant != null, caught = plant != null && a.value.any { it.n == plant.index + 1 && !it.sound },
                 )
                 is Answer.Failed -> if (StoryJob.waitsForTheNextRun(a)) Judged.NoAnswer else Judged.Unusable(a.reason)
@@ -531,7 +610,7 @@ class SpeakerRedraftJob(
         val words = SpeakerScreenJob.wordsPerArticle(config)
         val counts = sortedMapOf(
             "due" to due.size.toLong(), "drafted" to 0L, "refused" to 0L, "answered" to 0L, "unread" to 0L, "apart" to 0L,
-            "put_up" to 0L, "planted" to 0L, "caught" to 0L,
+            "put_up" to 0L, "reports_own" to 0L, "planted" to 0L, "caught" to 0L,
         )
         if (dropped > 0) counts["dropped"] = dropped.toLong()
         for (story in due) {
@@ -573,10 +652,11 @@ class SpeakerRedraftJob(
                 is SpeakerScreenJob.Judged.Ok -> {
                     counts["answered"] = counts.getValue("answered") + 1
                     counts["put_up"] = counts.getValue("put_up") + j.putUp
+                    counts["reports_own"] = counts.getValue("reports_own") + j.reportsOwn
                     if (j.planted) counts["planted"] = counts.getValue("planted") + 1
                     if (j.caught) counts["caught"] = counts.getValue("caught") + 1
                     keep(j.model, sentences.size, j.putUp, j.findings, null)
-                    context.log("speaker_redraft: $story drafted again with ${storyPrompt.name}: the judge puts up ${j.putUp} of its ${sentences.size} sentences.")
+                    context.log("speaker_redraft: $story drafted again with ${storyPrompt.name}: the judge puts up ${j.putUp} of its ${sentences.size} sentences${SpeakerScreenJob.ownWords(j.reportsOwn)}.")
                 }
                 SpeakerScreenJob.Judged.NoAnswer -> {
                     counts["unanswered"] = 1

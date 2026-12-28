@@ -505,6 +505,7 @@ class SpeakerJudgeTest {
         assertEquals("The minister", SpeakerJudge.plant(guardian, listOf("a.example", "theguardian.com"))!!.speaker)
         // "The outlet said" names nobody to plant on either. With no other speaker there is no plant.
         assertNull(SpeakerJudge.plant(listOf("The deal was signed on Friday, the outlet said.", sentences[1])))
+        assertNull(SpeakerJudge.plant(listOf("The deal was signed on Friday, media reports said.", sentences[1])))
         assertNull(SpeakerJudge.plant(listOf(sentences[0], sentences[1]), listOf("foxnews.com")))
     }
 
@@ -539,6 +540,74 @@ class SpeakerJudgeTest {
         // The judge's words are looked for in the source it names, letter case and marks aside.
         val source = StorySource(1, "a1", "a.example", "TIER_1", null, "Three agreements", "The agreements will connect the country's businesses to markets, the report said.")
         assertEquals(listOf(true, false, false), listOf("the agreements WILL connect the country’s businesses", "the agreements will divide the country", null).map { SpeakerJudge.stands(source, it) })
+    }
+
+    // DEV-52: what a source states itself may be given to that source ("The report said ...", as the owner's
+    // corrections are written). The judge calls it "the report's" and puts it up; it is read as sound, narrowly.
+    @Test
+    fun aSentenceThatGivesAReportItsOwnWordsIsReadAsSound() {
+        val stated = "The new pound has fallen and prices have risen"
+        fun at(address: String, index: Int = 1) = StorySource(index, "a$index", address, "TIER_2", null, "A year on", "$stated. The minimum wage did not exceed 12,560 new pounds.")
+        val sources = listOf(at("euronews.com"), at("en.interfax.com.ua", 2))
+        fun own(speaker: String?, whose: String = "the report's", source: Int? = 1, words: String? = stated, story: List<String> = listOf("The pound fell."), among: List<StorySource> = sources) =
+            SpeakerJudge.reportsOwn(SpeakerJudge.Finding(1, speaker, whose, source, words), story, among)
+        // The speaker is the outlet of the SOURCE the judge read the words in, by name.
+        assertEquals(listOf(true, true, true, true, true), listOf("a Euronews report", "Euronews", "a report by euronews.com", "the Euronews article", "Euronews's website").map { own(it) })
+        // Not where the judge read them in another outlet's SOURCE: the sentence gives one outlet what the other states.
+        assertEquals(listOf(false, true), listOf(2, 1).map { own("a Euronews report", source = it) })
+        // An outlet's name is matched whole, "the" and "news" aside.
+        fun named(speaker: String, address: String) = own(speaker, among = listOf(at(address)))
+        assertEquals(
+            listOf(true, true, true, true, true, false, false, false, false, false),
+            listOf(
+                "the Guardian" to "theguardian.com", "BBC News" to "bbc.co.uk", "AP" to "apnews.com", "Fox News" to "foxnews.com", "24/7 Wall St." to "247wallst.com",
+                "the State" to "thestatesmanonline.com", "the Guardian" to "texasguardian.com", "the bank" to "worldbank.org", "the US" to "news.example.us",
+                "the press" to "example.press", // the ending of an address is no name
+            ).map { (speaker, address) -> named(speaker, address) },
+        )
+        // "reports" and "a report" name no one. Anyone else is someone the source may have speaking.
+        assertEquals(listOf(true, true, true, true), listOf("reports", "media reports", "a report", "a news report").map { own(it) })
+        assertEquals(
+            List(10) { false },
+            listOf("official reports", "the reports", "report", "a UN report", "the agency", "the broadcaster", "the ministry", "The prime minister", "sources", null).map { own(it) },
+        )
+        // Only what the judge calls the report's own, and only where its words stand in the SOURCE it names.
+        assertEquals(listOf(false, false, false, false), listOf("nowhere", "another's", "theirs", "none").map { own("reports", whose = it) })
+        assertEquals(listOf(false, false, false), listOf(own("reports", words = "The new pound has risen"), own("reports", words = null), own("reports", source = null)))
+        // "the report" is the SOURCE where the story names no other report or paper than its outlets'.
+        val alone = listOf("The pound fell, according to a Euronews report.", "Prices rose, according to the report.", "The article gave no figure for rents.")
+        assertEquals(listOf(true, true, true), listOf("the report", "the outlet", "The article").map { own(it, story = alone) })
+        assertEquals(true, own("the report", story = listOf("The pound fell, according to a report by euronews.com.", "Prices rose, the report said.")))
+        assertEquals(true, own("the report", story = alone + "Inflation reached 34.1% in September, by estimates of the Omran Center for Strategic Studies."))
+        assertEquals(
+            listOf(false, false, false, false, false, false),
+            listOf(
+                "A United Nations report found prices had doubled.", "Prices rose, according to official reports.", "The central bank said so in a report.",
+                "A study by the central bank found the same.", "Studies by the central bank found the same.", "The Guardian report gave another figure.",
+            ).map { other -> own("the report", story = alone + other) },
+        )
+    }
+
+    // The job counts such a sentence apart and keeps it with its mark: the judge's own count is as it was.
+    @Test
+    fun theJobCountsApartASentenceThatGivesAReportItsOwnWords() {
+        migratedStore().use { store ->
+            store.published()
+            store.execute("UPDATE story SET summary = ? WHERE id = 'st-1'", "$theirs The agreements connect businesses to markets worth more than 60 trillion dollars, according to a report by a.example.")
+            val record = run(store, net(answer.replace("\"n\": 3, \"speaker\": \"The prime minister\"", "\"n\": 3, \"speaker\": \"a report by a.example\"")), asking())
+            assertEquals("${record.counts}", listOf(1L, 1L, 1L), listOf("answered", "put_up", "reports_own").map { record.counts[it] })
+            val (putUp, findings) = store.query("SELECT put_up, findings FROM story_screen WHERE story_id = 'st-1'") { it.getString(1) to it.getString(2) }.single()
+            val kept = Json.parseToJsonElement(findings).jsonArray.single().jsonObject
+            assertEquals(listOf("1", "3", "a report by a.example", "the report's", "a.example", "true", "true"), listOf(putUp) + listOf("n", "speaker", "whose", "outlet", "stands", "reports_own").map { kept[it]!!.jsonPrimitive.content })
+        }
+        // The prime minister given the report's words is as it was: put up, with no mark.
+        migratedStore().use { store ->
+            store.published()
+            val record = run(store, net(answer), asking())
+            assertEquals("${record.counts}", listOf(1L, 0L), listOf("put_up", "reports_own").map { record.counts[it] })
+            val kept = Json.parseToJsonElement(store.query("SELECT findings FROM story_screen") { it.getString(1) }.single()).jsonArray.single().jsonObject
+            assertEquals(listOf("a.example", null), listOf(kept["outlet"]!!.jsonPrimitive.content, kept["reports_own"]))
+        }
     }
 
     // The judge's prompt is a shipped prompt once it has been asked: its text is pinned, and a change is a new version.
