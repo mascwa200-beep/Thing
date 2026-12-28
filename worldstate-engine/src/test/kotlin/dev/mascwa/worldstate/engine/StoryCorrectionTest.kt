@@ -242,15 +242,32 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names eight, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names ten, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
+        // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now.
         val named = StoryCorrection.named(ConfigLoader.load("production"))
         val somalia = "st-2f20c7bcd56be32d"
+        val chips = "st-6aa983819c969af4"
         assertEquals(
             listOf("st-1ccd48f370d89522" to "summary", "st-4c1ac345dbd55e86" to "summary", "st-e187eaed64b20d1f" to "summary") +
-                listOf("headline", "cover_line", "crawl", "broadcast_script", "summary").map { somalia to it },
+                listOf("headline", "cover_line", "crawl", "broadcast_script", "summary").map { somalia to it } +
+                listOf("summary", "world_line").map { chips to it },
             named.map { it.story to it.field },
+        )
+        // U-47: the Commission is no longer given the report's own account; nothing else of that sentence changes.
+        assertEquals(
+            "The European Commission signaled disapproval. The report said the bill would require the Netherlands and Japan to adopt tougher export controls or face unilateral US restrictions on their equipment.",
+            named[8].to,
+        )
+        assertEquals(named[8].to, named[8].from.replace("disapproval, saying the bill would", "disapproval. The report said the bill would"))
+        // And the world line says what the report says, that the president let the bill become law unsigned, not that it is law now.
+        assertEquals(
+            listOf(
+                "US law now restricts China's access to advanced Nvidia AI chips and gives Congress greater oversight of chip export decisions.",
+                "A US bill that the president allowed to become law without his signature restricts China's access to advanced Nvidia AI chips and gives Congress greater oversight of chip export decisions.",
+            ),
+            listOf(named[9].from, named[9].to),
         )
         // U-46: the headline says what the president said he will do, and the summary says that the two reports differ.
         assertEquals(
@@ -260,7 +277,7 @@ class StoryCorrectionTest {
         assertEquals(listOf("Trump moves to ban Somalia remittances", "Trump moves to ban money transfers to Somalia"), listOf(named[4].to, named[5].to))
         assertTrue(named[7].to, named[7].to.contains("The reports differ on whether the order has been signed."))
         // No part of it states the signing or the ban as a fact of its own: only as the one outlet's report, or as what the reports differ on.
-        for (c in named.drop(3)) {
+        for (c in named.subList(3, 8)) {
             assertTrue(c.to, !Regex("\\b(signed|signs|bans)\\b").containsMatchIn(c.to) || "24/7 Wall St. reported" in c.to || "reports differ" in c.to)
         }
         assertEquals(

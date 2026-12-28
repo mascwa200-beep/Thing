@@ -449,14 +449,14 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
       Nemotron Ultra (main tier: stories), each behind the other. ⚠️ Both are NVIDIA's: Ultra is 404 since 12-23,
-      staging tries `prime-intellect/intellect-4:free` as writer (1 in 5). Of the account's 1,000 free requests a day
+      staging tries `prime-intellect/intellect-4:free` as writer. Of the account's 1,000 free requests a day
       production's ceiling is 600 and staging's 400.
-    - **Merging (DEV-15):** both profiles judge by `prompt.merge.v4` (DEV-31; production since 12-24, U-29): each
+    - **Merging (DEV-15):** both profiles judge by `prompt.merge.v4` (DEV-31, U-29): each
       headline's outlets are shown and count toward "different" only; six pairs a request, held acts' pairs first.
       `merge-v4` 1.00/0.95, `merge-live-v4` 1.00/0.90.
       ⚠️ **Read a merge by its outlets as well as its headlines:** a headline does not name its country or
       state or company: 7 of v1's 8 wrong merges. **A round-up is the same event as a story in it (U-20).**
-      ⚠️ A later prompt asks an earlier one's "different" pairs once more (2,453 on 12-24), and v4
+      ⚠️ A later prompt asks an earlier one's "different" pairs once more, and v4
       settles 26–36 pairs a run where v1 settled 40: tell the owner both when a prompt's move is asked.
       ⚠️ Under 0.82 a cluster that shares no name with a story cannot join it.
     - **The writer is the narrowest place.** Count from `model_call`, by prompt, first drafts and retries
@@ -466,10 +466,11 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
     - **Page text**: the first `article` element that holds an article, else the best block with
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
-      the writer made it up, or the page text is less than the article. Watch `source_fetch.words`. A page that copies one already kept is passed over and not recorded (DEV-54).
+      the writer made it up, or the page text is less than the article. Watch `source_fetch.words`. A page that copies one already kept is passed over, unrecorded (DEV-54).
     - ⚠️ **No check reads who said what:** the writer gives a speaker what a source states itself (12-27).
-      `pipeline.story_corrections` corrects a published story (U-42, U-45, U-46, DEV-51); staging's `speaker_screen` judges and
-      refuses nothing (U-43, DEV-52). `attribution_screen.py` misses these: read new stories by hand.
+      `pipeline.story_corrections` corrects a published story (DEV-51): a wrongly named speaker when found, the owner
+      told after (U-47); else on the owner's word. Staging's `speaker_screen` refuses nothing (U-43, DEV-52).
+      `attribution_screen.py` misses these: read new stories by hand.
     - **A pass does not say each report is of the act** (Somalia, 12-27). Staging's gate reads a story's
       reports alone (`reports_read_alone`, DEV-55).
     - Gate's first day: `docs/history/2026-12-17-gate-first-day.md`. ⚠️ A cluster the gate turns down cannot join a story, even
@@ -525,9 +526,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/27** — World State U-25 to U-46, DEV-33 to DEV-55: the audit of Phases 0 to 2, other languages,
-  the story set's labels and scores. Detail in
+- **2026-12-24/28** — World State U-25 to U-47, DEV-33 to DEV-55: the audit of Phases 0 to 2, other languages,
+  the story set's labels and scores. See
   `docs/history/2026-12-24-world-state-phases-audit.md`.
-- **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
+- **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. See
   `docs/history/2026-12-24-on-stop-writes.md`.
 - **Merged to `main` earlier** (#474–#481): keyboard, Android takeover, Home and lock console, widget calendar, star map.
