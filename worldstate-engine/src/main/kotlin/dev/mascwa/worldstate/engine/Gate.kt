@@ -115,7 +115,10 @@ class GateJob(private val http: Transport, private val key: String?, private val
         val config = context.config
         val now = context.now()
         val due = due(store, config, now)
-        if (due.isEmpty()) return JobResult(skipped = "No cluster is waiting for the gate.")
+        // DEV-55: where reports are read by themselves, an empty list of clusters does not end the job while a
+        // story's reports wait to be read ([ReportsAlone]).
+        val readsAlone = ReportsAlone.on(config)
+        if (due.isEmpty() && (!readsAlone || ReportsAlone.due(store, config, now, 1).isEmpty())) return JobResult(skipped = "No cluster is waiting for the gate.")
         val definition = config.gateDefinition()
         val prompt = prompt(definition)
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
@@ -125,6 +128,7 @@ class GateJob(private val http: Transport, private val key: String?, private val
         var passed = 0L
         var notYet = 0L
         var refused = 0L
+        var ended = false
         for (batch in due.chunked(perRequest).take(maxRequests)) {
             if (context.expired()) break
             val ids = batch.map { it.id }.toSet()
@@ -165,7 +169,37 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 is Answer.Failed -> {
                     refused++
                     context.log("gate: a batch of ${batch.size} was left for the next run: ${answer.reason}")
-                    if (endsTheRun(answer.reason)) break
+                    if (endsTheRun(answer.reason)) {
+                        ended = true
+                        break
+                    }
+                }
+            }
+        }
+        // DEV-55: now that this run's passes are in, the reports each waiting story would be written from are read
+        // by themselves, a cluster of one each. A "not yet" makes the report a report of the lead-up, which never
+        // corroborates the act (U-11). The cluster's own verdict is left as it is, and no verdict is added: the
+        // gate's pass rate counts clusters.
+        var readAlone = 0L
+        var aloneNotYet = 0L
+        if (readsAlone && !ended) {
+            for (batch in ReportsAlone.due(store, config, now, perRequest * ReportsAlone.REQUESTS).chunked(perRequest)) {
+                if (context.expired()) break
+                val ids = batch.map { it.articleId }.toSet()
+                when (val answer = client.ask(prompt, inputOf(batch.map { it.articleId to listOf(it.article) }), { read(it, ids, definition) })) {
+                    is Answer.Ok -> store.transaction {
+                        for (v in answer.value) {
+                            ReportsAlone.record(store, batch.first { it.articleId == v.clusterId }, v, prompt.name, answer.model, now)
+                            readAlone++
+                            if (v.notYet) aloneNotYet++
+                        }
+                    }
+                    is Answer.Failed -> {
+                        // A request that was not answered is no reading, whatever stopped it: nothing is kept, and
+                        // the stories that rest on these reports wait for the next run.
+                        context.log("gate: ${batch.size} reports were not read by themselves, and their stories wait: ${answer.reason}")
+                        break
+                    }
                 }
             }
         }
@@ -173,6 +207,10 @@ class GateJob(private val http: Transport, private val key: String?, private val
             "due" to due.size.toLong(), "gated" to gated, "passed" to passed,
             "refused_batches" to refused, "requests" to client.requests,
         )
+        if (readsAlone) {
+            counts["read_alone"] = readAlone
+            counts["alone_not_yet"] = aloneNotYet
+        }
         // Only the prompts from U-11 on ask whether a rejection was "not yet", so only their runs count them.
         if (definition.marksNotYet) counts["not_yet"] = notYet
         // After the definition moves, `due` holds the earlier gate's passes too. They are read after everything

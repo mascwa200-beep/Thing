@@ -122,6 +122,7 @@ class StoryMediaTest : StoryFixtures() {
             // A further report joins the cluster, and this time the writer names the wire's own words.
             store.insertArticle("c1-a9", "Estonia approves pay transparency law", "c1-outlet9.example", ago(20))
             store.insertMember("c1", "c1-a9", "SIMILAR", ago(20))
+            store.readAlone("c1", ago(20))
             val third = run(store, net)
             assertEquals("${third.counts}", listOf(1L, 1L, null), listOf(third.counts["written"], third.counts["media_verified"], third.counts["media_holds"]))
             assertEquals(1L, store.long("SELECT COUNT(*) FROM story WHERE cluster_id = 'c1'"))

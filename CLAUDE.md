@@ -470,6 +470,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - ⚠️ **No check reads who said what:** the writer gives a speaker what a source states itself (12-27).
       `pipeline.story_corrections` corrects a published story (U-42, U-45, DEV-51); staging's `speaker_screen` judges and
       refuses nothing (U-43, DEV-52). `attribution_screen.py` misses these: read new stories by hand.
+    - **A pass does not say each report is of the act** (Somalia, 12-27). Staging's gate reads a story's
+      reports alone (`reports_read_alone`, DEV-55).
     - Gate's first day: `docs/history/2026-12-17-gate-first-day.md`. ⚠️ A cluster the gate turns down cannot join a story, even
       where it reports the story's act.
     - **A push goes out as soon as it is verified.** "Staging first" is done by
@@ -523,12 +525,9 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/27** — World State U-25 to U-45, DEV-33 to DEV-54: the audit of Phases 0 to 2, other languages,
+- **2026-12-24/27** — World State U-25 to U-45, DEV-33 to DEV-55: the audit of Phases 0 to 2, other languages,
   the story set's labels and scores. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
   `docs/history/2026-12-24-on-stop-writes.md`.
-- **Wave 4, P1–P5** — LCARS as the phone app (PR #482, open).
-- **Merged to `main` before that**: keyboard K1–K5 (#481); the Android takeover
-  (#479, #480); the console as Home and lock screen (#477, #478); the widget calendar (#476); the star map
-  S1–S7 (#474, #475).
+- **Merged to `main` earlier** (#474–#481): keyboard, Android takeover, Home and lock console, widget calendar, star map.

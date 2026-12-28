@@ -62,6 +62,8 @@ class LeadUpGuardTest : StoryFixtures() {
                 val cluster = merge(store, "l1", "act", 120).survivor
                 assertEquals(if (actFirst) "act" else "l1", cluster)
                 store.verdict(cluster, ago(30), passed = true)
+                // As the gate job leaves it on staging: each report read by itself as well (DEV-55).
+                store.readAlone(cluster, ago(30))
 
                 assertTrue(StoryJob.actOnly(store, cluster))
                 assertEquals(listOf("act-a0"), StoryJob.members(store, cluster).map { it.articleId })
@@ -71,6 +73,7 @@ class LeadUpGuardTest : StoryFixtures() {
                 // A second small outlet reports the act: two Tier 3 sources publish it Unconfirmed, and a Tier 1
                 // and two Tier 2 outlets that reported only the lead-up change nothing.
                 store.article("act-a1", cluster, done, "other.example", "TIER_3", ago(20), ago(15))
+                store.readAlone(cluster, ago(10))
                 val written = run(store, net)
                 assertEquals("act first $actFirst: ${written.error} ${written.counts}", 1L, written.counts["written"])
                 assertEquals(listOf("act-a0" to 1, "act-a1" to 1), sources(store))
@@ -133,6 +136,8 @@ class LeadUpGuardTest : StoryFixtures() {
             store.article("late-a0", cluster, done, "wire.example", "TIER_3", ago(100), ago(95))
             store.article("late-a1", cluster, done, "late1.example", "TIER_3", ago(99), ago(95))
             store.verdict(cluster, ago(30), passed = true)
+            // As the gate job leaves it on staging: each report read by itself as well (DEV-55).
+            store.readAlone(cluster, ago(30))
             val record = run(store, network(draft()))
             assertEquals(record.error, 1L, record.counts["written"])
             assertEquals(listOf("late-a0" to 1, "late-a1" to 1), sources(store))
@@ -182,6 +187,8 @@ class LeadUpGuardTest : StoryFixtures() {
             store.verdict("c", now.minus(Duration.ofDays(19)).toString(), passed = false, notYet = true)
             store.article("act-a0", "c", done, "wire.example", "TIER_1", ago(60), ago(55))
             store.verdict("c", ago(30), passed = true)
+            // As the gate job leaves it on staging: each report read by itself as well (DEV-55).
+            store.readAlone("c", ago(30))
             assertEquals(2L, store.long("SELECT COUNT(*) FROM lead_up_report"))
             val cleaned = JobRunner(store, config, clock, null).run(RetentionCleanup.NAME, RetentionCleanup.TIMEOUT, RetentionCleanup())
             assertEquals(cleaned.error, JobStatus.OK, cleaned.status)

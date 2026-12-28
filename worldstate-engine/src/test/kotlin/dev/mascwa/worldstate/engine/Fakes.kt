@@ -272,6 +272,18 @@ fun Store.insertArticle(id: String, title: String, outlet: String, at: String, f
     )
 }
 
+/**
+ * As the gate leaves a cluster's reports where `pipeline.reports_read_alone` is on, as it is on staging (DEV-55):
+ * each read by itself at [at], and none called a report of the lead-up. A story is written only from reports so read.
+ */
+fun Store.readAlone(cluster: String, at: String, prompt: String = "prompt.gate.v4") {
+    execute(
+        "INSERT OR IGNORE INTO report_reading (source_article_id, cluster_id, read_at, passed, not_yet, reason, prompt, model) " +
+            "SELECT m.source_article_id, m.cluster_id, ?, 1, 0, 'r', ?, 'm:free' FROM cluster_member m WHERE m.cluster_id = ?",
+        at, prompt, cluster,
+    )
+}
+
 fun Store.insertCluster(id: String, first: String, last: String, story: String? = null) {
     execute(
         "INSERT INTO event_cluster (id, first_seen_at, last_seen_at, created_at, updated_at, story_id) VALUES (?, ?, ?, ?, ?, ?)",

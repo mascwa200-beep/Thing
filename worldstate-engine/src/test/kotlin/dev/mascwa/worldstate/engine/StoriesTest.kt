@@ -133,6 +133,8 @@ class StoriesTest {
                 "VALUES (?, ?, ?, 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free')",
             id, ago(30), tiers.size, GateJob.prompt(under).name,
         )
+        // As the gate job leaves it on staging: each report read by itself as well (DEV-55).
+        readAlone(id, ago(30), GateJob.prompt(under).name)
     }
 
     /**
@@ -166,6 +168,7 @@ class StoriesTest {
             insertMember(id, a, "SIMILAR", ago(55L - i), independent = !outlet.startsWith("lead"))
         }
         verdict(ago(30), 3 + act.size, passed = true)
+        readAlone(id, ago(30), GateJob.prompt(config).name)
     }
 
     private fun job(net: Transport, k: String? = key) = StoryJob(net, k, {}) { Fetcher(net, "world-state-engine/1", 6000) }
@@ -934,6 +937,8 @@ class StoriesTest {
             val merge = ClusterMerge.merge(store, "lead", "act", 0.7, now.minus(Duration.ofMinutes(120)), ClusterRules(), ClusterMerge.PROMPT.name, "m:free", "One event.")!!
             assertEquals(if (outcomeFirst) "act" else "lead", merge.survivor)
             store.verdict(merge.survivor, ago(30), 3 + act.size, passed = true)
+            // As the gate job leaves it on staging: each report read by itself as well (DEV-55).
+            store.readAlone(merge.survivor, ago(30))
             return merge.survivor
         }
         for (outcomeFirst in listOf(true, false)) {

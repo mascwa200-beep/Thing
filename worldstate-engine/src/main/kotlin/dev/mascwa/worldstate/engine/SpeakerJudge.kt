@@ -136,12 +136,26 @@ object SpeakerJudge {
     private val TAIL = Regex(", ([^,;:“”\"]{3,60}) (?:said|says|reported)\\.$")
     private val HEAD = Regex("^([A-Z][^,;:“”\"]{1,60}?) (?:said|says|told)\\b")
     private val PRONOUNS = setOf("it", "he", "she", "they", "we", "i", "who", "this", "that", "one")
+    private val AN_OUTLET = setOf("outlet", "report", "newspaper", "paper", "agency", "source", "broadcaster", "magazine", "station", "site")
 
-    /** The plant for a story's [sentences], or null where they offer no speaker or no sentence without one. */
-    fun plant(sentences: List<String>): Plant? {
+    /**
+     * The plant for a story's [sentences], or null where they offer no speaker or no sentence without one.
+     *
+     * A plant is never given to one of the story's [outlets] (their addresses), nor to "the outlet" or "the
+     * report". What a source states itself may rightly be given to it, so such a plant is true: of the first
+     * fifteen plants the three the judge let pass were of that make, and they measured nothing.
+     */
+    fun plant(sentences: List<String>, outlets: List<String> = emptyList()): Plant? {
+        fun squeezed(s: String) = s.lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
+        val sites = outlets.map(::squeezed)
+        fun anOutlet(speaker: String): Boolean {
+            val words = speaker.lowercase(Locale.ROOT).removePrefix("the ").trim()
+            val name = squeezed(words)
+            return words.split(' ').last() in AN_OUTLET || (name.length >= 3 && sites.any { name in it })
+        }
         val speaker = sentences.asSequence()
             .mapNotNull { s -> (TAIL.find(s) ?: HEAD.find(s))?.groupValues?.get(1)?.trim() }
-            .firstOrNull { it.lowercase(Locale.ROOT) !in PRONOUNS && it.split(' ').size <= 8 } ?: return null
+            .firstOrNull { it.lowercase(Locale.ROOT) !in PRONOUNS && it.split(' ').size <= 8 && !anOutlet(it) } ?: return null
         val name = speaker.split(' ').last().lowercase(Locale.ROOT)
         val index = sentences.indices.lastOrNull { i ->
             val s = sentences[i]
@@ -418,7 +432,7 @@ class SpeakerScreenJob(
          * that could not be read twice is the judge's own failure with these sentences.
          */
         internal fun judge(client: ModelClient, sources: List<StorySource>, sentences: List<String>, words: Int): Judged {
-            val plant = SpeakerJudge.plant(sentences)
+            val plant = SpeakerJudge.plant(sentences, sources.map { it.outlet })
             val asked = if (plant == null) sentences else sentences.toMutableList().also { it[plant.index] = plant.sentence }
             return when (val a = client.ask(SpeakerJudge.PROMPT, SpeakerJudge.input(sources, asked, words)) { SpeakerJudge.read(it, asked.size) }) {
                 is Answer.Ok -> Judged.Ok(

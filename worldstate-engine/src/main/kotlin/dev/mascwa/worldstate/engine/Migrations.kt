@@ -777,8 +777,35 @@ object Migrations {
         down = listOf("DROP TABLE story_screen"),
     )
 
+    /**
+     * DEV-55: what the gate said of one report read by itself ([ReportsAlone]). Before a story is written, each
+     * report it would be written from is put to the gate as a cluster of one. A report the gate calls "not yet"
+     * is recorded in `lead_up_report` as well; this row is what says a report need not be read again. It is the
+     * article's own, like that mark, so a merge cannot lose it. `cluster_id` is where the report stood when it
+     * was read, kept for the reader of the record.
+     */
+    private val V19 = Migration(
+        version = 19,
+        name = "report_reading",
+        up = listOf(
+            """
+            CREATE TABLE report_reading (
+              source_article_id TEXT PRIMARY KEY REFERENCES source_article(id) ON DELETE CASCADE,
+              cluster_id        TEXT NOT NULL,
+              read_at           TEXT NOT NULL,
+              passed            INTEGER NOT NULL CHECK (passed IN (0, 1)),
+              not_yet           INTEGER NOT NULL CHECK (not_yet IN (0, 1)),
+              reason            TEXT NOT NULL,
+              prompt            TEXT NOT NULL,
+              model             TEXT NOT NULL
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE report_reading"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19)
 
     val LATEST: Int get() = ALL.last().version
 

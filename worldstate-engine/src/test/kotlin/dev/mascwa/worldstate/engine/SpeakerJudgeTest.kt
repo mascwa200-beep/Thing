@@ -426,6 +426,26 @@ class SpeakerJudgeTest {
         assertNull(plant("Fnac Darty, Spain's traffic authority and Poland's grid operator reported attacks; Italy's agency warned of more.", bare))
     }
 
+    // A plant is never given to an outlet. What a source states itself may rightly be given to it, so the plant would
+    // be true: of the first fifteen plants the three the judge let pass were of that make.
+    @Test
+    fun aPlantIsNeverGivenToAnOutlet() {
+        val sentences = listOf(
+            "The agency cut its links after a wave of attacks, Fox News said.",
+            "The agreements cover goods, services and the movement of skilled workers between the three partners.",
+            "The minister said the links would be restored within days.",
+        )
+        // Without the story's outlets the first speaker named is taken, as before.
+        assertEquals("Fox News", SpeakerJudge.plant(sentences)!!.speaker)
+        // With them the outlet is passed over for the next speaker.
+        assertEquals("The minister", SpeakerJudge.plant(sentences, listOf("foxnews.com"))!!.speaker)
+        val guardian = listOf(sentences[0].replace("Fox News", "the Guardian"), sentences[1], sentences[2])
+        assertEquals("The minister", SpeakerJudge.plant(guardian, listOf("a.example", "theguardian.com"))!!.speaker)
+        // "The outlet said" names nobody to plant on either. With no other speaker there is no plant.
+        assertNull(SpeakerJudge.plant(listOf("The deal was signed on Friday, the outlet said.", sentences[1])))
+        assertNull(SpeakerJudge.plant(listOf(sentences[0], sentences[1]), listOf("foxnews.com")))
+    }
+
     @Test
     fun theAnswerIsReadStrictly() {
         fun read(s: String, count: Int = 2) = SpeakerJudge.read(Json.parseToJsonElement(s).jsonObject, count)

@@ -143,8 +143,12 @@ open class StoryFixtures {
         return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
     }
 
-    /** A cluster the deployed gate passed, with articles of the given tiers (the first from wire.example). */
-    protected fun Store.passed(id: String, vararg tiers: String) {
+    /**
+     * A cluster the deployed gate passed, with articles of the given tiers (the first from wire.example). With
+     * [read], the gate has read each of its reports by itself as well and called none a lead-up (DEV-55), which is
+     * what a story waits for where `pipeline.reports_read_alone` is on, as it is on staging.
+     */
+    protected fun Store.passed(id: String, vararg tiers: String, read: Boolean = true) {
         insertCluster(id, ago(180), ago(60))
         tiers.forEachIndexed { i, tier ->
             val a = "$id-a$i"
@@ -152,6 +156,7 @@ open class StoryFixtures {
             execute("UPDATE source_article SET tier = ? WHERE id = ?", tier, a)
             insertMember(id, a, if (i == 0) "SEED" else "SIMILAR", ago(170L - i))
         }
+        if (read) readAlone(id, ago(30), GateJob.prompt(config).name)
         execute(
             "INSERT INTO gate_verdict (cluster_id, at, members, passed, confidence, reason, system, tectonic, opinion, prompt, model) " +
                 "VALUES (?, ?, ?, 1, 'HIGH', 'r', 'LABOR_ECONOMY', 0, 0, ?, 'm:free')",

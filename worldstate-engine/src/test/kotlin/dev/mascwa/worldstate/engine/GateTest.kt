@@ -36,7 +36,9 @@ class GateTest {
     private fun config(vararg pipeline: Pair<String, Int>): EffectiveConfig {
         val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
         val p = JsonObject(
-            (staging["pipeline"] as? JsonObject).orEmpty() + ("gate_definition" to JsonPrimitive("u11")) + pipeline.map { it.first to JsonPrimitive(it.second) },
+            // The gate's own tests read clusters. Reading a story's reports by themselves is ReportsAloneTest's (DEV-55).
+            (staging["pipeline"] as? JsonObject).orEmpty() + ("gate_definition" to JsonPrimitive("u11")) + (ReportsAlone.KEY to JsonPrimitive(false)) +
+                pipeline.map { it.first to JsonPrimitive(it.second) },
         )
         return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
     }
@@ -44,7 +46,7 @@ class GateTest {
     /** Staging with its gate definition set to [name], for the definitions staging itself no longer runs. */
     private fun definition(name: String): EffectiveConfig {
         val staging = Json.parseToJsonElement(ConfigLoader.resource("staging.json")!!).jsonObject
-        val p = JsonObject((staging["pipeline"] as? JsonObject).orEmpty() + ("gate_definition" to JsonPrimitive(name)))
+        val p = JsonObject((staging["pipeline"] as? JsonObject).orEmpty() + ("gate_definition" to JsonPrimitive(name)) + (ReportsAlone.KEY to JsonPrimitive(false)))
         return ConfigLoader.load("staging", layers("staging.json" to JsonObject(staging + ("pipeline" to p)).toString()))
     }
 

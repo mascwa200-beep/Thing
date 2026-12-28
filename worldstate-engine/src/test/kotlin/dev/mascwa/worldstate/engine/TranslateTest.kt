@@ -402,6 +402,7 @@ class TranslateTest : StoryFixtures() {
             store.insertArticle("c1-en", "Estonia approves pay transparency law", "wire.example", ago(20))
             store.execute("UPDATE source_article SET tier = 'TIER_1' WHERE id = 'c1-en'")
             store.insertMember("c1", "c1-en", "SIMILAR", ago(20))
+            store.readAlone("c1", ago(20))
             assertTrue(!Translate.onlyTranslations(store, "c1"))
             val second = run(store, net, v4)
             assertEquals("${second.counts}", 1L, second.counts["written"])
@@ -441,6 +442,7 @@ class TranslateTest : StoryFixtures() {
             store.insertArticle("c1-en", "Estonia approves pay transparency law", "wire.example", ago(20))
             store.execute("UPDATE source_article SET tier = 'TIER_1' WHERE id = 'c1-en'")
             store.insertMember("c1", "c1-en", "SIMILAR", ago(20))
+            store.readAlone("c1", ago(20))
             val second = run(store, net)
             assertEquals("${second.counts}", 1L, second.counts["written"])
             val fetched = net.calls.map { it.url }.filter { !it.endsWith("/robots.txt") && it != ModelClient.CHAT_URL }

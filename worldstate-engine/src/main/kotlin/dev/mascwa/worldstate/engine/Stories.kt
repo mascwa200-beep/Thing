@@ -150,6 +150,7 @@ class StoryJob(
         // more, so no request is spent on a cluster that cannot be written in this run.
         val perRun = perRun(config)
         var toWriter = 0
+        val readsAlone = ReportsAlone.on(config)
 
         /** Gives [clusters] to the writer in their order, until the run's number, the job's time or a silent model ends the writing. */
         fun writeFrom(clusters: List<String>) {
@@ -160,6 +161,20 @@ class StoryJob(
                 if (decision is StoryAttach.Decision.Attach) {
                     StoryAttach.attach(store, cluster, decision.storyId, now)
                     counts.merge("attached", 1L) { a, b -> a + b }
+                    continue
+                }
+                // DEV-55: the reports this story would be written from are each read by the gate by itself first
+                // ([ReportsAlone]). One that is still unread keeps the cluster waiting: nothing is held, and the
+                // next run's gate reads it.
+                if (readsAlone && ReportsAlone.unread(store, config, cluster).isNotEmpty()) {
+                    counts.merge("awaiting_readings", 1L) { a, b -> a + b }
+                    continue
+                }
+                // Where every report was read as the lead-up, none reports the act. The pass was given to them
+                // together, and the cluster is held until a report of the act joins it.
+                if (readsAlone && ReportsAlone.noneReportsTheAct(store, cluster)) {
+                    hold(store, cluster, store.long("SELECT COUNT(*) FROM cluster_member WHERE cluster_id = ?", cluster).toInt(), "HOLD", ReportsAlone.NONE, null, now)
+                    counts.merge("lead_up_holds", 1L) { a, b -> a + b }
                     continue
                 }
                 // U-11, U-13: where the gate has called some of the cluster's articles reports of a lead-up, the story
