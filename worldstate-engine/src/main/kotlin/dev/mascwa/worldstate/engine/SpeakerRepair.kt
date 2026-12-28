@@ -1,6 +1,7 @@
 package dev.mascwa.worldstate.engine
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -62,6 +63,44 @@ object SpeakerRepair {
     const val NO_SOURCE = "The judge read these words in no SOURCE, so there is no one to give them to. Left as the writer wrote it."
 
     fun on(config: EffectiveConfig): Boolean = config.boolean("pipeline", KEY, default = false)
+
+    const val TRIALS_KEY = "speaker_repair_trials_per_run"
+
+    /** How many published stories a run may try the repair on. A trial is two requests and the story's pages. */
+    val TRIALS_PER_RUN = 0..4
+
+    const val WOULD_REPAIR = "WOULD_REPAIR"
+    const val WOULD_KEEP = "WOULD_KEEP"
+    const val NOTHING_TO_TRY = "Beside these pages no sentence of it is the writer's to write again."
+
+    /** `pipeline.speaker_repair_trials_per_run`, read strictly. Where it is not set the repair is tried on no published story. */
+    fun trialsPerRun(config: EffectiveConfig): Int {
+        val e = config.at("pipeline", TRIALS_KEY) ?: return 0
+        val n = (e as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
+        if (n == null || n !in TRIALS_PER_RUN) {
+            throw ConfigError("pipeline.$TRIALS_KEY must be a whole number from ${TRIALS_PER_RUN.first} to ${TRIALS_PER_RUN.last}, not $e.")
+        }
+        return n
+    }
+
+    /**
+     * What the judge said of a story when the screen read it ([SpeakerJudge.kept]), as findings again: every
+     * sentence it would not give to its speaker, the planted one aside. Null where a sentence no longer reads as
+     * it did then, so that what the judge said is not of this text.
+     */
+    fun kept(findings: String, sentences: List<String>): List<SpeakerJudge.Finding>? {
+        val out = ArrayList<SpeakerJudge.Finding>()
+        for (item in Json.parseToJsonElement(findings).jsonArray) {
+            val e = item.jsonObject
+            if (e["plant"] != null) continue
+            val n = (e["n"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull ?: return null
+            val sentence = (e["sentence"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            if (n !in 1..sentences.size || sentences[n - 1] != sentence) return null
+            fun text(key: String) = (e[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            out += SpeakerJudge.Finding(n, text("speaker"), text("whose") ?: return null, (e["source"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull, text("words"))
+        }
+        return out
+    }
 
     val PROMPT = Prompt(
         id = "repair", version = 1, tier = Tier.MAIN, maxTokens = 3000, reasoning = "low",
@@ -252,6 +291,10 @@ object SpeakerRepair {
  * Puts each story written in this run to the judge of who said what and has its faulty sentences written again
  * before anything is published ([SpeakerRepair]). It runs after the story job and has its own time, so the
  * writer's 25 minutes are as they were (U-18).
+ *
+ * Where `pipeline.speaker_repair_trials_per_run` is set it then tries the same on published stories whose faults
+ * the screen has kept, and changes none of them: what it would have done is kept in `story_repair_trial`. New
+ * stories are few, and a trial shows today what the writer's model makes of faults that are already read by hand.
  */
 class SpeakerRepairJob(
     private val http: Transport,
@@ -260,12 +303,22 @@ class SpeakerRepairJob(
     private val fetcher: (EffectiveConfig) -> Fetcher,
 ) : Job {
 
+    /** What asking the writer's model and then the judge came to. */
+    private sealed interface Tried {
+        /** A request could not be made: nothing is kept of it and the run asks no more. */
+        data object Waits : Tried
+
+        /** Each sentence asked about, TAKEN, STOOD or REFUSED; [note] where an answer could not be used. */
+        class Done(val steps: List<SpeakerRepair.Step>, val note: String?, val model: String?) : Tried
+    }
+
     override fun run(context: JobContext): JobResult {
         val store = context.store
         val config = context.config
         val now = context.now()
         if (!SpeakerRepair.on(config)) return JobResult(skipped = "No story's sentences are written again here (pipeline.${SpeakerRepair.KEY}).")
         if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
+        val trials = SpeakerRepair.trialsPerRun(config)
         // This run's stories: those whose text is of this run's story job or later. An earlier run's story is
         // published already, and changing it would be a correction (DEV-51), which is the owner's.
         val since = store.string("SELECT MAX(started_at) FROM job_run WHERE job = ?", StoryJob.NAME)
@@ -280,7 +333,7 @@ class SpeakerRepairJob(
             """,
             StoryRewrite.REASON + "%", since, since,
         ) { Triple(it.getString(1), it.getString(2), it.getString(3)) }
-        if (due.isEmpty()) return JobResult(skipped = "No story was written in this run.")
+        if (due.isEmpty() && trials == 0) return JobResult(skipped = NONE_WRITTEN)
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
         val words = SpeakerScreenJob.wordsPerArticle(config)
@@ -288,6 +341,48 @@ class SpeakerRepairJob(
         val counts = sortedMapOf(
             "due" to due.size.toLong(), "judged" to 0L, "clean" to 0L, "repaired" to 0L, "sentences" to 0L, "kept" to 0L, "unread" to 0L, "no_source" to 0L,
         )
+        var asksNoMore = false
+
+        // The writer's model writes [faults] again, and the judge reads the story as it would be.
+        fun attempt(
+            deck: String, summary: String, sentences: List<String>, sources: List<StorySource>,
+            findings: List<SpeakerJudge.Finding>, faults: List<SpeakerJudge.Finding>,
+        ): Tried {
+            val asked = faults.map { it.n }.toSet()
+            val written = when (val a = client.ask(SpeakerRepair.PROMPT, SpeakerRepair.input(sources, sentences, faults, words)) { SpeakerRepair.read(it, asked) }) {
+                is Answer.Ok -> a
+                is Answer.Failed -> return if (StoryJob.waitsForTheNextRun(a)) Tried.Waits else Tried.Done(emptyList(), "${SpeakerScreenJob.UNUSABLE}${a.reason}", null)
+            }
+            val steps = SpeakerRepair.plan(deck, summary, sentences, findings, written.value, sources, config, extractor)
+            if (steps.none { it.outcome == SpeakerRepair.TAKEN }) return Tried.Done(steps, null, written.model)
+            // The judge once more, of the story as it would read: a new sentence it would not give to its speaker
+            // is not taken.
+            val (deck2, summary2) = SpeakerRepair.made(deck, summary, steps)
+            val sentences2 = SpeakerJudge.sentences(deck2, summary2)
+            val second = when (val a = client.ask(SpeakerJudge.PROMPT, SpeakerJudge.input(sources, sentences2, words)) { SpeakerJudge.read(it, sentences2.size) }) {
+                is Answer.Ok -> a
+                is Answer.Failed -> {
+                    if (StoryJob.waitsForTheNextRun(a)) return Tried.Waits
+                    steps.filter { it.outcome == SpeakerRepair.TAKEN }.forEach {
+                        it.outcome = SpeakerRepair.REFUSED
+                        it.why = "The judge gave no answer for the story as it would read."
+                    }
+                    return Tried.Done(steps, "${SpeakerScreenJob.UNUSABLE}${a.reason}", written.model)
+                }
+            }
+            for (step in steps.filter { it.outcome == SpeakerRepair.TAKEN }) {
+                val parts = SpeakerJudge.sentences(step.to, "")
+                // Read strictly: a new sentence the judge puts up is not taken, whether or not it holds a word of
+                // speech. What is left out of the first reading costs nothing; what is let into this one changes a story.
+                val still = second.value.filter { f -> sentences2[f.n - 1] in parts }.filter { !it.sound && !SpeakerJudge.reportsOwn(it, sentences2, sources) }
+                if (still.isNotEmpty()) {
+                    step.outcome = SpeakerRepair.REFUSED
+                    step.why = "The judge would still not give it to its speaker (${still.joinToString(", ") { "\"${it.whose}\"" }})."
+                }
+            }
+            return Tried.Done(steps, null, written.model)
+        }
+
         for ((story, deck, summary) in due) {
             if (context.expired()) {
                 counts["left"] = due.size - counts.getValue("judged") - counts.getValue("unread")
@@ -319,6 +414,7 @@ class SpeakerRepairJob(
                 is Answer.Failed -> {
                     if (StoryJob.waitsForTheNextRun(a)) {
                         counts["unanswered"] = 1
+                        asksNoMore = true
                         break
                     }
                     counts["kept"] = counts.getValue("kept") + 1
@@ -353,62 +449,21 @@ class SpeakerRepairJob(
                 }
                 continue
             }
-            val asked = faults.map { it.n }.toSet()
-            val written = when (val a = client.ask(SpeakerRepair.PROMPT, SpeakerRepair.input(sources, sentences, faults, words)) { SpeakerRepair.read(it, asked) }) {
-                is Answer.Ok -> a
-                is Answer.Failed -> {
-                    if (StoryJob.waitsForTheNextRun(a)) {
-                        counts["unanswered"] = 1
-                        break
-                    }
-                    counts["kept"] = counts.getValue("kept") + 1
-                    record(SpeakerRepair.KEPT, found, left, "${SpeakerScreenJob.UNUSABLE}${a.reason}", null)
-                    continue
+            val tried = when (val t = attempt(deck, summary, sentences, sources, first.value, faults)) {
+                Tried.Waits -> {
+                    counts["unanswered"] = 1
+                    asksNoMore = true
+                    break
                 }
+                is Tried.Done -> t
             }
-            val steps = SpeakerRepair.plan(deck, summary, sentences, first.value, written.value, sources, config, extractor)
-            if (steps.none { it.outcome == SpeakerRepair.TAKEN }) {
-                counts["kept"] = counts.getValue("kept") + 1
-                record(SpeakerRepair.KEPT, found, steps + left, null, written.model)
-                continue
-            }
-            // The judge once more, of the story as it would read: a new sentence it would not give to its speaker
-            // is not taken.
-            val (deck2, summary2) = SpeakerRepair.made(deck, summary, steps)
-            val sentences2 = SpeakerJudge.sentences(deck2, summary2)
-            val second = when (val a = client.ask(SpeakerJudge.PROMPT, SpeakerJudge.input(sources, sentences2, words)) { SpeakerJudge.read(it, sentences2.size) }) {
-                is Answer.Ok -> a
-                is Answer.Failed -> {
-                    if (StoryJob.waitsForTheNextRun(a)) {
-                        counts["unanswered"] = 1
-                        break
-                    }
-                    counts["kept"] = counts.getValue("kept") + 1
-                    steps.filter { it.outcome == SpeakerRepair.TAKEN }.forEach {
-                        it.outcome = SpeakerRepair.REFUSED
-                        it.why = "The judge gave no answer for the story as it would read."
-                    }
-                    record(SpeakerRepair.KEPT, found, steps + left, "${SpeakerScreenJob.UNUSABLE}${a.reason}", written.model)
-                    continue
-                }
-            }
-            for (step in steps.filter { it.outcome == SpeakerRepair.TAKEN }) {
-                val parts = SpeakerJudge.sentences(step.to, "")
-                // Read strictly: a new sentence the judge puts up is not taken, whether or not it holds a word of
-                // speech. What is left out of the first reading costs nothing; what is let into this one changes a story.
-                val still = second.value.filter { f -> sentences2[f.n - 1] in parts }.filter { !it.sound && !SpeakerJudge.reportsOwn(it, sentences2, sources) }
-                if (still.isNotEmpty()) {
-                    step.outcome = SpeakerRepair.REFUSED
-                    step.why = "The judge would still not give it to its speaker (${still.joinToString(", ") { "\"${it.whose}\"" }})."
-                }
-            }
-            val taken = steps.filter { it.outcome == SpeakerRepair.TAKEN }
+            val taken = tried.steps.filter { it.outcome == SpeakerRepair.TAKEN }
             if (taken.isEmpty()) {
                 counts["kept"] = counts.getValue("kept") + 1
-                record(SpeakerRepair.KEPT, found, steps + left, null, written.model)
+                record(SpeakerRepair.KEPT, found, tried.steps + left, tried.note, tried.model)
                 continue
             }
-            val (deck3, summary3) = SpeakerRepair.made(deck, summary, steps)
+            val (deck3, summary3) = SpeakerRepair.made(deck, summary, tried.steps)
             store.transaction {
                 StoryRewrite.keep(store, story, now, "${SpeakerRepair.REASON}: ${taken.size} of its ${sentences.size} sentences.")
                 store.execute("UPDATE story SET deck = ?, summary = ?, updated_at = ?, version = version + 1 WHERE id = ?", deck3, summary3, now, story)
@@ -418,12 +473,74 @@ class SpeakerRepairJob(
                         story, step.field, step.from, step.to, "Who said what: the judge read these words as \"${step.whose}\" (DEV-56).", now,
                     )
                 }
-                record(SpeakerRepair.REPAIRED, found, steps + left, null, written.model)
+                record(SpeakerRepair.REPAIRED, found, tried.steps + left, null, tried.model)
             }
             counts["repaired"] = counts.getValue("repaired") + 1
             counts["sentences"] = counts.getValue("sentences") + taken.size
             context.log("speaker_repair: $story has ${taken.size} of its ${sentences.size} sentences written again before it is published (who said what).")
         }
+
+        // The trial: the same on published stories whose faults the screen kept. Nothing of theirs is changed.
+        var tried = 0
+        if (trials > 0 && !asksNoMore) {
+            val candidates = store.query(
+                """
+                SELECT s.id, s.deck, s.summary, x.findings FROM story s JOIN story_screen x ON x.story_id = s.id AND x.judge = ?
+                WHERE ${StoryFold.standing("s")} AND x.put_up > 0
+                  AND NOT EXISTS (SELECT 1 FROM story_repair r WHERE r.story_id = s.id)
+                  AND NOT EXISTS (SELECT 1 FROM story_repair_trial t WHERE t.story_id = s.id AND t.prompt = ?)
+                ORDER BY x.at DESC, s.id
+                """,
+                SpeakerJudge.PROMPT.name, SpeakerRepair.PROMPT.name,
+            ) { r -> (1..4).map { r.getString(it) } }
+            for ((story, deck, summary, kept) in candidates) {
+                if (tried == trials || context.expired()) break
+                val sentences = SpeakerJudge.sentences(deck, summary)
+                // What the judge said is of the text it read. Only a story with a sentence a repair could take up is
+                // tried, by what was kept: no page is fetched for any other.
+                val findings = SpeakerRepair.kept(kept, sentences) ?: continue
+                if (findings.none { !it.sound && it.whose != "nowhere" && !it.words.isNullOrBlank() && SpeakerJudge.givesWords(sentences[it.n - 1]) }) continue
+                fun record(outcome: String, putUp: Int, steps: List<SpeakerRepair.Step>, note: String?, model: String?) = store.execute(
+                    "INSERT INTO story_repair_trial (story_id, at, outcome, put_up, repaired, detail, note, judge, prompt, model) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    story, now, outcome, putUp, steps.count { it.outcome == SpeakerRepair.TAKEN }, SpeakerRepair.detail(steps), note?.take(300),
+                    SpeakerJudge.PROMPT.name, SpeakerRepair.PROMPT.name, model,
+                )
+                tried++
+                val sources = when (val read = SpeakerScreenJob.readAgain(store, fetch, story, now)) {
+                    is SpeakerScreenJob.Read.Apart -> {
+                        record(SpeakerRepair.UNREAD, 0, emptyList(), read.note, null)
+                        continue
+                    }
+                    SpeakerScreenJob.Read.Unread -> {
+                        record(SpeakerRepair.UNREAD, 0, emptyList(), SpeakerScreenJob.UNREAD, null)
+                        continue
+                    }
+                    is SpeakerScreenJob.Read.Sources -> read.list
+                }
+                val faults = findings.filter { SpeakerJudge.toRepair(it, sentences, sources) }
+                val left = SpeakerRepair.left(deck, sentences, findings.filter { SpeakerJudge.reading(it, sentences, sources) == SpeakerJudge.Reading.NO_SOURCE })
+                if (faults.isEmpty()) {
+                    record(SpeakerRepair.WOULD_KEEP, left.size, left, SpeakerRepair.NOTHING_TO_TRY, null)
+                    continue
+                }
+                val done = when (val t = attempt(deck, summary, sentences, sources, findings, faults)) {
+                    Tried.Waits -> {
+                        // Nothing is kept of a trial whose request could not be made: the story is tried at a later run.
+                        counts["unanswered"] = 1
+                        tried--
+                        break
+                    }
+                    is Tried.Done -> t
+                }
+                val taken = done.steps.count { it.outcome == SpeakerRepair.TAKEN }
+                record(if (taken > 0) SpeakerRepair.WOULD_REPAIR else SpeakerRepair.WOULD_KEEP, faults.size + left.size, done.steps + left, done.note, done.model)
+                counts["would_repair"] = (counts["would_repair"] ?: 0L) + (if (taken > 0) 1 else 0)
+                counts["trial_sentences"] = (counts["trial_sentences"] ?: 0L) + taken
+                context.log("speaker_repair: tried on $story, published already: $taken of the ${faults.size} sentences asked about would be written again. Nothing of it was changed.")
+            }
+            counts["trials"] = tried.toLong()
+        }
+        if (due.isEmpty() && tried == 0 && counts["unanswered"] == null) return JobResult(skipped = NONE_WRITTEN)
         counts["requests"] = client.requests
         return JobResult(counts)
     }
@@ -431,5 +548,6 @@ class SpeakerRepairJob(
     companion object {
         const val NAME = "speaker_repair"
         val TIMEOUT: Duration = Duration.ofMinutes(12)
+        const val NONE_WRITTEN = "No story was written in this run."
     }
 }

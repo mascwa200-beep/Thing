@@ -836,7 +836,36 @@ object Migrations {
     )
 
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20)
+    /**
+     * V21 (U-49, DEV-56): what the repair would have done with a story that is published already, tried and not
+     * done. A trial changes no story: it is the measure of the repair on sentences whose faults are known. One row
+     * for a story and a repair prompt: WOULD_REPAIR where new sentences would have been taken, WOULD_KEEP where
+     * none would, UNREAD where its sources could not be read as the writer read them. `detail` is as
+     * `story_repair` keeps it.
+     */
+    private val V21 = Migration(
+        version = 21,
+        name = "story_repair_trial",
+        up = listOf(
+            """
+            CREATE TABLE story_repair_trial (
+              story_id TEXT NOT NULL REFERENCES story(id),
+              at       TEXT NOT NULL,
+              outcome  TEXT NOT NULL CHECK (outcome IN ('WOULD_REPAIR','WOULD_KEEP','UNREAD')),
+              put_up   INTEGER NOT NULL,
+              repaired INTEGER NOT NULL,
+              detail   TEXT NOT NULL DEFAULT '[]',
+              note     TEXT,
+              judge    TEXT NOT NULL,
+              prompt   TEXT NOT NULL,
+              model    TEXT,
+              PRIMARY KEY (story_id, prompt)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE story_repair_trial"),
+    )
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21)
 
     val LATEST: Int get() = ALL.last().version
 

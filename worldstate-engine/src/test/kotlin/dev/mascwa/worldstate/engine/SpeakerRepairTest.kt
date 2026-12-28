@@ -11,6 +11,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
@@ -401,6 +402,103 @@ class SpeakerRepairTest {
         assertTrue(read("""{"sentences": [{"n": 3, "text": "a"}, {"n": 1, "text": "b"}]}""").errors.single().contains("none for any other"))
         assertTrue(read("""{"text": "a"}""").errors.single().contains("must be a list"))
         assertNull(read(rewritten(right)).errors.firstOrNull())
+    }
+
+    private fun trying(n: Int = 1) = on(SpeakerRepair.TRIALS_KEY to JsonPrimitive(n))
+
+    /** What the screen kept of the judge's reading of st-1 as published: sentence 3, given to the prime minister, read as [whose]. */
+    private fun Store.screened(whose: String = "the report's", words: String? = stated) {
+        val source = StorySource(1, "a-st-1", "a.example", "TIER_2", null, "Three trade agreements in five days", page)
+        val sentences = SpeakerJudge.sentences(deck, "$theirs $wrong")
+        val findings = listOf(SpeakerJudge.Finding(3, "The prime minister", whose, if (words == null) null else 1, words))
+        SpeakerScreenJob.keep(this, "st-1", SpeakerJudge.PROMPT.name, now.minus(Duration.ofMinutes(30)), "m:free", sentences.size, 1, SpeakerJudge.kept(findings, sentences, listOf(source)), null)
+    }
+
+    // New stories are few. The repair is tried on a published story whose fault the screen kept, and changes nothing of it.
+    @Test
+    fun theRepairIsTriedOnAPublishedStoryAndChangesNothingOfIt() {
+        migratedStore().use { store ->
+            store.written(minutes = 70, started = 10) // an earlier run's story: it is published already
+            store.screened()
+            val before = store.story()
+            // The judge's first reading is the one kept. The writer's model is asked, then the judge about the story as it would read.
+            val net = net(rewritten(right), judged(speaker = "the report"))
+            val record = run(store, net, trying())
+            assertEquals(JobStatus.OK, record.status)
+            assertEquals(
+                "${record.counts}", listOf(0L, 1L, 1L, 1L, 0L, 2L),
+                listOf("due", "trials", "would_repair", "trial_sentences", "repaired", "requests").map { record.counts[it] },
+            )
+            assertEquals(before, store.story())
+            assertEquals(listOf(0L, 0L, 0L), listOf("story_revision", "tag_event", "story_repair").map { store.long("SELECT COUNT(*) FROM $it") })
+            val row = store.query("SELECT outcome, put_up, repaired, note, detail, prompt FROM story_repair_trial WHERE story_id = 'st-1'") { r -> (1..6).map { r.getString(it) } }.single()
+            assertEquals(listOf("WOULD_REPAIR", "1", "1", null, "prompt.repair.v1"), row.take(4) + row[5])
+            val step = Json.parseToJsonElement(row[4]!!).jsonArray.single().jsonObject
+            assertEquals(listOf("3", wrong, right, "TAKEN"), listOf("n", "from", "to", "outcome").map { step[it]!!.jsonPrimitive.content })
+            assertEquals(listOf("prompt.repair.v1", "prompt.speaker.v2"), store.query("SELECT prompt FROM model_call WHERE job = 'speaker_repair' ORDER BY id") { it.getString(1) })
+            // A story is tried once for a repair prompt.
+            assertEquals(JobStatus.SKIPPED, run(store, NoNetwork, trying()).status)
+        }
+        // Where the number is 0 nothing is tried.
+        migratedStore().use { store ->
+            store.written(minutes = 70, started = 10)
+            store.screened()
+            assertEquals(JobStatus.SKIPPED, run(store, NoNetwork, trying(0)).status)
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story_repair_trial"))
+        }
+        // Staging tries two a run. Production sets no number, and where none is set none is tried.
+        assertEquals(listOf(2, 0), listOf("staging", "production").map { SpeakerRepair.trialsPerRun(ConfigLoader.load(it)) })
+        assertThrows(ConfigError::class.java) { SpeakerRepair.trialsPerRun(trying(5)) }
+    }
+
+    @Test
+    fun aTrialIsOnlyOfASentenceARepairWouldTakeUpInTheTextTheJudgeRead() {
+        fun untouched(prepare: Store.() -> Unit) = migratedStore().use { store ->
+            store.written(minutes = 70, started = 10)
+            store.prepare()
+            // No page is fetched, no model asked and no row kept.
+            assertEquals(JobStatus.SKIPPED, run(store, NoNetwork, trying()).status)
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story_repair_trial"))
+        }
+        // What the judge read in no source is not the writer's to write again.
+        untouched { screened(whose = "nowhere", words = null) }
+        // What the judge said is of the text it read: a story that reads otherwise now is not tried on its word.
+        untouched {
+            screened()
+            execute("UPDATE story SET summary = ? WHERE id = 'st-1'", "$theirs The prime minister said the agreements link businesses to markets worth more than 60 trillion dollars.")
+        }
+        // Words the judge named that do not stand in the page: the pages are read, and nothing is the writer's to write again.
+        migratedStore().use { store ->
+            store.written(minutes = 70, started = 10)
+            store.screened(words = "The agreements connect businesses to markets worth a hundred trillion dollars")
+            val record = run(store, net(rewritten(right)), trying())
+            assertEquals("${record.counts}", listOf(1L, null, 0L), listOf("trials", "would_repair", "requests").map { record.counts[it] })
+            assertEquals(
+                listOf("WOULD_KEEP", "1", "0", SpeakerRepair.NOTHING_TO_TRY),
+                store.query("SELECT outcome, put_up, repaired, note FROM story_repair_trial") { r -> (1..4).map { r.getString(it) } }.single(),
+            )
+        }
+        // A new sentence that fails a check would not be taken, and the trial says so.
+        migratedStore().use { store ->
+            store.written(minutes = 70, started = 10)
+            store.screened()
+            val before = store.story()
+            val record = run(store, net(rewritten("According to the report, the agreements connect businesses to markets worth trillions of dollars.")), trying())
+            assertEquals("${record.counts}", listOf(1L, 0L, 0L, 1L), listOf("trials", "would_repair", "trial_sentences", "requests").map { record.counts[it] })
+            assertEquals(listOf("WOULD_KEEP", "1", "0"), store.query("SELECT outcome, put_up, repaired FROM story_repair_trial") { r -> (1..3).map { r.getString(it) } }.single())
+            assertEquals(before, store.story())
+        }
+        // A request the day's ceiling stops keeps no row: the story is tried at a later run.
+        migratedStore().use { store ->
+            store.written(minutes = 70, started = 10)
+            store.screened()
+            val stopped = stagingWithTestModels(
+                pipeline = mapOf(SpeakerRepair.KEY to JsonPrimitive(true), SpeakerRepair.TRIALS_KEY to JsonPrimitive(1)), models = mapOf("daily_request_ceiling" to JsonPrimitive(0)),
+            )
+            val record = run(store, net(rewritten(right)), stopped)
+            assertEquals("${record.counts}", listOf(1L, 0L, 0L), listOf("unanswered", "trials", "requests").map { record.counts[it] })
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story_repair_trial"))
+        }
     }
 
     // A shipped prompt version never changes: its text is pinned, and a change is a new version.

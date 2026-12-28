@@ -3024,12 +3024,25 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   name made of common words. Only the deck and the summary are read: a headline, a cover line or a world line
   that says more than the sources is not this step's. It reads the pages the story was written from and no
   others (U-48 is the rule for corrections of published stories, which read all of a story's reports).
+- **A trial on published stories (added 11:40 UTC on 28 Dec; migration 21).** Staging's first run with the step
+  (10:50 UTC) wrote no story, so the step had nothing to read, and the two runs before it wrote none either. At
+  that pace the step would see a handful of faults a week. So where `pipeline.speaker_repair_trials_per_run` is
+  set (staging: 2; production's profile does not set it) each run also tries the repair on that many published
+  stories whose faults the screen has kept, newest first: the kept reading stands for the judge's first, the
+  writer's model is asked, the guards are run, the judge reads the story as it would be. **Nothing of the story
+  is changed.** What would have been done is kept in `story_repair_trial`, one row for a story and a repair
+  prompt (WOULD_REPAIR, WOULD_KEEP, UNREAD). A story is tried only where its text still reads as the judge read
+  it. These are sentences I have already read by hand beside their pages, so each new sentence can be checked
+  against what is known. Rehearsed on a copy of staging's state of 11:23 UTC with a stand-in for the models: two
+  runs tried four stories and asked the writer's model twice; two of the four had nothing to try once their
+  pages were read (a report given its own words); no story was changed.
 - **Not tried on a real model before it shipped.** This session holds no key. Staging's runs are its first real
   answers. Every sentence it changes is read by hand, old and new beside the sources, before the owner is
   brought the count; production's profile does not set the switch until the owner's word.
 - **Held by** `SpeakerRepairTest` (eight tests), `SpeakerJudgeTest.aSentenceThatGivesNoOneWordsIsNoFaultToRepair`
-  and `RunTest`, which names the jobs of a run. Thirty-seven rule breaks were seen to fail; one slept until its
-  test case was written.
+  and `RunTest`, which names the jobs of a run; eleven tests in `SpeakerRepairTest` now, two of them the trial's.
+  Forty-five rule breaks were seen to fail; one slept until its test case was written, and one was held by
+  another test than the one I had named.
 
 ## Log (append-only, newest last)
 
@@ -3274,3 +3287,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-28 | **The writer's who-said-what faults: a repair before publication, on staging (U-49, DEV-56).** The owner: "Fix the writer first". Built as a step that refuses nothing: each story written in a run is put to the judge, and a sentence it would not give to its speaker is written again by the writer's model, taken only where it loses no number or name, passes a draft's checks, and the judge gives it to its speaker when asked again. `staging.json` sets `pipeline.speaker_repair`; production's profile does not. Migration 20 (`story_repair`). 614 tests; sixteen rule breaks seen to fail; rehearsed on a copy of staging's state of 10:08 UTC with a real story's pages and a stand-in for the models. What comes next, in order: read every sentence it changes on staging by hand; count what it found, changed and left; bring the owner the count and ask before production's profile sets it. |
 | 2026-12-28 | **The repair step before its first real run: two faults of my own, found and fixed (DEV-56).** Reading the guard against real sentences while staging's first run with the step was still waiting: (1) the guard let any name inside the speaker's name go, so a rewrite could drop the country of "Peru's government"; (2) a sentence that reports an act and quotes no one ("the government declared an emergency") went to the writer whenever the judge put it up. Fixed: where or whose the speaker is has to stay in the field, and a sentence with no word of speech is left as the writer wrote it. Measured on the 45 sentences the judge had put up: the second rule leaves out three, all false alarms, and none of the faults. 615 tests; fourteen more rule breaks seen to fail; rehearsed on two real staging stories. Staging only; production's profile does not set the step. |
 | 2026-12-28 | **The repair step: what it takes up, settled before its results are read (DEV-56).** A third fault of the first push, found by reading its logic: a sentence whose words the judge read in no source went to the writer, and a rewrite that only dropped the speaker would have left the claim as the story's own word. Now the step takes up a sentence only where a source verifiably has the words (the report's own, or someone else's), and finds, counts and leaves the rest. Counted on the 31 sentences the judge had put up in staging's published stories: nine would be taken up, six are a report's own words, three give no one words, and 13 stand in no source, among them all three faults of substance. 616 tests; seven more rule breaks seen to fail; rehearsed on the real story that holds one of the three. **What this means for U-49:** the step mends a source's own statement given to a speaker; it does not mend a speaker given what no source says. The second is counted from now on and is the next thing to settle. Staging's run on the first push (10:50 UTC) is the only one that ran the step as first written; everything it did is read by hand. |
+| 2026-12-28 | **The repair is tried on published stories, changing none (DEV-56, migration 21).** Staging's first run with the step (10:50 UTC, on the first push) wrote no story: `speaker_repair` skipped, "No story was written in this run." Its run of 10:14 UTC wrote none either (one pass, held for a second source). So `staging.json` sets `pipeline.speaker_repair_trials_per_run` to 2: each run tries the repair on two published stories whose faults the screen kept and records what it would have done (`story_repair_trial`). 618 tests; eight rule breaks seen to fail; rehearsed on a copy of staging's newest state. Production's first run on the new engine (11:07 UTC, on 7402944) built and tested it; its results are read at the next check. |
