@@ -242,13 +242,15 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names thirteen, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names eighteen, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
         // found under that answer, a sentence that had a president say what both sources give to a source in his office.
         // U-48 ("Only if it doesn't cover the truth"): two parts of one story, which had a mayor say a strike left
         // thousands without heating; its reports have him say it left much of the city without water.
+        // U-50 ("Agai, as long as it's the truth."): five parts of one story, which said a trade deal was concluded and
+        // said in its own voice what a minister claims for it.
         val named = StoryCorrection.named(ConfigLoader.load("production"))
         val somalia = "st-2f20c7bcd56be32d"
         val chips = "st-6aa983819c969af4"
@@ -256,9 +258,37 @@ class StoryCorrectionTest {
             listOf("st-1ccd48f370d89522" to "summary", "st-4c1ac345dbd55e86" to "summary", "st-e187eaed64b20d1f" to "summary") +
                 listOf("headline", "cover_line", "crawl", "broadcast_script", "summary").map { somalia to it } +
                 listOf("summary", "world_line").map { chips to it } + ("st-284ad6e112b10627" to "summary") +
-                listOf("summary", "broadcast_script").map { "st-9e1320b86b5a9ae4" to it },
+                listOf("summary", "broadcast_script").map { "st-9e1320b86b5a9ae4" to it } +
+                listOf("headline", "cover_line", "crawl", "summary", "broadcast_script").map { "st-84808163b818d085" to it },
             named.map { it.story to it.field },
         )
+        // U-50: what was concluded is the negotiations, substantially; and the edge is the minister's claim, of the
+        // sector, in the words the report has him use. He names no market, so the story does not either.
+        assertEquals(
+            listOf(
+                "India-US interim trade deal concluded, giving exporters an edge",
+                "India-US trade talks substantially concluded; minister: labour-intensive sector gains edge",
+            ),
+            listOf(named[13].from, named[13].to),
+        )
+        assertEquals(
+            listOf("India-US interim trade talks substantially concluded", "INCITING INCIDENT India-US interim trade talks substantially concluded"),
+            listOf(named[14].to, named[15].to),
+        )
+        assertEquals(listOf("a competitive edge in the United States market.", "a competitive edge, the minister said."), listOf(named[16].from, named[16].to))
+        assertEquals(
+            listOf(
+                "The deal gives India's labour-intensive exporters a competitive edge in the US market.",
+                "India's minister of micro, small and medium enterprises said the deal gives the country's labour-intensive sector a competitive edge.",
+            ),
+            listOf(named[17].from, named[17].to),
+        )
+        for (c in named.subList(13, 18)) {
+            // No part says the deal is concluded, gives the claim to no one, or names the market or the exporters.
+            assertTrue(c.to, "deal concluded" !in c.to && "market" !in c.to && "exporters" !in c.to)
+            assertTrue(c.to, "substantially concluded" in c.to || "minister" in c.to)
+        }
+        assertTrue(named[13].to, named[13].to.length <= 90 && "minister:" in named[13].to)
         // U-48: the mayor is given what he said, the water; the heating is the reports', and was gone already.
         assertEquals(
             listOf(
