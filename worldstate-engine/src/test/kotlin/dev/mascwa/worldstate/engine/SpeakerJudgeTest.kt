@@ -567,6 +567,9 @@ class SpeakerJudgeTest {
         )
         // "reports" and "a report" name no one. Anyone else is someone the source may have speaking.
         assertEquals(listOf(true, true, true, true), listOf("reports", "media reports", "a report", "a news report").map { own(it) })
+        // An outlet or an article that is not named is the same: "..., one outlet reported" is that SOURCE's own report.
+        assertEquals(List(7) { true }, listOf("one outlet", "an outlet", "One outlet", "another report", "one report", "outlets", "an article").map { own(it) })
+        assertEquals(List(6) { false }, listOf("one official", "one minister", "an agency", "one UN report", "the outlets", "outlet").map { own(it) })
         assertEquals(
             List(10) { false },
             listOf("official reports", "the reports", "report", "a UN report", "the agency", "the broadcaster", "the ministry", "The prime minister", "sources", null).map { own(it) },

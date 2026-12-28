@@ -292,6 +292,8 @@ object SpeakerJudge {
     private val ARTICLES = setOf("a", "an", "the")
     private val AROUND_A_NAME = setOf("report", "reports", "article", "outlet", "newspaper", "website", "site", "by", "from", "in", "of")
     private val UNNAMED = setOf("report", "outlet", "article")
+    private val UNNAMED_MANY = setOf("reports", "outlets", "articles")
+    private val ONE_OF = setOf("a", "an", "one", "another")
     private val NEWS = setOf("media", "news", "press")
     private val NOT_A_NAME = setOf("www", "com", "org", "net", "gov", "edu", "news")
     private val A_PAPER = Regex("\\b(study|studies|survey|surveys|audit|assessment|document|filing|paper|analysis|review)\\b")
@@ -321,7 +323,11 @@ object SpeakerJudge {
      *
      * It is read narrowly, and only where the judge's [Finding.words] stand in the SOURCE it names:
      * - the speaker is that SOURCE's outlet by name ("a Euronews report", "a report by udaipurkiran.com");
-     * - or "reports" or "a report", with no more than "media", "news" or "press" before it;
+     * - or "reports" or "a report", with no more than "media", "news" or "press" before it, and likewise an outlet
+     *   or an article that is not named: "one outlet", "an outlet", "another report", "outlets". The eleventh story
+     *   prompt has the writer give what a source states itself to no one or to the outlet, and its first new story
+     *   on staging did so as "..., one outlet reported"; the judge put the sentence up, this reading did not know
+     *   the form, and the repair took the three words away (2026-12-28);
      * - or "the report", "the outlet" or "the article", in a story none of whose [sentences] names another report
      *   or paper than its outlets': after "a United Nations report", "the report" is that body's.
      * Anyone else stays put up, and so do "official reports" and "the agency", who can be someone the source has
@@ -333,10 +339,10 @@ object SpeakerJudge {
         if (!stands(source, f.words)) return false
         val spoken = tokens(f.speaker ?: return false)
         if (spoken.isEmpty()) return false
-        // "reports" and "a report" name no one: any report is one, and this SOURCE says it.
-        val one = spoken.first() == "a" || spoken.first() == "an"
+        // "reports", "a report" and "one outlet" name no one: any report is one, and this SOURCE says it.
+        val one = spoken.first() in ONE_OF
         val bare = if (one) spoken.drop(1) else spoken
-        if (bare.isNotEmpty() && bare.last() == (if (one) "report" else "reports") && bare.dropLast(1).all { it in NEWS }) return true
+        if (bare.isNotEmpty() && bare.last() in (if (one) UNNAMED else UNNAMED_MANY) && bare.dropLast(1).all { it in NEWS }) return true
         if (spoken.size == 2 && spoken[0] == "the" && spoken[1] in UNNAMED) return namesNoOther(sentences, sources)
         val named = spoken.filter { it !in ARTICLES && it !in AROUND_A_NAME }
         return named.isNotEmpty() && names(squeezed(named.joinToString("")), source.outlet)
