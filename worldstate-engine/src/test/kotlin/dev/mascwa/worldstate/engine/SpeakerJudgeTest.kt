@@ -316,6 +316,68 @@ class SpeakerJudgeTest {
         }
     }
 
+    // The pages are the ones the text was written from: those fetched at its publication, or at its latest re-write.
+    // On 2026-12-28 a story of 24 Dec was put to the judge beside the pages of a re-write that was tried and refused.
+    @Test
+    fun theTextsOwnPagesAreNotThoseOfALaterTryNorOfACorrection() {
+        migratedStore().use { store ->
+            store.published()
+            fun later(id: String, hoursAgo: Long) {
+                store.insertArticle(id, "The agreements, later", "$id.example", ago(hoursAgo))
+                store.execute("INSERT INTO story_source (story_id, source_article_id, is_independent) VALUES ('st-1', ?, 1)", id)
+                store.execute("INSERT INTO source_fetch (article_id, fetched_at, outcome, words, sha256) VALUES (?, ?, 'TEXT', 50, ?)", id, ago(hoursAgo), "1e".repeat(32))
+            }
+            fun revision(version: Int, hoursAgo: Long, reason: String) =
+                store.execute("INSERT INTO story_revision (story_id, version, replaced_at, reason, story, sources) VALUES ('st-1', ?, ?, ?, '{}', '[]')", version, ago(hoursAgo), reason)
+            // A re-write was tried four hours ago from a newer report and refused: the text did not change. Then a
+            // cluster joined the story, which moved its last change past that fetch.
+            later("b-st-1", 4)
+            store.execute("UPDATE story SET updated_at = ? WHERE id = 'st-1'", ago(3))
+            assertEquals(setOf("a-st-1"), SpeakerScreenJob.writtenFrom(store, "st-1").keys)
+            // A correction on the owner's word reads pages and keeps what it replaced. It writes no text from them.
+            later("c-st-1", 2)
+            revision(1, 2, "${StoryCorrection.REASON}: a note")
+            assertEquals(setOf("a-st-1"), SpeakerScreenJob.writtenFrom(store, "st-1").keys)
+            // A re-write that was made is where the text comes from since.
+            later("d-st-1", 1)
+            revision(2, 1, StoryRewrite.REASON)
+            assertEquals(setOf("d-st-1"), SpeakerScreenJob.writtenFrom(store, "st-1").keys)
+        }
+    }
+
+    // A row made beside other pages than the story's own says nothing of the story: it is dropped, and the story is put
+    // to the judge again. A row shown fewer of its pages stays: a copy is passed over and not recorded (DEV-54).
+    @Test
+    fun aRowMadeBesideOtherPagesIsDroppedAndTheStoryIsJudgedAgain() {
+        migratedStore().use { store ->
+            store.published("st-1", ago(5))
+            store.published("st-2", ago(6))
+            // st-1's row was made an hour ago beside the page of an article the story was not written from.
+            store.insertArticle("b-st-1", "The agreements, later", "b.example", ago(4))
+            store.execute("INSERT INTO story_source (story_id, source_article_id, is_independent) VALUES ('st-1', 'b-st-1', 1)")
+            store.execute("INSERT INTO source_fetch (article_id, fetched_at, outcome, words, sha256) VALUES ('b-st-1', ?, 'TEXT', 50, ?)", ago(1), "1e".repeat(32))
+            // st-2 was written from two pages, and its row was made beside one of them: the other copied it.
+            store.insertArticle("x-st-2", "Three trade agreements in five days", "x.example", ago(6))
+            store.execute("INSERT INTO story_source (story_id, source_article_id, is_independent) VALUES ('st-2', 'x-st-2', 0)")
+            store.execute("INSERT INTO source_fetch (article_id, fetched_at, outcome, words, sha256) VALUES ('x-st-2', ?, 'TEXT', ?, ?)", ago(6), wordCount(page), "0f".repeat(32))
+            store.execute("INSERT INTO source_fetch (article_id, fetched_at, outcome, words, sha256) VALUES ('a-st-2', ?, 'TEXT', ?, ?)", ago(1), wordCount(page), "0f".repeat(32))
+            assertEquals(setOf("a-st-2", "x-st-2"), SpeakerScreenJob.writtenFrom(store, "st-2").keys)
+            for (id in listOf("st-1", "st-2")) {
+                store.execute(
+                    "INSERT INTO story_screen (story_id, at, judge, model, sentences, put_up, findings, note) VALUES (?, ?, ?, 'm:free', 3, 2, '[]', NULL)",
+                    id, ago(1), SpeakerJudge.PROMPT.name,
+                )
+            }
+            assertEquals(1, SpeakerScreenJob.dropUnread(store, SpeakerJudge.PROMPT.name))
+            assertEquals(listOf("st-2"), store.query("SELECT story_id FROM story_screen") { it.getString(1) })
+            // The story is put to the judge again, beside its own page.
+            val net = net(three)
+            val record = run(store, net, asking(2))
+            assertEquals("${record.counts}", listOf(1L, 1L), listOf("due", "answered").map { record.counts[it] })
+            assertEquals(listOf("https://www.a.example/a-st-1?ref=feed"), net.calls.map { it.url }.filter { it != ModelClient.CHAT_URL && !it.endsWith("/robots.txt") })
+        }
+    }
+
     // A page can give less at a later fetch than it gave the writer (production, 2026-12-27: 206 words where 534).
     // What the judge would say of such a story says nothing of the writer: it is set apart, and no model is asked.
     @Test

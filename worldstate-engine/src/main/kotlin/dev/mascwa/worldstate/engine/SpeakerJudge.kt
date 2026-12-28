@@ -382,6 +382,7 @@ class SpeakerScreenJob(
          * - a story written from two addresses of one outlet, set apart as if one of its articles were in another
          *   language (see [readAgain]).
          * A row the judge's own failure left stays, and so does a story with an article in another language.
+         * And a third kind, found on 2026-12-28: a row made beside other pages than the story was written from.
          */
         internal fun dropUnread(store: Store, judge: String): Int {
             val rows = store.query("SELECT story_id, note FROM story_screen WHERE judge = ? AND put_up IS NULL AND note IS NOT NULL", judge) { it.getString(1) to it.getString(2) }
@@ -389,8 +390,19 @@ class SpeakerScreenJob(
                 listOf(UNUSABLE, NO_DRAFT).any { note.startsWith(it) && GateJob.endsTheRun(note.removePrefix(it)) } ||
                     note == LANGUAGE && writtenFrom(store, story).let { then -> then.isNotEmpty() && Fetcher.chooseAmong(store, then.keys.toList(), then.size, everyArticle = true).size == then.size }
             }
-            unread.forEach { (story, _) -> store.execute("DELETE FROM story_screen WHERE story_id = ? AND judge = ?", story, judge) }
-            return unread.size
+            // A row made beside pages the story was not written from says nothing of the story ([writtenFrom], as it
+            // read until 2026-12-28). The job's own fetch is recorded at the row's instant, so the pages it showed are
+            // on record. A page fewer is no fault: a copy of one already read is passed over and not recorded (DEV-54).
+            val beside = store.query("SELECT story_id, at FROM story_screen WHERE judge = ?", judge) { it.getString(1) to it.getString(2) }.filter { (story, at) ->
+                val then = writtenFrom(store, story).keys
+                store.query(
+                    "SELECT f.article_id FROM source_fetch f JOIN story_source ss ON ss.source_article_id = f.article_id WHERE ss.story_id = ? AND f.fetched_at = ?",
+                    story, at,
+                ) { it.getString(1) }.any { it !in then }
+            }
+            val drop = (unread.map { it.first } + beside.map { it.first }).distinct()
+            drop.forEach { story -> store.execute("DELETE FROM story_screen WHERE story_id = ? AND judge = ?", story, judge) }
+            return drop.size
         }
 
         internal fun wordsPerArticle(config: EffectiveConfig): Int =
@@ -444,19 +456,25 @@ class SpeakerScreenJob(
         }
 
         /**
-         * The articles a story's text was last written from, each with the words its page gave then (0 where it
-         * gave no text): those of its sources that were fetched together at the latest fetch not later than the
-         * story's last change. Every fetch for one draft is recorded at one instant, the draft's own.
+         * The articles a story's text was written from, each with the words its page gave then (0 where it gave no
+         * text): those of its sources that were fetched at the instant the text was written. That instant is the
+         * story's publication, or its latest re-write (§9.3 step 4). Every fetch for one draft is recorded at one
+         * instant, the draft's own.
+         *
+         * Until 2026-12-28 it was the latest fetch not later than the story's last change. But a re-write that is
+         * tried and refused fetches newer reports and changes no text, and a cluster that joins moves the story's
+         * last change past that fetch. A story of 24 Dec was put to the judge beside the pages of such a try, and
+         * four of its sentences were found in none of them. A correction on the owner's word (U-42) reads pages
+         * as well and writes no text from them.
          */
         internal fun writtenFrom(store: Store, story: String): Map<String, Long> {
             val at = store.query(
                 """
-                SELECT MAX(f.fetched_at) FROM source_fetch f
-                JOIN story_source ss ON ss.source_article_id = f.article_id JOIN story s ON s.id = ss.story_id
-                WHERE ss.story_id = ? AND f.fetched_at <= s.updated_at
+                SELECT COALESCE((SELECT MAX(r.replaced_at) FROM story_revision r WHERE r.story_id = s.id AND r.reason LIKE ?), s.published_at)
+                FROM story s WHERE s.id = ?
                 """,
-                story,
-            ) { it.getString(1) }.single() ?: return emptyMap()
+                StoryRewrite.REASON + "%", story,
+            ) { it.getString(1) }.singleOrNull() ?: return emptyMap()
             return store.query(
                 """
                 SELECT f.article_id, CASE WHEN f.outcome = 'TEXT' THEN f.words ELSE 0 END FROM source_fetch f
