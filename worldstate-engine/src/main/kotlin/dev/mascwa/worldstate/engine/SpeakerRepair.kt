@@ -102,7 +102,8 @@ object SpeakerRepair {
         return out
     }
 
-    val PROMPT = Prompt(
+    /** The first repair prompt, kept as it ran on staging on 2026-12-28. A shipped version never changes. */
+    val PROMPT_V1 = Prompt(
         id = "repair", version = 1, tier = Tier.MAIN, maxTokens = 3000, reasoning = "low",
         task = """
             TASK
@@ -127,6 +128,40 @@ object SpeakerRepair {
             Give one entry for each sentence in FAULTS, and none for any other.
         """.trimIndent(),
     )
+
+    /**
+     * The second, from what the first did in its trials (DEV-56). It no longer speaks of words that stand in no
+     * SOURCE, which are not sent. It says how to give a report its own words, since "..., the report said." is the
+     * form the engine can check for itself. It says to keep the country or office of whoever is named: asked about
+     * "Ukraine says ...", the first wrote "Zelenskyy said ...", and the deck no longer named Ukraine. And it says
+     * to change only who said it.
+     */
+    val PROMPT_V2 = Prompt(
+        id = "repair", version = 2, tier = Tier.MAIN, maxTokens = 3000, reasoning = "low",
+        task = """
+            TASK
+            SENTENCES are the sentences of a news summary that was written from SOURCES. FAULTS names the
+            sentences that give a speaker words SOURCES do not have that speaker say, and for each what a reader
+            of SOURCES found: "the report's" (a SOURCE states it in its own voice and gives it to no one) or
+            "another's" (a SOURCE has someone else say it), with the SOURCE's own words where they were found.
+            Write each sentence in FAULTS again, so that it is true to SOURCES in who said what:
+            - The speaker is given only what a SOURCE has that speaker say.
+            - What a SOURCE states in its own voice is given to that report: put "the report said" where the
+              sentence had the speaker say it, as in "..., the report said."
+            - What a SOURCE has someone else say is given to that one, named as the SOURCE names them and with
+              their country or office: "Ukraine's President Volodymyr Zelenskyy said".
+            - Where a SOURCE does have the speaker say all of it, return the sentence as it stands.
+            Change only who said it. Keep every other word of the sentence as it is: every fact, every number
+            and every name. Where the speaker's country, city or body is named nowhere else in SENTENCES, keep
+            it in the sentence. Add no fact, no number, no name and no judgment. One sentence may become two.
+            OUTPUT
+            {"sentences": [{"n": the sentence's number, "text": the sentence written again}]}
+            Give one entry for each sentence in FAULTS, and none for any other.
+        """.trimIndent(),
+    )
+
+    /** The repair prompt in use. A trial is kept by story and prompt, so a new version is tried on every story again. */
+    val PROMPT = PROMPT_V2
 
     /** One sentence written again: [text] for sentence [n]. */
     class Rewrite(val n: Int, val text: String)
@@ -269,6 +304,21 @@ object SpeakerRepair {
         }
     }
 
+    /**
+     * Whether a new sentence only gives the old one's words to the report the judge first read them in: the
+     * speaker's words are taken out, a report's are put in ("..., the report said."), and nothing else is changed.
+     * That is what the judge's first reading asked for and what the engine can check for itself, so a second
+     * reading that calls it otherwise does not undo it. On staging the judge called "..., the report said."
+     * words found nowhere, of a sentence it had itself just read as the report's own (2026-12-28).
+     */
+    fun onlyGivenToItsReport(
+        step: Step, second: SpeakerJudge.Finding, first: List<SpeakerJudge.Finding>, sentences2: List<String>, sources: List<StorySource>,
+    ): Boolean {
+        val was = first.firstOrNull { it.n == step.n } ?: return false
+        return SpeakerJudge.givenToItsReport(second.speaker, was, sentences2, sources) &&
+            SpeakerJudge.swapsOnlyTheSpeaker(step.from, step.speaker, step.to, second.speaker)
+    }
+
     /** [deck] and [summary] with every TAKEN step made. */
     fun made(deck: String, summary: String, steps: List<Step>): Pair<String, String> =
         steps.filter { it.outcome == TAKEN }.fold(deck to summary) { (d, s), step ->
@@ -379,7 +429,10 @@ class SpeakerRepairJob(
                 val parts = SpeakerJudge.sentences(step.to, "")
                 // Read strictly: a new sentence the judge puts up is not taken, whether or not it holds a word of
                 // speech. What is left out of the first reading costs nothing; what is let into this one changes a story.
-                val still = second.value.filter { f -> sentences2[f.n - 1] in parts }.filter { !it.sound && !SpeakerJudge.reportsOwn(it, sentences2, sources) }
+                // One thing the engine reads for itself: a new sentence that only gives the words to their report.
+                val still = second.value.filter { f -> sentences2[f.n - 1] in parts }
+                    .filter { !it.sound && !SpeakerJudge.reportsOwn(it, sentences2, sources) }
+                    .filterNot { SpeakerRepair.onlyGivenToItsReport(step, it, findings, sentences2, sources) }
                 if (still.isNotEmpty()) {
                     step.outcome = SpeakerRepair.REFUSED
                     step.why = "The judge would still not give it to its speaker (${still.joinToString(", ") { "\"${it.whose}\"" }})."

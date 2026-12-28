@@ -355,6 +355,28 @@ object SpeakerJudge {
         return named.isNotEmpty() && names(squeezed(named.joinToString("")), source.outlet)
     }
 
+    /**
+     * Whether [speaker], as the judge names it in a sentence written again, is the report in which [first] read
+     * the old sentence's words as the report's own. Then the new sentence gives a report its own words on the
+     * judge's first reading, whatever its second says.
+     */
+    fun givenToItsReport(speaker: String?, first: Finding, sentences: List<String>, sources: List<StorySource>): Boolean =
+        first.whose == THE_REPORTS && reportsOwn(Finding(first.n, speaker, THE_REPORTS, first.source, first.words), sentences, sources)
+
+    /**
+     * Whether [to] is [from] with [oldSpeaker]'s words taken out and [newSpeaker]'s put in and nothing else
+     * changed, in whatever order: "X, the committee said." and "X, the report said."
+     */
+    fun swapsOnlyTheSpeaker(from: String, oldSpeaker: String?, to: String, newSpeaker: String?): Boolean {
+        fun rest(sentence: String, speaker: String?): List<String>? {
+            val words = tokens(sentence).toMutableList()
+            for (word in tokens(speaker ?: return null)) if (!words.remove(word)) return null
+            return words.sorted()
+        }
+        val kept = rest(from, oldSpeaker) ?: return false
+        return kept == rest(to, newSpeaker)
+    }
+
     /** Whether the [sentences] name no report or paper other than "the report" itself and the [sources]' own. */
     private fun namesNoOther(sentences: List<String>, sources: List<StorySource>): Boolean = sentences.all { sentence ->
         // A paper is a common noun: "a study by the bank", not "the Centre for Strategic Studies".

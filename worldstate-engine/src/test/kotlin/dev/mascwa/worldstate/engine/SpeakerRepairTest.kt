@@ -140,7 +140,7 @@ class SpeakerRepairTest {
             assertTrue(asked[1], "FAULTS" in asked[1] && "the report's" in asked[1] && "combined value of more than 60 trillion dollars" in asked[1] && "Write each sentence in FAULTS again" in asked[1])
             assertTrue(asked[2], "According to the report" in asked[2] && "FAULTS" !in asked[2])
             assertEquals(
-                listOf("prompt.speaker.v2", "prompt.repair.v1", "prompt.speaker.v2"),
+                listOf("prompt.speaker.v2", "prompt.repair.v2", "prompt.speaker.v2"),
                 store.query("SELECT prompt FROM model_call WHERE job = 'speaker_repair' ORDER BY id") { it.getString(1) },
             )
             // Nothing is held, and a story read once is not read again.
@@ -273,6 +273,49 @@ class SpeakerRepairTest {
             val shown = Json.parseToJsonElement(net.asked()[1]).jsonObject["messages"]!!.jsonArray.last().jsonObject["content"]!!.jsonPrimitive.content
             assertEquals(listOf("3"), Regex("\\{\"n\":(\\d+),\"speaker\"").findAll(shown.substringAfter("\"FAULTS\"")).map { it.groupValues[1] }.toList())
         }
+    }
+
+    // "..., the committee said." written again as "..., the report said." is what the judge's first reading asked
+    // for, and the engine can check it for itself. On staging the judge's second reading called such a sentence
+    // words found nowhere, and the repair of the one real fault tried was refused (2026-12-28).
+    @Test
+    fun aSentenceOnlyGivenToItsReportIsTakenWhateverTheSecondReadingSays() {
+        val ministrys = "The ministry said the agreements connect businesses to markets worth more than 60 trillion dollars."
+        val given = "The agreements connect businesses to markets worth more than 60 trillion dollars, the report said."
+        fun outcome(new: String, speaker: String, whose: String = "nowhere") = migratedStore().use { store ->
+            store.written(summary = "$theirs $ministrys")
+            val record = run(store, net(judged(speaker = "The ministry"), rewritten(new), judged(speaker = speaker, whose = whose, words = null)))
+            assertEquals("${record.counts}", 3L, record.counts["requests"])
+            val step = Json.parseToJsonElement(store.repair()[4]!!).jsonArray.single().jsonObject
+            listOf(store.repair()[0], step["outcome"]!!.jsonPrimitive.content, store.query("SELECT summary FROM story WHERE id = 'st-1'") { it.getString(1) }.single())
+        }
+        // Only the speaker is changed, and it is the report: taken, though the second reading says "nowhere" or "another's".
+        assertEquals(listOf("REPAIRED", "TAKEN", "$theirs $given"), outcome(given, "the report"))
+        assertEquals(listOf("REPAIRED", "TAKEN", "$theirs $given"), outcome(given, "the report", whose = "another's"))
+        // Another word is changed with it: the second reading decides.
+        assertEquals(
+            listOf("KEPT", "REFUSED", "$theirs $ministrys"),
+            outcome("The agreements connected businesses to markets worth more than 60 trillion dollars, the report said.", "the report"),
+        )
+        // The words go to someone who is no report: the second reading decides.
+        assertEquals(
+            listOf("KEPT", "REFUSED", "$theirs $ministrys"),
+            outcome("The agreements connect businesses to markets worth more than 60 trillion dollars, the agency said.", "the agency"),
+        )
+        // The reading of a swap: the old speaker's words out, the new one's in, nothing else, in any order.
+        fun swap(from: String, old: String?, to: String, new: String?) = SpeakerJudge.swapsOnlyTheSpeaker(from, old, to, new)
+        val nigeria = "Nigeria has blacklisted seven individuals and four companies, the Nigeria Sanctions Committee said."
+        assertEquals(
+            listOf(true, true, false, false, false, false),
+            listOf(
+                swap(nigeria, "the Nigeria Sanctions Committee", "Nigeria has blacklisted seven individuals and four companies, the report said.", "the report"),
+                swap(ministrys, "The ministry", given, "the report"),
+                swap(nigeria, "the Nigeria Sanctions Committee", "Nigeria has blacklisted seven individuals and five companies, the report said.", "the report"),
+                swap(nigeria, "the Nigeria Sanctions Committee", "Seven individuals and four companies have been blacklisted, the report said.", "the report"),
+                swap(nigeria, "the Nigeria Sanctions Committee", "Nigeria has blacklisted seven individuals and four companies, the report said.", null),
+                swap(nigeria, "the Lagos court", "Nigeria has blacklisted seven individuals and four companies, the report said.", "the report"),
+            ),
+        )
     }
 
     @Test
@@ -455,10 +498,10 @@ class SpeakerRepairTest {
             assertEquals(before, store.story())
             assertEquals(listOf(0L, 0L, 0L), listOf("story_revision", "tag_event", "story_repair").map { store.long("SELECT COUNT(*) FROM $it") })
             val row = store.query("SELECT outcome, put_up, repaired, note, detail, prompt FROM story_repair_trial WHERE story_id = 'st-1'") { r -> (1..6).map { r.getString(it) } }.single()
-            assertEquals(listOf("WOULD_REPAIR", "1", "1", null, "prompt.repair.v1"), row.take(4) + row[5])
+            assertEquals(listOf("WOULD_REPAIR", "1", "1", null, "prompt.repair.v2"), row.take(4) + row[5])
             val step = Json.parseToJsonElement(row[4]!!).jsonArray.single().jsonObject
             assertEquals(listOf("3", wrong, right, "TAKEN"), listOf("n", "from", "to", "outcome").map { step[it]!!.jsonPrimitive.content })
-            assertEquals(listOf("prompt.repair.v1", "prompt.speaker.v2"), store.query("SELECT prompt FROM model_call WHERE job = 'speaker_repair' ORDER BY id") { it.getString(1) })
+            assertEquals(listOf("prompt.repair.v2", "prompt.speaker.v2"), store.query("SELECT prompt FROM model_call WHERE job = 'speaker_repair' ORDER BY id") { it.getString(1) })
             // A story is tried once for a repair prompt.
             assertEquals(JobStatus.SKIPPED, run(store, NoNetwork, trying()).status)
         }
@@ -470,7 +513,7 @@ class SpeakerRepairTest {
             assertEquals(0L, store.long("SELECT COUNT(*) FROM story_repair_trial"))
         }
         // Staging tries two a run. Production sets no number, and where none is set none is tried.
-        assertEquals(listOf(2, 0), listOf("staging", "production").map { SpeakerRepair.trialsPerRun(ConfigLoader.load(it)) })
+        assertEquals(listOf(4, 0), listOf("staging", "production").map { SpeakerRepair.trialsPerRun(ConfigLoader.load(it)) })
         assertThrows(ConfigError::class.java) { SpeakerRepair.trialsPerRun(trying(5)) }
     }
 
@@ -527,7 +570,11 @@ class SpeakerRepairTest {
     // A shipped prompt version never changes: its text is pinned, and a change is a new version.
     @Test
     fun theRepairPromptIsPinnedByItsDigest() {
-        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(SpeakerRepair.PROMPT.task.toByteArray()).joinToString("") { "%02x".format(it) }
-        assertEquals(listOf("prompt.repair.v1", "8c930129304242cd946f53c61f27d45c9b323285ed9d4d15c01727d8965e75a8"), listOf(SpeakerRepair.PROMPT.name, digest))
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(SpeakerRepair.PROMPT_V1.task.toByteArray()).joinToString("") { "%02x".format(it) }
+        assertEquals(listOf("prompt.repair.v1", "8c930129304242cd946f53c61f27d45c9b323285ed9d4d15c01727d8965e75a8"), listOf(SpeakerRepair.PROMPT_V1.name, digest))
+        val second = java.security.MessageDigest.getInstance("SHA-256").digest(SpeakerRepair.PROMPT_V2.task.toByteArray()).joinToString("") { "%02x".format(it) }
+        assertEquals(listOf("prompt.repair.v2", "14400dc77ad2bbe028723045ae70f37f90182528f304b8f17b9d58bbaa14c458"), listOf(SpeakerRepair.PROMPT_V2.name, second))
+        // The newest is the one in use.
+        assertEquals("prompt.repair.v2", SpeakerRepair.PROMPT.name)
     }
 }

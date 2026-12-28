@@ -3070,12 +3070,28 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   against what is known. Rehearsed on a copy of staging's state of 11:23 UTC with a stand-in for the models: two
   runs tried four stories and asked the writer's model twice; two of the four had nothing to try once their
   pages were read (a report given its own words); no story was changed.
+- **The second reading has one allowance (added 14:40 UTC on 28 Dec, after the first real fault was tried).**
+  Staging's Nigeria story gives a sanctions committee what the BBC's report states itself, and the judge's first
+  reading says so. The writer's model wrote exactly what was wanted, the same sentence ending ", the report
+  said." The judge, asked again, called that sentence words found nowhere, and the repair was refused. So a new
+  sentence that only gives the old one's words to their report is taken whatever the second reading says: the
+  old speaker's words out, a report's in, and not one other word changed (`SpeakerRepair.onlyGivenToItsReport`).
+  That is what the first reading asked for, and the engine checks it for itself against the words the judge
+  named, which stand in the source. Any other new sentence is still read strictly. Rehearsed on that story with
+  a second reading that answers as staging's did: the pure change is taken; the same change with "allegedly"
+  dropped is refused.
+- **The second repair prompt (`prompt.repair.v2`, in use from the same push; the first is kept and pinned).**
+  From what the first did in its trials: it no longer speaks of words that stand in no source, which are not
+  sent; it gives the form for a report's own words, "..., the report said."; it asks for the country or office
+  of whoever is named ("Ukraine's President Volodymyr Zelenskyy said", where the first wrote "Zelenskyy said"
+  and the deck lost the country); and it says to change only who said it. A trial is kept by story and prompt,
+  so every story is tried again under it. Staging tries four a run now.
 - **Not tried on a real model before it shipped.** This session holds no key. Staging's runs are its first real
   answers. Every sentence it changes is read by hand, old and new beside the sources, before the owner is
   brought the count; production's profile does not set the switch until the owner's word.
 - **Held by** `SpeakerRepairTest` (eight tests), `SpeakerJudgeTest.aSentenceThatGivesNoOneWordsIsNoFaultToRepair`
   and `RunTest`, which names the jobs of a run; eleven tests in `SpeakerRepairTest` now, two of them the trial's.
-  Fifty-one rule breaks were seen to fail; one slept until its test case was written, and one was held by
+  Fifty-eight rule breaks were seen to fail; one slept until its test case was written, and one was held by
   another test than the one I had named.
 
 ## Log (append-only, newest last)
@@ -3329,3 +3345,4 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 | 2026-12-28 | **U-51: a speaker's claim said as plain fact is corrected when found.** The owner, asked once after U-50: "Correct when found, as long as it's the truth". Recorded with its reading; the standing rules in `CLAUDE.md` say so. Nothing in the engine changes. The India–US correction (U-50) waits for production's next run, which starts at about 14:40 UTC. |
 | 2026-12-28 | **First correction under U-51: the Cuba strikes story's headline and broadcast script.** Headline: "United States launched airstrikes on Cuba, targeting drone and missile program" becomes "United States launched airstrikes on Cuba, saying it targeted a drone and missile program". Script: "The strikes targeted a naval shipyard in Havana and the country's drone and missile program." becomes "The strikes targeted a naval shipyard in Havana, and the administration said they were aimed at a Cuban drone and missile program." The agency's report gives the program to the president and says it was not clear whether Cuba has such capabilities. Twenty entries in production's profile now, pinned word for word. Rehearsed on a copy of production's state of 12:35 UTC. The owner is told afterwards, as U-51 has it. |
 | 2026-12-28 | **Production's stories of the last two days read for the other kind of fault (U-51).** Fifteen stories, published since 26 Dec 12:00 UTC, each line that names no speaker set beside its closest passage where that passage is someone's statement: twenty-one lines shown, one fault (the Cuba headline, corrected with its broadcast line), twenty sound. The India–US story's fault did not show, because the page that holds the minister's statement refuses a plain request: the aid is no check, and a story is still read by hand. Fetched pages deleted. |
+| 2026-12-28 | **The first real fault put to the repair, and what stopped it (staging, 13:45 to 14:29 UTC, on 24edc5b).** The run wrote no story. Its two trials, nothing changed: **(1) Nigeria's sanctions list.** Asked about: "Nigeria has blacklisted seven individuals and four companies for allegedly financing terror networks and armed groups, the Nigeria Sanctions Committee said." The writer's model (the second again; the first busy) wrote: "Nigeria has blacklisted seven individuals and four companies for allegedly financing terror networks and armed groups, the report said." That is the sentence I would have written. Refused: the judge, asked about the story as it would read, called the new sentence words found nowhere, of words it had itself read in the report a minute before. **(2) Syria's pound:** nothing to try once its pages were read. **Fixed forward:** a new sentence that only gives the words to their report is taken whatever the second reading says (DEV-56), and a second repair prompt is in use, so every story is tried again. 620 tests; seven rule breaks seen to fail; rehearsed on the Nigeria story. **Pushed with the run skipped:** staging had used 348 of its 400 requests for the day by 14:29 UTC, so a run now would be stopped by the ceiling before its trials; one is asked for after 00:00 UTC. **The trials so far, counted from the state:** six stories tried under the first prompt, three sentences put to the writer's model, none taken. All three refusals were the guards', and in two of them the guard was at fault and is mended (an outlet's name; the second reading); in the third the guard was right (a deck that would no longer name Ukraine). |
