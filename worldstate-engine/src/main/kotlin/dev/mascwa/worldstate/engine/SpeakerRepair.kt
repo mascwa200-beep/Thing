@@ -124,9 +124,33 @@ object SpeakerRepair {
         return Checked.ok(out)
     }
 
+    private fun whole(name: String) = Regex("(?<![\\p{L}\\d])${Regex.escape(name)}(?![\\p{L}\\d])", RegexOption.IGNORE_CASE)
+
+    /**
+     * The places that [name] is, where it stands in [speaker]: "Peru" in "Peru's government" and "Peruvian" in
+     * "the Peruvian president" are both the place "peru" ([Places]).
+     */
+    private fun places(speaker: String, name: String): Set<String> = whole(name).find(speaker)?.let { Places.named(it.value) }.orEmpty()
+
+    /**
+     * Whether [name], which stands in [speaker], says where or whose the speaker is and not who: a place ("Peru's
+     * government", "Ukraine's President Volodymyr Zelenskyy"), the owner in a possessive ("Kyiv's mayor"), or any
+     * name of a speaker called by a common noun ("Odesa officials"). A person's or a body's own name is neither:
+     * "Zelenskyy", "the SSA".
+     */
+    private fun whereOrWhose(speaker: String, name: String): Boolean =
+        places(speaker, name).isNotEmpty() ||
+            Regex("${whole(name).pattern}['’]s(?![\\p{L}\\d])", RegexOption.IGNORE_CASE).containsMatchIn(speaker) ||
+            speaker.trim().trimEnd { !it.isLetterOrDigit() }.substringAfterLast(' ').firstOrNull()?.isLowerCase() == true
+
     /**
      * Every reason [to] may not take the place of [from] in [field], which reads [was]. The old sentence's numbers
      * and names are facts the checks grounded, so none may go but the name of the [speaker] who did not say it.
+     *
+     * Of the speaker's name, what says where or whose the speaker is has to stay in the field ([whereOrWhose]):
+     * "Peru's government declared an emergency" written again as "An emergency was declared" names no country,
+     * and the reader has lost where. A place may stay under any of its names. A name is the speaker's where it
+     * stands in the speaker's name as a whole word: "US" is no part of "Russian officials".
      */
     fun faults(
         field: String, from: String, to: String, was: String, speaker: String?,
@@ -135,10 +159,18 @@ object SpeakerRepair {
         val e = ArrayList<String>()
         val numbers = Voice.ungroundedNumbers(from, Voice.sourceValues(listOf(to)))
         if (numbers.isNotEmpty()) e += "It loses these numbers: ${numbers.joinToString(", ")}."
-        val spoke = speaker.orEmpty().lowercase()
-        val names = Voice.ungroundedEntities(from, listOf(to), extractor).filter { it.lowercase() !in spoke }
-        if (names.isNotEmpty()) e += "It loses these names: ${names.joinToString(", ")}."
-        e += StoryJob.fieldFaults(field, to, was.replace(from, to), was, sources, config, extractor)
+        val spoke = speaker.orEmpty()
+        val field2 = was.replace(from, to)
+        val (own, others) = Voice.ungroundedEntities(from, listOf(to), extractor).partition { whole(it).containsMatchIn(spoke) }
+        if (others.isNotEmpty()) e += "It loses these names: ${others.joinToString(", ")}."
+        val gone = Voice.ungroundedEntities(from, listOf(field2), extractor).toSet()
+        val named = Places.named(field2)
+        val where = own.filter { whereOrWhose(spoke, it) }.filter { name ->
+            val ids = places(spoke, name)
+            if (ids.isNotEmpty()) !named.containsAll(ids) else name in gone
+        }
+        if (where.isNotEmpty()) e += "It no longer says where or whose: ${where.joinToString(", ")}."
+        e += StoryJob.fieldFaults(field, to, field2, was, sources, config, extractor)
         return e
     }
 
@@ -270,7 +302,9 @@ class SpeakerRepairJob(
                 }
             }
             counts["judged"] = counts.getValue("judged") + 1
-            val faults = first.value.filter { !it.sound && !SpeakerJudge.reportsOwn(it, sentences, sources) }
+            // A sentence that gives no one words ("the government declared an emergency") is not the writer's to
+            // write again, whatever the judge made of it: there is no speaker in it to put right.
+            val faults = first.value.filter { SpeakerJudge.toRepair(it, sentences, sources) }
             // What the judge said of the draft is kept where the screen keeps its own, so that the story is not put
             // to it a second time and the writer's faults are counted as written.
             if (store.long("SELECT COUNT(*) FROM story_screen WHERE story_id = ? AND judge = ?", story, SpeakerJudge.PROMPT.name) == 0L) {
@@ -325,6 +359,8 @@ class SpeakerRepairJob(
             }
             for (step in steps.filter { it.outcome == SpeakerRepair.TAKEN }) {
                 val parts = SpeakerJudge.sentences(step.to, "")
+                // Read strictly: a new sentence the judge puts up is not taken, whether or not it holds a word of
+                // speech. What is left out of the first reading costs nothing; what is let into this one changes a story.
                 val still = second.value.filter { f -> sentences2[f.n - 1] in parts }.filter { !it.sound && !SpeakerJudge.reportsOwn(it, sentences2, sources) }
                 if (still.isNotEmpty()) {
                     step.outcome = SpeakerRepair.REFUSED

@@ -168,6 +168,19 @@ class SpeakerRepairTest {
             assertEquals("${record.counts}", listOf(1L, 0L, 1L), listOf("clean", "repaired", "requests").map { record.counts[it] })
             assertEquals(before, store.story())
         }
+        // Nor is a sentence that gives no one words, whatever the judge made of it: the writer's model is not asked,
+        // and what is kept of the judge's reading says which sentence it was.
+        migratedStore().use { store ->
+            store.written(summary = "$theirs The government signed the three agreements in five days.")
+            val before = store.story()
+            val record = run(store, net(judged(speaker = "The government", words = "The three agreements were signed in the space of five days")))
+            assertEquals("${record.counts}", listOf(1L, 0L, 1L), listOf("clean", "repaired", "requests").map { record.counts[it] })
+            assertEquals(before, store.story())
+            assertEquals(listOf("CLEAN", "0", "0", null, "[]"), store.repair())
+            assertEquals(listOf("1"), store.query("SELECT put_up FROM story_screen WHERE story_id = 'st-1'") { it.getString(1) })
+            val kept = Json.parseToJsonElement(store.string("SELECT findings FROM story_screen WHERE story_id = 'st-1'")!!).jsonArray.single().jsonObject
+            assertEquals(listOf("3", "true"), listOf("n", "no_words").map { kept[it]!!.jsonPrimitive.content })
+        }
     }
 
     // A new sentence takes the old one's place only where it loses nothing, passes the checks a draft's words do,
@@ -198,6 +211,11 @@ class SpeakerRepairTest {
         kept(judged(), rewritten(wrong), requests = 2, why = "", outcome = "STOOD")
         // The judge, asked again, would still not give the new sentence to its speaker.
         kept(judged(), rewritten(right), judged(speaker = "the report", whose = "nowhere", words = null), requests = 3, why = "would still not give it to its speaker")
+        // The second reading is strict: a new sentence the judge puts up is not taken, though it holds no word of speech.
+        kept(
+            judged(), rewritten("The agreements connect the country's businesses to markets with a combined value of more than 60 trillion dollars."),
+            judged(speaker = "the government", whose = "nowhere", words = null), requests = 3, why = "would still not give it to its speaker",
+        )
         // The judge, asked again, gives no answer that can be read.
         kept(judged(), rewritten(right), "{}", requests = 4, why = "no answer for the story as it would read")
     }
@@ -206,20 +224,48 @@ class SpeakerRepairTest {
     fun theNamesAndNumbersOfTheOldSentenceStayButTheSpeakersOwn() {
         val source = StorySource(
             1, "a1", "a.example", "TIER_2", null, "Parliament approves the law",
-            "Moldova's parliament approved the law by 61 votes on Thursday. Prime Minister Ion Popescu said the vote was a first step.",
+            "Moldova's parliament approved the law by 61 votes on Thursday in Chisinau. Prime Minister Ion Popescu said the vote was a first step. The US and Russian officials watched.",
         )
         val config = on()
         val extractor = EntityExtractor.bundled()
+        fun faults(from: String, to: String, speaker: String?, was: String = from) =
+            SpeakerRepair.faults("deck", from, to, was, speaker, listOf(source), config, extractor)
         val was = "Prime Minister Ion Popescu said Moldova's parliament approved the law by 61 votes."
-        fun faults(to: String, speaker: String? = "Prime Minister Ion Popescu") =
-            SpeakerRepair.faults("deck", was, to, was, speaker, listOf(source), config, extractor)
+        val pm = "Prime Minister Ion Popescu"
         // The speaker's own name may go: he did not say it.
-        assertEquals(emptyList<String>(), faults("Moldova's parliament approved the law by 61 votes, the report said."))
+        assertEquals(emptyList<String>(), faults(was, "Moldova's parliament approved the law by 61 votes, the report said.", pm))
         // No other name may, and no number.
-        assertEquals(listOf("It loses these names: moldova."), faults("Parliament approved the law by 61 votes, the report said."))
-        assertEquals(listOf("It loses these numbers: 61."), faults("Moldova's parliament approved the law, the report said."))
+        assertEquals(listOf("It loses these names: moldova."), faults(was, "Parliament approved the law by 61 votes, the report said.", pm))
+        assertEquals(listOf("It loses these numbers: 61."), faults(was, "Moldova's parliament approved the law, the report said.", pm))
         // With no speaker named, his name is a name like any other.
-        assertTrue(faults("Moldova's parliament approved the law by 61 votes, the report said.", speaker = null).single().startsWith("It loses these names"))
+        assertEquals(listOf("It loses these names: popescu."), faults(was, "Moldova's parliament approved the law by 61 votes, the report said.", null))
+
+        // Where or whose the speaker is stays in the field, whoever spoke: the country of a government,
+        val government = "Moldova's government said the law was approved by 61 votes."
+        val plain = "The law was approved by 61 votes, the report said."
+        assertEquals(listOf("It no longer says where or whose: moldova."), faults(government, plain, "Moldova's government"))
+        // under any of its names, in the new sentence or in another of the field;
+        assertEquals(emptyList<String>(), faults(government, "The law was approved by 61 votes in Moldova, the report said.", "Moldova's government"))
+        assertEquals(emptyList<String>(), faults(government, "The Moldovan law was approved by 61 votes, the report said.", "Moldova's government"))
+        assertEquals(emptyList<String>(), faults(government, plain, "Moldova's government", was = "Moldova's parliament voted on Thursday. $government"))
+        // the city of a mayor, with his name or without it; and any name of a speaker called by a common noun.
+        assertEquals(listOf("It no longer says where or whose: chisinau."), faults("Chisinau's mayor said the law was approved by 61 votes.", plain, "Chisinau's mayor"))
+        assertEquals(
+            listOf("It no longer says where or whose: chisinau."),
+            faults("Chisinau's Mayor Ion Popescu said the law was approved by 61 votes.", plain, "Chisinau's Mayor Ion Popescu"),
+        )
+        assertEquals(emptyList<String>(), faults("Chisinau's mayor said the law was approved by 61 votes.", "The law was approved by 61 votes in Chisinau, the report said.", "Chisinau's mayor"))
+        assertEquals(listOf("It no longer says where or whose: chisinau."), faults("Chisinau officials said the law was approved by 61 votes.", plain, "Chisinau officials"))
+        // A place stays however the speaker's name holds it: "Moldovan Prime Minister Ion Popescu" is of Moldova.
+        assertEquals(
+            listOf("It no longer says where or whose: moldovan."),
+            faults("Moldovan Prime Minister Ion Popescu said the law was approved by 61 votes.", plain, "Moldovan Prime Minister Ion Popescu"),
+        )
+        // A name is the speaker's only as a whole word of the speaker's name: "US" is no part of "Russian officials".
+        val russian = "Russian officials said the US approved the law by 61 votes."
+        assertEquals(listOf("It loses these names: us.", "It no longer says where or whose: russian."), faults(russian, plain, "Russian officials"))
+        assertEquals(listOf("It no longer says where or whose: russian."), faults(russian, "The US approved the law by 61 votes, the report said.", "Russian officials"))
+        assertEquals(emptyList<String>(), faults(russian, "The US approved the law by 61 votes, the report said, as Russia watched.", "Russian officials"))
     }
 
     @Test

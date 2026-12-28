@@ -193,6 +193,32 @@ object SpeakerJudge {
         return n
     }
 
+    /** "announced" and "declared" name an act as often as words: "declared an emergency", "a policy announced by". */
+    private val AN_ACT = Regex("\\b(?:announced|declared)\\b(?!\\s+that\\b)", RegexOption.IGNORE_CASE)
+    private val QUOTED = Regex("[\"“”]")
+
+    /**
+     * Whether [sentence] gives anyone words at all: it holds a quotation mark or a word of speech ([SAYS]).
+     *
+     * The judge reads "Peru's government declared a nationwide electricity emergency" and "a policy announced by
+     * Secretary of State Marco Rubio" as a speaker and their words, finds the words in the report's own voice and
+     * puts the sentence up. Nothing is said in them: the report states the act, and so does the story. Of the 45
+     * sentences the judge had put up on staging by 28 December, three hold no word of speech, and they are its
+     * three such false alarms; every fault of substance and every fault by the letter holds one.
+     *
+     * "announced" and "declared" count as speech only before "that". A verb of speech this does not know leaves
+     * its sentence unread here, and a repair then leaves that sentence as the writer wrote it.
+     */
+    fun givesWords(sentence: String): Boolean = QUOTED.containsMatchIn(sentence) || SAYS.containsMatchIn(AN_ACT.replace(sentence, " "))
+
+    /**
+     * Whether [f] is a fault of who said what that a repair takes up: the judge would not give the sentence to its
+     * speaker, it is not a report given its own words ([reportsOwn]), and the sentence gives someone words
+     * ([givesWords]).
+     */
+    fun toRepair(f: Finding, sentences: List<String>, sources: List<StorySource>): Boolean =
+        !f.sound && !reportsOwn(f, sentences, sources) && givesWords(sentences[f.n - 1])
+
     private val SHORT = Regex("\\b(Dec|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Mr|Mrs|Ms|Dr|Gen|Col|Lt|St|Rs|No|Gov|Sen|Rep|Inc|Ltd|Co|vs|U\\.S|U\\.K|U\\.N)\\.")
     private val END = Regex("(?<=[.!?”\"])\\s+(?=[A-Z0-9“\"])")
 
@@ -316,7 +342,8 @@ object SpeakerJudge {
     /**
      * What is kept of an answer: each sentence a check would refuse, with what the judge read; and, where one was
      * planted, what the judge said of the [plant], marked as one and never counted among the story's own. A
-     * sentence that gives a report its own words ([reportsOwn]) is kept among them with its mark.
+     * sentence that gives a report its own words ([reportsOwn]) is kept among them with its mark, and so is one
+     * that gives no one words ([givesWords]).
      */
     fun kept(findings: List<Finding>, sentences: List<String>, sources: List<StorySource>, plant: Plant? = null): String = buildJsonArray {
         fun entry(f: Finding, planted: Boolean) = buildJsonObject {
@@ -330,7 +357,9 @@ object SpeakerJudge {
             put("outlet", sources.firstOrNull { it.index == f.source }?.outlet)
             put("words", f.words)
             put("stands", stands(sources.firstOrNull { it.index == f.source }, f.words))
-            if (planted) put("caught", !f.sound) else if (reportsOwn(f, sentences, sources)) put("reports_own", true)
+            if (planted) put("caught", !f.sound)
+            else if (reportsOwn(f, sentences, sources)) put("reports_own", true)
+            else if (!givesWords(sentences[f.n - 1])) put("no_words", true)
         }
         findings.filter { !it.sound && it.n != plant?.index?.plus(1) }.forEach { add(entry(it, planted = false)) }
         findings.firstOrNull { it.n == plant?.index?.plus(1) }?.let { add(entry(it, planted = true)) }

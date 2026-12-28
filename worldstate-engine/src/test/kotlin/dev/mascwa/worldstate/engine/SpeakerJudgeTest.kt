@@ -589,6 +589,40 @@ class SpeakerJudgeTest {
     }
 
     // The job counts such a sentence apart and keeps it with its mark: the judge's own count is as it was.
+    // "The government declared an emergency" gives no one words, whatever the judge makes of it (DEV-56).
+    @Test
+    fun aSentenceThatGivesNoOneWordsIsNoFaultToRepair() {
+        assertEquals(
+            List(7) { true },
+            listOf(
+                "The ministry said the agreements were signed.", "Iran ordered a shutdown, according to reports.", "Kriya says the therapy is no cure.",
+                "The minister had one answer: “not yet”.", "The government declared that the emergency was over.", "The ministry announced that the texts would follow.",
+                "The government declared an emergency, the ministry said.",
+            ).map { SpeakerJudge.givesWords(it) },
+        )
+        // The three sentences of staging's stories that the judge put up and that give no one words, and two like them.
+        assertEquals(
+            List(5) { false },
+            listOf(
+                "Peru's government declared a nationwide electricity emergency from 1 January to 31 May 2027 as heat linked to El Niño raises demand and strains the grid.",
+                "Peru's government declared a nationwide electricity emergency running from 1 January to 31 May 2027, citing heat linked to El Niño and rising demand that are overloading substations and transformers.",
+                "U.S. District Judge Myong Joun issued an administrative stay through Jan. 8, blocking the State Department from enforcing a policy announced by Secretary of State Marco Rubio last Friday.",
+                "The government signed three agreements in five days.", "The court blocked a policy issued last Friday.",
+            ).map { SpeakerJudge.givesWords(it) },
+        )
+        // A fault to repair is one the judge would not give to its speaker, in a sentence that gives someone words.
+        val source = StorySource(1, "a1", "a.example", "TIER_2", null, "Three agreements", page)
+        val story = listOf("The government signed three trade agreements in five days.", reports)
+        fun finding(n: Int, whose: String = "the report's") = SpeakerJudge.Finding(n, "The government", whose, 1, "The three agreements were signed in the space of five days")
+        assertEquals(
+            listOf(false, true, false, false),
+            listOf(finding(1), finding(2), finding(2, "theirs"), finding(2, "none")).map { SpeakerJudge.toRepair(it, story, listOf(source)) },
+        )
+        // What is kept says so, so that the judge's count can be read with such a sentence and without it.
+        val kept = Json.parseToJsonElement(SpeakerJudge.kept(listOf(finding(1), finding(2)), story, listOf(source))).jsonArray.map { it.jsonObject }
+        assertEquals(listOf(true, false), kept.map { it["no_words"] != null })
+    }
+
     @Test
     fun theJobCountsApartASentenceThatGivesAReportItsOwnWords() {
         migratedStore().use { store ->
