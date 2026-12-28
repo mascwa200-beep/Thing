@@ -468,15 +468,15 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`. A page that copies one already kept is passed over, unrecorded (DEV-54).
     - ⚠️ **No check reads who said what:** the writer gives a speaker what a source states itself. **U-49: fix
-      this before Phase 2 closes.** Staging's `speaker_repair` has such a sentence of a new story written again
-      before it is published (DEV-56); it and the judge (`speaker_screen`, DEV-52) refuse nothing (U-43).
-      `pipeline.story_corrections` corrects a published story (DEV-51): a wrongly named speaker when found, the owner
-      told after (U-47); else on the owner's word. First read the point in all its reports: it hides no
-      truth (U-48). `attribution_screen.py` misses these: read new stories by hand.
-    - **A pass does not say each report is of the act** (Somalia). Staging's gate reads a story's
+      this before Phase 2 closes.** Staging's `speaker_repair` rewrites such a sentence before publication
+      (DEV-56); it and the judge (`speaker_screen`, DEV-52) refuse nothing (U-43).
+      `pipeline.story_corrections` corrects a published story (DEV-51): a wrongly named speaker, or a speaker's
+      claim said as plain fact, when found, the owner told after (U-47, U-51); else on the owner's word. First
+      read the point in all its reports: the new words say only what they say (U-48, U-50). Read new stories
+      by hand for both.
+    - **A pass does not say each report is of the act.** Staging's gate reads a story's
       reports alone (`reports_read_alone`, DEV-55).
-    - ⚠️ A cluster the gate turns down cannot join a story, even
-      where it reports the story's act.
+    - ⚠️ A cluster the gate turns down cannot join a story, even one whose act it reports.
     - **A push goes out as soon as it is verified.** "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
       kept on `claude/world-state-wip`, pushed with `[skip ci]`.
@@ -528,7 +528,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/28** — World State U-25 to U-50, DEV-33 to DEV-56: the audit of Phases 0 to 2, other languages,
+- **2026-12-24/28** — World State U-25 to U-51, DEV-33 to DEV-56: the audit of Phases 0 to 2, other languages,
   the story set, corrections. See
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. See
