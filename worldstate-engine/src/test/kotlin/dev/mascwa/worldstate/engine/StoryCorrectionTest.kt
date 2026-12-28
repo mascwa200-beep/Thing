@@ -242,20 +242,40 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names eleven, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names thirteen, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
         // found under that answer, a sentence that had a president say what both sources give to a source in his office.
+        // U-48 ("Only if it doesn't cover the truth"): two parts of one story, which had a mayor say a strike left
+        // thousands without heating; its reports have him say it left much of the city without water.
         val named = StoryCorrection.named(ConfigLoader.load("production"))
         val somalia = "st-2f20c7bcd56be32d"
         val chips = "st-6aa983819c969af4"
         assertEquals(
             listOf("st-1ccd48f370d89522" to "summary", "st-4c1ac345dbd55e86" to "summary", "st-e187eaed64b20d1f" to "summary") +
                 listOf("headline", "cover_line", "crawl", "broadcast_script", "summary").map { somalia to it } +
-                listOf("summary", "world_line").map { chips to it } + ("st-284ad6e112b10627" to "summary"),
+                listOf("summary", "world_line").map { chips to it } + ("st-284ad6e112b10627" to "summary") +
+                listOf("summary", "broadcast_script").map { "st-9e1320b86b5a9ae4" to it },
             named.map { it.story to it.field },
         )
+        // U-48: the mayor is given what he said, the water; the heating is the reports', and was gone already.
+        assertEquals(
+            listOf(
+                "Kyiv's mayor said an infrastructure facility was hit and thousands of households were left without heating as temperatures hovered around zero degrees.",
+                "Kyiv's mayor said an infrastructure facility was hit, leaving the city's left bank and part of its right bank without water. " +
+                    "Reports said thousands of households in Kyiv had already been without heating in recent days, with temperatures around zero degrees.",
+            ),
+            listOf(named[11].from, named[11].to),
+        )
+        assertEquals(
+            "An infrastructure facility was hit, leaving the city's left bank and part of its right bank without water. Thousands of households were already without heating.",
+            named[12].to,
+        )
+        // Neither part hides what the strike did, and neither says it took the heating.
+        for (c in named.subList(11, 13)) {
+            assertTrue(c.to, "without water" in c.to && "already" in c.to && "left without heating" !in c.to && "left without heating" in c.from)
+        }
         // U-47, as found: the president keeps what the outlets have him say, and the rest goes to who said it.
         assertEquals(
             listOf(

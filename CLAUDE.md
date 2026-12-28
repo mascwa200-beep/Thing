@@ -444,7 +444,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
     - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): v3 0.80/0.55 on the owner's 200 and
-      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording saw those rows) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64, losing two plants in one place; v6 0.86/0.43 and 0.83/0.68. ⚠️ 3–4 rows in 100 change between askings. A golden
+      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording saw those rows) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64; v6 0.86/0.43 and 0.83/0.68. ⚠️ 3–4 rows in 100 change between askings. A golden
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
@@ -467,11 +467,12 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **Page text**: the first `article` element that holds an article, else the best block with
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`. A page that copies one already kept is passed over, unrecorded (DEV-54).
-    - ⚠️ **No check reads who said what:** the writer gives a speaker what a source states itself (12-27).
+    - ⚠️ **No check reads who said what:** the writer gives a speaker what a source states itself.
       `pipeline.story_corrections` corrects a published story (DEV-51): a wrongly named speaker when found, the owner
-      told after (U-47); else on the owner's word. Staging's `speaker_screen` refuses nothing (U-43, DEV-52).
+      told after (U-47); else on the owner's word. First read the point in all its reports: it hides no
+      truth (U-48). Staging's `speaker_screen` refuses nothing (U-43, DEV-52).
       `attribution_screen.py` misses these: read new stories by hand.
-    - **A pass does not say each report is of the act** (Somalia, 12-27). Staging's gate reads a story's
+    - **A pass does not say each report is of the act** (Somalia). Staging's gate reads a story's
       reports alone (`reports_read_alone`, DEV-55).
     - Gate's first day: `docs/history/2026-12-17-gate-first-day.md`. ⚠️ A cluster the gate turns down cannot join a story, even
       where it reports the story's act.
@@ -483,7 +484,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
     - **U-25: no Phase 3 until Phases 0 to 2 are finished.** Open: `docs/world-state/AUDIT-phases-0-2.md`. Rows:
       the tests' index (`RequirementsTest`), then `render_audit.py`.
       **U-26:** its order. `story-v1`'s labels are the owner's (U-33–36): a role is judged by the world.
-      As written .45/.78/.59/.99 (targets .75/.85/.70/.95); v8: .68/.78/.76/1; v10: .67/.83/.73/1. No other free model can be scored; the role's and the system's misses: deviations (DEV-46, DEV-50).
+      Targets .75/.85/.70/.95; v10: .67/.83/.73/1 (as written .45/.78/.59/.99). No other free model can be scored; the role's and the system's misses: deviations (DEV-46, DEV-50).
       **U-28:** band 3–15%; no held drafts.
       Spot-check: `story_spot_check.py --set`. ⚠️ Leave alone a page robots.txt or a 403 refuses.
 
@@ -526,8 +527,8 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/28** — World State U-25 to U-47, DEV-33 to DEV-55: the audit of Phases 0 to 2, other languages,
-  the story set's labels and scores. See
+- **2026-12-24/28** — World State U-25 to U-48, DEV-33 to DEV-55: the audit of Phases 0 to 2, other languages,
+  the story set, corrections. See
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. See
   `docs/history/2026-12-24-on-stop-writes.md`.
