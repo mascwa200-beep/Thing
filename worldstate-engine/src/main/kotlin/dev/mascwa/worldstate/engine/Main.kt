@@ -266,6 +266,12 @@ class Cli(
         runner.run(StoryJob.NAME, StoryJob.timeout(config), StoryJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
             Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
         })
+        // U-49: where pipeline.speaker_repair is on, each story written in this run is put to the judge of who said
+        // what, and a sentence it would not give to its speaker is written again before anything is published
+        // (DEV-56). It refuses nothing: where it cannot be done the story stands as the writer left it.
+        runner.run(SpeakerRepairJob.NAME, SpeakerRepairJob.TIMEOUT, SpeakerRepairJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
+            Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
+        })
         // U-23: two stories the judge calls one event become one, before anything is published. Headlines are
         // compared by the embedding model, which is opened only where stories are folded.
         (if (StoryFold.enabled(config)) Embedder.open(env["WORLDSTATE_MODEL_DIR"]?.takeIf { it.isNotBlank() }?.let { Path.of(it) }) else null).use { embedder ->

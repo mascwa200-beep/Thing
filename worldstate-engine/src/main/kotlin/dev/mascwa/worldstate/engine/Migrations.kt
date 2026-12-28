@@ -804,8 +804,39 @@ object Migrations {
         down = listOf("DROP TABLE report_reading"),
     )
 
+    /**
+     * V20 (U-49, DEV-56): what became of a new story when it was put to the judge of who said what before it was
+     * published. One row for each time a story's text was read so: CLEAN where the judge gave every sentence to
+     * its speaker, REPAIRED where sentences were written again and took the old ones' place, KEPT where the story
+     * stayed as the writer left it though the judge put sentences up, UNREAD where its sources could not be read
+     * as the writer read them. `detail` holds each sentence the writer's model was asked to write again: the old
+     * words, the new, and why the new were or were not taken.
+     */
+    private val V20 = Migration(
+        version = 20,
+        name = "story_repair",
+        up = listOf(
+            """
+            CREATE TABLE story_repair (
+              story_id TEXT NOT NULL REFERENCES story(id),
+              at       TEXT NOT NULL,
+              outcome  TEXT NOT NULL CHECK (outcome IN ('CLEAN','REPAIRED','KEPT','UNREAD')),
+              put_up   INTEGER NOT NULL,
+              repaired INTEGER NOT NULL,
+              detail   TEXT NOT NULL DEFAULT '[]',
+              note     TEXT,
+              judge    TEXT NOT NULL,
+              prompt   TEXT NOT NULL,
+              model    TEXT,
+              PRIMARY KEY (story_id, at)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE story_repair"),
+    )
+
     /** Every step, in order. A new step goes at the end with the next number; a shipped step never changes. */
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19)
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20)
 
     val LATEST: Int get() = ALL.last().version
 

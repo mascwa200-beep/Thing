@@ -436,15 +436,15 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
   - Phase 2 (U-08: the spec's order): P2.1–P2.6 are shipped.
   - **The gate judges consequence, and something has to have happened** (U-10, U-11; DEV-13, DEV-14).
     `pipeline.gate_definition`: `"u12"` is `prompt.gate.v4`, on staging and in production since 12-17 (U-14);
-    `"u11"` is v3, `"u10"` v2, `"spec-1.0"` the first gate. `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
+    `"u21"` (`prompt.gate.v5`) and `"u21b"` (v6) are candidates that staging scores (U-21,
     DEV-25, DEV-26): an act of the government of one state, county or city passes only when it matters beyond that
     place. A figure stays under MEASURED_TREND: the owner kept two such rows. Production writes story v10 (U-41), staging v11 (DEV-53: who said what); both carry four rulings (U-37), Chapter 10 in full (DEV-43), U-33 as a question (DEV-44), U-38's system.
     - A rejection that was "not yet" is marked. Those clusters are kept and read again as they grow; routing
       them to forecast nodes is Phase 6.
     - Labels (`gate-v1`, **the owner's since U-13**): 22 of 200 pass, and a row changes only on the owner's
       word.
-    - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): v3 0.80/0.55 on the owner's 200 and
-      0.81/0.46 on the 96 fresh; v4 0.80/0.73 (its wording saw those rows) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64; v6 0.86/0.43 and 0.83/0.68. ⚠️ 3–4 rows in 100 change between askings. A golden
+    - **Gate scores on Nemotron 3.5 Super VL** (targets 0.80, 0.70): on the owner's 200 and the 96 fresh,
+      v4 0.80/0.73 (its wording saw those rows) and 0.88/0.50; v5 1.00/0.46 and 0.93/0.64; v6 0.86/0.43 and 0.83/0.68. ⚠️ 3–4 rows in 100 change between askings. A golden
       set is answered only by the model it is named for (DEV-14). Tools in `tools/worldstate/`:
       `score_gate_golden.py <state.db>`, `gate_verdicts.py <state.db> <since> [prompt]`.
     - **Models (DEV-16).** `owner.json`: Nemotron 3.5 Super VL (fast tier: gate, merge judge, attach judge) and
@@ -463,18 +463,19 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       apart. **The job has 25 (U-18, `pipeline.story_minutes` in `owner.json`) and gives the writer at most eight clusters a run (U-19,
       `stories_per_run`)**, both read strictly.
       ⚠️ A story from one country's
-      outlets may never name the country (India's Supreme Court, 12-17). ⚠️ The writer takes the cluster with the newest article first.
+      outlets may never name the country. ⚠️ The writer takes the cluster with the newest article first.
     - **Page text**: the first `article` element that holds an article, else the best block with
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`. A page that copies one already kept is passed over, unrecorded (DEV-54).
-    - ⚠️ **No check reads who said what:** the writer gives a speaker what a source states itself.
+    - ⚠️ **No check reads who said what:** the writer gives a speaker what a source states itself. **U-49: fix
+      this before Phase 2 closes.** Staging's `speaker_repair` has such a sentence of a new story written again
+      before it is published (DEV-56); it and the judge (`speaker_screen`, DEV-52) refuse nothing (U-43).
       `pipeline.story_corrections` corrects a published story (DEV-51): a wrongly named speaker when found, the owner
       told after (U-47); else on the owner's word. First read the point in all its reports: it hides no
-      truth (U-48). Staging's `speaker_screen` refuses nothing (U-43, DEV-52).
-      `attribution_screen.py` misses these: read new stories by hand.
+      truth (U-48). `attribution_screen.py` misses these: read new stories by hand.
     - **A pass does not say each report is of the act** (Somalia). Staging's gate reads a story's
       reports alone (`reports_read_alone`, DEV-55).
-    - Gate's first day: `docs/history/2026-12-17-gate-first-day.md`. ⚠️ A cluster the gate turns down cannot join a story, even
+    - ⚠️ A cluster the gate turns down cannot join a story, even
       where it reports the story's act.
     - **A push goes out as soon as it is verified.** "Staging first" is done by
       the profile: `staging.json` in one push, `production.json` in a later one. Work that is not ready is
@@ -527,7 +528,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/28** — World State U-25 to U-48, DEV-33 to DEV-55: the audit of Phases 0 to 2, other languages,
+- **2026-12-24/28** — World State U-25 to U-49, DEV-33 to DEV-56: the audit of Phases 0 to 2, other languages,
   the story set, corrections. See
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. See

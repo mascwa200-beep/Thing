@@ -1,0 +1,312 @@
+package dev.mascwa.worldstate.engine
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Duration
+import java.time.Instant
+
+/**
+ * A new story's sentence that gives a speaker what the sources do not have them say is written again before the
+ * story is published (U-49, DEV-56). Nothing is refused or held by it: where it cannot be done, the story stands
+ * as the writer left it.
+ */
+class SpeakerRepairTest {
+    private val now = Instant.parse("2026-12-28T12:00:00Z")
+    private val clock = MutableClock(now)
+    private val key = listOf("sk", "or", "v1", "abcdef0123456789".repeat(4)).joinToString("-")
+    private fun ago(minutes: Long) = now.minus(Duration.ofMinutes(minutes)).toString()
+
+    private val page = "The three agreements were signed in the space of five days, the ministry said on Saturday. " +
+        "\"With the blessings of the people of this country, I have opened a market across 30 countries,\" the prime minister said at the party meeting. " +
+        "The agreements will connect the country's businesses to markets with a combined value of more than 60 trillion dollars, nearly half of what the world produces. " +
+        "Opposition parties said the agreements had been signed in haste and asked for their texts to be laid before parliament. " +
+        "The trade ministry said the texts would be published once the three partners had finished their own procedures, and gave no date. " +
+        "Exporters' groups welcomed the agreements and asked for help with the paperwork that the new rules of origin bring with them."
+    private val deck = "The government signed three trade agreements in five days, the ministry said."
+    private val theirs = "The prime minister said he had opened a market across 30 countries."
+
+    /** The fault of 27 December: the report's own sentence, given to the speaker whose quotation it follows. */
+    private val wrong = "The prime minister said the agreements connect businesses to markets worth more than 60 trillion dollars."
+    private val right = "According to the report, the agreements connect businesses to markets worth more than 60 trillion dollars."
+
+    /** A story the story job of this run wrote [minutes] ago from one article. The story job started [started] minutes ago. */
+    private fun Store.written(minutes: Long = 3, started: Long? = 10, summary: String = "$theirs $wrong") {
+        val at = ago(minutes)
+        if (started != null) execute("INSERT INTO job_run (id, job, started_at, status) VALUES ('story-job', ?, ?, 'OK')", StoryJob.NAME, ago(started))
+        insertArticle("a-st-1", "Three trade agreements in five days", "a.example", at)
+        execute("INSERT INTO source_fetch (article_id, fetched_at, outcome, words, sha256) VALUES ('a-st-1', ?, 'TEXT', ?, ?)", at, wordCount(page), "0f".repeat(32))
+        insertCluster("c-st-1", at, at, story = "st-1")
+        insertMember("c-st-1", "a-st-1", "SEED", at)
+        execute(
+            """
+            INSERT INTO story (id, cluster_id, status, headline, deck, summary, broadcast_script, crawl, world_line, primary_role,
+                               primary_system, breadth, depth, durability, magnitude, velocity, unconfirmed, first_reported_at, published_at, updated_at, model, prompt)
+            VALUES ('st-1', 'c-st-1', 'LIVE', 'Three trade agreements signed in five days', ?, ?, 's', 'ESCALATION: x', 'w', 'ESCALATION', 'LABOR_ECONOMY', 2, 1, 2, 'WAVE', 'MONTHS', 1, ?, ?, ?, 'm:free', 'prompt.story.v11')
+            """,
+            deck, summary, at, at, at,
+        )
+        execute("INSERT INTO story_source (story_id, source_article_id, is_independent) VALUES ('st-1', 'a-st-1', 1)")
+    }
+
+    private fun completion(content: String) = json(200, buildJsonObject {
+        put("choices", buildJsonArray { add(buildJsonObject { put("message", buildJsonObject { put("content", content) }) }) })
+    }.toString())
+
+    /** A network with the outlet's page and a model that gives [answers] in turn. */
+    private fun net(vararg answers: String): FakeTransport {
+        var i = 0
+        return FakeTransport { call ->
+            when {
+                call.url.endsWith("/robots.txt") -> HttpAnswer(404)
+                call.url == ModelClient.CHAT_URL -> completion(answers[minOf(i++, answers.size - 1)])
+                else -> HttpAnswer(200, mapOf("Content-Type" to listOf("text/html")), "<html><body><article><p>$page</p></article></body></html>".toByteArray())
+            }
+        }
+    }
+
+    private val stated = "The agreements will connect the country's businesses to markets with a combined value of more than 60 trillion dollars"
+
+    /** The judge's answer for three sentences, the third given to [speaker] as [whose]. */
+    private fun judged(speaker: String? = "The prime minister", whose: String = "the report's", words: String? = stated) = buildJsonObject {
+        put("sentences", buildJsonArray {
+            add(buildJsonObject { put("n", 1); put("speaker", "the ministry"); put("whose", "theirs"); put("source", 1); put("words", "signed in the space of five days, the ministry said") })
+            add(buildJsonObject { put("n", 2); put("speaker", "The prime minister"); put("whose", "theirs"); put("source", 1); put("words", "I have opened a market across 30 countries") })
+            add(buildJsonObject { put("n", 3); put("speaker", speaker); put("whose", whose); put("source", if (words == null) null else 1); put("words", words) })
+        })
+    }.toString()
+
+    private val sound = judged(speaker = null, whose = "none", words = null)
+
+    /** The writer's answer: sentence 3 written again as [text]. */
+    private fun rewritten(text: String) = buildJsonObject {
+        put("sentences", buildJsonArray { add(buildJsonObject { put("n", 3); put("text", text) }) })
+    }.toString()
+
+    private fun on(vararg more: Pair<String, JsonPrimitive>) = stagingWithTestModels(pipeline = mapOf(SpeakerRepair.KEY to JsonPrimitive(true)) + more)
+
+    private fun run(store: Store, net: Transport, config: EffectiveConfig = on()) =
+        JobRunner(store, config, clock, null).run(SpeakerRepairJob.NAME, SpeakerRepairJob.TIMEOUT, SpeakerRepairJob(net, key, {}) { Fetcher(net, "world-state-engine/1", 6000) })
+
+    private fun Store.story() = query("SELECT * FROM story WHERE id = 'st-1'") { r -> (1..r.metaData.columnCount).map { r.getString(it) } }.single()
+    private fun Store.repair() = query("SELECT outcome, put_up, repaired, note, detail FROM story_repair WHERE story_id = 'st-1'") { r -> (1..5).map { r.getString(it) } }.single()
+    private fun FakeTransport.asked() = calls.filter { it.url == ModelClient.CHAT_URL }.map { String(it.body!!) }
+
+    @Test
+    fun aSentenceGivenToTheWrongSpeakerIsWrittenAgainBeforeTheStoryIsPublished() {
+        migratedStore().use { store ->
+            store.written()
+            // The judge reads the draft, the writer's model writes the sentence again, the judge reads the story as it would be.
+            val net = net(judged(), rewritten(right), judged(speaker = "the report"))
+            val record = run(store, net)
+            assertEquals(JobStatus.OK, record.status)
+            assertEquals(
+                "${record.counts}", listOf(1L, 1L, 0L, 1L, 1L, 0L, 0L, 3L),
+                listOf("due", "judged", "clean", "repaired", "sentences", "kept", "unread", "requests").map { record.counts[it] },
+            )
+            // The story reads as repaired; it was never published otherwise, so it is LIVE and not CORRECTED.
+            assertEquals(listOf(deck, "$theirs $right", "LIVE", "2"), store.query("SELECT deck, summary, status, version FROM story WHERE id = 'st-1'") { r -> (1..4).map { r.getString(it) } }.single())
+            // What the writer left is kept, and the kept copy is no re-write: the story's sources are those it was written from.
+            val kept = store.query("SELECT version, reason, story FROM story_revision WHERE story_id = 'st-1'") { r -> (1..3).map { r.getString(it) } }.single()
+            assertEquals("1", kept[0])
+            assertTrue(kept[1], kept[1].startsWith(SpeakerRepair.REASON) && !kept[1].startsWith(StoryRewrite.REASON))
+            assertTrue(kept[2], wrong in Json.parseToJsonElement(kept[2]).jsonObject["summary"]!!.jsonPrimitive.content)
+            assertEquals(setOf("a-st-1"), SpeakerScreenJob.writtenFrom(store, "st-1").keys)
+            // Each sentence changed is an event of the engine's, with the old words and the new.
+            assertEquals(
+                listOf("summary", wrong, right, "ENGINE"),
+                store.query("SELECT field, old_value, new_value, actor FROM tag_event WHERE story_id = 'st-1'") { r -> (1..4).map { r.getString(it) } }.single(),
+            )
+            val (outcome, putUp, repaired, note, detail) = store.repair()
+            assertEquals(listOf("REPAIRED", "1", "1", null), listOf(outcome, putUp, repaired, note))
+            val step = Json.parseToJsonElement(detail!!).jsonArray.single().jsonObject
+            assertEquals(listOf("3", "summary", "the report's", wrong, right, "TAKEN"), listOf("n", "field", "whose", "from", "to", "outcome").map { step[it]!!.jsonPrimitive.content })
+            // The judge's reading of the draft as the writer left it is kept where the screen keeps its own: the writer's fault is counted.
+            assertEquals(listOf("prompt.speaker.v2", "3", "1"), store.query("SELECT judge, sentences, put_up FROM story_screen WHERE story_id = 'st-1'") { r -> (1..3).map { r.getString(it) } }.single())
+            // What the writer's model was shown: the sources, the sentences and the fault with what the judge read.
+            val asked = net.asked()
+            assertEquals(3, asked.size)
+            assertTrue(asked[1], "FAULTS" in asked[1] && "the report's" in asked[1] && "combined value of more than 60 trillion dollars" in asked[1] && "Write each sentence in FAULTS again" in asked[1])
+            assertTrue(asked[2], "According to the report" in asked[2] && "FAULTS" !in asked[2])
+            assertEquals(
+                listOf("prompt.speaker.v2", "prompt.repair.v1", "prompt.speaker.v2"),
+                store.query("SELECT prompt FROM model_call WHERE job = 'speaker_repair' ORDER BY id") { it.getString(1) },
+            )
+            // Nothing is held, and a story read once is not read again.
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM review_task"))
+            assertEquals(JobStatus.SKIPPED, run(store, NoNetwork).status)
+        }
+    }
+
+    @Test
+    fun aStoryTheJudgeGivesToItsSpeakersIsLeftAsItIs() {
+        migratedStore().use { store ->
+            store.written(summary = "$theirs The agreements connect businesses to markets worth more than 60 trillion dollars.")
+            val before = store.story()
+            val net = net(sound)
+            val record = run(store, net)
+            assertEquals("${record.counts}", listOf(1L, 1L, 1L, 0L, 0L, 1L), listOf("due", "judged", "clean", "repaired", "kept", "requests").map { record.counts[it] })
+            assertEquals(before, store.story())
+            assertEquals(listOf("CLEAN", "0", "0", null, "[]"), store.repair())
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story_revision"))
+        }
+        // A report given its own words is no fault either: the writer's model is not asked.
+        migratedStore().use { store ->
+            store.written(summary = "$theirs $right")
+            val before = store.story()
+            val record = run(store, net(judged(speaker = "the report")))
+            assertEquals("${record.counts}", listOf(1L, 0L, 1L), listOf("clean", "repaired", "requests").map { record.counts[it] })
+            assertEquals(before, store.story())
+        }
+    }
+
+    // A new sentence takes the old one's place only where it loses nothing, passes the checks a draft's words do,
+    // and the judge gives it to its speaker. Otherwise the story stands as the writer left it.
+    @Test
+    fun aNewSentenceThatLosesAFactOrFailsACheckOrTheJudgeIsNotTaken() {
+        fun kept(vararg answers: String, requests: Long, why: String, outcome: String = "REFUSED") = migratedStore().use { store ->
+            store.written()
+            val before = store.story()
+            val record = run(store, net(*answers))
+            assertEquals("${record.counts}", listOf(1L, 0L, 0L, 1L, requests), listOf("judged", "repaired", "sentences", "kept", "requests").map { record.counts[it] })
+            assertEquals(before, store.story())
+            assertEquals(listOf(0L, 0L), listOf("story_revision", "tag_event").map { store.long("SELECT COUNT(*) FROM $it") })
+            val (out, putUp, repaired, _, detail) = store.repair()
+            assertEquals(listOf("KEPT", "1", "0"), listOf(out, putUp, repaired))
+            val step = Json.parseToJsonElement(detail!!).jsonArray.single().jsonObject
+            assertEquals(outcome, step["outcome"]!!.jsonPrimitive.content)
+            val said = (step["why"] as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
+            assertTrue("$said / $why", why in said)
+        }
+        // It loses the number.
+        kept(judged(), rewritten("According to the report, the agreements connect businesses to markets worth trillions of dollars."), requests = 2, why = "It loses these numbers")
+        // It names what the sources do not.
+        kept(judged(), rewritten("The agreements connect businesses to markets worth more than 60 trillion dollars, the IMF said."), requests = 2, why = "name what SOURCES do not")
+        // It holds a number the sources do not.
+        kept(judged(), rewritten("According to the report, the agreements connect businesses to markets worth more than 60 trillion dollars across 45 countries."), requests = 2, why = "not in SOURCES")
+        // The writer's model returned the sentence as it stands.
+        kept(judged(), rewritten(wrong), requests = 2, why = "", outcome = "STOOD")
+        // The judge, asked again, would still not give the new sentence to its speaker.
+        kept(judged(), rewritten(right), judged(speaker = "the report", whose = "nowhere", words = null), requests = 3, why = "would still not give it to its speaker")
+        // The judge, asked again, gives no answer that can be read.
+        kept(judged(), rewritten(right), "{}", requests = 4, why = "no answer for the story as it would read")
+    }
+
+    @Test
+    fun theNamesAndNumbersOfTheOldSentenceStayButTheSpeakersOwn() {
+        val source = StorySource(
+            1, "a1", "a.example", "TIER_2", null, "Parliament approves the law",
+            "Moldova's parliament approved the law by 61 votes on Thursday. Prime Minister Ion Popescu said the vote was a first step.",
+        )
+        val config = on()
+        val extractor = EntityExtractor.bundled()
+        val was = "Prime Minister Ion Popescu said Moldova's parliament approved the law by 61 votes."
+        fun faults(to: String, speaker: String? = "Prime Minister Ion Popescu") =
+            SpeakerRepair.faults("deck", was, to, was, speaker, listOf(source), config, extractor)
+        // The speaker's own name may go: he did not say it.
+        assertEquals(emptyList<String>(), faults("Moldova's parliament approved the law by 61 votes, the report said."))
+        // No other name may, and no number.
+        assertEquals(listOf("It loses these names: moldova."), faults("Parliament approved the law by 61 votes, the report said."))
+        assertEquals(listOf("It loses these numbers: 61."), faults("Moldova's parliament approved the law, the report said."))
+        // With no speaker named, his name is a name like any other.
+        assertTrue(faults("Moldova's parliament approved the law by 61 votes, the report said.", speaker = null).single().startsWith("It loses these names"))
+    }
+
+    @Test
+    fun onlyAStoryOfThisRunIsReadAndOnlyWhereTheSwitchIsOn() {
+        // The switch: staging has it, production does not, and where it is off nothing is asked.
+        assertEquals(listOf(true, false), listOf("staging", "production").map { SpeakerRepair.on(ConfigLoader.load(it)) })
+        migratedStore().use { store ->
+            store.written()
+            val off = run(store, NoNetwork, stagingWithTestModels(pipeline = mapOf(SpeakerRepair.KEY to JsonPrimitive(false))))
+            assertEquals(JobStatus.SKIPPED, off.status)
+            assertTrue(off.error, off.error!!.contains("pipeline.speaker_repair"))
+        }
+        // A story an earlier run wrote is published already: it is not this step's to change.
+        migratedStore().use { store ->
+            store.written(minutes = 70, started = 10)
+            val record = run(store, NoNetwork)
+            assertEquals(JobStatus.SKIPPED, record.status)
+            assertEquals("No story was written in this run.", record.error)
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM story_repair"))
+        }
+        // Where no story job has run there is no run to speak of.
+        migratedStore().use { store ->
+            store.written(started = null)
+            assertEquals("The story job has not run.", run(store, NoNetwork).error)
+        }
+        // A story re-written in this run has a new text, which is read.
+        migratedStore().use { store ->
+            store.written(minutes = 70, started = 10, summary = "$theirs The agreements connect businesses to markets worth more than 60 trillion dollars.")
+            store.execute("INSERT INTO story_revision (story_id, version, replaced_at, reason, story, sources) VALUES ('st-1', 1, ?, ?, '{}', '[]')", ago(4), StoryRewrite.REASON)
+            store.execute("INSERT INTO source_fetch (article_id, fetched_at, outcome, words, sha256) VALUES ('a-st-1', ?, 'TEXT', ?, ?)", ago(4), wordCount(page), "0f".repeat(32))
+            val record = run(store, net(sound))
+            assertEquals("${record.counts}", listOf(1L, 1L, 1L), listOf("due", "judged", "clean").map { record.counts[it] })
+        }
+    }
+
+    @Test
+    fun aRequestThatCannotBeMadeKeepsNoRowAndAnAnswerThatCannotBeReadKeepsTheStory() {
+        // The day's ceiling: no request, no row, and the story is published as the writer left it.
+        migratedStore().use { store ->
+            store.written()
+            val before = store.story()
+            val net = net(judged())
+            val record = run(store, net, stagingWithTestModels(pipeline = mapOf(SpeakerRepair.KEY to JsonPrimitive(true)), models = mapOf("daily_request_ceiling" to JsonPrimitive(0))))
+            assertEquals(JobStatus.OK, record.status)
+            assertEquals("${record.counts}", listOf(1L, 0L, 1L, 0L), listOf("due", "judged", "unanswered", "requests").map { record.counts[it] })
+            assertEquals(0, net.asked().size)
+            assertEquals(listOf(0L, 0L), listOf("story_repair", "story_screen").map { store.long("SELECT COUNT(*) FROM $it") })
+            assertEquals(before, store.story())
+        }
+        // The judge's answer cannot be read, twice: the story stands, and that is on record.
+        migratedStore().use { store ->
+            store.written()
+            val before = store.story()
+            val record = run(store, net("{}"))
+            assertEquals("${record.counts}", listOf(0L, 1L), listOf("judged", "kept").map { record.counts[it] })
+            val (outcome, _, _, note, _) = store.repair()
+            assertEquals("KEPT", outcome)
+            assertTrue(note, note!!.startsWith(SpeakerScreenJob.UNUSABLE))
+            assertEquals(before, store.story())
+        }
+        // The writer's answer names another sentence than the one at fault: it is no answer.
+        migratedStore().use { store ->
+            store.written()
+            val before = store.story()
+            val other = buildJsonObject { put("sentences", buildJsonArray { add(buildJsonObject { put("n", 2); put("text", right) }) }) }.toString()
+            val record = run(store, net(judged(), other))
+            assertEquals("${record.counts}", listOf(1L, 1L, 0L), listOf("judged", "kept", "repaired").map { record.counts[it] })
+            assertEquals(before, store.story())
+        }
+    }
+
+    @Test
+    fun theWritersAnswerIsReadStrictly() {
+        fun read(s: String, asked: Set<Int> = setOf(3)) = SpeakerRepair.read(Json.parseToJsonElement(s).jsonObject, asked)
+        assertEquals(listOf(3 to right), read(rewritten(right)).value.map { it.n to it.text })
+        assertTrue(read("""{"sentences": [{"n": 3, "text": "  "}]}""").errors.single().contains("has no text"))
+        assertTrue(read("""{"sentences": []}""").errors.single().contains("one entry for each sentence in FAULTS (3)"))
+        assertTrue(read("""{"sentences": [{"n": 3, "text": "a"}, {"n": 3, "text": "b"}]}""").errors.single().contains("one entry for each"))
+        assertTrue(read("""{"sentences": [{"n": 3, "text": "a"}, {"n": 1, "text": "b"}]}""").errors.single().contains("none for any other"))
+        assertTrue(read("""{"text": "a"}""").errors.single().contains("must be a list"))
+        assertNull(read(rewritten(right)).errors.firstOrNull())
+    }
+
+    // A shipped prompt version never changes: its text is pinned, and a change is a new version.
+    @Test
+    fun theRepairPromptIsPinnedByItsDigest() {
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(SpeakerRepair.PROMPT.task.toByteArray()).joinToString("") { "%02x".format(it) }
+        assertEquals(listOf("prompt.repair.v1", "8c930129304242cd946f53c61f27d45c9b323285ed9d4d15c01727d8965e75a8"), listOf(SpeakerRepair.PROMPT.name, digest))
+    }
+}
