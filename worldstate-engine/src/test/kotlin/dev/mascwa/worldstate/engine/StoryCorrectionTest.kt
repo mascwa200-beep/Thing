@@ -242,13 +242,27 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names three, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names eight, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
+        // U-46: five parts of one story that said an order was signed where its better source says it will be.
         val named = StoryCorrection.named(ConfigLoader.load("production"))
+        val somalia = "st-2f20c7bcd56be32d"
         assertEquals(
-            listOf("st-1ccd48f370d89522" to "summary", "st-4c1ac345dbd55e86" to "summary", "st-e187eaed64b20d1f" to "summary"),
+            listOf("st-1ccd48f370d89522" to "summary", "st-4c1ac345dbd55e86" to "summary", "st-e187eaed64b20d1f" to "summary") +
+                listOf("headline", "cover_line", "crawl", "broadcast_script", "summary").map { somalia to it },
             named.map { it.story to it.field },
         )
+        // U-46: the headline says what the president said he will do, and the summary says that the two reports differ.
+        assertEquals(
+            listOf("Trump signs executive order banning money transfers to Somalia", "Trump says he will sign order banning money transfers to Somalia"),
+            listOf(named[3].from, named[3].to),
+        )
+        assertEquals(listOf("Trump moves to ban Somalia remittances", "Trump moves to ban money transfers to Somalia"), listOf(named[4].to, named[5].to))
+        assertTrue(named[7].to, named[7].to.contains("The reports differ on whether the order has been signed."))
+        // No part of it states the signing or the ban as a fact of its own: only as the one outlet's report, or as what the reports differ on.
+        for (c in named.drop(3)) {
+            assertTrue(c.to, !Regex("\\b(signed|signs|bans)\\b").containsMatchIn(c.to) || "24/7 Wall St. reported" in c.to || "reports differ" in c.to)
+        }
         assertEquals(
             listOf(
                 "Modi said the deals with the European Union, the United States and Canada connect Indian businesses to markets worth more than USD 60 trillion.",

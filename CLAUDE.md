@@ -468,7 +468,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`. A page that copies one already kept is passed over and not recorded (DEV-54).
     - ⚠️ **No check reads who said what:** the writer gives a speaker what a source states itself (12-27).
-      `pipeline.story_corrections` corrects a published story (U-42, U-45, DEV-51); staging's `speaker_screen` judges and
+      `pipeline.story_corrections` corrects a published story (U-42, U-45, U-46, DEV-51); staging's `speaker_screen` judges and
       refuses nothing (U-43, DEV-52). `attribution_screen.py` misses these: read new stories by hand.
     - **A pass does not say each report is of the act** (Somalia, 12-27). Staging's gate reads a story's
       reports alone (`reports_read_alone`, DEV-55).
@@ -525,7 +525,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/27** — World State U-25 to U-45, DEV-33 to DEV-55: the audit of Phases 0 to 2, other languages,
+- **2026-12-24/27** — World State U-25 to U-46, DEV-33 to DEV-55: the audit of Phases 0 to 2, other languages,
   the story set's labels and scores. Detail in
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. Detail in
