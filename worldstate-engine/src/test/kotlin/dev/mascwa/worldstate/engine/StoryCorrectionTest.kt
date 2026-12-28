@@ -242,18 +242,27 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names ten, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names eleven, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
-        // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now.
+        // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
+        // found under that answer, a sentence that had a president say what both sources give to a source in his office.
         val named = StoryCorrection.named(ConfigLoader.load("production"))
         val somalia = "st-2f20c7bcd56be32d"
         val chips = "st-6aa983819c969af4"
         assertEquals(
             listOf("st-1ccd48f370d89522" to "summary", "st-4c1ac345dbd55e86" to "summary", "st-e187eaed64b20d1f" to "summary") +
                 listOf("headline", "cover_line", "crawl", "broadcast_script", "summary").map { somalia to it } +
-                listOf("summary", "world_line").map { chips to it },
+                listOf("summary", "world_line").map { chips to it } + ("st-284ad6e112b10627" to "summary"),
             named.map { it.story to it.field },
+        )
+        // U-47, as found: the president keeps what the outlets have him say, and the rest goes to who said it.
+        assertEquals(
+            listOf(
+                "but Zelenskyy said Ukraine was caught off guard and learned of it from social media.",
+                "but Zelenskyy said Ukraine was caught off guard. A senior source in Ukraine's presidential office told ABC News that he learned of it from social media.",
+            ),
+            listOf(named[10].from, named[10].to),
         )
         // U-47: the Commission is no longer given the report's own account; nothing else of that sentence changes.
         assertEquals(
