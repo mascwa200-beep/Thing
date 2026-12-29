@@ -243,7 +243,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names thirty-seven, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names thirty-nine, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -277,7 +277,7 @@ class StoryCorrectionTest {
                 listOf("summary", "summary", "broadcast_script", "world_line").map { "st-30f9b06e35c7d31c" to it } +
                 listOf("world_line", "broadcast_script").map { "st-70bd6aa7dfa26e93" to it } +
                 listOf("broadcast_script", "broadcast_script").map { "st-284ad6e112b10627" to it } +
-                listOf("st-0750d1b7318de695" to "broadcast_script"),
+                listOf("st-0750d1b7318de695" to "broadcast_script", "st-284ad6e112b10627" to "world_line", "st-4c1ac345dbd55e86" to "broadcast_script"),
             named.map { it.story to it.field },
         )
         // Found on 2026-12-29 by the judge of who said what, in a script no reading by hand had covered: Ukrainian
@@ -309,6 +309,25 @@ class StoryCorrectionTest {
             listOf(named[36].from, named[36].to),
         )
         assertFalse(named[36].to, "solar park" in named[36].to)
+        // U-52, found on 2026-12-29 by the reader of every line and then read by hand. A world line of which no part is
+        // borne out takes the words a world line has where nothing can be said; a script's figure is given to what the
+        // reports give it to, in their words.
+        assertEquals(
+            listOf(
+                "The attacks on Ukrainian power stations cut power to Kyiv and Kharkiv and bring US European Command into monitoring " +
+                    "the energy ceasefire with Russian and Ukrainian intelligence officials.",
+                "Too early to say.",
+            ),
+            listOf(named[37].from, named[37].to),
+        )
+        assertEquals(
+            listOf(
+                "India also signed trade pacts worth more than USD 60 trillion with the US, the EU and Canada.",
+                "India also signed trade pacts with the US, the EU and Canada, markets with a combined economic value of more than USD 60 trillion.",
+            ),
+            listOf(named[38].from, named[38].to),
+        )
+        assertFalse(named[38].to, "pacts worth" in named[38].to)
         // U-52, found on 2026-12-29 in the story of the Iranian tankers under the blockade. Neither of its reports speaks
         // of the world's oil supply, and both call the body that made the count an advocacy group.
         assertEquals(

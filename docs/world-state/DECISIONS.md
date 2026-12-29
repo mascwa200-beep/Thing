@@ -2805,6 +2805,22 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   International Energy Agency without naming it, as the summary does name it; the world line sets the authority's
   projects beside that figure; the story is a company's own account of its projects, carried by a state news
   agency, with one new act in it (a preferred bidder chosen).
+- **Found on 29 Dec by the reader of every line, and then read by hand: two lines of two stories.** Both
+  stories were put to `prompt.lines.v1` as cases of the bench (DEV-57).
+  *The world line of "Russia strikes Ukraine power plants after Trump ceasefire statement"* said the attacks
+  "cut power to Kyiv and Kharkiv and bring US European Command into monitoring the energy ceasefire". All three
+  reports were read (one that morning; it answers no request now). None says power was cut in Kharkiv, where a
+  power station "came under attack". That Kyiv was left without power is "according to reports on social media".
+  The monitoring of the truce is what a faction leader said had begun; no report says the attacks brought it
+  about. Nothing of the line is borne out, so it takes the words a world line has where nothing can be said:
+  "Too early to say." The story is outside the reader's list.
+  *The script of "Bengal sweep, women's quota law and trade deals mark Modi's 2026"* said India "signed trade
+  pacts worth more than USD 60 trillion". Its two reports are one text, and both were read: the pacts "connect
+  Indian businesses to markets with a combined economic value of more than USD 60 trillion". Corrected to
+  "India also signed trade pacts with the US, the EU and Canada, markets with a combined economic value of more
+  than USD 60 trillion." Seen and left: the first story's script has "Russian missiles hit thermal power stations
+  in Kharkiv and Kyiv", where the reports have the stations "attacked" and "struck" and name missiles only for
+  the capital.
 - **Held by** `StoryCorrectionTest` (seven tests) and `StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups`.
   Thirty rule breaks were seen to fail.
 
@@ -3344,6 +3360,23 @@ of who said what at all (DEV-52), and so no set for one.
 - **Held by** `LinesJudgeTest` (four tests) and `JudgeBenchJobTest` (six): what the judge is shown, how its
   answer is read and kept, its text by its digest, and that each judge is asked in its turn in its own form.
   Ten more rule breaks seen to fail.
+- **The reader of every line: its first six answers (staging, 17:44 to 18:03 UTC on 29 Dec), each read by
+  hand.** The same six stories as the base line's first six. Six requests of about three minutes each (5,700 to
+  16,000 tokens); the job's twenty minutes held them with a minute to spare. None was unusable. Of the 89 lines
+  it called "ok", 83 name words of a source that stand in the page. Against the eleven faults on record: of the
+  five where a speaker is given what the reports do not have them say it put up three: two that the base line
+  had, and the half of a sentence of two parts that the base line passed. It passed two: the commission given
+  the report's own account, as the base line did; and the health agency's comparison, which the base line
+  caught. There the report says the thing in its own voice, and the reader took the words standing in the page
+  for the agency's. Of the six that state what no report states, none: five are the lines of one story of which
+  one report does say the order was signed, and the other, the better, that it was to be; the prompt has no rule
+  for sources that disagree. It also passed both parts of a script that were corrected that morning, of which
+  the base line had caught one. **It put up four lines besides. Two are real faults that no reading had
+  found**, in lines the base line cannot read (a world line; a figure in a script): corrected, DEV-51's bullet
+  of this date. One is strict and is left as wording. One is a false alarm ("an AI summit and a BRICS summit in
+  New Delhi"). So far it reads the lines that name no speaker and raises fewer false alarms, and it is weaker
+  than the base line where the words do stand in a source but are not the speaker's. Six cases; and whoever
+  wrote its rules had read them.
 - **Not yet built:** the count for both judges, the cases' new fields, and the fresh cases. Staging only;
   production's profile sets nothing.
 
@@ -3650,3 +3683,4 @@ of who said what at all (DEV-52), and so no set for one.
 | 2026-12-29 | **U-53: the owner's "Yes"; a story stays in the list for 72 hours from when it was written (DEV-58), both profiles.** The question had stood since 15:45 UTC on 28 Dec. `StoryPayload.listed` counts the ticker's window from a story's first report, its first writing or its last re-write from the reports of the act, whichever is latest; the console's count follows it. 631 tests; six rule breaks seen to fail (the writing does not count; a re-write does not count; a correction counts as a writing; the first report no longer counts; the console counts by the first report; the window's edge). The list as production would publish it was built from a copy of its state of 12:27 UTC at a clock of 13:40 UTC: 32 stories against 25, none lost, the seven gained at the foot of the list. The app is not changed. The push starts a staging run. |
 | 2026-12-29 | **U-53 is live, and so is the Dubai story's correction.** A scheduled run of production built and tested on b35accb and published at 15:09:40 UTC. The list holds 34 stories: exactly the 34 its own state gives under DEV-58's rule (compared id by id; none missing, none besides), where the first report alone would give 27. The seven gained are the ticker's last seven cards: Maharashtra's drought, Pakistan and Al Jazeera, the India–UK trade deal, US life expectancy, Italy and the UN's refugee training, Tamil Nadu's 24 districts and the India–US trade talks. The ticker holds the same 34, and the manifest counts 34 live stories. The same run made the correction of the Dubai storage story's script (`corrected=1`; the story is CORRECTED, version 2; the list carries the new sentence and not the old). Staging's run on b35accb built, tested and ended in success at 15:21 UTC. Production wrote two stories since (13:55 and 14:40 UTC), still to be read. |
 | 2026-12-29 | **The base line is read in full; a reader of every line is on the bench (DEV-57).** The twenty-fifth case and the base line's last count are in DEV-57's bullets of this date, with a limit they showed (a page changes after a story is written). `prompt.lines.v1` (`LinesJudge`) reads every line of a story for all three kinds and is put to the bench's cases on staging after the base line; it changes, holds and refuses nothing, and production's profile sets no number. 636 tests; ten rule breaks seen to fail. **Production's two stories of 13:55 and 14:40 UTC, read for all three kinds:** "Minimum Wages Increase in 16 States on January 1" (one report read; the other refuses by robots.txt and is left alone) and "US Sanctions Pressure Tightens on Cuba's GAESA Conglomerate" (its one report read): nothing to correct. Seen and left: the first's world line gives an institute's estimate of the workers affected without naming it, as its deck and script do name it; the second's world line calls the conglomerate "the financial backbone of Cuba's government", an expert's phrase in the report. **Staging** (two runs, 13:14 to 15:21 UTC): five more stories written; in the first, five reports read alone before the clusters; in the second none waited at its start, the gate's own passes were not read in its fifteen minutes, and one cluster waits for the next run. One of the five stories ("Emerge signs 25-year solar power deal ...") was written from two reports that the gate, reading each alone, had both turned down. The push starts a staging run, the first to ask the new reader. |
+| 2026-12-29 | **The reader of every line: its first six answers, and two more corrections.** Staging's run on 517a515 (16:49 to 18:04 UTC) put six cases to `prompt.lines.v1`: six usable answers, read by hand in DEV-57's bullet of this date. Two of the four lines it put up besides the faults on record are real faults: a world line and a script's figure, corrected under U-52 (DEV-51's bullet of this date; `production.json` names thirty-nine entries; rehearsed on a copy of production's state of about 16:00 UTC with the real pages, from a file and as committed: both made, the other 221 stories untouched; 636 tests; both new pins broken once and seen to fail). The run also wrote two stories on staging. Staging has used 370 of its 400 requests of the day, so no further run is asked for before 00:00 UTC. |
