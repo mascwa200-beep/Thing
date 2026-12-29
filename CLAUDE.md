@@ -472,7 +472,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       `pipeline.story_corrections` corrects a story (DEV-51): a wrongly named speaker, a claim said as plain
       fact, or a line no report bears out, when found, the owner told after (U-47, U-51, U-52); else on the
       owner's word. First read the point in all its reports: new words say only what they say (U-48, U-50).
-      Read new stories by hand. ⚠️ The list drops a story 72 hours after its first report.
+      Read new stories by hand. The list holds a story 72 hours from its writing (U-53, DEV-58).
     - **A pass does not say each report is of the act.** Staging's gate reads a story's
       reports alone (`reports_read_alone`, DEV-55).
     - ⚠️ A cluster the gate turns down cannot join a story, even one whose act it reports.
@@ -527,7 +527,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/28** — World State U-25 to U-52, DEV-33 to DEV-56: the audit of Phases 0 to 2, other languages,
+- **2026-12-24/28** — World State U-25 to U-53, DEV-33 to DEV-58: the audit of Phases 0 to 2, other languages,
   the story set, corrections. See
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. See

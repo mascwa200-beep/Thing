@@ -23,7 +23,7 @@ class StoryPayloadTest {
     }
 
     private fun Store.story(id: String, firstHoursAgo: Long, role: String = "TURNING_POINT", magnitude: String = "WAVE", base: Double? = 3.2,
-                            sensitive: String = "[]", storyline: String? = "sl-pay") {
+                            sensitive: String = "[]", storyline: String? = "sl-pay", writtenHoursAgo: Long? = null) {
         execute(
             """
             INSERT INTO story (id, cluster_id, storyline_id, status, headline, deck, summary, cover_line, broadcast_script, crawl, world_line,
@@ -37,6 +37,7 @@ class StoryPayloadTest {
             """,
             id, "c-$id", storyline, "Headline $id", role, magnitude, sensitive, ago(firstHoursAgo), ago(firstHoursAgo), base,
         )
+        if (writtenHoursAgo != null) execute("UPDATE story SET published_at = ? WHERE id = ?", ago(writtenHoursAgo), id)
     }
 
     @Test
@@ -67,6 +68,51 @@ class StoryPayloadTest {
             assertEquals(false, s.sensitive)
             assertEquals(72L, payload.windowHours)
             assertEquals(Utc.format(now), payload.generatedAt)
+        }
+    }
+
+    // U-53 (DEV-58), the owner's deviation from TCK-09. Until 2026-12-29 a story was listed for the window from its
+    // first report: one written two days after it was listed for a day, and thirteen of the first 198 never were.
+    @Test
+    fun aStoryStaysInTheListForItsWindowFromWhenItWasWritten() {
+        migratedStore().use { store ->
+            fun revision(story: String, hoursAgo: Long, reason: String) = store.execute(
+                "INSERT INTO story_revision (story_id, version, replaced_at, reason, story, sources) VALUES (?, 1, ?, ?, '{}', '[]')",
+                story, ago(hoursAgo), reason,
+            )
+            // Written ten hours ago from reports four days old: listed. Written eighty hours ago: no longer.
+            store.story("late", firstHoursAgo = 100, storyline = null, writtenHoursAgo = 10)
+            store.story("gone", firstHoursAgo = 100, storyline = null, writtenHoursAgo = 80)
+            // A first report inside the window lists a story, as it always did.
+            store.story("fresh", firstHoursAgo = 2, storyline = null, writtenHoursAgo = 1)
+            // Re-written five hours ago from the reports of the act: the text that stands was written then.
+            store.story("rewritten", firstHoursAgo = 90, storyline = null, writtenHoursAgo = 200)
+            revision("rewritten", 5, StoryRewrite.REASON)
+            // A re-write that is itself older than the window lists nothing.
+            store.story("rewritten-long-ago", firstHoursAgo = 90, storyline = null, writtenHoursAgo = 200)
+            revision("rewritten-long-ago", 80, StoryRewrite.REASON)
+            // A correction is no writing: it brings no story back.
+            store.story("corrected", firstHoursAgo = 90, storyline = null, writtenHoursAgo = 85)
+            revision("corrected", 2, "Corrected on the owner's word (pipeline.story_corrections): a note.")
+            store.execute("UPDATE story SET status = 'CORRECTED' WHERE id = 'corrected'")
+            // A story folded into another is listed nowhere, however lately it was written (U-23).
+            store.story("folded", firstHoursAgo = 100, storyline = null, writtenHoursAgo = 3)
+            store.execute(
+                "INSERT INTO story_fold (folded_id, into_id, at, headlines, prompt, model, reason, moved) VALUES ('folded', 'late', ?, 0.9, 'prompt.attach.v1', 'm:free', 'r', '{}')",
+                ago(2),
+            )
+            val payload = StoryPayload.stories(store, config, now)
+            assertEquals(setOf("late", "fresh", "rewritten"), payload.stories.map { it.id }.toSet())
+            assertEquals(72L, payload.windowHours)
+            // The console counts what the list holds.
+            assertEquals(3L, StoryPayload.pipeline(store, config, now).storiesLive)
+            // The cards are ranked by the age of the first report, as before: what was written late stands low.
+            assertEquals(listOf("fresh", "rewritten", "late"), StoryPayload.ticker(payload, config, now).items.map { it.id })
+            // The window's edge: written seventy-two hours ago to the minute is still listed, a minute more is not.
+            store.execute("UPDATE story SET published_at = ? WHERE id = 'late'", now.minus(Duration.ofHours(72)).toString())
+            assertTrue("late" in StoryPayload.stories(store, config, now).stories.map { it.id })
+            store.execute("UPDATE story SET published_at = ? WHERE id = 'late'", now.minus(Duration.ofHours(72)).minusSeconds(60).toString())
+            assertEquals(setOf("fresh", "rewritten"), StoryPayload.stories(store, config, now).stories.map { it.id }.toSet())
         }
     }
 

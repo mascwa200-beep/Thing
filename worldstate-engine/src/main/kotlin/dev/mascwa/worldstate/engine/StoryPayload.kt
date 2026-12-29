@@ -29,7 +29,8 @@ import kotlin.math.pow
 
 /**
  * The written stories as the app reads them (Phase 2, P2.5): `v1.stories.json` in full and `v1.ticker.json` as
- * light cards, both for the ticker's 72-hour window, and the manifest's pipeline summary for the console.
+ * light cards, both for the ticker's 72-hour window, and the manifest's pipeline summary for the console. The
+ * window is counted from when a story was written (U-53, [listed]).
  *
  * Two files, not one per story as §12.5's API would serve them (DEV-03): a release would otherwise gain hundreds
  * of assets, all uploaded every run. The ticker is what the phone refreshes; the full stories are read when one
@@ -52,6 +53,22 @@ object StoryPayload {
 
     private fun window(config: EffectiveConfig) = config.double("ticker", "window_hours").toLong()
 
+    /**
+     * In a WHERE clause: the story [alias] names is in the reader's list. [listedArgs] gives what its marks are bound to.
+     *
+     * U-53 (DEV-58, the owner's deviation from TCK-09): a story stays for the ticker's window from when it was
+     * written, not from its first report. Until 2026-12-29 the window was counted from the first report alone, so a
+     * story written two days after its first report was listed for one day, and thirteen of the first 198 were
+     * written too late to be listed at all. "Written" is the story's first writing, or a re-write from the reports
+     * of the act ([StoryRewrite.REASON]): that is when the text that stands was written. A correction is neither.
+     * The first report still counts, so no story leaves the list sooner than it did.
+     */
+    private fun listed(alias: String): String =
+        "($alias.first_reported_at >= ? OR $alias.published_at >= ? OR EXISTS (" +
+            "SELECT 1 FROM story_revision rv_ WHERE rv_.story_id = $alias.id AND rv_.reason = ? AND rv_.replaced_at >= ?))"
+
+    private fun listedArgs(since: Instant): Array<Any?> = arrayOf(since, since, StoryRewrite.REASON, since)
+
     private fun array(text: String?): JsonArray = text?.let { runCatching { Json.parseToJsonElement(it) as? JsonArray }.getOrNull() } ?: JsonArray(emptyList())
     private fun obj(text: String?): JsonObject? = text?.let { runCatching { Json.parseToJsonElement(it) as? JsonObject }.getOrNull() }
     private fun s(o: JsonObject?, k: String): String? = (o?.get(k) as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -67,10 +84,10 @@ object StoryPayload {
                    s.limited_source_text, s.first_reported_at, s.updated_at, s.base_score, s.follows_from_id, s.model, s.prompt,
                    l.id AS line_id, l.title AS line_title, l.definition AS line_definition
             FROM story s LEFT JOIN storyline l ON l.id = s.storyline_id
-            WHERE ${StoryFold.standing("s")} AND s.first_reported_at >= ?
+            WHERE ${StoryFold.standing("s")} AND ${listed("s")}
             ORDER BY s.first_reported_at DESC, s.id
             """,
-            since,
+            *listedArgs(since),
         ) { r ->
             val role = PlotRole.valueOf(r.getString("primary_role"))
             val system = WorldSystem.valueOf(r.getString("primary_system"))
@@ -189,7 +206,7 @@ object StoryPayload {
                 days.map { GateDay(it.date, it.clusters, it.passed) }, GateJob.daysOutsideBand(days, band),
             ),
             models = ModelUseSummary(ModelClient.usedToday(store, now), ModelClient.ceiling(config)),
-            storiesLive = store.long("SELECT COUNT(*) FROM story WHERE ${StoryFold.standing()} AND first_reported_at >= ?", since),
+            storiesLive = store.long("SELECT COUNT(*) FROM story WHERE ${StoryFold.standing()} AND ${listed("story")}", *listedArgs(since)),
             reviewOpen = store.long("SELECT COUNT(*) FROM review_task WHERE status = 'OPEN'"),
             review = review,
         )
