@@ -242,7 +242,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names twenty-four, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names twenty-eight, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -256,6 +256,8 @@ class StoryCorrectionTest {
         // U-52 ("Correct when found"): a line that says what none of the story's reports say is corrected when found.
         // First, with U-51, four parts of the story of the Christmas cyberattacks, which said South Korea's payment
         // systems were hit and said as plain fact what its reports give to another outlet's report.
+        // Found under U-47 on 2026-12-29, four parts of three stories: a ministry given the report's own remark, three
+        // lawmakers given a fourth's call, and "the lawmakers" given what the Democrats among them said.
         val named = StoryCorrection.named(ConfigLoader.load("production"))
         val somalia = "st-2f20c7bcd56be32d"
         val chips = "st-6aa983819c969af4"
@@ -266,9 +268,44 @@ class StoryCorrectionTest {
                 listOf("summary", "broadcast_script").map { "st-9e1320b86b5a9ae4" to it } +
                 listOf("headline", "cover_line", "crawl", "summary", "broadcast_script").map { "st-84808163b818d085" to it } +
                 listOf("headline", "broadcast_script").map { "st-676656d2459a9cf5" to it } +
-                listOf("headline", "crawl", "deck", "broadcast_script").map { "st-5af3bbd9f49f57c2" to it },
+                listOf("headline", "crawl", "deck", "broadcast_script").map { "st-5af3bbd9f49f57c2" to it } +
+                ("st-d2506844e68ce5e5" to "broadcast_script") + ("st-9502685d30ba80c6" to "deck") +
+                listOf("broadcast_script", "summary").map { "st-cfdfd46bfd45aa30" to it },
             named.map { it.story to it.field },
         )
+        // U-47, found on 2026-12-29. The report says of the grid in its own voice what the script gave to the ministry.
+        // The call for cabinet secretaries to testify is a fourth member's, not the three's. And what "the lawmakers"
+        // were given is what Democrats said: the senator who defended the strikes did not say it.
+        assertEquals(
+            listOf(
+                "The ministry said grid limits and limited storage still force frequent curtailment of solar and wind power.",
+                "Grid limits and limited storage force frequent curtailment of solar and wind power.",
+            ),
+            listOf(named[24].from, named[24].to),
+        )
+        assertEquals(
+            listOf(
+                "Three members of Nevada's congressional delegation said the strikes lacked congressional authorization and " +
+                    "called for cabinet secretaries to testify.",
+                "Three members of Nevada's congressional delegation said the strikes lacked congressional authorization, and " +
+                    "Sen. Catherine Cortez Masto called for cabinet secretaries to testify.",
+            ),
+            listOf(named[25].from, named[25].to),
+        )
+        assertEquals(
+            listOf(
+                "The lawmakers said Congress must demand answers when it takes power in January.",
+                "Democrats said they will demand answers when the new Congress takes power in January.",
+            ),
+            listOf(named[26].from, named[26].to),
+        )
+        assertEquals(
+            listOf("Democratic lawmakers criticized President Donald Trump's decision", "Democrats criticized President Donald Trump's decision"),
+            listOf(named[27].from, named[27].to),
+        )
+        assertTrue(named[24].to, "ministry" !in named[24].to)
+        assertTrue(named[25].to, "Cortez Masto called for cabinet secretaries to testify" in named[25].to && named[25].to.split(" ").size <= 30)
+        for (c in named.subList(26, 28)) assertTrue(c.to, c.to.startsWith("Democrats ") && "lawmakers" !in c.to)
         // U-52: the payment systems hit are China's. In South Korea the reports have a university's portal breached and
         // suspicious activity at the customs service, so the story names institutions there. U-51: that hackers used AI
         // tools is a Caixin report's word, of the attacks in China, and the deck and the script say whose it is.
