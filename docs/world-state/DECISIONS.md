@@ -2780,6 +2780,20 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   advocacy group" in the report and "the advocacy group" in the story's own summary; the script now says "An
   advocacy group says". Seen and left: the summary states that the exports have fallen to effectively zero and
   what they were worth, which the report has from another newspaper's reporting, unnamed.
+- **Found on 29 Dec by the judge, and then read by hand: the script of "Russia strikes Ukraine power plants
+  after Trump ceasefire statement"** (production, 26 Dec; no longer in the reader's list). The story was put to
+  the judge of who said what as a case of the bench (DEV-57), every line shown. It put up one sentence that was
+  no fault on record: "Ukrainian officials confirmed the attacks and said the capital was left without power."
+  All three of the story's reports were read again. In the two it was written from, the officials are given
+  the attacks, and that the city was left without power (or "plunged into darkness") is "According to reports
+  on social media", as the story's own summary has it. The third, a BBC report a Kenyan paper carried the next
+  morning, has Kyiv's mayor on the water supply and no word of power. The readings by hand of 28 Dec had
+  gone through a deck and a summary and never a script's sentence that names a speaker. Corrected under U-47:
+  "..., and reports on social media said the capital was left without power." Read beside it, the script's next
+  sentence said as plain fact that the United States has begun monitoring the truce from its European Command,
+  which both of those reports give to Davyd Arakhamia, "who heads the parliamentary faction of Ukraine's ruling
+  party", and the summary gives to him too; the third report does not speak of it. Corrected under U-51 with
+  those words.
 - **Held by** `StoryCorrectionTest` (seven tests) and `StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups`.
   Thirty rule breaks were seen to fail.
 
@@ -3214,6 +3228,23 @@ of who said what at all (DEV-52), and so no set for one.
   judge is shown; a case is put to a judge once, beside its pages; no page's text is kept; a run takes its
   number and no more; staging's number and production's lack of one are pinned. Eighteen rule breaks seen to
   fail. The new table was made on a copy of production's state of 04:58 UTC.
+- **The base line's first six answers (staging, 07:40 to 07:52 UTC on 29 Dec), each read by hand.** Six
+  requests, about a minute and a half each; every page read, each within a few words of what it gave the writer.
+  The six stories hold eleven faults on record. **Of the five where a speaker is given what the reports do not
+  have them say, the judge put up three** (a minister's hunger strike, a prime minister's "connect ... markets",
+  a health agency's comparison) **and passed two** (the half of a sentence that is another's, where it read two
+  speakers as one; a commission given the report's own account, which it read as the commission's). **Of the
+  six where a line states what no report says, it put up none by its own reading**: it reads only a line that
+  names a speaker, and a headline names none. **It put up six lines besides.** Five give an outlet its own words
+  ("..., 24/7 Wall St. reports"), all in one story, which the engine's own rule already sets aside. **The sixth
+  was a real fault that no reading by hand had found**, in a script (DEV-51's bullet of this date), and is
+  corrected. So in six stories it raised no false alarm of substance, found three of five faults of its kind and
+  one more, and could not see the other kinds at all. Small numbers, and one reader's readings.
+- **A limit of the bench found by its first run.** The readings by hand of the stories written before the
+  afternoon of 28 Dec went through a deck and a summary for speakers, and through the lines that name no
+  speaker for the rest. A script's sentence that names a speaker was read in none of them. So for the nine
+  cases whose `read` does not name all three kinds, a line the judge puts up outside the deck and the summary is
+  a line not yet read, and is read by hand before it is counted as anything.
 - **Not yet built:** prompts that read all of a story's lines for all three kinds, and the count. Staging only;
   production's profile sets nothing.
 
@@ -3481,3 +3512,4 @@ of who said what at all (DEV-52), and so no set for one.
 | 2026-12-29 | **The bench of known faults (DEV-57), its first slice: the cases and their reader.** Twenty-five stories of production's, fourteen with thirty-two faults that are corrections on record and eleven read and left; built by `tools/worldstate/build_judge_cases.py` from production's state of 02:26 UTC. `JudgeBench` reads it strictly. 622 tests; seven rule breaks seen to fail. No judge is asked anything yet: the job, the prompts and the count are the next slices. Pushed with the staging run skipped, one being in progress. |
 | 2026-12-29 | **The stocks story's four corrections made by production (run of 03:21 to 03:54 UTC on 045b4a4), and one more story corrected.** **Live.** Built and tested by the run, the first build with the bench's test in it; four lines "corrected on the owner's word"; the story CORRECTED in the state of 04:58 UTC with four revisions kept; the published list of 04:58:03 UTC holds its new summary, script and world line and none of "Diaz-Canel ordered", "take effect on Friday" or "stock and chip prices". **Production's one new story, "US Naval Blockade Keeps 53 Iranian Tankers Stranded" (03:51 UTC), read for all three kinds beside both its reports:** two parts corrected under U-52, the words in DEV-51's bullet of this date. Rehearsed on a copy of production's state of 04:58 UTC with the real pages, from a file and with the profile as committed: two parts made, the story CORRECTED, the other 216 untouched. `production.json` names thirty-four entries. 622 tests; two rule breaks seen to fail. Pushed with the staging run skipped, one being in progress; production takes it at its next run. Fetched pages deleted. **Staging (02:57 to 03:50 UTC on f1ebc53):** no story again, the third run running: seven clusters wait for their reports to be read alone, and the gate, with 316 due and 80 read, read none alone. What is due grows from run to run (190, 255, 316), so more runs will not cure it: the readings alone need their own place in the gate's turn. A run was asked for at 05:56 UTC. |
 | 2026-12-29 | **The bench's second slice: the job (DEV-57), on staging.** `judge_bench` puts six cases a run to the judge of who said what, each beside its pages read again and with every line of the story shown; what the judge says is kept in `bench_answer` (migration V22). Production's profile sets no number and the job says so there. 627 tests; eleven rule breaks seen to fail (a case asked about at every run; an unread case put to the judge; the day's ceiling kept as an answer; a run taking every case; a headline not shown; a summary shown whole; the switch not said; staging's number; production given one; a page's text kept; the table not made). The new step was run on a copy of production's state of 04:58 UTC: schema 22, an empty table, no fault of integrity or of a foreign key. The push starts a staging run, the first to ask the bench; its answers are to be read by hand before anything is counted. |
+| 2026-12-29 | **The bench's first answers, and a fault they found (staging, 06:49 to 07:52 UTC on f2c6812).** `judge_bench` put six cases to the judge of who said what: six answers, six requests, eleven minutes. Read by hand, case by case, in DEV-57's bullet of this date: three of five faults of its kind put up, none of six of the kind it cannot read, five outlets given their own words, and one sentence that was a real fault on no record, now corrected with the sentence after it (DEV-51's bullet; `production.json` names thirty-six entries; rehearsed on a copy of production's state of 04:58 UTC with the real pages, from a file and with the profile as committed: both parts made, the script 59 words, the other stories untouched). **Staging itself** wrote no story again: the gate had 364 clusters due, read 90 and none alone. The next run was asked for at 07:53 UTC. |

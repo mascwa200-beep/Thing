@@ -242,7 +242,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names thirty-four, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names thirty-six, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -274,9 +274,29 @@ class StoryCorrectionTest {
                 ("st-d2506844e68ce5e5" to "broadcast_script") + ("st-9502685d30ba80c6" to "deck") +
                 listOf("broadcast_script", "summary").map { "st-cfdfd46bfd45aa30" to it } +
                 listOf("summary", "summary", "broadcast_script", "world_line").map { "st-30f9b06e35c7d31c" to it } +
-                listOf("world_line", "broadcast_script").map { "st-70bd6aa7dfa26e93" to it },
+                listOf("world_line", "broadcast_script").map { "st-70bd6aa7dfa26e93" to it } +
+                listOf("broadcast_script", "broadcast_script").map { "st-284ad6e112b10627" to it },
             named.map { it.story to it.field },
         )
+        // Found on 2026-12-29 by the judge of who said what, in a script no reading by hand had covered: Ukrainian
+        // officials given what the report gives to reports on social media (U-47), and a faction leader's word said as
+        // plain fact (U-51).
+        assertEquals(
+            listOf(
+                "Ukrainian officials confirmed the attacks and said the capital was left without power.",
+                "Ukrainian officials confirmed the attacks, and reports on social media said the capital was left without power.",
+            ),
+            listOf(named[34].from, named[34].to),
+        )
+        assertEquals(
+            listOf(
+                "The United States has begun monitoring the truce from US European Command.",
+                "The United States has begun monitoring the truce from US European Command, according to Davyd Arakhamia, " +
+                    "who heads the parliamentary faction of Ukraine's ruling party.",
+            ),
+            listOf(named[35].from, named[35].to),
+        )
+        assertTrue(named[34].to, "reports on social media said" in named[34].to && "according to Davyd Arakhamia" in named[35].to)
         // U-52, found on 2026-12-29 in the story of the Iranian tankers under the blockade. Neither of its reports speaks
         // of the world's oil supply, and both call the body that made the count an advocacy group.
         assertEquals(
