@@ -467,7 +467,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
       the blocks that look like it. ⚠️ A "number not in SOURCES" has three causes: the check cannot read it,
       the writer made it up, or the page text is less than the article. Watch `source_fetch.words`. A page that copies one already kept is passed over, unrecorded (DEV-54).
     - ⚠️ **No check reads who said what:** the writer gives a speaker what a source states itself. **U-49: fix
-      this before Phase 2 closes.** Staging's `speaker_repair` (DEV-56) mends nothing yet: its judge
+      this before Phase 2 closes.** `speaker_repair` (DEV-56) is off in both profiles: its judge
       (DEV-52) reads a relayed announcement as the report's own. Neither refuses (U-43).
       `pipeline.story_corrections` corrects a story (DEV-51): a wrongly named speaker, a claim said as plain
       fact, or a line no report bears out, when found, the owner told after (U-47, U-51, U-52); else on the

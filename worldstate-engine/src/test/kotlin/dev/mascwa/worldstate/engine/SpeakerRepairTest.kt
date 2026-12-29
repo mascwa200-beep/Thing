@@ -391,8 +391,9 @@ class SpeakerRepairTest {
 
     @Test
     fun onlyAStoryOfThisRunIsReadAndOnlyWhereTheSwitchIsOn() {
-        // The switch: staging has it, production does not, and where it is off nothing is asked.
-        assertEquals(listOf(true, false), listOf("staging", "production").map { SpeakerRepair.on(ConfigLoader.load(it)) })
+        // The switch: neither profile sets it now (staging did until 2026-12-29, DEV-56), and where it is off nothing
+        // is asked.
+        assertEquals(listOf(false, false), listOf("staging", "production").map { SpeakerRepair.on(ConfigLoader.load(it)) })
         migratedStore().use { store ->
             store.written()
             val off = run(store, NoNetwork, stagingWithTestModels(pipeline = mapOf(SpeakerRepair.KEY to JsonPrimitive(false))))
@@ -512,8 +513,9 @@ class SpeakerRepairTest {
             assertEquals(JobStatus.SKIPPED, run(store, NoNetwork, trying(0)).status)
             assertEquals(0L, store.long("SELECT COUNT(*) FROM story_repair_trial"))
         }
-        // Staging tries two a run. Production sets no number, and where none is set none is tried.
-        assertEquals(listOf(4, 0), listOf("staging", "production").map { SpeakerRepair.trialsPerRun(ConfigLoader.load(it)) })
+        // Neither profile sets the step or the trial. Staging did until 2026-12-29: in its trials the step took up a
+        // body's own announcement that a report relays as if it were the report's own remark (DEV-56).
+        assertEquals(listOf(0, 0), listOf("staging", "production").map { SpeakerRepair.trialsPerRun(ConfigLoader.load(it)) })
         assertThrows(ConfigError::class.java) { SpeakerRepair.trialsPerRun(trying(5)) }
     }
 
