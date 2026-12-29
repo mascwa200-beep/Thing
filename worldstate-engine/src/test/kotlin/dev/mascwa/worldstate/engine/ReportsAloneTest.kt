@@ -15,6 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Duration
 
 /**
  * A story's reports are each read by the gate by itself before the story is written (DEV-55).
@@ -40,6 +41,20 @@ class ReportsAloneTest : StoryFixtures() {
         insertMember("c-1", "c-1-b", "SIMILAR", ago(5))
         execute("UPDATE event_cluster SET last_seen_at = ? WHERE id = 'c-1'", ago(5))
     }
+
+    /** A cluster the gate has not read, of one report for each tier. */
+    private fun Store.unreadCluster(id: String, vararg tiers: String) {
+        insertCluster(id, ago(180), ago(60))
+        tiers.forEachIndexed { i, tier ->
+            val a = "$id-a$i"
+            insertArticle(a, "Latvia approves a four-day week for its civil service", "$id-outlet$i.example", ago(170L - i))
+            execute("UPDATE source_article SET tier = ? WHERE id = ?", tier, a)
+            insertMember(id, a, if (i == 0) "SEED" else "SIMILAR", ago(170L - i))
+        }
+    }
+
+    /** The ids each request to the gate held, in the order the requests were made. */
+    private fun asks(net: FakeTransport) = net.calls.map { c -> items(c).map { it.first } }
 
     private fun verdict(id: String, world: Boolean, notYet: Boolean) = buildJsonObject {
         put("cluster_id", id); put("is_world_changing", world); put("confidence", "HIGH")
@@ -199,6 +214,81 @@ class ReportsAloneTest : StoryFixtures() {
             val written = run(store, story)
             assertEquals("${written.error} ${written.counts}", 1L, written.counts["written"])
             assertEquals(listOf("c-2-act" to 1), sources(store))
+        }
+    }
+
+    // On staging on 2026-12-29 the clusters that were due took the gate's fifteen minutes in seven runs running. No
+    // report was read by itself, so no story was written while seven of them waited for their readings.
+    @Test
+    fun theReportsOfAStoryThatIsWaitingAreReadBeforeTheClustersThatAreDue() {
+        migratedStore().use { store ->
+            store.heldActWithAJoiner()
+            store.unreadCluster("c-9", "TIER_3", "TIER_3")
+            val net = gateSaying(notYet = setOf("c-1-b"))
+            val read = gate(store, net)
+            assertEquals(read.error, JobStatus.OK, read.status)
+            assertEquals("${read.counts}", listOf(1L, 1L, 1L, 1L, 2L), listOf("due", "gated", "read_alone", "alone_first", "requests").map { read.counts[it] })
+            assertEquals(listOf(listOf("c-1-b"), listOf("c-9")), asks(net))
+        }
+        // With the time a request takes: four minutes each of the job's fifteen. The report that was waiting is
+        // read, and the clusters have what is left; before, four clusters were read and the report was not.
+        migratedStore().use { store ->
+            store.heldActWithAJoiner()
+            for (i in 1..5) store.unreadCluster("c-9$i", "TIER_3")
+            val answers = gateSaying(notYet = setOf("c-1-b"))
+            val slow = FakeTransport { call -> clock.advance(Duration.ofMinutes(4)); answers.send(call) }
+            val read = gate(store, slow, staging("pipeline", "gate_clusters_per_request", JsonPrimitive(1)))
+            assertEquals(read.error, JobStatus.OK, read.status)
+            assertEquals("${read.counts}", listOf(5L, 3L, 1L, 1L, 4L), listOf("due", "gated", "read_alone", "alone_first", "requests").map { read.counts[it] })
+            assertEquals(listOf("c-1-b"), asks(slow).first())
+            assertEquals(listOf("c-1-b" to "GATE"), store.query("SELECT source_article_id, source FROM lead_up_report") { it.getString(1) to it.getString(2) })
+        }
+    }
+
+    // A run has three requests for reading reports by themselves, before the clusters and after them together.
+    @Test
+    fun whatARunPassesIsReadAfterTheClustersWithWhatIsLeftOfTheRunsThree() {
+        migratedStore().use { store ->
+            store.heldActWithAJoiner()
+            store.unreadCluster("c-9", "TIER_2", "TIER_2", "TIER_2")
+            val one = staging("pipeline", "gate_clusters_per_request", JsonPrimitive(1))
+            val reports = listOf("c-9-a0", "c-9-a1", "c-9-a2")
+            val net = gateSaying(acts = setOf("c-9") + reports)
+            val read = gate(store, net, one)
+            assertEquals(read.error, JobStatus.OK, read.status)
+            // One request for the report that was waiting, one for the cluster, and the two that are left for its reports.
+            assertEquals(
+                "${read.counts}", listOf(1L, 1L, 1L, 3L, 1L, 4L),
+                listOf("due", "gated", "passed", "read_alone", "alone_first", "requests").map { read.counts[it] },
+            )
+            val asked = asks(net)
+            assertEquals(listOf(listOf("c-1-b"), listOf("c-9")), asked.take(2))
+            assertEquals(2, asked.drop(2).flatten().toSet().size)
+            assertTrue("$asked", asked.drop(2).all { it.size == 1 && it.single() in reports })
+            // The third waits, and so does the story: the next run reads it before anything else.
+            assertEquals(1, ReportsAlone.unread(store, one, "c-9").size)
+            val next = gateSaying(acts = reports.toSet())
+            val second = gate(store, next, one)
+            assertEquals("${second.counts}", listOf(0L, 1L, 1L, 1L), listOf("due", "read_alone", "alone_first", "requests").map { second.counts[it] })
+            assertEquals(0, ReportsAlone.unread(store, one, "c-9").size)
+        }
+    }
+
+    // A request for reports that is not answered is not made again in the same run, and the clusters are still read.
+    @Test
+    fun aReadingThatIsNotAnsweredIsNotAskedForAgainInTheSameRun() {
+        migratedStore().use { store ->
+            store.heldActWithAJoiner()
+            store.unreadCluster("c-9", "TIER_3", "TIER_3")
+            val answers = gateSaying()
+            val net = FakeTransport { call -> if (items(call).any { it.first == "c-1-b" }) HttpAnswer(500) else answers.send(call) }
+            val read = gate(store, net)
+            assertEquals(read.error, JobStatus.OK, read.status)
+            assertEquals("${read.counts}", listOf(1L, 1L, 0L, 0L), listOf("due", "gated", "read_alone", "alone_first").map { read.counts[it] })
+            val asked = asks(net)
+            assertEquals("$asked", listOf("c-9"), asked.last())
+            assertTrue("$asked", asked.dropLast(1).isNotEmpty() && asked.dropLast(1).all { it == listOf("c-1-b") })
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM report_reading"))
         }
     }
 }

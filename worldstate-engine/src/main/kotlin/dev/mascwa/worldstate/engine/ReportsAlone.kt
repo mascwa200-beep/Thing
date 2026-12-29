@@ -15,7 +15,8 @@ import java.time.Instant
  * So, where `pipeline.reports_read_alone` is on:
  * - for every cluster whose story could be written now ([StoryJob.waiting]), the gate job puts each report the
  *   story would be written from (the pages [Fetcher.choose] offers the writer) to the gate as a cluster of one,
- *   under the deployed gate's own prompt, after the clusters that were due;
+ *   under the deployed gate's own prompt. The stories that were waiting when the run began are read first, before
+ *   the clusters that are due; what the run itself passes is read after them, with what is left of [REQUESTS];
  * - a report the gate calls "not yet" is recorded as a report of the lead-up (`lead_up_report`, source `GATE`).
  *   The story is built without it, and it is no source in §9.4's count ([StoryJob.members]). Any other answer
  *   leaves the report as it was: a report that is no news by itself may still be a second source;
@@ -29,7 +30,10 @@ import java.time.Instant
 object ReportsAlone {
     const val KEY = "reports_read_alone"
 
-    /** Requests a run may spend on reading reports by themselves, each of [GateJob.perRequest] reports. */
+    /**
+     * Requests a run may spend on reading reports by themselves, each of [GateJob.perRequest] reports: before the
+     * clusters that are due and after them together.
+     */
     const val REQUESTS = 3
 
     const val NONE = "Every report read by itself says the act is still to come (DEV-55): held until a report of the act joins."

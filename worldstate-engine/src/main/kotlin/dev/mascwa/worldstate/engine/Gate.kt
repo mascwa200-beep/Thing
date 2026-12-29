@@ -129,6 +129,44 @@ class GateJob(private val http: Transport, private val key: String?, private val
         var notYet = 0L
         var refused = 0L
         var ended = false
+        // DEV-55: the reports each waiting story would be written from are read by themselves, a cluster of one
+        // each. A "not yet" makes the report a report of the lead-up, which never corroborates the act (U-11). The
+        // cluster's own verdict is left as it is, and no verdict is added: the gate's pass rate counts clusters.
+        var readAlone = 0L
+        var aloneNotYet = 0L
+        var aloneAsked = 0
+        var aloneStopped = false
+        fun readReportsAlone() {
+            // A run has [ReportsAlone.REQUESTS] requests for this, whenever in its turn they are made.
+            val left = ReportsAlone.REQUESTS - aloneAsked
+            if (!readsAlone || aloneStopped || left <= 0) return
+            for (batch in ReportsAlone.due(store, config, now, perRequest * left).chunked(perRequest)) {
+                if (context.expired()) break
+                aloneAsked++
+                val ids = batch.map { it.articleId }.toSet()
+                when (val answer = client.ask(prompt, inputOf(batch.map { it.articleId to listOf(it.article) }), { read(it, ids, definition) })) {
+                    is Answer.Ok -> store.transaction {
+                        for (v in answer.value) {
+                            ReportsAlone.record(store, batch.first { it.articleId == v.clusterId }, v, prompt.name, answer.model, now)
+                            readAlone++
+                            if (v.notYet) aloneNotYet++
+                        }
+                    }
+                    is Answer.Failed -> {
+                        // A request that was not answered is no reading, whatever stopped it: nothing is kept, the
+                        // stories that rest on these reports wait for the next run, and this run does not ask again.
+                        context.log("gate: ${batch.size} reports were not read by themselves, and their stories wait: ${answer.reason}")
+                        aloneStopped = true
+                        break
+                    }
+                }
+            }
+        }
+        // The stories that were waiting when this run began come first. On staging on 2026-12-29 the clusters that
+        // were due took the job's whole fifteen minutes in seven runs running: no report was read by itself, and
+        // no story was written while their reports waited (DEV-55).
+        readReportsAlone()
+        val aloneFirst = readAlone
         for (batch in due.chunked(perRequest).take(maxRequests)) {
             if (context.expired()) break
             val ids = batch.map { it.id }.toSet()
@@ -176,39 +214,16 @@ class GateJob(private val http: Transport, private val key: String?, private val
                 }
             }
         }
-        // DEV-55: now that this run's passes are in, the reports each waiting story would be written from are read
-        // by themselves, a cluster of one each. A "not yet" makes the report a report of the lead-up, which never
-        // corroborates the act (U-11). The cluster's own verdict is left as it is, and no verdict is added: the
-        // gate's pass rate counts clusters.
-        var readAlone = 0L
-        var aloneNotYet = 0L
-        if (readsAlone && !ended) {
-            for (batch in ReportsAlone.due(store, config, now, perRequest * ReportsAlone.REQUESTS).chunked(perRequest)) {
-                if (context.expired()) break
-                val ids = batch.map { it.articleId }.toSet()
-                when (val answer = client.ask(prompt, inputOf(batch.map { it.articleId to listOf(it.article) }), { read(it, ids, definition) })) {
-                    is Answer.Ok -> store.transaction {
-                        for (v in answer.value) {
-                            ReportsAlone.record(store, batch.first { it.articleId == v.clusterId }, v, prompt.name, answer.model, now)
-                            readAlone++
-                            if (v.notYet) aloneNotYet++
-                        }
-                    }
-                    is Answer.Failed -> {
-                        // A request that was not answered is no reading, whatever stopped it: nothing is kept, and
-                        // the stories that rest on these reports wait for the next run.
-                        context.log("gate: ${batch.size} reports were not read by themselves, and their stories wait: ${answer.reason}")
-                        break
-                    }
-                }
-            }
-        }
+        // Now that this run's passes are in, the reports their stories would be written from are read too, with what
+        // is left of the run's requests for it and of its time.
+        if (!ended) readReportsAlone()
         val counts = sortedMapOf(
             "due" to due.size.toLong(), "gated" to gated, "passed" to passed,
             "refused_batches" to refused, "requests" to client.requests,
         )
         if (readsAlone) {
             counts["read_alone"] = readAlone
+            counts["alone_first"] = aloneFirst
             counts["alone_not_yet"] = aloneNotYet
         }
         // Only the prompts from U-11 on ask whether a rejection was "not yet", so only their runs count them.
