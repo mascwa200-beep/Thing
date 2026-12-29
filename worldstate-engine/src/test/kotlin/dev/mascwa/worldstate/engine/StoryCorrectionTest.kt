@@ -242,7 +242,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names twenty-eight, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names thirty-two, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -258,6 +258,8 @@ class StoryCorrectionTest {
         // systems were hit and said as plain fact what its reports give to another outlet's report.
         // Found under U-47 on 2026-12-29, four parts of three stories: a ministry given the report's own remark, three
         // lawmakers given a fourth's call, and "the lawmakers" given what the Democrats among them said.
+        // Found under U-52 the same day, four parts of one story: an order given to a president that the report gives to
+        // his country, "take effect" for "become law", and a fall in shares given to the wrong cause.
         val named = StoryCorrection.named(ConfigLoader.load("production"))
         val somalia = "st-2f20c7bcd56be32d"
         val chips = "st-6aa983819c969af4"
@@ -270,9 +272,43 @@ class StoryCorrectionTest {
                 listOf("headline", "broadcast_script").map { "st-676656d2459a9cf5" to it } +
                 listOf("headline", "crawl", "deck", "broadcast_script").map { "st-5af3bbd9f49f57c2" to it } +
                 ("st-d2506844e68ce5e5" to "broadcast_script") + ("st-9502685d30ba80c6" to "deck") +
-                listOf("broadcast_script", "summary").map { "st-cfdfd46bfd45aa30" to it },
+                listOf("broadcast_script", "summary").map { "st-cfdfd46bfd45aa30" to it } +
+                listOf("summary", "summary", "broadcast_script", "world_line").map { "st-30f9b06e35c7d31c" to it },
             named.map { it.story to it.field },
         )
+        // U-52, found on 2026-12-29 in the story of the stocks after the strikes on Cuba. The order to the diplomats is
+        // Cuba's in the report, not its president's. The controls "become law" on Friday, and when they take effect no
+        // report says. And the report gives the fall in chip shares to the export controls, not to the strikes.
+        assertEquals(
+            listOf(
+                "Cuban President Miguel Diaz-Canel denied that Cuba had acquired or developed offensive weapons and " +
+                    "ordered American diplomats out of Havana.",
+                "Cuban President Miguel Diaz-Canel denied that Cuba had acquired or developed offensive weapons, and " +
+                    "Cuba ordered American diplomats out of Havana.",
+            ),
+            listOf(named[28].from, named[28].to),
+        )
+        assertEquals(
+            listOf(
+                "The new US chip export controls take effect on Friday with or without the president's signature.",
+                "The new US chip export controls become law on Friday with or without the president's signature.",
+            ),
+            listOf(named[29].from, named[29].to),
+        )
+        assertEquals(
+            listOf("Cuban President Miguel Diaz-Canel ordered American diplomats out of Havana.", "Cuba ordered American diplomats out of Havana."),
+            listOf(named[30].from, named[30].to),
+        )
+        assertEquals(
+            listOf(
+                "The airstrikes produced an immediate, muted decline in US stock and chip prices.",
+                "The airstrikes produced an immediate, muted decline in US stock prices.",
+            ),
+            listOf(named[31].from, named[31].to),
+        )
+        assertTrue(named[28].to, "and Cuba ordered" in named[28].to && named[30].to.startsWith("Cuba ordered"))
+        assertTrue(named[29].to, "become law" in named[29].to && "take effect" !in named[29].to)
+        assertTrue(named[31].to, "chip" !in named[31].to)
         // U-47, found on 2026-12-29. The report says of the grid in its own voice what the script gave to the ministry.
         // The call for cabinet secretaries to testify is a fourth member's, not the three's. And what "the lawmakers"
         // were given is what Democrats said: the senator who defended the strikes did not say it.
