@@ -242,7 +242,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names thirty-two, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names thirty-four, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -273,9 +273,27 @@ class StoryCorrectionTest {
                 listOf("headline", "crawl", "deck", "broadcast_script").map { "st-5af3bbd9f49f57c2" to it } +
                 ("st-d2506844e68ce5e5" to "broadcast_script") + ("st-9502685d30ba80c6" to "deck") +
                 listOf("broadcast_script", "summary").map { "st-cfdfd46bfd45aa30" to it } +
-                listOf("summary", "summary", "broadcast_script", "world_line").map { "st-30f9b06e35c7d31c" to it },
+                listOf("summary", "summary", "broadcast_script", "world_line").map { "st-30f9b06e35c7d31c" to it } +
+                listOf("world_line", "broadcast_script").map { "st-70bd6aa7dfa26e93" to it },
             named.map { it.story to it.field },
         )
+        // U-52, found on 2026-12-29 in the story of the Iranian tankers under the blockade. Neither of its reports speaks
+        // of the world's oil supply, and both call the body that made the count an advocacy group.
+        assertEquals(
+            listOf(
+                "Iran's crude exports have fallen to near zero under the US naval blockade, tightening global oil supply.",
+                "Iran's crude exports have fallen to near zero under the US naval blockade.",
+            ),
+            listOf(named[32].from, named[32].to),
+        )
+        assertEquals(
+            listOf(
+                "The shipping group says no crude tanker has left the Gulf of Oman since July.",
+                "An advocacy group says no crude tanker has left the Gulf of Oman since July.",
+            ),
+            listOf(named[33].from, named[33].to),
+        )
+        assertTrue(named[32].to, "global" !in named[32].to && "shipping group" !in named[33].to)
         // U-52, found on 2026-12-29 in the story of the stocks after the strikes on Cuba. The order to the diplomats is
         // Cuba's in the report, not its president's. The controls "become law" on Friday, and when they take effect no
         // report says. And the report gives the fall in chip shares to the export controls, not to the strikes.
