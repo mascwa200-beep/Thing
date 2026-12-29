@@ -130,11 +130,33 @@ object JudgeBench {
     }
 
     /**
-     * The judges the cases are put to, each in its turn: every case to the first before any to the second. Today it
-     * is the judge of who said what as it stands, for the base line. Its prompt was written for a deck and a
-     * summary; here it is shown every line.
+     * A judge of a story's lines as the bench asks it: its [prompt], and [ask], which shows it a case's sources
+     * and lines and gives back its answer in the form it is kept in, a list with one entry for each line.
      */
-    val JUDGES: List<Prompt> = listOf(SpeakerJudge.PROMPT)
+    class Judge(val prompt: Prompt, val ask: (ModelClient, List<StorySource>, List<Item>, Int) -> Answer<String>)
+
+    private fun <T> kept(a: Answer<T>, rows: (T) -> String): Answer<String> = when (a) {
+        is Answer.Ok -> Answer.Ok(rows(a.value), a.model, a.attempts)
+        is Answer.Failed -> a
+    }
+
+    /**
+     * The base line: the judge of who said what as it stands. Its prompt was written for a deck and a summary;
+     * here it is shown every line.
+     */
+    val SPEAKER = Judge(SpeakerJudge.PROMPT) { client, sources, items, words ->
+        kept(client.ask(SpeakerJudge.PROMPT, SpeakerJudge.input(sources, items.map { it.text }, words)) { SpeakerJudge.read(it, items.size) }) { answer(it, sources) }
+    }
+
+    /** The reader of every line for all three kinds of fault ([LinesJudge]). */
+    val LINES = Judge(LinesJudge.PROMPT) { client, sources, items, words ->
+        kept(client.ask(LinesJudge.PROMPT, LinesJudge.input(sources, items, words)) { LinesJudge.read(it, items, sources.map { s -> s.index }.toSet()) }) {
+            LinesJudge.answer(it, sources)
+        }
+    }
+
+    /** The judges the cases are put to, each in its turn: every case to the first before any to the second. */
+    val JUDGES: List<Judge> = listOf(SPEAKER, LINES)
 
     /** A line a judge is shown: line [n] of a case, which stands in [field]. */
     data class Item(val n: Int, val field: String, val text: String)
@@ -217,6 +239,7 @@ class JudgeBenchJob(
     private val key: String?,
     private val sleep: (Long) -> Unit,
     private val cases: () -> List<JudgeBench.Case> = JudgeBench::bundled,
+    private val judges: List<JudgeBench.Judge> = JudgeBench.JUDGES,
     private val fetcher: (EffectiveConfig) -> Fetcher,
 ) : Job {
 
@@ -228,7 +251,7 @@ class JudgeBenchJob(
         if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
         val kept = store.query("SELECT case_id, judge FROM bench_answer") { it.getString(1) to it.getString(2) }.toSet()
         val all = cases()
-        val due = JudgeBench.JUDGES.flatMap { judge -> all.filter { (it.id to judge.name) !in kept }.map { it to judge } }.take(perRun)
+        val due = judges.flatMap { judge -> all.filter { (it.id to judge.prompt.name) !in kept }.map { it to judge } }.take(perRun)
         if (due.isEmpty()) return JobResult(skipped = "Every case of the bench has been put to every judge.")
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
@@ -251,12 +274,12 @@ class JudgeBenchJob(
             val shown = buildJsonArray { items.forEach { add(buildJsonObject { put("n", it.n); put("field", it.field); put("text", it.text) }) } }.toString()
             fun keep(model: String?, answer: String, note: String?) = store.execute(
                 "INSERT INTO bench_answer (case_id, judge, at, model, items, pages, answer, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                case.id, judge.name, now, model, shown, pages, answer, note,
+                case.id, judge.prompt.name, now, model, shown, pages, answer, note,
             )
-            when (val a = client.ask(judge, SpeakerJudge.input(sources, items.map { it.text }, words)) { SpeakerJudge.read(it, items.size) }) {
+            when (val a = judge.ask(client, sources, items, words)) {
                 is Answer.Ok -> {
                     counts["answered"] = counts.getValue("answered") + 1
-                    keep(a.model, JudgeBench.answer(a.value, sources), null)
+                    keep(a.model, a.value, null)
                 }
                 is Answer.Failed -> {
                     if (StoryJob.waitsForTheNextRun(a)) {

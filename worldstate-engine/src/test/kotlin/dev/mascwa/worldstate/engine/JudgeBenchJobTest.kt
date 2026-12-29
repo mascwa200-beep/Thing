@@ -80,8 +80,9 @@ class JudgeBenchJobTest {
         models = if (ceiling == null) emptyMap() else mapOf("daily_request_ceiling" to JsonPrimitive(ceiling)),
     )
 
-    private fun run(store: Store, net: Transport, config: EffectiveConfig = on(), cases: List<JudgeBench.Case> = one, key: String? = this.key) =
-        JobRunner(store, config, clock, null).run(JudgeBenchJob.NAME, JudgeBenchJob.TIMEOUT, JudgeBenchJob(net, key, {}, { cases }) { Fetcher(net, "world-state-engine/1", 6000) })
+    private fun run(store: Store, net: Transport, config: EffectiveConfig = on(), cases: List<JudgeBench.Case> = one, key: String? = this.key,
+                    judges: List<JudgeBench.Judge> = listOf(JudgeBench.SPEAKER)) =
+        JobRunner(store, config, clock, null).run(JudgeBenchJob.NAME, JudgeBenchJob.TIMEOUT, JudgeBenchJob(net, key, {}, { cases }, judges) { Fetcher(net, "world-state-engine/1", 6000) })
 
     private fun Store.rows() = query("SELECT case_id, judge, model, items, pages, answer, note FROM bench_answer ORDER BY case_id") { r -> (1..7).map { r.getString(it) } }
     private fun FakeTransport.asked() = calls.filter { it.url == ModelClient.CHAT_URL }.map { String(it.body!!) }
@@ -165,8 +166,8 @@ class JudgeBenchJobTest {
         // Staging puts six cases a run to a judge. Production sets no number, and where none is set none is asked.
         assertEquals(listOf(6, 0), listOf("staging", "production").map { JudgeBench.perRun(ConfigLoader.load(it)) })
         assertThrows(ConfigError::class.java) { JudgeBench.perRun(on(perRun = 9)) }
-        // The base line is the judge of who said what as it stands.
-        assertEquals(listOf("prompt.speaker.v2"), JudgeBench.JUDGES.map { it.name })
+        // The base line is the judge of who said what as it stands; after it, the reader of every line.
+        assertEquals(listOf("prompt.speaker.v2", "prompt.lines.v1"), JudgeBench.JUDGES.map { it.prompt.name })
     }
 
     @Test
@@ -211,6 +212,60 @@ class JudgeBenchJobTest {
             assertEquals("${second.counts}", listOf(1L, 1L), listOf("due", "answered").map { second.counts[it] })
             assertEquals(3L, store.long("SELECT COUNT(*) FROM bench_answer"))
             assertEquals(JobStatus.SKIPPED, run(store, NoNetwork, on(perRun = 2), three).status)
+        }
+    }
+
+    /** The reader of every line's answer for the case's eight lines: the script's second sentence is a speaker's fault. */
+    private val read = buildJsonObject {
+        put("lines", buildJsonArray {
+            for (n in 1..8) add(buildJsonObject {
+                put("n", n)
+                when (n) {
+                    4 -> { put("verdict", "ok"); put("part", JsonNull); put("source", JsonNull); put("words", JsonNull); put("why", JsonNull) }
+                    6 -> {
+                        put("verdict", "speaker"); put("part", "The ministry said the grid is strained"); put("source", 1)
+                        put("words", "However, the grid is strained and wind farms are often switched off"); put("why", "The report says it in its own voice.")
+                    }
+                    else -> { put("verdict", "ok"); put("part", JsonNull); put("source", 1); put("words", "Capacity rose by a fifth, the ministry said"); put("why", JsonNull) }
+                }
+            })
+        })
+    }.toString()
+
+    // Each judge is asked in its own form and its answer kept in its own: every case to the first, then to the second.
+    @Test
+    fun aCaseIsPutToEveryJudgeInItsTurn() {
+        migratedStore().use { store ->
+            val net = net(judged, read)
+            val record = run(store, net, judges = JudgeBench.JUDGES)
+            assertEquals(JobStatus.OK, record.status)
+            assertEquals("${record.counts}", listOf(2L, 2L, 0L, 2L), listOf("due", "answered", "unusable", "requests").map { record.counts[it] })
+            val rows = store.query("SELECT judge, answer, note FROM bench_answer ORDER BY rowid") { r -> (1..3).map { r.getString(it) } }
+            assertEquals(listOf("prompt.speaker.v2", "prompt.lines.v1"), rows.map { it[0] })
+            assertEquals(listOf(null, null), rows.map { it[2] })
+            // The reader of every line was shown each line with the field it stands in, and the page.
+            val asked = net.asked()
+            assertTrue(asked[0], "SENTENCES" in asked[0] && "LINES" !in asked[0])
+            assertTrue(asked[1], listOf("LINES", "\\\"line\\\":\\\"headline\\\"", "\\\"line\\\":\\\"broadcast_script\\\"", "However, the grid is strained").all { it in asked[1] })
+            // Its answer is kept as it gave it, with whether the SOURCE's words it names stand in the page.
+            val kept = Json.parseToJsonElement(rows[1][1]!!).jsonArray
+            assertEquals(8, kept.size)
+            val sixth = kept[5].jsonObject
+            assertEquals(
+                listOf("6", "speaker", "The ministry said the grid is strained", "1"),
+                listOf("n", "verdict", "part", "source").map { sixth[it]!!.jsonPrimitive.content },
+            )
+            assertTrue("$sixth", sixth["stands"]!!.jsonPrimitive.boolean)
+            assertEquals(listOf("ok", "false"), listOf("verdict", "stands").map { kept[3].jsonObject[it]!!.jsonPrimitive.content })
+            assertEquals(JobStatus.SKIPPED, run(store, NoNetwork, judges = JudgeBench.JUDGES).status)
+        }
+        // An answer that names words which are not the line's is refused; after the client's one retry it is the judge's failure.
+        migratedStore().use { store ->
+            val wrong = read.replace("The ministry said the grid is strained", "The ministry said the grid has failed")
+            val record = run(store, net(wrong), judges = listOf(JudgeBench.LINES))
+            assertEquals("${record.counts}", listOf(1L, 0L, 1L), listOf("due", "answered", "unusable").map { record.counts[it] })
+            val note = store.string("SELECT note FROM bench_answer")
+            assertTrue(note, note!!.contains("words of line 6"))
         }
     }
 }
