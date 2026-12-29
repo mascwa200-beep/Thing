@@ -43,11 +43,17 @@ class RunTest {
     private var openrouter: Transport = NoNetwork
     /** The outlets' own pages for the run in hand; NoNetwork until a test says otherwise. Only the story job reads them. */
     private var pages: Transport = NoNetwork
+    /**
+     * Where the pages of the bench's cases are (DEV-57). A staging run with a key asks for six cases' pages; none of
+     * them answers here, so no case is put to a judge and no run's count of model requests is moved by the bench.
+     */
+    private val benchHosts = JudgeBench.bundled().flatMap { it.sources }.mapNotNull { runCatching { java.net.URI(it.url).host }.getOrNull() }.toSet()
     private val net = Transport { call ->
         when {
             call.url.startsWith(GdeltFeed.BASE) -> gdelt.send(call)
             call.url.startsWith("https://openrouter.ai/") -> openrouter.send(call)
             call.url.startsWith("https://www.reuters.com/") || call.url.startsWith("https://www.cnbc.com/") -> pages.send(call)
+            runCatching { java.net.URI(call.url).host }.getOrNull() in benchHosts -> HttpAnswer(404)
             else -> github.net.send(call)
         }
     }
@@ -155,7 +161,7 @@ class RunTest {
         assertEquals(github.asset(data, StateCarrier.STATE).bytes.size, state["saved_bytes"]!!.jsonPrimitive.int)
         val jobs = manifest["jobs"]!!.jsonArray.map { it.jsonObject }.associateBy { it["name"]!!.jsonPrimitive.content }
         assertEquals(
-            setOf("ingest_gdelt", "ingest_guardian", "ingest_gdelt_translated", "embed", "cluster", "merge", "gate", "story", "speaker_repair", "fold", "speaker_screen", "speaker_redraft", "golden_gate", "golden_merge", "golden_story", "retention_cleanup"),
+            setOf("ingest_gdelt", "ingest_guardian", "ingest_gdelt_translated", "embed", "cluster", "merge", "gate", "story", "speaker_repair", "fold", "speaker_screen", "speaker_redraft", "judge_bench", "golden_gate", "golden_merge", "golden_story", "retention_cleanup"),
             jobs.keys,
         )
         // No OPENROUTER_API_KEY here, so the gate says so and sends nothing (the fake network would fail it).

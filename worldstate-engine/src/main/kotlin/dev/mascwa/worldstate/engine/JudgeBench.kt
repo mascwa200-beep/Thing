@@ -6,6 +6,12 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.put
+import java.time.Duration
 import java.time.Instant
 
 /**
@@ -110,6 +116,59 @@ object JudgeBench {
         }
     }
 
+    const val KEY = "bench_cases_per_run"
+
+    /** How many cases a run may put to a judge. Each is one request, of a minute or three. */
+    val PER_RUN = 0..8
+
+    /** `pipeline.bench_cases_per_run`, read strictly. Where it is not set no case is put to any judge. */
+    fun perRun(config: EffectiveConfig): Int {
+        val e = config.at("pipeline", KEY) ?: return 0
+        val n = (e as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
+        if (n == null || n !in PER_RUN) throw ConfigError("pipeline.$KEY must be a whole number from ${PER_RUN.first} to ${PER_RUN.last}, not $e.")
+        return n
+    }
+
+    /**
+     * The judges the cases are put to, each in its turn: every case to the first before any to the second. Today it
+     * is the judge of who said what as it stands, for the base line. Its prompt was written for a deck and a
+     * summary; here it is shown every line.
+     */
+    val JUDGES: List<Prompt> = listOf(SpeakerJudge.PROMPT)
+
+    /** A line a judge is shown: line [n] of a case, which stands in [field]. */
+    data class Item(val n: Int, val field: String, val text: String)
+
+    private val OF_SENTENCES = setOf("deck", "broadcast_script", "summary")
+
+    /**
+     * Every line of [case] that a reader sees, in the order of [FIELDS]: a headline, a cover line, a crawl and a
+     * world line whole, and a deck, a script and a summary sentence by sentence.
+     */
+    fun items(case: Case): List<Item> {
+        val out = ArrayList<Item>()
+        for (f in FIELDS) {
+            val text = case.lines[f] ?: continue
+            val parts = if (f in OF_SENTENCES) SpeakerJudge.sentences(text, "") else listOf(text.trim())
+            parts.forEach { out += Item(out.size + 1, f, it) }
+        }
+        return out
+    }
+
+    /** What a judge said, as it said it, and whether the words it gives stand in the page it names. */
+    fun answer(findings: List<SpeakerJudge.Finding>, sources: List<StorySource>): String = buildJsonArray {
+        findings.forEach { f ->
+            add(buildJsonObject {
+                put("n", f.n)
+                put("speaker", f.speaker)
+                put("whose", f.whose)
+                put("source", f.source)
+                put("words", f.words)
+                put("stands", SpeakerJudge.stands(sources.firstOrNull { it.index == f.source }, f.words))
+            })
+        }
+    }.toString()
+
     /** The bench bundled with the engine. */
     fun bundled(): List<Case> =
         JudgeBench::class.java.getResourceAsStream("/worldstate/bench/$NAME.json")!!.use { parse(it.readBytes().toString(Charsets.UTF_8)) }
@@ -138,4 +197,83 @@ object JudgeBench {
 
     private fun JsonObject.string(key: String): String? =
         (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+}
+
+/**
+ * Puts the bench's cases to the judges of a story's lines and keeps what each says (U-49, DEV-57).
+ *
+ * A case is a story of production's with links to the pages it was written from. The pages are read again here, with
+ * the engine's own reader, and the judge is shown every line of the story beside them. What it answers is kept as it
+ * gave it, one row for a case and a judge, with the lines it was shown and what each page gave: an outlet, an outcome
+ * and a count of words, and no text. No story of this profile is read or changed, and nothing is refused.
+ *
+ * A case none of whose pages can be read is put to no judge and keeps no row: it waits for a run that can read them.
+ * Where no model answers, or the day's ceiling stops the request, there is no answer to keep either, and the run
+ * asks no more ([StoryJob.waitsForTheNextRun]). An answer that could not be read after the client's retry is the
+ * judge's own failure with that case; it is kept as such, so that the case is not asked about at every run.
+ */
+class JudgeBenchJob(
+    private val http: Transport,
+    private val key: String?,
+    private val sleep: (Long) -> Unit,
+    private val cases: () -> List<JudgeBench.Case> = JudgeBench::bundled,
+    private val fetcher: (EffectiveConfig) -> Fetcher,
+) : Job {
+
+    override fun run(context: JobContext): JobResult {
+        val store = context.store
+        val config = context.config
+        val perRun = JudgeBench.perRun(config)
+        if (perRun == 0) return JobResult(skipped = "The bench's cases are put to no judge here (pipeline.${JudgeBench.KEY}).")
+        if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
+        val kept = store.query("SELECT case_id, judge FROM bench_answer") { it.getString(1) to it.getString(2) }.toSet()
+        val all = cases()
+        val due = JudgeBench.JUDGES.flatMap { judge -> all.filter { (it.id to judge.name) !in kept }.map { it to judge } }.take(perRun)
+        if (due.isEmpty()) return JobResult(skipped = "Every case of the bench has been put to every judge.")
+        val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
+        val fetch = fetcher(config)
+        val words = SpeakerScreenJob.wordsPerArticle(config)
+        val now = context.now()
+        val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "unread" to 0L, "unusable" to 0L)
+        for ((case, judge) in due) {
+            if (context.expired()) break
+            val items = JudgeBench.items(case)
+            val read = case.sources.mapIndexed { i, s -> fetch.fetch("bench-${i + 1}", s.url, s.outlet, s.tier, null, "") }
+            val sources = read.mapIndexed { i, r -> StorySource(i + 1, r.articleId, r.outlet, r.tier, null, "", r.text) }
+            if (sources.none { it.text != null }) {
+                counts["unread"] = counts.getValue("unread") + 1
+                context.log("$NAME: none of ${case.id}'s pages could be read (${read.joinToString(", ") { "${it.outlet} ${it.outcome}" }}); it waits.")
+                continue
+            }
+            val pages = buildJsonArray {
+                read.forEach { r -> add(buildJsonObject { put("outlet", r.outlet); put("outcome", r.outcome.name); put("words", r.text?.let(::wordCount) ?: 0) }) }
+            }.toString()
+            val shown = buildJsonArray { items.forEach { add(buildJsonObject { put("n", it.n); put("field", it.field); put("text", it.text) }) } }.toString()
+            fun keep(model: String?, answer: String, note: String?) = store.execute(
+                "INSERT INTO bench_answer (case_id, judge, at, model, items, pages, answer, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                case.id, judge.name, now, model, shown, pages, answer, note,
+            )
+            when (val a = client.ask(judge, SpeakerJudge.input(sources, items.map { it.text }, words)) { SpeakerJudge.read(it, items.size) }) {
+                is Answer.Ok -> {
+                    counts["answered"] = counts.getValue("answered") + 1
+                    keep(a.model, JudgeBench.answer(a.value, sources), null)
+                }
+                is Answer.Failed -> {
+                    if (StoryJob.waitsForTheNextRun(a)) {
+                        counts["unanswered"] = 1
+                        break
+                    }
+                    counts["unusable"] = counts.getValue("unusable") + 1
+                    keep(null, "[]", "${SpeakerScreenJob.UNUSABLE}${a.reason}".take(300))
+                }
+            }
+        }
+        counts["requests"] = client.requests
+        return JobResult(counts)
+    }
+
+    companion object {
+        const val NAME = "judge_bench"
+        val TIMEOUT: Duration = Duration.ofMinutes(20)
+    }
 }

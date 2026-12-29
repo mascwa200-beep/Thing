@@ -865,7 +865,34 @@ object Migrations {
         ),
         down = listOf("DROP TABLE story_repair_trial"),
     )
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21)
+    /**
+     * V22 (U-49, DEV-57): what a judge of a story's lines said of a case of the bench of known faults. One row for
+     * a case and a judge: the lines it was shown (`items`), what each page gave beside them (`pages`: an outlet, an
+     * outcome and a count of words, and no text), and its `answer` as it gave it. A row with a note and no model is
+     * an answer that could not be used. It names no story: a case is a story of production's, and only a profile
+     * that sets `pipeline.bench_cases_per_run` fills this table.
+     */
+    private val V22 = Migration(
+        version = 22,
+        name = "bench_answer",
+        up = listOf(
+            """
+            CREATE TABLE bench_answer (
+              case_id TEXT NOT NULL,
+              judge   TEXT NOT NULL,
+              at      TEXT NOT NULL,
+              model   TEXT,
+              items   TEXT NOT NULL,
+              pages   TEXT NOT NULL,
+              answer  TEXT NOT NULL DEFAULT '[]',
+              note    TEXT,
+              PRIMARY KEY (case_id, judge)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE bench_answer"),
+    )
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22)
 
     val LATEST: Int get() = ALL.last().version
 
