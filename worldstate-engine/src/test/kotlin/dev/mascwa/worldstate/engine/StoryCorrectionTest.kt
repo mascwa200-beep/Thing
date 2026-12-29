@@ -7,6 +7,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -242,7 +243,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names thirty-six, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names thirty-seven, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -275,7 +276,8 @@ class StoryCorrectionTest {
                 listOf("broadcast_script", "summary").map { "st-cfdfd46bfd45aa30" to it } +
                 listOf("summary", "summary", "broadcast_script", "world_line").map { "st-30f9b06e35c7d31c" to it } +
                 listOf("world_line", "broadcast_script").map { "st-70bd6aa7dfa26e93" to it } +
-                listOf("broadcast_script", "broadcast_script").map { "st-284ad6e112b10627" to it },
+                listOf("broadcast_script", "broadcast_script").map { "st-284ad6e112b10627" to it } +
+                listOf("st-0750d1b7318de695" to "broadcast_script"),
             named.map { it.story to it.field },
         )
         // Found on 2026-12-29 by the judge of who said what, in a script no reading by hand had covered: Ukrainian
@@ -297,6 +299,16 @@ class StoryCorrectionTest {
             listOf(named[35].from, named[35].to),
         )
         assertTrue(named[34].to, "reports on social media said" in named[34].to && "according to Davyd Arakhamia" in named[35].to)
+        // U-52, found on 2026-12-29 in the story of Dubai's energy storage. Its script put the pumped-storage plant at
+        // the solar park; both reports, which are one text, place it in Hatta. The new sentence is the summary's own.
+        assertEquals(
+            listOf(
+                "Dubai Electricity and Water Authority is adding battery, molten salt and pumped storage to its solar park.",
+                "Dubai Electricity and Water Authority is expanding clean energy storage with batteries, molten salt and pumped-storage hydropower.",
+            ),
+            listOf(named[36].from, named[36].to),
+        )
+        assertFalse(named[36].to, "solar park" in named[36].to)
         // U-52, found on 2026-12-29 in the story of the Iranian tankers under the blockade. Neither of its reports speaks
         // of the world's oil supply, and both call the body that made the count an advocacy group.
         assertEquals(

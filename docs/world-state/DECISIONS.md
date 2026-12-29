@@ -2794,6 +2794,16 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   which both of those reports give to Davyd Arakhamia, "who heads the parliamentary faction of Ukraine's ruling
   party", and the summary gives to him too; the third report does not speak of it. Corrected under U-51 with
   those words.
+- **Found under U-52 on 29 Dec: the script of "Dewa expands Dubai clean energy storage with solar and battery
+  projects"** (production, 10:48 UTC; in the reader's list). The script's first sentence said the authority "is
+  adding battery, molten salt and pumped storage to its solar park". The story has two reports, which are one
+  text carried by two outlets; both were read. They place the pumped-storage plant in Hatta, and put at the solar
+  park the battery of its seventh phase and the molten salt of its fourth. Corrected to "Dubai Electricity and
+  Water Authority is expanding clean energy storage with batteries, molten salt and pumped-storage hydropower.",
+  which is what the story's own summary says. Seen and left in the same story: the script gives a figure of the
+  International Energy Agency without naming it, as the summary does name it; the world line sets the authority's
+  projects beside that figure; the story is a company's own account of its projects, carried by a state news
+  agency, with one new act in it (a preferred bidder chosen).
 - **Held by** `StoryCorrectionTest` (seven tests) and `StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups`.
   Thirty rule breaks were seen to fail.
 
@@ -3061,6 +3071,14 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   does not set the switch; this is the pace to put to the owner if it ever should. Held by three more tests in
   `ReportsAloneTest` (eight in all); five rule breaks seen to fail.
 
+- **Seen on staging (run of 11:38 to 13:13 UTC on 29 Dec, 6100d70).** The gate read thirty reports by themselves
+  before anything else and then fifty of 339 clusters due in the rest of its fifteen minutes. The story job then
+  wrote four stories, staging's first since 28 Dec; one cluster still waited for its readings. Of the thirty
+  readings one said "not yet": "U.S. and China will extend trade truce for six months". Its page refuses a
+  request from here and is unread; the headline is in the future tense, and five other reports of the cluster
+  passed by themselves. Six reports of one storm were each turned down alone, and the cluster they had passed in
+  together still became a story: a plain "no" alone holds nothing, as said above.
+
 ### DEV-56 · 2026-12-28 · §9.8, U-49 (a new story's sentences given to the wrong speaker are written again before it is published; staging)
 - **Changed.** A new job, `speaker_repair`, after the story job and before the fold. Where
   `pipeline.speaker_repair` is on (staging; production does not set it), each story written or re-written in the
@@ -3277,6 +3295,27 @@ of who said what at all (DEV-52), and so no set for one.
   account given to a body; of the eighteen of the other kinds, none; and of sixteen lines put up besides, one
   was a real fault, one is close, eight give an outlet or a wire its own words, and six are false alarms. One
   reader's readings throughout.
+- **The third and fourth sixes (staging, 11:23 to 11:38 and 12:57 to 13:12 UTC on 29 Dec), each read by hand.**
+  Twelve requests. The twelve stories hold six faults on record. Of two where a speaker is given what the
+  reports do not have them say, the judge put up one (Minnesota's "The lawmakers said Congress must demand
+  answers ...") and passed one ("Democratic lawmakers criticized ...", a group wrongly named). Of the four of the
+  kinds it cannot read, none. **It put up ten lines besides, and none is a fault to correct.** Three stand in a
+  page the run could not read (one of the stocks story's two pages answered that run with an error): they are
+  set aside, and a count leaves out what a judge calls "in no source" where a page was not read. One is the
+  stocks story's "Financial experts said ...", seen and left before. One gives a wire service its own words (a
+  dateline carried into a summary). Five are false alarms: a government named for its president (Peru), a
+  country for its foreign minister (Cuba), and three lines of one story that its reports bear out (Ukraine's
+  strike with its own missiles).
+- **After twenty-four of the twenty-five cases, which hold all thirty-two faults.** Of the ten faults of its own
+  kind the judge put up six; of the four it passed, two are a sentence of two parts read as one, one is a body
+  given the report's own account, and one a group wrongly named. Of the twenty-two of the other kinds, none. Of
+  twenty-six lines put up besides: one real fault (corrected), one close, one seen and left before, nine an
+  outlet or a wire given its own words, three set aside for a page unread, and eleven false alarms. **So the
+  judge of who said what, shown every line, finds six of thirty-two known faults and one more, and raises a
+  false alarm in about one story of two. It cannot be the check by itself.** What a prompt over all lines has
+  to do that this one does not: read a line that names no speaker; read each part of a sentence by itself; take
+  a body for its official and an official for the body; and keep a report's own attribution. One reader's
+  readings throughout.
 - **Not yet built:** prompts that read all of a story's lines for all three kinds, and the count. Staging only;
   production's profile sets nothing.
 
@@ -3547,3 +3586,4 @@ of who said what at all (DEV-52), and so no set for one.
 | 2026-12-29 | **The bench's first answers, and a fault they found (staging, 06:49 to 07:52 UTC on f2c6812).** `judge_bench` put six cases to the judge of who said what: six answers, six requests, eleven minutes. Read by hand, case by case, in DEV-57's bullet of this date: three of five faults of its kind put up, none of six of the kind it cannot read, five outlets given their own words, and one sentence that was a real fault on no record, now corrected with the sentence after it (DEV-51's bullet; `production.json` names thirty-six entries; rehearsed on a copy of production's state of 04:58 UTC with the real pages, from a file and with the profile as committed: both parts made, the script 59 words, the other stories untouched). **Staging itself** wrote no story again: the gate had 364 clusters due, read 90 and none alone. The next run was asked for at 07:53 UTC. |
 | 2026-12-29 | **The tankers story's two corrections are live, and production's two stories of 06:18 UTC are read.** Production's run of 07:28 to 07:59 UTC built and tested on f2c6812, took its state to schema 22 (`bench_answer` empty there, `judge_bench` skipped: "put to no judge here") and made both parts (`corrected=2`); the story is CORRECTED, and the list generated at 07:58:26 UTC carries "... under the US naval blockade." and "An advocacy group says no crude tanker ...", with none of "tightening global oil supply" or "The shipping group says". **Read for all three kinds, nothing to correct:** "Tamil Nadu declares all 38 districts drought-hit, allocates Rs 6,000 crore" (three reports; The Hindu's and BusinessLine's read, and every line they can bear out stands; the reservoir figures, "officials said drinking water can be supplied ... only till April" and the minister's remark stood in the third report when the story was written, since the draft's check of numbers and names passed, and that page (bignewsnetwork.com, 440 words to the run) answers a request from here with a 403, so it is left alone and those two sentences are unread) and "Turkey's first nuclear reactor enters startup phase" (both reports read). **Seen and left for the owner:** the Turkish story's world line says "Turkey begins operating its first nuclear power plant, adding Russian-designed reactor capacity to the global electricity supply", where the reports have the first reactor's start-up begun and first power hoped for from the end of March; and its summary says plainly that Rosatom is discussing a stake with a Turkish company, which the report gives to Rosatom's chief, speaking of his own firm. The power-plants story's two parts (c1c2b8f, 08:01 UTC) are for production's next run, about 09:00 UTC. |
 | 2026-12-29 | **The power-plants story's two corrections are made; the bench's second six; the readings alone come first on staging.** Production's run of 08:54 to 09:23 UTC made both parts of the script (`corrected=2`; the story is CORRECTED, version 5, and stands outside the reader's list by its first report). Production wrote no story between 06:19 and 09:23 UTC. **The bench** (staging's run of 07:53 to 09:09 UTC): six more cases, read by hand in DEV-57's two bullets of this date; no fault to correct among the eight lines put up besides, one left as wording. **Staging wrote no story again** (gate: 362 due, 100 read, none alone; seven clusters waiting for their readings), and the cause is found and fixed in DEV-55's bullet of this date: the clusters due used the gate's whole fifteen minutes, so the readings alone, made last, were never made. They are now made first for the stories that were waiting. 630 tests; five rule breaks seen to fail; the gate's turn run both ways on a copy of staging's state with a stand-in model that takes the time a request takes. The push starts a staging run, the first to read reports alone since 14:43 UTC on 28 Dec. |
+| 2026-12-29 | **Staging writes again; the bench is read to twenty-four; one more correction.** Staging's run on 6100d70 (11:38 to 13:13 UTC): the gate's line shows `alone_first` 30 and `read_alone` 30, and the story job wrote four stories (DEV-55's bullet of this date). Production's runs since 11:53 UTC build and test on 6100d70, and its gate line is as before. **The bench:** twelve more cases read by hand (DEV-57's two bullets of this date): the base line finds six of the thirty-two known faults and one more, and cannot be the check by itself. **Production's two stories of 10:48 UTC, read for all three kinds.** "Gaza war death toll reached 75,000 despite ceasefire": both reports read (one with the engine's reader); nothing to correct; seen and left, the headline gives the health ministry's toll as plain fact, which the deck gives to the ministry. "Dewa expands Dubai clean energy storage with solar and battery projects": one sentence of the script corrected under U-52 (DEV-51's bullet of this date; `production.json` names thirty-seven entries; rehearsed on a copy of production's state of 12:27 UTC with the real pages, from a file and as committed: made, the script 43 words, the other 220 stories untouched; 630 tests; the new pin broken once and seen to fail). The next staging run was asked for at 13:14 UTC, for the bench's last case. |
