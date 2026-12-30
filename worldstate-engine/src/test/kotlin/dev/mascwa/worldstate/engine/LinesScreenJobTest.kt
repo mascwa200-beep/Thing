@@ -109,7 +109,7 @@ class LinesScreenJobTest {
             assertEquals(JobStatus.OK, record.status)
             assertEquals(
                 "${record.counts}", listOf(1L, 1L, 0L, 0L, 1L, 0L, 1L),
-                listOf("due", "answered", "unread", "apart", "put_up", "unusable", "requests").map { record.counts[it] },
+                listOf("due", "answered", "waiting", "apart", "put_up", "unusable", "requests").map { record.counts[it] },
             )
             val row = store.rows().single()
             assertEquals(listOf("st-1", LinesJudge.PROMPT.name, "1", "test/fast-model:free", "1", null), listOf(row[0], row[1], row[2], row[3], row[6], row[8]))
@@ -197,24 +197,42 @@ class LinesScreenJobTest {
             store.published("st-3", written = at(-6))
             // One a run. The newest cannot be read: it keeps no row and waits, and the next is asked about.
             val first = run(store, net(read, down = "down.example"), on(JsonPrimitive(1)))
-            assertEquals("${first.counts}", listOf(3L, 1L, 1L, 1L), listOf("due", "answered", "unread", "requests").map { first.counts[it] })
+            assertEquals("${first.counts}", listOf(3L, 1L, 1L, 1L), listOf("due", "answered", "waiting", "requests").map { first.counts[it] })
             assertEquals(listOf("st-2"), store.rows().map { it[0] })
             // When its page answers again it is the first to be asked about.
             val second = run(store, net(read), on(JsonPrimitive(1)))
-            assertEquals("${second.counts}", listOf(2L, 1L, 0L), listOf("due", "answered", "unread").map { second.counts[it] })
+            assertEquals("${second.counts}", listOf(2L, 1L, 0L), listOf("due", "answered", "waiting").map { second.counts[it] })
             assertEquals(setOf("st-1", "st-2"), store.rows().map { it[0] }.toSet())
         }
-        // A page that reads much shorter now than it read to the writer: the story is set apart with a note, and the reader is not asked.
+        // A page that reads much shorter now than it read to the writer. While the story's text is young it waits, with no row: an
+        // outlet that does not answer now often answers an hour later. Past six hours it is set apart with a note. The reader is not asked.
         migratedStore().use { store ->
             store.published()
             store.execute("UPDATE source_fetch SET words = ?", wordCount(page) * 3)
             val net = net(read)
+            val waits = run(store, net)
+            assertEquals("${waits.counts}", listOf(1L, 0L, 1L, 0L, 0L), listOf("due", "answered", "waiting", "apart", "requests").map { waits.counts[it] })
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM lines_screen"))
+            clock.instant = now.plus(Duration.ofHours(2))
             val record = run(store, net)
-            assertEquals("${record.counts}", listOf(1L, 0L, 1L, 0L), listOf("due", "answered", "apart", "requests").map { record.counts[it] })
+            assertEquals("${record.counts}", listOf(1L, 0L, 0L, 1L, 0L), listOf("due", "answered", "waiting", "apart", "requests").map { record.counts[it] })
             assertEquals(emptyList<String>(), net.asked())
             val row = store.rows().single()
             assertEquals(listOf(null, null, "[]"), listOf(row[3], row[6], row[7]))
             assertTrue(row[8], row[8]!!.startsWith("A source reads shorter now"))
+            assertEquals(JobStatus.SKIPPED, run(store, NoNetwork).status)
+        }
+        // And a story none of whose pages can be read: it waits while its text is young, and is then set apart as unread.
+        migratedStore().use { store ->
+            clock.instant = now
+            store.published(outlet = "down.example")
+            val net = net(read, down = "down.example")
+            assertEquals(1L, run(store, net).counts["waiting"])
+            assertEquals(0L, store.long("SELECT COUNT(*) FROM lines_screen"))
+            clock.instant = now.plus(Duration.ofHours(2))
+            assertEquals(1L, run(store, net).counts["apart"])
+            assertEquals(SpeakerScreenJob.UNREAD, store.rows().single()[8])
+            assertEquals(emptyList<String>(), net.asked())
             assertEquals(JobStatus.SKIPPED, run(store, NoNetwork).status)
         }
     }

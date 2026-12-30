@@ -506,8 +506,8 @@ class SpeakerScreenJob(
     internal sealed interface Read {
         class Sources(val list: List<StorySource>) : Read
 
-        /** Why what the judge would say of it says nothing of the writer. */
-        class Apart(val note: String) : Read
+        /** Why what the judge would say of it says nothing of the writer. [mayPass]: its pages may read as they did again at a later fetch. */
+        class Apart(val note: String, val mayPass: Boolean = false) : Read
         data object Unread : Read
     }
 
@@ -592,7 +592,7 @@ class SpeakerScreenJob(
                 val words = s.text?.let(::wordCount) ?: 0
                 if (words * SHORTER.second < before * SHORTER.first) "${s.outlet} gave $words words, $before then" else null
             }
-            if (shorter.isNotEmpty()) return Read.Apart("A source reads shorter now than when the story was written: ${shorter.joinToString("; ")}.".take(300))
+            if (shorter.isNotEmpty()) return Read.Apart("A source reads shorter now than when the story was written: ${shorter.joinToString("; ")}.".take(300), mayPass = true)
             return Read.Sources(sources)
         }
 

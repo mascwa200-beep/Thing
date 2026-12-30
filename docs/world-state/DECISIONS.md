@@ -3611,8 +3611,40 @@ of who said what at all (DEV-52), and so no set for one.
     other cases: 18 answered of 27 (0 unusable), 294 lines | faults put up 10 of 34 (claim 2 of 8, speaker 6 of 11, unsupported 3 of 17) | of many lines 0 (0 of 0 lines put up) | it led to 2 more, no hits | besides: false alarm 4, left 1, strict 2 | pages: differs 6, same 11, same count 22
   ```
   The reader's fair tests are still few. Its other cases are ones its writer had read.
-- **Still to do:** the reader on the two cases of 08:06 UTC and on its old cases 19 to 25 and the two corrected
-  stories; the base line on the two cases of 08:06 UTC. Staging only; production's profile sets nothing.
+- **The reader of every line on the two cases of 08:06 UTC, both fair tests (staging, 10:36 UTC on 30 Dec), read by
+  hand beside the stories' reports.** 37 lines. Of the Singapore story's 2 faults it put up the alert's date and
+  passed "Most recently". **Its first false alarms on fair tests, four lines in the two stories:**
+  - the Singapore headline and crawl, for "AI-enabled attacks": the page shown has "criminals using AI tools" and
+    "the same AI-enabled capabilities" of the recent breaches, and other reports of the story have the police and
+    the agency say the breaches involved the use of AI tools;
+  - the Singapore summary's "Officials and experts said AI tools are helping attackers move faster": the page shown
+    has an expert say so, and another report has the central bank say so;
+  - the Oman script's expected output, put up as a director's claim: one page shown states it in its own voice as
+    well as in his quotation.
+  One line is strict: "a series of breaches hit critical infrastructure", where the page has those words only of
+  an incident a year earlier. Two lines are passages left.
+- **The base line on the same two cases, read by hand.** 37 lines. It put up the sentence with the alert's date, as
+  words given to another speaker, and passed "Most recently". Two false alarms: the same "Officials and experts
+  said", and "Woolworths Group reporting a breach", where "reporting" was read as speech. Two passages left.
+- **The reader on old cases 19 and 20** (its writer had read them): neither has a fault on record and it put up
+  none; one line on a passage left. A page of each reads otherwise now than at writing.
+- **What this reading showed of an earlier one.** The Singapore script's "Officials say AI tools are helping hackers
+  attack faster" was left on 30 Dec with the note that the speed is an expert's and the report's own. Another of
+  the story's reports has the central bank say that criminals use such tools "to launch attacks more rapidly".
+  The line is borne out more fully than the note says. The case is kept as it stands and the story does not change.
+- **The count on staging's state of 10:56 UTC on 30 Dec**, the bench holding 43 cases and 52 faults:
+  ```
+  == prompt.speaker.v2 (its prompt was fixed 2026-12-27T16:46:17Z)
+    fair tests : 38 answered of 38 (0 unusable), 630 lines | faults put up 7 of 41 (claim 0 of 8, speaker 5 of 9, unsupported 2 of 27) | of many lines 1 (0 of 7 lines put up) | it led to 0 more, no hits | besides: false alarm 10, left 4, not a fault 5, set aside 9, strict 2 | pages: differs 12, same 31, same count 34, unread 1
+    other cases: 5 answered of 5 (0 unusable), 82 lines | faults put up 3 of 9 (claim 0 of 1, speaker 3 of 5, unsupported 0 of 3) | of many lines 0 (0 of 0 lines put up) | it led to 1 more, no hits | besides: set aside 3 | pages: differs 2, same count 10
+  == prompt.lines.v1 (its prompt was fixed 2026-12-29T16:40:00Z)
+    fair tests : 16 answered of 16 (0 unusable), 271 lines | faults put up 7 of 10 (claim 1 of 1, speaker 3 of 3, unsupported 3 of 6) | of many lines 1 (1 of 7 lines put up) | it led to 2 more, no hits | besides: false alarm 4, left 9, set aside 1, strict 3 | pages: differs 3, same 30
+    other cases: 20 answered of 27 (0 unusable), 326 lines | faults put up 10 of 34 (claim 2 of 8, speaker 6 of 11, unsupported 3 of 17) | of many lines 0 (0 of 0 lines put up) | it led to 2 more, no hits | besides: false alarm 4, left 2, strict 2 | pages: differs 8, same 14, same count 22
+  ```
+  The reader has now answered every fair test there is, sixteen stories. Its other cases are ones its writer had
+  read.
+- **Still to do:** the reader on its old cases 21 to 25 and the two corrected stories. Staging only; production's
+  profile sets nothing.
 
 ### DEV-58 · 2026-12-29 · §3.4, TCK-09, U-53 (a story stays in the reader's list for the ticker's window from when it was written; both profiles)
 
@@ -3682,6 +3714,24 @@ nothing reads the table but the person who reads its rows.
   prompt for a reading, not a finding. It reads the story as it stands when it is asked, so a story corrected
   before it is asked is read as corrected. Its known weak points are a scheduled event told as done, a figure
   given for the wrong place, and a claim whose words stand in the report in the speaker's mouth.
+
+- **Its first run (staging, 10:30 UTC on 30 Dec), read by hand beside the stories' reports.** Eight stories were
+  due; it asked about two and set one apart. 31 lines, 2 put up, no false alarm. No line that was passed kept a
+  word of a page.
+  - South Korea's impeachment trial: the summary has the court's window run "to June 8, three days before Jo's
+    mandatory retirement". The report has the window run to June 8 and "Jo is due to reach mandatory retirement
+    three days earlier". **A real fault, of the kind U-52 corrects.** It is staging's story, which no reader
+    sees, so it is counted and not corrected. Production has no story of this event.
+  - France's bird flu status: the script has "France has lost its bird flu-free status". The report's body has
+    "will lose" and its headline "loses". Strict.
+- **A story's pages are waited for (30 Dec, after that run).** The story set apart was staging's own of that run.
+  One of its pages had given the writer 648 words at 10:24 UTC; at 10:29 and 10:30 the outlet's robots.txt did not
+  answer, which the fetcher reads as a refusal (RFC 9309). Measured on staging since 27 Dec: of 207 pages read
+  again after giving a writer text, 3 gave none (1 of the 32 read again within fifteen minutes) and none read
+  shorter. **So a story whose pages do not read as they read to the writer, or cannot be read at all, keeps no row
+  while its text is under six hours old, and is then set apart with a note.** A story one of whose articles is in
+  another language is set apart at once, as before. The judge of who said what is unchanged, and the row of that
+  run stays as it was kept.
 
 ## Log (append-only, newest last)
 
@@ -3962,3 +4012,4 @@ nothing reads the table but the person who reads its rows.
 | 2026-12-30 | **Five corrections live; the count; two more corrections.** Production's run of 03:59 UTC made the five corrections of fc2ea2f at 04:16 UTC (`corrected=5`; the four stories CORRECTED; the list and the ticker of 05:33:58 UTC carry the new words and none of the old). Staging put twelve more pairs to the judges (04:13, 05:05 UTC), each answer read by hand (DEV-57). **The count is built** (`tools/worldstate/score_judge_bench.py`, with one reader's readings on file): on its fair tests the reader of every line has put up 5 of 6 faults, and one line of the seven of a summary told as done; the base line 6 of 35, nearly all a speaker's. **Two corrections** in production's story of 04:16 UTC on the missiles on Kyiv (DEV-51): the president given the city authorities' advice (U-47), and four explosions that "hit" where one strike did (U-52). `production.json` names fifty entries; the bench holds 41 cases and 50 faults; rehearsed on a copy of production's state of 05:33 UTC with the real pages, from a file and as committed: both made, the other 236 stories untouched; a first wording was refused for the summary's length and shortened; 637 tests; two new pins broken once and seen to fail. |
 | 2026-12-30 | **The Kyiv corrections live; twelve more answers read; two corrections.** Production's run of 07:46 UTC made both corrections of a0429fe at 08:06 UTC (`corrected=2`; the story CORRECTED, version 3; the list of 08:08:28 UTC carries both new sentences and neither old). Staging put twelve more pairs to the judges (07:10, 08:11 UTC), each answer read by hand (DEV-57): the reader put up the speaker's fault of its fourteenth fair test and passed that story's other fault; the base line put up none of four on five new cases; on six cases its writer had read, the reader put up one of six faults. **Two corrections** in production's story of 08:06 UTC on Singapore's cyber alert (DEV-51), found by hand beside twenty of its twenty-three reports: the alert dated by the day of a letter, and a breach called the most recent that was not. `production.json` names fifty-two entries; the bench holds 43 cases and 52 faults; rehearsed on a copy of production's state of 08:08 UTC with the real pages, from a file and as committed: both made, the other 238 stories untouched; two longer wordings were refused for the summary's length; 637 tests; two new pins broken once and seen to fail. The owner was asked at 06:45 UTC whether production should screen its new stories with the reader, changing and refusing nothing; no answer yet. |
 | 2026-12-30 | **The reader of every line screens staging's new stories (DEV-59).** A job, `lines_screen`, and a table of its own (V23): each newly written story is put to the reader beside the pages it was written from, two a run on staging, and what it says is kept for a reading by hand. It changes, holds and refuses no story. A line that was passed keeps none of a page's words, because the state file is public. Production's profile does not set the key: that is the owner's word, asked at 06:45 UTC and not yet answered. 642 tests; eleven rules broken once and seen to fail; V23 applied to copies of both profiles' real states. |
+| 2026-12-30 | **The Singapore corrections live; the new table in production; the screen's first rows.** Production's run of 10:25 UTC made both corrections of the Singapore story (corrected=2, CORRECTED v3; the list of 10:48:52 UTC carries "raised the alert on December 21" and neither the old sentence nor "Most recently"), applied V23 (its state whole, no row in the new table) and skipped the screen by name. It has written no story since 08:06 UTC. Staging's first run of the screen read two stories and put up two lines, one a real fault and one strict (DEV-59). The bench's two newest cases brought the reader's first false alarms on fair tests, four lines in two stories (DEV-57). A story's pages are now waited for up to six hours before it is set apart. 642 tests; five rules broken once and seen to fail. |

@@ -114,5 +114,40 @@
   "line": "QINGDAO, China",
   "verdict": "false alarm",
   "why": "put up for the year, which is the year of the report itself"
+ },
+ "st-c79a306bdc6867a1|prompt.lines.v1|1": {
+  "line": "Singapore raises cyber threat alert after AI",
+  "verdict": "false alarm",
+  "why": "the page shown has 'criminals using AI tools' and 'the same AI-enabled capabilities' of the recent breaches, and other reports of the story have the police and the agency say the breaches involved the use of AI tools; read on 30 Dec beside the story's reports"
+ },
+ "st-c79a306bdc6867a1|prompt.lines.v1|4": {
+  "line": "ESCALATION: Singapore raises cyber alert aft",
+  "verdict": "false alarm",
+  "why": "the page shown has 'criminals using AI tools' and 'the same AI-enabled capabilities' of the recent breaches, and other reports of the story have the police and the agency say the breaches involved the use of AI tools; read on 30 Dec beside the story's reports"
+ },
+ "st-c79a306bdc6867a1|prompt.lines.v1|9": {
+  "line": "Singapore has raised its national cyber thre",
+  "verdict": "strict",
+  "why": "the page has 'critical infrastructure' only of an incident a year earlier; the recent breaches are of an airport, hospitals, a lottery and financial firms, which the line sums up so; left; read on 30 Dec"
+ },
+ "st-c79a306bdc6867a1|prompt.lines.v1|19": {
+  "line": "Officials and experts said AI tools are help",
+  "verdict": "false alarm",
+  "why": "the page shown has an expert say 'AI has sped up the attackers' and authorities warn of state-sponsored groups; another report of the story has the central bank say criminals use AI tools to attack more rapidly; read on 30 Dec"
+ },
+ "st-c79a306bdc6867a1|prompt.speaker.v2|19": {
+  "line": "Officials and experts said AI tools are help",
+  "verdict": "false alarm",
+  "why": "the page shown has an expert say 'AI has sped up the attackers' and authorities warn of state-sponsored groups; another report of the story has the central bank say criminals use AI tools to attack more rapidly; read on 30 Dec"
+ },
+ "st-c79a306bdc6867a1|prompt.speaker.v2|20": {
+  "line": "Australia and Japan have also seen a surge i",
+  "verdict": "false alarm",
+  "why": "'reporting' read as speech; the page has hackers gain access to 14 million customer records at Woolworths and has insurers and others 'also' report breaches; read on 30 Dec"
+ },
+ "st-acf95552b3b8cb75|prompt.lines.v1|8": {
+  "line": "They are expected to generate 1,372 gigawatt",
+  "verdict": "false alarm",
+  "why": "put up as a director's claim; one page shown states the expectation in its own voice as well as in his quotation, and it is the developers' own estimate of their own projects, given as expected; read on 30 Dec"
  }
 }

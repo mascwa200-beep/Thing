@@ -14,6 +14,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.time.Duration
+import java.time.Instant
 import java.util.Locale
 
 /**
@@ -41,6 +42,13 @@ object LinesJudge {
 
     /** How long after its text was written a story may still be put to it. */
     val SCREEN_WINDOW: Duration = Duration.ofDays(3)
+
+    /**
+     * How long after its text was written a story still waits for pages that do not read as they read to the writer.
+     * On staging's first run (2026-12-30) a page that had given the writer 648 words was refused five minutes later,
+     * because the outlet's robots.txt did not answer. Past this the story is set apart with a note.
+     */
+    val SCREEN_WAITS: Duration = Duration.ofHours(6)
 
     /** How many stories a run looks at for each one it may ask about: one whose pages cannot be read keeps no other waiting. */
     const val SCREEN_LOOKS = 4
@@ -220,9 +228,11 @@ object LinesJudge {
  * A story is due once for each writing of its text: when it is published, and again when it is re-written from the
  * reports of the act (§9.3 step 4). A correction is not a writing. The newest are read first, and a story whose
  * text is older than [LinesJudge.SCREEN_WINDOW] is left. The pages it was written from are read again
- * ([SpeakerScreenJob.readAgain]), so that the reader is shown what the writer was shown; a story whose pages read
- * otherwise now is set apart with a note, as the judge of who said what sets it apart. A story none of whose pages
- * can be read keeps no row and waits, and so does one that the day's ceiling of requests stops.
+ * ([SpeakerScreenJob.readAgain]), so that the reader is shown what the writer was shown. A story whose pages do not
+ * read as they read to the writer, or cannot be read at all, waits without a row while its text is younger than
+ * [LinesJudge.SCREEN_WAITS]: an outlet that does not answer now often answers an hour later. Past that it is set
+ * apart with a note that says why. A story one of whose articles is in another language is set apart at once. A
+ * request that the day's ceiling stops keeps no row.
  */
 class LinesScreenJob(
     private val http: Transport,
@@ -250,14 +260,14 @@ class LinesScreenJob(
             ORDER BY 3 DESC, s.id LIMIT ?
             """,
             rewrite, rewrite, now.minus(LinesJudge.SCREEN_WINDOW), judge, rewrite, perRun * LinesJudge.SCREEN_LOOKS,
-        ) { it.getString(1) to it.getInt(2) }
+        ) { Triple(it.getString(1), it.getInt(2), it.getString(3)) }
         if (due.isEmpty()) return JobResult(skipped = "No story waits for the reader of every line.")
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
         val words = SpeakerScreenJob.wordsPerArticle(config)
-        val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "unread" to 0L, "apart" to 0L, "put_up" to 0L, "unusable" to 0L)
+        val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "waiting" to 0L, "apart" to 0L, "put_up" to 0L, "unusable" to 0L)
         var asked = 0
-        for ((story, version) in due) {
+        for ((story, version, written) in due) {
             if (asked >= perRun || context.expired()) break
             val items = JudgeBench.items(LinesJudge.linesOf(store, story))
             val shown = buildJsonArray { items.forEach { add(buildJsonObject { put("n", it.n); put("field", it.field); put("text", it.text) }) } }.toString()
@@ -265,15 +275,22 @@ class LinesScreenJob(
                 "INSERT INTO lines_screen (story_id, judge, at, version, model, items, pages, put_up, answer, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 story, judge, now, version, model, shown, pages, putUp, answer, note,
             )
+            val young = Instant.parse(written).isAfter(now.minus(LinesJudge.SCREEN_WAITS))
+            fun waits(why: String) {
+                counts["waiting"] = counts.getValue("waiting") + 1
+                context.log("$NAME: $story waits for its pages. $why")
+            }
+            fun apart(why: String) {
+                counts["apart"] = counts.getValue("apart") + 1
+                keep(null, "[]", null, "[]", why)
+            }
             val sources = when (val read = SpeakerScreenJob.readAgain(store, fetch, story, now)) {
                 is SpeakerScreenJob.Read.Apart -> {
-                    counts["apart"] = counts.getValue("apart") + 1
-                    keep(null, "[]", null, "[]", read.note)
+                    if (read.mayPass && young) waits(read.note) else apart(read.note)
                     continue
                 }
                 SpeakerScreenJob.Read.Unread -> {
-                    counts["unread"] = counts.getValue("unread") + 1
-                    context.log("$NAME: none of $story's pages could be read; it waits.")
+                    if (young) waits(SpeakerScreenJob.UNREAD) else apart(SpeakerScreenJob.UNREAD)
                     continue
                 }
                 is SpeakerScreenJob.Read.Sources -> read.list
