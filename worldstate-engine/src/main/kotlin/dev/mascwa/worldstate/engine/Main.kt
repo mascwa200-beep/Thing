@@ -295,6 +295,12 @@ class Cli(
         runner.run(LinesScreenJob.NAME, LinesScreenJob.TIMEOUT, LinesScreenJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
             Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
         })
+        // DEV-60: where pipeline.lines_mend_trials_per_run is set, the lines the screen has put up in a published story
+        // are written again by the writer's model and read once more, and what came of it is kept. No story is
+        // changed. Elsewhere it says so and asks nothing.
+        runner.run(LinesMendJob.NAME, LinesMendJob.TIMEOUT, LinesMendJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
+            Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
+        })
         // DEV-57: where pipeline.bench_cases_per_run is set, a few cases of the bench of known faults are put to the
         // judges of a story's lines, and what they say is kept. No story is read or changed. Elsewhere it says so and
         // asks nothing.

@@ -3806,6 +3806,55 @@ nothing reads the table but the person who reads its rows.
   25 Dec), 1 from under 100 words of page text and 2 from 100 to 199. Whether a story should wait for more text
   than that is a question for the owner, with these counts; nothing is changed.
 
+### DEV-60 · 2026-12-30 · §9.8, U-49 (a repair made from the reader's findings is tried on published stories; staging only; it changes nothing)
+
+**What the specification says.** §9.8 has a draft checked by rules before it is published. It has no step that
+writes a faulty line again.
+
+**What is built.** A job, `lines_mend`, that takes a published story for which the screen (DEV-59) has put a line
+up, has the writer's model write those lines again from the reader's findings (`prompt.mend.v1`), puts each new
+line through the checks that new words of a story go through, and has the reader read the story as it would then
+stand. What came of each line is kept in a table of its own (V24, `lines_mend_trial`). **No story is changed, held
+or refused.** It measures what U-49 leaves open: what a repair made from these findings would do to a story.
+
+- **Why this, and not the first repair (DEV-56).** That one writes again what the judge of who said what puts up,
+  in a deck and a summary only, and is switched off because its judge takes a relayed announcement for the
+  report's own words. The reader of every line reads every field for three kinds of fault and names the part that
+  fails and the source's words; on the stories written after its prompt was fixed it put up 7 of 10 faults a
+  reading by hand had found (DEV-57). And the newer story prompt does not end the faults: all five real faults
+  the screen has found are in stories written with it (DEV-59).
+- **Switched by `pipeline.lines_mend_trials_per_run`** (0 to 4; unset, none). Staging sets 2. Production's profile
+  does not set it. A test holds both. Whether a repair or a refusal ever runs on a story before it is published
+  is the owner's word.
+- **What a trial is.** A row of the screen with a line put up, the newest first, once for each version of the
+  repair's prompt. The story has to read as the reader read it, and its pages as they read then (by their
+  digests); otherwise the row is set apart with a note and no model is asked.
+- **What the writer's model is told.** The three kinds and what to do with each: a speaker is given only what a
+  source has that speaker say, and what a source states itself is stated with no speaker; a claim is given to
+  who makes it; an unsupported part is made to say what the sources say, or left out. To read the sources
+  itself, because the reader can be wrong, and to return a line that the sources bear out as it stands. To
+  change only what fails. Not to write "will".
+- **What counts as taken.** A new line that passes the story job's own checks for a field's new words (the words
+  of Chapter 17, numbers and names against the sources, the field's length) and that the reader, asked again
+  about the story as it would read, passes. Otherwise it is kept as refused, as still put up, or as left as it
+  stands, with why.
+- **What is kept.** For each line asked about: its old words, its new words and what became of it. These are the
+  story's own lines; none of a page's words is kept.
+- **What it costs.** Two requests a trial, one of the writer's model and one of the fast model: four a run on
+  staging.
+- **Checked before it went out.** 648 tests, six of them new; twelve rules broken once and seen to fail. V24 was
+  applied to copies of production's and staging's states of 30 Dec: both whole, no foreign key broken. The job
+  was run on the copy of staging's state with the real pages and no model reached: all five rows of the screen
+  with a line put up are read as faults of stories that still read as they did, and the first reached the
+  writer's model with its pages unchanged. On the copy of production's state the job says it is skipped.
+- **How it will be read.** Each new line by hand beside the story's reports: true to them, worse than the old
+  line, or a rewrite of a line that needed none. The first candidates are the five stories of DEV-59: nine lines,
+  of which a reading by hand found five real faults, three strict and one false alarm.
+- **Limits.** The reader that reads a new line is the reader that put the old one up, so its second reading is
+  weak evidence and the reading by hand is the measure. No check reads who said what. A trial is shown only the
+  pages the story was written from. Staging's writer is a trial model, not production's. Its first run waits for
+  the day's requests to start again at 00:00 UTC.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -4089,3 +4138,4 @@ nothing reads the table but the person who reads its rows.
 | 2026-12-30 | **The screen's second run; the reader's old cases 21 to 25.** Staging's run of 11:12 UTC: the screen read two more stories and put up four lines, all in one story and all as a minister's claim said as plain fact: one false alarm, two strict, one small real fault (DEV-59). Over two runs: 4 stories, 65 lines, 6 put up, 2 of them real faults, 3 strict, 1 a false alarm. The reader has answered 25 of its 27 other cases; one more reading filed (DEV-57). Production's profile is unchanged. |
 | 2026-12-30 | **The bench answered in full; the screen's third run.** Staging's run of 12:22 UTC put the reader to the last two of its other cases, so all 43 cases are answered by both judges and every answer is read (DEV-57): on the sixteen stories written after its prompt was fixed the reader has put up 7 of 10 faults with 4 false alarms; the base line 7 of 41 with 10 on thirty-eight. The screen read two more of staging's stories and put up three lines, all three real faults of one kind, officials or a body given what the reports say in their own voice; over three runs 6 stories, 96 lines, 9 put up: 5 real, 3 strict, 1 false alarm (DEV-59). Production has written no story since 08:06 UTC and its profile is unchanged. |
 | 2026-12-30 | **Production's one story of the afternoon read; a new case.** Production wrote one story between 08:06 and 15:34 UTC, Illinois's unemployment rate (14:03 UTC). Read beside its three reports it is sound in the three kinds, with four passages left, and it is the bench's forty-fourth case, set down before any judge saw it (DEV-57). It is also the first production story whose cluster held a copy (DEV-54): of two pages carrying one wire item one was passed over, and the story was written from the other and from a third outlet's own text. No correction; production's profile is unchanged. 642 tests; one rule broken once and seen to fail. |
+| 2026-12-30 | **A repair made from the reader's findings, as a trial that changes nothing (DEV-60).** A job, `lines_mend`, a prompt of its own (`prompt.mend.v1`) and a table (V24): on staging, two published stories a run for which the screen has put a line up have those lines written again by the writer's model, checked as new words of a story are checked, and read once more by the reader; what came of each line is kept for a reading by hand. No story is changed. Production's profile sets nothing. 648 tests; twelve rules broken once and seen to fail; V24 applied to copies of both real states, and the job rehearsed on staging's with real pages and no model. Pushed without a build: staging had used most of its requests of the day, and the first run is dispatched after 00:00 UTC. |

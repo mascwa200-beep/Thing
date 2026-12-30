@@ -922,7 +922,38 @@ object Migrations {
         ),
         down = listOf("DROP TABLE lines_screen"),
     )
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23)
+    /**
+     * V24 (U-49, DEV-60): what came of trying a repair made from the reader's findings on a story that is published
+     * already. One row for a story, a version of the repair's prompt and the row of the screen it rests on
+     * (`screen_at`): the outcome, how many lines the reader had put up and how many would be written again, and for
+     * each line asked about its old words, its new ones and what became of it (`detail`; the story's own lines, and
+     * none of a page's words). No story is changed by it. Only a profile that sets
+     * `pipeline.lines_mend_trials_per_run` fills this table, and nothing reads it but the person who reads its rows.
+     */
+    private val V24 = Migration(
+        version = 24,
+        name = "lines_mend_trial",
+        up = listOf(
+            """
+            CREATE TABLE lines_mend_trial (
+              story_id  TEXT NOT NULL REFERENCES story(id),
+              prompt    TEXT NOT NULL,
+              screen_at TEXT NOT NULL,
+              at        TEXT NOT NULL,
+              judge     TEXT NOT NULL,
+              model     TEXT,
+              outcome   TEXT NOT NULL,
+              put_up    INTEGER NOT NULL,
+              mended    INTEGER NOT NULL,
+              detail    TEXT NOT NULL DEFAULT '[]',
+              note      TEXT,
+              PRIMARY KEY (story_id, prompt, screen_at)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE lines_mend_trial"),
+    )
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24)
 
     val LATEST: Int get() = ALL.last().version
 
