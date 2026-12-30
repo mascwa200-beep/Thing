@@ -2288,6 +2288,66 @@
      "why": "poor wording, not untrue: the statewide rate is 3.7 percent, and the rate fell in every county"
     }
    ]
+  },
+  {
+   "id": "st-6e2e4a82b9e2aec7",
+   "written": "2026-12-30T18:33:02Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Texas requires vaccine conscience exemptions for state-funded private schools",
+    "deck": "Texas Comptroller Don Huffines announced a rule requiring private schools in the Education Freedom Accounts program to allow vaccine conscience exemptions, effective January 17, 2027.",
+    "cover_line": "Texas requires vaccine conscience exemptions",
+    "crawl": "INCITING INCIDENT: Texas rule requires vaccine conscience exemptions for private schools",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Texas Comptroller Don Huffines announced a rule requiring private schools in the state's Education Freedom Accounts program to allow vaccine conscience exemptions. The rule takes effect January 17, 2027. Catholic bishops oppose it, saying it violates religious liberty. More than 100,000 students currently use the program.",
+    "summary": "Texas Comptroller Don Huffines announced a rule change on December 28 requiring private schools participating in the Texas Education Freedom Accounts program to allow medical and conscience exemptions for vaccines, aligning with state law exemptions for public schools. The rule, effective January 17, 2027, also prohibits schools from requiring COVID-19 vaccine documentation. The Texas Catholic Conference of Bishops opposes the rule, saying it violates religious liberty and overrides bishops' authority to set immunization policy for diocesan schools. Executive director Jennifer Allmon said the rule uses program eligibility to pressure Catholic schools. Huffines, who is Catholic, argued the state must defend parents' religious liberty and said bishops are not doctors. He noted more than 100,000 students currently use the program with over 100,000 on a waiting list. Diocesan schools may forgo TEFA funding if they disagree. The rule follows a public hearing on December 10 and publication of proposed changes in November."
+   },
+   "sources": [
+    {
+     "outlet": "ewtnnews.com",
+     "tier": "TIER_3",
+     "url": "https://www.ewtnnews.com/world/us/texas-catholic-schools-must-allow-for-conscience-objections-to-vaccines-texas-law-says",
+     "words": 1250,
+     "sha256": "71e4e0cb042d66c7fadb1ab7a860e800a5b5d6b465a2744c0ac4e239292c8484"
+    },
+    {
+     "outlet": "catholicculture.org",
+     "tier": "TIER_3",
+     "url": "https://www.catholicculture.org/news/headlines/index.cfm?storyid=71694",
+     "words": 261,
+     "sha256": "b36ddcd38d2c1de489aa082d56d10d42d14c443c71e5c74925df56b1d9185fba"
+    },
+    {
+     "outlet": "news.crossmap.com",
+     "tier": "TIER_3",
+     "url": "https://news.crossmap.com/2026/12/30/texas-catholic-schools-must-allow-conscience-objections-to-vaccines-or-lose-state-funds-law-says/",
+     "words": 151,
+     "sha256": "aa67125a99f2f1793d9d6babd6ec8163e52ead8ed0b707b1ef61e585b6a9ac82"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "He noted more than 100,000 students currently use the program with over 100,000 on a waiting list.",
+     "why": "the report has the comptroller's office say in August that funding had been delivered to more than 100,000 students, with as many on a wait list; he is the comptroller, and wrote of the waiting list himself"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "More than 100,000 students currently use the program.",
+     "why": "the office's figure of August, given as of now"
+    },
+    {
+     "field": "summary",
+     "text": "Diocesan schools may forgo TEFA funding if they disagree.",
+     "why": "his statement's words, given with no speaker; the programme's own terms bear it out"
+    }
+   ]
   }
  ]
 }

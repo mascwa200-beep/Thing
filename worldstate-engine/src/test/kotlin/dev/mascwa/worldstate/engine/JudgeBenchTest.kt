@@ -74,10 +74,10 @@ class JudgeBenchTest {
             val e = assertThrows(b, IllegalArgumentException::class.java) { JudgeBench.parse(b) }
             assertTrue(e.message!!, e.message!!.startsWith(JudgeBench.NAME))
         }
-        // What the bundled bench holds, so that a change to it is a deliberate one: 44 stories of production's,
-        // 24 with words that were corrected afterwards and 20 that were read and left.
+        // What the bundled bench holds, so that a change to it is a deliberate one: 45 stories of production's,
+        // 24 with words that were corrected afterwards and 21 that were read and left.
         assertEquals(
-            listOf(44, 24, 52, 36),
+            listOf(45, 24, 52, 39),
             listOf(cases.size, cases.count { it.faults.isNotEmpty() }, cases.sumOf { it.faults.size }, cases.sumOf { it.left.size }),
         )
         assertEquals(
@@ -92,9 +92,9 @@ class JudgeBenchTest {
             mapOf(null to 47, "prompt.speaker.v2" to 1, "prompt.lines.v1" to 4),
             cases.flatMap { it.faults }.groupingBy { it.ledBy }.eachCount(),
         )
-        // The fair tests of a judge are the stories written after its prompt was fixed: 17 for the reader of every
-        // line, with these faults in them, and 39 for the base line.
-        assertEquals(listOf(17, 39), listOf(JudgeBench.LINES, JudgeBench.SPEAKER).map { j -> cases.count { JudgeBench.fresh(it, j) } })
+        // The fair tests of a judge are the stories written after its prompt was fixed: 18 for the reader of every
+        // line, with these faults in them, and 40 for the base line.
+        assertEquals(listOf(18, 40), listOf(JudgeBench.LINES, JudgeBench.SPEAKER).map { j -> cases.count { JudgeBench.fresh(it, j) } })
         assertEquals(
             listOf("unsupported", "speaker", "unsupported", "unsupported", "speaker", "unsupported", "claim", "unsupported", "unsupported", "speaker", "unsupported", "unsupported", "unsupported"),
             cases.filter { JudgeBench.fresh(it, JudgeBench.LINES) }.flatMap { c -> c.faults.flatMap { it.kinds } },

@@ -97,6 +97,13 @@ LEFT.update({
                          ('crawl', 'falls to 3.7% across all counties', 'poor wording, not untrue: the statewide rate is 3.7 percent, and the rate fell in every county')],
 })
 SOUND += [('st-ae4548a9c2129a52', [S, C, U])]
+# 30 Dec, 18:45 UTC: production's story of 18:33 UTC, read beside its three reports before any judge saw it. Sound in the three kinds.
+LEFT.update({
+ 'st-6e2e4a82b9e2aec7': [('summary', 'He noted more than 100,000 students currently use the program with over 100,000 on a waiting list.', "the report has the comptroller's office say in August that funding had been delivered to more than 100,000 students, with as many on a wait list; he is the comptroller, and wrote of the waiting list himself"),
+                         ('broadcast_script', 'More than 100,000 students currently use the program.', "the office's figure of August, given as of now"),
+                         ('summary', 'Diocesan schools may forgo TEFA funding if they disagree.', "his statement's words, given with no speaker; the programme's own terms bear it out")],
+})
+SOUND += [('st-6e2e4a82b9e2aec7', [S, C, U])]
 assert len(corr) == len(KINDS) == 52 and all(i in KINDS for i in LED_BY)
 cols = [r[1] for r in con.execute("PRAGMA table_info(story)")]
 def sources(sid, T):
