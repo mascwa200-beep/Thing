@@ -2105,6 +2105,131 @@
      "why": "a line that weighs; 'scale and depth' rests on the drone commander's figure"
     }
    ]
+  },
+  {
+   "id": "st-c79a306bdc6867a1",
+   "written": "2026-12-30T08:06:57Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Singapore raises cyber threat alert after AI-enabled attacks hit airport, banks",
+    "deck": "Authorities elevate national alert as breaches strike Changi Airport, Singapore Pools, Maybank and financial firms, with AI tools accelerating attacks regionally.",
+    "cover_line": "Cyber alert raised after breaches",
+    "crawl": "ESCALATION: Singapore raises cyber alert after AI-enabled attacks hit airport, banks",
+    "world_line": "AI-enabled cyberattacks are escalating against major financial hubs, forcing governments to raise threat levels and banks to restrict digital services.",
+    "broadcast_script": "Singapore raised its national cyber threat alert after breaches hit Changi Airport, the national lottery, and several banks. Maybank restricted transfers after unauthorized withdrawals totaling S$227,000. Officials say AI tools are helping hackers attack faster across the Asia-Pacific.",
+    "summary": "Singapore has raised its national cyber threat alert level after a series of breaches hit critical infrastructure and financial institutions. The Cyber Security Agency of Singapore issued the alert on December 23, saying threats are intensifying and organizations cannot continue with business as usual. Among the incidents, Changi Airport Group disclosed earlier this month that hackers stole passport information of about 1.7 million passengers. Singapore Pools, the state-owned lottery operator, said personal data of about 494,000 individuals was compromised. IHH Healthcare temporarily restricted access to some websites after a breach. The Monetary Authority of Singapore placed firms on heightened alert following breaches at Azalea Investment Management and UOB Kay Hian Holdings. Most recently, Maybank Singapore detected suspicious activity on December 24 and restricted its web banking platform the next day. The bank said approximately 1,160 customers were affected, with 138 experiencing unauthorized transfers totaling S$227,000. Maybank cut per-transaction limits for FAST, PayNow and Scan & Pay to S$800 from S$5,000, an 84 percent reduction. The central bank, cyber agency and police are investigating. Officials and experts said AI tools are helping attackers move faster, and the same capabilities could be used by state-sponsored groups. Australia and Japan have also seen a surge in attacks, with Australia's Woolworths Group reporting a breach of 14 million customer records."
+   },
+   "sources": [
+    {
+     "outlet": "freemalaysiatoday.com",
+     "tier": "TIER_3",
+     "url": "https://www.freemalaysiatoday.com/category/highlight/2026/12/30/singapore-reels-from-cyberattacks-as-ai-raises-the-threat-level",
+     "words": 832,
+     "sha256": "aa52a90203dc6dbe96a084b5b00036e6bdde8217faf086ef6e85a1675c5edaf2"
+    },
+    {
+     "outlet": "esecurityplanet.com",
+     "tier": "TIER_3",
+     "url": "https://www.esecurityplanet.com/threats/news-maybank-cyberattack-transfer-limits-apac-singapore/",
+     "words": 510,
+     "sha256": "9c0d5e04e94b9e548055b566d908717bcf5d8910af8a4d245d5af43c681ad03b"
+    },
+    {
+     "outlet": "thejakartapost.com",
+     "tier": "TIER_3",
+     "url": "http://www.thejakartapost.com/business/2026/12/29/maybank-indonesia-rules-out-impact-of-cyberattack-on-singapore-unit",
+     "words": 235,
+     "sha256": "68300d7da81082184ae1607bc5edd683fa57b4794b90b3444057989caa9d62fd"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "The Cyber Security Agency of Singapore issued the alert on December 23, saying threats are intensifying and organizations cannot continue with business as usual.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "summary",
+     "text": "Most recently, Maybank Singapore detected suspicious activity on December 24 and restricted its web banking platform the next day.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Singapore raised its national cyber threat alert after breaches hit Changi Airport, the national lottery, and several banks.",
+     "why": "one report has the alert as a response to all of these; another dates it 21 December, before the lottery's and the bank's breaches were known"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "Officials say AI tools are helping hackers attack faster across the Asia-Pacific.",
+     "why": "officials said the attacks use AI tools; the speed and the region are an expert's and the report's own"
+    },
+    {
+     "field": "world_line",
+     "text": "AI-enabled cyberattacks are escalating against major financial hubs, forcing governments to raise threat levels and banks to restrict digital services.",
+     "why": "a line that weighs; one government and one bank made many"
+    }
+   ]
+  },
+  {
+   "id": "st-acf95552b3b8cb75",
+   "written": "2026-12-30T08:06:57Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Oman inaugurates 327 MW renewable energy projects worth $286 million",
+    "deck": "Three wind and solar projects begin commercial operation, supplying power to Petroleum Development Oman under 18-year agreements.",
+    "cover_line": "Oman launches major renewable projects",
+    "crawl": "WORLD DETAIL: Oman inaugurates 327 MW renewable projects supplying PDO under 18-year deals",
+    "world_line": "Oman adds 327 MW of renewable capacity, advancing its net-zero by 2050 goal.",
+    "broadcast_script": "Oman has inaugurated three renewable energy projects totaling 327 megawatts. The wind and solar projects, developed by OQ Alternative Energy and TotalEnergies, supply power to Petroleum Development Oman under 18-year agreements. They are expected to generate 1,372 gigawatt-hours annually and cut nearly one million tonnes of carbon dioxide emissions. The projects achieved over 20 percent local content.",
+    "summary": "Oman has inaugurated three renewable energy projects with a combined export capacity of 327 megawatts and a total investment of approximately $286 million, according to official statements. The Riyah 1, Riyah 2 and North Oman Solar projects, jointly developed by OQ Alternative Energy and TotalEnergies, are now in commercial operation. They supply renewable electricity to Petroleum Development Oman under 18-year power purchase agreements, the companies said. The projects are expected to generate approximately 1,372 gigawatt-hours of renewable electricity annually and avoid more than 962,000 tonnes of carbon dioxide emissions each year, according to PDO Managing Director Dr. Aflah Al Hadhrami. The inauguration ceremony was held at the Royal Opera House Muscat under the auspices of Dr Fahad Al Said, Vice-Chancellor of Sultan Qaboos University. OQ Group CEO Ashraf Al Mamari said the projects mark a strategic step in advancing His Majesty’s vision to expand renewable energy and achieve net zero by 2050. TotalEnergies Country Chair Fares El Khazen said the delivery demonstrates the strength of the partnership. The projects achieved more than 20 per cent local content, creating opportunities for Omani small and medium enterprises."
+   },
+   "sources": [
+    {
+     "outlet": "timesofoman.com",
+     "tier": "TIER_3",
+     "url": "https://timesofoman.com/article/181000-oman-inaugurates-three-renewable-energy-projects-with-combined-capacity-of-327mw",
+     "words": 719,
+     "sha256": "2b14e28adde750c52d7041a986ef5d289fb9c2c5c1078080326e69498d5fa66f"
+    },
+    {
+     "outlet": "gdnonline.com",
+     "tier": "TIER_3",
+     "url": "https://www.gdnonline.com:443/Details/1417218",
+     "words": 648,
+     "sha256": "2509b6f32c12121cc23b15d5a447995fcb13a3748fba84584cbc70fa2ea0c9e4"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "according to official statements",
+     "why": "the writer's words; the reports say it in their own voice"
+    },
+    {
+     "field": "summary",
+     "text": "the companies said",
+     "why": "the writer's words; the reports say it in their own voice, from the companies' announcement"
+    }
+   ]
   }
  ]
 }

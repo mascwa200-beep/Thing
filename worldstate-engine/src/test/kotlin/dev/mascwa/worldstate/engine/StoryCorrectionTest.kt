@@ -243,7 +243,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names fifty, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names fifty-two, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -282,7 +282,8 @@ class StoryCorrectionTest {
                 listOf("broadcast_script", "broadcast_script").map { "st-6e8b73b298f06672" to it } +
                 listOf("st-1d292242acdd07a5" to "crawl", "st-acce9d19826025dd" to "broadcast_script", "st-71168c733efd5028" to "broadcast_script") +
                 listOf("summary", "broadcast_script").map { "st-23d38e0ae2ce2310" to it } +
-                listOf("summary", "broadcast_script").map { "st-8081562d4bc803e0" to it },
+                listOf("summary", "broadcast_script").map { "st-8081562d4bc803e0" to it } +
+                listOf("summary", "summary").map { "st-c79a306bdc6867a1" to it },
             named.map { it.story to it.field },
         )
         // Found on 2026-12-29 by the judge of who said what, in a script no reading by hand had covered: Ukrainian
@@ -390,6 +391,17 @@ class StoryCorrectionTest {
                     "At least four explosions were heard. A strike hit a social services building and drone debris hit a garage complex, with no immediate casualties reported.",
             ),
             (48..49).map { named[it].from to named[it].to },
+        )
+        // Found on 2026-12-30 in the story of Singapore's cyber alert: the alert dated by the day of a letter, where two
+        // of the story's reports have it two days earlier, and a breach called the most recent that was not (U-52).
+        assertEquals(
+            listOf(
+                "The Cyber Security Agency of Singapore issued the alert on December 23, saying threats are intensifying and organizations cannot continue with business as usual." to
+                    "The Cyber Security Agency raised the alert on December 21; Singapore's commissioner of cybersecurity wrote on December 23 that threats are intensifying and business as usual cannot continue.",
+                "Most recently, Maybank Singapore detected suspicious activity on December 24 and restricted its web banking platform the next day." to
+                    "Maybank Singapore detected suspicious activity on December 24 and restricted its web banking platform the next day.",
+            ),
+            (50..51).map { named[it].from to named[it].to },
         )
         // U-52, found on 2026-12-29 in the story of the Iranian tankers under the blockade. Neither of its reports speaks
         // of the world's oil supply, and both call the body that made the count an advocacy group.

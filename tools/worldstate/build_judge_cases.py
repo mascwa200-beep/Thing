@@ -78,7 +78,18 @@ KINDS.update({48: [S], 49: [U]})
 LEFT.update({
  'st-8081562d4bc803e0': [('world_line', 'The attack underscores the fragility of ceasefire efforts in a nearly five-year war that continues to escalate in scale and depth.', "a line that weighs; 'scale and depth' rests on the drone commander's figure")],
 })
-assert len(corr) == len(KINDS) == 50 and all(i in KINDS for i in LED_BY)
+# Added on 30 Dec 2026, 09:45 UTC: two corrections in production's story of Singapore's cyber alert, and the story of
+# Oman's renewable projects, both of 08:06 UTC and both read by hand before any judge saw them.
+KINDS.update({50: [U], 51: [U]})
+LEFT.update({
+ 'st-c79a306bdc6867a1': [('broadcast_script', 'Singapore raised its national cyber threat alert after breaches hit Changi Airport, the national lottery, and several banks.', "one report has the alert as a response to all of these; another dates it 21 December, before the lottery's and the bank's breaches were known"),
+                         ('broadcast_script', 'Officials say AI tools are helping hackers attack faster across the Asia-Pacific.', "officials said the attacks use AI tools; the speed and the region are an expert's and the report's own"),
+                         ('world_line', 'AI-enabled cyberattacks are escalating against major financial hubs, forcing governments to raise threat levels and banks to restrict digital services.', 'a line that weighs; one government and one bank made many')],
+ 'st-acf95552b3b8cb75': [('summary', 'according to official statements', "the writer's words; the reports say it in their own voice"),
+                         ('summary', 'the companies said', "the writer's words; the reports say it in their own voice, from the companies' announcement")],
+})
+SOUND += [('st-acf95552b3b8cb75', [S, C, U])]
+assert len(corr) == len(KINDS) == 52 and all(i in KINDS for i in LED_BY)
 cols = [r[1] for r in con.execute("PRAGMA table_info(story)")]
 def sources(sid, T):
     return con.execute("SELECT a.url, a.outlet_domain, a.tier, f.words, f.sha256 FROM source_fetch f JOIN source_article a ON a.id=f.article_id "

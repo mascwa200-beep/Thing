@@ -104,5 +104,15 @@
   "line": "He said the facility produces components",
   "verdict": "not a fault",
   "why": "read on 29 Dec beside the story's reports (DECISIONS DEV-57)"
+ },
+ "st-d5a1b427a3f5ca4e|prompt.lines.v1|7": {
+  "line": "A separate strike hit an aviation plant in Smolensk",
+  "verdict": "false alarm",
+  "why": "the line itself says those reports could not be independently verified"
+ },
+ "st-d02da41fbf52db27|prompt.lines.v1|9": {
+  "line": "QINGDAO, China",
+  "verdict": "false alarm",
+  "why": "put up for the year, which is the year of the report itself"
  }
 }
