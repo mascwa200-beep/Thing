@@ -3643,7 +3643,15 @@ of who said what at all (DEV-52), and so no set for one.
   ```
   The reader has now answered every fair test there is, sixteen stories. Its other cases are ones its writer had
   read.
-- **Still to do:** the reader on its old cases 21 to 25 and the two corrected stories. Staging only; production's
+- **The reader on its old cases 21 to 25 (staging, 11:51 UTC on 30 Dec), each read by hand.** Its writer had read
+  these cases. 82 lines. None of the five has a fault on record. It put up six lines besides: one on a passage
+  left, four that are set aside because a page reads otherwise now than at writing, and one that is strict: a
+  world line's "other chip restrictions remain", where the page has a ban that starts in December 2027. The
+  reader's other cases now stand at:
+  ```
+  other cases: 25 answered of 27 (0 unusable), 408 lines | faults put up 10 of 34 (claim 2 of 8, speaker 6 of 11, unsupported 3 of 17) | of many lines 0 (0 of 0 lines put up) | it led to 2 more, no hits | besides: false alarm 4, left 3, set aside 4, strict 3 | pages: differs 11, same 21, same count 22
+  ```
+- **Still to do:** the reader on the two corrected stories, the last of its other cases. Staging only; production's
   profile sets nothing.
 
 ### DEV-58 · 2026-12-29 · §3.4, TCK-09, U-53 (a story stays in the reader's list for the ticker's window from when it was written; both profiles)
@@ -3732,6 +3740,23 @@ nothing reads the table but the person who reads its rows.
   while its text is under six hours old, and is then set apart with a note.** A story one of whose articles is in
   another language is set apart at once, as before. The judge of who said what is unchanged, and the row of that
   run stays as it was kept.
+
+- **Its second run (staging, 11:43 UTC on 30 Dec), read by hand beside the stories' reports.** Two stories, 34
+  lines. No story waited or was set apart. One story (the EU's deforestation law, 18 lines) had nothing put up.
+  The other (India's Railways Bill, 16 lines) had 4 lines put up, each as a minister's claim said as plain fact:
+  - "The legislation gives the Railway Protection Force powers ...": **a false alarm.** Two of the reports say so
+    in their own voice ("gives the Railway Protection Force additional powers", "empowers RPF").
+  - "A programme was under way to manufacture 17,000 ... coaches" and "Bullet train corridors are joint ventures
+    ...": strict. Each is the minister's account of his own ministry's work, in a sentence that follows
+    "Vaishnaw said".
+  - "The Bill provides that the Railways first request the Commissioner of Railway Safety to inspect ...": **a
+    real fault, a small one.** The reports have the minister say the Railways will do so once the Bill is law;
+    none gives it as a provision of the Bill. Staging's story, so counted and not corrected; production has no
+    story of this event.
+- **The tally of the screen on staging's stories, two runs:** 4 stories, 65 lines, 6 put up: 2 real faults, 3
+  strict, 1 false alarm. Only the lines it puts up are read by hand here. What it passes in a staging story is
+  not read, so this says how often a line it puts up is worth the look, not how much it misses; the bench says
+  that, on production's stories (DEV-57).
 
 ## Log (append-only, newest last)
 
@@ -4013,3 +4038,4 @@ nothing reads the table but the person who reads its rows.
 | 2026-12-30 | **The Kyiv corrections live; twelve more answers read; two corrections.** Production's run of 07:46 UTC made both corrections of a0429fe at 08:06 UTC (`corrected=2`; the story CORRECTED, version 3; the list of 08:08:28 UTC carries both new sentences and neither old). Staging put twelve more pairs to the judges (07:10, 08:11 UTC), each answer read by hand (DEV-57): the reader put up the speaker's fault of its fourteenth fair test and passed that story's other fault; the base line put up none of four on five new cases; on six cases its writer had read, the reader put up one of six faults. **Two corrections** in production's story of 08:06 UTC on Singapore's cyber alert (DEV-51), found by hand beside twenty of its twenty-three reports: the alert dated by the day of a letter, and a breach called the most recent that was not. `production.json` names fifty-two entries; the bench holds 43 cases and 52 faults; rehearsed on a copy of production's state of 08:08 UTC with the real pages, from a file and as committed: both made, the other 238 stories untouched; two longer wordings were refused for the summary's length; 637 tests; two new pins broken once and seen to fail. The owner was asked at 06:45 UTC whether production should screen its new stories with the reader, changing and refusing nothing; no answer yet. |
 | 2026-12-30 | **The reader of every line screens staging's new stories (DEV-59).** A job, `lines_screen`, and a table of its own (V23): each newly written story is put to the reader beside the pages it was written from, two a run on staging, and what it says is kept for a reading by hand. It changes, holds and refuses no story. A line that was passed keeps none of a page's words, because the state file is public. Production's profile does not set the key: that is the owner's word, asked at 06:45 UTC and not yet answered. 642 tests; eleven rules broken once and seen to fail; V23 applied to copies of both profiles' real states. |
 | 2026-12-30 | **The Singapore corrections live; the new table in production; the screen's first rows.** Production's run of 10:25 UTC made both corrections of the Singapore story (corrected=2, CORRECTED v3; the list of 10:48:52 UTC carries "raised the alert on December 21" and neither the old sentence nor "Most recently"), applied V23 (its state whole, no row in the new table) and skipped the screen by name. It has written no story since 08:06 UTC. Staging's first run of the screen read two stories and put up two lines, one a real fault and one strict (DEV-59). The bench's two newest cases brought the reader's first false alarms on fair tests, four lines in two stories (DEV-57). A story's pages are now waited for up to six hours before it is set apart. 642 tests; five rules broken once and seen to fail. |
+| 2026-12-30 | **The screen's second run; the reader's old cases 21 to 25.** Staging's run of 11:12 UTC: the screen read two more stories and put up four lines, all in one story and all as a minister's claim said as plain fact: one false alarm, two strict, one small real fault (DEV-59). Over two runs: 4 stories, 65 lines, 6 put up, 2 of them real faults, 3 strict, 1 a false alarm. The reader has answered 25 of its 27 other cases; one more reading filed (DEV-57). Production's profile is unchanged. |
