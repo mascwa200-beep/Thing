@@ -243,7 +243,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names forty-eight, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names fifty, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -281,7 +281,8 @@ class StoryCorrectionTest {
                 listOf("st-266c7a9d1e1f04d2", "st-1d292242acdd07a5").map { it to "summary" } +
                 listOf("broadcast_script", "broadcast_script").map { "st-6e8b73b298f06672" to it } +
                 listOf("st-1d292242acdd07a5" to "crawl", "st-acce9d19826025dd" to "broadcast_script", "st-71168c733efd5028" to "broadcast_script") +
-                listOf("summary", "broadcast_script").map { "st-23d38e0ae2ce2310" to it },
+                listOf("summary", "broadcast_script").map { "st-23d38e0ae2ce2310" to it } +
+                listOf("summary", "broadcast_script").map { "st-8081562d4bc803e0" to it },
             named.map { it.story to it.field },
         )
         // Found on 2026-12-29 by the judge of who said what, in a script no reading by hand had covered: Ukrainian
@@ -378,6 +379,17 @@ class StoryCorrectionTest {
             "Illinois and New York require AI developers to create safety protocols with independent audits." to
                 "Illinois and New York require AI developers to create safety protocols, and Illinois also requires independent audits.",
             named[47].from to named[47].to,
+        )
+        // Found on 2026-12-30 in the story of the missiles on Kyiv before the New Year truce: a president given the city
+        // authorities' advice (U-47), and four explosions that "hit" where one strike did (U-52).
+        assertEquals(
+            listOf(
+                "The attack came as President Volodymyr Zelenskyy warned that Russia had 70 missiles ready and urged residents to stock water and heed alerts." to
+                    "The attack came as President Volodymyr Zelenskyy warned that Russia had 70 missiles ready and urged residents to heed alerts, and Kyiv authorities recommended stocking water.",
+                "At least four explosions hit a social services building and a garage complex with no immediate casualties reported." to
+                    "At least four explosions were heard. A strike hit a social services building and drone debris hit a garage complex, with no immediate casualties reported.",
+            ),
+            (48..49).map { named[it].from to named[it].to },
         )
         // U-52, found on 2026-12-29 in the story of the Iranian tankers under the blockade. Neither of its reports speaks
         // of the world's oil supply, and both call the body that made the count an advocacy group.

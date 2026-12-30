@@ -73,7 +73,12 @@ LEFT.update({
  'st-fa1fb0ef5a122a2e': [('world_line', 'The regulation has already driven supply-chain adaptations in 50 countries, though its full impact on global deforestation remains uncertain.', "one researcher's team counted the adaptations; the line says it in its own voice")],
 })
 SOUND += [('st-c4cc950bdca33a31', [S, C, U]), ('st-fa1fb0ef5a122a2e', [S, C, U])]
-assert len(corr) == len(KINDS) == 48 and all(i in KINDS for i in LED_BY)
+# Added on 30 Dec 2026, 07:00 UTC: two corrections in production's story of 04:16 UTC, read by hand before any judge saw it.
+KINDS.update({48: [S], 49: [U]})
+LEFT.update({
+ 'st-8081562d4bc803e0': [('world_line', 'The attack underscores the fragility of ceasefire efforts in a nearly five-year war that continues to escalate in scale and depth.', "a line that weighs; 'scale and depth' rests on the drone commander's figure")],
+})
+assert len(corr) == len(KINDS) == 50 and all(i in KINDS for i in LED_BY)
 cols = [r[1] for r in con.execute("PRAGMA table_info(story)")]
 def sources(sid, T):
     return con.execute("SELECT a.url, a.outlet_domain, a.tier, f.words, f.sha256 FROM source_fetch f JOIN source_article a ON a.id=f.article_id "

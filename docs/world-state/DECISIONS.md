@@ -2880,6 +2880,19 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   with independent audits"; the report gives the audits to Illinois alone. Corrected under U-52: "..., and
   Illinois also requires independent audits." Seen and left: the script's "affecting 6.6 million workers", the
   Economic Policy Institute's projection, which the summary names.
+- **Found on 30 Dec, 06:20 to 07:00 UTC: "Russian missiles hit Kyiv hours before US-brokered ceasefire"**
+  (production, 04:16 UTC; written first as urgent). Seven of its nine reports were read; two pages gave an error.
+  *The summary*: "... Zelenskyy warned that Russia had 70 missiles ready and urged residents to stock water and
+  heed alerts." In each of the four reports that have it: "Authorities in Kyiv had earlier on Tuesday recommended
+  people stock at least three days of water as Zelenskyy said Moscow had 70 missiles ready"; the president's
+  own words are "heed missile alerts". Corrected under U-47: "... and urged residents to heed alerts, and Kyiv
+  authorities recommended stocking water." A first wording with "at least three days of water" was refused in
+  rehearsal: it took the summary to 225 words, and a summary holds 120 to 220.
+  *The script*: "At least four explosions hit a social services building and a garage complex ...". The reports
+  have at least four explosions heard by reporters and, by the mayor's account, one strike that hit the building
+  and falling drone debris that hit the garage complex. Corrected under U-52: "At least four explosions were
+  heard. A strike hit a social services building and drone debris hit a garage complex, with no immediate
+  casualties reported." Seen and left: the world line, which weighs.
 - **Held by** `StoryCorrectionTest` (seven tests) and `StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups`.
   Thirty rule breaks were seen to fail.
 
@@ -3515,7 +3528,45 @@ of who said what at all (DEV-52), and so no set for one.
 - **The bench after these (30 Dec, 04:00 UTC):** 40 cases, 48 faults in 22 stories, 26 passages left;
   five faults led by a judge (one by the base line, four by the reader); 13 fair tests of the reader, 35 of
   the base line.
-- **Not yet built:** the count for both judges. Staging only; production's profile sets nothing.
+- **A fifth fresh case of 30 Dec, read before any judge sees it (06:35 to 07:00 UTC).** `st-8081562d4bc803e0`
+  (missiles on Kyiv before the New Year truce): two faults: a speaker's, the summary's third sentence (the
+  president given the city authorities' advice), and one unsupported, the script's second (four explosions that
+  "hit" two places); left, its world line. Both corrected (DEV-51).
+- **The reader of every line on four more fair tests (staging, 04:13 UTC on 30 Dec), each read by hand.** 67
+  lines, every page as at writing. It put up the claim (the chief minister's unchecked figure, for the right
+  reason: the kind fired where the report itself marks the claim) and the script that gave two states the
+  audits. Of the summary that told Friday's laws as done it put up one clause, "the first states", and passed
+  the tense in every sentence: that fault is counted apart, as a fault of many lines (1 of its 7 lines put up).
+  It put up five lines besides: four are passages the hand reading had left, each for the reason it was left,
+  and one is the same projection in the deck (strict). Nothing was put up in the story of the EU's law. No false
+  alarm. Its answer also showed that the page unread from here holds the Malenadu passage of the Karnataka
+  story.
+- **The base line on eight more new cases (staging, 04:13 and 05:05 UTC on 30 Dec), each read by hand.** 136
+  lines; four of fifteen pages read differently than at writing. Of 5 faults on record it put up 2, both a
+  speaker's (the outlet credited with another's report; "Critics note"), and passed the 3 unsupported. Three
+  lines besides: one strict (the Bureau of Meteorology given the meteorologists' 44C and the report's own
+  "expected to continue"), two false alarms (an outlet given its own words; "Indian banks have reported" read
+  as speech).
+- **The count (30 Dec): `python3 -I tools/worldstate/score_judge_bench.py <staging state.db>`.** For each judge,
+  its fair tests and its other cases apart: faults put up, by kind; faults of many lines, apart and by their
+  lines; faults the judge led to, apart and no hits; and the lines put up besides, each as left, set aside (a
+  page unread or changed), or by a reading on file (`judge_bench_readings.json`: strict, false alarm, or "not a
+  fault" where a reading of 29 Dec was kept in sum only). `--rows` prints a case's rows for reading by hand. It
+  stops if the engine's instants and its own have come apart, or if a reading on file fits no line. What it
+  gives on staging's state of 05:13 UTC on 30 Dec, the bench holding 41 cases and 50 faults:
+  ```
+  == prompt.speaker.v2 (its prompt was fixed 2026-12-27T16:46:17Z)
+    fair tests : 31 answered of 36 (0 unusable), 510 lines | faults put up 6 of 35 (claim 0 of 7, speaker 5 of 8, unsupported 1 of 23) | of many lines 0 (0 of 0 lines put up) | it led to 0 more, no hits | besides: false alarm 8, left 1, not a fault 5, set aside 9, strict 2 | pages: differs 11, same 16, same count 34, unread 1
+    other cases: 5 answered of 5 (0 unusable), 82 lines | faults put up 3 of 9 (claim 0 of 1, speaker 3 of 5, unsupported 0 of 3) | of many lines 0 (0 of 0 lines put up) | it led to 1 more, no hits | besides: set aside 3 | pages: differs 2, same count 10
+  == prompt.lines.v1 (its prompt was fixed 2026-12-29T16:40:00Z)
+    fair tests : 13 answered of 14 (0 unusable), 218 lines | faults put up 5 of 6 (claim 1 of 1, speaker 2 of 2, unsupported 2 of 3) | of many lines 1 (1 of 7 lines put up) | it led to 2 more, no hits | besides: left 6, set aside 1, strict 2 | pages: differs 2, same 23
+    other cases: 12 answered of 27 (0 unusable), 193 lines | faults put up 9 of 28 (claim 2 of 8, speaker 5 of 9, unsupported 3 of 13) | of many lines 0 (0 of 0 lines put up) | it led to 2 more, no hits | besides: false alarm 2, strict 2 | pages: differs 5, same count 22
+  ```
+  Read with care. The reader's 12 other cases are ones its writer had read. The base line's faults "put up"
+  are nearly all a speaker's; it was not written for the other kinds. A fault of two kinds is counted under
+  each. One model, one reader, and nothing is decided by it.
+- **Still to do:** the reader on the Kyiv case and on its old cases 13 to 25; the base line on the last five new
+  cases. Staging only; production's profile sets nothing.
 
 ### DEV-58 · 2026-12-29 · §3.4, TCK-09, U-53 (a story stays in the reader's list for the ticker's window from when it was written; both profiles)
 
@@ -3825,3 +3876,4 @@ of who said what at all (DEV-52), and so no set for one.
 | 2026-12-30 | **Two corrections live; three more stories read; two more corrections.** Production's scheduled run of 21:23 to 23:13 UTC on 29 Dec made both corrections of 72ecb16 at 22:15 UTC (`corrected=2`; both stories CORRECTED, version 2); the list of 23:41:04 UTC carries "In Uttar Pradesh, 238 locations" and "fire conditions, according to dailymail.com" and neither old sentence. **The three stories of 22:15 and 23:38 UTC**, read for all three kinds: two sound, one with two faults in its script, corrected under U-52 and U-47 (DEV-51's bullet of 30 Dec; `production.json` names forty-three entries; rehearsed on a copy of production's state of 23:41 UTC with the real pages, from a file and as committed: both made, the other 231 stories untouched; 636 tests; both new pins broken once and seen to fail). The three are fresh cases for the bench (DEV-57). Staging's first run of the day was asked for at 00:21 UTC: it puts cases 7 to 12 to the reader of every line. |
 | 2026-12-30 | **The bench's second form.** `judge-cases.json` holds 36 cases and 43 faults in 19 stories, every correction on record among them (a test holds that both ways). A case in the bench is kept as it stands; eleven are new: two stories corrected on 29 Dec and the nine read by hand since the reader of every line was fixed. Each source carries its page's count of words and digest from when the story was written, each fault whether a judge's answer led the reader to it (three do), and the job keeps a digest of every page it reads. A case is a fair test of a judge when its story was written after the judge's prompt was fixed: 9 for the reader, 31 for the base line. The fair tests are asked first, the reader's before the base line's. 637 tests; twelve rules broken once and seen to fail; the builder run twice gives the same file. Staging only: it refuses and changes nothing. |
 | 2026-12-30 | **The coal story's corrections live; the reader's first fair tests; five more corrections.** Production's run of 00:36 UTC made both corrections of e36e08f at 01:04 UTC (`corrected=2`; the story CORRECTED, version 3; the list of 03:03:25 UTC carries both new sentences and neither old). **Staging put 18 pairs to the judges in three runs** (00:57, 02:08, 02:59 UTC), each answer read by hand: the reader of every line on old cases 7 to 12 (6 of 15 faults put up) and on its nine fair tests (**3 of 4 faults put up**; six lines besides: two passages left, two set aside for a page that has changed, one real fault, one strict); the base line on three new cases (0 of 4). The digests kept since 9b48df2 work: 14 of 16 pages read as at writing. **Five corrections** (DEV-51's bullet of this hour): two that the reader led to, three found by hand in production's four stories of 02:28 and 03:00 UTC, which are set down as fresh cases before any judge sees them. `production.json` names forty-eight entries; the bench holds 40 cases and 48 faults; rehearsed on a copy of production's state of 03:03 UTC with the real pages, from a file and as committed: all five made, the other 232 stories untouched; 637 tests; five new pins broken once and seen to fail. |
+| 2026-12-30 | **Five corrections live; the count; two more corrections.** Production's run of 03:59 UTC made the five corrections of fc2ea2f at 04:16 UTC (`corrected=5`; the four stories CORRECTED; the list and the ticker of 05:33:58 UTC carry the new words and none of the old). Staging put twelve more pairs to the judges (04:13, 05:05 UTC), each answer read by hand (DEV-57). **The count is built** (`tools/worldstate/score_judge_bench.py`, with one reader's readings on file): on its fair tests the reader of every line has put up 5 of 6 faults, and one line of the seven of a summary told as done; the base line 6 of 35, nearly all a speaker's. **Two corrections** in production's story of 04:16 UTC on the missiles on Kyiv (DEV-51): the president given the city authorities' advice (U-47), and four explosions that "hit" where one strike did (U-52). `production.json` names fifty entries; the bench holds 41 cases and 50 faults; rehearsed on a copy of production's state of 05:33 UTC with the real pages, from a file and as committed: both made, the other 236 stories untouched; a first wording was refused for the summary's length and shortened; 637 tests; two new pins broken once and seen to fail. |

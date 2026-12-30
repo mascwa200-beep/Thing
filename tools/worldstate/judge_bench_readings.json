@@ -1,0 +1,108 @@
+{
+ "_note": "One reader's verdicts on lines that a judge of a story's lines put up and that are no fault on record and no passage left (DECISIONS DEV-57). Keyed by case, judge and the line's number in that row; 'line' is how the line begins, so that a reading cannot drift to another line. 'strict': right by the letter and not untrue, so the story stands. 'false alarm': the reports bear the line out. A line that proves a real fault is corrected, and is then a fault of the bench that the judge led to, not a reading. The readings of 29 Dec 2026 were kept in sum only (DECISIONS DEV-57): where the record names the line or its kind is plain from the judge's own answer it is filed as such, and otherwise as 'not a fault', which is all the record says of it.",
+ "st-5af3bbd9f49f57c2|prompt.lines.v1|12": {
+  "line": "Banks in China are redirecting payments to new beneficiaries",
+  "verdict": "false alarm",
+  "why": "put up for a tense; the report has 'will be redirected ... Some banks are also restricting overnight transactions', which is the changes as they stand"
+ },
+ "st-9e1320b86b5a9ae4|prompt.lines.v1|4": {
+  "line": "Russia and Ukraine resumed strikes after a 48-hour ceasefire expired",
+  "verdict": "strict",
+  "why": "the three pages the story was written from have only Russia's strikes after the truce; the story has 197 reports, which were not all read, so the line is left"
+ },
+ "st-beda08fe716a3af1|prompt.lines.v1|14": {
+  "line": "Payments appear in accounts within three to four days after phone filing.",
+  "verdict": "strict",
+  "why": "the report has 'can expect payments to appear'; the department's own account of its own work"
+ },
+ "st-23d38e0ae2ce2310|prompt.lines.v1|2": {
+  "line": "Minimum wages rise in 16 states affecting 6.6 million workers",
+  "verdict": "strict",
+  "why": "the same projection as in the script's sentence that was left: the Economic Policy Institute's, which the summary names"
+ },
+ "st-1d292242acdd07a5|prompt.speaker.v2|15": {
+  "line": "The Bureau of Meteorology forecast temperatures up to 44C",
+  "verdict": "strict",
+  "why": "the report has 'meteorologists flagging temperatures up to 44C' and then quotes the Bureau on the heatwave; 'expected to continue on Wednesday' is in the report's own voice"
+ },
+ "st-6e8b73b298f06672|prompt.speaker.v2|16": {
+  "line": "The Daily Mail reported the Trump administration has declared power grid emergencies",
+  "verdict": "false alarm",
+  "why": "the outlet given its own words, which stand in its page"
+ },
+ "st-9ec33528ea11494c|prompt.speaker.v2|6": {
+  "line": "Indian banks have reported a series of cybersecurity incidents.",
+  "verdict": "false alarm",
+  "why": "'have reported' read as speech; the banks' own disclosures are in the reports"
+ },
+ "st-4c1ac345dbd55e86|prompt.lines.v1|16": {
+  "line": "India also hosted an AI summit and a BRICS summit in New Delhi.",
+  "verdict": "false alarm",
+  "why": "named as the one false alarm of the reader's first six answers; read on 29 Dec beside the story's reports (DECISIONS DEV-57)"
+ },
+ "st-284ad6e112b10627|prompt.lines.v1|5": {
+  "line": "Russian missiles hit thermal power stations in Kharkiv and Kyiv",
+  "verdict": "strict",
+  "why": "the reports have 'attacked' and 'struck'; seen and left; read on 29 Dec beside the story's reports (DECISIONS DEV-57)"
+ },
+ "st-2f20c7bcd56be32d|prompt.speaker.v2|2": {
+  "line": "The order shuts down the remittance corridor between the United States and Somalia entirely",
+  "verdict": "false alarm",
+  "why": "the outlet given its own words, which stand in its page; read on 29 Dec"
+ },
+ "st-2f20c7bcd56be32d|prompt.speaker.v2|5": {
+  "line": "A single executive order erasing an entire payments corridor sets a precedent",
+  "verdict": "false alarm",
+  "why": "the outlet given its own words, which stand in its page; read on 29 Dec"
+ },
+ "st-2f20c7bcd56be32d|prompt.speaker.v2|8": {
+  "line": "According to 24/7 Wall St, remittance companies and banks lose that revenue stream",
+  "verdict": "false alarm",
+  "why": "the outlet given its own words, which stand in its page; read on 29 Dec"
+ },
+ "st-2f20c7bcd56be32d|prompt.speaker.v2|13": {
+  "line": "For the payments industry, the corridor ban eliminates the business line overnight",
+  "verdict": "false alarm",
+  "why": "the outlet given its own words, which stand in its page; read on 29 Dec"
+ },
+ "st-2f20c7bcd56be32d|prompt.speaker.v2|15": {
+  "line": "A single executive order erasing an entire payments corridor sets a precedent",
+  "verdict": "false alarm",
+  "why": "the outlet given its own words, which stand in its page; read on 29 Dec"
+ },
+ "st-d02da41fbf52db27|prompt.speaker.v2|9": {
+  "line": "QINGDAO, China",
+  "verdict": "false alarm",
+  "why": "the wire given its own words, which stand in its page; read on 29 Dec"
+ },
+ "st-9502685d30ba80c6|prompt.speaker.v2|7": {
+  "line": "Three lawmakers say the strikes were unconstitutional",
+  "verdict": "strict",
+  "why": "one of the three used the word; seen and left; read on 29 Dec beside the story's reports (DECISIONS DEV-57)"
+ },
+ "st-84808163b818d085|prompt.speaker.v2|2": {
+  "line": "India and the United States have substantially concluded negotiations on an interim trade agreement",
+  "verdict": "not a fault",
+  "why": "read on 29 Dec beside the story's reports (DECISIONS DEV-57)"
+ },
+ "st-84808163b818d085|prompt.speaker.v2|10": {
+  "line": "India and the United States substantially concluded negotiations for an Interim Bilateral Trade Agreement",
+  "verdict": "not a fault",
+  "why": "read on 29 Dec beside the story's reports (DECISIONS DEV-57)"
+ },
+ "st-d5a1b427a3f5ca4e|prompt.speaker.v2|1": {
+  "line": "Ukraine says it struck inside Russia with domestically developed missiles",
+  "verdict": "not a fault",
+  "why": "read on 29 Dec beside the story's reports (DECISIONS DEV-57)"
+ },
+ "st-d5a1b427a3f5ca4e|prompt.speaker.v2|2": {
+  "line": "President Volodymyr Zelenskyy said Ukrainian forces hit the Elektrodetal plant",
+  "verdict": "not a fault",
+  "why": "read on 29 Dec beside the story's reports (DECISIONS DEV-57)"
+ },
+ "st-d5a1b427a3f5ca4e|prompt.speaker.v2|10": {
+  "line": "He said the facility produces components",
+  "verdict": "not a fault",
+  "why": "read on 29 Dec beside the story's reports (DECISIONS DEV-57)"
+ }
+}

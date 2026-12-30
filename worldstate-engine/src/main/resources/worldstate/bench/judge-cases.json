@@ -2038,6 +2038,73 @@
      "why": "one researcher's team counted the adaptations; the line says it in its own voice"
     }
    ]
+  },
+  {
+   "id": "st-8081562d4bc803e0",
+   "written": "2026-12-30T04:16:35Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Russian missiles hit Kyiv hours before US-brokered ceasefire",
+    "deck": "Strikes target capital as 48-hour truce nears; prisoner swap of 700 each side set for Belarus.",
+    "cover_line": null,
+    "crawl": "ESCALATION: Russian missiles hit Kyiv before ceasefire; prisoner swap planned",
+    "world_line": "The attack underscores the fragility of ceasefire efforts in a nearly five-year war that continues to escalate in scale and depth.",
+    "broadcast_script": "Russian forces struck Kyiv with missiles and drones early Wednesday, hours before a US-brokered 48-hour ceasefire. At least four explosions hit a social services building and a garage complex with no immediate casualties reported. A prisoner swap of 700 each side is set for Wednesday in Belarus. Meanwhile, Russian strikes on Zaporizhzhia killed at least five people Tuesday.",
+    "summary": "Russian forces launched a missile and drone attack on Kyiv early Wednesday, hours before a U.S.-brokered 48-hour ceasefire was due to begin at 2101 GMT. Mayor Vitali Klitschko said a strike hit a social services building on the east bank of the Dnipro River and drone debris struck a garage complex, with no immediate casualties reported. The attack came as President Volodymyr Zelenskyy warned that Russia had 70 missiles ready and urged residents to stock water and heed alerts. The ceasefire is the second of three Christmas and New Year truces. Russia and Ukraine are also set to exchange 700 prisoners of war each on Wednesday and Thursday in Belarus, completing the largest swap of the nearly five-year war with over 3,400 prisoners exchanged this month. U.S. President Donald Trump called the swaps a reminder of what diplomacy can achieve. Meanwhile, Russian strikes on Zaporizhzhia on Tuesday killed at least five people, including three in a morning strike and two in a dormitory strike, while a Russia-installed official said a Ukrainian drone attack on a bus killed two and injured 12. Ukraine's drone commander said strike depth has increased from 904 km to over 2,500 km since July 2025, and the military is deploying alternatives to SpaceX's Starshield system after restrictions hindered operations."
+   },
+   "sources": [
+    {
+     "outlet": "theguardian.com",
+     "tier": "TIER_1",
+     "url": "https://www.theguardian.com/world/2026/dec/30/ukraine-war-briefing-russian-air-strikes-hit-kyiv-ahead-of-new-year-ceasefire",
+     "words": 736,
+     "sha256": "b3f43d30b1cf9135686906f053acd0f335468131d43a3c76cd3f41e16c0aeee1"
+    },
+    {
+     "outlet": "kosovarja-ks.com",
+     "tier": "TIER_3",
+     "url": "https://www.kosovarja-ks.com/en/2026/12/russian-attack-hits-kyiv-truce/",
+     "words": 713,
+     "sha256": "b784739d750c9728b535f71540dc9ed11e611d00152de889ce344bb7533f0fa0"
+    },
+    {
+     "outlet": "bignewsnetwork.com",
+     "tier": "TIER_3",
+     "url": "http://www.bignewsnetwork.com/news/279532555/russian-missile-attack-hits-kyiv-hours-before-new-year-ceasefire",
+     "words": 672,
+     "sha256": "6cd562ec58804cf1c4bced96011b3dccc27fcd8f6cb680486f04adddd1548ce4"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "The attack came as President Volodymyr Zelenskyy warned that Russia had 70 missiles ready and urged residents to stock water and heed alerts.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "At least four explosions hit a social services building and a garage complex with no immediate casualties reported.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "world_line",
+     "text": "The attack underscores the fragility of ceasefire efforts in a nearly five-year war that continues to escalate in scale and depth.",
+     "why": "a line that weighs; 'scale and depth' rests on the drone commander's figure"
+    }
+   ]
   }
  ]
 }
