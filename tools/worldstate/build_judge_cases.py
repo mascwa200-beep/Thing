@@ -89,6 +89,14 @@ LEFT.update({
                          ('summary', 'the companies said', "the writer's words; the reports say it in their own voice, from the companies' announcement")],
 })
 SOUND += [('st-acf95552b3b8cb75', [S, C, U])]
+# 30 Dec, 16:45 UTC: production's story of 14:03 UTC, read beside its three reports before any judge saw it. Sound in the three kinds.
+LEFT.update({
+ 'st-ae4548a9c2129a52': [('summary', 'The data was released by the Illinois Department of Employment Security.', "no report names the agency; they have 'state officials' and 'Illinois labor officials'"),
+                         ('summary', 'Officials noted that the decline marks a continued strengthening of the state’s labor market.', "a line that weighs; a report has the rise in jobs 'signaling continued strength in parts of the state's economy'"),
+                         ('summary', 'The state’s labor market has been expanding steadily over the past year.', "the writer's own weighing; the reports have leaders say conditions are improving and job growth is uneven"),
+                         ('crawl', 'falls to 3.7% across all counties', 'poor wording, not untrue: the statewide rate is 3.7 percent, and the rate fell in every county')],
+})
+SOUND += [('st-ae4548a9c2129a52', [S, C, U])]
 assert len(corr) == len(KINDS) == 52 and all(i in KINDS for i in LED_BY)
 cols = [r[1] for r in con.execute("PRAGMA table_info(story)")]
 def sources(sid, T):
