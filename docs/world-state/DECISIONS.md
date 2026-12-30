@@ -3651,7 +3651,25 @@ of who said what at all (DEV-52), and so no set for one.
   ```
   other cases: 25 answered of 27 (0 unusable), 408 lines | faults put up 10 of 34 (claim 2 of 8, speaker 6 of 11, unsupported 3 of 17) | of many lines 0 (0 of 0 lines put up) | it led to 2 more, no hits | besides: false alarm 4, left 3, set aside 4, strict 3 | pages: differs 11, same 21, same count 22
   ```
-- **Still to do:** the reader on the two corrected stories, the last of its other cases. Staging only; production's
+- **The reader on the last two of its other cases, the two corrected stories (staging, 13:09 UTC on 30 Dec), read
+  by hand.** Its writer had read these cases. 33 lines. Of 3 faults on record it put up 2 and passed 1 (a
+  speaker's). One line besides, on a passage left.
+- **The bench is answered in full: all 43 cases by both judges (staging's state of 13:14 UTC on 30 Dec).** Every
+  answer was read by hand and no line is unread:
+  ```
+  == prompt.speaker.v2 (its prompt was fixed 2026-12-27T16:46:17Z)
+    fair tests : 38 answered of 38 (0 unusable), 630 lines | faults put up 7 of 41 (claim 0 of 8, speaker 5 of 9, unsupported 2 of 27) | of many lines 1 (0 of 7 lines put up) | it led to 0 more, no hits | besides: false alarm 10, left 4, not a fault 5, set aside 9, strict 2 | pages: differs 12, same 31, same count 34, unread 1
+    other cases: 5 answered of 5 (0 unusable), 82 lines | faults put up 3 of 9 (claim 0 of 1, speaker 3 of 5, unsupported 0 of 3) | of many lines 0 (0 of 0 lines put up) | it led to 1 more, no hits | besides: set aside 3 | pages: differs 2, same count 10
+  == prompt.lines.v1 (its prompt was fixed 2026-12-29T16:40:00Z)
+    fair tests : 16 answered of 16 (0 unusable), 271 lines | faults put up 7 of 10 (claim 1 of 1, speaker 3 of 3, unsupported 3 of 6) | of many lines 1 (1 of 7 lines put up) | it led to 2 more, no hits | besides: false alarm 4, left 9, set aside 1, strict 3 | pages: differs 3, same 30
+    other cases: 27 answered of 27 (0 unusable), 441 lines | faults put up 12 of 37 (claim 2 of 8, speaker 6 of 12, unsupported 5 of 20) | of many lines 0 (0 of 0 lines put up) | it led to 2 more, no hits | besides: false alarm 4, left 4, set aside 4, strict 3 | pages: differs 11, same 24, same count 22
+  ```
+  On the stories written after its prompt was fixed the reader has put up 7 of 10 faults on record, with 4 false
+  alarms in 271 lines; the base line 7 of 41, with 10 in 630. These are one reader's readings of one model's
+  answers, sixteen fair stories for the reader, and they decide nothing.
+- **What comes next.** New production stories go on being read by hand, corrected where a fault is found, and
+  added as cases; each is a fair test of both judges. The reader's findings are to be tried as what a repair is
+  made from, on staging and changing nothing (DEV-56's trial), before a second version of its prompt. Production's
   profile sets nothing.
 
 ### DEV-58 · 2026-12-29 · §3.4, TCK-09, U-53 (a story stays in the reader's list for the ticker's window from when it was written; both profiles)
@@ -3757,6 +3775,27 @@ nothing reads the table but the person who reads its rows.
   strict, 1 false alarm. Only the lines it puts up are read by hand here. What it passes in a staging story is
   not read, so this says how often a line it puts up is worth the look, not how much it misses; the bench says
   that, on production's stories (DEV-57).
+
+- **Its third run (staging, 13:04 UTC on 30 Dec), read by hand beside the stories' reports.** Two stories asked
+  about, 31 lines, 3 put up, **all three real faults of one kind: officials or a body given what the reports say
+  in their own voice.**
+  - The Ebola toll: "DRC health officials say conflict in the east is hampering containment ...". The report has
+    the officials give the toll, and says in its own voice that the conflict has hampered containment.
+  - Pakistan's banks, twice: "The State Bank of Pakistan said most banking services were restored by Tuesday night
+    ..." and "The State Bank of Pakistan said on Wednesday that several institutions ... suspended digital
+    services on Tuesday ...". The reports say both in their own voice; the bank's statement says that some
+    institutions may restrict or suspend services.
+  Staging's stories, written with the eleventh story prompt: counted and not corrected. Production has no story
+  of the first, and none yet of this day's report of the second.
+  A third story was set apart as unread, by the rule above: its one page refuses by robots.txt, as it did when
+  the story was written eight hours earlier from titles alone (EC-09, flagged as limited source text).
+- **The tally of the screen on staging's stories, three runs:** 6 stories, 96 lines, 9 put up: **5 real faults, 3
+  strict, 1 false alarm.** As before, only the lines it puts up are read by hand here.
+- **Seen in those rows, and not the screen's business.** The Ebola story was written from one item of 94 words
+  (the other page gave no text), and its summary gives that item back nearly sentence for sentence: a summary has
+  to hold 120 words. Since 20 Dec production has written 117 stories: 2 from titles alone (EC-09; both before
+  25 Dec), 1 from under 100 words of page text and 2 from 100 to 199. Whether a story should wait for more text
+  than that is a question for the owner, with these counts; nothing is changed.
 
 ## Log (append-only, newest last)
 
@@ -4039,3 +4078,4 @@ nothing reads the table but the person who reads its rows.
 | 2026-12-30 | **The reader of every line screens staging's new stories (DEV-59).** A job, `lines_screen`, and a table of its own (V23): each newly written story is put to the reader beside the pages it was written from, two a run on staging, and what it says is kept for a reading by hand. It changes, holds and refuses no story. A line that was passed keeps none of a page's words, because the state file is public. Production's profile does not set the key: that is the owner's word, asked at 06:45 UTC and not yet answered. 642 tests; eleven rules broken once and seen to fail; V23 applied to copies of both profiles' real states. |
 | 2026-12-30 | **The Singapore corrections live; the new table in production; the screen's first rows.** Production's run of 10:25 UTC made both corrections of the Singapore story (corrected=2, CORRECTED v3; the list of 10:48:52 UTC carries "raised the alert on December 21" and neither the old sentence nor "Most recently"), applied V23 (its state whole, no row in the new table) and skipped the screen by name. It has written no story since 08:06 UTC. Staging's first run of the screen read two stories and put up two lines, one a real fault and one strict (DEV-59). The bench's two newest cases brought the reader's first false alarms on fair tests, four lines in two stories (DEV-57). A story's pages are now waited for up to six hours before it is set apart. 642 tests; five rules broken once and seen to fail. |
 | 2026-12-30 | **The screen's second run; the reader's old cases 21 to 25.** Staging's run of 11:12 UTC: the screen read two more stories and put up four lines, all in one story and all as a minister's claim said as plain fact: one false alarm, two strict, one small real fault (DEV-59). Over two runs: 4 stories, 65 lines, 6 put up, 2 of them real faults, 3 strict, 1 a false alarm. The reader has answered 25 of its 27 other cases; one more reading filed (DEV-57). Production's profile is unchanged. |
+| 2026-12-30 | **The bench answered in full; the screen's third run.** Staging's run of 12:22 UTC put the reader to the last two of its other cases, so all 43 cases are answered by both judges and every answer is read (DEV-57): on the sixteen stories written after its prompt was fixed the reader has put up 7 of 10 faults with 4 false alarms; the base line 7 of 41 with 10 on thirty-eight. The screen read two more of staging's stories and put up three lines, all three real faults of one kind, officials or a body given what the reports say in their own voice; over three runs 6 stories, 96 lines, 9 put up: 5 real, 3 strict, 1 false alarm (DEV-59). Production has written no story since 08:06 UTC and its profile is unchanged. |
