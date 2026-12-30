@@ -32,14 +32,14 @@ class JudgeBenchJobTest {
         "Engineers who work on the lines have asked for years for more of them, and for stores of power beside the largest farms. " +
         "The review does not say when the lines that were promised three years ago are to be built, or who is to pay for them."
 
-    private fun caseJson(id: String) = """
-        {"id": "$id", "written": "2026-12-28T21:46:21Z", "prompt": "prompt.story.v10", "read": ["speaker"],
+    private fun caseJson(id: String, written: String = "2026-12-28T21:46:21Z") = """
+        {"id": "$id", "written": "$written", "prompt": "prompt.story.v10", "read": ["speaker"],
          "lines": {"headline": "Capacity rises by a fifth", "deck": "The ministry gave the year's figures.", "cover_line": null,
                    "crawl": "WORLD DETAIL Capacity rises by a fifth", "world_line": "Too early to say.",
                    "broadcast_script": "Capacity rose by a fifth. The ministry said the grid is strained.",
                    "summary": "Capacity rose by a fifth, the ministry said. Wind farms are often switched off."},
-         "sources": [{"outlet": "example.org", "tier": "TIER_3", "url": "https://example.org/review"}],
-         "faults": [{"field": "broadcast_script", "text": "The ministry said the grid is strained.", "kinds": ["speaker"]}],
+         "sources": [{"outlet": "example.org", "tier": "TIER_3", "url": "https://example.org/review", "words": 97, "sha256": "${"cd".repeat(32)}"}],
+         "faults": [{"field": "broadcast_script", "text": "The ministry said the grid is strained.", "kinds": ["speaker"], "led_by": null}],
          "left": []}
     """.trimIndent()
     private fun bench(vararg ids: String) = JudgeBench.parse("""{"_note": "a bench for a test", "cases": [${ids.joinToString(", ") { caseJson(it) }}]}""")
@@ -106,6 +106,10 @@ class JudgeBenchJobTest {
             // What the page gave, and none of its text.
             val p = Json.parseToJsonElement(pages).jsonArray.single().jsonObject
             assertEquals(listOf("example.org", "TEXT", "${wordCount(page)}"), listOf("outlet", "outcome", "words").map { p[it]!!.jsonPrimitive.content })
+            // And a digest of its text, to set beside the one the case holds from when the story was written.
+            val digest = Fetcher(net(), "world-state-engine/1", 6000).fetch("p", "https://example.org/review", "example.org", "TIER_3", null, "").hash
+            assertTrue("$digest", digest != null && Regex("[0-9a-f]{64}").matches(digest))
+            assertEquals(digest, p["sha256"]!!.jsonPrimitive.content)
             assertTrue(pages, "grid" !in pages && "grid" !in items.substringBefore("The ministry said"))
             // What the judge said, as it said it; and that the words it names do stand in the page.
             val sixth = Json.parseToJsonElement(answer).jsonArray[5].jsonObject
@@ -231,6 +235,30 @@ class JudgeBenchJobTest {
             })
         })
     }.toString()
+
+    // A case is the fair test of a judge when its story was written after the judge's prompt was fixed. Those are asked
+    // first, and the judge added last before the others, because it is the one being measured.
+    @Test
+    fun theFairTestsAreAskedFirstAndTheJudgeBeingMeasuredBeforeTheOthers() {
+        val early = "st-00000000000000aa" // written after the base line's prompt was fixed and before the reader's
+        val late = "st-00000000000000bb" // written after both
+        val two = JudgeBench.parse("""{"_note": "a bench for a test", "cases": [${caseJson(early)}, ${caseJson(late, "2026-12-30T01:00:00Z")}]}""")
+        assertEquals(listOf(true, false, true, true), two.flatMap { c -> listOf(JudgeBench.SPEAKER, JudgeBench.LINES).map { JudgeBench.fresh(c, it) } })
+        fun order(kept: Set<Pair<String, String>> = emptySet()) =
+            JudgeBench.due(two, JudgeBench.JUDGES, kept).map { (c, j) -> c.id.takeLast(2) to j.prompt.name.substringAfter("prompt.") }
+        assertEquals(listOf("bb" to "lines.v1", "aa" to "speaker.v2", "bb" to "speaker.v2", "aa" to "lines.v1"), order())
+        // What has an answer is not asked again, and the order of the rest stands.
+        assertEquals(listOf("aa" to "speaker.v2", "aa" to "lines.v1"), order(setOf(late to "prompt.lines.v1", late to "prompt.speaker.v2")))
+        // A story written at the very moment a prompt was fixed was not written after it.
+        val edge = JudgeBench.parse("""{"_note": "a bench for a test", "cases": [${caseJson(early, JudgeBench.LINES.fixed.toString())}]}""").single()
+        assertEquals(false, JudgeBench.fresh(edge, JudgeBench.LINES))
+        // The job asks in that order: with one request a run, the first row is the reader's on its fair test.
+        migratedStore().use { store ->
+            val record = run(store, net(read), on(perRun = 1), two, judges = JudgeBench.JUDGES)
+            assertEquals("${record.counts}", JobStatus.OK, record.status)
+            assertEquals(listOf(listOf(late, "prompt.lines.v1")), store.query("SELECT case_id, judge FROM bench_answer") { r -> (1..2).map { r.getString(it) } })
+        }
+    }
 
     // Each judge is asked in its own form and its answer kept in its own: every case to the first, then to the second.
     @Test

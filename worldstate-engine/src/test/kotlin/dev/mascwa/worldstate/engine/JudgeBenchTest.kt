@@ -18,8 +18,8 @@ class JudgeBenchTest {
                    "crawl": "WORLD DETAIL Capacity rises", "world_line": "Too early to say.",
                    "broadcast_script": "Capacity rose. The ministry said the grid is strained.",
                    "summary": "Capacity rose, the ministry said. The grid is strained."},
-         "sources": [{"outlet": "example.org", "tier": "TIER_3", "url": "https://example.org/a"}],
-         "faults": [{"field": "broadcast_script", "text": "The ministry said the grid is strained.", "kinds": ["speaker"]}],
+         "sources": [{"outlet": "example.org", "tier": "TIER_3", "url": "https://example.org/a", "words": 120, "sha256": "${"ab".repeat(32)}"}],
+         "faults": [{"field": "broadcast_script", "text": "The ministry said the grid is strained.", "kinds": ["speaker"], "led_by": null}],
          "left": [{"field": "summary", "text": "The grid is strained.", "why": "the report's own remark"}]}
     """.trimIndent()
     private val good = """{"_note": "what this is", "cases": [$case]}"""
@@ -37,6 +37,8 @@ class JudgeBenchTest {
             listOf("st-0123456789abcdef", "broadcast_script", "The ministry said the grid is strained.", "speaker", "summary", null),
             listOf(one.id, one.faults.single().field, one.faults.single().text, one.faults.single().kinds.single(), one.left.single().field, one.lines["cover_line"]),
         )
+        assertEquals(listOf(120, "ab".repeat(32), null), listOf(one.sources.single().words, one.sources.single().sha256, one.faults.single().ledBy))
+        assertEquals("prompt.lines.v1", JudgeBench.parse(with("\"led_by\": null", "\"led_by\": \"prompt.lines.v1\"")).single().faults.single().ledBy)
         val bad = listOf(
             with("\"st-0123456789abcdef\"", "\"story-1\""),
             with("\"_note\": \"what this is\"", "\"_note\": \"\""),
@@ -47,9 +49,17 @@ class JudgeBenchTest {
             with("\"read\": [\"speaker\", \"claim\"]", "\"read\": []"),
             with("\"world_line\": \"Too early to say.\",", ""),
             with("\"headline\": \"Capacity rises\"", "\"headline\": null"),
-            with("[{\"outlet\": \"example.org\", \"tier\": \"TIER_3\", \"url\": \"https://example.org/a\"}]", "[]"),
+            with("[{\"outlet\": \"example.org\", \"tier\": \"TIER_3\", \"url\": \"https://example.org/a\", \"words\": 120, \"sha256\": \"${"ab".repeat(32)}\"}]", "[]"),
             with("https://example.org/a", "example.org/a"),
             with("TIER_3", "TIER_9"),
+            // What a page's text came to when the story was written: a count of words and a digest, and both are needed.
+            with("\"words\": 120", "\"words\": 0"),
+            with("\"words\": 120", "\"words\": \"120\""),
+            with("\"words\": 120, ", ""),
+            with("\"sha256\": \"${"ab".repeat(32)}\"", "\"sha256\": \"${"ab".repeat(31)}\""),
+            // A fault says whether a judge's answer led the reader to it, and then names that judge's prompt.
+            with(", \"led_by\": null", ""),
+            with("\"led_by\": null", "\"led_by\": \"a hunch\""),
             // The words of a fault have to stand in the field it names, and so have the words left.
             with("\"field\": \"broadcast_script\"", "\"field\": \"deck\""),
             with("\"text\": \"The grid is strained.\"", "\"text\": \"The grid is fine.\""),
@@ -64,19 +74,33 @@ class JudgeBenchTest {
             val e = assertThrows(b, IllegalArgumentException::class.java) { JudgeBench.parse(b) }
             assertTrue(e.message!!, e.message!!.startsWith(JudgeBench.NAME))
         }
-        // What the bundled bench holds, so that a change to it is a deliberate one: twenty-five stories of production's,
-        // fourteen with words that were corrected afterwards and eleven that were read and left.
+        // What the bundled bench holds, so that a change to it is a deliberate one: 36 stories of production's,
+        // 19 with words that were corrected afterwards and 17 that were read and left.
         assertEquals(
-            listOf(25, 14, 32, 10),
+            listOf(36, 19, 43, 19),
             listOf(cases.size, cases.count { it.faults.isNotEmpty() }, cases.sumOf { it.faults.size }, cases.sumOf { it.left.size }),
         )
         assertEquals(
-            mapOf("unsupported" to 17, "speaker" to 10, "claim" to 7),
+            mapOf("unsupported" to 24, "speaker" to 14, "claim" to 8),
             cases.flatMap { c -> c.faults.flatMap { it.kinds } }.groupingBy { it }.eachCount(),
         )
         // Most of the faults stand where the first judge of who said what never read: it was shown the deck and the
-        // summary, and nineteen of the thirty-two are in a headline, a cover line, a crawl, a script or a world line.
-        assertEquals(19, cases.sumOf { c -> c.faults.count { it.field !in setOf("deck", "summary") } })
+        // summary, and 28 of the 43 are in a headline, a cover line, a crawl, a script or a world line.
+        assertEquals(28, cases.sumOf { c -> c.faults.count { it.field !in setOf("deck", "summary") } })
+        // Three faults are on record because a judge put them up: none of those is a fair hit of that judge.
+        assertEquals(
+            mapOf(null to 40, "prompt.speaker.v2" to 1, "prompt.lines.v1" to 2),
+            cases.flatMap { it.faults }.groupingBy { it.ledBy }.eachCount(),
+        )
+        // The fair tests of a judge are the stories written after its prompt was fixed: 9 for the reader of every
+        // line, with these faults in them, and 31 for the base line.
+        assertEquals(listOf(9, 31), listOf(JudgeBench.LINES, JudgeBench.SPEAKER).map { j -> cases.count { JudgeBench.fresh(it, j) } })
+        assertEquals(
+            listOf("unsupported", "speaker", "unsupported", "speaker"),
+            cases.filter { JudgeBench.fresh(it, JudgeBench.LINES) }.flatMap { c -> c.faults.flatMap { it.kinds } },
+        )
+        // And every page says what its text came to when the story was written.
+        assertTrue(cases.all { c -> c.sources.all { it.words > 0 && it.sha256.length == 64 } })
     }
 
     @Test
@@ -86,6 +110,8 @@ class JudgeBenchTest {
         val faults = cases.flatMap { c -> c.faults.map { Triple(c.id, it.field, it.text) } }
         assertEquals(emptyList<Triple<String, String, String>>(), faults.filter { it !in onRecord })
         assertEquals(faults.size, faults.toSet().size)
+        // And every correction on record is a fault of the bench: a story that is corrected becomes a case of it.
+        assertEquals(onRecord, faults.toSet())
         // And a story's words that were left are none of its faults.
         for (c in cases) for (l in c.left) assertTrue("${c.id}: ${l.text}", c.faults.none { it.field == l.field && (l.text in it.text || it.text in l.text) })
     }

@@ -3424,8 +3424,27 @@ of who said what at all (DEV-52), and so no set for one.
   only loosely. `st-26fd622f092450a3` (Pakistan's banking apps): sound; left, the script's "Six to seven banks
   suspended services as a precaution", said plainly where both reports give it to sources or to reports (the
   summary keeps "according to ARY News"). Both faults are corrected (DEV-51's bullet of 30 Dec).
-- **Not yet built:** the count for both judges, the cases' new fields, and the fresh cases. Staging only;
-  production's profile sets nothing.
+- **The bench's second form (30 Dec).** 36 cases; 43 faults in 19 stories (24 unsupported, 14 a
+  speaker's, 8 a claim; three faults are of two kinds); 19 passages left. Every correction on record is a fault of
+  it. What changed:
+  *A case, once in the bench, is kept as it stands.* The builder adds cases and faults and makes none again.
+  *Eleven new cases*: the stories of the tankers and of Dubai's storage, corrected on 29 Dec, and the nine stories
+  set down above as fresh. The power-plants story gained three faults and the story of the prime minister's year
+  one, all corrected since the bench was first built. One passage left is added to the Utah case, noted in its
+  reading and not set down then: "County officials expect ... between 750 and 900 permanent data center jobs",
+  where the county's coordinator gave the figure as Google's estimate.
+  *Each source says what its page's text came to when the story was written*, a count of words and a digest, and
+  the job keeps the same two for the page as it reads it; no text is kept. So a count can set aside "in no
+  source" where a page was not read or reads differently now.
+  *A fault says whether a judge's answer led the reader to it* (`led_by`). Three do: one the base line put up and
+  two the reader of every line. Such a fault is on record because that judge put it up: no fair hit of it.
+  *A fair test.* A case is a fair test of a judge when its story was written after the judge's prompt was fixed:
+  the prompt's writer cannot have read it first (`JudgeBench.fresh`). The reader's text was final at 16:40 UTC on
+  29 Dec, nine minutes before the commit that carries it (`517a515`, 16:48:59 UTC). Two of the nine were written
+  inside those minutes, at 16:48:11 UTC: they count as fair tests, and this line says so. 9 cases are fair tests
+  of the reader, with 4 faults in three of them; 31 of the base line, whose text is of 27 Dec, 16:46 UTC.
+  *The fair tests are asked first*, the reader's before the base line's (`JudgeBench.due`), then every other pair.
+- **Not yet built:** the count for both judges. Staging only; production's profile sets nothing.
 
 ### DEV-58 · 2026-12-29 · §3.4, TCK-09, U-53 (a story stays in the reader's list for the ticker's window from when it was written; both profiles)
 
@@ -3733,3 +3752,4 @@ of who said what at all (DEV-52), and so no set for one.
 | 2026-12-29 | **The reader of every line: its first six answers, and two more corrections.** Staging's run on 517a515 (16:49 to 18:04 UTC) put six cases to `prompt.lines.v1`: six usable answers, read by hand in DEV-57's bullet of this date. Two of the four lines it put up besides the faults on record are real faults: a world line and a script's figure, corrected under U-52 (DEV-51's bullet of this date; `production.json` names thirty-nine entries; rehearsed on a copy of production's state of about 16:00 UTC with the real pages, from a file and as committed: both made, the other 221 stories untouched; 636 tests; both new pins broken once and seen to fail). The run also wrote two stories on staging. Staging has used 370 of its 400 requests of the day, so no further run is asked for before 00:00 UTC. |
 | 2026-12-29 | **Two corrections live; production's six stories of the evening read; two more corrections.** Production's run of 19:52 to 20:22 UTC made both corrections of b39ad6e (`corrected=2`; the power-plants world line reads "Too early to say."; the list of 20:22:05 UTC carries the corrected script of the story of the Indian prime minister's year and not the old). **The six stories of 16:48 and 18:33 UTC**, read for all three kinds: four sound, two with one fault each, corrected under U-52 and U-47 (DEV-51's bullet of this date; `production.json` names forty-one entries; rehearsed on a copy of production's state of 20:22 UTC with the real pages, from a file and as committed: both made, the other 227 stories untouched; 636 tests; both new pins broken once and seen to fail). The six were written after the reader of every line was fixed, and what was found in them is set down in DEV-57 before any judge is shown them. |
 | 2026-12-30 | **Two corrections live; three more stories read; two more corrections.** Production's scheduled run of 21:23 to 23:13 UTC on 29 Dec made both corrections of 72ecb16 at 22:15 UTC (`corrected=2`; both stories CORRECTED, version 2); the list of 23:41:04 UTC carries "In Uttar Pradesh, 238 locations" and "fire conditions, according to dailymail.com" and neither old sentence. **The three stories of 22:15 and 23:38 UTC**, read for all three kinds: two sound, one with two faults in its script, corrected under U-52 and U-47 (DEV-51's bullet of 30 Dec; `production.json` names forty-three entries; rehearsed on a copy of production's state of 23:41 UTC with the real pages, from a file and as committed: both made, the other 231 stories untouched; 636 tests; both new pins broken once and seen to fail). The three are fresh cases for the bench (DEV-57). Staging's first run of the day was asked for at 00:21 UTC: it puts cases 7 to 12 to the reader of every line. |
+| 2026-12-30 | **The bench's second form.** `judge-cases.json` holds 36 cases and 43 faults in 19 stories, every correction on record among them (a test holds that both ways). A case in the bench is kept as it stands; eleven are new: two stories corrected on 29 Dec and the nine read by hand since the reader of every line was fixed. Each source carries its page's count of words and digest from when the story was written, each fault whether a judge's answer led the reader to it (three do), and the job keeps a digest of every page it reads. A case is a fair test of a judge when its story was written after the judge's prompt was fixed: 9 for the reader, 31 for the base line. The fair tests are asked first, the reader's before the base line's. 637 tests; twelve rules broken once and seen to fail; the builder run twice gives the same file. Staging only: it refuses and changes nothing. |

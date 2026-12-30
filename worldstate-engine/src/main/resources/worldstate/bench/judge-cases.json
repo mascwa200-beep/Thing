@@ -1,5 +1,5 @@
 {
- "_note": "A bench for the judges of a story's lines, not a golden set. Each case is a story of production's as it stood when it was read by hand, with the pages it was written from (links only; no article text is kept). 'faults' are the words that were corrected afterwards, each on the owner's word or under a standing answer of the owner's (pipeline.story_corrections in production.json; DECISIONS DEV-51): 'speaker' is a speaker given what the reports do not have them say (U-47), 'claim' a speaker's claim said as plain fact (U-51), 'unsupported' a line that states as fact what no report says (U-52). 'left' are words that were seen and left as not untrue, and 'read' says which kinds the story was read for. The readings are one reader's, the writer of the judges' prompts, and were on record before those prompts: a score against this file is a working aid, and nothing is decided by it (DEV-43, DEV-52, DEV-57).",
+ "_note": "A bench for the judges of a story's lines, not a golden set. Each case is a story of production's as it stood when it was read by hand, with the pages it was written from (links only; no article text is kept). 'faults' are the words that were corrected afterwards, each on the owner's word or under a standing answer of the owner's (pipeline.story_corrections in production.json; DECISIONS DEV-51): 'speaker' is a speaker given what the reports do not have them say (U-47), 'claim' a speaker's claim said as plain fact (U-51), 'unsupported' a line that states as fact what no report says (U-52). 'left' are words that were seen and left as not untrue, and 'read' says which kinds the story was read for. The readings are one reader's, the writer of the judges' prompts, and were on record before those prompts: a score against this file is a working aid, and nothing is decided by it (DEV-43, DEV-52, DEV-57). Each page says what its text came to when the story was written, a count of words and a digest, and no text: a page that was not read, or that reads differently now, is no fair witness that words stand in no report. A fault's 'led_by' names the judge whose answer led the reader to it, where one did: it is on record because that judge put it up, so it is no fair hit of that judge. A case is a fair test of a judge when its story was written after the judge's prompt was fixed. A case that is in the bench is kept as it stands; only its faults grow.",
  "cases": [
   {
    "id": "st-1ccd48f370d89522",
@@ -22,12 +22,16 @@
     {
      "outlet": "moneycontrol.com",
      "tier": "TIER_3",
-     "url": "https://www.moneycontrol.com/news/india/maharashtra-in-2026-ajit-pawar-s-death-thackerays-bmc-loss-and-a-drought-covering-88-6-of-the-state-14111790.html"
+     "url": "https://www.moneycontrol.com/news/india/maharashtra-in-2026-ajit-pawar-s-death-thackerays-bmc-loss-and-a-drought-covering-88-6-of-the-state-14111790.html",
+     "words": 534,
+     "sha256": "f28d1f010b7047a142ef4b1a5a56fe093c6756864e5f7db15fbc07c81bf13ee6"
     },
     {
      "outlet": "freepressjournal.in",
      "tier": "TIER_3",
-     "url": "https://www.freepressjournal.in/mumbai/maharashtra-drought-crisis-abhijeet-dipke-led-cjp-to-launch-4-day-farmers-outreach-campaign-from-december-27"
+     "url": "https://www.freepressjournal.in/mumbai/maharashtra-drought-crisis-abhijeet-dipke-led-cjp-to-launch-4-day-farmers-outreach-campaign-from-december-27",
+     "words": 332,
+     "sha256": "8eb6fc4ea31bbb8c75588bfa202396ba9154f0712118f7260bf89b763b7869eb"
     }
    ],
    "faults": [
@@ -36,7 +40,8 @@
      "text": "Union Agriculture Minister Shivraj Singh Chouhan told the Lok Sabha that Maratha reservation activist Manoj Jarange-Patil began an indefinite hunger strike in Beed on December 19.",
      "kinds": [
       "speaker"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": []
@@ -62,12 +67,16 @@
     {
      "outlet": "dailyexcelsior.com",
      "tier": "TIER_3",
-     "url": "https://www.dailyexcelsior.com/bjps-bengal-sweep-brics-diplomacy-womens-quota-law-trade-deals-mark-2026-for-pm-modi/"
+     "url": "https://www.dailyexcelsior.com/bjps-bengal-sweep-brics-diplomacy-womens-quota-law-trade-deals-mark-2026-for-pm-modi/",
+     "words": 1534,
+     "sha256": "a2907af3a426996452fd40ae0ae0d63a31f7b60584b2872592e52bc0e67793ab"
     },
     {
      "outlet": "newindianexpress.com",
      "tier": "TIER_3",
-     "url": "https://www.newindianexpress.com/india/2026/Dec/27/in-2026-bjps-bengal-sweep-brics-diplomacy-womens-quota-law-trade-deals-mark-pm-modis-year"
+     "url": "https://www.newindianexpress.com/india/2026/Dec/27/in-2026-bjps-bengal-sweep-brics-diplomacy-womens-quota-law-trade-deals-mark-pm-modis-year",
+     "words": 1531,
+     "sha256": "d1babb9dbd5797d02f01a4a87994ca424ee832913019f4c92a3b8179297668bb"
     }
    ],
    "faults": [
@@ -76,7 +85,16 @@
      "text": "Modi said the deals with the European Union, the United States and Canada connect Indian businesses to markets worth more than USD 60 trillion.",
      "kinds": [
       "speaker"
-     ]
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "India also signed trade pacts worth more than USD 60 trillion with the US, the EU and Canada.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": "prompt.lines.v1"
     }
    ],
    "left": []
@@ -102,17 +120,23 @@
     {
      "outlet": "600kcol.iheart.com",
      "tier": "TIER_3",
-     "url": "https://600kcol.iheart.com/content/2026-12-27-us-life-expectancy-reaches-record-high-of-793-years/"
+     "url": "https://600kcol.iheart.com/content/2026-12-27-us-life-expectancy-reaches-record-high-of-793-years/",
+     "words": 243,
+     "sha256": "6b26d3f0156a845904b8c919b2a4fa293709822faf55f9680f754270682119f7"
     },
     {
      "outlet": "kfyr.iheart.com",
      "tier": "TIER_3",
-     "url": "https://kfyr.iheart.com/content/2026-12-27-us-life-expectancy-reaches-record-high-of-793-years/"
+     "url": "https://kfyr.iheart.com/content/2026-12-27-us-life-expectancy-reaches-record-high-of-793-years/",
+     "words": 243,
+     "sha256": "6b26d3f0156a845904b8c919b2a4fa293709822faf55f9680f754270682119f7"
     },
     {
      "outlet": "wvoc.iheart.com",
      "tier": "TIER_3",
-     "url": "https://wvoc.iheart.com/content/2026-12-27-us-life-expectancy-reaches-record-high-of-793-years/"
+     "url": "https://wvoc.iheart.com/content/2026-12-27-us-life-expectancy-reaches-record-high-of-793-years/",
+     "words": 243,
+     "sha256": "6b26d3f0156a845904b8c919b2a4fa293709822faf55f9680f754270682119f7"
     }
    ],
    "faults": [
@@ -121,7 +145,8 @@
      "text": "The CDC said U.S. life expectancy remains higher than global average but lower than that of peer countries.",
      "kinds": [
       "speaker"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": []
@@ -147,12 +172,16 @@
     {
      "outlet": "247wallst.com",
      "tier": "TIER_3",
-     "url": "https://247wallst.com/cards/xpost-01maw8xbker0nw2g92vhjh2024"
+     "url": "https://247wallst.com/cards/xpost-01maw8xbker0nw2g92vhjh2024",
+     "words": 170,
+     "sha256": "2531b41644a41e2bab0b71491ed03ef095998281ba8ecd15f281193751ebbfb0"
     },
     {
      "outlet": "washingtonexaminer.com",
      "tier": "TIER_3",
-     "url": "https://www.washingtonexaminer.com/news/white-house/4845073/trump-ban-us-money-transfers-somalia-executive-order/"
+     "url": "https://www.washingtonexaminer.com/news/white-house/4845073/trump-ban-us-money-transfers-somalia-executive-order/",
+     "words": 104,
+     "sha256": "8fa0fe007a560f7e37df2f390bfa675e6c40d57773ab2598a84d3f60e00a00bc"
     }
    ],
    "faults": [
@@ -161,35 +190,40 @@
      "text": "Trump signs executive order banning money transfers to Somalia",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "cover_line",
      "text": "Trump bans money transfers to Somalia",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "crawl",
      "text": "Trump bans money transfers to Somalia",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "broadcast_script",
      "text": "President Trump signed an executive order banning money transfers to Somalia. The order shuts down the remittance corridor between the United States and Somalia entirely.",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "summary",
      "text": "The order shuts down the remittance corridor between the United States and Somalia entirely. The Washington Examiner reported",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": []
@@ -215,7 +249,9 @@
     {
      "outlet": "dw.com",
      "tier": "TIER_1",
-     "url": "https://www.dw.com/en/us-trump-rejects-export-controls-bill-on-ai-chips-but-allows-passage/a-80302566"
+     "url": "https://www.dw.com/en/us-trump-rejects-export-controls-bill-on-ai-chips-but-allows-passage/a-80302566",
+     "words": 456,
+     "sha256": "4f619f966c62efa9c336bf04cf27da349120c8962f94694ce8dcdfffff586d7e"
     }
    ],
    "faults": [
@@ -224,14 +260,16 @@
      "text": "The European Commission signaled disapproval, saying the bill would require the Netherlands and Japan to adopt tougher export controls or face unilateral US restrictions on their equipment.",
      "kinds": [
       "speaker"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "world_line",
      "text": "US law now restricts China's access to advanced Nvidia AI chips and gives Congress greater oversight of chip export decisions.",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": []
@@ -256,12 +294,16 @@
     {
      "outlet": "express.co.uk",
      "tier": "TIER_3",
-     "url": "https://www.express.co.uk/news/world/2277091/russia-attacks-ukraine-power-plants-kharkiv-kyiv-amid-trump-energy-ceasefire"
+     "url": "https://www.express.co.uk/news/world/2277091/russia-attacks-ukraine-power-plants-kharkiv-kyiv-amid-trump-energy-ceasefire",
+     "words": 686,
+     "sha256": "909ab54cec24b91526a6dba475040885d9d3f0d81ee2782bf12571e81861c85d"
     },
     {
      "outlet": "dailystar.co.uk",
      "tier": "TIER_3",
-     "url": "https://www.dailystar.co.uk/news/world-news/russia-strikes-ukraine-power-plant-38013429"
+     "url": "https://www.dailystar.co.uk/news/world-news/russia-strikes-ukraine-power-plant-38013429",
+     "words": 671,
+     "sha256": "9a36ffe207755abf715b64f9ba48bc67ae53d8c6db44d8cbf3fbd33ada73ac71"
     }
    ],
    "faults": [
@@ -270,7 +312,32 @@
      "text": "but Zelenskyy said Ukraine was caught off guard and learned of it from social media.",
      "kinds": [
       "speaker"
-     ]
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "Ukrainian officials confirmed the attacks and said the capital was left without power.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": "prompt.speaker.v2"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "The United States has begun monitoring the truce from US European Command.",
+     "kinds": [
+      "claim"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "world_line",
+     "text": "The attacks on Ukrainian power stations cut power to Kyiv and Kharkiv and bring US European Command into monitoring the energy ceasefire with Russian and Ukrainian intelligence officials.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": "prompt.lines.v1"
     }
    ],
    "left": []
@@ -295,17 +362,23 @@
     {
      "outlet": "irishtimes.com",
      "tier": "TIER_1",
-     "url": "https://www.irishtimes.com/world/europe/2026/12/25/zelenskiy-and-european-leaders-call-for-russia-ukraine-ceasefire-extension/"
+     "url": "https://www.irishtimes.com/world/europe/2026/12/25/zelenskiy-and-european-leaders-call-for-russia-ukraine-ceasefire-extension/",
+     "words": 962,
+     "sha256": "86eec8e7d9e71c5b1a4aaee0dec83b78a5b11bc8e9f33a5b99512df121e6e8f0"
     },
     {
      "outlet": "punchng.com",
      "tier": "TIER_3",
-     "url": "https://punchng.com/russia-resumes-missile-strikes-on-ukraine-after-christmas-truce/"
+     "url": "https://punchng.com/russia-resumes-missile-strikes-on-ukraine-after-christmas-truce/",
+     "words": 698,
+     "sha256": "99c88d2559a9252fa47b3e39efd63a8cbd09ff64f6581d14d55157eda71d78bc"
     },
     {
      "outlet": "russiaherald.com",
      "tier": "TIER_3",
-     "url": "http://www.russiaherald.com/news/279525353/first-of-three-russia-ukraine-holiday-truces-expires"
+     "url": "http://www.russiaherald.com/news/279525353/first-of-three-russia-ukraine-holiday-truces-expires",
+     "words": 620,
+     "sha256": "78249ec59befac67ed2f2921da2faa858629c8691735ab4556ddd596da05dbde"
     }
    ],
    "faults": [
@@ -314,14 +387,16 @@
      "text": "Kyiv's mayor said an infrastructure facility was hit and thousands of households were left without heating as temperatures hovered around zero degrees.",
      "kinds": [
       "speaker"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "broadcast_script",
      "text": "An infrastructure facility was hit and thousands of households were left without heating.",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": []
@@ -347,12 +422,16 @@
     {
      "outlet": "rediff.com",
      "tier": "TIER_3",
-     "url": "https://www.rediff.com/business/report/india-us-trade-deal-textile-sector-challenges-and-tariff-advantages/20261223.htm"
+     "url": "https://www.rediff.com/business/report/india-us-trade-deal-textile-sector-challenges-and-tariff-advantages/20261223.htm",
+     "words": 622,
+     "sha256": "dd3046720f12ca686128fe41ba2709a72bc0d01e0993b1e092388cf2e42ef1d7"
     },
     {
      "outlet": "bignewsnetwork.com",
      "tier": "TIER_3",
-     "url": "http://www.bignewsnetwork.com/news/279529389/india-us-interim-trade-deal-gives-competitive-edge-to-labour-intensive-sectors-despite-tariff-jitan-ram-manjhi"
+     "url": "http://www.bignewsnetwork.com/news/279529389/india-us-interim-trade-deal-gives-competitive-edge-to-labour-intensive-sectors-despite-tariff-jitan-ram-manjhi",
+     "words": 467,
+     "sha256": "8b156ee502e568f099be15baea4c346e567edc9d5e377afd3c27f005cba36602"
     }
    ],
    "faults": [
@@ -362,35 +441,40 @@
      "kinds": [
       "unsupported",
       "claim"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "cover_line",
      "text": "India-US interim trade deal concluded",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "crawl",
      "text": "INCITING INCIDENT India-US interim trade deal concluded",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "summary",
      "text": "a competitive edge in the United States market.",
      "kinds": [
       "claim"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "broadcast_script",
      "text": "The deal gives India's labour-intensive exporters a competitive edge in the US market.",
      "kinds": [
       "claim"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": []
@@ -416,17 +500,23 @@
     {
      "outlet": "jcpost.com",
      "tier": "TIER_3",
-     "url": "https://jcpost.com/posts/b2c0cc2a-e130-4ee7-a8f6-1a4c1f6d2fce"
+     "url": "https://jcpost.com/posts/b2c0cc2a-e130-4ee7-a8f6-1a4c1f6d2fce",
+     "words": 1154,
+     "sha256": "5a5ad2b5e5fe0c604c4493beb857afd8e219adbf5d272bc6ba788b4894266c69"
     },
     {
      "outlet": "townhall.com",
      "tier": "TIER_3",
-     "url": "https://townhall.com/news/mattvespa/2026/12/28/trump-orders-airstrikes-against-cuba-n2688754"
+     "url": "https://townhall.com/news/mattvespa/2026/12/28/trump-orders-airstrikes-against-cuba-n2688754",
+     "words": 975,
+     "sha256": "b96841a3125dbcc69697f09379a5c49e6cf574050d16e1a53d27f63e4594fb89"
     },
     {
      "outlet": "dailykos.com",
      "tier": "TIER_3",
-     "url": "https://www.dailykos.com/stories/2026/12/28/800147517/community/breaking-us-launches-airstrike-against-cuba/"
+     "url": "https://www.dailykos.com/stories/2026/12/28/800147517/community/breaking-us-launches-airstrike-against-cuba/",
+     "words": 334,
+     "sha256": "db1c9a1fa2dde9ff395d9c7ebf8f82b39b4a083d791d2f3dd5ae4b37b8ab83a6"
     }
    ],
    "faults": [
@@ -435,14 +525,16 @@
      "text": "United States launched airstrikes on Cuba, targeting drone and missile program",
      "kinds": [
       "claim"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "broadcast_script",
      "text": "The strikes targeted a naval shipyard in Havana and the country's drone and missile program.",
      "kinds": [
       "claim"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": []
@@ -469,17 +561,23 @@
     {
      "outlet": "prokerala.com",
      "tier": "TIER_3",
-     "url": "https://www.prokerala.com/news/articles/a1854207.html"
+     "url": "https://www.prokerala.com/news/articles/a1854207.html",
+     "words": 432,
+     "sha256": "23277629b785284b4547f2582535d12ae9ffcc22931129d2600296496cc59f59"
     },
     {
      "outlet": "insurancejournal.com",
      "tier": "TIER_3",
-     "url": "https://www.insurancejournal.com/news/international/2026/12/28/897120.htm"
+     "url": "https://www.insurancejournal.com/news/international/2026/12/28/897120.htm",
+     "words": 420,
+     "sha256": "b318402b64d1ef19fad6290232f29f08dc863c7bf5ddb9fc254acf1ce8155be9"
     },
     {
      "outlet": "indiablooms.com",
      "tier": "TIER_3",
-     "url": "https://www.indiablooms.com/life/over-50-chinese-payment-firms-targeted-in-ai-powered-cyberattack-millions-lost-reports/details"
+     "url": "https://www.indiablooms.com/life/over-50-chinese-payment-firms-targeted-in-ai-powered-cyberattack-millions-lost-reports/details",
+     "words": 155,
+     "sha256": "814cd87040ac0bf35920c50526cc5166c148f58abc0f67789e19c70d0d165226"
     }
    ],
    "faults": [
@@ -488,14 +586,16 @@
      "text": "Cyberattacks hit Chinese and South Korean payment systems",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "crawl",
      "text": "ESCALATION: Cyberattacks hit Chinese and South Korean payment systems",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "deck",
@@ -503,14 +603,16 @@
      "kinds": [
       "unsupported",
       "claim"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "broadcast_script",
      "text": "Hackers used AI tools to target payment systems and expose personal data.",
      "kinds": [
       "claim"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": [
@@ -548,12 +650,16 @@
     {
      "outlet": "oilprice.com",
      "tier": "TIER_3",
-     "url": "https://oilprice.com/Latest-Energy-News/World-News/India-Adds-Record-Renewable-Energy-Capacity-in-2026.html"
+     "url": "https://oilprice.com/Latest-Energy-News/World-News/India-Adds-Record-Renewable-Energy-Capacity-in-2026.html",
+     "words": 330,
+     "sha256": "fd1d55cb03add2f12f28431b242f9504b5e68a4909ea81190940bd332244ddbc"
     },
     {
      "outlet": "windtech-international.com",
      "tier": "TIER_3",
-     "url": "https://www.windtech-international.com/industry-news/india-adds-51-69-gw-of-renewable-energy-capacity-in-2026"
+     "url": "https://www.windtech-international.com/industry-news/india-adds-51-69-gw-of-renewable-energy-capacity-in-2026",
+     "words": 100,
+     "sha256": "1af803188b21bb8587a2a2ae61698a293e9118fa504dbb3d0748d932cc861b47"
     }
    ],
    "faults": [
@@ -562,7 +668,8 @@
      "text": "The ministry said grid limits and limited storage still force frequent curtailment of solar and wind power.",
      "kinds": [
       "speaker"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": []
@@ -589,12 +696,16 @@
     {
      "outlet": "kolotv.com",
      "tier": "TIER_3",
-     "url": "https://www.kolotv.com/2026/12/28/nevada-lawmakers-speak-out-against-us-airstrikes-against-cuba/"
+     "url": "https://www.kolotv.com/2026/12/28/nevada-lawmakers-speak-out-against-us-airstrikes-against-cuba/",
+     "words": 470,
+     "sha256": "8053f986c7eb11e16ed0b5c27922da9377facbfdde46fc56ca54585c0c5e7d1a"
     },
     {
      "outlet": "news3lv.com",
      "tier": "TIER_3",
-     "url": "https://news3lv.com/news/local/nevada-congressional-delegation-reaction-us-airstrikes-cuba-horsford-rosen-cortez-masto-congress-house-senate-las-vegas-reno-carson-city"
+     "url": "https://news3lv.com/news/local/nevada-congressional-delegation-reaction-us-airstrikes-cuba-horsford-rosen-cortez-masto-congress-house-senate-las-vegas-reno-carson-city",
+     "words": 417,
+     "sha256": "8f082145a34f1bf31d357a548a2585366c39b873e03ab31349c064c80c1a3d01"
     }
    ],
    "faults": [
@@ -603,7 +714,8 @@
      "text": "Three members of Nevada's congressional delegation said the strikes lacked congressional authorization and called for cabinet secretaries to testify.",
      "kinds": [
       "speaker"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": [
@@ -641,12 +753,16 @@
     {
      "outlet": "kob.com",
      "tier": "TIER_3",
-     "url": "https://www.kob.com/new-mexico/new-mexico-leaders-respond-to-cuba-airstrikes/"
+     "url": "https://www.kob.com/new-mexico/new-mexico-leaders-respond-to-cuba-airstrikes/",
+     "words": 577,
+     "sha256": "b23bf32ff93d9d0b3d74bdd26d457ff7d38f5d5ba255e5bd80488e7aaf4ce359"
     },
     {
      "outlet": "keyc.com",
      "tier": "TIER_3",
-     "url": "https://www.keyc.com/2026/12/28/minnesota-iowa-party-leaders-react-us-airstrikes-against-cuba/"
+     "url": "https://www.keyc.com/2026/12/28/minnesota-iowa-party-leaders-react-us-airstrikes-against-cuba/",
+     "words": 492,
+     "sha256": "71ce2c00a9b3f8427e48ed7ba75d70b222556a578b476dee044fbd2bc21fa659"
     }
    ],
    "faults": [
@@ -655,14 +771,16 @@
      "text": "The lawmakers said Congress must demand answers when it takes power in January.",
      "kinds": [
       "speaker"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "summary",
      "text": "Democratic lawmakers criticized President Donald Trump's decision",
      "kinds": [
       "speaker"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": []
@@ -689,12 +807,16 @@
     {
      "outlet": "aol.com",
      "tier": "TIER_3",
-     "url": "https://www.aol.com/articles/us-airstrike-cuba-could-affect-203032000.html"
+     "url": "https://www.aol.com/articles/us-airstrike-cuba-could-affect-203032000.html",
+     "words": 832,
+     "sha256": "e37e5852f46089060399ca64dd949bc4899ccc0c11214552923c0d76c28dd4a0"
     },
     {
      "outlet": "winknews.com",
      "tier": "TIER_3",
-     "url": "https://www.winknews.com/news/international/stock-market-sinks-after-u-s-airstrikes-against-cuba/article_4e3e724b-3168-4392-8002-b6971f3ce0d4.html"
+     "url": "https://www.winknews.com/news/international/stock-market-sinks-after-u-s-airstrikes-against-cuba/article_4e3e724b-3168-4392-8002-b6971f3ce0d4.html",
+     "words": 393,
+     "sha256": "4a281605590c98d90a4a4d28d3d3e5aca33a52bb11049a315b31652afe29c711"
     }
    ],
    "faults": [
@@ -703,28 +825,32 @@
      "text": "Cuban President Miguel Diaz-Canel denied that Cuba had acquired or developed offensive weapons and ordered American diplomats out of Havana.",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "summary",
      "text": "The new US chip export controls take effect on Friday with or without the president's signature.",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "broadcast_script",
      "text": "Cuban President Miguel Diaz-Canel ordered American diplomats out of Havana.",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     },
     {
      "field": "world_line",
      "text": "The airstrikes produced an immediate, muted decline in US stock and chip prices.",
      "kinds": [
       "unsupported"
-     ]
+     ],
+     "led_by": null
     }
    ],
    "left": [
@@ -756,12 +882,16 @@
     {
      "outlet": "oedigital.com",
      "tier": "TIER_3",
-     "url": "https://www.oedigital.com/news/545365-inch-cape-offshore-wind-farm-delivers-first-power-to-uk-grid"
+     "url": "https://www.oedigital.com/news/545365-inch-cape-offshore-wind-farm-delivers-first-power-to-uk-grid",
+     "words": 322,
+     "sha256": "4327aed3bceae631f01cfb569b4f7d6d079c2c1c918d14e116b3500bd8154b41"
     },
     {
      "outlet": "windtech-international.com",
      "tier": "TIER_3",
-     "url": "https://www.windtech-international.com/projects-and-contracts/inch-cape-offshore-wind-farm-delivers-first-power-to-the-grid"
+     "url": "https://www.windtech-international.com/projects-and-contracts/inch-cape-offshore-wind-farm-delivers-first-power-to-the-grid",
+     "words": 235,
+     "sha256": "bcd8f6ff5487655543abcec9b3f2848652079a154d67995d334feafaad500b9f"
     }
    ],
    "faults": [],
@@ -788,12 +918,16 @@
     {
      "outlet": "riotimesonline.com",
      "tier": "TIER_3",
-     "url": "https://www.riotimesonline.com/peru-declares-power-grid-emergency-el-nino-heat/"
+     "url": "https://www.riotimesonline.com/peru-declares-power-grid-emergency-el-nino-heat/",
+     "words": 1059,
+     "sha256": "ef0dbb73122af931c4313d84167a0eb6243116e487369d6cf0b866f8b810d0dc"
     },
     {
      "outlet": "aol.co.uk",
      "tier": "TIER_3",
-     "url": "https://www.aol.co.uk/articles/peru-declares-nationwide-electricity-emergency-070317000.html"
+     "url": "https://www.aol.co.uk/articles/peru-declares-nationwide-electricity-emergency-070317000.html",
+     "words": 216,
+     "sha256": "52157c66aaf97ce6bcace935e1a7b7af697d6bfe259b059d153a36ba7a6d2d56"
     }
    ],
    "faults": [],
@@ -820,17 +954,23 @@
     {
      "outlet": "kyivpost.com",
      "tier": "TIER_3",
-     "url": "https://www.kyivpost.com/post/94072"
+     "url": "https://www.kyivpost.com/post/94072",
+     "words": 314,
+     "sha256": "7bbf1335669aaa03c804db6500eab2bc1194b2bc6d1cdee9a995e9d403f615ce"
     },
     {
      "outlet": "chennaionline.com",
      "tier": "TIER_3",
-     "url": "https://www.chennaionline.com/news/ukraine-launches-first-missile-strike-inside-russia/"
+     "url": "https://www.chennaionline.com/news/ukraine-launches-first-missile-strike-inside-russia/",
+     "words": 266,
+     "sha256": "5c7cff14f579754c6bec5d3ac81df96f8b885e85ba1c17f7ad582dad4299b757"
     },
     {
      "outlet": "almontasaf.net",
      "tier": "TIER_3",
-     "url": "https://www.almontasaf.net/news156277.html"
+     "url": "https://www.almontasaf.net/news156277.html",
+     "words": 119,
+     "sha256": "c02d4b3b21bcd05b3c4fc1c48ed69ea2ee9a5823d600548952d6debfbe099463"
     }
    ],
    "faults": [],
@@ -858,7 +998,9 @@
     {
      "outlet": "en.people.cn",
      "tier": "TIER_3",
-     "url": "http://en.people.cn/n3/2026/1228/c90000-20533852.html"
+     "url": "http://en.people.cn/n3/2026/1228/c90000-20533852.html",
+     "words": 189,
+     "sha256": "6a7c2416169760e2e18d0cc41613babdfb2a8cf0a0ee9e81ec8e0cefd90d8c6b"
     }
    ],
    "faults": [],
@@ -886,12 +1028,16 @@
     {
      "outlet": "gulfcoastnewsnow.com",
      "tier": "TIER_3",
-     "url": "https://www.gulfcoastnewsnow.com/article/miami-cuba-flights-canceled-after-us-airstrikes/74802991"
+     "url": "https://www.gulfcoastnewsnow.com/article/miami-cuba-flights-canceled-after-us-airstrikes/74802991",
+     "words": 178,
+     "sha256": "0e404255a8e4b3be329e1f62b7c5e4d129f77fa22d3f86141e8521220c06bae4"
     },
     {
      "outlet": "wsvn.com",
      "tier": "TIER_3",
-     "url": "https://wsvn.com/news/us-world/mia-cancels-cuba-flights/"
+     "url": "https://wsvn.com/news/us-world/mia-cancels-cuba-flights/",
+     "words": 118,
+     "sha256": "d0a308c231474f9b482f07c1c0733e70f5d325927d995b09e9011a924a4c5f08"
     }
    ],
    "faults": [],
@@ -925,17 +1071,23 @@
     {
      "outlet": "actionnewsjax.com",
      "tier": "TIER_3",
-     "url": "https://www.actionnewsjax.com/news/local/us-embassy-havana-issues-alert-shelter-place-americans-cuba-following-airstrikes/4DTT23633ZGG5AECDYJ2WIZEKQ/"
+     "url": "https://www.actionnewsjax.com/news/local/us-embassy-havana-issues-alert-shelter-place-americans-cuba-following-airstrikes/4DTT23633ZGG5AECDYJ2WIZEKQ/",
+     "words": 580,
+     "sha256": "0acbbfe1bf3ee1b99a6bc385c7b467d51e36764004eaeed1805fc35f48aec12c"
     },
     {
      "outlet": "aa.com.tr",
      "tier": "TIER_3",
-     "url": "https://aa.com.tr/en/americas/cuba-severs-diplomatic-ties-with-us-after-overnight-airstrikes-on-havana/4173722"
+     "url": "https://aa.com.tr/en/americas/cuba-severs-diplomatic-ties-with-us-after-overnight-airstrikes-on-havana/4173722",
+     "words": 486,
+     "sha256": "401ee2091ecaac4f59c32b39113589802e3c0aef81fa01d2f751cc1dd1589a61"
     },
     {
      "outlet": "punchng.com",
      "tier": "TIER_3",
-     "url": "https://punchng.com/cuba-severs-diplomatic-ties-with-us-after-havana-airstrikes/"
+     "url": "https://punchng.com/cuba-severs-diplomatic-ties-with-us-after-havana-airstrikes/",
+     "words": 366,
+     "sha256": "5ce7fe8f02694fa2218a1c175fbfacf2a911f16e3ae8914a4deb0c191148b745"
     }
    ],
    "faults": [],
@@ -963,12 +1115,16 @@
     {
      "outlet": "ibtimes.com.au",
      "tier": "TIER_3",
-     "url": "https://www.ibtimes.com.au/sk-hynix-hbm4e-production-ai-memory-race-1882087"
+     "url": "https://www.ibtimes.com.au/sk-hynix-hbm4e-production-ai-memory-race-1882087",
+     "words": 1449,
+     "sha256": "f72e6b8ddbddb0ca6da1837f351580ef1de7c738fcf137a810d3caf2c73b91d5"
     },
     {
      "outlet": "tomshardware.com",
      "tier": "TIER_3",
-     "url": "https://www.tomshardware.com/pc-components/dram/sk-hynix-starts-hbm4e-mass-production-months-ahead-of-samsungs-reported-march-target-32gb-stacks-use-eight-dram-dies-instead-of-12-as-ai-chipmakers-chase-supply"
+     "url": "https://www.tomshardware.com/pc-components/dram/sk-hynix-starts-hbm4e-mass-production-months-ahead-of-samsungs-reported-march-target-32gb-stacks-use-eight-dram-dies-instead-of-12-as-ai-chipmakers-chase-supply",
+     "words": 767,
+     "sha256": "cb7059c6fbafb51fe510e92e427b5b3a44a2db81ad077d9b62a2f38872f9bfea"
     }
    ],
    "faults": [],
@@ -1007,12 +1163,16 @@
     {
      "outlet": "thenextweb.com",
      "tier": "TIER_3",
-     "url": "https://thenextweb.com/news/us-removes-cxmt-pentagon-chinese-military-list"
+     "url": "https://thenextweb.com/news/us-removes-cxmt-pentagon-chinese-military-list",
+     "words": 588,
+     "sha256": "de910c496d134e92e46d6004a9abc025d22b6620b45b7d70595edc2c0a0d1d33"
     },
     {
      "outlet": "aol.com",
      "tier": "TIER_3",
-     "url": "https://www.aol.com/articles/micron-sk-hynix-slide-us-160509000.html"
+     "url": "https://www.aol.com/articles/micron-sk-hynix-slide-us-160509000.html",
+     "words": 346,
+     "sha256": "367a158defd31a1647b5f36a7fe0ec9a7467d62bf59f04d67d73f92222ce616f"
     }
    ],
    "faults": [],
@@ -1046,7 +1206,9 @@
     {
      "outlet": "ksnblocal4.com",
      "tier": "TIER_3",
-     "url": "https://www.ksnblocal4.com/2026/12/28/nebraska-leaders-respond-us-airstrikes-cuba/"
+     "url": "https://www.ksnblocal4.com/2026/12/28/nebraska-leaders-respond-us-airstrikes-cuba/",
+     "words": 443,
+     "sha256": "479540ab27c671d9daff01734e379d023e4cde0f678330a3e8787b59bc098336"
     }
    ],
    "faults": [],
@@ -1080,17 +1242,23 @@
     {
      "outlet": "wyofile.com",
      "tier": "TIER_3",
-     "url": "https://wyofile.com/wyoming-governor-readies-national-guard-under-cyberattack-state-of-emergency/"
+     "url": "https://wyofile.com/wyoming-governor-readies-national-guard-under-cyberattack-state-of-emergency/",
+     "words": 408,
+     "sha256": "ffbf33eee7a89f3b6562f0ccb30f2d44b873b410e16c8e2e60130052023e1cd6"
     },
     {
      "outlet": "wyomingnewsnow.tv",
      "tier": "TIER_3",
-     "url": "https://www.wyomingnewsnow.tv/news/wyoming-gov-mark-gordon-declares-state-of-emergency-after-cyberattacks/article_191575a7-d50f-4291-83df-4e005fc2fc8e.html"
+     "url": "https://www.wyomingnewsnow.tv/news/wyoming-gov-mark-gordon-declares-state-of-emergency-after-cyberattacks/article_191575a7-d50f-4291-83df-4e005fc2fc8e.html",
+     "words": 407,
+     "sha256": "112166966f5643a359582b351d7fcb75294750046b3efb3e63024efedbbcf34b"
     },
     {
      "outlet": "kotatv.com",
      "tier": "TIER_3",
-     "url": "https://www.kotatv.com/2026/12/28/wyoming-declares-state-emergency-after-series-cyberattacks/"
+     "url": "https://www.kotatv.com/2026/12/28/wyoming-declares-state-emergency-after-series-cyberattacks/",
+     "words": 174,
+     "sha256": "bc0100d82ba64dc67b46fecf36ee9c16ee3d4f5ea0440c51a68caaa1e12a6651"
     }
    ],
    "faults": [],
@@ -1118,16 +1286,528 @@
     {
      "outlet": "yahoo.com",
      "tier": "TIER_3",
-     "url": "https://www.yahoo.com/news/weather-news/article/bomb-cyclone-slams-east-coast-with-70-million-facing-high-winds-flooding-and-heavy-snowfall-163556048.html"
+     "url": "https://www.yahoo.com/news/weather-news/article/bomb-cyclone-slams-east-coast-with-70-million-facing-high-winds-flooding-and-heavy-snowfall-163556048.html",
+     "words": 684,
+     "sha256": "8cbd84a901351b867ff2df234ccaf13a1904bcc91499c3f0c01d1ff9b0169378"
     },
     {
      "outlet": "fox5ny.com",
      "tier": "TIER_3",
-     "url": "https://www.fox5ny.com/news/nyc-noreaster-rain-wind-flooding-weather-forecast-monday-dec-28-2026"
+     "url": "https://www.fox5ny.com/news/nyc-noreaster-rain-wind-flooding-weather-forecast-monday-dec-28-2026",
+     "words": 578,
+     "sha256": "41aa16f738657da84ecc1506f7acf61a6d629768595212b08fbb61f11c640410"
     }
    ],
    "faults": [],
    "left": []
+  },
+  {
+   "id": "st-70bd6aa7dfa26e93",
+   "written": "2026-12-29T03:51:13Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "US Naval Blockade Keeps 53 Iranian Tankers Stranded",
+    "deck": "A shipping assessment says 53 Iranian oil tankers remain stuck as the US blockade continues.",
+    "cover_line": "Iranian tankers stuck under US blockade",
+    "crawl": "WORLD DETAIL: Iranian tankers stuck under US blockade",
+    "world_line": "Iran's crude exports have fallen to near zero under the US naval blockade, tightening global oil supply.",
+    "broadcast_script": "US naval blockade keeps 53 Iranian tankers stranded along the coast. Crude exports have fallen to nearly zero, cutting Iran's oil revenue. The shipping group says no crude tanker has left the Gulf of Oman since July.",
+    "summary": "At least 53 tankers carrying Iranian crude oil and other petroleum products remain clustered along Iran's coastline as a US naval blockade continues to restrict the country's oil exports, according to a December 28, 2026, shipping assessment by United Against Nuclear Iran. The advocacy group said the number of tracked tankers was unchanged from its December 23 assessment. The vessels carry primarily crude oil, with some transporting other petroleum products and liquefied petroleum gas. UANI said it had not tracked any tanker carrying Iranian crude successfully departing the Gulf of Oman and avoiding US enforcement actions since July 12, before the naval blockade was reinstated. Iran's crude exports have fallen to effectively zero, down from an estimated average of 1.7 million barrels a day in 2025. The value of exports is at most $300 million a month, far below the prewar level of about $4 billion. About 43 million barrels of crude remain stored on tankers in the Persian Gulf since the end of August. UANI estimates that approximately 11 small tankers carrying Iranian LPG and fuel oil have passed the blockade line since enforcement resumed in July. Iranian officials have made conflicting remarks about export status, while the government prepares its budget assuming no crude export revenue."
+   },
+   "sources": [
+    {
+     "outlet": "hellenicshippingnews.com",
+     "tier": "TIER_3",
+     "url": "https://www.hellenicshippingnews.com/iran-crude-exports-fall-near-zero-amid-us-naval-blockade/",
+     "words": 477,
+     "sha256": "f0f20c1acb4701bccc20073b589e552bd11dcb0e40ec75cd0a21ec4a6a79e40c"
+    },
+    {
+     "outlet": "gulfnews.com",
+     "tier": "TIER_3",
+     "url": "https://gulfnews.com/business/energy/53-iranian-oil-tankers-stranded-off-coast-as-us-blockade-squeezes-tehran-report-1.500798947",
+     "words": 460,
+     "sha256": "9e5ce088d0cb05c2ee96327298c78013d6ddde933b6db7e40bb335f414703e2c"
+    }
+   ],
+   "faults": [
+    {
+     "field": "world_line",
+     "text": "Iran's crude exports have fallen to near zero under the US naval blockade, tightening global oil supply.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "The shipping group says no crude tanker has left the Gulf of Oman since July.",
+     "kinds": [
+      "unsupported",
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "Iran's crude exports have fallen to effectively zero, down from an estimated average of 1.7 million barrels a day in 2025.",
+     "why": "the report has it from another newspaper's reporting, which the summary does not name"
+    }
+   ]
+  },
+  {
+   "id": "st-0750d1b7318de695",
+   "written": "2026-12-29T10:48:44Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Dewa expands Dubai clean energy storage with solar and battery projects",
+    "deck": "Dubai Electricity and Water Authority adds battery, molten salt and pumped-storage capacity to support solar power around the clock.",
+    "cover_line": "Dubai boosts solar storage capacity",
+    "crawl": "ESCALATION: Dewa expands Dubai solar storage capacity",
+    "world_line": "Dewa's storage expansion adds to the roughly 115 gigawatts of battery storage added worldwide in 2025.",
+    "broadcast_script": "Dubai Electricity and Water Authority is adding battery, molten salt and pumped storage to its solar park. The projects enable solar power to run around the clock. Global battery storage additions reached about 115 gigawatts in 2025, up about 55 percent from 2024.",
+    "summary": "Dubai Electricity and Water Authority (Dewa) is expanding clean energy storage through projects using advanced batteries, molten salt thermal storage and pumped-storage hydroelectric power, according to the Emirates News Agency (WAM). The projects support renewable energy expansion, improve grid flexibility and reliability, and enable solar energy to be used around the clock. Global battery storage additions reached about 115 gigawatts (GW) in 2025, up about 55% from 2024, according to the International Energy Agency. The average storage duration of new projects rose to three hours, from about two in 2023. Dewa selected a preferred bidder for the seventh phase of the Mohammed bin Rashid Al Maktoum Solar Park, combining 3,200 megawatts (MW) of solar photovoltaic capacity with a 1,600MW battery system offering six hours of storage, or 9,600 megawatt-hours (MWh). The park’s 950MW fourth phase includes 700MW of concentrated solar power and 250MW of photovoltaics. Dewa’s 250MW pumped-storage plant in Hatta offers up to 1,500MWh of storage and a lifespan of up to 80 years. Its Green Hydrogen project has produced 122 tonnes since May 2021."
+   },
+   "sources": [
+    {
+     "outlet": "gdnonline.com",
+     "tier": "TIER_3",
+     "url": "https://www.gdnonline.com:443/Details/1417124/Dewa-expands-clean-energy-storage-to-supply-solar-power-round-the-clock",
+     "words": 469,
+     "sha256": "9e03d3f6f389eb66a9208e1f8082a4efec9ea21b1c1bca06cc7289b1831b7a02"
+    }
+   ],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "Dubai Electricity and Water Authority is adding battery, molten salt and pumped storage to its solar park.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Global battery storage additions reached about 115 gigawatts in 2025, up about 55 percent from 2024.",
+     "why": "the International Energy Agency's figure, which the summary names and the script does not"
+    },
+    {
+     "field": "world_line",
+     "text": "Dewa's storage expansion adds to the roughly 115 gigawatts of battery storage added worldwide in 2025.",
+     "why": "sets the authority's projects beside that figure"
+    }
+   ]
+  },
+  {
+   "id": "st-266c7a9d1e1f04d2",
+   "written": "2026-12-29T18:33:50Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "India sanctions 1,177 crore for 11,864 EV chargers",
+    "deck": "The Ministry of Heavy Industries has sanctioned proposals for 11,864 public EV chargers across 14 states and three union territories under the PM E-DRIVE scheme.",
+    "cover_line": "India funds 11,864 EV chargers",
+    "crawl": "ESCALATION India funds 11,864 EV chargers under PM E-DRIVE scheme",
+    "world_line": "Too early to say.",
+    "broadcast_script": "India's heavy industries ministry has sanctioned 11,864 public electric vehicle chargers worth 1,177 crore. The chargers go across 14 states and three union territories under the PM E-DRIVE scheme. The scheme is in force until March 31 2028.",
+    "summary": "The Ministry of Heavy Industries has sanctioned proposals worth 1,177 crore for the installation of 11,864 electric vehicle public chargers across 14 states, three union territories and three oil marketing companies under the PM E-DRIVE scheme, the government said on December 29, 2026. The proposals cover Uttar Pradesh, Bihar, Rajasthan, Gujarat, Andhra Pradesh, Kerala, Telangana, Tamil Nadu, Karnataka, Odisha, Himachal Pradesh, Tripura, Maharashtra and Chhattisgarh, along with Delhi, Jammu and Kashmir and Ladakh. The three oil marketing companies are Indian Oil Corporation Limited, Bharat Petroleum Corporation Limited and Hindustan Petroleum Corporation Limited. The scheme provides an allocation of 2,000 crore for public EV charging infrastructure and has a total outlay of 11,900 crore. The scheme is in force until March 31, 2028. Minister of State for Heavy Industries and Steel Bhupathiraju Srinivasa Varma chaired a review meeting in New Delhi for five union territories and urged them to strengthen EV charging infrastructure. In the current phase, 238 locations have been approved in 20 clusters, with memorandums of understanding completed for 99 locations and pending for 139."
+   },
+   "sources": [
+    {
+     "outlet": "thehindubusinessline.com",
+     "tier": "TIER_3",
+     "url": "https://www.thehindubusinessline.com/economy/policy/mhi-sanctions-proposals-worth-1177-crore-for-ev-chargers-under-pm-e-drive-scheme/article71869640.ece",
+     "words": 443,
+     "sha256": "86a8709e911a32df851f2818ad0f4c519ee1945496de85ef362068d21aec918a"
+    },
+    {
+     "outlet": "thehindu.com",
+     "tier": "TIER_3",
+     "url": "https://www.thehindu.com/business/Industry/pm-e-drive-scheme-heavy-industries-ministry-sanctions-1177-crore-for-installation-of-11864-ev-chargers/article71870079.ece",
+     "words": 426,
+     "sha256": "1abbc0a62031fd99aadb0265cd29cebd3a881369e3574f0330f74dafd089d760"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "In the current phase, 238 locations have been approved in 20 clusters, with memorandums of understanding completed for 99 locations and pending for 139.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "a review meeting in New Delhi",
+     "why": "New Delhi is the reports' dateline"
+    }
+   ]
+  },
+  {
+   "id": "st-1d292242acdd07a5",
+   "written": "2026-12-29T18:33:50Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Bushfires across Australia trigger blackouts and evacuation orders",
+    "deck": "Major bushfires burn across Australian states and territories as heatwave conditions continue, leaving at least 100,000 people facing power blackouts.",
+    "cover_line": "Bushfires spread across Australia",
+    "crawl": "ESCALATION Bushfires force blackouts across Australia",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Major bushfires are burning across all Australian states and territories. At least 100,000 people across Victoria and South Australia face power blackouts. Heatwave conditions are expected to continue on Wednesday, with temperatures forecast up to 44C.",
+    "summary": "Major bushfires have broken out across all Australian states and territories as the country faces several more days of intense heatwave and fire conditions, according to cedarnews.net. At least 100,000 people across Victoria and South Australia were at risk of power blackouts. In western Victoria, the entire western side of the state from west of Echuca to west of Geelong was under a continuous fire danger warning, and about 27,000 Powercor customers lost electricity across 40 separate faults on Tuesday afternoon. SA Power Networks warned about 75,000 customers could have their power cut as a precaution. Residents in Dereel and Enfield, south of Ballarat, were told it was too dangerous to leave or return to, after Dereel received a second Too Late To Leave order in a week. Firefighters worked to bring major bushfires in Victoria and South Australia under control, while smaller fires burned in New South Wales, Queensland, Tasmania, the Northern Territory and Western Australia. The Bureau of Meteorology forecast temperatures up to 44C and said heatwave conditions were expected to continue across large parts of Australia on Wednesday."
+   },
+   "sources": [
+    {
+     "outlet": "dailymail.com",
+     "tier": "TIER_3",
+     "url": "https://www.dailymail.com/news/article-16398911/bushfire-South-Australia-Victoria-warning.html",
+     "words": 1068,
+     "sha256": "4754d6cf824a29c6c200214a056872779543ebeee047f0c69a0da2d07e50f116"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "Major bushfires have broken out across all Australian states and territories as the country faces several more days of intense heatwave and fire conditions, according to cedarnews.net.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-6e8b73b298f06672",
+   "written": "2026-12-29T22:15:21Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Trump Administration Issues Emergency Orders to Keep Coal Plants Running in Five States",
+    "deck": "The Energy Department directed utilities in five states to keep coal units available through March 2027 to prevent winter blackouts.",
+    "cover_line": "Emergency orders extend coal plant operations",
+    "crawl": "ESCALATION: Trump orders keep coal plants running in five states through March 2027",
+    "world_line": "Federal emergency orders are repeatedly extending coal plant operations to maintain grid reliability amid rising demand and extreme weather.",
+    "broadcast_script": "The Trump administration has ordered coal plants in five states to stay online through March 2027. The Energy Department says the moves prevent blackouts during winter storms. Nearly 25 gigawatts of coal capacity have been kept from retirement since January. Critics note the orders let plants exceed pollution limits.",
+    "summary": "The Trump administration has issued six emergency orders since December 11 directing utilities in five states to keep coal-fired power plants available for electricity generation through March 2027. The Department of Energy orders cover plants in Tennessee, Indiana, Colorado, Minnesota and Washington, including units previously scheduled for retirement in 2025 or 2026. A DOE spokesperson said nearly 25 gigawatts of coal-fired and other dispatchable resources have been saved from going offline since President Trump's inauguration. The orders cite reliability concerns from rising electricity demand, coal plant retirements, weather-dependent renewables and extreme weather such as Winter Storm Fern, which killed at least 181 people in January 2026. The North American Electric Reliability Corporation's November assessment found all regions had adequate resources for normal winter peak demand, though extreme conditions could still cause shortfalls. The emergency declarations, issued under Section 202(c) of the Federal Power Act, allow plants to exceed normal pollution limits for nitrogen oxides, carbon monoxide, sulfur dioxide, particulate matter and ammonia. The Daily Mail reported the Trump administration has declared power grid emergencies more than 70 times in two years, compared with about 20 times in the prior 24 years. Officials also cited cyberattack threats, with Microsoft's president warning of a possible large-scale attack on electrical infrastructure within 60 days."
+   },
+   "sources": [
+    {
+     "outlet": "newsweek.com",
+     "tier": "TIER_2",
+     "url": "https://www.newsweek.com/us-power-grid-emergency-states-under-trump-admin-orders-amid-outage-fears-12882710",
+     "words": 1384,
+     "sha256": "106989c46ce44ad49acd08702feec28eaf3c1ab565468d11a41670889d7af557"
+    },
+    {
+     "outlet": "dailymail.com",
+     "tier": "TIER_3",
+     "url": "https://www.dailymail.com/sciencetech/article-16399681/power-grid-emergency-colorado-indiana-minnesota-tennessee-washington.html",
+     "words": 841,
+     "sha256": "39d3d90fa28d8aeb7c26a7d58dacda33b02d39c28120767d3083ad6e0dd35f95"
+    }
+   ],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "Nearly 25 gigawatts of coal capacity have been kept from retirement since January.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "Critics note the orders let plants exceed pollution limits.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "Officials also cited cyberattack threats, with Microsoft's president warning of a possible large-scale attack on electrical infrastructure within 60 days.",
+     "why": "the report has states declaring emergencies over possible sabotage of the grid, not the department giving it as a reason for these orders"
+    }
+   ]
+  },
+  {
+   "id": "st-b106c5bf8aedf724",
+   "written": "2026-12-29T16:48:11Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "US Data Center Permits Jumped 83% to 2,080 in 2026",
+    "deck": "US data center permit filings rose 83% to 2,080 in 2026, with nearly half in Virginia, according to tracker MLQ.ai.",
+    "cover_line": "US data center permits jumped 83%",
+    "crawl": "ESCALATION: US data center permits jumped 83% to 2,080 in 2026",
+    "world_line": "The increase locks in a multi-year build cycle for data center power gear, cooling and construction suppliers.",
+    "broadcast_script": "US data center permit filings rose 83 percent in 2026 to 2,080, up from 1,138 the year before. Nearly half were in Virginia. The tracker says permits are the earliest public signal of construction, months before a building rises.",
+    "summary": "US data center permit filings jumped 83% in 2026 to 2,080, up from 1,138 in 2025, according to research and permit tracker MLQ.ai. Nearly half of the permits were in Virginia, and Virginia, Texas and Arizona together account for about 82% of all permits. Loudoun County, Virginia, had 674 permits, about a third of the national total. Its Board of Supervisors voted last month to pause board decisions on new data center projects for up to 12 months while it rewrites rules, but the pause is not a ban: companies may still apply and projects not needing board approval can move forward. Amazon Web Services had the most permits for any single company, at 281, followed by Equinix at 128 and Microsoft at 102. More than a quarter of filings named no operator. The tracker described permits as the earliest public signal, months before a building rises. Permits have climbed from 164 in 2023 to 491 in 2024, with roughly a doubling per year thereafter. Census Bureau data put data center construction spending at a $105.2 billion annual pace for October, up 94% from a year earlier."
+   },
+   "sources": [
+    {
+     "outlet": "tomshardware.com",
+     "tier": "TIER_3",
+     "url": "https://www.tomshardware.com/tech-industry/data-centers/us-data-center-permits-jumped-83-percent-to-2-080-in-2026-tracker-says-nearly-half-were-in-virginia-where-the-busiest-county-has-paused-votes-on-new-projects",
+     "words": 739,
+     "sha256": "e4eeae1aa73e789fa56028ed723cc3fb70420291f17b780ea04abf9668ed6ceb"
+    },
+    {
+     "outlet": "247wallst.com",
+     "tier": "TIER_3",
+     "url": "https://247wallst.com/cards/xpost-01mb1546btzab5jh8khr0cag1f",
+     "words": 246,
+     "sha256": "dc0091b8ed8a1fdba4c6cfcdb31153a62b8066c60d30be45130878d0c1fdd36a"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "world_line",
+     "text": "The increase locks in a multi-year build cycle for data center power gear, cooling and construction suppliers.",
+     "why": "says in its own voice what a card quotes a market's post as saying"
+    }
+   ]
+  },
+  {
+   "id": "st-1581be9b55e7f6ad",
+   "written": "2026-12-29T16:48:11Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Utah approves $6.1 billion, 73-year Google data center incentive deal",
+    "deck": "The Utah Inland Port Authority unanimously approved up to $6.1 billion in tax incentives over 73 years for Google data centers in Beaver County.",
+    "cover_line": "$6.1 billion incentive for Google approved",
+    "crawl": "ESCALATION: Utah approves $6.1 billion, 73-year Google data center deal",
+    "world_line": "Too early to say.",
+    "broadcast_script": "The Utah Inland Port Authority approved up to $6.1 billion in tax incentives over 73 years for Google data centers in Beaver County. The project includes up to 14 data center buildings and an estimated 750 to 900 permanent jobs. Google plans to get roughly 80% of its power from geothermal sources.",
+    "summary": "The Utah Inland Port Authority board voted unanimously on Monday to approve up to $6.1 billion in tax incentives for Google over 73 years to build data centers in rural Beaver County. The Google campus covers 3,950 acres at full buildout and includes up to 14 data center buildings, with initial plans for two buildings and up to 12 more over time. County officials expect between 900 and 5,000 temporary construction jobs depending on the construction phase and between 750 and 900 permanent data center jobs, with an average salary of about $100,000. Google plans to draw roughly 80% of the campus power from geothermal sources under a 396-megawatt agreement with Fervo, with the rest from solar, batteries and natural gas. The deal guarantees at least $26.4 million in annual property tax revenue to local taxing entities, rising to $30.6 million per year until year 30 and $34.8 million until year 40. Google pays a state energy fee equal to 4% of its electricity costs, capped at $30 million annually for the first 10 years and $60 million thereafter. The county has about 7,300 residents. Data center development has been contentious in Utah, and opponents including environmentalist Caroline Gleich criticized the incentives."
+   },
+   "sources": [
+    {
+     "outlet": "kpvi.com",
+     "tier": "TIER_3",
+     "url": "https://www.kpvi.com/news/regional_news/utah-leaders-approve-6-1b-73-year-tax-incentive-deal-with-google-to-build-up/article_d5f30451-a2da-5b21-a74b-37b1d586b1a9.html",
+     "words": 3454,
+     "sha256": "fad0276d72519eb510b223f1f54e86c68be6a30a7db915debb6a0413ae344903"
+    },
+    {
+     "outlet": "sltrib.com",
+     "tier": "TIER_3",
+     "url": "https://www.sltrib.com/news/environment/2026/12/29/utah-inland-port-authority/",
+     "words": 1404,
+     "sha256": "52a0375474cfe56bdac4c28cf5f12b984cdb1dc2f814fefd9f9e61b484298071"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "County officials expect between 900 and 5,000 temporary construction jobs depending on the construction phase and between 750 and 900 permanent data center jobs, with an average salary of about $100,000.",
+     "why": "the county's coordinator gave the permanent jobs as Google's estimate"
+    }
+   ]
+  },
+  {
+   "id": "st-acce9d19826025dd",
+   "written": "2026-12-29T18:33:50Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Sherritt shares jump 90% after US airstrikes in Havana",
+    "deck": "Toronto-based Sherritt International's stock rose as much as 90 per cent early Tuesday after Monday's US strikes on Havana.",
+    "cover_line": "Sherritt stock surges after airstrikes",
+    "crawl": "FALLOUT Sherritt shares jump 90% after US airstrikes in Havana",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Shares of Canadian miner Sherritt International jumped as much as 90 per cent after US airstrikes in Havana. The stock later settled at a 67 per cent gain. Sherritt operates a nickel and cobalt mine in Cuba and needs US Treasury approval to reopen it.",
+    "summary": "Shares of Sherritt International, a Toronto-based mining company with operations in Cuba, jumped as much as 90 per cent in early trading on the Toronto Stock Exchange on Tuesday after U.S. airstrikes on targets in Havana's port on Monday. The stock cooled to a 67 per cent increase, or $0.33 per share, at 1:08 p.m. ET. Sherritt is a 50-50 partner with Cuba's government in the Moa nickel and cobalt mine, more than 800 kilometres from the strikes, and owns a one-third stake in Energas, Cuba's largest independent power producer. The company slowed Cuban operations in February over fuel shortages and stepped back from joint ventures in May under expanded U.S. sanctions. By late June, the Moa mine and its Alberta refinery halted production, leading to about 280 temporary Canadian layoffs in November. Sherritt needs U.S. Treasury approval to reopen the mine because expanded American sanctions enacted in May target foreign companies operating in Cuba. Two groups with ties to allies of U.S. President Donald Trump are vying to take over Sherritt. Cuba was the world's fifth-largest cobalt producer in 2024, according to the U.S. Geological Survey, and accounted for about 1.2 per cent of global mined nickel."
+   },
+   "sources": [
+    {
+     "outlet": "cbc.ca",
+     "tier": "TIER_1",
+     "url": "https://www.cbc.ca/news/business/cuba-strike-sherritt-stock-9.7476306",
+     "words": 453,
+     "sha256": "1e750550b9a7ab3587c1b306a8a095cc22404a3418bd5f689728698d56c1ea46"
+    }
+   ],
+   "faults": [],
+   "left": []
+  },
+  {
+   "id": "st-9ec33528ea11494c",
+   "written": "2026-12-29T18:33:50Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "India's RBI and finance ministry act on bank cyberattacks",
+    "deck": "The Reserve Bank of India issued new digital banking directions as the finance ministry urged lenders to review cybersecurity preparedness.",
+    "cover_line": "Bank cyberattacks prompt RBI action",
+    "crawl": "ESCALATION: India tightens bank cybersecurity rules after incidents",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Indian banks have reported a series of cybersecurity incidents. The Reserve Bank of India issued new digital banking security directions effective immediately. The finance ministry urged public sector banks to review their cyber preparedness and response plans.",
+    "summary": "Indian banks have faced a series of cybersecurity incidents, and regulators are responding. The Reserve Bank of India issued Digital Banking Channels Authorisation Amendment Directions, 2026, effective immediately, requiring banks offering digital banking services to comply with guidelines on outsourcing of IT services, cybersecurity, digital payment security controls and fraud risk management. The Finance Ministry said the Department of Financial Services Secretary raised the issue at a meeting with public sector bank heads on December 28, advising lenders to review preparedness, response and recovery plans. Reports have identified incidents at Axis Bank, Kotak Mahindra Bank, Bank of Maharashtra, Bank of India and Indian Bank. Saraswat Co-operative Bank suspended digital services after a cybersecurity incident, saying no customer accounts were affected. Axis Bank said a preliminary assessment found no impact on operations. According to the Mint financial daily, at least eight Indian banks, including State Bank of India, Bank of India and Kotak Mahindra Bank, have faced cybersecurity incidents. The RBI cautioned that rapid technological innovations and cyber threats warrant close monitoring."
+   },
+   "sources": [
+    {
+     "outlet": "dw.com",
+     "tier": "TIER_1",
+     "url": "https://www.dw.com/en/india-news-banks-face-cyberattacks-saraswat-bank-latest-hit/live-80302572",
+     "words": 1083,
+     "sha256": "5205c6c13abf1f51b34cd467cae8ba54dd5516837683e5e880b40ec8fc4c6d5f"
+    },
+    {
+     "outlet": "businesstoday.in",
+     "tier": "TIER_3",
+     "url": "https://www.businesstoday.in/technology/news/story/finance-ministry-urges-state-run-banks-to-strengthen-cybersecurity-amid-rising-cyberattacks-576086-2026-12-29",
+     "words": 548,
+     "sha256": "4e234c7379570c8a54e8920ade912039fe9a4c36f73e9efb65a014725894298a"
+    },
+    {
+     "outlet": "thehindubusinessline.com",
+     "tier": "TIER_3",
+     "url": "https://www.thehindubusinessline.com/money-and-banking/cyberattacks-on-banks-rbi-issues-digital-banking-amendment-directions/article71869779.ece",
+     "words": 224,
+     "sha256": "032435daa924844f5e661d9fc649ba15cab833930fea62134d350baf7d874dc6"
+    }
+   ],
+   "faults": [],
+   "left": []
+  },
+  {
+   "id": "st-beda08fe716a3af1",
+   "written": "2026-12-29T23:38:28Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Connecticut unemployment system still down two weeks after cyberattack",
+    "deck": "Thousands await benefits as call center overwhelmed and 66,000 accounts compromised.",
+    "cover_line": "Unemployment checks delayed",
+    "crawl": "ESCALATION: Connecticut unemployment system offline two weeks post-cyberattack",
+    "world_line": "Shows how a state unemployment system operates manually after a cyberattack.",
+    "broadcast_script": "Connecticut's unemployment system remains offline more than two weeks after a cyberattack, with the call center at 13,000 appointments and eligible claimants unable to get through. The state has manually processed 24,000 cases and about 66,000 accounts were compromised. No restoration date has been announced.",
+    "summary": "Connecticut's unemployment insurance system remained offline on Monday, more than two weeks after a cyberattack shut down the ReEmployCT platform on Dec. 13. The state Department of Labor's call center reached capacity with 13,000 appointments booked, many by claimants not eligible to file by phone, preventing eligible filers from getting through. Commissioner Danté Bartolomeo urged ineligible claimants to stop calling. Only those filing weekly certifications or resuming paused claims without intervening work can file by phone; new claims must wait for the online system. The department has manually processed more than 24,000 cases since the shutdown. Payments appear in accounts within three to four days after phone filing. The attack compromised about 66,000 accounts, and the department has notified affected filers and offered credit monitoring. The Social Security Administration's verification system is also temporarily down, adding to delays. No restoration date for ReEmployCT has been announced."
+   },
+   "sources": [
+    {
+     "outlet": "wfsb.com",
+     "tier": "TIER_3",
+     "url": "https://www.wfsb.com/2026/12/29/thousands-connecticut-still-waiting-unemployment-checks-after-cyberattack/",
+     "words": 354,
+     "sha256": "123345849fb3f25712534bdac7710e9e3633f81112dcc047117bfaa66798d849"
+    },
+    {
+     "outlet": "hartfordbusiness.com",
+     "tier": "TIER_3",
+     "url": "https://hartfordbusiness.com/article/ct-unemployment-call-center-overwhelmed-as-cyberattack-recovery-continues/",
+     "words": 318,
+     "sha256": "d67982eeab5c0c774ccd813157db0e81311215338dbe03cc5d6c38f26c3777c7"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "The Social Security Administration's verification system is also temporarily down, adding to delays.",
+     "why": "the report says the department is looking for other ways to meet the verification rules; that delays grew is the story's own"
+    }
+   ]
+  },
+  {
+   "id": "st-26fd622f092450a3",
+   "written": "2026-12-29T23:38:28Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Pakistan mobile banking apps offline for days after suspected cyberattacks",
+    "deck": "Easypaisa, JazzCash and several bank apps disrupted; regulators have not confirmed an attack; most services restored but digital wallets remain down.",
+    "cover_line": "Mobile banking disrupted across Pakistan",
+    "crawl": "ESCALATION: Pakistan mobile banking apps offline after suspected cyberattacks",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Pakistan's mobile banking apps including Easypaisa and JazzCash were offline for two days after suspected cyberattacks. Six to seven banks suspended services as a precaution. The State Bank has not confirmed a cyberattack. Prime Minister Shehbaz Sharif formed a cybersecurity task force.",
+    "summary": "Mobile banking services across Pakistan were disrupted for a second day on Tuesday after suspected cyberattacks, leaving millions unable to access digital wallets and banking apps. Easypaisa's app remained offline, while users of JazzCash, UPaisa and several bank apps reported failed logins and payments. Six to seven banks temporarily suspended their mobile apps as a precaution, according to ARY News. Easypaisa said it took the app down for maintenance to improve security and that customers' money was safe. JazzCash denied an attack and said it had rolled out an upgraded version. UPaisa blamed a technical fault. The State Bank of Pakistan and the National Cyber Crime Investigation Agency had not confirmed a cyberattack by Tuesday night, and no investigation had shown a single cause for the outages. Most banking services were restored by late Tuesday night, but mobile wallets remained down. The disruption follows a December 7 incident at the Bank of Khyber, where suspicious activity led to a shutdown and about Rs320 million in unauthorized transactions. Cybersecurity firm Kaspersky reported Pakistan faced more than 9.4 million device and web-based cyberattacks over the past year. Prime Minister Shehbaz Sharif has set up a cybersecurity task force that includes the State Bank governor. State Minister for Finance Bilal Azhar Kayani said deposits are safe."
+   },
+   "sources": [
+    {
+     "outlet": "lhrtimes.com",
+     "tier": "TIER_3",
+     "url": "https://www.lhrtimes.com/2026/12/29/easypaisa-jazzcash-down-bank-apps-not-working-december-29-2026/",
+     "words": 517,
+     "sha256": "faa8509a62be02798dc1bf1f855258eb713dcbc74ff2cc4f3d3af21eef3c49ba"
+    },
+    {
+     "outlet": "arynews.tv",
+     "tier": "TIER_3",
+     "url": "https://arynews.tv/banking-services-in-pakistan-disrupted-following-attempted-cyberattacks",
+     "words": 243,
+     "sha256": "210145ba4492498e216d9c6b94fcdec3667e4a45c1d37d438b801f95328b0c0a"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Six to seven banks suspended services as a precaution.",
+     "why": "both reports give it to sources or to reports; the summary keeps 'according to ARY News'"
+    }
+   ]
   }
  ]
 }

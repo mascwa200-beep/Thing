@@ -21,7 +21,8 @@ import java.time.Instant
  * It is not a golden set. A golden set's labels are two blind labelers', made from the owner's words, and a prompt
  * is scored against it before anything moves (DEV-43). These readings are one reader's, who also writes the judges'
  * prompts. What makes them worth keeping is where they come from: a fault here is a correction on record, made on
- * the owner's word or under a standing answer of the owner's, before any prompt was written against it. So a judge
+ * the owner's word or under a standing answer of the owner's, and found by a reading by hand; where a judge's answer
+ * led the reader to one, the fault says so ([JudgeBench.Fault.ledBy]). So a judge
  * can be asked what it finds in stories whose faults are known, which no judge of who said what had been. A count
  * against the bench is a working aid, and nothing is decided by it.
  *
@@ -43,11 +44,22 @@ object JudgeBench {
     private val TIERS = setOf("PRIMARY", "TIER_1", "TIER_2", "TIER_3")
     private val STORY_ID = Regex("st-[0-9a-f]{16}")
     private val CASE_KEYS = setOf("id", "written", "prompt", "read", "lines", "sources", "faults", "left")
+    private val DIGEST = Regex("[0-9a-f]{64}")
+    private val PROMPT_NAME = Regex("prompt\\.[a-z_]+\\.v[0-9]+")
 
-    data class Source(val outlet: String, val tier: String, val url: String)
+    /**
+     * A page a story was written from, and what its text came to when the story was written: a count of [words] and
+     * a digest, [sha256], and no text. A page that was not read, or that reads differently now, is no fair witness
+     * that words stand in no report.
+     */
+    data class Source(val outlet: String, val tier: String, val url: String, val words: Int, val sha256: String)
 
-    /** Words of [field] that were corrected afterwards, and of which [kinds]. */
-    data class Fault(val field: String, val text: String, val kinds: List<String>)
+    /**
+     * Words of [field] that were corrected afterwards, and of which [kinds]. [ledBy] names the judge whose answer led
+     * the reader to them, where one did: such a fault is on record because that judge put it up, so it is no fair
+     * hit of that judge.
+     */
+    data class Fault(val field: String, val text: String, val kinds: List<String>, val ledBy: String?)
 
     /** Words of [field] that were seen and left as not untrue, and [why]. */
     data class Left(val field: String, val text: String, val why: String)
@@ -91,20 +103,28 @@ object JudgeBench {
             for (f in REQUIRED) require(lines[f] != null) { "$at has no $f." }
             val sources = (o["sources"] as? JsonArray ?: throw IllegalArgumentException("$at has no sources.")).map { s ->
                 val so = s as? JsonObject ?: throw IllegalArgumentException("$at has a source that is not an object.")
-                only(so, setOf("outlet", "tier", "url"), "$at: a source")
+                only(so, setOf("outlet", "tier", "url", "words", "sha256"), "$at: a source")
                 Source(
                     so.string("outlet") ?: throw IllegalArgumentException("$at has a source with no outlet."),
                     so.string("tier")?.takeIf { it in TIERS } ?: throw IllegalArgumentException("$at has a source with no tier."),
                     so.string("url")?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
                         ?: throw IllegalArgumentException("$at has a source with no link."),
+                    (so["words"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull?.takeIf { it > 0 }
+                        ?: throw IllegalArgumentException("$at has a source that does not say how many words its page gave."),
+                    so.string("sha256")?.takeIf { DIGEST.matches(it) }
+                        ?: throw IllegalArgumentException("$at has a source with no digest of its page's text."),
                 )
             }
             require(sources.size in 1..3) { "$at has ${sources.size} sources; a story is written from one to three pages." }
             val faults = (o["faults"] as? JsonArray ?: throw IllegalArgumentException("$at: faults must be an array.")).map { f ->
                 val fo = f as? JsonObject ?: throw IllegalArgumentException("$at has a fault that is not an object.")
-                only(fo, setOf("field", "text", "kinds"), "$at: a fault")
+                only(fo, setOf("field", "text", "kinds", "led_by"), "$at: a fault")
                 val (field, words) = standing(fo, lines, at)
-                Fault(field, words, kinds(fo["kinds"], "$at: a fault's kinds"))
+                val ledBy = fo["led_by"].takeUnless { it is JsonNull }?.let { v ->
+                    (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { PROMPT_NAME.matches(it) }
+                        ?: throw IllegalArgumentException("$at has a fault led by $v, which is no judge's prompt.")
+                }
+                Fault(field, words, kinds(fo["kinds"], "$at: a fault's kinds"), ledBy)
             }
             val left = (o["left"] as? JsonArray ?: throw IllegalArgumentException("$at: left must be an array.")).map { l ->
                 val l2 = l as? JsonObject ?: throw IllegalArgumentException("$at has words left that are not an object.")
@@ -130,10 +150,11 @@ object JudgeBench {
     }
 
     /**
-     * A judge of a story's lines as the bench asks it: its [prompt], and [ask], which shows it a case's sources
-     * and lines and gives back its answer in the form it is kept in, a list with one entry for each line.
+     * A judge of a story's lines as the bench asks it: its [prompt], when that prompt's text was [fixed], and [ask],
+     * which shows it a case's sources and lines and gives back its answer in the form it is kept in, a list with one
+     * entry for each line.
      */
-    class Judge(val prompt: Prompt, val ask: (ModelClient, List<StorySource>, List<Item>, Int) -> Answer<String>)
+    class Judge(val prompt: Prompt, val fixed: Instant, val ask: (ModelClient, List<StorySource>, List<Item>, Int) -> Answer<String>)
 
     private fun <T> kept(a: Answer<T>, rows: (T) -> String): Answer<String> = when (a) {
         is Answer.Ok -> Answer.Ok(rows(a.value), a.model, a.attempts)
@@ -142,21 +163,41 @@ object JudgeBench {
 
     /**
      * The base line: the judge of who said what as it stands. Its prompt was written for a deck and a summary;
-     * here it is shown every line.
+     * here it is shown every line. Its text is that of 27 Dec, 16:46 UTC.
      */
-    val SPEAKER = Judge(SpeakerJudge.PROMPT) { client, sources, items, words ->
+    val SPEAKER = Judge(SpeakerJudge.PROMPT, Instant.parse("2026-12-27T16:46:17Z")) { client, sources, items, words ->
         kept(client.ask(SpeakerJudge.PROMPT, SpeakerJudge.input(sources, items.map { it.text }, words)) { SpeakerJudge.read(it, items.size) }) { answer(it, sources) }
     }
 
-    /** The reader of every line for all three kinds of fault ([LinesJudge]). */
-    val LINES = Judge(LinesJudge.PROMPT) { client, sources, items, words ->
+    /**
+     * The reader of every line for all three kinds of fault ([LinesJudge]). Its text was final at 16:40 UTC on 29 Dec,
+     * nine minutes before the commit that carries it.
+     */
+    val LINES = Judge(LinesJudge.PROMPT, Instant.parse("2026-12-29T16:40:00Z")) { client, sources, items, words ->
         kept(client.ask(LinesJudge.PROMPT, LinesJudge.input(sources, items, words)) { LinesJudge.read(it, items, sources.map { s -> s.index }.toSet()) }) {
             LinesJudge.answer(it, sources)
         }
     }
 
-    /** The judges the cases are put to, each in its turn: every case to the first before any to the second. */
+    /** The judges the cases are put to. The one added last is the one being measured. */
     val JUDGES: List<Judge> = listOf(SPEAKER, LINES)
+
+    /**
+     * Whether [case] is a fair test of [judge]: its story was written after the judge's prompt was fixed, so whoever
+     * wrote the prompt cannot have read the story first.
+     */
+    fun fresh(case: Case, judge: Judge): Boolean = Instant.parse(case.written).isAfter(judge.fixed)
+
+    /**
+     * The pairs of a case and a judge that have no answer yet, in the order they are asked; [kept] holds a case's id
+     * with a judge's prompt. The fair tests go first, the judge added last before the others; then every other pair,
+     * judge by judge. Within a judge the bench's order stands.
+     */
+    fun due(cases: List<Case>, judges: List<Judge>, kept: Set<Pair<String, String>>): List<Pair<Case, Judge>> {
+        val open = judges.flatMap { judge -> cases.filter { (it.id to judge.prompt.name) !in kept }.map { it to judge } }
+        val (fair, rest) = open.partition { (case, judge) -> fresh(case, judge) }
+        return judges.asReversed().flatMap { judge -> fair.filter { it.second === judge } } + rest
+    }
 
     /** A line a judge is shown: line [n] of a case, which stands in [field]. */
     data class Item(val n: Int, val field: String, val text: String)
@@ -226,8 +267,9 @@ object JudgeBench {
  *
  * A case is a story of production's with links to the pages it was written from. The pages are read again here, with
  * the engine's own reader, and the judge is shown every line of the story beside them. What it answers is kept as it
- * gave it, one row for a case and a judge, with the lines it was shown and what each page gave: an outlet, an outcome
- * and a count of words, and no text. No story of this profile is read or changed, and nothing is refused.
+ * gave it, one row for a case and a judge, with the lines it was shown and what each page gave: an outlet, an outcome,
+ * a count of words and a digest of its text, and no text. No story of this profile is read or changed, and nothing
+ * is refused.
  *
  * A case none of whose pages can be read is put to no judge and keeps no row: it waits for a run that can read them.
  * Where no model answers, or the day's ceiling stops the request, there is no answer to keep either, and the run
@@ -251,7 +293,7 @@ class JudgeBenchJob(
         if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
         val kept = store.query("SELECT case_id, judge FROM bench_answer") { it.getString(1) to it.getString(2) }.toSet()
         val all = cases()
-        val due = judges.flatMap { judge -> all.filter { (it.id to judge.prompt.name) !in kept }.map { it to judge } }.take(perRun)
+        val due = JudgeBench.due(all, judges, kept).take(perRun)
         if (due.isEmpty()) return JobResult(skipped = "Every case of the bench has been put to every judge.")
         val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
         val fetch = fetcher(config)
@@ -269,7 +311,7 @@ class JudgeBenchJob(
                 continue
             }
             val pages = buildJsonArray {
-                read.forEach { r -> add(buildJsonObject { put("outlet", r.outlet); put("outcome", r.outcome.name); put("words", r.text?.let(::wordCount) ?: 0) }) }
+                read.forEach { r -> add(buildJsonObject { put("outlet", r.outlet); put("outcome", r.outcome.name); put("words", r.text?.let(::wordCount) ?: 0); put("sha256", r.hash) }) }
             }.toString()
             val shown = buildJsonArray { items.forEach { add(buildJsonObject { put("n", it.n); put("field", it.field); put("text", it.text) }) } }.toString()
             fun keep(model: String?, answer: String, note: String?) = store.execute(
