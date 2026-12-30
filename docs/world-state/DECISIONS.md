@@ -3646,6 +3646,43 @@ of who said what at all (DEV-52), and so no set for one.
 - **Held by** `StoryPayloadTest.aStoryStaysInTheListForItsWindowFromWhenItWasWritten`. Six rule breaks seen to
   fail.
 
+### DEV-59 · 2026-12-30 · §9.8, U-49 (the reader of every line screens a profile's new stories; staging only; it changes and refuses nothing)
+
+**What the specification says.** §9.8 has a story checked before it is published, by rules. It has no reader of a
+published story beside its sources.
+
+**What is built.** A job, `lines_screen`, that puts each newly written story of the profile to the reader of every
+line (`prompt.lines.v1`, DEV-57) beside the pages it was written from, and keeps what the reader says in a table of
+its own (V23, `lines_screen`). It is a screen for a reading by hand. It changes, holds and refuses no story, and
+nothing reads the table but the person who reads its rows.
+
+- **Switched by `pipeline.lines_screen_per_run`** (0 to 6; unset, none). Staging sets 2. Production's profile does
+  not set it: whether production's stories are screened is the owner's word, asked at 06:45 UTC on 30 Dec and not
+  yet answered. A test holds both.
+- **A story is due once for each writing of its text**: when it is published, and again when it is re-written from
+  the reports of the act. A correction is not a writing. The newest first; a story whose text is older than three
+  days is left.
+- **It is shown what the writer was shown.** The pages the story was written from are read again, by the rule of
+  the judge of who said what (DEV-52): a story one of whose pages reads much shorter now, or is in another
+  language, is set apart with a note and not asked about. A story none of whose pages can be read keeps no row
+  and waits; a run looks at up to four stories for each one it may ask about, so that such a story keeps no other
+  waiting. A request that the day's ceiling stops keeps no row.
+- **What is kept.** The story's version, the lines shown, what each page gave (an outlet, a count of words and a
+  digest, and no text), the count of lines the reader would not pass, and its answer. **A line that was passed
+  keeps its verdict and none of the page's words named for it**: the state file is public, and the words named
+  for every line of a story would add up to much of a page (F-02). A line put up keeps the words it was put up
+  for, to 300 characters. The bench's own table keeps every line's words as before; it holds a fixed set of
+  cases, on staging only.
+- **What it costs.** One request a story, about three minutes each on the model in use: at two a run, up to about
+  seven minutes of a staging run and two of its requests.
+- **Checked before it went out.** V23 was applied to copies of production's and staging's states of 30 Dec: both
+  whole, no foreign key broken. On staging's state 32 stories were written in the last three days, so the screen
+  starts with the two newest and does not reach the older ones while new ones keep coming.
+- **Limits.** The reader is a candidate measured on a bench of one reader's readings (DEV-57): what it puts up is a
+  prompt for a reading, not a finding. It reads the story as it stands when it is asked, so a story corrected
+  before it is asked is read as corrected. Its known weak points are a scheduled event told as done, a figure
+  given for the wrong place, and a claim whose words stand in the report in the speaker's mouth.
+
 ## Log (append-only, newest last)
 
 | Date | Entry |
@@ -3924,3 +3961,4 @@ of who said what at all (DEV-52), and so no set for one.
 | 2026-12-30 | **The coal story's corrections live; the reader's first fair tests; five more corrections.** Production's run of 00:36 UTC made both corrections of e36e08f at 01:04 UTC (`corrected=2`; the story CORRECTED, version 3; the list of 03:03:25 UTC carries both new sentences and neither old). **Staging put 18 pairs to the judges in three runs** (00:57, 02:08, 02:59 UTC), each answer read by hand: the reader of every line on old cases 7 to 12 (6 of 15 faults put up) and on its nine fair tests (**3 of 4 faults put up**; six lines besides: two passages left, two set aside for a page that has changed, one real fault, one strict); the base line on three new cases (0 of 4). The digests kept since 9b48df2 work: 14 of 16 pages read as at writing. **Five corrections** (DEV-51's bullet of this hour): two that the reader led to, three found by hand in production's four stories of 02:28 and 03:00 UTC, which are set down as fresh cases before any judge sees them. `production.json` names forty-eight entries; the bench holds 40 cases and 48 faults; rehearsed on a copy of production's state of 03:03 UTC with the real pages, from a file and as committed: all five made, the other 232 stories untouched; 637 tests; five new pins broken once and seen to fail. |
 | 2026-12-30 | **Five corrections live; the count; two more corrections.** Production's run of 03:59 UTC made the five corrections of fc2ea2f at 04:16 UTC (`corrected=5`; the four stories CORRECTED; the list and the ticker of 05:33:58 UTC carry the new words and none of the old). Staging put twelve more pairs to the judges (04:13, 05:05 UTC), each answer read by hand (DEV-57). **The count is built** (`tools/worldstate/score_judge_bench.py`, with one reader's readings on file): on its fair tests the reader of every line has put up 5 of 6 faults, and one line of the seven of a summary told as done; the base line 6 of 35, nearly all a speaker's. **Two corrections** in production's story of 04:16 UTC on the missiles on Kyiv (DEV-51): the president given the city authorities' advice (U-47), and four explosions that "hit" where one strike did (U-52). `production.json` names fifty entries; the bench holds 41 cases and 50 faults; rehearsed on a copy of production's state of 05:33 UTC with the real pages, from a file and as committed: both made, the other 236 stories untouched; a first wording was refused for the summary's length and shortened; 637 tests; two new pins broken once and seen to fail. |
 | 2026-12-30 | **The Kyiv corrections live; twelve more answers read; two corrections.** Production's run of 07:46 UTC made both corrections of a0429fe at 08:06 UTC (`corrected=2`; the story CORRECTED, version 3; the list of 08:08:28 UTC carries both new sentences and neither old). Staging put twelve more pairs to the judges (07:10, 08:11 UTC), each answer read by hand (DEV-57): the reader put up the speaker's fault of its fourteenth fair test and passed that story's other fault; the base line put up none of four on five new cases; on six cases its writer had read, the reader put up one of six faults. **Two corrections** in production's story of 08:06 UTC on Singapore's cyber alert (DEV-51), found by hand beside twenty of its twenty-three reports: the alert dated by the day of a letter, and a breach called the most recent that was not. `production.json` names fifty-two entries; the bench holds 43 cases and 52 faults; rehearsed on a copy of production's state of 08:08 UTC with the real pages, from a file and as committed: both made, the other 238 stories untouched; two longer wordings were refused for the summary's length; 637 tests; two new pins broken once and seen to fail. The owner was asked at 06:45 UTC whether production should screen its new stories with the reader, changing and refusing nothing; no answer yet. |
+| 2026-12-30 | **The reader of every line screens staging's new stories (DEV-59).** A job, `lines_screen`, and a table of its own (V23): each newly written story is put to the reader beside the pages it was written from, two a run on staging, and what it says is kept for a reading by hand. It changes, holds and refuses no story. A line that was passed keeps none of a page's words, because the state file is public. Production's profile does not set the key: that is the owner's word, asked at 06:45 UTC and not yet answered. 642 tests; eleven rules broken once and seen to fail; V23 applied to copies of both profiles' real states. |

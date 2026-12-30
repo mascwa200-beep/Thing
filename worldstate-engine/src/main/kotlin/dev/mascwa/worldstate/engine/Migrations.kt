@@ -892,7 +892,37 @@ object Migrations {
         ),
         down = listOf("DROP TABLE bench_answer"),
     )
-    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22)
+    /**
+     * V23 (U-49, DEV-59): what the reader of every line said of a story of this profile, kept for a reading by hand.
+     * One row for a story, a judge and an asking: the story's `version` then, the lines it was shown (`items`), what
+     * each page gave beside them (`pages`: an outlet, a count of words and a digest, and no text), how many lines it
+     * would not pass (`put_up`), and its `answer`, in which a line that was passed keeps none of a page's words. A row
+     * with a note and no model is a story set apart, or an answer that could not be used. Only a profile that sets
+     * `pipeline.lines_screen_per_run` fills this table, and nothing reads it but the person who reads its rows.
+     */
+    private val V23 = Migration(
+        version = 23,
+        name = "lines_screen",
+        up = listOf(
+            """
+            CREATE TABLE lines_screen (
+              story_id TEXT NOT NULL REFERENCES story(id),
+              judge    TEXT NOT NULL,
+              at       TEXT NOT NULL,
+              version  INTEGER NOT NULL,
+              model    TEXT,
+              items    TEXT NOT NULL,
+              pages    TEXT NOT NULL,
+              put_up   INTEGER,
+              answer   TEXT NOT NULL DEFAULT '[]',
+              note     TEXT,
+              PRIMARY KEY (story_id, judge, at)
+            )
+            """,
+        ),
+        down = listOf("DROP TABLE lines_screen"),
+    )
+    val ALL: List<Migration> = listOf(V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23)
 
     val LATEST: Int get() = ALL.last().version
 

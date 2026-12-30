@@ -1,13 +1,19 @@
 package dev.mascwa.worldstate.engine
 
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import java.time.Duration
 import java.util.Locale
 
 /**
@@ -28,6 +34,55 @@ import java.util.Locale
 object LinesJudge {
     const val OK = "ok"
     val VERDICTS = listOf(OK, "unsupported", "claim", "speaker")
+
+    /** `pipeline.lines_screen_per_run`: how many newly written stories of the profile a run may put to the reader. */
+    const val SCREEN_KEY = "lines_screen_per_run"
+    val SCREEN_PER_RUN = 0..6
+
+    /** How long after its text was written a story may still be put to it. */
+    val SCREEN_WINDOW: Duration = Duration.ofDays(3)
+
+    /** How many stories a run looks at for each one it may ask about: one whose pages cannot be read keeps no other waiting. */
+    const val SCREEN_LOOKS = 4
+
+    /** How much of a page's words a line that was put up keeps. */
+    const val SCREEN_WORDS = 300
+
+    /** `pipeline.lines_screen_per_run`, read strictly. Where it is not set no story is put to the reader. */
+    fun screenPerRun(config: EffectiveConfig): Int {
+        val e = config.at("pipeline", SCREEN_KEY) ?: return 0
+        val n = (e as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
+        if (n == null || n !in SCREEN_PER_RUN) {
+            throw ConfigError("pipeline.$SCREEN_KEY must be a whole number from ${SCREEN_PER_RUN.first} to ${SCREEN_PER_RUN.last}, not $e.")
+        }
+        return n
+    }
+
+    /** A story's lines as a reader sees them now, by field. */
+    internal fun linesOf(store: Store, story: String): Map<String, String?> =
+        store.query("SELECT headline, deck, cover_line, crawl, world_line, broadcast_script, summary FROM story WHERE id = ?", story) { r ->
+            JudgeBench.FIELDS.mapIndexed { i, f -> f to r.getString(i + 1)?.takeIf { it.isNotBlank() } }.toMap()
+        }.single()
+
+    /** The lines of a kept answer that are anything but sound: each line's number with its verdict. */
+    fun putUp(answer: String): List<Pair<Int, String>> =
+        Json.parseToJsonElement(answer).jsonArray.map { it.jsonObject }
+            .map { it.getValue("n").jsonPrimitive.int to it.getValue("verdict").jsonPrimitive.content }.filter { it.second != OK }
+
+    /**
+     * A kept answer as the screen keeps it. A line that was passed keeps its verdict and whether the words named for
+     * it stand, and not the words: the state file is public, and a page's words named for every line of a story
+     * would add up to much of the page (F-02). A line put up keeps the words it was put up for, to [SCREEN_WORDS].
+     */
+    fun screened(answer: String): String = buildJsonArray {
+        Json.parseToJsonElement(answer).jsonArray.map { it.jsonObject }.forEach { o ->
+            if (o.getValue("verdict").jsonPrimitive.content == OK) {
+                add(buildJsonObject { listOf("n", "verdict", "source", "stands").forEach { k -> o[k]?.let { put(k, it) } } })
+            } else {
+                add(JsonObject(o.mapValues { (k, v) -> if (k == "words" && v is JsonPrimitive && v.isString) JsonPrimitive(v.content.take(SCREEN_WORDS)) else v }))
+            }
+        }
+    }.toString()
 
     /** The verdicts that have to name the SOURCE's words that show who says the thing there. */
     private val NAMES_ITS_WORDS = setOf("claim", "speaker")
@@ -155,4 +210,107 @@ object LinesJudge {
             })
         }
     }.toString()
+}
+
+/**
+ * Puts each newly written story of this profile to the reader of every line and keeps what it says (U-49, DEV-59).
+ * It is a screen for a reading by hand: it changes, holds and refuses no story, and nothing reads what it keeps but
+ * the person who reads its rows.
+ *
+ * A story is due once for each writing of its text: when it is published, and again when it is re-written from the
+ * reports of the act (§9.3 step 4). A correction is not a writing. The newest are read first, and a story whose
+ * text is older than [LinesJudge.SCREEN_WINDOW] is left. The pages it was written from are read again
+ * ([SpeakerScreenJob.readAgain]), so that the reader is shown what the writer was shown; a story whose pages read
+ * otherwise now is set apart with a note, as the judge of who said what sets it apart. A story none of whose pages
+ * can be read keeps no row and waits, and so does one that the day's ceiling of requests stops.
+ */
+class LinesScreenJob(
+    private val http: Transport,
+    private val key: String?,
+    private val sleep: (Long) -> Unit,
+    private val fetcher: (EffectiveConfig) -> Fetcher,
+) : Job {
+
+    override fun run(context: JobContext): JobResult {
+        val store = context.store
+        val config = context.config
+        val now = context.now()
+        val perRun = LinesJudge.screenPerRun(config)
+        if (perRun == 0) return JobResult(skipped = "No story is put to the reader of every line here (pipeline.${LinesJudge.SCREEN_KEY}).")
+        if (key.isNullOrBlank()) return JobResult(skipped = "OPENROUTER_API_KEY is not set.")
+        val judge = LinesJudge.PROMPT.name
+        // When a story's text was written: its publication, or its latest re-write.
+        val written = "COALESCE((SELECT MAX(r.replaced_at) FROM story_revision r WHERE r.story_id = s.id AND r.reason LIKE ?), s.published_at)"
+        val rewrite = StoryRewrite.REASON + "%"
+        val due = store.query(
+            """
+            SELECT s.id, s.version, $written FROM story s
+            WHERE ${StoryFold.standing("s")} AND $written >= ?
+              AND NOT EXISTS (SELECT 1 FROM lines_screen x WHERE x.story_id = s.id AND x.judge = ? AND x.at >= $written)
+            ORDER BY 3 DESC, s.id LIMIT ?
+            """,
+            rewrite, rewrite, now.minus(LinesJudge.SCREEN_WINDOW), judge, rewrite, perRun * LinesJudge.SCREEN_LOOKS,
+        ) { it.getString(1) to it.getInt(2) }
+        if (due.isEmpty()) return JobResult(skipped = "No story waits for the reader of every line.")
+        val client = ModelClient(http, key, store, config, context.clock, sleep, NAME)
+        val fetch = fetcher(config)
+        val words = SpeakerScreenJob.wordsPerArticle(config)
+        val counts = sortedMapOf("due" to due.size.toLong(), "answered" to 0L, "unread" to 0L, "apart" to 0L, "put_up" to 0L, "unusable" to 0L)
+        var asked = 0
+        for ((story, version) in due) {
+            if (asked >= perRun || context.expired()) break
+            val items = JudgeBench.items(LinesJudge.linesOf(store, story))
+            val shown = buildJsonArray { items.forEach { add(buildJsonObject { put("n", it.n); put("field", it.field); put("text", it.text) }) } }.toString()
+            fun keep(model: String?, pages: String, putUp: Int?, answer: String, note: String?) = store.execute(
+                "INSERT INTO lines_screen (story_id, judge, at, version, model, items, pages, put_up, answer, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                story, judge, now, version, model, shown, pages, putUp, answer, note,
+            )
+            val sources = when (val read = SpeakerScreenJob.readAgain(store, fetch, story, now)) {
+                is SpeakerScreenJob.Read.Apart -> {
+                    counts["apart"] = counts.getValue("apart") + 1
+                    keep(null, "[]", null, "[]", read.note)
+                    continue
+                }
+                SpeakerScreenJob.Read.Unread -> {
+                    counts["unread"] = counts.getValue("unread") + 1
+                    context.log("$NAME: none of $story's pages could be read; it waits.")
+                    continue
+                }
+                is SpeakerScreenJob.Read.Sources -> read.list
+            }
+            asked++
+            val pages = buildJsonArray {
+                sources.forEach { s -> add(buildJsonObject { put("outlet", s.outlet); put("words", s.text?.let(::wordCount) ?: 0); put("sha256", s.text?.let { sha256(it) }) }) }
+            }.toString()
+            when (val a = JudgeBench.LINES.ask(client, sources, items, words)) {
+                is Answer.Ok -> {
+                    val up = LinesJudge.putUp(a.value)
+                    counts["answered"] = counts.getValue("answered") + 1
+                    counts["put_up"] = counts.getValue("put_up") + up.size
+                    keep(a.model, pages, up.size, LinesJudge.screened(a.value), null)
+                    if (up.isNotEmpty()) {
+                        val which = up.joinToString("; ") { (n, verdict) -> "n$n ${items[n - 1].field} $verdict" }.take(240)
+                        context.log("$NAME: $story has ${up.size} of ${items.size} lines the reader would not pass: $which.")
+                    }
+                }
+                is Answer.Failed -> {
+                    if (StoryJob.waitsForTheNextRun(a)) {
+                        counts["unanswered"] = 1
+                        break
+                    }
+                    counts["unusable"] = counts.getValue("unusable") + 1
+                    keep(null, pages, null, "[]", "${SpeakerScreenJob.UNUSABLE}${a.reason}".take(300))
+                }
+            }
+        }
+        counts["requests"] = client.requests
+        return JobResult(counts)
+    }
+
+    companion object {
+        const val NAME = "lines_screen"
+
+        /** A request takes about three minutes, and a run may make six. */
+        val TIMEOUT: Duration = Duration.ofMinutes(20)
+    }
 }

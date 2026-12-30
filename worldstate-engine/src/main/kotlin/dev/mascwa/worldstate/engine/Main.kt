@@ -289,6 +289,12 @@ class Cli(
         runner.run(SpeakerRedraftJob.NAME, SpeakerRedraftJob.TIMEOUT, SpeakerRedraftJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
             Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
         })
+        // DEV-59: where pipeline.lines_screen_per_run is set, a few newly written stories a run are put to the reader of
+        // every line, and what it says is kept for a reading by hand. No story is changed, held or refused. Elsewhere
+        // it says so and asks nothing.
+        runner.run(LinesScreenJob.NAME, LinesScreenJob.TIMEOUT, LinesScreenJob(http, env["OPENROUTER_API_KEY"], sleep) { cfg ->
+            Fetcher(http, USER_AGENT, cfg.double("pipeline", "max_words_per_article").toInt())
+        })
         // DEV-57: where pipeline.bench_cases_per_run is set, a few cases of the bench of known faults are put to the
         // judges of a story's lines, and what they say is kept. No story is read or changed. Elsewhere it says so and
         // asks nothing.

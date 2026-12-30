@@ -527,7 +527,7 @@ over this section**; the spec itself is in `docs/world-state/` (PDF + `spec.txt`
 
 ## Recent arcs (newest first)
 
-- **2026-12-24/28** — World State U-25 to U-53, DEV-33 to DEV-58: the audit of Phases 0 to 2, other languages,
+- **2026-12-24/28** — World State U-25 to U-53, DEV-33 to DEV-59: the audit of Phases 0 to 2, other languages,
   the story set, corrections. See
   `docs/history/2026-12-24-world-state-phases-audit.md`.
 - **2026-12-24** — LCARS (#2264) and nutrition: the saves at `onStop` outlive the screen. See

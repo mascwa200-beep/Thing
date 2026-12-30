@@ -208,10 +208,13 @@ object JudgeBench {
      * Every line of [case] that a reader sees, in the order of [FIELDS]: a headline, a cover line, a crawl and a
      * world line whole, and a deck, a script and a summary sentence by sentence.
      */
-    fun items(case: Case): List<Item> {
+    fun items(case: Case): List<Item> = items(case.lines)
+
+    /** The same for a story's lines by field. */
+    fun items(lines: Map<String, String?>): List<Item> {
         val out = ArrayList<Item>()
         for (f in FIELDS) {
-            val text = case.lines[f] ?: continue
+            val text = lines[f] ?: continue
             val parts = if (f in OF_SENTENCES) SpeakerJudge.sentences(text, "") else listOf(text.trim())
             parts.forEach { out += Item(out.size + 1, f, it) }
         }
