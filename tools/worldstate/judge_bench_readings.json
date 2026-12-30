@@ -154,5 +154,20 @@
   "line": "The removal changes CXMT's status on the US ",
   "verdict": "strict",
   "why": "put up for 'other chip restrictions remain'; the page has a separate ban on federal purchases that starts in December 2027 ('Another ban is still on its way'), which the world line sums up as restrictions that remain; left; read on 30 Dec"
+ },
+ "st-ae4548a9c2129a52|prompt.lines.v1|19": {
+  "line": "Six metro areas saw job gains, while six oth",
+  "verdict": "false alarm",
+  "why": "the report's 'increased in six of the state's 12 metropolitan areas' says as much; read on 30 Dec beside the story's three reports"
+ },
+ "st-ae4548a9c2129a52|prompt.speaker.v2|2": {
+  "line": "State officials report year-over-year jobles",
+  "verdict": "false alarm",
+  "why": "a report has 'State officials say the year-over-year unemployment rate decreased in all 102 Illinois counties'; read on 30 Dec"
+ },
+ "st-ae4548a9c2129a52|prompt.speaker.v2|9": {
+  "line": "Officials say labor conditions are improving",
+  "verdict": "false alarm",
+  "why": "a report has 'State leaders say the numbers reflect broader improvement in labor conditions, though regional job growth remains uneven'; read on 30 Dec"
  }
 }

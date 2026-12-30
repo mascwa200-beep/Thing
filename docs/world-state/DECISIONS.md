@@ -3676,6 +3676,18 @@ of who said what at all (DEV-52), and so no set for one.
   over the past year" (lines that weigh; the reports have leaders say conditions are improving and job growth
   is uneven); and the crawl's "falls to 3.7% across all counties" (poor wording, not untrue). The bench holds 44
   cases, 52 faults and 36 passages left; 17 cases are fair tests of the reader and 39 of the base line.
+- **Both judges on the forty-fourth case, a fair test of each (staging, 17:19 UTC on 30 Dec), read by hand.** The
+  story has no fault on record and four passages left. **The reader put up all four passages left**, each for the
+  reason they were left, and one line besides, a false alarm: "Six metro areas saw job gains, while six others
+  did not", which the report's "six of the state's 12" says as well. The base line put up three lines: one of
+  the four passages, and two false alarms, sentences that give officials what a report does have them say. The
+  fair tests now stand at:
+  ```
+  == prompt.speaker.v2 (its prompt was fixed 2026-12-27T16:46:17Z)
+    fair tests : 39 answered of 39 (0 unusable), 650 lines | faults put up 7 of 41 (claim 0 of 8, speaker 5 of 9, unsupported 2 of 27) | of many lines 1 (0 of 7 lines put up) | it led to 0 more, no hits | besides: false alarm 12, left 5, not a fault 5, set aside 9, strict 2 | pages: differs 12, same 33, same count 34, unread 1
+  == prompt.lines.v1 (its prompt was fixed 2026-12-29T16:40:00Z)
+    fair tests : 17 answered of 17 (0 unusable), 291 lines | faults put up 7 of 10 (claim 1 of 1, speaker 3 of 3, unsupported 3 of 6) | of many lines 1 (1 of 7 lines put up) | it led to 2 more, no hits | besides: false alarm 5, left 13, set aside 1, strict 3 | pages: differs 3, same 32
+  ```
 - **What comes next.** New production stories go on being read by hand, corrected where a fault is found, and
   added as cases; each is a fair test of both judges. The reader's findings are to be tried as what a repair is
   made from, on staging and changing nothing (DEV-56's trial), before a second version of its prompt. Production's
@@ -3806,6 +3818,19 @@ nothing reads the table but the person who reads its rows.
   25 Dec), 1 from under 100 words of page text and 2 from 100 to 199. Whether a story should wait for more text
   than that is a question for the owner, with these counts; nothing is changed.
 
+- **Its fourth run (staging, 17:12 UTC on 30 Dec), read by hand.** Two stories, 31 lines, 2 put up, both in a
+  crawl and both for an extent:
+  - India's chargers: "India funds 11,864 EV public chargers nationwide". The reports and the story's own other
+    lines have 14 states and three union territories. **A real fault, a small one**, of the kind corrected in
+    production on 30 Dec ("across Australia" for two states).
+  - The winter storm: "cut power to 570,000 in Northeast", put up because the report has "from Virginia to
+    Maine". **A false alarm:** the report's own headline has "in Northeast".
+  And one miss that is known only because production's story of the same event was read by hand: the chargers
+  story gives one state's 238 locations as the scheme's, and the reader passed it here as it passed it on the
+  bench.
+- **The tally, four runs:** 8 stories, 127 lines, 11 put up: **6 real faults, 3 strict, 2 false alarms**; one miss
+  known.
+
 ### DEV-60 · 2026-12-30 · §9.8, U-49 (a repair made from the reader's findings is tried on published stories; staging only; it changes nothing)
 
 **What the specification says.** §9.8 has a draft checked by rules before it is published. It has no step that
@@ -3854,6 +3879,11 @@ or refused.** It measures what U-49 leaves open: what a repair made from these f
   weak evidence and the reading by hand is the measure. No check reads who said what. A trial is shown only the
   pages the story was written from. Staging's writer is a trial model, not production's. Staging had used
   most of its requests of 30 Dec when this went out, so its first trials may wait for 00:00 UTC.
+
+- **Its first run (staging, 17:55 UTC on 30 Dec).** The build and its tests passed under Gradle, and V24 was
+  applied to staging's state, which is whole. Seven rows of the screen were due. No trial was made: staging had
+  used its 400 requests of the day, so the job asked nothing and kept nothing. The first trials are for the first
+  run after 00:00 UTC.
 
 ## Log (append-only, newest last)
 
@@ -4139,3 +4169,4 @@ or refused.** It measures what U-49 leaves open: what a repair made from these f
 | 2026-12-30 | **The bench answered in full; the screen's third run.** Staging's run of 12:22 UTC put the reader to the last two of its other cases, so all 43 cases are answered by both judges and every answer is read (DEV-57): on the sixteen stories written after its prompt was fixed the reader has put up 7 of 10 faults with 4 false alarms; the base line 7 of 41 with 10 on thirty-eight. The screen read two more of staging's stories and put up three lines, all three real faults of one kind, officials or a body given what the reports say in their own voice; over three runs 6 stories, 96 lines, 9 put up: 5 real, 3 strict, 1 false alarm (DEV-59). Production has written no story since 08:06 UTC and its profile is unchanged. |
 | 2026-12-30 | **Production's one story of the afternoon read; a new case.** Production wrote one story between 08:06 and 15:34 UTC, Illinois's unemployment rate (14:03 UTC). Read beside its three reports it is sound in the three kinds, with four passages left, and it is the bench's forty-fourth case, set down before any judge saw it (DEV-57). It is also the first production story whose cluster held a copy (DEV-54): of two pages carrying one wire item one was passed over, and the story was written from the other and from a third outlet's own text. No correction; production's profile is unchanged. 642 tests; one rule broken once and seen to fail. |
 | 2026-12-30 | **A repair made from the reader's findings, as a trial that changes nothing (DEV-60).** A job, `lines_mend`, a prompt of its own (`prompt.mend.v1`) and a table (V24): on staging, two published stories a run for which the screen has put a line up have those lines written again by the writer's model, checked as new words of a story are checked, and read once more by the reader; what came of each line is kept for a reading by hand. No story is changed. Production's profile sets nothing. 648 tests; twelve rules broken once and seen to fail; V24 applied to copies of both real states, and the job rehearsed on staging's with real pages and no model. The push starts a staging run, which builds and tests it; staging had used most of its requests of the day, so the first trials may wait for 00:00 UTC. |
+| 2026-12-30 | **The forty-fourth case answered; the screen's fourth run; the repair trial built on staging.** Both judges answered the new case: the reader put up all four passages a reading by hand had left, and one false alarm; the base line three lines, two of them false alarms (DEV-57). The screen read two more of staging's stories and put up two crawls, one a small real fault and one a false alarm; over four runs 8 stories, 127 lines, 11 put up: 6 real, 3 strict, 2 false alarms, and one miss known (DEV-59). The repair trial passed its build and tests under Gradle and V24 was applied to staging's state; staging's requests of the day were used up, so no trial was made yet (DEV-60). Production has written no story since 14:03 UTC and its profile is unchanged. |
