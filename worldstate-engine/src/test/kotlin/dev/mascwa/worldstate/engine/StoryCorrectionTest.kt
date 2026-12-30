@@ -243,7 +243,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names forty-three, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names forty-eight, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -279,7 +279,9 @@ class StoryCorrectionTest {
                 listOf("broadcast_script", "broadcast_script").map { "st-284ad6e112b10627" to it } +
                 listOf("st-0750d1b7318de695" to "broadcast_script", "st-284ad6e112b10627" to "world_line", "st-4c1ac345dbd55e86" to "broadcast_script") +
                 listOf("st-266c7a9d1e1f04d2", "st-1d292242acdd07a5").map { it to "summary" } +
-                listOf("broadcast_script", "broadcast_script").map { "st-6e8b73b298f06672" to it },
+                listOf("broadcast_script", "broadcast_script").map { "st-6e8b73b298f06672" to it } +
+                listOf("st-1d292242acdd07a5" to "crawl", "st-acce9d19826025dd" to "broadcast_script", "st-71168c733efd5028" to "broadcast_script") +
+                listOf("summary", "broadcast_script").map { "st-23d38e0ae2ce2310" to it },
             named.map { it.story to it.field },
         )
         // Found on 2026-12-29 by the judge of who said what, in a script no reading by hand had covered: Ukrainian
@@ -354,6 +356,28 @@ class StoryCorrectionTest {
                 "The orders let plants exceed normal pollution limits.",
             ),
             listOf(named[41].from, named[41].to, named[42].from, named[42].to),
+        )
+        // Found on 2026-12-30. Two were put up by the reader of every line on the bench and then read by hand: a crawl that
+        // put two states' blackouts across a country, and a script that had a stock settle where it had paused. Three were
+        // found by hand in the stories of that night: an unchecked figure said as plain fact (U-51), Friday's laws told as
+        // done, and two states given what the report gives one.
+        assertEquals(
+            listOf(
+                "ESCALATION Bushfires force blackouts across Australia" to "ESCALATION Bushfires force blackouts in two Australian states",
+                "The stock later settled at a 67 per cent gain." to "Shares ended the session 75 per cent higher.",
+                "Fifty to sixty wells per sub-district have already run dry." to "He says fifty to sixty borewells in each sub-district are no longer working.",
+            ),
+            (43..45).map { named[it].from to named[it].to },
+        )
+        // The summary keeps every fact and changes its tense: what took effect takes effect, on the day the report names.
+        // One clause goes with it, which called two states the first.
+        assertTrue(named[46].from.startsWith("Hundreds of new state laws took effect Friday") && named[46].to.startsWith("Hundreds of new state laws take effect Friday"))
+        assertEquals(setOf("became", "began", "began,", "first", "increased", "reached", "rose", "started", "states", "took"), named[46].from.split(" ").toSet() - named[46].to.split(" ").toSet())
+        assertEquals(setOf("begin", "begins,", "increase", "reaches", "rises", "starts", "take"), named[46].to.split(" ").toSet() - named[46].from.split(" ").toSet())
+        assertEquals(
+            "Illinois and New York require AI developers to create safety protocols with independent audits." to
+                "Illinois and New York require AI developers to create safety protocols, and Illinois also requires independent audits.",
+            named[47].from to named[47].to,
         )
         // U-52, found on 2026-12-29 in the story of the Iranian tankers under the blockade. Neither of its reports speaks
         // of the world's oil supply, and both call the body that made the count an advocacy group.

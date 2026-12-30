@@ -74,29 +74,29 @@ class JudgeBenchTest {
             val e = assertThrows(b, IllegalArgumentException::class.java) { JudgeBench.parse(b) }
             assertTrue(e.message!!, e.message!!.startsWith(JudgeBench.NAME))
         }
-        // What the bundled bench holds, so that a change to it is a deliberate one: 36 stories of production's,
-        // 19 with words that were corrected afterwards and 17 that were read and left.
+        // What the bundled bench holds, so that a change to it is a deliberate one: 40 stories of production's,
+        // 22 with words that were corrected afterwards and 18 that were read and left.
         assertEquals(
-            listOf(36, 19, 43, 19),
+            listOf(40, 22, 48, 26),
             listOf(cases.size, cases.count { it.faults.isNotEmpty() }, cases.sumOf { it.faults.size }, cases.sumOf { it.left.size }),
         )
         assertEquals(
-            mapOf("unsupported" to 24, "speaker" to 14, "claim" to 8),
+            mapOf("unsupported" to 28, "speaker" to 14, "claim" to 9),
             cases.flatMap { c -> c.faults.flatMap { it.kinds } }.groupingBy { it }.eachCount(),
         )
         // Most of the faults stand where the first judge of who said what never read: it was shown the deck and the
-        // summary, and 28 of the 43 are in a headline, a cover line, a crawl, a script or a world line.
-        assertEquals(28, cases.sumOf { c -> c.faults.count { it.field !in setOf("deck", "summary") } })
-        // Three faults are on record because a judge put them up: none of those is a fair hit of that judge.
+        // summary, and 32 of the 48 are in a headline, a cover line, a crawl, a script or a world line.
+        assertEquals(32, cases.sumOf { c -> c.faults.count { it.field !in setOf("deck", "summary") } })
+        // Five faults are on record because a judge put them up: none of those is a fair hit of that judge.
         assertEquals(
-            mapOf(null to 40, "prompt.speaker.v2" to 1, "prompt.lines.v1" to 2),
+            mapOf(null to 43, "prompt.speaker.v2" to 1, "prompt.lines.v1" to 4),
             cases.flatMap { it.faults }.groupingBy { it.ledBy }.eachCount(),
         )
-        // The fair tests of a judge are the stories written after its prompt was fixed: 9 for the reader of every
-        // line, with these faults in them, and 31 for the base line.
-        assertEquals(listOf(9, 31), listOf(JudgeBench.LINES, JudgeBench.SPEAKER).map { j -> cases.count { JudgeBench.fresh(it, j) } })
+        // The fair tests of a judge are the stories written after its prompt was fixed: 13 for the reader of every
+        // line, with these faults in them, and 35 for the base line.
+        assertEquals(listOf(13, 35), listOf(JudgeBench.LINES, JudgeBench.SPEAKER).map { j -> cases.count { JudgeBench.fresh(it, j) } })
         assertEquals(
-            listOf("unsupported", "speaker", "unsupported", "speaker"),
+            listOf("unsupported", "speaker", "unsupported", "unsupported", "speaker", "unsupported", "claim", "unsupported", "unsupported"),
             cases.filter { JudgeBench.fresh(it, JudgeBench.LINES) }.flatMap { c -> c.faults.flatMap { it.kinds } },
         )
         // And every page says what its text came to when the story was written.

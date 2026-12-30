@@ -46,7 +46,6 @@ READ_FAULTY = {'st-284ad6e112b10627': [S], 'st-9e1320b86b5a9ae4': [S], 'st-1ccd4
 # stories among them that it did not hold, and nine stories read by hand after the reader of every line was fixed.
 KINDS.update({32: [U], 33: [U, S], 34: [S], 35: [C], 36: [U], 37: [U], 38: [U], 39: [U], 40: [S], 41: [U], 42: [S]})
 LED_BY = {34: 'prompt.speaker.v2', 37: 'prompt.lines.v1', 38: 'prompt.lines.v1'}
-assert len(corr) == len(KINDS) == 43 and all(i in KINDS for i in LED_BY)
 LEFT.update({
  'st-70bd6aa7dfa26e93': [('summary', "Iran's crude exports have fallen to effectively zero, down from an estimated average of 1.7 million barrels a day in 2025.", "the report has it from another newspaper's reporting, which the summary does not name")],
  'st-0750d1b7318de695': [('broadcast_script', 'Global battery storage additions reached about 115 gigawatts in 2025, up about 55 percent from 2024.', "the International Energy Agency's figure, which the summary names and the script does not"),
@@ -60,6 +59,21 @@ LEFT.update({
 })
 SOUND += [('st-b106c5bf8aedf724', [S, C, U]), ('st-1581be9b55e7f6ad', [S, C, U]), ('st-acce9d19826025dd', [S, C, U]),
           ('st-9ec33528ea11494c', [S, C, U]), ('st-beda08fe716a3af1', [S, C, U]), ('st-26fd622f092450a3', [S, C, U])]
+# Added on 30 Dec 2026, 04:00 UTC: five corrections (two that the reader of every line led to, in stories the bench held)
+# and production's four stories of 02:28 and 03:00 UTC, read by hand before any judge saw them.
+KINDS.update({43: [U], 44: [U], 45: [C], 46: [U], 47: [U]})
+LED_BY.update({43: 'prompt.lines.v1', 44: 'prompt.lines.v1'})
+LEFT.update({
+ 'st-c4cc950bdca33a31': [('broadcast_script', 'Experts say vaccine hesitancy tied to political identity is fueling the surge.', 'one expert said it, and of how hard the remedy is'),
+                         ('world_line', 'Measles resurgence in the U.S. reflects declining vaccination rates and political polarization around vaccines.', "a line that weighs; it rests on the one expert's remarks")],
+ 'st-71168c733efd5028': [('headline', 'Karnataka bans canal water for crops', 'the chief minister said so to reporters; one report found no written order'),
+                         ('summary', 'according to reports from December 28 and 29', "the writer's working words in a published line"),
+                         ('summary', 'The reports reviewed did not mention compensation for farmers affected by the restrictions.', "a report's own remark about its reporting, carried into the summary")],
+ 'st-23d38e0ae2ce2310': [('broadcast_script', 'Minimum wages rise in 16 states, affecting 6.6 million workers.', "the Economic Policy Institute's projection, which the summary names and the script does not")],
+ 'st-fa1fb0ef5a122a2e': [('world_line', 'The regulation has already driven supply-chain adaptations in 50 countries, though its full impact on global deforestation remains uncertain.', "one researcher's team counted the adaptations; the line says it in its own voice")],
+})
+SOUND += [('st-c4cc950bdca33a31', [S, C, U]), ('st-fa1fb0ef5a122a2e', [S, C, U])]
+assert len(corr) == len(KINDS) == 48 and all(i in KINDS for i in LED_BY)
 cols = [r[1] for r in con.execute("PRAGMA table_info(story)")]
 def sources(sid, T):
     return con.execute("SELECT a.url, a.outlet_domain, a.tier, f.words, f.sha256 FROM source_fetch f JOIN source_article a ON a.id=f.article_id "

@@ -1499,6 +1499,14 @@
       "speaker"
      ],
      "led_by": null
+    },
+    {
+     "field": "crawl",
+     "text": "ESCALATION Bushfires force blackouts across Australia",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": "prompt.lines.v1"
     }
    ],
    "left": []
@@ -1676,7 +1684,16 @@
      "sha256": "1e750550b9a7ab3587c1b306a8a095cc22404a3418bd5f689728698d56c1ea46"
     }
    ],
-   "faults": [],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "The stock later settled at a 67 per cent gain.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": "prompt.lines.v1"
+    }
+   ],
    "left": []
   },
   {
@@ -1806,6 +1823,219 @@
      "field": "broadcast_script",
      "text": "Six to seven banks suspended services as a precaution.",
      "why": "both reports give it to sources or to reports; the summary keeps 'according to ARY News'"
+    }
+   ]
+  },
+  {
+   "id": "st-71168c733efd5028",
+   "written": "2026-12-30T02:28:52Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Karnataka bans canal water for crops, blocks power for new borewells as drought worsens",
+    "deck": "Chief Minister DK Shivakumar prioritizes drinking water, restricts agricultural use and new borewells in worsening drought.",
+    "cover_line": "Drought triggers water restrictions in Karnataka",
+    "crawl": "ESCALATION: Karnataka restricts farm water, blocks new borewell power as drought worsens",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Karnataka's chief minister has banned canal water for crops and blocked power for new borewells as drought spreads. DK Shivakumar says drinking water comes first. Fifty to sixty wells per sub-district have already run dry. Two districts have stopped pump operations.",
+    "summary": "Karnataka Chief Minister DK Shivakumar announced restrictions on agricultural water use and new borewells on Monday as drought conditions spread to the Malenadu region, according to reports from December 28 and 29. Shivakumar told reporters in Mysuru that water would not be released for any crop and electricity would not be supplied to new borewells, prioritizing drinking water needs. The chief minister said 50 to 60 borewells in each taluk had become non-functional, a figure that had not been independently verified. Officials in Belagavi and Raichur districts had already decided against operating borewells and pump sets, and ministers in charge of other districts were to be instructed to follow the same model. Shivakumar warned of stringent action against anyone digging new borewells clandestinely. The reports reviewed did not mention compensation for farmers affected by the restrictions. Shivakumar also said the state government had not received support from the Union government and had requested members of parliament to raise the issue, while seeking appointments with Prime Minister Narendra Modi and Union Home Minister Amit Shah."
+   },
+   "sources": [
+    {
+     "outlet": "natureworldnews.com",
+     "tier": "TIER_3",
+     "url": "https://www.natureworldnews.com/articles/74707/20261228/karnataka-drought-state-says-no-canal-water-crops-no-power-new-borewells.htm",
+     "words": 1217,
+     "sha256": "40f9ac80856cc1864ec38a33705b8b078f6bf42f3392bd33a82966118310668d"
+    },
+    {
+     "outlet": "bignewsnetwork.com",
+     "tier": "TIER_3",
+     "url": "http://www.bignewsnetwork.com/news/279532549/drought-conditions-reach-malenadu-karnataka-cm-urges-farmers-not-to-take-up-fresh-cultivation-drill-new-borewells",
+     "words": 309,
+     "sha256": "bb55cb5118387236e1196db6d1d71c366b314d72664cfde2903578b6c2b8f8c5"
+    },
+    {
+     "outlet": "sahilonline.org",
+     "tier": "TIER_3",
+     "url": "https://sahilonline.org/karnataka-cm-prioritises-drinking-water-signals-restrictions-on-agricultural-use-and-new-borewells-amid-drought",
+     "words": 306,
+     "sha256": "21e4c1656b073af1fcbe983f8c6f0960083a238555ba4098f118bc74543e0e37"
+    }
+   ],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "Fifty to sixty wells per sub-district have already run dry.",
+     "kinds": [
+      "claim"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "headline",
+     "text": "Karnataka bans canal water for crops",
+     "why": "the chief minister said so to reporters; one report found no written order"
+    },
+    {
+     "field": "summary",
+     "text": "according to reports from December 28 and 29",
+     "why": "the writer's working words in a published line"
+    },
+    {
+     "field": "summary",
+     "text": "The reports reviewed did not mention compensation for farmers affected by the restrictions.",
+     "why": "a report's own remark about its reporting, carried into the summary"
+    }
+   ]
+  },
+  {
+   "id": "st-23d38e0ae2ce2310",
+   "written": "2026-12-30T02:28:52Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "New state laws take effect Friday, raising minimum wages and regulating AI",
+    "deck": "Minimum wages rise in 16 states affecting 6.6 million workers, while Illinois and New York require AI safety protocols and California bans chatbot toys.",
+    "cover_line": "Minimum wages rise in 16 states",
+    "crawl": "ESCALATION: New state laws take effect, raising minimum wages and regulating AI",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Hundreds of new state laws take effect Friday. Minimum wages rise in 16 states, affecting 6.6 million workers. Illinois and New York require AI developers to create safety protocols with independent audits. California bans chatbot toys and Colorado mandates AI disclosure in key decisions.",
+    "summary": "Hundreds of new state laws took effect Friday across the United States. Minimum wages increased in 16 states, affecting more than 6.6 million workers according to the Economic Policy Institute. Michigan's minimum wage rose from $13.73 to $15 an hour, while Washington state's reached $17.73 an hour. In technology, Illinois and New York became the first states to require developers of large advanced artificial intelligence models to create protocols intended to prevent harms such as biological weapons attacks or power outages, with Illinois also mandating independent audits. California's ban on the sale of toys containing chatbots began, and Colorado started requiring companies that deploy AI systems in employment, education, housing or banking to disclose when AI influences decisions. Other new laws address pet custody for roommates in Illinois, immigration enforcement in California and Tennessee, ghost gun regulations in Maine and Virginia, hotel toiletry plastics in Washington, and bereavement leave for designated persons in California. Medicaid work requirements began in additional states."
+   },
+   "sources": [
+    {
+     "outlet": "arkansasonline.com",
+     "tier": "TIER_3",
+     "url": "https://www.arkansasonline.com/news/2026/dec/29/new-state-laws-target-ai-safety-pet-custody/",
+     "words": 1030,
+     "sha256": "001b150ee32363dad7eb5980cd81584b70eb71b2405674e8555fa4748c490675"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "Hundreds of new state laws took effect Friday across the United States. Minimum wages increased in 16 states, affecting more than 6.6 million workers according to the Economic Policy Institute. Michigan's minimum wage rose from $13.73 to $15 an hour, while Washington state's reached $17.73 an hour. In technology, Illinois and New York became the first states to require developers of large advanced artificial intelligence models to create protocols intended to prevent harms such as biological weapons attacks or power outages, with Illinois also mandating independent audits. California's ban on the sale of toys containing chatbots began, and Colorado started requiring companies that deploy AI systems in employment, education, housing or banking to disclose when AI influences decisions. Other new laws address pet custody for roommates in Illinois, immigration enforcement in California and Tennessee, ghost gun regulations in Maine and Virginia, hotel toiletry plastics in Washington, and bereavement leave for designated persons in California. Medicaid work requirements began in additional states.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "Illinois and New York require AI developers to create safety protocols with independent audits.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Minimum wages rise in 16 states, affecting 6.6 million workers.",
+     "why": "the Economic Policy Institute's projection, which the summary names and the script does not"
+    }
+   ]
+  },
+  {
+   "id": "st-c4cc950bdca33a31",
+   "written": "2026-12-30T02:28:52Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Measles cases near 10,000 in U.S. with 23 deaths reported",
+    "deck": "CDC reports 9,934 confirmed cases as vaccination rates dip below 95% threshold needed to prevent outbreaks.",
+    "cover_line": null,
+    "crawl": "ESCALATION: Measles cases near 10,000 in U.S. with 23 deaths",
+    "world_line": "Measles resurgence in the U.S. reflects declining vaccination rates and political polarization around vaccines.",
+    "broadcast_script": "Measles cases in the U.S. have reached 9,934 with 23 deaths this year. The CDC says kindergarten vaccination rates are at 92.4%, below the 95% needed to stop outbreaks. The U.S. lost its measles elimination status in November. Experts say vaccine hesitancy tied to political identity is fueling the surge.",
+    "summary": "Measles cases in the United States have reached 9,934 as of Monday, according to figures released Tuesday by the Centers for Disease Control and Prevention. The total approaches 10,000 for the year, with 23 deaths reported nationwide. The highest numbers were in Wisconsin and Pennsylvania, and only five states had no reported cases. The CDC said 92.4% of U.S. kindergarteners in the 2025-26 school year received required MMR shots, below the 95% threshold considered necessary to prevent outbreaks. The vast majority of this year's cases — 97% — were in people who were unvaccinated or whose vaccination status was unknown. In November the country lost its status as having eliminated ongoing transmission, a designation held since 2000. Dr. Amesh Adalja, a senior scholar at Johns Hopkins Center for Health Security, said the numbers are not surprising and that actual cases are likely much higher because many go undiagnosed. He said vaccination levels have dipped and the virus has taken advantage, but convincing people to vaccinate is harder now because vaccine stance has become part of political identity. Federal health officials last week released outlines of a plan to stop the spread but provided few specific next steps."
+   },
+   "sources": [
+    {
+     "outlet": "butlereagle.com",
+     "tier": "TIER_3",
+     "url": "https://www.butlereagle.com/20261229/measles-surges-toward-10000-u-s-cases/",
+     "words": 431,
+     "sha256": "a2c97bd3af5151e5c4fa73bfd21bfff07f542029788fb30c95c64a68c52c461c"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Experts say vaccine hesitancy tied to political identity is fueling the surge.",
+     "why": "one expert said it, and of how hard the remedy is"
+    },
+    {
+     "field": "world_line",
+     "text": "Measles resurgence in the U.S. reflects declining vaccination rates and political polarization around vaccines.",
+     "why": "a line that weighs; it rests on the one expert's remarks"
+    }
+   ]
+  },
+  {
+   "id": "st-fa1fb0ef5a122a2e",
+   "written": "2026-12-30T03:00:51Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "EU deforestation law takes effect after years of delays",
+    "deck": "The EU Deforestation Regulation now requires companies to prove imports of cattle, cocoa, coffee, palm oil, rubber, soy and timber are not linked to deforestation since 2020.",
+    "cover_line": "EU deforestation law now in force",
+    "crawl": "ESCALATION: EU deforestation law takes effect after delays",
+    "world_line": "The regulation has already driven supply-chain adaptations in 50 countries, though its full impact on global deforestation remains uncertain.",
+    "broadcast_script": "The European Union's deforestation regulation took effect on December 30th. Large and medium companies must now prove their imports of commodities like cocoa, coffee, and timber are not linked to deforestation since 2020. The law was delayed twice after opposition from agribusiness and some governments. Environmental groups call it a breakthrough, but experts warn of leakage to other markets.",
+    "summary": "The European Union's Deforestation Regulation (EUDR) began applying on 30 December 2026 to large and medium-sized companies, after two postponements from its original 2024 start date. The law bans the sale in the EU of cattle, cocoa, coffee, palm oil, rubber, soy and timber from land deforested after 2020. Companies must provide GPS coordinates and satellite images proving the origin of goods, information they must obtain from exporters. Smaller businesses have until 30 June 2027 to comply. The regulation survived heavy opposition from agribusiness companies and several governments, including Brazil, whose president called it a unilateral measure incompatible with the Mercosur free trade agreement. The European Commission simplified some provisions, excluding leather and retreaded tyres from the scope. Environmental groups hailed the law as a breakthrough, while experts cautioned it covers only about 4.3% of EU imports and risks leakage of deforestation to markets without similar rules. A European Commission report estimates annual compliance costs at 2 billion euros, down 75% from earlier estimates. Researchers have documented around 400 supply-chain adaptations in 50 countries linked to the regulation."
+   },
+   "sources": [
+    {
+     "outlet": "news.mongabay.com",
+     "tier": "TIER_3",
+     "url": "https://news.mongabay.com/2026/12/europe-is-closing-its-doors-to-deforestation-whether-the-world-can-catch-up-remains-unclear/",
+     "words": 4525,
+     "sha256": "898779a18d5f06e062c8247e9acbcffc3b9ab74a89f8304e1642d1307212d27e"
+    },
+    {
+     "outlet": "freemalaysiatoday.com",
+     "tier": "TIER_3",
+     "url": "https://www.freemalaysiatoday.com/category/world/2026/12/30/new-eu-deforestation-law-comes-into-force",
+     "words": 246,
+     "sha256": "b109ae09c022a1e573c6d241fe9f5686ac26525dd2034cc99e4e6b0bbf60cb41"
+    },
+    {
+     "outlet": "bgnes.com",
+     "tier": "TIER_3",
+     "url": "http://www.bgnes.com/politics/eu-s-new-anti-deforestation-law-begins-to-apply",
+     "words": 235,
+     "sha256": "7ea247ecf4367e4f2710ebef15600fecb5558e486a9fe951d280957da7a91cc4"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "world_line",
+     "text": "The regulation has already driven supply-chain adaptations in 50 countries, though its full impact on global deforestation remains uncertain.",
+     "why": "one researcher's team counted the adaptations; the line says it in its own voice"
     }
    ]
   }
