@@ -2834,6 +2834,20 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
   to cedarnews.net. It is the opening of dailymail.com's report. cedarnews.net's page, read too, holds a
   headline and one sentence on precautionary power cuts, and it gave the run no text. Corrected under U-47:
   "..., according to dailymail.com."
+- **Found on 30 Dec in one of production's three stories of 22:15 and 23:38 UTC on 29 Dec**, each read for all
+  three kinds beside its reports.
+  *"Trump Administration Issues Emergency Orders to Keep Coal Plants Running in Five States"*, two sentences of
+  the script; both of its reports read with the engine's reader. "Nearly 25 gigawatts of coal capacity have been
+  kept from retirement since January." The one report that has the figure gives it as an Energy Department
+  spokesperson's words: "Since President Trump's inauguration, nearly 25 gigawatts of coal-fired electric
+  generating and other dispatchable resources have been saved from going offline". The script made it coal's
+  alone and dated it from January. Corrected under U-52 with the report's words and its speaker: "The department
+  says nearly 25 gigawatts of coal-fired and other dispatchable resources have been saved from going offline
+  since President Trump's inauguration." "Critics note the orders let plants exceed pollution limits." Neither
+  report has a critic; one says in its own voice that the orders allow "regional power grid operators to push
+  past normal pollution limits". Corrected under U-47: "The orders let plants exceed normal pollution limits."
+  Seen and left: the summary's "Officials also cited cyberattack threats", where the report has states declaring
+  emergencies over possible sabotage of the grid, and not the department giving it as a reason for these orders.
 - **Held by** `StoryCorrectionTest` (seven tests) and `StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups`.
   Thirty rule breaks were seen to fail.
 
@@ -3401,6 +3415,15 @@ of who said what at all (DEV-52), and so no set for one.
   `st-1d292242acdd07a5` (bushfires): one fault, a speaker's, the summary's first sentence (an outlet given
   another's report). `st-9ec33528ea11494c` (India's banks): sound. Both faults are corrected (DEV-51's bullet of
   this date). These six are to be added to the bench as they were first published, marked as fresh.
+- **Three more fresh cases, read before any judge sees them (30 Dec, 00:25 to 00:40 UTC).** Production's stories
+  of 22:15 and 23:38 UTC on 29 Dec. `st-6e8b73b298f06672` (coal plants): two faults, both in the script: its
+  third sentence, unsupported (a figure given to the wrong thing and from the wrong time), and its fourth, a
+  speaker's ("Critics note", where no report has a critic); left, the summary's "Officials also cited
+  cyberattack threats". `st-beda08fe716a3af1` (Connecticut's unemployment system): sound; left, the summary's
+  "adding to delays" after the Social Security Administration's verification system, which its report bears out
+  only loosely. `st-26fd622f092450a3` (Pakistan's banking apps): sound; left, the script's "Six to seven banks
+  suspended services as a precaution", said plainly where both reports give it to sources or to reports (the
+  summary keeps "according to ARY News"). Both faults are corrected (DEV-51's bullet of 30 Dec).
 - **Not yet built:** the count for both judges, the cases' new fields, and the fresh cases. Staging only;
   production's profile sets nothing.
 
@@ -3709,3 +3732,4 @@ of who said what at all (DEV-52), and so no set for one.
 | 2026-12-29 | **The base line is read in full; a reader of every line is on the bench (DEV-57).** The twenty-fifth case and the base line's last count are in DEV-57's bullets of this date, with a limit they showed (a page changes after a story is written). `prompt.lines.v1` (`LinesJudge`) reads every line of a story for all three kinds and is put to the bench's cases on staging after the base line; it changes, holds and refuses nothing, and production's profile sets no number. 636 tests; ten rule breaks seen to fail. **Production's two stories of 13:55 and 14:40 UTC, read for all three kinds:** "Minimum Wages Increase in 16 States on January 1" (one report read; the other refuses by robots.txt and is left alone) and "US Sanctions Pressure Tightens on Cuba's GAESA Conglomerate" (its one report read): nothing to correct. Seen and left: the first's world line gives an institute's estimate of the workers affected without naming it, as its deck and script do name it; the second's world line calls the conglomerate "the financial backbone of Cuba's government", an expert's phrase in the report. **Staging** (two runs, 13:14 to 15:21 UTC): five more stories written; in the first, five reports read alone before the clusters; in the second none waited at its start, the gate's own passes were not read in its fifteen minutes, and one cluster waits for the next run. One of the five stories ("Emerge signs 25-year solar power deal ...") was written from two reports that the gate, reading each alone, had both turned down. The push starts a staging run, the first to ask the new reader. |
 | 2026-12-29 | **The reader of every line: its first six answers, and two more corrections.** Staging's run on 517a515 (16:49 to 18:04 UTC) put six cases to `prompt.lines.v1`: six usable answers, read by hand in DEV-57's bullet of this date. Two of the four lines it put up besides the faults on record are real faults: a world line and a script's figure, corrected under U-52 (DEV-51's bullet of this date; `production.json` names thirty-nine entries; rehearsed on a copy of production's state of about 16:00 UTC with the real pages, from a file and as committed: both made, the other 221 stories untouched; 636 tests; both new pins broken once and seen to fail). The run also wrote two stories on staging. Staging has used 370 of its 400 requests of the day, so no further run is asked for before 00:00 UTC. |
 | 2026-12-29 | **Two corrections live; production's six stories of the evening read; two more corrections.** Production's run of 19:52 to 20:22 UTC made both corrections of b39ad6e (`corrected=2`; the power-plants world line reads "Too early to say."; the list of 20:22:05 UTC carries the corrected script of the story of the Indian prime minister's year and not the old). **The six stories of 16:48 and 18:33 UTC**, read for all three kinds: four sound, two with one fault each, corrected under U-52 and U-47 (DEV-51's bullet of this date; `production.json` names forty-one entries; rehearsed on a copy of production's state of 20:22 UTC with the real pages, from a file and as committed: both made, the other 227 stories untouched; 636 tests; both new pins broken once and seen to fail). The six were written after the reader of every line was fixed, and what was found in them is set down in DEV-57 before any judge is shown them. |
+| 2026-12-30 | **Two corrections live; three more stories read; two more corrections.** Production's scheduled run of 21:23 to 23:13 UTC on 29 Dec made both corrections of 72ecb16 at 22:15 UTC (`corrected=2`; both stories CORRECTED, version 2); the list of 23:41:04 UTC carries "In Uttar Pradesh, 238 locations" and "fire conditions, according to dailymail.com" and neither old sentence. **The three stories of 22:15 and 23:38 UTC**, read for all three kinds: two sound, one with two faults in its script, corrected under U-52 and U-47 (DEV-51's bullet of 30 Dec; `production.json` names forty-three entries; rehearsed on a copy of production's state of 23:41 UTC with the real pages, from a file and as committed: both made, the other 231 stories untouched; 636 tests; both new pins broken once and seen to fail). The three are fresh cases for the bench (DEV-57). Staging's first run of the day was asked for at 00:21 UTC: it puts cases 7 to 12 to the reader of every line. |

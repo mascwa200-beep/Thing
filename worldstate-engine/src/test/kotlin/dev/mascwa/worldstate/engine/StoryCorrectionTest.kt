@@ -243,7 +243,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names forty-one, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names forty-three, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -278,7 +278,8 @@ class StoryCorrectionTest {
                 listOf("world_line", "broadcast_script").map { "st-70bd6aa7dfa26e93" to it } +
                 listOf("broadcast_script", "broadcast_script").map { "st-284ad6e112b10627" to it } +
                 listOf("st-0750d1b7318de695" to "broadcast_script", "st-284ad6e112b10627" to "world_line", "st-4c1ac345dbd55e86" to "broadcast_script") +
-                listOf("st-266c7a9d1e1f04d2", "st-1d292242acdd07a5").map { it to "summary" },
+                listOf("st-266c7a9d1e1f04d2", "st-1d292242acdd07a5").map { it to "summary" } +
+                listOf("broadcast_script", "broadcast_script").map { "st-6e8b73b298f06672" to it },
             named.map { it.story to it.field },
         )
         // Found on 2026-12-29 by the judge of who said what, in a script no reading by hand had covered: Ukrainian
@@ -343,6 +344,17 @@ class StoryCorrectionTest {
             listOf(named[40].from, named[40].to).map { it.substringAfter("fire conditions, according to ") },
         )
         assertEquals(named[40].from.substringBefore(", according to "), named[40].to.substringBefore(", according to "))
+        // Found on 2026-12-30 in the script of the story of the coal plants kept running. A figure given to coal
+        // alone and from the wrong time (U-52): the report's words and its speaker. A critic no report has (U-47).
+        assertEquals(
+            listOf(
+                "Nearly 25 gigawatts of coal capacity have been kept from retirement since January.",
+                "The department says nearly 25 gigawatts of coal-fired and other dispatchable resources have been saved from going offline since President Trump's inauguration.",
+                "Critics note the orders let plants exceed pollution limits.",
+                "The orders let plants exceed normal pollution limits.",
+            ),
+            listOf(named[41].from, named[41].to, named[42].from, named[42].to),
+        )
         // U-52, found on 2026-12-29 in the story of the Iranian tankers under the blockade. Neither of its reports speaks
         // of the world's oil supply, and both call the body that made the count an advocacy group.
         assertEquals(
