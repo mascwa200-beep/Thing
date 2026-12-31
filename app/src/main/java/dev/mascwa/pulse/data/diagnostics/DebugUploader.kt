@@ -129,7 +129,10 @@ class DebugUploader(
                 .append(Breadcrumbs.render(now)).append("```\n\n")
             append("## Recent activity (last ").append(activity.size).append(")\n\n```\n")
             activity.forEach {
-                append(TS.format(Date(it.epochMs))).append("  ").append(it.category).append("  ").append(it.label).append('\n')
+                // The repository is public, and so is the branch this goes to, so a label goes out only
+                // when it describes what the app did. See ReportRedaction.
+                append(TS.format(Date(it.epochMs))).append("  ").append(it.category).append("  ")
+                    .append(ReportRedaction.activityLabel(it.category, it.label)).append('\n')
             }
             append("```\n\n")
             // ⚠️ **Filtered rather than tailed, and the heading no longer claims something untrue.**

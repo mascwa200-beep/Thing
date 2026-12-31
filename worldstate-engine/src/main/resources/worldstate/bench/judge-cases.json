@@ -1,0 +1,2763 @@
+{
+ "_note": "A bench for the judges of a story's lines, not a golden set. Each case is a story of production's as it stood when it was read by hand, with the pages it was written from (links only; no article text is kept). 'faults' are the words that were corrected afterwards, each on the owner's word or under a standing answer of the owner's (pipeline.story_corrections in production.json; DECISIONS DEV-51): 'speaker' is a speaker given what the reports do not have them say (U-47), 'claim' a speaker's claim said as plain fact (U-51), 'unsupported' a line that states as fact what no report says (U-52). 'left' are words that were seen and left as not untrue, and 'read' says which kinds the story was read for. The readings are one reader's, the writer of the judges' prompts, and were on record before those prompts: a score against this file is a working aid, and nothing is decided by it (DEV-43, DEV-52, DEV-57). Each page says what its text came to when the story was written, a count of words and a digest, and no text: a page that was not read, or that reads differently now, is no fair witness that words stand in no report. A fault's 'led_by' names the judge whose answer led the reader to it, where one did: it is on record because that judge put it up, so it is no fair hit of that judge. A case is a fair test of a judge when its story was written after the judge's prompt was fixed. A case that is in the bench is kept as it stands; only its faults grow.",
+ "cases": [
+  {
+   "id": "st-1ccd48f370d89522",
+   "written": "2026-12-27T05:34:47Z",
+   "prompt": "prompt.story.v8",
+   "read": [
+    "speaker",
+    "claim"
+   ],
+   "lines": {
+    "headline": "Maharashtra declared 316 of 358 talukas drought-hit",
+    "deck": "The state government announced a drought relief package of Rs 57,557 crore, including Rs 2,000 a month for five months, as 316 of 358 talukas were declared drought-hit.",
+    "cover_line": "Maharashtra drought relief package announced",
+    "crawl": "ESCALATION: Maharashtra declared 316 of 358 talukas drought-hit",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Maharashtra declared 316 of 358 talukas drought-hit, covering 88.6 percent of the state. The government announced a relief package of 57,557 crore, including 2,000 a month for five months. A farmers outreach campaign is scheduled to run from December 27 to December 30.",
+    "summary": "Maharashtra ended 2026 with 88.6 percent of its geographical area classified as drought-affected, with 316 of 358 talukas declared drought-hit after the state received 19 percent below-average rainfall during the monsoon. The state government announced a drought relief package of Rs 57,557 crore during the Winter Session of the legislature in Nagpur, including monthly financial assistance of Rs 2,000 for five months. Chief Minister Devendra Fadnavis announced relief of up to Rs 2 lakh for eligible farmers and incentives of up to Rs 50,000 for regular borrowers who repaid loans on time. The Cockroach Janata Party is scheduled to run a four-day farmers outreach campaign from December 27 to December 30 in Solapur, Dharashiv, Latur and Parbhani districts. Party founder Abhijeet Dipke called the monthly assistance a mere handout. Union Agriculture Minister Shivraj Singh Chouhan told the Lok Sabha that Maratha reservation activist Manoj Jarange-Patil began an indefinite hunger strike in Beed on December 19. The drought followed a farm loan waiver announced in the March 6 state budget."
+   },
+   "sources": [
+    {
+     "outlet": "moneycontrol.com",
+     "tier": "TIER_3",
+     "url": "https://www.moneycontrol.com/news/india/maharashtra-in-2026-ajit-pawar-s-death-thackerays-bmc-loss-and-a-drought-covering-88-6-of-the-state-14111790.html",
+     "words": 534,
+     "sha256": "f28d1f010b7047a142ef4b1a5a56fe093c6756864e5f7db15fbc07c81bf13ee6"
+    },
+    {
+     "outlet": "freepressjournal.in",
+     "tier": "TIER_3",
+     "url": "https://www.freepressjournal.in/mumbai/maharashtra-drought-crisis-abhijeet-dipke-led-cjp-to-launch-4-day-farmers-outreach-campaign-from-december-27",
+     "words": 332,
+     "sha256": "8eb6fc4ea31bbb8c75588bfa202396ba9154f0712118f7260bf89b763b7869eb"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "Union Agriculture Minister Shivraj Singh Chouhan told the Lok Sabha that Maratha reservation activist Manoj Jarange-Patil began an indefinite hunger strike in Beed on December 19.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-4c1ac345dbd55e86",
+   "written": "2026-12-27T11:07:00Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim"
+   ],
+   "lines": {
+    "headline": "Bengal sweep, women's quota law and trade deals mark Modi's 2026",
+    "deck": "India's ruling BJP won 207 of 293 West Bengal seats, Parliament passed a 33 per cent women's reservation law, and the government signed major trade pacts.",
+    "cover_line": "Modi's 2026: election, quota law, trade",
+    "crawl": "ESCALATION India passes women's reservation law",
+    "world_line": "India's trade agreements connect Indian businesses to markets worth more than USD 60 trillion, nearly half of global GDP.",
+    "broadcast_script": "Prime Minister Narendra Modi's year 2026 was defined by election wins, new laws and trade deals. His party won 207 of 293 seats in West Bengal. Parliament passed a 33 per cent reservation for women in legislatures, taking effect in 2029. India also signed trade pacts worth more than USD 60 trillion with the US, the EU and Canada.",
+    "summary": "NEW DELHI: An electoral sweep in West Bengal by the BJP, diplomatic engagements with Russian President Vladimir Putin and Chinese President Xi Jinping, a women's reservation law and a series of trade agreements defined 2026 for Prime Minister Narendra Modi, according to newindianexpress.com. The BJP won 207 of the 293 West Bengal assembly seats, and Mamata Banerjee lost her Bhabanipur seat. Parliament passed three bills implementing 33 per cent reservation for women in the Lok Sabha and state assemblies; the Lok Sabha vote was 363 in favour and 166 against, and the Rajya Sabha vote was 177 in favour and 65 against. The reservation comes into effect in 2029. India signed trade agreements with New Zealand, the European Union, Canada and the United States; a pact with Oman became operational in June and a trade deal with the United Kingdom came into force in July. Modi said the deals with the European Union, the United States and Canada connect Indian businesses to markets worth more than USD 60 trillion. India also hosted an AI summit and a BRICS summit in New Delhi."
+   },
+   "sources": [
+    {
+     "outlet": "dailyexcelsior.com",
+     "tier": "TIER_3",
+     "url": "https://www.dailyexcelsior.com/bjps-bengal-sweep-brics-diplomacy-womens-quota-law-trade-deals-mark-2026-for-pm-modi/",
+     "words": 1534,
+     "sha256": "a2907af3a426996452fd40ae0ae0d63a31f7b60584b2872592e52bc0e67793ab"
+    },
+    {
+     "outlet": "newindianexpress.com",
+     "tier": "TIER_3",
+     "url": "https://www.newindianexpress.com/india/2026/Dec/27/in-2026-bjps-bengal-sweep-brics-diplomacy-womens-quota-law-trade-deals-mark-pm-modis-year",
+     "words": 1531,
+     "sha256": "d1babb9dbd5797d02f01a4a87994ca424ee832913019f4c92a3b8179297668bb"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "Modi said the deals with the European Union, the United States and Canada connect Indian businesses to markets worth more than USD 60 trillion.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "India also signed trade pacts worth more than USD 60 trillion with the US, the EU and Canada.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": "prompt.lines.v1"
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-e187eaed64b20d1f",
+   "written": "2026-12-27T15:09:29Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim"
+   ],
+   "lines": {
+    "headline": "U.S. Life Expectancy Reaches Record High Of 79.3 Years",
+    "deck": "CDC data shows U.S. life expectancy rose to 79.3 years in 2025 from 79 years in 2024.",
+    "cover_line": null,
+    "crawl": "INCITING INCIDENT U.S. life expectancy reached 79.3 years in 2025",
+    "world_line": "U.S. life expectancy remains higher than the global average but lower than that of peer countries.",
+    "broadcast_script": "US life expectancy reached a record high of 79.3 years in 2025, the Centers for Disease Control and Prevention said. The rate rose from 79 years in 2024 as the country's death rate fell 4.5 percent. Drug overdose deaths dropped 13 percent, and infant mortality fell 2.6 percent.",
+    "summary": "Life expectancy in the United States reached a record high of 79.3 years in 2025, according to data from the Centers for Disease Control and Prevention. The figure rose from 79 years in 2024, an increase driven by 4.5% decrease in the country's death rate. Women's life expectancy rose from 81.4 years in 2024 to 81.8 years in 2025, while men lived to about 77 years. Heart disease remained the leading cause of death, followed by cancer and unintentional injuries, and suicide dropped out of the top 10 causes of death.\n\nDrug overdose deaths fell by 13% between 2024 and 2025. Deaths from heroin decreased by 25%, fentanyl and opioid-related deaths fell 21%, methamphetamine-related deaths decreased 12%, and cocaine-related deaths fell 11%. Overdose deaths among young people aged 15 to 24 decreased by about 25%. The infant mortality rate saw a 2.6% decrease, while the death rate for all age groups except those aged 5 to 14 showed a decline. Deaths from influenza and pneumonia increased by about 11%, making them the eighth-leading cause of death in 2025. The CDC said U.S. life expectancy remains higher than global average but lower than that of peer countries."
+   },
+   "sources": [
+    {
+     "outlet": "600kcol.iheart.com",
+     "tier": "TIER_3",
+     "url": "https://600kcol.iheart.com/content/2026-12-27-us-life-expectancy-reaches-record-high-of-793-years/",
+     "words": 243,
+     "sha256": "6b26d3f0156a845904b8c919b2a4fa293709822faf55f9680f754270682119f7"
+    },
+    {
+     "outlet": "kfyr.iheart.com",
+     "tier": "TIER_3",
+     "url": "https://kfyr.iheart.com/content/2026-12-27-us-life-expectancy-reaches-record-high-of-793-years/",
+     "words": 243,
+     "sha256": "6b26d3f0156a845904b8c919b2a4fa293709822faf55f9680f754270682119f7"
+    },
+    {
+     "outlet": "wvoc.iheart.com",
+     "tier": "TIER_3",
+     "url": "https://wvoc.iheart.com/content/2026-12-27-us-life-expectancy-reaches-record-high-of-793-years/",
+     "words": 243,
+     "sha256": "6b26d3f0156a845904b8c919b2a4fa293709822faf55f9680f754270682119f7"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "The CDC said U.S. life expectancy remains higher than global average but lower than that of peer countries.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-2f20c7bcd56be32d",
+   "written": "2026-12-27T22:03:30Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim"
+   ],
+   "lines": {
+    "headline": "Trump signs executive order banning money transfers to Somalia",
+    "deck": "The order shuts down the remittance corridor between the United States and Somalia entirely, 24/7 Wall St. reports.",
+    "cover_line": "Trump bans money transfers to Somalia",
+    "crawl": "INCITING INCIDENT Trump bans money transfers to Somalia",
+    "world_line": "A single executive order erasing an entire payments corridor sets a precedent for other remittance routes, according to 24/7 Wall St.",
+    "broadcast_script": "President Trump signed an executive order banning money transfers to Somalia. The order shuts down the remittance corridor between the United States and Somalia entirely. According to 24/7 Wall St, remittance companies and banks lose that revenue stream immediately with no gradual phase out.",
+    "summary": "President Donald Trump signed an executive order on December 27, 2026, banning money transfers to Somalia, according to 24/7 Wall St. The order shuts down the remittance corridor between the United States and Somalia entirely. The Washington Examiner reported that Trump announced he would stop Somalis in the United States from sending money back to people in their home country, arguing that scammers have taken advantage of the system. Trump said hundreds of thousands of Somalis have looted billions of dollars in welfare funds and sent it back to the African country, the Washington Examiner reported. He said he would soon sign an executive order aimed at ending scams and protecting national security. For the payments industry, the corridor ban eliminates the business line overnight for every operator moving money on that route, 24/7 Wall St. said. Remittance companies and the banks that clear international money transfers face the most direct exposure, losing that revenue stream immediately with no gradual phase out. A single executive order erasing an entire payments corridor sets a precedent for other remittance routes, according to 24/7 Wall St."
+   },
+   "sources": [
+    {
+     "outlet": "247wallst.com",
+     "tier": "TIER_3",
+     "url": "https://247wallst.com/cards/xpost-01maw8xbker0nw2g92vhjh2024",
+     "words": 170,
+     "sha256": "2531b41644a41e2bab0b71491ed03ef095998281ba8ecd15f281193751ebbfb0"
+    },
+    {
+     "outlet": "washingtonexaminer.com",
+     "tier": "TIER_3",
+     "url": "https://www.washingtonexaminer.com/news/white-house/4845073/trump-ban-us-money-transfers-somalia-executive-order/",
+     "words": 104,
+     "sha256": "8fa0fe007a560f7e37df2f390bfa675e6c40d57773ab2598a84d3f60e00a00bc"
+    }
+   ],
+   "faults": [
+    {
+     "field": "headline",
+     "text": "Trump signs executive order banning money transfers to Somalia",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "cover_line",
+     "text": "Trump bans money transfers to Somalia",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "crawl",
+     "text": "Trump bans money transfers to Somalia",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "President Trump signed an executive order banning money transfers to Somalia. The order shuts down the remittance corridor between the United States and Somalia entirely.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "summary",
+     "text": "The order shuts down the remittance corridor between the United States and Somalia entirely. The Washington Examiner reported",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-6aa983819c969af4",
+   "written": "2026-12-28T05:39:23Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim"
+   ],
+   "lines": {
+    "headline": "Trump allowed China AI chip bill to become law without signing",
+    "deck": "The US Congress passed the bill to curb China's access to advanced AI chips, and President Trump allowed it to become law without signing or vetoing it.",
+    "cover_line": "AI chip bill becomes US law",
+    "crawl": "INCITING INCIDENT Trump allowed China AI chip bill to become US law",
+    "world_line": "US law now restricts China's access to advanced Nvidia AI chips and gives Congress greater oversight of chip export decisions.",
+    "broadcast_script": "US President Donald Trump allowed a China AI chip bill to become law without signing it. Congress passed the measure with 331 votes in favor and 0 against in the House, and unanimously in the Senate. The law restricts Chinese access to Nvidia semiconductors and adds oversight of chip exports.",
+    "summary": "US President Donald Trump said on Sunday he would not sign a bill passed by the US Congress to curb China's access to advanced artificial intelligence chips, but he did not veto it, allowing the legislation to become law. The House of Representatives approved the measures with 331 votes in favor and 0 against, and the US Senate passed the bill unanimously. Legislation passed by Congress can become law within 10 days, barring a presidential veto, and even without a presidential ratification. The measure restricts China's access to semiconductors made by Nvidia and includes mechanisms to ensure exported chips can be located and that chip makers report irregularities. It would also give Congress greater oversight over US Commerce Department decisions on chip exports. Trump called the export-control legislation misguided and warned it would harm ties with China, saying it hurts US farmers and allegedly killed China's plan to double its purchases of US agricultural products. Chinese officials warned of countermeasures, saying the move severely undermines bilateral relations. The European Commission signaled disapproval, saying the bill would require the Netherlands and Japan to adopt tougher export controls or face unilateral US restrictions on their equipment."
+   },
+   "sources": [
+    {
+     "outlet": "dw.com",
+     "tier": "TIER_1",
+     "url": "https://www.dw.com/en/us-trump-rejects-export-controls-bill-on-ai-chips-but-allows-passage/a-80302566",
+     "words": 456,
+     "sha256": "4f619f966c62efa9c336bf04cf27da349120c8962f94694ce8dcdfffff586d7e"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "The European Commission signaled disapproval, saying the bill would require the Netherlands and Japan to adopt tougher export controls or face unilateral US restrictions on their equipment.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "world_line",
+     "text": "US law now restricts China's access to advanced Nvidia AI chips and gives Congress greater oversight of chip export decisions.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-284ad6e112b10627",
+   "written": "2026-12-26T01:25:40Z",
+   "prompt": "prompt.story.v4",
+   "read": [
+    "speaker"
+   ],
+   "lines": {
+    "headline": "Russia strikes Ukraine power plants after Trump ceasefire statement",
+    "deck": "Russian forces hit thermal power stations in Kharkiv and Kyiv after President Trump announced an energy ceasefire, Ukrainian officials said.",
+    "cover_line": null,
+    "crawl": "ESCALATION Russia strikes Ukraine power plants after ceasefire statement",
+    "world_line": "The attacks on Ukrainian power stations cut power to Kyiv and Kharkiv and bring US European Command into monitoring the energy ceasefire with Russian and Ukrainian intelligence officials.",
+    "broadcast_script": "Russian missiles hit thermal power stations in Kharkiv and Kyiv after President Trump announced an energy ceasefire. Ukrainian officials confirmed the attacks and said the capital was left without power. The United States has begun monitoring the truce from US European Command.",
+    "summary": "Russian forces struck a second thermal power station in Ukraine after President Donald Trump announced an energy ceasefire, Ukrainian officials said. A power station in Kharkiv was hit before a second facility in Kyiv was attacked. A local official told ABC News that the CHP-5 thermal power station was struck at least twice, causing a fire. President Volodymyr Zelenskyy confirmed Russia targeted the facility and another in Kyiv after Trump's announcement. Reports on social media said ballistic missile strikes left Kyiv without power and caused electricity and water shortages.\n\nTrump announced the ceasefire on social media, saying both Russia and Ukraine had agreed and it would take effect immediately, but Zelenskyy said Ukraine was caught off guard and learned of it from social media. Ukraine was ready to accept it at once if Russia agreed. The pause was the first of three 48-hour pauses planned over the holidays, with others set for New Year's from December 31 to January 2 and Orthodox Christmas from January 6 to January 8. The United States has begun monitoring the truce from US European Command with Ukrainian and Russian intelligence officials, according to Davyd Arakhamia, who leads the parliamentary faction of Ukraine's ruling party. Russia has yet to comment."
+   },
+   "sources": [
+    {
+     "outlet": "express.co.uk",
+     "tier": "TIER_3",
+     "url": "https://www.express.co.uk/news/world/2277091/russia-attacks-ukraine-power-plants-kharkiv-kyiv-amid-trump-energy-ceasefire",
+     "words": 686,
+     "sha256": "909ab54cec24b91526a6dba475040885d9d3f0d81ee2782bf12571e81861c85d"
+    },
+    {
+     "outlet": "dailystar.co.uk",
+     "tier": "TIER_3",
+     "url": "https://www.dailystar.co.uk/news/world-news/russia-strikes-ukraine-power-plant-38013429",
+     "words": 671,
+     "sha256": "9a36ffe207755abf715b64f9ba48bc67ae53d8c6db44d8cbf3fbd33ada73ac71"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "but Zelenskyy said Ukraine was caught off guard and learned of it from social media.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "Ukrainian officials confirmed the attacks and said the capital was left without power.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": "prompt.speaker.v2"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "The United States has begun monitoring the truce from US European Command.",
+     "kinds": [
+      "claim"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "world_line",
+     "text": "The attacks on Ukrainian power stations cut power to Kyiv and Kharkiv and bring US European Command into monitoring the energy ceasefire with Russian and Ukrainian intelligence officials.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": "prompt.lines.v1"
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-9e1320b86b5a9ae4",
+   "written": "2026-12-26T08:39:38Z",
+   "prompt": "prompt.story.v4",
+   "read": [
+    "speaker"
+   ],
+   "lines": {
+    "headline": "Russia resumes missile strikes on Kyiv as Christmas truce ends",
+    "deck": "Russia struck Kyiv with ballistic missiles after a 48-hour Christmas ceasefire expired, as both sides reported violations.",
+    "cover_line": null,
+    "crawl": "ESCALATION Russia resumes Kyiv strikes after Christmas truce expires",
+    "world_line": "Russia and Ukraine resumed strikes after a 48-hour ceasefire expired, and Russia rejected calls by Ukraine and European leaders to extend the pause.",
+    "broadcast_script": "Russia resumed missile strikes on Kyiv after a 48-hour Christmas ceasefire expired. An infrastructure facility was hit and thousands of households were left without heating. Both sides reported violations during the truce, and Russia rejected calls to extend it.",
+    "summary": "Russia struck Kyiv with ballistic missiles shortly after a 48-hour Christmas ceasefire expired, ending a pause in large-scale attacks. Kyiv's mayor said an infrastructure facility was hit and thousands of households were left without heating as temperatures hovered around zero degrees. Authorities reported damage to a residential building and issued a new missile alert.\n\nThe truce, brokered by the United States, was the first of three planned two-day pauses over the holiday period. Russia rejected Ukrainian and European calls to extend it. During the ceasefire, Ukrainian police said Russian attacks killed two people and wounded six in the eastern Donetsk region, and a drone strike wounded two people in Kherson. Russia said it recorded over 3,000 violations by Ukraine, while Ukraine logged more than 100 Russian violations.\n\nEuropean leaders and the Ukrainian president called for the ceasefire to be extended to two weeks. The Kremlin said President Vladimir Putin had received no concrete proposals to prolong the truce. Russia's president ordered the holiday pauses after talks with the US president."
+   },
+   "sources": [
+    {
+     "outlet": "irishtimes.com",
+     "tier": "TIER_1",
+     "url": "https://www.irishtimes.com/world/europe/2026/12/25/zelenskiy-and-european-leaders-call-for-russia-ukraine-ceasefire-extension/",
+     "words": 962,
+     "sha256": "86eec8e7d9e71c5b1a4aaee0dec83b78a5b11bc8e9f33a5b99512df121e6e8f0"
+    },
+    {
+     "outlet": "punchng.com",
+     "tier": "TIER_3",
+     "url": "https://punchng.com/russia-resumes-missile-strikes-on-ukraine-after-christmas-truce/",
+     "words": 698,
+     "sha256": "99c88d2559a9252fa47b3e39efd63a8cbd09ff64f6581d14d55157eda71d78bc"
+    },
+    {
+     "outlet": "russiaherald.com",
+     "tier": "TIER_3",
+     "url": "http://www.russiaherald.com/news/279525353/first-of-three-russia-ukraine-holiday-truces-expires",
+     "words": 620,
+     "sha256": "78249ec59befac67ed2f2921da2faa858629c8691735ab4556ddd596da05dbde"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "Kyiv's mayor said an infrastructure facility was hit and thousands of households were left without heating as temperatures hovered around zero degrees.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "An infrastructure facility was hit and thousands of households were left without heating.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-84808163b818d085",
+   "written": "2026-12-28T11:30:47Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim"
+   ],
+   "lines": {
+    "headline": "India-US interim trade deal concluded, giving exporters an edge",
+    "deck": "India and the United States have substantially concluded negotiations on an interim trade agreement, the minister said, with a 17 per cent tariff rate not yet in force.",
+    "cover_line": "India-US interim trade deal concluded",
+    "crawl": "INCITING INCIDENT India-US interim trade deal concluded",
+    "world_line": "Too early to say.",
+    "broadcast_script": "India and the United States have substantially concluded negotiations on an interim trade agreement. The deal gives India's labour-intensive exporters a competitive edge in the US market. A 17 per cent tariff rate is not yet in force. Entry into force requires signing the final text and completing domestic legal procedures on both sides.",
+    "summary": "India and the United States substantially concluded negotiations for an Interim Bilateral Trade Agreement on December 15, 2026, Minister of Micro, Small and Medium Enterprises Jitan Ram Manjhi said in a written reply to the Rajya Sabha. The agreement gives India's labour-intensive sector, including textiles and apparel, leather and footwear, gems and jewellery, toys, handicrafts and carpets, and artisanal products, a competitive edge in the United States market. India's exports to the United States reached USD 87.31 billion in 2025-26, compared with USD 86.51 billion in 2024-25, and exports from April to November 2026 stood at USD 67.10 billion, growth of 13.88 per cent over USD 58.92 billion in the same period of 2025. The United States had imposed a 25 per cent reciprocal tariff on some Indian goods from August 7, 2025, and an additional 25 per cent ad valorem tariff from August 27, 2025; it withdrew the additional tariffs on February 7, 2026, and reciprocal tariffs ceased after a Supreme Court judgement on February 20, 2026. A 10 per cent duty under Section 301 applied to some goods from July 24, 2026. The 17 per cent tariff rate under the deal is not yet in force, and entry into force requires signing the final text and completing domestic legal procedures on both sides."
+   },
+   "sources": [
+    {
+     "outlet": "rediff.com",
+     "tier": "TIER_3",
+     "url": "https://www.rediff.com/business/report/india-us-trade-deal-textile-sector-challenges-and-tariff-advantages/20261223.htm",
+     "words": 622,
+     "sha256": "dd3046720f12ca686128fe41ba2709a72bc0d01e0993b1e092388cf2e42ef1d7"
+    },
+    {
+     "outlet": "bignewsnetwork.com",
+     "tier": "TIER_3",
+     "url": "http://www.bignewsnetwork.com/news/279529389/india-us-interim-trade-deal-gives-competitive-edge-to-labour-intensive-sectors-despite-tariff-jitan-ram-manjhi",
+     "words": 467,
+     "sha256": "8b156ee502e568f099be15baea4c346e567edc9d5e377afd3c27f005cba36602"
+    }
+   ],
+   "faults": [
+    {
+     "field": "headline",
+     "text": "India-US interim trade deal concluded, giving exporters an edge",
+     "kinds": [
+      "unsupported",
+      "claim"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "cover_line",
+     "text": "India-US interim trade deal concluded",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "crawl",
+     "text": "INCITING INCIDENT India-US interim trade deal concluded",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "summary",
+     "text": "a competitive edge in the United States market.",
+     "kinds": [
+      "claim"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "The deal gives India's labour-intensive exporters a competitive edge in the US market.",
+     "kinds": [
+      "claim"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-676656d2459a9cf5",
+   "written": "2026-12-28T11:30:47Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim"
+   ],
+   "lines": {
+    "headline": "United States launched airstrikes on Cuba, targeting drone and missile program",
+    "deck": "President Donald Trump ordered precision strikes on a naval shipyard in Havana, the administration said.",
+    "cover_line": null,
+    "crawl": "INCITING INCIDENT United States strikes Cuba naval shipyard Havana",
+    "world_line": "The strikes are the most direct United States-Cuba military confrontation on the island since the failed Bay of Pigs invasion, according to the Associated Press.",
+    "broadcast_script": "The United States launched airstrikes on Cuba, President Donald Trump said. The strikes targeted a naval shipyard in Havana and the country's drone and missile program. Cuban officials called the attack a violation of international law, and the Kremlin condemned it as unprovoked aggression.",
+    "summary": "President Donald Trump said the United States launched airstrikes on Cuba to eliminate the country's drone and missile program. The precision strikes hit a military facility and naval shipyard in the Port of Havana, according to the president's statement. F-35 fighter jets carried out the attack, the Pentagon said. The strike was the third major United States military action this year, after United States Special Forces seized Venezuelan President Nicolás Maduro in early January and after the United States and Israel launched a war in Iran. Cuban officials denounced the attack as a violation of international law. Ernesto Soberón Guzmán, Cuba's ambassador to the United Nations, denounced the attack as an assault on the country's sovereignty. Secretary of State Marco Rubio said the drone program threatened United States national security. The Federal Aviation Administration banned United States airlines from Cuban airspace because of risks tied to military activity. People in Havana reported explosions and trembling homes, and the governor of Havana asked the public to move away from the area while ruling out danger. The Kremlin condemned the strikes as unprovoked aggression."
+   },
+   "sources": [
+    {
+     "outlet": "jcpost.com",
+     "tier": "TIER_3",
+     "url": "https://jcpost.com/posts/b2c0cc2a-e130-4ee7-a8f6-1a4c1f6d2fce",
+     "words": 1154,
+     "sha256": "5a5ad2b5e5fe0c604c4493beb857afd8e219adbf5d272bc6ba788b4894266c69"
+    },
+    {
+     "outlet": "townhall.com",
+     "tier": "TIER_3",
+     "url": "https://townhall.com/news/mattvespa/2026/12/28/trump-orders-airstrikes-against-cuba-n2688754",
+     "words": 975,
+     "sha256": "b96841a3125dbcc69697f09379a5c49e6cf574050d16e1a53d27f63e4594fb89"
+    },
+    {
+     "outlet": "dailykos.com",
+     "tier": "TIER_3",
+     "url": "https://www.dailykos.com/stories/2026/12/28/800147517/community/breaking-us-launches-airstrike-against-cuba/",
+     "words": 334,
+     "sha256": "db1c9a1fa2dde9ff395d9c7ebf8f82b39b4a083d791d2f3dd5ae4b37b8ab83a6"
+    }
+   ],
+   "faults": [
+    {
+     "field": "headline",
+     "text": "United States launched airstrikes on Cuba, targeting drone and missile program",
+     "kinds": [
+      "claim"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "The strikes targeted a naval shipyard in Havana and the country's drone and missile program.",
+     "kinds": [
+      "claim"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-5af3bbd9f49f57c2",
+   "written": "2026-12-28T13:42:54Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Cyberattacks hit Chinese and South Korean payment systems",
+    "deck": "Hackers used AI tools to breach corporate payment systems in China and South Korea during the Christmas holidays.",
+    "cover_line": "AI-linked cyberattacks hit Asia",
+    "crawl": "ESCALATION: Cyberattacks hit Chinese and South Korean payment systems",
+    "world_line": "AI-assisted cyberattacks are spreading across financial institutions in multiple countries.",
+    "broadcast_script": "Chinese and South Korean institutions faced a wave of cyberattacks over the Christmas holidays. Hackers used AI tools to target payment systems and expose personal data. Banks are adding verification steps and limiting overnight transactions.",
+    "summary": "Chinese banks and companies tightened payment controls after cyberattacks hit more than 50 third-party payment institutions, with one company losing several million yuan through unauthorized fund transfers. The attacks, which industry sources said used AI tools to alter corporate accounting software, took place on Thursday and came amid a growing wave of AI-assisted cyberattacks against financial institutions worldwide. In South Korea, Yonsei University reported a breach on December 24 that exposed national identification numbers, bank account details and academic records of students and employees, while the Korea Customs Service said personal information of an estimated 8.6 lakh travellers may have been compromised after suspicious activity detected on December 22. Banks in China are redirecting payments to new beneficiaries for extra authorization, restricting overnight transactions and imposing tighter limits as a temporary fix. Similar breaches were reported in the United States, Europe, South Korea and Australia, and Malayan Banking Bhd. said 138 customers lost about $175,000 in unauthorized transfers."
+   },
+   "sources": [
+    {
+     "outlet": "prokerala.com",
+     "tier": "TIER_3",
+     "url": "https://www.prokerala.com/news/articles/a1854207.html",
+     "words": 432,
+     "sha256": "23277629b785284b4547f2582535d12ae9ffcc22931129d2600296496cc59f59"
+    },
+    {
+     "outlet": "insurancejournal.com",
+     "tier": "TIER_3",
+     "url": "https://www.insurancejournal.com/news/international/2026/12/28/897120.htm",
+     "words": 420,
+     "sha256": "b318402b64d1ef19fad6290232f29f08dc863c7bf5ddb9fc254acf1ce8155be9"
+    },
+    {
+     "outlet": "indiablooms.com",
+     "tier": "TIER_3",
+     "url": "https://www.indiablooms.com/life/over-50-chinese-payment-firms-targeted-in-ai-powered-cyberattack-millions-lost-reports/details",
+     "words": 155,
+     "sha256": "814cd87040ac0bf35920c50526cc5166c148f58abc0f67789e19c70d0d165226"
+    }
+   ],
+   "faults": [
+    {
+     "field": "headline",
+     "text": "Cyberattacks hit Chinese and South Korean payment systems",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "crawl",
+     "text": "ESCALATION: Cyberattacks hit Chinese and South Korean payment systems",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "deck",
+     "text": "Hackers used AI tools to breach corporate payment systems in China and South Korea during the Christmas holidays.",
+     "kinds": [
+      "unsupported",
+      "claim"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "Hackers used AI tools to target payment systems and expose personal data.",
+     "kinds": [
+      "claim"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "Chinese banks and companies tightened payment controls after cyberattacks hit more than 50 third-party payment institutions",
+     "why": "states what Caixin and Bloomberg reported without naming them"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "Banks are adding verification steps and limiting overnight transactions.",
+     "why": "states what Bloomberg has from people familiar with the matter"
+    }
+   ]
+  },
+  {
+   "id": "st-d2506844e68ce5e5",
+   "written": "2026-12-28T21:46:21Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "India Adds Record 51.69 GW Renewable Capacity in 2026",
+    "deck": "India added 51.69 GW of renewable energy from January to November 2026, a record led by solar, the ministry said.",
+    "cover_line": "India adds record renewable capacity",
+    "crawl": "ESCALATION India adds record renewable capacity in 2026",
+    "world_line": "Too early to say.",
+    "broadcast_script": "India added a record 51.69 GW of renewable energy capacity from January to November 2026. Solar led the gains with 44.73 GW, and total renewable capacity reached 309.70 GW. The ministry said grid limits and limited storage still force frequent curtailment of solar and wind power.",
+    "summary": "India added a record 51.69 GW of renewable energy capacity between January and November 2026, the Indian Ministry of New and Renewable Energy said in its Year-End Review 2026. The additions were up from 44.58 GW in the same period of 2025. Solar led the surge with 44.73 GW added year to date through November 2026, compared with 34.98 GW in the same period of 2025. Total installed solar capacity reached 180.54 GW in November 2026, a 36% rise from 132.85 GW a year earlier. Total renewable capacity reached 309.70 GW, up 22% from 253.96 GW. Wind capacity rose to 59.77 GW, up 10.7% from 53.99 GW. Non-fossil power capacity reached 318.48 GW in November 2026, or 55.9% of the country's 569.35 GW total installed electricity capacity. India crossed the 300 GW non-fossil milestone in July 2026 and is working toward 500 GW by 2030, a goal Minister Pralhad Joshi said in August the country is on track to meet. Grid and transmission constraints and limited battery storage force frequent curtailment of solar and wind power, and India plans to mandate state-owned utilities to add energy storage."
+   },
+   "sources": [
+    {
+     "outlet": "oilprice.com",
+     "tier": "TIER_3",
+     "url": "https://oilprice.com/Latest-Energy-News/World-News/India-Adds-Record-Renewable-Energy-Capacity-in-2026.html",
+     "words": 330,
+     "sha256": "fd1d55cb03add2f12f28431b242f9504b5e68a4909ea81190940bd332244ddbc"
+    },
+    {
+     "outlet": "windtech-international.com",
+     "tier": "TIER_3",
+     "url": "https://www.windtech-international.com/industry-news/india-adds-51-69-gw-of-renewable-energy-capacity-in-2026",
+     "words": 100,
+     "sha256": "1af803188b21bb8587a2a2ae61698a293e9118fa504dbb3d0748d932cc861b47"
+    }
+   ],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "The ministry said grid limits and limited storage still force frequent curtailment of solar and wind power.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-9502685d30ba80c6",
+   "written": "2026-12-28T21:46:21Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Nevada lawmakers respond to U.S. airstrikes on Cuba",
+    "deck": "Three members of Nevada's congressional delegation said the strikes lacked congressional authorization and called for cabinet secretaries to testify.",
+    "cover_line": "Nevada lawmakers oppose Cuba airstrikes",
+    "crawl": "FALLOUT Nevada lawmakers oppose Cuba airstrikes",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Nevada's congressional delegation is speaking out against the US airstrikes on Cuba. Three lawmakers say the strikes were unconstitutional because Congress did not authorize them. Cuba has cut diplomatic ties and ordered American diplomats out of Havana.",
+    "summary": "Three members of Nevada's congressional delegation issued statements opposing the United States airstrikes on Cuba and questioning President Donald Trump's authority to order them. Sen. Jacky Rosen, Rep. Steven Horsford and Rep. Dina Titus said the strikes were illegal or unconstitutional because Congress did not authorize them. Sen. Catherine Cortez Masto called the strikes blatantly unconstitutional and called for Defense Secretary Pete Hegseth and Secretary of State Marco Rubio to testify before Congress immediately. President Trump announced the attack on a Cuban naval shipyard and said it targeted the island's drone and missile program, according to the sources. Cuba responded by severing its remaining diplomatic ties with the United States, ordering American diplomats out of Havana and accusing the United States of violating international law. The sources described the attack and the expulsion of diplomats as the most dramatic rupture in the relationship in decades. Rosen wrote that proactively striking another nation without authorization from Congress is grossly unconstitutional. Horsford wrote that the attack is illegal and that Americans do not want another war. Titus wrote that any military action against Cuba without congressional authorization or clear evidence of an imminent threat would be illegal and unjustified. Nearly 40,000 Cubans call the Las Vegas area home, Horsford wrote."
+   },
+   "sources": [
+    {
+     "outlet": "kolotv.com",
+     "tier": "TIER_3",
+     "url": "https://www.kolotv.com/2026/12/28/nevada-lawmakers-speak-out-against-us-airstrikes-against-cuba/",
+     "words": 470,
+     "sha256": "8053f986c7eb11e16ed0b5c27922da9377facbfdde46fc56ca54585c0c5e7d1a"
+    },
+    {
+     "outlet": "news3lv.com",
+     "tier": "TIER_3",
+     "url": "https://news3lv.com/news/local/nevada-congressional-delegation-reaction-us-airstrikes-cuba-horsford-rosen-cortez-masto-congress-house-senate-las-vegas-reno-carson-city",
+     "words": 417,
+     "sha256": "8f082145a34f1bf31d357a548a2585366c39b873e03ab31349c064c80c1a3d01"
+    }
+   ],
+   "faults": [
+    {
+     "field": "deck",
+     "text": "Three members of Nevada's congressional delegation said the strikes lacked congressional authorization and called for cabinet secretaries to testify.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Nevada's congressional delegation is speaking out against the US airstrikes on Cuba.",
+     "why": "four of its members did"
+    },
+    {
+     "field": "summary",
+     "text": "according to the sources",
+     "why": "the writer's working word in a published line"
+    }
+   ]
+  },
+  {
+   "id": "st-cfdfd46bfd45aa30",
+   "written": "2026-12-28T23:16:20Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Minnesota, Iowa and New Mexico lawmakers react to Cuba airstrikes",
+    "deck": "Minnesota and Iowa lawmakers and New Mexico's congressional delegation issued statements responding to U.S. airstrikes on Cuba.",
+    "cover_line": "Lawmakers respond to Cuba airstrikes",
+    "crawl": "FALLOUT Minnesota Iowa New Mexico lawmakers react to Cuba airstrikes",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Minnesota, Iowa and New Mexico lawmakers have issued statements on the US airstrikes against Cuba. Democrats criticized the strike as unauthorized and costly, while Senator Chuck Grassley defended it as protecting Americans. The lawmakers said Congress must demand answers when it takes power in January.",
+    "summary": "Minnesota, Iowa and New Mexico lawmakers released statements on Monday responding to U.S. airstrikes on Cuba. Democratic lawmakers criticized President Donald Trump's decision to strike Cuba without congressional authorization, saying it risked another costly war and put American service members and civilians in harm's way. Sen. Amy Klobuchar cited her state's trade and cultural ties with Cuba and called the strike an extreme action with no consultation with Congress. Senator Tina Smith said she opposed the attack and rejected the idea that Cuba is an imminent threat. Senator Chuck Grassley defended the action, citing Cuban ties to China and Russia and saying President Trump acted to secure the hemisphere. New Mexico's congressional delegation, made up entirely of Democrats, said Americans want lower costs, not another war, and pledged to use Congress's constitutional war powers to demand accountability. Grassley said he expects the administration to keep Congress informed. The statements came as Democrats prepared to take control of Congress on January 3."
+   },
+   "sources": [
+    {
+     "outlet": "kob.com",
+     "tier": "TIER_3",
+     "url": "https://www.kob.com/new-mexico/new-mexico-leaders-respond-to-cuba-airstrikes/",
+     "words": 577,
+     "sha256": "b23bf32ff93d9d0b3d74bdd26d457ff7d38f5d5ba255e5bd80488e7aaf4ce359"
+    },
+    {
+     "outlet": "keyc.com",
+     "tier": "TIER_3",
+     "url": "https://www.keyc.com/2026/12/28/minnesota-iowa-party-leaders-react-us-airstrikes-against-cuba/",
+     "words": 492,
+     "sha256": "71ce2c00a9b3f8427e48ed7ba75d70b222556a578b476dee044fbd2bc21fa659"
+    }
+   ],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "The lawmakers said Congress must demand answers when it takes power in January.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "summary",
+     "text": "Democratic lawmakers criticized President Donald Trump's decision",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-30f9b06e35c7d31c",
+   "written": "2026-12-29T00:44:27Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "US Stocks Dip After Airstrikes on Cuba",
+    "deck": "The S&P 500, Dow Jones and Nasdaq fell after US military airstrikes on Cuba, while chip and artificial intelligence-related shares also declined.",
+    "cover_line": "Stocks fall after Cuba airstrikes",
+    "crawl": "FALLOUT: US stocks dip after Cuba airstrikes",
+    "world_line": "The airstrikes produced an immediate, muted decline in US stock and chip prices.",
+    "broadcast_script": "US stocks fell after military airstrikes on Cuba. The S&P 500 dropped zero point four percent. Chip shares including Nvidia and Advanced Micro Devices also declined. Cuban President Miguel Diaz-Canel ordered American diplomats out of Havana.",
+    "summary": "Stocks fell on Monday after the United States launched predawn military airstrikes against Cuba, heightening political tensions in the last trading week of the year, winknews.com reported. The S&P 500 sank 30 points, or 0.4%, shortly after the start of trading, while the Dow Jones Industrial Average and the Nasdaq Composite fell 0.2% and 0.8%, respectively. President Donald Trump said the strikes were intended to eliminate Cuba's drone and missile program, and that the strikes hit a military facility and naval shipyard in the Port of Havana. Cuban President Miguel Diaz-Canel denied that Cuba had acquired or developed offensive weapons and ordered American diplomats out of Havana. Trump administration officials told CBS News that no further strikes in Cuba are planned. Chipmakers and artificial intelligence-related shares also came under pressure, with Nvidia retreating 3%, Broadcom falling almost 4% and Advanced Micro Devices falling 13%. The new US chip export controls take effect on Friday with or without the president's signature. Financial experts said geopolitical uncertainty can trigger market volatility and affect retirement accounts, but noted that investor reaction to the Cuba strikes was relatively muted compared with the start of the US war in Iran in February."
+   },
+   "sources": [
+    {
+     "outlet": "aol.com",
+     "tier": "TIER_3",
+     "url": "https://www.aol.com/articles/us-airstrike-cuba-could-affect-203032000.html",
+     "words": 832,
+     "sha256": "e37e5852f46089060399ca64dd949bc4899ccc0c11214552923c0d76c28dd4a0"
+    },
+    {
+     "outlet": "winknews.com",
+     "tier": "TIER_3",
+     "url": "https://www.winknews.com/news/international/stock-market-sinks-after-u-s-airstrikes-against-cuba/article_4e3e724b-3168-4392-8002-b6971f3ce0d4.html",
+     "words": 393,
+     "sha256": "4a281605590c98d90a4a4d28d3d3e5aca33a52bb11049a315b31652afe29c711"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "Cuban President Miguel Diaz-Canel denied that Cuba had acquired or developed offensive weapons and ordered American diplomats out of Havana.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "summary",
+     "text": "The new US chip export controls take effect on Friday with or without the president's signature.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "Cuban President Miguel Diaz-Canel ordered American diplomats out of Havana.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "world_line",
+     "text": "The airstrikes produced an immediate, muted decline in US stock and chip prices.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "Financial experts said geopolitical uncertainty can trigger market volatility and affect retirement accounts, but noted that investor reaction to the Cuba strikes was relatively muted",
+     "why": "the comparison is the report's own; an analyst it quotes says markets took the news in stride"
+    }
+   ]
+  },
+  {
+   "id": "st-dbde230a6a258e2f",
+   "written": "2026-12-28T11:30:47Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim"
+   ],
+   "lines": {
+    "headline": "Scotland's Inch Cape wind farm delivers first power to UK grid",
+    "deck": "The 1.1 GW offshore wind farm off Scotland's Angus coast has begun sending electricity to the national grid.",
+    "cover_line": "First power delivered to UK grid",
+    "crawl": "WORLD DETAIL: Inch Cape wind farm sends first power to UK grid",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Scotland's Inch Cape offshore wind farm has delivered its first power to the UK national grid. The first of 72 turbines is now operating off the Angus coast. The project is on track for full commercial operation in late 2027.",
+    "summary": "Scotland's Inch Cape Offshore Wind Farm has started generating electricity and delivered its first power to the UK's national grid. The first of the project's 72 Vestas V236-15.0 MW turbines has been installed and commissioned at the North Sea site, about 15 kilometres off the Angus coast. Cadeler's jack-up vessel Wind Mover carried out installation, operating from the Port of Dundee where turbine components are marshalled and towers pre-assembled. The project is owned by ESB and Red Rock Renewables. Once fully operational, the 72 turbines are expected to generate more than five terawatt-hours of electricity annually, enough to meet the needs of approximately half of Scotland's households. The project remains on track to reach full commercial operation in late 2027. Monopile foundations and transition pieces are complete, while work continues on jacket foundation pin piles. Both export cables have been laid and connected, and installation of inter-array cables is underway. The onshore substation at Cockenzie and the offshore substation platform have been energised. Paul Lennon, ESB Head of Offshore Wind and UK Renewables, described the milestone as important for the project and for UK renewables strategy and climate targets."
+   },
+   "sources": [
+    {
+     "outlet": "oedigital.com",
+     "tier": "TIER_3",
+     "url": "https://www.oedigital.com/news/545365-inch-cape-offshore-wind-farm-delivers-first-power-to-uk-grid",
+     "words": 322,
+     "sha256": "4327aed3bceae631f01cfb569b4f7d6d079c2c1c918d14e116b3500bd8154b41"
+    },
+    {
+     "outlet": "windtech-international.com",
+     "tier": "TIER_3",
+     "url": "https://www.windtech-international.com/projects-and-contracts/inch-cape-offshore-wind-farm-delivers-first-power-to-the-grid",
+     "words": 235,
+     "sha256": "bcd8f6ff5487655543abcec9b3f2848652079a154d67995d334feafaad500b9f"
+    }
+   ],
+   "faults": [],
+   "left": []
+  },
+  {
+   "id": "st-bc750b5cb2e8e133",
+   "written": "2026-12-28T08:33:19Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim"
+   ],
+   "lines": {
+    "headline": "Peru declares nationwide electricity emergency over El Nino risk",
+    "deck": "Peru's government declared a nationwide electricity emergency from 1 January to 31 May 2027 as demand linked to El Nino strains the grid.",
+    "cover_line": "Peru declares nationwide electricity emergency",
+    "crawl": "ESCALATION: Peru declares nationwide electricity emergency over El Nino risk",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Peru has declared a nationwide electricity emergency running from 1 January to 31 May 2027. The government says the move, tied to El Nino, keeps the grid from failing during high demand. Customers share the cost later through a reliability charge, and there are no mandatory power cuts.",
+    "summary": "Peru's government declared the national electricity system in emergency from 1 January to 31 May 2027, citing the El Nino weather phenomenon's impact on electricity distribution networks. President Keiko Fujimori announced the decree on 22 December with Guillermo Shinno, the minister of Energy and Mines, and it was published in the official gazette El Peruano on 27 December 2026.\n\nThe decree, called sectoral and preventive, covers the main interconnected grid and smaller isolated systems. It applies in zones where Senamhi, Peru's national weather service, records a maximum temperature more than 2 °C above the 2026 level for the same month. Between 11:00 and 17:00 in those zones, utilities may deliver voltage as low as 7.5% below nominal and are not penalised or required to compensate users for outages caused by high temperatures. No blackout has been declared and the order creates no mandatory cuts.\n\nCosts, including financing for emergency generators, are recovered after the emergency through a reliability charge spread over all power users. State bodies switch off non-essential equipment and lights, and public offices in hot zones work 07:00 to 15:00 from 1 January. Osinergmin and COES approve implementing rules within 15 calendar days. The emergency ends on 31 May 2027."
+   },
+   "sources": [
+    {
+     "outlet": "riotimesonline.com",
+     "tier": "TIER_3",
+     "url": "https://www.riotimesonline.com/peru-declares-power-grid-emergency-el-nino-heat/",
+     "words": 1059,
+     "sha256": "ef0dbb73122af931c4313d84167a0eb6243116e487369d6cf0b866f8b810d0dc"
+    },
+    {
+     "outlet": "aol.co.uk",
+     "tier": "TIER_3",
+     "url": "https://www.aol.co.uk/articles/peru-declares-nationwide-electricity-emergency-070317000.html",
+     "words": 216,
+     "sha256": "52157c66aaf97ce6bcace935e1a7b7af697d6bfe259b059d153a36ba7a6d2d56"
+    }
+   ],
+   "faults": [],
+   "left": []
+  },
+  {
+   "id": "st-d5a1b427a3f5ca4e",
+   "written": "2026-12-28T10:03:28Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim"
+   ],
+   "lines": {
+    "headline": "Ukraine says it struck inside Russia with domestically developed missiles",
+    "deck": "President Volodymyr Zelenskyy said Ukrainian forces hit the Elektrodetal plant in Russia's Bryansk region using domestically developed missiles.",
+    "cover_line": null,
+    "crawl": "ESCALATION Ukraine strikes inside Russia with domestic missiles",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Ukrainian President Volodymyr Zelenskyy says Ukrainian forces struck inside Russia for the first time using domestically developed missiles. The target was the Elektrodetal plant in Russia's Bryansk region. A separate strike hit an aviation plant in Smolensk, though those reports could not be independently verified.",
+    "summary": "Ukrainian President Volodymyr Zelenskyy announced that Ukrainian forces carried out their first missile strike inside Russian territory using a domestically developed ballistic missile. The strike targeted the Elektrodetal plant in the Bryansk region, around 120 kilometres from the Ukrainian border. He said the facility produces components used in Russia's Iskander and Kinzhal missile systems.\n\nA separate strike hit the Smolensk Aviation Plant (SmAZ) in the city of Smolensk late on Sunday, Dec. 27, setting off a large fire, according to Russian Telegram channels. Kyiv Post could not independently verify those reports. Smolensk region Governor Vasily Anokhin warned of a drone and missile threat.\n\nIgor Kovalchuk, the governor of Bryansk Oblast, said missiles struck the town of Karachev, where the Elektrodital plant is located, and that residential buildings and infrastructure sustained damage. Ukrainian defense technology firm Framez released a video purportedly showing the launch of its F.B.-7 missiles.\n\nZelenskyy said it was the first time Ukraine hit a target inside Russia using solely Ukrainian missile capabilities, with four types of Ukrainian missiles used. The strike came near the end of the first phase of three short ceasefire periods agreed ahead of New Year's Eve. Zelenskyy warned that Russia could launch a large-scale military offensive before the second ceasefire period began."
+   },
+   "sources": [
+    {
+     "outlet": "kyivpost.com",
+     "tier": "TIER_3",
+     "url": "https://www.kyivpost.com/post/94072",
+     "words": 314,
+     "sha256": "7bbf1335669aaa03c804db6500eab2bc1194b2bc6d1cdee9a995e9d403f615ce"
+    },
+    {
+     "outlet": "chennaionline.com",
+     "tier": "TIER_3",
+     "url": "https://www.chennaionline.com/news/ukraine-launches-first-missile-strike-inside-russia/",
+     "words": 266,
+     "sha256": "5c7cff14f579754c6bec5d3ac81df96f8b885e85ba1c17f7ad582dad4299b757"
+    },
+    {
+     "outlet": "almontasaf.net",
+     "tier": "TIER_3",
+     "url": "https://www.almontasaf.net/news156277.html",
+     "words": 119,
+     "sha256": "c02d4b3b21bcd05b3c4fc1c48ed69ea2ee9a5823d600548952d6debfbe099463"
+    }
+   ],
+   "faults": [],
+   "left": []
+  },
+  {
+   "id": "st-d02da41fbf52db27",
+   "written": "2026-12-28T16:39:19Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "New high-speed rail service links Qingdao and Hong Kong",
+    "deck": "The G870 train began a daily direct high-speed service from Qingdao to Hong Kong West Kowloon, calling at 27 stations.",
+    "cover_line": "New high-speed rail service starts",
+    "crawl": "WORLD DETAIL: New Qingdao Hong Kong rail service starts",
+    "world_line": "Too early to say.",
+    "broadcast_script": "A new high-speed rail service now runs between Qingdao and Hong Kong. The G870 train makes the trip in 13 hours and 14 minutes, stopping at 27 stations across 18 cities. Under national plans, China's high-speed rail network is projected to reach 70,000 km by 2035.",
+    "summary": "QINGDAO, China — A new direct high-speed rail service between Qingdao and Hong Kong began on Monday, Dec. 28, 2026, with the departure of the G870 train from Qingdao to Hong Kong West Kowloon, Xinhua reported via en.people.cn. The full trip takes 13 hours and 14 minutes, and the return trip is scheduled for the next day. The daily service calls at 27 stations across 18 cities in five provinces on the Chinese mainland and Hong Kong, linking east China with the Guangdong-Hong Kong-Macao Greater Bay Area. Qingdao Railway Station introduced upgrades to support travelers on the line. The service offers a new, reliable travel option alongside air services for business trips and people-to-people exchanges between the two regions, said Wang Chao, director of the railway and airport department of the Qingdao municipal bureau of transport. Under national plans, China's high-speed rail network is projected to reach 70,000 km by 2035, connecting major cities, city clusters and key economic zones across the country."
+   },
+   "sources": [
+    {
+     "outlet": "en.people.cn",
+     "tier": "TIER_3",
+     "url": "http://en.people.cn/n3/2026/1228/c90000-20533852.html",
+     "words": 189,
+     "sha256": "6a7c2416169760e2e18d0cc41613babdfb2a8cf0a0ee9e81ec8e0cefd90d8c6b"
+    }
+   ],
+   "faults": [],
+   "left": []
+  },
+  {
+   "id": "st-bc3302819f3933a2",
+   "written": "2026-12-28T16:39:19Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Miami cancels flights to Cuba after U.S. airstrikes",
+    "deck": "Miami International Airport canceled flights to and from Cuba after U.S. military airstrikes on a Cuban naval shipyard.",
+    "cover_line": "Miami cancels flights to Cuba",
+    "crawl": "FALLOUT Miami cancels Cuba flights after US airstrikes",
+    "world_line": "U.S. airstrikes on Cuba canceled flights between Miami and Havana.",
+    "broadcast_script": "Miami International Airport canceled flights to and from Cuba after US airstrikes on a Cuban naval shipyard. President Donald Trump announced the strikes, saying they targeted Cuba's offensive drone and missile program. Travelers should check flight status and allow extra time.",
+    "summary": "Miami International Airport canceled flights to and from Cuba on Monday after the United States carried out airstrikes on a Cuban naval shipyard early that morning. President Donald Trump announced the precision strikes on the Military Facility and Naval Shipyard in the Port of Havana, saying they were conducted to eliminate Cuba's offensive drone and missile program.\n\nAccording to Miami International Airport's website, all but two flights from Miami to Havana had been canceled as of 9 a.m. Monday. WSVN reported that the airport announced all flights to and from Cuba were canceled. Several flights experienced delays because of Federal Aviation Administration restrictions over the island and other parts of the Caribbean, the airport said, and the airport also reported delays in baggage delivery and longer wait times as travelers rebooked flights.\n\nOfficials advised people flying in or out of Miami International Airport to monitor their flight itineraries and allow extra time. The airport said it was monitoring developments in Cuba and warned passengers traveling to or from the Caribbean to check flight status before heading to the airport. The U.S. Embassy in Cuba warned Americans in Cuba to shelter in place, the Associated Press reported."
+   },
+   "sources": [
+    {
+     "outlet": "gulfcoastnewsnow.com",
+     "tier": "TIER_3",
+     "url": "https://www.gulfcoastnewsnow.com/article/miami-cuba-flights-canceled-after-us-airstrikes/74802991",
+     "words": 178,
+     "sha256": "0e404255a8e4b3be329e1f62b7c5e4d129f77fa22d3f86141e8521220c06bae4"
+    },
+    {
+     "outlet": "wsvn.com",
+     "tier": "TIER_3",
+     "url": "https://wsvn.com/news/us-world/mia-cancels-cuba-flights/",
+     "words": 118,
+     "sha256": "d0a308c231474f9b482f07c1c0733e70f5d325927d995b09e9011a924a4c5f08"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Travelers should check flight status and allow extra time.",
+     "why": "officials' advice, said in the script's own voice"
+    }
+   ]
+  },
+  {
+   "id": "st-0b8c318d9cc4e1cc",
+   "written": "2026-12-28T18:21:43Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Cuba severs diplomatic ties with US after Havana airstrikes",
+    "deck": "Cuba severed diplomatic relations with the United States after overnight US airstrikes on a naval shipyard in Havana, its foreign minister said.",
+    "cover_line": null,
+    "crawl": "FALLOUT Cuba severed US diplomatic ties after Havana airstrikes",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Cuba severed diplomatic relations with the United States after overnight airstrikes on a naval shipyard in Havana. The Cuban foreign minister announced the break and said a timeframe would be set for US diplomatic personnel to depart. The US embassy in Havana told Americans to shelter in place and suspended routine consular services.",
+    "summary": "Cuba severed diplomatic relations with the United States on Monday after overnight US airstrikes on a military facility and naval shipyard in the Port of Havana, Cuban Foreign Minister Bruno Rodriguez announced. Rodriguez declared the severance and said a timeframe would be set for the departure of US diplomatic personnel. Cuba also suspended the return of Cuban migrants from the United States under existing migration agreements.\n\nThe strikes followed a months-long US pressure campaign on Havana that included a fuel blockade and a Jan. 29 executive order threatening tariffs on countries supplying oil to Cuba. President Donald Trump said US forces destroyed a military facility and naval shipyard in the port linked to attack drones. Cuba said it has neither developed nor acquired offensive weapons aimed at the United States, and that one person was injured in the assault.\n\nThe US Embassy in Havana urged Americans in Cuba to shelter in place and suspended routine consular services from December 28 through January 1, while emergency services remained available. Cuban President Miguel Diaz-Canel called the attack limited but unjustified."
+   },
+   "sources": [
+    {
+     "outlet": "actionnewsjax.com",
+     "tier": "TIER_3",
+     "url": "https://www.actionnewsjax.com/news/local/us-embassy-havana-issues-alert-shelter-place-americans-cuba-following-airstrikes/4DTT23633ZGG5AECDYJ2WIZEKQ/",
+     "words": 580,
+     "sha256": "0acbbfe1bf3ee1b99a6bc385c7b467d51e36764004eaeed1805fc35f48aec12c"
+    },
+    {
+     "outlet": "aa.com.tr",
+     "tier": "TIER_3",
+     "url": "https://aa.com.tr/en/americas/cuba-severs-diplomatic-ties-with-us-after-overnight-airstrikes-on-havana/4173722",
+     "words": 486,
+     "sha256": "401ee2091ecaac4f59c32b39113589802e3c0aef81fa01d2f751cc1dd1589a61"
+    },
+    {
+     "outlet": "punchng.com",
+     "tier": "TIER_3",
+     "url": "https://punchng.com/cuba-severs-diplomatic-ties-with-us-after-havana-airstrikes/",
+     "words": 366,
+     "sha256": "5ce7fe8f02694fa2218a1c175fbfacf2a911f16e3ae8914a4deb0c191148b745"
+    }
+   ],
+   "faults": [],
+   "left": []
+  },
+  {
+   "id": "st-5ccee0c99f7d920f",
+   "written": "2026-12-28T20:07:21Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "SK hynix started HBM4E AI memory mass production ahead of Samsung",
+    "deck": "SK hynix began mass production of HBM4E, the next generation AI memory chip, ahead of Samsung's reported target.",
+    "cover_line": "SK hynix started HBM4E mass production",
+    "crawl": "ESCALATION: SK hynix started HBM4E AI memory mass production",
+    "world_line": "The start of HBM4E mass production adds to global supplies of the high-bandwidth memory used with AI processors.",
+    "broadcast_script": "SK hynix began mass production of HBM4E, a next generation AI memory chip, ahead of Samsung's reported target. The first chips go to customers for testing. Large volumes are tied to Nvidia's Rubin Ultra platform.",
+    "summary": "SK hynix began mass production of HBM4E, the next generation of high-bandwidth memory used with AI processors, the company said. The South Korean chipmaker started making an eight-layer 32-gigabyte version earlier than planned, potentially months ahead of Samsung's reported March 2027 target. HBM4E moves data at more than 16 gigabits per second per connection and is over 20 percent more power efficient than HBM4, according to SK hynix. The first output goes to customers for testing, and the company gave no volume date. Samsung sent customers samples of 12-layer HBM4E in May and plans mass production in the first half of 2027. SK hynix shares fell 3.74 percent to 1,134,000 won in Seoul, while Samsung lost 2.72 percent, as worries about tighter U.S. limits on chip exports to China hit the wider industry. Analysts said real volume depends on the timing of Nvidia's Rubin Ultra platform, due in the second half of 2027."
+   },
+   "sources": [
+    {
+     "outlet": "ibtimes.com.au",
+     "tier": "TIER_3",
+     "url": "https://www.ibtimes.com.au/sk-hynix-hbm4e-production-ai-memory-race-1882087",
+     "words": 1449,
+     "sha256": "f72e6b8ddbddb0ca6da1837f351580ef1de7c738fcf137a810d3caf2c73b91d5"
+    },
+    {
+     "outlet": "tomshardware.com",
+     "tier": "TIER_3",
+     "url": "https://www.tomshardware.com/pc-components/dram/sk-hynix-starts-hbm4e-mass-production-months-ahead-of-samsungs-reported-march-target-32gb-stacks-use-eight-dram-dies-instead-of-12-as-ai-chipmakers-chase-supply",
+     "words": 767,
+     "sha256": "cb7059c6fbafb51fe510e92e427b5b3a44a2db81ad077d9b62a2f38872f9bfea"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Large volumes are tied to Nvidia's Rubin Ultra platform.",
+     "why": "one analyst's reading, which the second report repeats in its own voice with 'likely'"
+    },
+    {
+     "field": "summary",
+     "text": "Analysts said real volume depends on the timing of Nvidia's Rubin Ultra platform, due in the second half of 2027.",
+     "why": "one analyst said it, not several"
+    }
+   ]
+  },
+  {
+   "id": "st-077b3074e25f427c",
+   "written": "2026-12-28T20:07:21Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "US removes CXMT from military list as chip shares fall",
+    "deck": "The US Defense Department removed China's CXMT from its military companies list, citing an August court ruling, as Micron and SK Hynix shares fell.",
+    "cover_line": "CXMT removed from US military list",
+    "crawl": "ESCALATION: US removes CXMT from military list",
+    "world_line": "The removal changes CXMT's status on the US military list, though the department can relist it and other chip restrictions remain.",
+    "broadcast_script": "The US Defense Department removed Chinese memory chipmaker CXMT from its list of military companies. The department cited an August court ruling in a separate case. Shares of rivals Micron and SK Hynix fell after the notice. From December 2027, a separate US law is due to stop federal agencies from buying CXMT chips.",
+    "summary": "The US Department of Defense removed ChangXin Memory Technologies (CXMT) from the 1260H list of Chinese military companies in a Federal Register notice due for formal publication on Tuesday. The department said it was complying with an August court ruling in a separate case involving Hesai, a Chinese lidar maker. CXMT, described in the sources as China's largest memory chipmaker and the world's fourth-largest maker of DRAM, had been listed in January 2025, briefly removed in February, and relisted in June. The notice leaves the door open to relisting on additional grounds. Shares in competitors fell: Micron opened 4.5% lower and was down 2.6%, while SK Hynix's US-listed shares were down 4.1%. The notice came a day after President Donald Trump said the bill on AI chip exports to China does serious damage to relations with Beijing. From December 2027, a separate US law is due to stop federal agencies from buying CXMT chips."
+   },
+   "sources": [
+    {
+     "outlet": "thenextweb.com",
+     "tier": "TIER_3",
+     "url": "https://thenextweb.com/news/us-removes-cxmt-pentagon-chinese-military-list",
+     "words": 588,
+     "sha256": "de910c496d134e92e46d6004a9abc025d22b6620b45b7d70595edc2c0a0d1d33"
+    },
+    {
+     "outlet": "aol.com",
+     "tier": "TIER_3",
+     "url": "https://www.aol.com/articles/micron-sk-hynix-slide-us-160509000.html",
+     "words": 346,
+     "sha256": "367a158defd31a1647b5f36a7fe0ec9a7467d62bf59f04d67d73f92222ce616f"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "described in the sources as",
+     "why": "the writer's working word in a published line"
+    }
+   ]
+  },
+  {
+   "id": "st-05c4ce20fa5d16cf",
+   "written": "2026-12-28T21:46:21Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Nebraska leaders respond to US airstrikes on Cuba",
+    "deck": "Nebraska political leaders issued statements after President Donald Trump said the US carried out airstrikes on a naval shipyard in Havana.",
+    "cover_line": "Nebraska leaders respond to Cuba airstrikes",
+    "crawl": "FALLOUT: Nebraska leaders respond to US strikes on Cuba",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Nebraska political leaders are responding to US airstrikes on Cuba. President Donald Trump said the United States struck a naval shipyard in Havana overnight. Some lawmakers criticized the action, while others backed the strikes. The new Congress is sworn in on Sunday.",
+    "summary": "Nebraska political leaders responded Monday to US airstrikes on Cuba after President Donald Trump said the United States carried out strikes on a naval shipyard in Havana overnight. U.S. Rep.-elect Denise Powell criticized the military action and said Congress must act to prevent further unauthorized military action. Powell said she is already urging colleagues to stand up and stop this administration's escalation. A spokesperson for Sen. Pete Ricketts said Ricketts looks forward to learning more about the mission in Cuba. U.S. Rep. Mike Flood said reports of a drone and missile program 90 miles from US shores must be taken seriously and that keeping Americans safe should always come first. Flood said Congress must pass the NDAA to give troops a pay raise and rebuild munitions stockpiles. Nebraska Democratic Party Chair Jane Kleeb said the power to declare war belongs to Congress, not one person in the White House, and that Democrats intend to hold Trump accountable when the new Congress is sworn in on Sunday. Kleeb also said voters rejected Republicans and their broken promises."
+   },
+   "sources": [
+    {
+     "outlet": "ksnblocal4.com",
+     "tier": "TIER_3",
+     "url": "https://www.ksnblocal4.com/2026/12/28/nebraska-leaders-respond-us-airstrikes-cuba/",
+     "words": 443,
+     "sha256": "479540ab27c671d9daff01734e379d023e4cde0f678330a3e8787b59bc098336"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Some lawmakers criticized the action, while others backed the strikes.",
+     "why": "a summing-up that rests on one congressman's statement"
+    }
+   ]
+  },
+  {
+   "id": "st-5f5b6593a7bf4d03",
+   "written": "2026-12-28T21:46:21Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Wyoming Declared State of Emergency After Cyberattacks",
+    "deck": "Gov. Mark Gordon signed an emergency declaration after cyberattacks hit state systems, including on Christmas Day.",
+    "cover_line": "Wyoming declared state of emergency",
+    "crawl": "ESCALATION Wyoming declared emergency after cyberattacks",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Wyoming declared a state of emergency after cyberattacks hit state technology systems. Governor Mark Gordon signed the order on Monday. The declaration brought in the National Guard and state cyber resources as officials responded to attacks that took websites offline.",
+    "summary": "Wyoming Gov. Mark Gordon declared a state of emergency after a series of cyberattacks targeted state technology systems, signing Executive Order 2026-0013 on Monday, Dec. 28. The order followed four cyberattacks in December, the most recent on Christmas, which exploited web servers and application vulnerabilities. An earlier incident hit the state payroll system and delayed payments to vendors and contractors, and a later attack forced several state websites and online services offline. On December 20, the state detected unauthorized activity on web servers and took them offline.\n\nThe declaration lets the Wyoming Department of Enterprise Technology Services access additional resources, including support from the Wyoming National Guard. It charges the Office of Homeland Security director with coordinating state and federal resources and directs the technology agency to assess all state infrastructure for vulnerabilities. The order took effect immediately.\n\nGordon said cybersecurity threats are growing as hackers use more advanced tools, including artificial intelligence, and asked lawmakers to review protections. The Legislature may appropriate funds through the 2027 session, which convenes Jan. 12. A report by California MSSP Xantrion ranked Wyoming sixth overall for small-business cyberattack risk, with $74.03 per resident in cybercrime losses and 13,224 small businesses."
+   },
+   "sources": [
+    {
+     "outlet": "wyofile.com",
+     "tier": "TIER_3",
+     "url": "https://wyofile.com/wyoming-governor-readies-national-guard-under-cyberattack-state-of-emergency/",
+     "words": 408,
+     "sha256": "ffbf33eee7a89f3b6562f0ccb30f2d44b873b410e16c8e2e60130052023e1cd6"
+    },
+    {
+     "outlet": "wyomingnewsnow.tv",
+     "tier": "TIER_3",
+     "url": "https://www.wyomingnewsnow.tv/news/wyoming-gov-mark-gordon-declares-state-of-emergency-after-cyberattacks/article_191575a7-d50f-4291-83df-4e005fc2fc8e.html",
+     "words": 407,
+     "sha256": "112166966f5643a359582b351d7fcb75294750046b3efb3e63024efedbbcf34b"
+    },
+    {
+     "outlet": "kotatv.com",
+     "tier": "TIER_3",
+     "url": "https://www.kotatv.com/2026/12/28/wyoming-declares-state-emergency-after-series-cyberattacks/",
+     "words": 174,
+     "sha256": "bc0100d82ba64dc67b46fecf36ee9c16ee3d4f5ea0440c51a68caaa1e12a6651"
+    }
+   ],
+   "faults": [],
+   "left": []
+  },
+  {
+   "id": "st-46e7ef7132b17025",
+   "written": "2026-12-28T21:46:21Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Bomb cyclone hits East Coast; millions face winds, flooding",
+    "deck": "A nor'easter that became a bomb cyclone brought heavy rain, high winds and flooding to the US East Coast, with flight cancellations and power outages.",
+    "cover_line": "East Coast storm knocks out power",
+    "crawl": "ESCALATION: East Coast bomb cyclone brings floods, power outages",
+    "world_line": "Too early to say.",
+    "broadcast_script": "A bomb cyclone is hitting the US East Coast. The National Weather Service warns of heavy rain, high winds and flooding across the Northeast. Roughly 675,000 customers are without power, and more than 1,000 flights have been canceled. New Jersey has declared a state of emergency.",
+    "summary": "A strengthening nor'easter moved across the Tri-State area on Monday, bringing heavy rain, coastal flooding and damaging winds to New York, New Jersey and Connecticut, according to FOX 5 NY. The system became a bomb cyclone on Monday morning, the Weather Channel reported, and the National Weather Service said it would travel northward along the East Coast through Monday and into Tuesday. Tens of millions of people across the Northeast were under alerts for severe weather, with warnings and watches for high winds, flooding and high surf. The National Weather Service expected 1 to 4 inches of rain in areas including Boston, New York City, Philadelphia and Washington, D.C., with wind gusts of 40 to 60 mph from the central Appalachians through much of the I-95 corridor to Maine. Roughly 675,000 customers were without power along the Eastern seaboard, including 280,000 outages in Virginia, and nearly 10% of all customers in West Virginia were without power. More than 1,000 flights across the US were canceled on Monday and 4,700 were delayed, according to FlightAware. New Jersey Governor Mikie Sherrill declared a state of emergency covering all 21 counties, and coastal flood warnings were in effect around high tide."
+   },
+   "sources": [
+    {
+     "outlet": "yahoo.com",
+     "tier": "TIER_3",
+     "url": "https://www.yahoo.com/news/weather-news/article/bomb-cyclone-slams-east-coast-with-70-million-facing-high-winds-flooding-and-heavy-snowfall-163556048.html",
+     "words": 684,
+     "sha256": "8cbd84a901351b867ff2df234ccaf13a1904bcc91499c3f0c01d1ff9b0169378"
+    },
+    {
+     "outlet": "fox5ny.com",
+     "tier": "TIER_3",
+     "url": "https://www.fox5ny.com/news/nyc-noreaster-rain-wind-flooding-weather-forecast-monday-dec-28-2026",
+     "words": 578,
+     "sha256": "41aa16f738657da84ecc1506f7acf61a6d629768595212b08fbb61f11c640410"
+    }
+   ],
+   "faults": [],
+   "left": []
+  },
+  {
+   "id": "st-70bd6aa7dfa26e93",
+   "written": "2026-12-29T03:51:13Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "US Naval Blockade Keeps 53 Iranian Tankers Stranded",
+    "deck": "A shipping assessment says 53 Iranian oil tankers remain stuck as the US blockade continues.",
+    "cover_line": "Iranian tankers stuck under US blockade",
+    "crawl": "WORLD DETAIL: Iranian tankers stuck under US blockade",
+    "world_line": "Iran's crude exports have fallen to near zero under the US naval blockade, tightening global oil supply.",
+    "broadcast_script": "US naval blockade keeps 53 Iranian tankers stranded along the coast. Crude exports have fallen to nearly zero, cutting Iran's oil revenue. The shipping group says no crude tanker has left the Gulf of Oman since July.",
+    "summary": "At least 53 tankers carrying Iranian crude oil and other petroleum products remain clustered along Iran's coastline as a US naval blockade continues to restrict the country's oil exports, according to a December 28, 2026, shipping assessment by United Against Nuclear Iran. The advocacy group said the number of tracked tankers was unchanged from its December 23 assessment. The vessels carry primarily crude oil, with some transporting other petroleum products and liquefied petroleum gas. UANI said it had not tracked any tanker carrying Iranian crude successfully departing the Gulf of Oman and avoiding US enforcement actions since July 12, before the naval blockade was reinstated. Iran's crude exports have fallen to effectively zero, down from an estimated average of 1.7 million barrels a day in 2025. The value of exports is at most $300 million a month, far below the prewar level of about $4 billion. About 43 million barrels of crude remain stored on tankers in the Persian Gulf since the end of August. UANI estimates that approximately 11 small tankers carrying Iranian LPG and fuel oil have passed the blockade line since enforcement resumed in July. Iranian officials have made conflicting remarks about export status, while the government prepares its budget assuming no crude export revenue."
+   },
+   "sources": [
+    {
+     "outlet": "hellenicshippingnews.com",
+     "tier": "TIER_3",
+     "url": "https://www.hellenicshippingnews.com/iran-crude-exports-fall-near-zero-amid-us-naval-blockade/",
+     "words": 477,
+     "sha256": "f0f20c1acb4701bccc20073b589e552bd11dcb0e40ec75cd0a21ec4a6a79e40c"
+    },
+    {
+     "outlet": "gulfnews.com",
+     "tier": "TIER_3",
+     "url": "https://gulfnews.com/business/energy/53-iranian-oil-tankers-stranded-off-coast-as-us-blockade-squeezes-tehran-report-1.500798947",
+     "words": 460,
+     "sha256": "9e5ce088d0cb05c2ee96327298c78013d6ddde933b6db7e40bb335f414703e2c"
+    }
+   ],
+   "faults": [
+    {
+     "field": "world_line",
+     "text": "Iran's crude exports have fallen to near zero under the US naval blockade, tightening global oil supply.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "The shipping group says no crude tanker has left the Gulf of Oman since July.",
+     "kinds": [
+      "unsupported",
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "Iran's crude exports have fallen to effectively zero, down from an estimated average of 1.7 million barrels a day in 2025.",
+     "why": "the report has it from another newspaper's reporting, which the summary does not name"
+    }
+   ]
+  },
+  {
+   "id": "st-0750d1b7318de695",
+   "written": "2026-12-29T10:48:44Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Dewa expands Dubai clean energy storage with solar and battery projects",
+    "deck": "Dubai Electricity and Water Authority adds battery, molten salt and pumped-storage capacity to support solar power around the clock.",
+    "cover_line": "Dubai boosts solar storage capacity",
+    "crawl": "ESCALATION: Dewa expands Dubai solar storage capacity",
+    "world_line": "Dewa's storage expansion adds to the roughly 115 gigawatts of battery storage added worldwide in 2025.",
+    "broadcast_script": "Dubai Electricity and Water Authority is adding battery, molten salt and pumped storage to its solar park. The projects enable solar power to run around the clock. Global battery storage additions reached about 115 gigawatts in 2025, up about 55 percent from 2024.",
+    "summary": "Dubai Electricity and Water Authority (Dewa) is expanding clean energy storage through projects using advanced batteries, molten salt thermal storage and pumped-storage hydroelectric power, according to the Emirates News Agency (WAM). The projects support renewable energy expansion, improve grid flexibility and reliability, and enable solar energy to be used around the clock. Global battery storage additions reached about 115 gigawatts (GW) in 2025, up about 55% from 2024, according to the International Energy Agency. The average storage duration of new projects rose to three hours, from about two in 2023. Dewa selected a preferred bidder for the seventh phase of the Mohammed bin Rashid Al Maktoum Solar Park, combining 3,200 megawatts (MW) of solar photovoltaic capacity with a 1,600MW battery system offering six hours of storage, or 9,600 megawatt-hours (MWh). The park’s 950MW fourth phase includes 700MW of concentrated solar power and 250MW of photovoltaics. Dewa’s 250MW pumped-storage plant in Hatta offers up to 1,500MWh of storage and a lifespan of up to 80 years. Its Green Hydrogen project has produced 122 tonnes since May 2021."
+   },
+   "sources": [
+    {
+     "outlet": "gdnonline.com",
+     "tier": "TIER_3",
+     "url": "https://www.gdnonline.com:443/Details/1417124/Dewa-expands-clean-energy-storage-to-supply-solar-power-round-the-clock",
+     "words": 469,
+     "sha256": "9e03d3f6f389eb66a9208e1f8082a4efec9ea21b1c1bca06cc7289b1831b7a02"
+    }
+   ],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "Dubai Electricity and Water Authority is adding battery, molten salt and pumped storage to its solar park.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Global battery storage additions reached about 115 gigawatts in 2025, up about 55 percent from 2024.",
+     "why": "the International Energy Agency's figure, which the summary names and the script does not"
+    },
+    {
+     "field": "world_line",
+     "text": "Dewa's storage expansion adds to the roughly 115 gigawatts of battery storage added worldwide in 2025.",
+     "why": "sets the authority's projects beside that figure"
+    }
+   ]
+  },
+  {
+   "id": "st-266c7a9d1e1f04d2",
+   "written": "2026-12-29T18:33:50Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "India sanctions 1,177 crore for 11,864 EV chargers",
+    "deck": "The Ministry of Heavy Industries has sanctioned proposals for 11,864 public EV chargers across 14 states and three union territories under the PM E-DRIVE scheme.",
+    "cover_line": "India funds 11,864 EV chargers",
+    "crawl": "ESCALATION India funds 11,864 EV chargers under PM E-DRIVE scheme",
+    "world_line": "Too early to say.",
+    "broadcast_script": "India's heavy industries ministry has sanctioned 11,864 public electric vehicle chargers worth 1,177 crore. The chargers go across 14 states and three union territories under the PM E-DRIVE scheme. The scheme is in force until March 31 2028.",
+    "summary": "The Ministry of Heavy Industries has sanctioned proposals worth 1,177 crore for the installation of 11,864 electric vehicle public chargers across 14 states, three union territories and three oil marketing companies under the PM E-DRIVE scheme, the government said on December 29, 2026. The proposals cover Uttar Pradesh, Bihar, Rajasthan, Gujarat, Andhra Pradesh, Kerala, Telangana, Tamil Nadu, Karnataka, Odisha, Himachal Pradesh, Tripura, Maharashtra and Chhattisgarh, along with Delhi, Jammu and Kashmir and Ladakh. The three oil marketing companies are Indian Oil Corporation Limited, Bharat Petroleum Corporation Limited and Hindustan Petroleum Corporation Limited. The scheme provides an allocation of 2,000 crore for public EV charging infrastructure and has a total outlay of 11,900 crore. The scheme is in force until March 31, 2028. Minister of State for Heavy Industries and Steel Bhupathiraju Srinivasa Varma chaired a review meeting in New Delhi for five union territories and urged them to strengthen EV charging infrastructure. In the current phase, 238 locations have been approved in 20 clusters, with memorandums of understanding completed for 99 locations and pending for 139."
+   },
+   "sources": [
+    {
+     "outlet": "thehindubusinessline.com",
+     "tier": "TIER_3",
+     "url": "https://www.thehindubusinessline.com/economy/policy/mhi-sanctions-proposals-worth-1177-crore-for-ev-chargers-under-pm-e-drive-scheme/article71869640.ece",
+     "words": 443,
+     "sha256": "86a8709e911a32df851f2818ad0f4c519ee1945496de85ef362068d21aec918a"
+    },
+    {
+     "outlet": "thehindu.com",
+     "tier": "TIER_3",
+     "url": "https://www.thehindu.com/business/Industry/pm-e-drive-scheme-heavy-industries-ministry-sanctions-1177-crore-for-installation-of-11864-ev-chargers/article71870079.ece",
+     "words": 426,
+     "sha256": "1abbc0a62031fd99aadb0265cd29cebd3a881369e3574f0330f74dafd089d760"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "In the current phase, 238 locations have been approved in 20 clusters, with memorandums of understanding completed for 99 locations and pending for 139.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "a review meeting in New Delhi",
+     "why": "New Delhi is the reports' dateline"
+    }
+   ]
+  },
+  {
+   "id": "st-1d292242acdd07a5",
+   "written": "2026-12-29T18:33:50Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Bushfires across Australia trigger blackouts and evacuation orders",
+    "deck": "Major bushfires burn across Australian states and territories as heatwave conditions continue, leaving at least 100,000 people facing power blackouts.",
+    "cover_line": "Bushfires spread across Australia",
+    "crawl": "ESCALATION Bushfires force blackouts across Australia",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Major bushfires are burning across all Australian states and territories. At least 100,000 people across Victoria and South Australia face power blackouts. Heatwave conditions are expected to continue on Wednesday, with temperatures forecast up to 44C.",
+    "summary": "Major bushfires have broken out across all Australian states and territories as the country faces several more days of intense heatwave and fire conditions, according to cedarnews.net. At least 100,000 people across Victoria and South Australia were at risk of power blackouts. In western Victoria, the entire western side of the state from west of Echuca to west of Geelong was under a continuous fire danger warning, and about 27,000 Powercor customers lost electricity across 40 separate faults on Tuesday afternoon. SA Power Networks warned about 75,000 customers could have their power cut as a precaution. Residents in Dereel and Enfield, south of Ballarat, were told it was too dangerous to leave or return to, after Dereel received a second Too Late To Leave order in a week. Firefighters worked to bring major bushfires in Victoria and South Australia under control, while smaller fires burned in New South Wales, Queensland, Tasmania, the Northern Territory and Western Australia. The Bureau of Meteorology forecast temperatures up to 44C and said heatwave conditions were expected to continue across large parts of Australia on Wednesday."
+   },
+   "sources": [
+    {
+     "outlet": "dailymail.com",
+     "tier": "TIER_3",
+     "url": "https://www.dailymail.com/news/article-16398911/bushfire-South-Australia-Victoria-warning.html",
+     "words": 1068,
+     "sha256": "4754d6cf824a29c6c200214a056872779543ebeee047f0c69a0da2d07e50f116"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "Major bushfires have broken out across all Australian states and territories as the country faces several more days of intense heatwave and fire conditions, according to cedarnews.net.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "crawl",
+     "text": "ESCALATION Bushfires force blackouts across Australia",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": "prompt.lines.v1"
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-6e8b73b298f06672",
+   "written": "2026-12-29T22:15:21Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Trump Administration Issues Emergency Orders to Keep Coal Plants Running in Five States",
+    "deck": "The Energy Department directed utilities in five states to keep coal units available through March 2027 to prevent winter blackouts.",
+    "cover_line": "Emergency orders extend coal plant operations",
+    "crawl": "ESCALATION: Trump orders keep coal plants running in five states through March 2027",
+    "world_line": "Federal emergency orders are repeatedly extending coal plant operations to maintain grid reliability amid rising demand and extreme weather.",
+    "broadcast_script": "The Trump administration has ordered coal plants in five states to stay online through March 2027. The Energy Department says the moves prevent blackouts during winter storms. Nearly 25 gigawatts of coal capacity have been kept from retirement since January. Critics note the orders let plants exceed pollution limits.",
+    "summary": "The Trump administration has issued six emergency orders since December 11 directing utilities in five states to keep coal-fired power plants available for electricity generation through March 2027. The Department of Energy orders cover plants in Tennessee, Indiana, Colorado, Minnesota and Washington, including units previously scheduled for retirement in 2025 or 2026. A DOE spokesperson said nearly 25 gigawatts of coal-fired and other dispatchable resources have been saved from going offline since President Trump's inauguration. The orders cite reliability concerns from rising electricity demand, coal plant retirements, weather-dependent renewables and extreme weather such as Winter Storm Fern, which killed at least 181 people in January 2026. The North American Electric Reliability Corporation's November assessment found all regions had adequate resources for normal winter peak demand, though extreme conditions could still cause shortfalls. The emergency declarations, issued under Section 202(c) of the Federal Power Act, allow plants to exceed normal pollution limits for nitrogen oxides, carbon monoxide, sulfur dioxide, particulate matter and ammonia. The Daily Mail reported the Trump administration has declared power grid emergencies more than 70 times in two years, compared with about 20 times in the prior 24 years. Officials also cited cyberattack threats, with Microsoft's president warning of a possible large-scale attack on electrical infrastructure within 60 days."
+   },
+   "sources": [
+    {
+     "outlet": "newsweek.com",
+     "tier": "TIER_2",
+     "url": "https://www.newsweek.com/us-power-grid-emergency-states-under-trump-admin-orders-amid-outage-fears-12882710",
+     "words": 1384,
+     "sha256": "106989c46ce44ad49acd08702feec28eaf3c1ab565468d11a41670889d7af557"
+    },
+    {
+     "outlet": "dailymail.com",
+     "tier": "TIER_3",
+     "url": "https://www.dailymail.com/sciencetech/article-16399681/power-grid-emergency-colorado-indiana-minnesota-tennessee-washington.html",
+     "words": 841,
+     "sha256": "39d3d90fa28d8aeb7c26a7d58dacda33b02d39c28120767d3083ad6e0dd35f95"
+    }
+   ],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "Nearly 25 gigawatts of coal capacity have been kept from retirement since January.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "Critics note the orders let plants exceed pollution limits.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "Officials also cited cyberattack threats, with Microsoft's president warning of a possible large-scale attack on electrical infrastructure within 60 days.",
+     "why": "the report has states declaring emergencies over possible sabotage of the grid, not the department giving it as a reason for these orders"
+    }
+   ]
+  },
+  {
+   "id": "st-b106c5bf8aedf724",
+   "written": "2026-12-29T16:48:11Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "US Data Center Permits Jumped 83% to 2,080 in 2026",
+    "deck": "US data center permit filings rose 83% to 2,080 in 2026, with nearly half in Virginia, according to tracker MLQ.ai.",
+    "cover_line": "US data center permits jumped 83%",
+    "crawl": "ESCALATION: US data center permits jumped 83% to 2,080 in 2026",
+    "world_line": "The increase locks in a multi-year build cycle for data center power gear, cooling and construction suppliers.",
+    "broadcast_script": "US data center permit filings rose 83 percent in 2026 to 2,080, up from 1,138 the year before. Nearly half were in Virginia. The tracker says permits are the earliest public signal of construction, months before a building rises.",
+    "summary": "US data center permit filings jumped 83% in 2026 to 2,080, up from 1,138 in 2025, according to research and permit tracker MLQ.ai. Nearly half of the permits were in Virginia, and Virginia, Texas and Arizona together account for about 82% of all permits. Loudoun County, Virginia, had 674 permits, about a third of the national total. Its Board of Supervisors voted last month to pause board decisions on new data center projects for up to 12 months while it rewrites rules, but the pause is not a ban: companies may still apply and projects not needing board approval can move forward. Amazon Web Services had the most permits for any single company, at 281, followed by Equinix at 128 and Microsoft at 102. More than a quarter of filings named no operator. The tracker described permits as the earliest public signal, months before a building rises. Permits have climbed from 164 in 2023 to 491 in 2024, with roughly a doubling per year thereafter. Census Bureau data put data center construction spending at a $105.2 billion annual pace for October, up 94% from a year earlier."
+   },
+   "sources": [
+    {
+     "outlet": "tomshardware.com",
+     "tier": "TIER_3",
+     "url": "https://www.tomshardware.com/tech-industry/data-centers/us-data-center-permits-jumped-83-percent-to-2-080-in-2026-tracker-says-nearly-half-were-in-virginia-where-the-busiest-county-has-paused-votes-on-new-projects",
+     "words": 739,
+     "sha256": "e4eeae1aa73e789fa56028ed723cc3fb70420291f17b780ea04abf9668ed6ceb"
+    },
+    {
+     "outlet": "247wallst.com",
+     "tier": "TIER_3",
+     "url": "https://247wallst.com/cards/xpost-01mb1546btzab5jh8khr0cag1f",
+     "words": 246,
+     "sha256": "dc0091b8ed8a1fdba4c6cfcdb31153a62b8066c60d30be45130878d0c1fdd36a"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "world_line",
+     "text": "The increase locks in a multi-year build cycle for data center power gear, cooling and construction suppliers.",
+     "why": "says in its own voice what a card quotes a market's post as saying"
+    }
+   ]
+  },
+  {
+   "id": "st-1581be9b55e7f6ad",
+   "written": "2026-12-29T16:48:11Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Utah approves $6.1 billion, 73-year Google data center incentive deal",
+    "deck": "The Utah Inland Port Authority unanimously approved up to $6.1 billion in tax incentives over 73 years for Google data centers in Beaver County.",
+    "cover_line": "$6.1 billion incentive for Google approved",
+    "crawl": "ESCALATION: Utah approves $6.1 billion, 73-year Google data center deal",
+    "world_line": "Too early to say.",
+    "broadcast_script": "The Utah Inland Port Authority approved up to $6.1 billion in tax incentives over 73 years for Google data centers in Beaver County. The project includes up to 14 data center buildings and an estimated 750 to 900 permanent jobs. Google plans to get roughly 80% of its power from geothermal sources.",
+    "summary": "The Utah Inland Port Authority board voted unanimously on Monday to approve up to $6.1 billion in tax incentives for Google over 73 years to build data centers in rural Beaver County. The Google campus covers 3,950 acres at full buildout and includes up to 14 data center buildings, with initial plans for two buildings and up to 12 more over time. County officials expect between 900 and 5,000 temporary construction jobs depending on the construction phase and between 750 and 900 permanent data center jobs, with an average salary of about $100,000. Google plans to draw roughly 80% of the campus power from geothermal sources under a 396-megawatt agreement with Fervo, with the rest from solar, batteries and natural gas. The deal guarantees at least $26.4 million in annual property tax revenue to local taxing entities, rising to $30.6 million per year until year 30 and $34.8 million until year 40. Google pays a state energy fee equal to 4% of its electricity costs, capped at $30 million annually for the first 10 years and $60 million thereafter. The county has about 7,300 residents. Data center development has been contentious in Utah, and opponents including environmentalist Caroline Gleich criticized the incentives."
+   },
+   "sources": [
+    {
+     "outlet": "kpvi.com",
+     "tier": "TIER_3",
+     "url": "https://www.kpvi.com/news/regional_news/utah-leaders-approve-6-1b-73-year-tax-incentive-deal-with-google-to-build-up/article_d5f30451-a2da-5b21-a74b-37b1d586b1a9.html",
+     "words": 3454,
+     "sha256": "fad0276d72519eb510b223f1f54e86c68be6a30a7db915debb6a0413ae344903"
+    },
+    {
+     "outlet": "sltrib.com",
+     "tier": "TIER_3",
+     "url": "https://www.sltrib.com/news/environment/2026/12/29/utah-inland-port-authority/",
+     "words": 1404,
+     "sha256": "52a0375474cfe56bdac4c28cf5f12b984cdb1dc2f814fefd9f9e61b484298071"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "County officials expect between 900 and 5,000 temporary construction jobs depending on the construction phase and between 750 and 900 permanent data center jobs, with an average salary of about $100,000.",
+     "why": "the county's coordinator gave the permanent jobs as Google's estimate"
+    }
+   ]
+  },
+  {
+   "id": "st-acce9d19826025dd",
+   "written": "2026-12-29T18:33:50Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Sherritt shares jump 90% after US airstrikes in Havana",
+    "deck": "Toronto-based Sherritt International's stock rose as much as 90 per cent early Tuesday after Monday's US strikes on Havana.",
+    "cover_line": "Sherritt stock surges after airstrikes",
+    "crawl": "FALLOUT Sherritt shares jump 90% after US airstrikes in Havana",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Shares of Canadian miner Sherritt International jumped as much as 90 per cent after US airstrikes in Havana. The stock later settled at a 67 per cent gain. Sherritt operates a nickel and cobalt mine in Cuba and needs US Treasury approval to reopen it.",
+    "summary": "Shares of Sherritt International, a Toronto-based mining company with operations in Cuba, jumped as much as 90 per cent in early trading on the Toronto Stock Exchange on Tuesday after U.S. airstrikes on targets in Havana's port on Monday. The stock cooled to a 67 per cent increase, or $0.33 per share, at 1:08 p.m. ET. Sherritt is a 50-50 partner with Cuba's government in the Moa nickel and cobalt mine, more than 800 kilometres from the strikes, and owns a one-third stake in Energas, Cuba's largest independent power producer. The company slowed Cuban operations in February over fuel shortages and stepped back from joint ventures in May under expanded U.S. sanctions. By late June, the Moa mine and its Alberta refinery halted production, leading to about 280 temporary Canadian layoffs in November. Sherritt needs U.S. Treasury approval to reopen the mine because expanded American sanctions enacted in May target foreign companies operating in Cuba. Two groups with ties to allies of U.S. President Donald Trump are vying to take over Sherritt. Cuba was the world's fifth-largest cobalt producer in 2024, according to the U.S. Geological Survey, and accounted for about 1.2 per cent of global mined nickel."
+   },
+   "sources": [
+    {
+     "outlet": "cbc.ca",
+     "tier": "TIER_1",
+     "url": "https://www.cbc.ca/news/business/cuba-strike-sherritt-stock-9.7476306",
+     "words": 453,
+     "sha256": "1e750550b9a7ab3587c1b306a8a095cc22404a3418bd5f689728698d56c1ea46"
+    }
+   ],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "The stock later settled at a 67 per cent gain.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": "prompt.lines.v1"
+    }
+   ],
+   "left": []
+  },
+  {
+   "id": "st-9ec33528ea11494c",
+   "written": "2026-12-29T18:33:50Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "India's RBI and finance ministry act on bank cyberattacks",
+    "deck": "The Reserve Bank of India issued new digital banking directions as the finance ministry urged lenders to review cybersecurity preparedness.",
+    "cover_line": "Bank cyberattacks prompt RBI action",
+    "crawl": "ESCALATION: India tightens bank cybersecurity rules after incidents",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Indian banks have reported a series of cybersecurity incidents. The Reserve Bank of India issued new digital banking security directions effective immediately. The finance ministry urged public sector banks to review their cyber preparedness and response plans.",
+    "summary": "Indian banks have faced a series of cybersecurity incidents, and regulators are responding. The Reserve Bank of India issued Digital Banking Channels Authorisation Amendment Directions, 2026, effective immediately, requiring banks offering digital banking services to comply with guidelines on outsourcing of IT services, cybersecurity, digital payment security controls and fraud risk management. The Finance Ministry said the Department of Financial Services Secretary raised the issue at a meeting with public sector bank heads on December 28, advising lenders to review preparedness, response and recovery plans. Reports have identified incidents at Axis Bank, Kotak Mahindra Bank, Bank of Maharashtra, Bank of India and Indian Bank. Saraswat Co-operative Bank suspended digital services after a cybersecurity incident, saying no customer accounts were affected. Axis Bank said a preliminary assessment found no impact on operations. According to the Mint financial daily, at least eight Indian banks, including State Bank of India, Bank of India and Kotak Mahindra Bank, have faced cybersecurity incidents. The RBI cautioned that rapid technological innovations and cyber threats warrant close monitoring."
+   },
+   "sources": [
+    {
+     "outlet": "dw.com",
+     "tier": "TIER_1",
+     "url": "https://www.dw.com/en/india-news-banks-face-cyberattacks-saraswat-bank-latest-hit/live-80302572",
+     "words": 1083,
+     "sha256": "5205c6c13abf1f51b34cd467cae8ba54dd5516837683e5e880b40ec8fc4c6d5f"
+    },
+    {
+     "outlet": "businesstoday.in",
+     "tier": "TIER_3",
+     "url": "https://www.businesstoday.in/technology/news/story/finance-ministry-urges-state-run-banks-to-strengthen-cybersecurity-amid-rising-cyberattacks-576086-2026-12-29",
+     "words": 548,
+     "sha256": "4e234c7379570c8a54e8920ade912039fe9a4c36f73e9efb65a014725894298a"
+    },
+    {
+     "outlet": "thehindubusinessline.com",
+     "tier": "TIER_3",
+     "url": "https://www.thehindubusinessline.com/money-and-banking/cyberattacks-on-banks-rbi-issues-digital-banking-amendment-directions/article71869779.ece",
+     "words": 224,
+     "sha256": "032435daa924844f5e661d9fc649ba15cab833930fea62134d350baf7d874dc6"
+    }
+   ],
+   "faults": [],
+   "left": []
+  },
+  {
+   "id": "st-beda08fe716a3af1",
+   "written": "2026-12-29T23:38:28Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Connecticut unemployment system still down two weeks after cyberattack",
+    "deck": "Thousands await benefits as call center overwhelmed and 66,000 accounts compromised.",
+    "cover_line": "Unemployment checks delayed",
+    "crawl": "ESCALATION: Connecticut unemployment system offline two weeks post-cyberattack",
+    "world_line": "Shows how a state unemployment system operates manually after a cyberattack.",
+    "broadcast_script": "Connecticut's unemployment system remains offline more than two weeks after a cyberattack, with the call center at 13,000 appointments and eligible claimants unable to get through. The state has manually processed 24,000 cases and about 66,000 accounts were compromised. No restoration date has been announced.",
+    "summary": "Connecticut's unemployment insurance system remained offline on Monday, more than two weeks after a cyberattack shut down the ReEmployCT platform on Dec. 13. The state Department of Labor's call center reached capacity with 13,000 appointments booked, many by claimants not eligible to file by phone, preventing eligible filers from getting through. Commissioner Danté Bartolomeo urged ineligible claimants to stop calling. Only those filing weekly certifications or resuming paused claims without intervening work can file by phone; new claims must wait for the online system. The department has manually processed more than 24,000 cases since the shutdown. Payments appear in accounts within three to four days after phone filing. The attack compromised about 66,000 accounts, and the department has notified affected filers and offered credit monitoring. The Social Security Administration's verification system is also temporarily down, adding to delays. No restoration date for ReEmployCT has been announced."
+   },
+   "sources": [
+    {
+     "outlet": "wfsb.com",
+     "tier": "TIER_3",
+     "url": "https://www.wfsb.com/2026/12/29/thousands-connecticut-still-waiting-unemployment-checks-after-cyberattack/",
+     "words": 354,
+     "sha256": "123345849fb3f25712534bdac7710e9e3633f81112dcc047117bfaa66798d849"
+    },
+    {
+     "outlet": "hartfordbusiness.com",
+     "tier": "TIER_3",
+     "url": "https://hartfordbusiness.com/article/ct-unemployment-call-center-overwhelmed-as-cyberattack-recovery-continues/",
+     "words": 318,
+     "sha256": "d67982eeab5c0c774ccd813157db0e81311215338dbe03cc5d6c38f26c3777c7"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "The Social Security Administration's verification system is also temporarily down, adding to delays.",
+     "why": "the report says the department is looking for other ways to meet the verification rules; that delays grew is the story's own"
+    }
+   ]
+  },
+  {
+   "id": "st-26fd622f092450a3",
+   "written": "2026-12-29T23:38:28Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Pakistan mobile banking apps offline for days after suspected cyberattacks",
+    "deck": "Easypaisa, JazzCash and several bank apps disrupted; regulators have not confirmed an attack; most services restored but digital wallets remain down.",
+    "cover_line": "Mobile banking disrupted across Pakistan",
+    "crawl": "ESCALATION: Pakistan mobile banking apps offline after suspected cyberattacks",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Pakistan's mobile banking apps including Easypaisa and JazzCash were offline for two days after suspected cyberattacks. Six to seven banks suspended services as a precaution. The State Bank has not confirmed a cyberattack. Prime Minister Shehbaz Sharif formed a cybersecurity task force.",
+    "summary": "Mobile banking services across Pakistan were disrupted for a second day on Tuesday after suspected cyberattacks, leaving millions unable to access digital wallets and banking apps. Easypaisa's app remained offline, while users of JazzCash, UPaisa and several bank apps reported failed logins and payments. Six to seven banks temporarily suspended their mobile apps as a precaution, according to ARY News. Easypaisa said it took the app down for maintenance to improve security and that customers' money was safe. JazzCash denied an attack and said it had rolled out an upgraded version. UPaisa blamed a technical fault. The State Bank of Pakistan and the National Cyber Crime Investigation Agency had not confirmed a cyberattack by Tuesday night, and no investigation had shown a single cause for the outages. Most banking services were restored by late Tuesday night, but mobile wallets remained down. The disruption follows a December 7 incident at the Bank of Khyber, where suspicious activity led to a shutdown and about Rs320 million in unauthorized transactions. Cybersecurity firm Kaspersky reported Pakistan faced more than 9.4 million device and web-based cyberattacks over the past year. Prime Minister Shehbaz Sharif has set up a cybersecurity task force that includes the State Bank governor. State Minister for Finance Bilal Azhar Kayani said deposits are safe."
+   },
+   "sources": [
+    {
+     "outlet": "lhrtimes.com",
+     "tier": "TIER_3",
+     "url": "https://www.lhrtimes.com/2026/12/29/easypaisa-jazzcash-down-bank-apps-not-working-december-29-2026/",
+     "words": 517,
+     "sha256": "faa8509a62be02798dc1bf1f855258eb713dcbc74ff2cc4f3d3af21eef3c49ba"
+    },
+    {
+     "outlet": "arynews.tv",
+     "tier": "TIER_3",
+     "url": "https://arynews.tv/banking-services-in-pakistan-disrupted-following-attempted-cyberattacks",
+     "words": 243,
+     "sha256": "210145ba4492498e216d9c6b94fcdec3667e4a45c1d37d438b801f95328b0c0a"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Six to seven banks suspended services as a precaution.",
+     "why": "both reports give it to sources or to reports; the summary keeps 'according to ARY News'"
+    }
+   ]
+  },
+  {
+   "id": "st-71168c733efd5028",
+   "written": "2026-12-30T02:28:52Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Karnataka bans canal water for crops, blocks power for new borewells as drought worsens",
+    "deck": "Chief Minister DK Shivakumar prioritizes drinking water, restricts agricultural use and new borewells in worsening drought.",
+    "cover_line": "Drought triggers water restrictions in Karnataka",
+    "crawl": "ESCALATION: Karnataka restricts farm water, blocks new borewell power as drought worsens",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Karnataka's chief minister has banned canal water for crops and blocked power for new borewells as drought spreads. DK Shivakumar says drinking water comes first. Fifty to sixty wells per sub-district have already run dry. Two districts have stopped pump operations.",
+    "summary": "Karnataka Chief Minister DK Shivakumar announced restrictions on agricultural water use and new borewells on Monday as drought conditions spread to the Malenadu region, according to reports from December 28 and 29. Shivakumar told reporters in Mysuru that water would not be released for any crop and electricity would not be supplied to new borewells, prioritizing drinking water needs. The chief minister said 50 to 60 borewells in each taluk had become non-functional, a figure that had not been independently verified. Officials in Belagavi and Raichur districts had already decided against operating borewells and pump sets, and ministers in charge of other districts were to be instructed to follow the same model. Shivakumar warned of stringent action against anyone digging new borewells clandestinely. The reports reviewed did not mention compensation for farmers affected by the restrictions. Shivakumar also said the state government had not received support from the Union government and had requested members of parliament to raise the issue, while seeking appointments with Prime Minister Narendra Modi and Union Home Minister Amit Shah."
+   },
+   "sources": [
+    {
+     "outlet": "natureworldnews.com",
+     "tier": "TIER_3",
+     "url": "https://www.natureworldnews.com/articles/74707/20261228/karnataka-drought-state-says-no-canal-water-crops-no-power-new-borewells.htm",
+     "words": 1217,
+     "sha256": "40f9ac80856cc1864ec38a33705b8b078f6bf42f3392bd33a82966118310668d"
+    },
+    {
+     "outlet": "bignewsnetwork.com",
+     "tier": "TIER_3",
+     "url": "http://www.bignewsnetwork.com/news/279532549/drought-conditions-reach-malenadu-karnataka-cm-urges-farmers-not-to-take-up-fresh-cultivation-drill-new-borewells",
+     "words": 309,
+     "sha256": "bb55cb5118387236e1196db6d1d71c366b314d72664cfde2903578b6c2b8f8c5"
+    },
+    {
+     "outlet": "sahilonline.org",
+     "tier": "TIER_3",
+     "url": "https://sahilonline.org/karnataka-cm-prioritises-drinking-water-signals-restrictions-on-agricultural-use-and-new-borewells-amid-drought",
+     "words": 306,
+     "sha256": "21e4c1656b073af1fcbe983f8c6f0960083a238555ba4098f118bc74543e0e37"
+    }
+   ],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "Fifty to sixty wells per sub-district have already run dry.",
+     "kinds": [
+      "claim"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "headline",
+     "text": "Karnataka bans canal water for crops",
+     "why": "the chief minister said so to reporters; one report found no written order"
+    },
+    {
+     "field": "summary",
+     "text": "according to reports from December 28 and 29",
+     "why": "the writer's working words in a published line"
+    },
+    {
+     "field": "summary",
+     "text": "The reports reviewed did not mention compensation for farmers affected by the restrictions.",
+     "why": "a report's own remark about its reporting, carried into the summary"
+    }
+   ]
+  },
+  {
+   "id": "st-23d38e0ae2ce2310",
+   "written": "2026-12-30T02:28:52Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "New state laws take effect Friday, raising minimum wages and regulating AI",
+    "deck": "Minimum wages rise in 16 states affecting 6.6 million workers, while Illinois and New York require AI safety protocols and California bans chatbot toys.",
+    "cover_line": "Minimum wages rise in 16 states",
+    "crawl": "ESCALATION: New state laws take effect, raising minimum wages and regulating AI",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Hundreds of new state laws take effect Friday. Minimum wages rise in 16 states, affecting 6.6 million workers. Illinois and New York require AI developers to create safety protocols with independent audits. California bans chatbot toys and Colorado mandates AI disclosure in key decisions.",
+    "summary": "Hundreds of new state laws took effect Friday across the United States. Minimum wages increased in 16 states, affecting more than 6.6 million workers according to the Economic Policy Institute. Michigan's minimum wage rose from $13.73 to $15 an hour, while Washington state's reached $17.73 an hour. In technology, Illinois and New York became the first states to require developers of large advanced artificial intelligence models to create protocols intended to prevent harms such as biological weapons attacks or power outages, with Illinois also mandating independent audits. California's ban on the sale of toys containing chatbots began, and Colorado started requiring companies that deploy AI systems in employment, education, housing or banking to disclose when AI influences decisions. Other new laws address pet custody for roommates in Illinois, immigration enforcement in California and Tennessee, ghost gun regulations in Maine and Virginia, hotel toiletry plastics in Washington, and bereavement leave for designated persons in California. Medicaid work requirements began in additional states."
+   },
+   "sources": [
+    {
+     "outlet": "arkansasonline.com",
+     "tier": "TIER_3",
+     "url": "https://www.arkansasonline.com/news/2026/dec/29/new-state-laws-target-ai-safety-pet-custody/",
+     "words": 1030,
+     "sha256": "001b150ee32363dad7eb5980cd81584b70eb71b2405674e8555fa4748c490675"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "Hundreds of new state laws took effect Friday across the United States. Minimum wages increased in 16 states, affecting more than 6.6 million workers according to the Economic Policy Institute. Michigan's minimum wage rose from $13.73 to $15 an hour, while Washington state's reached $17.73 an hour. In technology, Illinois and New York became the first states to require developers of large advanced artificial intelligence models to create protocols intended to prevent harms such as biological weapons attacks or power outages, with Illinois also mandating independent audits. California's ban on the sale of toys containing chatbots began, and Colorado started requiring companies that deploy AI systems in employment, education, housing or banking to disclose when AI influences decisions. Other new laws address pet custody for roommates in Illinois, immigration enforcement in California and Tennessee, ghost gun regulations in Maine and Virginia, hotel toiletry plastics in Washington, and bereavement leave for designated persons in California. Medicaid work requirements began in additional states.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "Illinois and New York require AI developers to create safety protocols with independent audits.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Minimum wages rise in 16 states, affecting 6.6 million workers.",
+     "why": "the Economic Policy Institute's projection, which the summary names and the script does not"
+    }
+   ]
+  },
+  {
+   "id": "st-c4cc950bdca33a31",
+   "written": "2026-12-30T02:28:52Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Measles cases near 10,000 in U.S. with 23 deaths reported",
+    "deck": "CDC reports 9,934 confirmed cases as vaccination rates dip below 95% threshold needed to prevent outbreaks.",
+    "cover_line": null,
+    "crawl": "ESCALATION: Measles cases near 10,000 in U.S. with 23 deaths",
+    "world_line": "Measles resurgence in the U.S. reflects declining vaccination rates and political polarization around vaccines.",
+    "broadcast_script": "Measles cases in the U.S. have reached 9,934 with 23 deaths this year. The CDC says kindergarten vaccination rates are at 92.4%, below the 95% needed to stop outbreaks. The U.S. lost its measles elimination status in November. Experts say vaccine hesitancy tied to political identity is fueling the surge.",
+    "summary": "Measles cases in the United States have reached 9,934 as of Monday, according to figures released Tuesday by the Centers for Disease Control and Prevention. The total approaches 10,000 for the year, with 23 deaths reported nationwide. The highest numbers were in Wisconsin and Pennsylvania, and only five states had no reported cases. The CDC said 92.4% of U.S. kindergarteners in the 2025-26 school year received required MMR shots, below the 95% threshold considered necessary to prevent outbreaks. The vast majority of this year's cases — 97% — were in people who were unvaccinated or whose vaccination status was unknown. In November the country lost its status as having eliminated ongoing transmission, a designation held since 2000. Dr. Amesh Adalja, a senior scholar at Johns Hopkins Center for Health Security, said the numbers are not surprising and that actual cases are likely much higher because many go undiagnosed. He said vaccination levels have dipped and the virus has taken advantage, but convincing people to vaccinate is harder now because vaccine stance has become part of political identity. Federal health officials last week released outlines of a plan to stop the spread but provided few specific next steps."
+   },
+   "sources": [
+    {
+     "outlet": "butlereagle.com",
+     "tier": "TIER_3",
+     "url": "https://www.butlereagle.com/20261229/measles-surges-toward-10000-u-s-cases/",
+     "words": 431,
+     "sha256": "a2c97bd3af5151e5c4fa73bfd21bfff07f542029788fb30c95c64a68c52c461c"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Experts say vaccine hesitancy tied to political identity is fueling the surge.",
+     "why": "one expert said it, and of how hard the remedy is"
+    },
+    {
+     "field": "world_line",
+     "text": "Measles resurgence in the U.S. reflects declining vaccination rates and political polarization around vaccines.",
+     "why": "a line that weighs; it rests on the one expert's remarks"
+    }
+   ]
+  },
+  {
+   "id": "st-fa1fb0ef5a122a2e",
+   "written": "2026-12-30T03:00:51Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "EU deforestation law takes effect after years of delays",
+    "deck": "The EU Deforestation Regulation now requires companies to prove imports of cattle, cocoa, coffee, palm oil, rubber, soy and timber are not linked to deforestation since 2020.",
+    "cover_line": "EU deforestation law now in force",
+    "crawl": "ESCALATION: EU deforestation law takes effect after delays",
+    "world_line": "The regulation has already driven supply-chain adaptations in 50 countries, though its full impact on global deforestation remains uncertain.",
+    "broadcast_script": "The European Union's deforestation regulation took effect on December 30th. Large and medium companies must now prove their imports of commodities like cocoa, coffee, and timber are not linked to deforestation since 2020. The law was delayed twice after opposition from agribusiness and some governments. Environmental groups call it a breakthrough, but experts warn of leakage to other markets.",
+    "summary": "The European Union's Deforestation Regulation (EUDR) began applying on 30 December 2026 to large and medium-sized companies, after two postponements from its original 2024 start date. The law bans the sale in the EU of cattle, cocoa, coffee, palm oil, rubber, soy and timber from land deforested after 2020. Companies must provide GPS coordinates and satellite images proving the origin of goods, information they must obtain from exporters. Smaller businesses have until 30 June 2027 to comply. The regulation survived heavy opposition from agribusiness companies and several governments, including Brazil, whose president called it a unilateral measure incompatible with the Mercosur free trade agreement. The European Commission simplified some provisions, excluding leather and retreaded tyres from the scope. Environmental groups hailed the law as a breakthrough, while experts cautioned it covers only about 4.3% of EU imports and risks leakage of deforestation to markets without similar rules. A European Commission report estimates annual compliance costs at 2 billion euros, down 75% from earlier estimates. Researchers have documented around 400 supply-chain adaptations in 50 countries linked to the regulation."
+   },
+   "sources": [
+    {
+     "outlet": "news.mongabay.com",
+     "tier": "TIER_3",
+     "url": "https://news.mongabay.com/2026/12/europe-is-closing-its-doors-to-deforestation-whether-the-world-can-catch-up-remains-unclear/",
+     "words": 4525,
+     "sha256": "898779a18d5f06e062c8247e9acbcffc3b9ab74a89f8304e1642d1307212d27e"
+    },
+    {
+     "outlet": "freemalaysiatoday.com",
+     "tier": "TIER_3",
+     "url": "https://www.freemalaysiatoday.com/category/world/2026/12/30/new-eu-deforestation-law-comes-into-force",
+     "words": 246,
+     "sha256": "b109ae09c022a1e573c6d241fe9f5686ac26525dd2034cc99e4e6b0bbf60cb41"
+    },
+    {
+     "outlet": "bgnes.com",
+     "tier": "TIER_3",
+     "url": "http://www.bgnes.com/politics/eu-s-new-anti-deforestation-law-begins-to-apply",
+     "words": 235,
+     "sha256": "7ea247ecf4367e4f2710ebef15600fecb5558e486a9fe951d280957da7a91cc4"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "world_line",
+     "text": "The regulation has already driven supply-chain adaptations in 50 countries, though its full impact on global deforestation remains uncertain.",
+     "why": "one researcher's team counted the adaptations; the line says it in its own voice"
+    }
+   ]
+  },
+  {
+   "id": "st-8081562d4bc803e0",
+   "written": "2026-12-30T04:16:35Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Russian missiles hit Kyiv hours before US-brokered ceasefire",
+    "deck": "Strikes target capital as 48-hour truce nears; prisoner swap of 700 each side set for Belarus.",
+    "cover_line": null,
+    "crawl": "ESCALATION: Russian missiles hit Kyiv before ceasefire; prisoner swap planned",
+    "world_line": "The attack underscores the fragility of ceasefire efforts in a nearly five-year war that continues to escalate in scale and depth.",
+    "broadcast_script": "Russian forces struck Kyiv with missiles and drones early Wednesday, hours before a US-brokered 48-hour ceasefire. At least four explosions hit a social services building and a garage complex with no immediate casualties reported. A prisoner swap of 700 each side is set for Wednesday in Belarus. Meanwhile, Russian strikes on Zaporizhzhia killed at least five people Tuesday.",
+    "summary": "Russian forces launched a missile and drone attack on Kyiv early Wednesday, hours before a U.S.-brokered 48-hour ceasefire was due to begin at 2101 GMT. Mayor Vitali Klitschko said a strike hit a social services building on the east bank of the Dnipro River and drone debris struck a garage complex, with no immediate casualties reported. The attack came as President Volodymyr Zelenskyy warned that Russia had 70 missiles ready and urged residents to stock water and heed alerts. The ceasefire is the second of three Christmas and New Year truces. Russia and Ukraine are also set to exchange 700 prisoners of war each on Wednesday and Thursday in Belarus, completing the largest swap of the nearly five-year war with over 3,400 prisoners exchanged this month. U.S. President Donald Trump called the swaps a reminder of what diplomacy can achieve. Meanwhile, Russian strikes on Zaporizhzhia on Tuesday killed at least five people, including three in a morning strike and two in a dormitory strike, while a Russia-installed official said a Ukrainian drone attack on a bus killed two and injured 12. Ukraine's drone commander said strike depth has increased from 904 km to over 2,500 km since July 2025, and the military is deploying alternatives to SpaceX's Starshield system after restrictions hindered operations."
+   },
+   "sources": [
+    {
+     "outlet": "theguardian.com",
+     "tier": "TIER_1",
+     "url": "https://www.theguardian.com/world/2026/dec/30/ukraine-war-briefing-russian-air-strikes-hit-kyiv-ahead-of-new-year-ceasefire",
+     "words": 736,
+     "sha256": "b3f43d30b1cf9135686906f053acd0f335468131d43a3c76cd3f41e16c0aeee1"
+    },
+    {
+     "outlet": "kosovarja-ks.com",
+     "tier": "TIER_3",
+     "url": "https://www.kosovarja-ks.com/en/2026/12/russian-attack-hits-kyiv-truce/",
+     "words": 713,
+     "sha256": "b784739d750c9728b535f71540dc9ed11e611d00152de889ce344bb7533f0fa0"
+    },
+    {
+     "outlet": "bignewsnetwork.com",
+     "tier": "TIER_3",
+     "url": "http://www.bignewsnetwork.com/news/279532555/russian-missile-attack-hits-kyiv-hours-before-new-year-ceasefire",
+     "words": 672,
+     "sha256": "6cd562ec58804cf1c4bced96011b3dccc27fcd8f6cb680486f04adddd1548ce4"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "The attack came as President Volodymyr Zelenskyy warned that Russia had 70 missiles ready and urged residents to stock water and heed alerts.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "At least four explosions hit a social services building and a garage complex with no immediate casualties reported.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "world_line",
+     "text": "The attack underscores the fragility of ceasefire efforts in a nearly five-year war that continues to escalate in scale and depth.",
+     "why": "a line that weighs; 'scale and depth' rests on the drone commander's figure"
+    }
+   ]
+  },
+  {
+   "id": "st-c79a306bdc6867a1",
+   "written": "2026-12-30T08:06:57Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Singapore raises cyber threat alert after AI-enabled attacks hit airport, banks",
+    "deck": "Authorities elevate national alert as breaches strike Changi Airport, Singapore Pools, Maybank and financial firms, with AI tools accelerating attacks regionally.",
+    "cover_line": "Cyber alert raised after breaches",
+    "crawl": "ESCALATION: Singapore raises cyber alert after AI-enabled attacks hit airport, banks",
+    "world_line": "AI-enabled cyberattacks are escalating against major financial hubs, forcing governments to raise threat levels and banks to restrict digital services.",
+    "broadcast_script": "Singapore raised its national cyber threat alert after breaches hit Changi Airport, the national lottery, and several banks. Maybank restricted transfers after unauthorized withdrawals totaling S$227,000. Officials say AI tools are helping hackers attack faster across the Asia-Pacific.",
+    "summary": "Singapore has raised its national cyber threat alert level after a series of breaches hit critical infrastructure and financial institutions. The Cyber Security Agency of Singapore issued the alert on December 23, saying threats are intensifying and organizations cannot continue with business as usual. Among the incidents, Changi Airport Group disclosed earlier this month that hackers stole passport information of about 1.7 million passengers. Singapore Pools, the state-owned lottery operator, said personal data of about 494,000 individuals was compromised. IHH Healthcare temporarily restricted access to some websites after a breach. The Monetary Authority of Singapore placed firms on heightened alert following breaches at Azalea Investment Management and UOB Kay Hian Holdings. Most recently, Maybank Singapore detected suspicious activity on December 24 and restricted its web banking platform the next day. The bank said approximately 1,160 customers were affected, with 138 experiencing unauthorized transfers totaling S$227,000. Maybank cut per-transaction limits for FAST, PayNow and Scan & Pay to S$800 from S$5,000, an 84 percent reduction. The central bank, cyber agency and police are investigating. Officials and experts said AI tools are helping attackers move faster, and the same capabilities could be used by state-sponsored groups. Australia and Japan have also seen a surge in attacks, with Australia's Woolworths Group reporting a breach of 14 million customer records."
+   },
+   "sources": [
+    {
+     "outlet": "freemalaysiatoday.com",
+     "tier": "TIER_3",
+     "url": "https://www.freemalaysiatoday.com/category/highlight/2026/12/30/singapore-reels-from-cyberattacks-as-ai-raises-the-threat-level",
+     "words": 832,
+     "sha256": "aa52a90203dc6dbe96a084b5b00036e6bdde8217faf086ef6e85a1675c5edaf2"
+    },
+    {
+     "outlet": "esecurityplanet.com",
+     "tier": "TIER_3",
+     "url": "https://www.esecurityplanet.com/threats/news-maybank-cyberattack-transfer-limits-apac-singapore/",
+     "words": 510,
+     "sha256": "9c0d5e04e94b9e548055b566d908717bcf5d8910af8a4d245d5af43c681ad03b"
+    },
+    {
+     "outlet": "thejakartapost.com",
+     "tier": "TIER_3",
+     "url": "http://www.thejakartapost.com/business/2026/12/29/maybank-indonesia-rules-out-impact-of-cyberattack-on-singapore-unit",
+     "words": 235,
+     "sha256": "68300d7da81082184ae1607bc5edd683fa57b4794b90b3444057989caa9d62fd"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "The Cyber Security Agency of Singapore issued the alert on December 23, saying threats are intensifying and organizations cannot continue with business as usual.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "summary",
+     "text": "Most recently, Maybank Singapore detected suspicious activity on December 24 and restricted its web banking platform the next day.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "Singapore raised its national cyber threat alert after breaches hit Changi Airport, the national lottery, and several banks.",
+     "why": "one report has the alert as a response to all of these; another dates it 21 December, before the lottery's and the bank's breaches were known"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "Officials say AI tools are helping hackers attack faster across the Asia-Pacific.",
+     "why": "officials said the attacks use AI tools; the speed and the region are an expert's and the report's own"
+    },
+    {
+     "field": "world_line",
+     "text": "AI-enabled cyberattacks are escalating against major financial hubs, forcing governments to raise threat levels and banks to restrict digital services.",
+     "why": "a line that weighs; one government and one bank made many"
+    }
+   ]
+  },
+  {
+   "id": "st-acf95552b3b8cb75",
+   "written": "2026-12-30T08:06:57Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Oman inaugurates 327 MW renewable energy projects worth $286 million",
+    "deck": "Three wind and solar projects begin commercial operation, supplying power to Petroleum Development Oman under 18-year agreements.",
+    "cover_line": "Oman launches major renewable projects",
+    "crawl": "WORLD DETAIL: Oman inaugurates 327 MW renewable projects supplying PDO under 18-year deals",
+    "world_line": "Oman adds 327 MW of renewable capacity, advancing its net-zero by 2050 goal.",
+    "broadcast_script": "Oman has inaugurated three renewable energy projects totaling 327 megawatts. The wind and solar projects, developed by OQ Alternative Energy and TotalEnergies, supply power to Petroleum Development Oman under 18-year agreements. They are expected to generate 1,372 gigawatt-hours annually and cut nearly one million tonnes of carbon dioxide emissions. The projects achieved over 20 percent local content.",
+    "summary": "Oman has inaugurated three renewable energy projects with a combined export capacity of 327 megawatts and a total investment of approximately $286 million, according to official statements. The Riyah 1, Riyah 2 and North Oman Solar projects, jointly developed by OQ Alternative Energy and TotalEnergies, are now in commercial operation. They supply renewable electricity to Petroleum Development Oman under 18-year power purchase agreements, the companies said. The projects are expected to generate approximately 1,372 gigawatt-hours of renewable electricity annually and avoid more than 962,000 tonnes of carbon dioxide emissions each year, according to PDO Managing Director Dr. Aflah Al Hadhrami. The inauguration ceremony was held at the Royal Opera House Muscat under the auspices of Dr Fahad Al Said, Vice-Chancellor of Sultan Qaboos University. OQ Group CEO Ashraf Al Mamari said the projects mark a strategic step in advancing His Majesty’s vision to expand renewable energy and achieve net zero by 2050. TotalEnergies Country Chair Fares El Khazen said the delivery demonstrates the strength of the partnership. The projects achieved more than 20 per cent local content, creating opportunities for Omani small and medium enterprises."
+   },
+   "sources": [
+    {
+     "outlet": "timesofoman.com",
+     "tier": "TIER_3",
+     "url": "https://timesofoman.com/article/181000-oman-inaugurates-three-renewable-energy-projects-with-combined-capacity-of-327mw",
+     "words": 719,
+     "sha256": "2b14e28adde750c52d7041a986ef5d289fb9c2c5c1078080326e69498d5fa66f"
+    },
+    {
+     "outlet": "gdnonline.com",
+     "tier": "TIER_3",
+     "url": "https://www.gdnonline.com:443/Details/1417218",
+     "words": 648,
+     "sha256": "2509b6f32c12121cc23b15d5a447995fcb13a3748fba84584cbc70fa2ea0c9e4"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "according to official statements",
+     "why": "the writer's words; the reports say it in their own voice"
+    },
+    {
+     "field": "summary",
+     "text": "the companies said",
+     "why": "the writer's words; the reports say it in their own voice, from the companies' announcement"
+    }
+   ]
+  },
+  {
+   "id": "st-ae4548a9c2129a52",
+   "written": "2026-12-30T14:03:48Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Illinois unemployment falls to 3.7% in November, down from 4.8% a year earlier",
+    "deck": "State officials report year-over-year jobless rate dropped in all 102 counties, with nonfarm employment up in six of 12 metro areas.",
+    "cover_line": "Unemployment drops across all Illinois counties",
+    "crawl": "ESCALATION Illinois unemployment falls to 3.7% across all counties",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Illinois unemployment fell to 3.7 percent in November, down from 4.8 percent a year earlier. All 102 counties saw year-over-year declines. Nonfarm jobs rose in six of 12 metro areas, with record highs in Champaign-Urbana and Chicago. Officials say labor conditions are improving but growth remains uneven.",
+    "summary": "Illinois labor officials reported that the statewide unemployment rate fell to 3.7 percent in November 2026, down from 4.8 percent in November 2025. The year-over-year decrease occurred in all 102 counties for the 12-month period ending in November. Nonfarm employment increased over the year in six of the state’s 12 metropolitan areas, according to officials. Champaign-Urbana and the Chicago metro area both reached record-high job levels for November. State leaders said the numbers reflect broader improvement in labor conditions, though regional job growth remains uneven across Illinois. The data was released by the Illinois Department of Employment Security. Officials noted that the decline marks a continued strengthening of the state’s labor market. The report also showed that the jobless rate dropped by 1.1 percentage points over the year. The improvement was widespread across counties, but metropolitan areas showed mixed results. Six metro areas saw job gains, while six others did not. The state’s labor market has been expanding steadily over the past year."
+   },
+   "sources": [
+    {
+     "outlet": "hometownregister.com",
+     "tier": "TIER_3",
+     "url": "https://www.hometownregister.com/news/state/illinois-quick-hits-year-over-year-unemployment-rate-drops-in-all-counties/article_b9d6852e-17ca-5104-be13-c98056ea6c48.html",
+     "words": 540,
+     "sha256": "6f6ffd70cc3dc50844d404a6d703187994922ca904a7d8eb67db32b4d3833f49"
+    },
+    {
+     "outlet": "decaturradio.com",
+     "tier": "TIER_3",
+     "url": "https://www.decaturradio.com/2026/12/30/year-over-year-unemployment-rate-drops-in-all-illinois-counties/",
+     "words": 91,
+     "sha256": "d22da7dd0e9cb0e63a54758cc87628c33e0ee3f356d6d6c70c345e798dae2e71"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "The data was released by the Illinois Department of Employment Security.",
+     "why": "no report names the agency; they have 'state officials' and 'Illinois labor officials'"
+    },
+    {
+     "field": "summary",
+     "text": "Officials noted that the decline marks a continued strengthening of the state’s labor market.",
+     "why": "a line that weighs; a report has the rise in jobs 'signaling continued strength in parts of the state's economy'"
+    },
+    {
+     "field": "summary",
+     "text": "The state’s labor market has been expanding steadily over the past year.",
+     "why": "the writer's own weighing; the reports have leaders say conditions are improving and job growth is uneven"
+    },
+    {
+     "field": "crawl",
+     "text": "falls to 3.7% across all counties",
+     "why": "poor wording, not untrue: the statewide rate is 3.7 percent, and the rate fell in every county"
+    }
+   ]
+  },
+  {
+   "id": "st-6e2e4a82b9e2aec7",
+   "written": "2026-12-30T18:33:02Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Texas requires vaccine conscience exemptions for state-funded private schools",
+    "deck": "Texas Comptroller Don Huffines announced a rule requiring private schools in the Education Freedom Accounts program to allow vaccine conscience exemptions, effective January 17, 2027.",
+    "cover_line": "Texas requires vaccine conscience exemptions",
+    "crawl": "INCITING INCIDENT: Texas rule requires vaccine conscience exemptions for private schools",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Texas Comptroller Don Huffines announced a rule requiring private schools in the state's Education Freedom Accounts program to allow vaccine conscience exemptions. The rule takes effect January 17, 2027. Catholic bishops oppose it, saying it violates religious liberty. More than 100,000 students currently use the program.",
+    "summary": "Texas Comptroller Don Huffines announced a rule change on December 28 requiring private schools participating in the Texas Education Freedom Accounts program to allow medical and conscience exemptions for vaccines, aligning with state law exemptions for public schools. The rule, effective January 17, 2027, also prohibits schools from requiring COVID-19 vaccine documentation. The Texas Catholic Conference of Bishops opposes the rule, saying it violates religious liberty and overrides bishops' authority to set immunization policy for diocesan schools. Executive director Jennifer Allmon said the rule uses program eligibility to pressure Catholic schools. Huffines, who is Catholic, argued the state must defend parents' religious liberty and said bishops are not doctors. He noted more than 100,000 students currently use the program with over 100,000 on a waiting list. Diocesan schools may forgo TEFA funding if they disagree. The rule follows a public hearing on December 10 and publication of proposed changes in November."
+   },
+   "sources": [
+    {
+     "outlet": "ewtnnews.com",
+     "tier": "TIER_3",
+     "url": "https://www.ewtnnews.com/world/us/texas-catholic-schools-must-allow-for-conscience-objections-to-vaccines-texas-law-says",
+     "words": 1250,
+     "sha256": "71e4e0cb042d66c7fadb1ab7a860e800a5b5d6b465a2744c0ac4e239292c8484"
+    },
+    {
+     "outlet": "catholicculture.org",
+     "tier": "TIER_3",
+     "url": "https://www.catholicculture.org/news/headlines/index.cfm?storyid=71694",
+     "words": 261,
+     "sha256": "b36ddcd38d2c1de489aa082d56d10d42d14c443c71e5c74925df56b1d9185fba"
+    },
+    {
+     "outlet": "news.crossmap.com",
+     "tier": "TIER_3",
+     "url": "https://news.crossmap.com/2026/12/30/texas-catholic-schools-must-allow-conscience-objections-to-vaccines-or-lose-state-funds-law-says/",
+     "words": 151,
+     "sha256": "aa67125a99f2f1793d9d6babd6ec8163e52ead8ed0b707b1ef61e585b6a9ac82"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "He noted more than 100,000 students currently use the program with over 100,000 on a waiting list.",
+     "why": "the report has the comptroller's office say in August that funding had been delivered to more than 100,000 students, with as many on a wait list; he is the comptroller, and wrote of the waiting list himself"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "More than 100,000 students currently use the program.",
+     "why": "the office's figure of August, given as of now"
+    },
+    {
+     "field": "summary",
+     "text": "Diocesan schools may forgo TEFA funding if they disagree.",
+     "why": "his statement's words, given with no speaker; the programme's own terms bear it out"
+    }
+   ]
+  },
+  {
+   "id": "st-fbc5bb2fb5e525b5",
+   "written": "2026-12-30T18:58:54Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Cyberattack knocks out French National Assembly and election websites",
+    "deck": "Prime Minister Sébastien Lecornu warns of a wave of cyberattacks on French institutions after the National Assembly and legislative election portals were defaced overnight.",
+    "cover_line": "Cyberattack hits French parliament site",
+    "crawl": "ESCALATION: Cyberattack hits French parliament and election sites amid wave of attacks",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Prime Minister Sébastien Lecornu said France faces a wave of cyberattacks of a scale and intensity that severely tests cyber defences, driven by artificial intelligence. The National Assembly and legislative election websites were defaced overnight by a hacker using the alias 0xRuby. No data theft has been reported from the parliamentary sites. The attack follows a series of intrusions targeting French institutions in recent days.",
+    "summary": "The websites of France's National Assembly and legislative elections portal were knocked offline overnight by a cyberattack, Prime Minister Sébastien Lecornu said on Wednesday. Both sites displayed a message reading \"Defaced by 0xRuby\" before being replaced with maintenance notices. The hacker, known as 0xRuby, is believed to be the same individual who recently stole personal data from the French land registry website, according to FrenchBreaches and media reports. No claim of data theft has been made regarding the parliamentary sites, and there is no evidence that election results were manipulated or that lawmakers' personal information was accessed. Lecornu described a wave of cyberattacks of a scale and intensity that severely tests the country's cyber defences, attributing the increased threat to the industrialisation of attacks enabled by artificial intelligence. The National Assembly website provides public access to proceedings, legislative documents, voting records and information about the country's 577 lawmakers. The separate elections portal carries candidate and result information. The incident follows a series of cyberattacks targeting French institutions in recent days, raising concerns about the security of public digital infrastructure."
+   },
+   "sources": [
+    {
+     "outlet": "dailypioneer.com",
+     "tier": "TIER_3",
+     "url": "https://dailypioneer.com/world/french-parliament-election-websites-hit-by-cyberattack-pm-warns-of-wider-threat",
+     "words": 327,
+     "sha256": "b6d53ac8ccf598fd61d8ed010353ce1f1505f7b99dc68c95a8ae2500223eedfb"
+    },
+    {
+     "outlet": "euronews.com",
+     "tier": "TIER_2",
+     "url": "https://www.euronews.com/2026/12/30/french-national-assembly-and-legislative-election-websites-hit-by-overnight-cyberattack",
+     "words": 156,
+     "sha256": "80ed527076457ce26d5048345afa70c9946d2c348becfa582887c4fa69b827b3"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "The websites of France's National Assembly and legislative elections portal were knocked offline overnight by a cyberattack, Prime Minister Sébastien Lecornu said on Wednesday.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "No claim of data theft has been made regarding the parliamentary sites, and there is no evidence that election results were manipulated or that lawmakers' personal information was accessed.",
+     "why": "two reports say so; a later report of the story has the hacker claim 35 million lines of data from the two sites, a broadcaster reported: put to the owner"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "No data theft has been reported from the parliamentary sites.",
+     "why": "two reports say so; a later report of the story has the hacker claim 35 million lines of data from the two sites, a broadcaster reported: put to the owner"
+    },
+    {
+     "field": "summary",
+     "text": "raising concerns about the security of public digital infrastructure",
+     "why": "a line that weighs; a report has the attack raise questions about the extent of the intrusion"
+    }
+   ]
+  },
+  {
+   "id": "st-1d8434cbdb15f57c",
+   "written": "2026-12-30T21:24:14Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Google, FBI investigate theft of Gemini AI model code",
+    "deck": "A hacker exploited an employee credential flaw to copy code for two Gemini AI models; Google says no customer data was compromised.",
+    "cover_line": "Google AI code stolen in hack",
+    "crawl": "INCITING INCIDENT: Google, FBI probe theft of Gemini AI model code",
+    "world_line": "The theft of advanced AI model code could enable uncensored AI systems that bypass safety guardrails.",
+    "broadcast_script": "Google and the FBI are investigating a Christmas cyberattack that stole code for two advanced Gemini AI models. The hacker used an employee's credentials to access a testing platform. Google says it blocked the intruder and found no evidence that customer data was taken or the models were altered. Experts warn the stolen code could be used to bypass safety guardrails.",
+    "summary": "Google and the FBI are investigating a cyberattack that occurred between Christmas Eve and Christmas Day in which a hacker stole the code behind two of the company's most advanced artificial intelligence models, Gemini 4 Hydrogen and Gemini 4 Carbon. The attacker exploited a security vulnerability linked to an employee's login credentials to access a testing platform hosting the models. Google says it has blocked the intruder and found no evidence that customer data was compromised or that either model was tampered with. The models are used by approximately 130 million Americans, according to Alphabet. Security experts warn that the stolen code could be used to create uncensored versions of the AI that bypass safety guardrails designed to prevent harmful outputs. Microsoft president Brad Smith said advances in AI have removed barriers for cybercriminals, allowing one person to run thousands of AI programs for large-scale attacks. Google stated that its products and operations continue to operate normally and that it is working with law enforcement to identify the attacker."
+   },
+   "sources": [
+    {
+     "outlet": "dailymail.com",
+     "tier": "TIER_3",
+     "url": "https://www.dailymail.com/sciencetech/article-16400141/google-cyberattack-hackers-gemini-breach.html",
+     "words": 795,
+     "sha256": "f83fd9aa3de1a4ffcdcf141cac1c83f2d577126acadb0da99d1c830ead205428"
+    },
+    {
+     "outlet": "enca.com",
+     "tier": "TIER_3",
+     "url": "https://www.enca.com/news/google-and-fbi-investigate-cyberattack",
+     "words": 99,
+     "sha256": "c11e585ef8a69f14a570ba65c031858d5825683a45dcefd8dd87ab2c83029aba"
+    }
+   ],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "Experts warn the stolen code could be used to bypass safety guardrails.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "summary",
+     "text": "Security experts warn that the stolen code could be used to create uncensored versions of the AI that bypass safety guardrails designed to prevent harmful outputs.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "summary",
+     "text": "The models are used by approximately 130 million Americans, according to Alphabet.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "deck",
+     "text": "Google says no customer data was compromised",
+     "why": "the reports have 'no evidence of customer data being compromised'"
+    },
+    {
+     "field": "summary",
+     "text": "allowing one person to run thousands of AI programs for large-scale attacks",
+     "why": "the report has 'one criminal controlling 1,000 AI programs'"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "The hacker used an employee's credentials to access a testing platform.",
+     "why": "the reports have a flaw 'linked to an employee's login credentials', in the system that verifies employees' identities"
+    }
+   ]
+  },
+  {
+   "id": "st-992fccb373094ac0",
+   "written": "2026-12-30T21:24:14Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "German court rules asylum seekers' rights violated at Frankfurt Airport",
+    "deck": "Federal Constitutional Court finds accelerated border procedures violated two Somali women's right to legal protection, orders their entry into Germany.",
+    "cover_line": "Court orders entry for two women",
+    "crawl": "ESCALATION: German court rules asylum seekers' rights violated at Frankfurt Airport",
+    "world_line": "The ruling reinforces legal protections for asylum seekers under accelerated border procedures in Germany.",
+    "broadcast_script": "Germany's Federal Constitutional Court ruled that accelerated asylum procedures at Frankfurt Airport violated two Somali women's rights. The court ordered their entry into Germany. The women had been held in the airport transit area for months.",
+    "summary": "Germany's Federal Constitutional Court ruled Wednesday that the accelerated border asylum procedures at Frankfurt Airport violated the fundamental right to effective legal protection of two Somali women. The women arrived in June and July and were held in the airport transit area for several months while their applications were processed under the new Common European Asylum System (CEAS), which allows expedited processing for some applicants, including those from countries with low recognition rates. Their applications were rejected as manifestly unfounded, and appeals to the Frankfurt Administrative Court failed. In October, the constitutional court suspended their deportations. Following the ruling, the Federal Office for Migration and Refugees granted the women permission to enter Germany. They are now staying at initial reception centers in Hesse. The court criticized the administrative court's earlier decisions, emphasizing that asylum seekers must be allowed to remain in Germany until a court rules on their appeals."
+   },
+   "sources": [
+    {
+     "outlet": "aa.com.tr",
+     "tier": "TIER_3",
+     "url": "https://aa.com.tr/en/europe/german-court-finds-asylum-seekers-rights-violated-after-months-stranded-at-frankfurt-airport/4176101",
+     "words": 240,
+     "sha256": "48a4712273fe6b857dbb67ea03dfbd9338d2fa81da7e5e4dbd9e8589d05ec1ac"
+    }
+   ],
+   "faults": [
+    {
+     "field": "deck",
+     "text": "Federal Constitutional Court finds accelerated border procedures violated two Somali women's right to legal protection, orders their entry into Germany.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "cover_line",
+     "text": "Court orders entry for two women",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "The court ordered their entry into Germany.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "the accelerated border asylum procedures at Frankfurt Airport violated the fundamental right to effective legal protection of two Somali women",
+     "why": "the reports have the women's right violated in the handling of their cases, and the court fault a lower court's review"
+    },
+    {
+     "field": "world_line",
+     "text": "The ruling reinforces legal protections for asylum seekers under accelerated border procedures in Germany.",
+     "why": "a line that weighs; a rights group says as much"
+    },
+    {
+     "field": "summary",
+     "text": "Following the ruling, the Federal Office for Migration and Refugees granted the women permission to enter Germany.",
+     "why": "one report says so; another has them allowed in in November"
+    }
+   ]
+  },
+  {
+   "id": "st-7e5711b9d2c89ab0",
+   "written": "2026-12-30T23:54:53Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Cuba vows never to kneel after US airstrike; talks underway",
+    "deck": "Cuban President Diaz-Canel rejects US demands after Monday's bombing of Havana naval shipyard, as Trump administration presses for end to communist government.",
+    "cover_line": "Cuba defies US after airstrike",
+    "crawl": "ESCALATION: Cuba defies US after airstrike, talks reported",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Cuban President Miguel Diaz-Canel vowed his country will never kneel to the US after Monday's airstrike on Havana. President Trump said the strike targeted drones and torpedoes threatening the US. Secretary of State Marco Rubio is holding talks with Cuban officials, while the UN and Pope Leo XIV called for restraint. Flights to Cuba are resuming.",
+    "summary": "Cuban President Miguel Diaz-Canel vowed Wednesday that his country will never “kneel” before the US “empire,” following Monday’s US airstrike on a Havana naval shipyard. President Donald Trump said the facility housed drones and torpedoes posing a security threat, and warned of further attacks unless Cuba ends its communist government. Diaz-Canel denied the threat, saying the targeted drones were commercial and some facilities produced household appliances. US Secretary of State Marco Rubio said Washington’s goal is democratic elections, not domination, and reported “extremely good talks” with unnamed Cuban figures, identified by media as Raul Guillermo Rodriguez Castro. The strike, the first direct US attack on Cuba since 1961, drew condemnation from China, Russia, and Britain at the UN. Secretary-General Antonio Guterres urged restraint. Pope Leo XIV called for dialogue. The FAA reopened most Cuban airspace to US airlines. Cuban human rights groups reported at least seven opposition figures detained since the bombing; Amnesty International demanded their release."
+   },
+   "sources": [
+    {
+     "outlet": "nzherald.co.nz",
+     "tier": "TIER_3",
+     "url": "https://www.nzherald.co.nz/world/cuba-vows-never-to-kneel-before-us-after-airstrike/QM3PP2EHTRBL5GPJPOUMM5WRF4/",
+     "words": 760,
+     "sha256": "10eb3f25a300157b4e3a05088f25195c3257dd7a36c7a02e83e1f27c23334c5b"
+    },
+    {
+     "outlet": "newindianexpress.com",
+     "tier": "TIER_3",
+     "url": "https://www.newindianexpress.com/world/2026/Dec/30/will-never-surrender-and-kneel-cuba-sends-firm-response-to-us-empire-after-military-airstrikes",
+     "words": 731,
+     "sha256": "c5bbdc6680c75f68f5ae62b5d1a2fdf8b759eadfc8170a088cbac52e70e4fd77"
+    },
+    {
+     "outlet": "thesun.ng",
+     "tier": "TIER_3",
+     "url": "https://thesun.ng/we-will-never-kneel-cuban-president-defies-us-after-airstrike/",
+     "words": 508,
+     "sha256": "670790cc9dfd3e4f89984842181f5e0e2d87cb7e2cb35d7884c3d2a6dd4b41c2"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "US Secretary of State Marco Rubio said Washington’s goal is democratic elections, not domination, and reported “extremely good talks” with unnamed Cuban figures, identified by media as Raul Guillermo Rodriguez Castro.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "warned of further attacks unless Cuba ends its communist government",
+     "why": "the report has him warn of further attacks and expect an end to communist rule, and says he has not detailed his demands"
+    },
+    {
+     "field": "summary",
+     "text": "drew condemnation from China, Russia, and Britain at the UN",
+     "why": "the report has 'criticism'"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "while the UN and Pope Leo XIV called for restraint",
+     "why": "the Pope called for dialogue"
+    },
+    {
+     "field": "summary",
+     "text": "saying the targeted drones were commercial",
+     "why": "he said many of them are"
+    }
+   ]
+  },
+  {
+   "id": "st-93acb7e5b02c2fab",
+   "written": "2026-12-30T21:24:14Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Trump signs bill to protect giant sequoias from wildfires",
+    "deck": "The Save Our Sequoias Act streamlines forest thinning around groves and requires annual work on at least three groves, bypassing full environmental review for smaller projects.",
+    "cover_line": "Trump signs sequoia protection bill",
+    "crawl": "ESCALATION: Trump signs bill to protect giant sequoias from wildfires",
+    "world_line": "Too early to say.",
+    "broadcast_script": "President Trump signed the Save Our Sequoias Act into law. The bill speeds up forest thinning around giant sequoia groves and requires work on at least three groves each year. It also lets some projects skip full environmental review. A broader wildfire bill failed to pass Congress.",
+    "summary": "President Trump signed the Save Our Sequoias Act into law on Tuesday, according to the bill's primary sponsor, Rep. Vince Fong (R-Bakersfield). The legislation addresses the loss of nearly a fifth of all mature giant sequoias — the world's largest trees by volume, found only in California's Sierra Nevada — to worsening wildfires over the past decade. The act streamlines approvals for thinning vegetation around sequoia groves and for replanting groves already devastated by fire. It requires the federal government to conduct plant removal work around at least three groves per year and prioritizes sequoia groves in reforestation efforts. The law also directs national forests and national parks to work with the state of California and the Tule River Indian Tribe to assess grove conditions and develop a protection strategy. Projects up to 2,000 acres within groves and 3,000 acres in surrounding areas may bypass full environmental review. Critics, including the John Muir Project, say the act removes guardrails that allow environmental groups to halt potentially harmful projects. A more ambitious bill, the Fix Our Forests Act, which would have applied similar streamlining nationwide and created community wildfire defense programs, failed to pass Congress after years of negotiation. Trump also signed the Bipartisan American Affordability and Jobs Act on Dec. 3, which reshapes energy project permitting."
+   },
+   "sources": [
+    {
+     "outlet": "latimes.com",
+     "tier": "TIER_1",
+     "url": "https://www.latimes.com/environment/story/2026-12-30/trump-signs-bill-to-protect-californias-giant-sequoias-from-wildfire",
+     "words": 1004,
+     "sha256": "83a50fadad93308319aeec306951907a0edadb87959ab1f7f0e953f1df9e026b"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "A broader wildfire bill failed to pass Congress.",
+     "why": "the report has it 'left effectively dead in Congress', which sits until Jan. 3 with no voting day left"
+    }
+   ]
+  },
+  {
+   "id": "st-e52275911c38aff5",
+   "written": "2026-12-30T21:24:14Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Trump signs bill establishing Tulsa Greenwood District national monument",
+    "deck": "President Trump signed legislation authorizing a national monument for Tulsa's Greenwood District, site of the 1921 race massacre, after bipartisan congressional approval.",
+    "cover_line": "Monument framework signed into law",
+    "crawl": "ESCALATION: Trump signs bill for Tulsa Greenwood District national monument",
+    "world_line": "The law authorizes a national monument preserving the history of a Black community destroyed in the 1921 Tulsa Race Massacre, placing it in the National Park System.",
+    "broadcast_script": "President Trump signed the Greenwood District-Black Wall Street National Monument Establishment Act on December 29. The law authorizes a national monument in Tulsa's Greenwood District, site of the 1921 race massacre. An advisory commission with descendant representatives is established to guide development. The law provides for the National Park Service to manage the monument once sufficient land is acquired.",
+    "summary": "President Donald Trump signed the Greenwood District-Black Wall Street National Monument Establishment Act into law on December 29, 2026, authorizing the creation of Oklahoma's first national monument. The legislation, known as Senate Bill 1051, received final congressional approval in December 2026 after being introduced in December 2023. The law provides a framework for establishing a national monument to preserve the history of Greenwood and the 1921 Tulsa Race Massacre. The National Park Service is to manage the monument once the secretary of the Interior determines sufficient land has been acquired. The law also establishes an 11-member advisory commission, with seven positions reserved for descendants of people who lived or worked in Greenwood in 1921. Tulsa organizations including Greenwood Rising, the Greenwood Trust, and the Greenwood Arts & Cultural Society released statements celebrating the legislation and recognizing community advocates, local lawmakers, and the Cherokee Nation. Sam Combs, Greenwood Rising board chair, said the recognition ensures Greenwood's history will be preserved and shared with future generations. The organizations emphasized the recognition belongs first to survivors of the 1921 Tulsa Race Massacre and their descendants, including Mother Lessie Benningfield Randle and the late Mother Viola Fletcher."
+   },
+   "sources": [
+    {
+     "outlet": "newson6.com",
+     "tier": "TIER_3",
+     "url": "https://www.newson6.com/tulsa-race-massacre/black-wall-street-national-monument-signed-tulsa",
+     "words": 561,
+     "sha256": "8a45218e468a82c92fd522ac4b7baca575ae003a9e1a018f18c345c2101ba7ce"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "on December 29, 2026",
+     "why": "one report has Dec. 29, the other 'Monday, Dec. 28'"
+    },
+    {
+     "field": "summary",
+     "text": "recognizing community advocates, local lawmakers, and the Cherokee Nation",
+     "why": "one of the three organisations thanked these"
+    }
+   ]
+  },
+  {
+   "id": "st-ed039335f052e0ef",
+   "written": "2026-12-30T21:24:14Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Centre likely to release Rs 4,000 crore drought relief for Karnataka",
+    "deck": "Union Minister H.D. Kumaraswamy says high-level committee approved around Rs 4,000 crore for Karnataka drought relief.",
+    "cover_line": null,
+    "crawl": "ESCALATION: Centre likely to release Rs 4,000 crore drought relief for Karnataka",
+    "world_line": "Central drought relief for Karnataka highlights federal-state tension over disaster funding.",
+    "broadcast_script": "The Centre is likely to release around Rs 4,000 crore in drought relief for Karnataka within days. Union Minister H.D. Kumaraswamy said a high-level committee approved the amount based on a central team's visit. Karnataka had sought Rs 22,400.58 crore for drought losses estimated at Rs 62,481 crore.",
+    "summary": "The Centre is likely to release around Rs 4,000 crore in drought relief to Karnataka within days, Union Minister H.D. Kumaraswamy said on Wednesday. The High-Level Committee approved the amount based on a central team's visit, he told a press conference in New Delhi. Karnataka had sought Rs 22,400.58 crore under the National Disaster Response Fund for drought losses estimated at Rs 62,481 crore. The state also requested Rs 7,943 crore for drinking water, livestock management and fodder. Kumaraswamy criticised the state government for making politically motivated allegations instead of engaging with central ministers. He said nearly six lakh people had migrated for employment and claimed around 3,500 farmers had died by suicide. The Centre had earlier released Rs 1,900 crore for rural employment generation, of which the state used Rs 500 crore, he said. The 16th Finance Commission recommended Rs 6,847 crore for Karnataka's State Disaster Response Fund over five years."
+   },
+   "sources": [
+    {
+     "outlet": "prokerala.com",
+     "tier": "TIER_3",
+     "url": "https://www.prokerala.com/news/articles/a1855508.html",
+     "words": 496,
+     "sha256": "a2358a5a87e78bfbb5832b69578a266b6014e09384bd1c7d31ee0c7f3031bba8"
+    },
+    {
+     "outlet": "livemint.com",
+     "tier": "TIER_3",
+     "url": "https://www.livemint.com/news/india/centre-approves-10-339-crore-in-drought-relief-for-maharashtra-karnataka-11798631950765.html",
+     "words": 186,
+     "sha256": "9268807ebaa18be0d21797e1ec5eeae03bf7cce6957c1dda4b1624312e40cbc1"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "headline",
+     "text": "Centre likely to release Rs 4,000 crore drought relief for Karnataka",
+     "why": "the minister's words of the morning; later reports of the story have the Centre approve Rs 3,957.83 crore and release Rs 2,762.27 crore after a deduction: put to the owner"
+    },
+    {
+     "field": "summary",
+     "text": "The Centre is likely to release around Rs 4,000 crore in drought relief to Karnataka within days, Union Minister H.D.",
+     "why": "the minister's words of the morning; later reports of the story have the Centre approve Rs 3,957.83 crore and release Rs 2,762.27 crore after a deduction: put to the owner"
+    }
+   ]
+  }
+ ]
+}

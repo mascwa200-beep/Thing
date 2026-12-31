@@ -29,7 +29,8 @@ object FeatureCatalog {
      */
     private val OFF_MENU = listOf(
         FeatureMeta(Routes.HOME, "Home", "Your at-a-glance dashboard."),
-        FeatureMeta(Routes.NEWS, "News", "Headlines from free, public feeds."),
+        FeatureMeta(Routes.NEWS, "News", "Headlines from free, public feeds, and World State's developing events."),
+        FeatureMeta(Routes.WORLD_STATE_CONSOLE, "World State Console", "The news engine's health, jobs and daily cost."),
         FeatureMeta(Routes.MARKETS, "Markets", "Indices, stocks, FX, commodities & crypto."),
         FeatureMeta(Routes.WEATHER, "Weather", "Forecast, feels-like & air quality."),
         FeatureMeta(Routes.JARVIS, "Computer", "Your private, on-device assistant — ask it anything."),

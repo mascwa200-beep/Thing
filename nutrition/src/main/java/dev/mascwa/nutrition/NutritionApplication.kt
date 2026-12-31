@@ -40,8 +40,11 @@ class NutritionApplication : Application(), ImageLoaderFactory {
      * recorded last launch has nothing to do with whether anybody is looking at the app, and a
      * launch dispatched from an activity would be cancelled the moment it was backgrounded — which
      * is exactly when an upload gets the time to finish.
+     *
+     * The screen's last writes run on it too (`MainActivity.onStop`), for the same reason: the
+     * screen's own scope ends when the screen is destroyed, and the writes must not.
      */
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
@@ -54,13 +57,13 @@ class NutritionApplication : Application(), ImageLoaderFactory {
 
         // Anything recorded before this launch goes now — never at fault time, when the JVM is
         // unstable and the process is about to be killed. A no-op without a token, and it says so.
-        scope.launch { container.crashUploader.uploadPending() }
+        appScope.launch { container.crashUploader.uploadPending() }
 
         // Give back the disk the last self-update borrowed. ⚠️ Here rather than after the install,
         // because `PackageInstaller.commit()` usually kills this process on a successful update, so
         // any line written after it may never run. Launch is the point that is always reached, and
         // after a successful install there always IS one. 180 MB on a phone that may not have it.
-        scope.launch { dev.mascwa.pulse.data.update.UpdateRepository.pruneCache(this@NutritionApplication) }
+        appScope.launch { dev.mascwa.pulse.data.update.UpdateRepository.pruneCache(this@NutritionApplication) }
     }
 
     /**

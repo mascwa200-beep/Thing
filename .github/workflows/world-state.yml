@@ -1,0 +1,155 @@
+name: World State (staging)
+
+# The World State engine's run (docs/world-state/PLAN.md): staging on a push, production every hour. Check the configuration against the
+# specification, test and build the engine, then make one run as the schedule will: read the state file
+# from the `world-state-staging-data` prerelease, collect and group the news, clean up once a day, save
+# the state file back, ask each key's service whether the key works (the Guardian, OpenRouter), and
+# publish `v1.flags.json`, `v1.clusters.json` and `v1.manifest.json` to the `world-state-staging`
+# prerelease.
+#
+# Two ways in. A push to the World State branch makes a staging run, as above. Production runs every
+# hour from `.github/workflows/world-state-schedule.yml` on `main`, which calls this file with
+# `environment: production` (S8). GitHub runs `schedule:` only from the default branch, and the engine is
+# not on `main` yet, so a called run checks out the World State branch. Production carries its own state
+# file, `world-state-data`, and publishes to the `world-state` prerelease, which the News tab reads first.
+#
+# ⚠️ Creating the release creates its tag. That cannot set off another workflow, although two of them
+# (desktop-build, sky-catalogue) have no branch filter: events made with the workflow's own
+# GITHUB_TOKEN never start a new run. It is the same reason the apps' own `*-latest` tags are inert.
+on:
+  push:
+    branches: ["claude/world-state"]
+    paths:
+      - "worldstate-engine/**"
+      - "tools/worldstate/**"
+      - "docs/world-state/spec.txt"
+      - ".github/workflows/world-state.yml"
+      # The shared build files: a change to any of them can stop the engine building.
+      - "settings.gradle.kts"
+      - "build.gradle.kts"
+      - "gradle/libs.versions.toml"
+      - "gradle.properties"
+      - "gradle/wrapper/**"
+  workflow_dispatch:
+  # The hourly scheduler on `main` calls this with environment: production.
+  workflow_call:
+    inputs:
+      environment:
+        description: "staging or production"
+        type: string
+        default: staging
+
+permissions:
+  # To create the prerelease and upload its assets.
+  contents: write
+
+jobs:
+  run:
+    name: ${{ inputs.environment || 'staging' }}
+    # One run per environment at a time, and a queued run waits rather than cancelling the one in
+    # progress: the state file is carried from run to run, and two runs at once would fork it. It is set
+    # on the job so that it can read the caller's input; staging and production keep separate state files.
+    concurrency:
+      group: world-state-${{ inputs.environment || 'staging' }}
+      cancel-in-progress: false
+    # The off switch: set the repository variable WORLD_STATE_ENABLED to false and every run is
+    # skipped before a runner starts, which bills nothing.
+    if: vars.WORLD_STATE_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    # Ingest and clustering take a few minutes. Each model job stops starting requests at its own limit
+    # (merge 10 minutes, gate 8, stories 12, each golden set 20), and a request in flight can add a few
+    # minutes to each: the free models that answer take one to two minutes a request (DEV-16). A run
+    # that is killed here saves no state and loses its requests, so the limit leaves room.
+    timeout-minutes: 120
+    steps:
+      # A push checks out what was pushed. A called run comes from `main`, which has no engine, so it
+      # checks out the World State branch.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'claude/world-state' }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check the default configuration against Appendix B.3
+        run: python3 tools/worldstate/extract_default_config.py --check
+
+      - name: Check the entity word lists against the keyboard dictionary
+        run: python3 -I tools/worldstate/build_common_words.py --check
+
+      # The embedding model (§9.3 step 3): all-MiniLM-L6-v2 as ONNX, 90 MB, fetched from Hugging Face at a
+      # pinned revision, checked against its hash, and cached under that revision. Its vocabulary is
+      # bundled in the engine; the model itself is not in the repository.
+      - name: Restore the embedding model
+        id: model
+        uses: actions/cache@v4
+        with:
+          path: .cache/minilm
+          key: minilm-l6-v2-1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+
+      - name: Download the embedding model
+        if: steps.model.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .cache/minilm
+          curl -fsSL --retry 4 --retry-delay 5 -o .cache/minilm/model.onnx \
+            https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model.onnx
+
+      - name: Check the embedding model against its hash
+        run: echo "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452  .cache/minilm/model.onnx" | sha256sum -c -
+
+      - name: Test and build the engine
+        env:
+          # The tests that need the model run against it, and fail rather than skip if it is missing.
+          WORLDSTATE_MODEL_DIR: ${{ github.workspace }}/.cache/minilm
+          WORLDSTATE_REQUIRE_MODEL: "1"
+        run: ./gradlew :worldstate-engine:test :worldstate-engine:installDist --configure-on-demand --stacktrace --no-daemon
+
+      - name: Run
+        # A source that fails is a finding, on its job's line and in the manifest, not a failed step. A
+        # state file that cannot be read or saved fails the step, and then nothing is published: the
+        # engine saves the state before it publishes, so the payloads never describe work it did not keep.
+        # `shell: bash` is what adds pipefail. Without it a failing engine would be hidden behind tee,
+        # which succeeds, and the step would pass on a run that wrote nothing.
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Each probe says whether its key is there and whether it works, never the key itself. GitHub
+          # masks a secret's value in the log; the engine also takes each one out of everything it
+          # stores, because the state file is a public release asset and nothing masks those.
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          WORLDSTATE_MODEL_DIR: ${{ github.workspace }}/.cache/minilm
+          WS_ENV: ${{ inputs.environment || 'staging' }}
+        run: |
+          case "$WS_ENV" in staging|production) ;; *) echo "::error::Unknown environment '$WS_ENV'."; exit 1 ;; esac
+          # tee opens its file as the pipeline starts, before the engine has made any directory.
+          mkdir -p build
+          worldstate-engine/build/install/worldstate-engine/bin/worldstate-engine \
+            run --env "$WS_ENV" --work build/run | tee build/run.txt
+          # Annotations show on every GitHub client, including the phone app, where a job summary does not.
+          echo "::notice title=World State $WS_ENV::$(grep -m 1 '^World State ' build/run.txt || echo 'no health line')"
+          grep '^State: ' build/run.txt | while IFS= read -r line; do
+            echo "::notice title=World State state::${line#State: }"
+          done || true
+          echo "::notice title=World State ingest::$(grep -m 1 '^ingest_gdelt:' build/run.txt || echo 'no ingest line')"
+          # Only staging merges clusters (DEV-15); production's line says the job was skipped, and is not shown.
+          grep -m 1 '^merge: ' build/run.txt | grep -v '^merge: skipped' | while IFS= read -r line; do
+            echo "::notice title=World State merge::${line#merge: }"
+          done || true
+          echo "::notice title=World State gate::$(grep -m 1 '^gate: ' build/run.txt || echo 'no gate line')"
+          echo "::notice title=World State stories::$(grep -m 1 '^story: ' build/run.txt || echo 'no story line')"
+          # Only staging runs the golden sets (P2.6), so production prints no golden line.
+          grep '^golden ' build/run.txt | while IFS= read -r line; do
+            echo "::notice title=World State golden::${line#golden }"
+          done || true
+          grep '^probe: ' build/run.txt | while IFS= read -r line; do
+            echo "::notice title=World State probe::${line#probe: }"
+          done || true
+
+      - name: Show the manifest
+        if: always()
+        run: cat build/run/v1.manifest.json || echo "No manifest was written."

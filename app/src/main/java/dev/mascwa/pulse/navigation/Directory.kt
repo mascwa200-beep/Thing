@@ -180,6 +180,8 @@ private val SUB_SCREENS: Map<String, String> = mapOf(
     Routes.JARVIS_MEMORY to "COMPUTER",
     Routes.JARVIS_APPROVALS to "COMPUTER",
     Routes.JARVIS_DOSSIER to "COMPUTER",
+    // Opened from World State's tab in News (U-06), not from the menu.
+    Routes.WORLD_STATE_CONSOLE to "NEWS",
 )
 
 /** route → section label, built once. */

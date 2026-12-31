@@ -1,0 +1,7 @@
+vocab.txt is the WordPiece vocabulary of sentence-transformers/all-MiniLM-L6-v2 at revision
+1110a243fdf4706b3f48f1d95db1a4f5529b4d41 (sha256 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3),
+which comes from Google's BERT-base uncased. It is distributed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+The model itself is not in this repository. The World State workflow downloads it at the same revision
+and checks its hash before use.

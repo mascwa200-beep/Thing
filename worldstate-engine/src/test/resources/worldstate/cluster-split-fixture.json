@@ -1,0 +1,887 @@
+{
+ "_about": "The split check's fixture (U-11 point 6, DEV-15): real headlines with their real vectors (384 half-precision floats, base64), drawn on 2026-12-16 from staging's state file. 'named' lists, for each event the owner found spread over several clusters, the clusters the owner named: the shutdown bill in four (golden rows 026, 027, 039, 160), the India-Canada deal in four (046, 048, 055, 184) and the holiday ceasefire in two (110, 167). The articles are those clusters', the other clusters of the same three events that stood near them on staging, and near-misses that share their words but are other events: the India-US trade deal, the Vietnam trade deal, two trade deals that were not signed, two counties' data-centre votes, two air strikes in Yemen, a round of trade talks and a resignation. 'event' is the event each article reports, labelled by reading its headline, and 'was_cluster' is the cluster it was in on staging (the id's first eight characters). Each cluster gives at most six distinct headlines, and also whichever of its articles stands nearest to a named cluster of its event, since that one pair is what ties the two together. Headlines only (F-02).",
+ "named": {
+  "shutdown-bill": [
+   "18c688bc",
+   "1908e7d4",
+   "2a729185",
+   "d3606a6b"
+  ],
+  "india-canada-deal": [
+   "34222277",
+   "397cb708",
+   "4a379d49",
+   "f594bf4f"
+  ],
+  "holiday-ceasefire": [
+   "996e4da3",
+   "dedeae97"
+  ]
+ },
+ "articles": [
+  {
+   "id": "ddce5959-c870-39d5-a7cb-46cc0dba7423",
+   "event": "shutdown-bill",
+   "was_cluster": "d3606a6b",
+   "title": "Trump signs funding bill to avert government shutdown",
+   "outlet": "channel3000.com",
+   "at": "2026-12-11T17:32:00Z",
+   "vector": "sCv/KAEsGKM/K6wTa6m0paaaop3dqvcosqw2nxilSCg/o0Irn6qVLMotHiwWpH8qX6UXLC+mf6zdq/op7Si4rDSnO61WLEAuVyDmJBYr2QVLKEGk4qJ5pkSnTirEmqonyqAhJwsiaKYwHsGjPy3fpzEufKqspXwpNhtcmhOi9pa7IEQvng+yrrEiqCYmIx8liCS+rEwoAS0kLRMvxilfr16Mo6vko9aos6/sKwumnapJKWks9p2sHB4nnqh6rvirXSRSqx+veSgDqikmmyyMqPgqi5+pobel1ioppYQpuKuwIielDqTGJtukZ46RKyOmtCuPkTmtLKuSHbirx6wAgDgqvqwypkOZjS9qp0KoVqz6poIn3izQKcgnIC7XpT6wbij6H9CqjyWwLV6oZistqYcsAKibJAglB6iLnpmrJRqXLXQYz6hUqHmoFqhoHrCWSS2sJ7yseSdEJd2qdCuAqAcqaqzLJr+rxa3wqyepb64Cqh+nTCShrEmrbaxrKW4saao6nyyiFCM3onQiZKpaKfSmjKMhox2nrZYxKC4u9CkhK5arkC5HJ8cs0ykIq3QoHaTwrYqur6Q6HqYdnScAgGKmyKWtLZWk1KlgGkurL6A7KNAttyrOJlqojSB6I0GwhjCcqtopCCGQrFUlMK6WKcur6ajjq5Ks2yV3nwGneCOTqQgpKBiSjIeoQKbXqMsVIC/SKeslCRzapjUqbqZIm+qnbiTIrVaoliQnKmOquSYuL3WoG52BiUKkN6w5LTemsyHvoSsnzimbLfyh5CQIqtcoCSryKvkfZqUPpmwh4yybLgkRe6xNqkAunqeNrGMohqjILhmqciU7KEIsKaYAgCgnGiYClVKs0SjmIASqdSVBqLmocSrkK1CsmKqTr4GlVagQIocmDipLrFKoAq0KJz0r4Y7tLP0vDCXOnE0cqJa2oRWeAyPAIwcm+qWXL50iJStAJDkl86j6plEkrqtiKE0oDavcrtQlTyv0n1AoSq4LqnAi/6eWrY4t/6s4KVem"
+  },
+  {
+   "id": "c653ec3d-3d53-32e2-811b-3f4bc0f04c19",
+   "event": "holiday-ceasefire",
+   "was_cluster": "652d113c",
+   "title": "Trump and Putin agree to Ukraine war holiday ceasefires and major prisoner swap",
+   "outlet": "independent.co.uk",
+   "at": "2026-12-11T18:18:00Z",
+   "vector": "xCWDK0IgQqRrrDAVMSt8qhWai6oBrEUwwArYLlUk1SZwrTIpOqg/LHqsXKuzKwIqzR2xKgMhHCY5qXQgTiU7rO+oEqw0Jr0qqCbbo6+jeCl2iAWsH6QkKqejQSivrK6kvaATIo4lSyWIrrUvZqeKqe4p0iUDqjWsQ6V4KIQQ56HVFRYo+iqCoYyrNSD/rBsvFCEwqDKWRBYgpTwu9yQUp7eUXqU6nLqs+Cbzp7KrHqa7I78sYZ9AJdIt1qavqOqoMyu8LjOoAygUJFmoAaHTpbcjlahvrlqs26cjqxCSS6AiKG2g3SOALaGrK6rKGf+mlSxMpEilxCrsqMMKoagAgDEqO6xFH3UsQ6UoJSGwMajRqyCo9qZGK7kpfKaUpPqnsqRWMOSY2yqBL28hpihFLFAnsiSMpYcmT6iJqROvipyPLDkfAKxjohukKxyMpG6ZYqAumJKsXyDhLTqt4CUzoXInJyVmKKgkG62/ozupfxZCnzwsvCYyIbAs56fvKSGsDStErPks/CyerBqg7ymYI6QopCd0r/uqbCtaD/wj7qL8KlmoAS0kKKuw9R+PKZyiXa76IjCwbigRL2obRCsAgBouhKsboEAkPiY3LrcqWaUtnncuKJz2rb6iXCktqEWgjDC4KLWoJyQPlzItu62VK1amAyYmLtemda3cH4CnO64iqqGgtS8BoMskA6noHCAqeSvclBKn4Cx9n+ssya2uJyAooKyHJK0qQLGtIJapQabzrQOr3SJanEGoba3KKhqssKXTqPml56YrKh0u+ypTrcupHyRELJORSyhbJwIfTyU9Jq6pi6esIDuY1KjJKd8ojZMiqJOiz6YDpi2jWiUAgKUtH6lhqsEskq1xIJypOa1Vra0srStUnWKs3RuxqkUptKZuJeqnIygkqyqhPSHGqVwscymIJX4kNS0RKAadd67jrASqCyD9n2wkaCxpJ3qlWahTqDAgTp3iqJYkVKwuozyswCv1pVkcuSrmJyIorSslKhgY4yxxqN+VuyTPHDes"
+  },
+  {
+   "id": "f992fd89-fbb4-38df-98f9-da2a29dbaf58",
+   "event": "shutdown-bill",
+   "was_cluster": "54dc4c15",
+   "title": "US Senate passes stopgap bill to avert weekend government shutdown",
+   "outlet": "wsau.com",
+   "at": "2026-12-12T01:58:00Z",
+   "vector": "oAxiJEIrGSN7JnUlJamIrBqtpSlbrCAsO67sHaAQ0ygpnnEsc5mkJcguwC3BpUMsJ6peLGOoEqgTpwWhNqCRo+6umazeJjsmsyZmpfMuPiQapSwoHaS7nh2oySj3JI8lvZpfKXqdWqKlogEs1TAdpL0oragwKrSiNKwJpq8kbCLPqkgxVaodrx4nsydHruEW6aX6qMannilcKyaaNSrkotyck6vhKMGkQqtdIN6gYyceJ66k5aXJKTMoeqgyqbirUqpIrcyo8ShLHMagMyOhpmOoU6l7I7oiwyTwqxMdCyWBpmGn4ZsYLhkrjSxKL6EpaykpJVarSqyCHWkVRSYAAPEfRrHkowmr4y6BpG+kQaiwIkYo1Ssxr4IhPSqjK46rsaYkn0OoHqWHLVqlSiiUA5MlS6V/n50TzCgaIiWhGqZOJZwu1iYpI0qi0R7dJNmsaynWFYmu1BwbKwGuMiiArA0rraphLGinaqx1mCCqOpS0qiInCSFhqzCp2KseLeinqalDKXml+aNiqT6qWZyVJLEeR6prqCUaMSrCpb4uKSeOJgGrmCjrrjQsiqZcqfkpey3iqDGtjSlPqHMqnysAgJqpJa3pKF8mR6xSqmmt46wyKR4sgyWDlsat5o4QLX2umTCxF3AqkSlXqwknlqmJpdAlBSqmrHuinzA7IMyljKTYqtUpfiU4pBuu6CW8o3cd8S+ZLC+TZSwjqOwppqa3HkmsnqVyrr6pGqjSIAgMdKNgLjekY6xkp1woRaZSJU2iXy7EHaefKKr0LKAmzqQiqQGgNSxPoYop0aS1JFsi4Zx9JCAouazsm/4sgK0RrpAsFioLL9io36YJKvclVSUAgAYrBKlzqZQUCR4srrsolymJrH2jBTF9JxIsy6DHrMaczJhfGwQt9CYJrQ2wV6rDIsQeCSyEKTEttyoen8mmOCrnJcip8pfbooGh0aiYLBmjhyg6mPsntKYzliubuafLK/EkrRkYrfSk2CadLHUlY6fFqECmxanOq10gVqyFqaqo"
+  },
+  {
+   "id": "f02fb26f-1cb1-3026-b8ad-49b0d19a378b",
+   "event": "holiday-ceasefire",
+   "was_cluster": "652d113c",
+   "title": "Ukraine war briefing: Putin agrees to holiday ceasefire and prisoner swap in 'constructive' Trump call",
+   "outlet": "aol.co.uk",
+   "at": "2026-12-12T02:56:00Z",
+   "vector": "L5Z9LKEdkKX7qzmmHC0jpt4gt6s3rhgvoZ+8Lk0nhCcBqimfOKj6LBOm3IX5LuspKCnyJb8lbybKHIsp4ifEJO6p3ajnJKwr4yZXG9+oWC2noPCt+KsQLMal6CfArAilfB/gIxSgjCqErFgrzaQ6pE4tiSozqMKmfqVUpKehzRgQpD4sVijwpIipgyRVp4ku6iEgrMqdLajBokQtRSqkqCgqsqUBpJOpjRy0qSWnA6xxH4wv7KmYKBEspJvgrYqiSh+WLcGsGCkWJd4kX6mLphendqlKrrqsiKo8oiUcFKcuKcWp6iNyLcamC6tFpPqdHi+LGOOqey3FqW6QDCYAgFgsuqjFDGgtyqWqJhiw16nGpIgmlaBCK+0qSKeupVKokKXrLy2l7Cm3LWsn4SisKysrGiEKmicdiKklp5+w+anjLCUnHaTnqB2kZxyUqMGQ2iB6JE2q4CXnLWKty50mpmAnUCk/KG8ogqnQH2+qR6minvopPClemU8ueaURIWOloSnbqwWjNi1DrO6lFCifJ9SXTyYdrz2qYCf7IgkmkKMoLvypKSukJ6iueil0KO2jiq9AKm+xACbpLdcpBRkAgGsu6qsfnKoodZ/aLWMppJnqnHwsEqWOrOsmwSgHoKCglS0PJW+sBigbGe4sTq6oLDuqPpTILTGoGaeWoomr8K5/qkooUC81I0Erf6gpp+YpSysvHGen1ynwp+Ur8K2rHYyfkK17HY8pCbAqKp+p46MisECreyiEo52hR62vKZOvFpI7ozCka6kYLYUtnirWrOurN5/NLD0nVKHIohcb4CrQJISsrqoZJJQgZqdAJEsoWR/0qlwi0KmnqdwVTyYAgEgtZ6ZJqIYpDqmbpWClKLDmrLcn5CnQp/StUxAqrHkp6KMYH7WgXiXApBao0Bqen0InrCXGnYIoSiz4E1IcfqwGr4uk5KksKIIgYipKLOSqq6oNqlGm2ZugqE0o3KhUo8SqHimgp7MaiSwTKdopuioTKiCpDCVxoIuoFCijrIms"
+  },
+  {
+   "id": "0a167652-9ede-3c1d-8382-6439519ccee7",
+   "event": "shutdown-bill",
+   "was_cluster": "54dc4c15",
+   "title": "Senate passes stopgap bill, narrowly averting government shutdown",
+   "outlet": "wfdd.org",
+   "at": "2026-12-12T07:40:00Z",
+   "vector": "aibyKaopuiaqKJ8nOql6qYCskyyTqv4rdK0DpU6glCulpc0tRhgjKbUtDzEHpL4t651xKqOmx6l1pmqh2ph3pdOtLKxFJswcI5/Gn9EsfqZjptMn26lho3WkiSiNI8AjoaU/Jtip5pjjHw0sAjBUqoYisaqXKXQhxavrp7ekkSTEpRAx6ByvsPQrjylOq10TJKs7qF8k2h/1LGMqiinhp2mlmqtlJcGnkKmimTgnxKJHICmoXqe0KkMsp6VdpOKpDqaRrUumfCb+IjakCyYIp2+WqakFKQQfPySiqMgkLaAnp9ma6KSrLcUsfimGMG4sXCWBHqmqe6ilI70jAicAAB8h7LHcp2eqgC1Ap5mhd6l1Iy0sWCsSrzIifSjQK1eulapZpTuqwSaiKcyhCSuDJxoo5aKZqDeYJKIkJw8kKqQgIpIsjqvfIKuoK6F1Kamm0SL7KL+siShPKgCw8BXArNkofaR0K0mli6xHIluoN6l5q4AruagQqZCp1acPK+8ifKduJf+nqxvYqSis1qr7mNOkFqqPqzYeAidLqq0ueptYpfSpySVRrAMtZKbjq04mmir1qzOttiofph0qQioAgG+qbqnSK7UmI6sXq2msya1xJlYmHia2pCqrnya0LAGtETHwIYoosylhqhIrSapAm4OlhRjHrpKpTjDSJWsdxBntpSUoIyS5qZiubyFZoDYg7S8VLB2oTyt8oDwfDSG3osqtrKQsrc+n6yejKAqrJac4LYYXfasqrWElKqSELe6iNjAnKmac/apBKsopTaTdpWagey3iJWcrCadgJA8oTZwaJC0rJqjWnmQtYaqTsAYkFChrLS6oYaT7KRMeiyAAgLopnKYIrFohlyMerJIcAS3vrlmpQC+oLg8s8KAorUCefiLHIhgpyiR/rdqsv6xJI5WiEisKKcwtwSaJq2EhBSz5J66YUqENJFoi7KlELLWcfCkVIa0pmR0nqFycIKe7KwYWUKanrISiEB3/LLgmOKo8qqGglq2Nqb8ndahKpDSf"
+  },
+  {
+   "id": "87b92e96-b4d9-3b7a-94bc-a95dd935e9d4",
+   "event": "holiday-ceasefire",
+   "was_cluster": "dedeae97",
+   "title": "Trump-Putin talks yield holiday ceasefire proposal",
+   "outlet": "newstodaynet.com",
+   "at": "2026-12-12T07:50:00Z",
+   "vector": "ZCtcKlYsW6k9qEmqV6WvpFOm9Ky0rqsrvagaLtgtACU5qIkoZiORKJshVSvrLKYq/CalJ8cpPaHoGscpuysSJBCrCKi3KwIo1CfiI1gkZishqAysRZWsnnUkaiLPqxwlaRlFJYEqLCjprK4qPymBpick+p5GG/0k3aqjBySlX6p8Hssqwih9oeSmlyjnrHcvhByHrBylS6HCmOoshyVIqFAkjqXCJAqlPaZHJPMW+6aJKSUviKkJnKEeVCX/rx+hVqEpKO2qnSnfKHEezKNTqzmo1pNCsHGu6KL2J/Sm66tXoE6tGaJKJ5sbQqlTHzamuy0iJI+luClCHGSqCicAgE4oGZrfKIguxSGgJLWuBaKgqo6poShLJvIkOqWQpV6u0Cn2LaSjhyn+LLSpSCm2LB4tRinHJAYmC6lIoEKw0xkwKn8jyCicFPsfL6ZFpW6os4o7Jk2sOB9ULVetdCYVISItewoMKf6QqauGpswnjKvoqVyh7ylyogkpSayfqQujHCz1oFyjAiphqKwdKCqumdceBKs8rX6TAinXK/krDB/QKQ+deyz1mxuqcaJXKWoss64YJiSx6yfILmUjeCcAgNYv1qIyrMQmsyX+Kbost5m1Ibsm36X2q8uAtih1q3OrCDCxKCepCCyBJsssPa7xJdiqdSPBKgeslanop2+ozqrcqiwpBi2kKtaX66mCJN8pjy41J/IZIieaHH4oUaieLX6dG6nhJDonmrB5ItGqiRlQrD6ujyDjpCSakKvvKpStGCaXqhCnBicHMDMuSSk2rD2sfh9qKqoh+5hErbMlGzDJqcIdx63AKMcr6am1oLAcQyoOIl2co6dap9QmvKcAgHIt4CSAr10jA6paqQqo/7G0pM8n0yoFoQuvdigVpywdmyksJ2mrjKgtqHyj2qaIpV0rbylJJKQqeCQ3Kw2isK1SsKupxSTYoBCliCt4LiAoTaHZpTCb0iELry0oIakdrAKtZCporTsoOCSvm4on9ixjKGipHyaCqR+iX6Q/qSyl"
+  },
+  {
+   "id": "bb7689e0-7d45-3cd1-9fda-442a9b7a2e3c",
+   "event": "holiday-ceasefire",
+   "was_cluster": "530c12f0",
+   "title": "Zelenskyy backs Trump holiday ceasefires in Ukraine as prisoner swap nears",
+   "outlet": "dailytimes.com.pk",
+   "at": "2026-12-12T07:50:00Z",
+   "vector": "PStaL8KHrKXapISmoCvUpegkWKRQqNcvSyhJK3cjDiahrSUoD653KqWtbKgZLJ+jKJrHJV4X3StGp8QoJyvpq3qwaqeGJpsooyEvp3iguCzQnyaiOaxBnhushSahrLala6wHJqAC6SH7q2MwUarKmn0oZCmVqyylOBdnKP2lbqaXqNQk8ScbqGeiBamkqG4uP6i9q5snPqZlnKwuDSkZnpwrTK1mJ1WlOSaEqa6sfwkiKFUqnyfCFycuJaYGpxGoTyyRLgWniCy9J8KpNCNIJZel3aXjIBms5ax8rO4hbqiLK/apUaQcLoirjiRHHx4UDzD5KLScsSpGFmYubaQAgPIpcqOOqJ8nyyYxJTuuCKj+qGisPKZzp4EmiazzpJogDawiJpYZzCygLnWmOCrgLOsWrinrqTwju6oDoVWvWinTIEMkNqT5KrWmiKgRpT2saaNSILGm7x28LnOpFSeuoK4rxaUWJGQov6+SoyuwtCMpHbUsbCyKJPcsTJSvK46e0CcUrIQjLyk1rrMoVipJpYYpxiuqrk6kiC0lomUnnKpUKLGobSllKFOvo6oAIO2lQBkxGQiwSibMKfykwasAgMgp7aPcopwoTCi0Lc4kD6hzpD0r5SE0qwshAC5cpiwlxjA9GF4lkaW7ppcr5q4DKaGnp6cnLYispKukmdeqT7AZmD4kvi96K4IpIqkypOMpziaCqGwVvi1HJOUtmbAEJI8ohqkXJxEtnbBQJ7OkxiSerB+sRqyFpaiqeKnVIHKscykOqzGs3aQSK+8l3SgarDOoiiHAKOInaBwSmaOhMCVWK4asMKiUqJenyZ0HLBYrX6VrrFMWqRh9pA8oOiwAgNEtQqDFrJMr3atfqI8dRKzOrDItlyC8o3WqACG7qmws8qnjJp+nlyTwqZooB6PcpxspjaL3owsg+SztpESoDJixqf+sI6z8JIyiDypOJfmjeKWnIUAmPqa4qfem8KmaqXginCoSpJKWTy37LYYsuyNCnIol3iisq6KhwyeqJIyp"
+  },
+  {
+   "id": "3b85d2c0-c52e-39aa-9941-5b1f553dd379",
+   "event": "india-israel-fta-talks",
+   "was_cluster": "c901f909",
+   "title": "India Israel FTA Talks: Latest Trade Deal Update 2026",
+   "outlet": "onlineindiannews.com",
+   "at": "2026-12-12T08:35:00Z",
+   "vector": "xquSJXKhXZuIo5WlEZ0MpEuokisArDEoY6hoKxQtLaJqHh2tHahTobSBMS6sKbKpiCiGpWwl8avZn8UkaIa1L86rjh5qpZYooycvFyYsha0+LVmkrqWsp2OreqhIJCWndCTSKiinGaUGKbQg4CQtpO6in6sDKEgoYCyRqSmgwhzUKi6pbCwBJBGslqwhooMov6g2qjEeqKenKjkfHCsmqNgloqrlJ5irNQzwJAcjXagjHGmiByh8nrgt/6USnBYpZqZwHTKkhigtKgSpiq9SIDCxFagFrEolnRwDLd+s9CdVnd4kQ7AvKWScXp8KLBCqIp6gK+qZeKBorZOidK4AgCCpgSoTql+rM6gAJIYq0SRWqE8gCq/dHaglLyPlpnCtyh1AJxYwiSm8LE2pFC4GKw8tjBp9LSsoryUJHZatPCkqK/KqNaCsJjOsWydur9CoVyoJKJevMySzKUEsyKq5Hq8ouSaQrW4ssK8LrrsmQ6bpp5ihpCJuIKkfi6WtoZgmxKgbLSegXiNHqlknRytaKyYt4C9opCMrhKX0KfUrwqrlJzOlRi3WLAGpnaVHp5WnHZ3wrT0topmnKxEpgSwAgJMoGyywq5mrd4/4Ikkt4C3FKyEtkii+JXYqHBSOJYejqS+tqdskyqxSLBulIag6JpMi76kdJSIkQqu3pVAqmq2frXQtGqsbqaSdlw3bKmwkAxzaJPyg2yxhqxOnYSS0HpEmfK3kJIkrWCllsMoanynQJL4ppSR8pDEs8imbLTcg85mdob0gNa33LQ4umi3Vp5etNicYK3Io+Kc4qG2RlyaHHq0o7B2eKRUwwSV4KnuWkSzapdKti64iqA4Y6CkAgPKkca5krrKozacTJ8SoNCLSJJ+qIqx2Gh6rGCSBpu4ohiVzKZunerA4ooGYLJlPJBOmXKtZqU8rZhSnpSGv6CEGpGatTqyioz4oWaQtpWsmgKCOCSSojyK7pKiqHazjrCgV4KTJKZUoKqF7K1ArQCH3sCafjKZnKIMkyayNp/el"
+  },
+  {
+   "id": "e2caad42-ced9-397c-9642-7a186ccf2648",
+   "event": "holiday-ceasefire",
+   "was_cluster": "996e4da3",
+   "title": "Zelenskyy Backs Trump Christmas–New Year Ceasefire Proposal",
+   "outlet": "athens-times.com",
+   "at": "2026-12-12T09:24:00Z",
+   "vector": "kyrqMIwpbapZI8KpCqXQHeumxaJGqogr2CRTKZwluSYArqAa3astKQGo/igoK/eklYEtojOkoSzjpa0twCyEpvKv65QDkygd1SS2J8UkvSreqfGlDqxoraCskigkq48n5KjaKSsnvSH+q20qEKTLI7qlqyL2p5YlQ6lsKCSosandKXKhQKfcDIGoACD5KCktjRjjrfiWjKROHSYu7iiFHMMsvKryJqqUZimipMCqSSQ7KWEtTaM/rfQrLCgLqiUkoS2TJGmrVS1XI1+sxybFlNmqAR3ZJtGsK6gEGKcmoa18GpKuxxE1LPWd0SbWH3Snzi3tLKeg4yytKqMt3CYAAL4nAypmpiMrKCuiKCqnNZymq1isTCWOKW6jMqs5IH2olK2tqDuoPyqFKmeoJCtQLQgoYCfAKbUpWK04I9Ws8Snfn4gigybwLjEZTKtUoE2tg6DUJICqoRkoLKqodCnAKfwtDqdTJ0Ik0a5EpM+sUaJ2nisnii3qqUYgWab3Ifop8KReJUmf/CW4rDQoBSlXrE8nkKgnqBonxCx2o7gucquInkQniCz4KF2o6a3EpbUldBeyIr+uvihtLTsbRq4AgEAq3icyp8IqQyXJJ4CnNKQ5KJYa2CsqqiMlwSyyqWWdJTACK6QpQqyrIhYsG7E3pMSs76blKzWtAKgHrdaqrq5xouahui6NLjwpZI0fm7EkbynZpdAmBTBqIEgmgK+NJsgqPB4LpBgkvK/YpdmruyywqfmnK6zFqcugr58AIJqrVCx6qgupNSisLdMmiSGIp1erLCXVK4EJVqTuqYMaiilnKlcgq6zyonagJqAOJx4pFafGCMQp1SkYphgprSoAgB8u3yzQsPof8Kj4qX0k/K41qPgoLydBJBerUyldqhIn4Ka0pWGtmqiiqSMqSatLohqP36k5qNYoiyQ0ob6sVSS6rPasT6xTnNWsoiRHLIoTmyfYLMkr6qeDrHSqcKv4rdUpESu3rRYnYCdLKtApNyfWqR0odiWzrQssEKg0HVMp"
+  },
+  {
+   "id": "b8f37b0d-d0bc-3f0e-86e8-9744d8766417",
+   "event": "shutdown-bill",
+   "was_cluster": "a7deb8b7",
+   "title": "Senate passes bill to avert government shutdown, sending it to Trump",
+   "outlet": "westhawaiitoday.com",
+   "at": "2026-12-12T10:05:00Z",
+   "vector": "0CqTJRAqWyUHKCiQXqlUpEupbycyrEwrxamSo7ekOC0LqJwuWKw4LCotDTCup6QsvKQhKturYq1erpSbKSm5q6Gro6htFLsoDh6rlIcty5mZqMWk+KiVmnisay14HNEaCyjnKPKqiihDowwq3i05ppYqMqr/J2woOKgUq7kk6CjhmWUv4qapr6OgZqF3pE8o/KkuqYMmkqGsLhcqFhAfpP+k8aVznOWoHKxzJ8oiNaTEosonmKhMKuEQUiGFqWiqPyULrW6uKityjUsiCKh0qbejjqHHI1il1iW2pXsnjKjjot2j5qvCKikowhJGL3MqfytJFX2ukKgroOSmcCYAgBolwa4upLejBzG2rOmolaz0HKsbXBpBqpQoxiyEpISu+6BJHYOoWygSLIinFSzZIosrWaZJJJ8oSqQYJWurGKwwJtgpKqtmJZKriCXqKpuhbiy7KoWu0SoHKAiuGyrtp6Us6aioKy6uDKzcFxqi2ay2rBEmeiZipxsUtaqcJ/8qP6NWppGoiySjp5yskqsAKhGrL6euqoInFSgGrQkw8Z3qo3yoWi0NnQMtLI5prYIlsiBeq2quDKjel58orysAgPCsZKZLLEEqeapvpAqsgKhKKOEunahOnRGrTiCDLdWvCzJ1p6ieLieGrCQttqzkJeCrGBo+rGar2S2Zo/up26d1p0wszCgmoNSpSRc1IG4gPC8VLj2leCiApQEscKjbp9CpGShFq8apWyDdJQmsEqAFLtmijKKvrHahsaq4LEqplylSJkWiZSdVLe0nOyWfpqQkWir/LYUld6f4KOeQciqFLvgm7KuPqRovF6m3qa0oyp0jLcmr+iIZoV4pZKYAgOYpmKQ1qCScP6KsqGmdtijDrDCs3S2vK5wpUarEqc8f8KT/pKon3SmGrLirsagUKeko0yaOLN4vqiPzoiYimifcqFsd8qe3ENMeXqpRLYibkiqeJgwmlKheoRam2azBKi8naqqArb0liyYqLNAmvKhzqOGpsKhtrpAsWyEnJDyk"
+  },
+  {
+   "id": "bcbd821f-ef61-3a52-931b-714488b21389",
+   "event": "shutdown-bill",
+   "was_cluster": "2a729185",
+   "title": "A government shutdown was averted. Here are the winners and losers",
+   "outlet": "aol.com",
+   "at": "2026-12-12T10:05:00Z",
+   "vector": "IaW2JW0uOywZKwAtLCPzpzwWbCuFJUYv1SegqhytfysUq8inCK5AJNgkVy/irRIqcyEfLCKtWCi7rIUrOahjrC6o2K7xKcCk9SGAq5EnqKx5K/GelaSFh3yqAih8I/mt5pKGqVsqGCYBID2qOC08qTQjYiJKmYOix5lAql+ssiciKVuh3KL0rmQjbZuXJN0hqCqvJRcoAiX4KKEiBC1Ypk0o/auYqqIhZatgqLogYqNoLNepOKpWKJIs9SuKp9GusCnEoeWrsCx6qMcsPqQnruQnbCYdIammLyHDq46jTSQAKGgn8iZwLF2eFCEpKLKgO5kuJImrjawvoSCjDqYAgLor2quOIxws6iogpkOqbaSDIL8nCReOIKeqpSeOLxatlJ7FKFMePSiILAAktCklrG4q+6Q3oK6piyBUJOUhviMCLTYqtKpApomoSJ19n1IgW6fUIreqhSmAKz2sMCSdrIEpCyBlJf+ju5MUK0GlkyJPrNgqo6iQpDoZ6yr3JwutmqztJUMikalOrpooIqZRqVOg/aSmKdEkRaw3oPwrk6sKLjOtXSzqrWMwBJRBpP+tkSXeqOCwFB08MHgtl54AAFSthBznpBQdiq3Tm1iiO5QmqLwofSrTJLUq9ytEqS6ssDBVrGuhtqJHpCsmjK/KKqmpHSk2rNelRimBpi0g9qp7qyEusCg9LJscsq4YqMWqZCrUI2CggCebpy4oC6pUHmIlCaT5ra2q3x2DLbOoeKbnLnyo+6c4KJGtUKuTItwtLytPKKqc8SCQLcyqJCrnojaswCRqLGwuEKh8K8KqvCxSLlooMKzjqawshis0mF2nJCFQLQWtd6HJJ70r5yYAgFIhiyZ3JKEicaSXADkiMywcqgYqJSQtLaSqwKSAqnoiQapmICoj0agCJY2kj6tKnHmgWiwcnIgqX6m+LOemxqWjq64mCKhFK3Apo6a6KVCtBKZyGi8lgqV5KwOdQaYtLMEgbqysHUuo4J8wK50tNbDZrheKJa4QoLCgj60tqA4t"
+  },
+  {
+   "id": "64b37240-6b88-3e93-ab97-7c6d58433985",
+   "event": "natrona-county-data-centre",
+   "was_cluster": "72e50a2c",
+   "title": "Natrona County advances massive data center proposal",
+   "outlet": "wyomingnews.com",
+   "at": "2026-12-12T12:00:00Z",
+   "vector": "FSSxoJwmABQVGgeuE7BcHQiuByx7rG8kU6LUp52kJiy3JrasVyjEJJ6ce6QpqkWmTylmKkEsNCgeHHenPamzKiIqGqSfGWYqLBYfoBCl8KdcJk2kdaqtKcKbuKeqoyeZPyyTno4hzqqYkrotAqwwrQ8UYpxnHgko3Swvq0Srgpi8pV4v0iwyHwAooK1QKFchdSVqJo2fFh57pvIlSjAEp6mZESprpaGgiqY/IL2quykOqDusaCcVKCmqZKiFrIokk6srrMeSoSVHKTUtSSv3rUykciTTmMUpy6VoKDesZSKOoBqluKytKeGl/6QLqDCnqKpbrXSt/ai6Lvkgn60AAKqhbix+JI8c4hz8GxwoNp6RrialNSDAJ2klwKRQLEat+48ALNYiNhpxJ5EkXpSWpTApbSj8JrIofC2dJDClQ6cVJgwoFym/K7qoxKxgmyogBKjBKkKspx9irJsklimTKNUpTqa6K0eZfK88Ln8uFRegqGeoGy7NLZKkWK6TjW0vZyIurz4oiiINLQ0VlSnPqKYqOCxjFIeoNqi8KIStuyNIqYKkjSdOLAAm/ynfLUYkeq1IJtinmx03I7umVKsAgNaqrZuyoOyhnCZorNsoHK83J/mmWCQrqfQszhzHpweeZSzYrAGmEalaHNeoiKc1JXMoKiNzrWQUFCB3LfysV6appbsnMiWXJA0uLyaKGPckTic5pdStSREfpgqd4aMdMAKqt61GnBMveKITG3ErjirZLL+ajKq/FFgrhac7pAAsjixbqawrMqqHqzwoyBDbq6YdayYJreinxCXlKIGnNyk5oAMnaaSXnkMtlynmKnOsrqz2o5OwTaUbsScsvycAgBksLaNtq3WcASy+lQuoJjCAqCUsZi/4KeSXhqanIaoplSyCqCKq3aXtn4Qpka8ZqgUsQyxhLWkwi52+qbgg4KoaoqudpC9MH5+o3C9IK2qoqByoKUGoRSCwrC6o4KxjJOosAp/JqE4ldpz3KAAw1qSHqL2hFKkiLZ2onKqYqvgg"
+  },
+  {
+   "id": "b6032c0c-654c-3962-823b-fc9ac1c1036a",
+   "event": "shutdown-bill",
+   "was_cluster": "54dc4c15",
+   "title": "US Senate Approves Stopgap Bill to Prevent Government Shutdown, Awaits Trump's Signature",
+   "outlet": "dailypioneer.com",
+   "at": "2026-12-12T12:00:00Z",
+   "vector": "9CBBKm4pL6K3KPOkHKaWqHmoHiazrH4puK0coOeqYyyLHwosVykOIlIuFzD3KAsrp6U1LFyh8afgqM+jQSG4qk6s7axWIoMlnprsoGsubqrZoCSpqKUsJy+hZSs1CO0sMBzGKrqmFCWJp8IpnC1doIIvrKyXJo+c36SUoi+lbCN+nF8xBqalsF4pEivxnB0kZqqEoZ8o3RwcK1oqiiqYqWWo2qscLFeqZqwgJ7CUJqJSIf2ckarDJrsehqHKq3ylfqi4qEyqUqT6oVelQyQeJgqf0apkIIGlCiw3p5smoqYpqxgonaoOKscpjChDLsYn3yqPJEmrM6hOIcOqSKEAgKcmha58pzis/is0lDKnnqmhoXIqeiXmrN4lTC2PKKis3pjwofKpYSQ3LH+pZi3uKFUnHqX9rH0sSZpUJDWgmqQtH/gpIKaeooGoiaiJIzSjQChDLHetRStJKgWwJKjpqNEs3ah9LD2me6zTmcGozarZrCol6CTrqritTqrYKoAoNKzzo0ekNBlsrGIbFaKroLImkKg9rXCpHxyUqLQt5CjZHJOm1yjoqp0s4af+rOYi8yixqI6vmyxdpzksciYAgOSjG6yFLKInmaiIqNaqIq2pKlQmlSyZmTqq/COoKXavrDChnbIZLSpKorkosKsRJz6odKhzqx2tAC6sIo+iKijylqMoJCpxqliuwSZwIjaeJDH3LNqd0iojoCkpSCjSKN6uuR6lprqkX6RtJCeobiYGKrekJoC2qxIgWqU5MAioVjD5JCoo9iFILrwqu6SQqbWnMS0GKUCeGqtPqTQpyaj5KOInyqr+n+IvHqwnsCoonB/dLHcfcp2GISqnpaUAgB0onaTTqiehT42Kp0mjISObqo6tMzA6LLKVC6v9rNaimyohI2QcxhIMryCr5K1YprCiGhbTJS0utCmGqWaiS6IjnkghgSeNmxgoEatIMNChKStQJZkr85elrciVc6hULDQi8CryrdSrBySsKQAqCaEdnu6p2KUorBctH6YRKf2i"
+  },
+  {
+   "id": "3534aefe-2475-36fc-b885-0a460a131e06",
+   "event": "india-canada-deal",
+   "was_cluster": "34222277",
+   "title": "Carney sees predecessor's diplomacy as 'preachy,' ex-adviser says, as Canada-India trade deal nears | News",
+   "outlet": "wdtimes.com",
+   "at": "2026-12-12T12:10:00Z",
+   "vector": "LJ2EqFMg0aZJqPkk+yPbqEakQaItqOMo6Ki0JVYnFimLIgmqnZ7UpdeuWSu/jNsYbC1+rzMb4KWzqOoumaCgKU+oCitQozUq8KfFJyYpEKznKKAmraV0KE+sVaMJLI0VF6qLrsqsyafzp8WtMCy9LtKcYRwyLAosWSctmC8pwJ7JIPaXuSLkKk+qPRhFlPWrZq6GrKihE66SGSkqvCk7rj4gxiNbIyQhNaaysOAk8KxRKQeoBC44rf4lvi14rG2qTiuDJCCpqCl+H70ko6mWKMur/KoBq2GlcJ5GLLyrJSTerZilOKg+JgCggis8ppmrIKd5KgGqXyfNrfydNKUAgEemlCkCKzopNqJzJQ4lL6ycKZwlIx5pLuAmdCI0rS8F6q7cGQcqIiogKEMjapfkpp4qk6oHLsiiWpSVIg2siibLpNwluahUJFujX66wIVWZbapmKjunj6IYJ90ogim2JxskficOnyOkmirwn8YgZB8ZHN4lyStAqhctPqZaJaun9RYOMJSu+5tpqa6lFST7KcEjfx0fJMAsJaYPLNYsqKuFqxSoRjDbLBomkajArDkkcS1qMI+syyjBJPwsnCsAALIpYCOMo9cj6CYGq5YllyLbK26QcCy1F4EuiicxIUAr7iulHiysoatVKR6o7Ki4JCkq0KhKK5CsSqfUqoIs0SImqWAsyKFvKBGpF6minIApOxBmqkcspSdgrp2ihyPbJaEliac/Igwvs6eQqiispiaNLMUoJaMIrootFSuaK0Wt7qRtpvKluyheMhWmHCxHokau/aFbLeItwZqfsJMnBiGXKVykTC6Ggvkp8xYSqeqgKSwMJV+qCrDnquaYjCIAgHqnmKpZK2iu/KvsjbWpLSp3piapwKa7GyGsMqaOrEoqQCjXqACmTaenrCwrnxkXpLWnFKuwoZ8tDyqVqmiezxzCrgeqcKmrKA0ot6jlJzUsFqwqoWyhESpPEB+co6hklu0U0qDeKJ4rvaciIEImjStBr1ooqqgcKQKvEqc5KTem"
+  },
+  {
+   "id": "f0e6cb82-9638-3238-a495-04c3dadbf425",
+   "event": "india-canada-deal",
+   "was_cluster": "34222277",
+   "title": "Carney sees predecessor's diplomacy as 'preachy,' ex-adviser says, as Canada-India trade deal nears | World",
+   "outlet": "leadertelegram.com",
+   "at": "2026-12-12T12:10:00Z",
+   "vector": "NZd9qBYg06jWpdUiuyKrqOOk6qLSp74ms6k6KGwkryiZGBSr5aI1pjqu8Sr+IHEcxCwQrxkkgaTPqK4vvqSfKheo7Ssyo3QqqqjsKE4pm6xZKacmTKIvKGasnKExLK6cAqwjrpSsraZ5qdWtqiumLl4hrBATLIkrXSSDo88pd5wFJhmcnCN+LBysVyGFl0usUa5FrHya8K1znOIprilArYskRSiEJR8iiKWZsPwi3qz2Kaqori21rcEnKC5vrHqpZyxIIu2o0ygcJEMjmqmfKSOrwajnqnikkKFQLNCsNh6jrcClRqehJPcRuyuFpj2sEKWHKRio+yYMrrSfa6QAgKWkWifIKvIp6KQxJuUksqpsKcQm2pT6LQ4oWiZurOMisK7Um4oqACw4KPIi1CAEprsqdaqKLdWjaB+rIXCqlCaNqKoixagoJRqiHq6XHkeiEqrHKuSnb6PEKEsopirIKLIiLSo2pQ6l1SpcphAkoRxFHsEopSq7qYIsyaZQJZKkiCAYMOWuyJ4xqlqmlSD/Kacl/SFyJGIsV6BALA0sTqyErFulaDCZLB8lZ6lErHgfli1IMMWstSdpJEMs1ykAAIsp2SJWnwgkByfQqxIgjyKAK4UfVSwJIo8vCijAIlIqMyutFlisWKwrK1qpjqgNk1knH6jRKUWtGKirqaYswyXBqSEsrqVSJx+so6hunagoUKMnqo4r9iUfr8+ivhZYJrsmmKikIQEwiqYWrPqrMif6LOEooqAgriUtEyo7LM2sr6QIp8alBys8MtCndCsslqCuOp6gLZMt5ZVrsKImdB5BKm+hay6CEUgpI4npqZCeUCsNJCur0K/Pq0yj7RwAgLqoZ6lFLJeteqzuGu+omytwp3ynYKI6IFCrvqQGrRQpxiczqFSmxqGsrFYr5JL+p66n4appoWgt4CgirHCZHBXKrWKqqqoWKEAl9Kg9JhAsdKzYlhKhCCp6H/+hKqghHCKQSJzaI0IslqjaGLEogSv/ruYoXahZKqiuxqhEJ96m"
+  },
+  {
+   "id": "98b8d56a-d350-335b-a248-3397a4406f01",
+   "event": "shutdown-bill",
+   "was_cluster": "1908e7d4",
+   "title": "Congress averts government shutdown, but major legislative battles remain",
+   "outlet": "wdsu.com",
+   "at": "2026-12-12T12:15:00Z",
+   "vector": "BSlzpeYupSkNpVcmMa4SqbOlDyyiqikv+a0dnxMf5iyRpJgk1qaKLh8sNCx0rM8raiiamBOubKojqaKpqaj7HNupsqeJJiwe4aWgpBUt2aodpQ8tjRhiqIarWAnIKWqpi6AkJP6obR1lo00r6y+frRcm3qq6KXAnmK31o8epz6Y4qPMpiyrkqgog6SmKofgUjqdfoGQtbydjKL8rOCinqqSkHKXErZsc36jbppEpbSGLC4CodZ4+LYoudaDrqhKrbC4QqUQqmSapKKMpcCAuryCnxiOsLLOkdBTVpBMpuaMhqqSbBScJMCUpsJZxKMAqx6hAp2KosKjoIWosjJgAgMwnVbF6q3QwyizxHmYiS6GnJr4nSKLaJZWcNRknL1uu/auzpYas0aiAKxKe5iR8G/Ms6KiULOIgea8aoFUZBh2HLB0s56MeKKqkCigJLBUo5KejDq2vVCaZKi2uBaimqJ+r+58fKCmhj6T2G2mrTSkkrVqjiaXvlLAlqSjSJfYelqgrLEmsLCeGqiydn6Zko54oU6uAnLeam6O2puIp6B1rJkwjjyxMG3kuPqkOmTuneya/nQSxWCURJn4ihisAgCKqfB6Gm8+nWK3vmygiuiPzo2mhPyZKJHmpiik7KEyr0S97pXMpMCberdCh9KxUngejWI23ro2sGzAIEYAqG6wtq4csFJJXILmnvqbUpKes0Cx2JCoo2ipDpYqjWqliogysm6AOrLSsViOZGLKooCaoLcKZ069VmLOcFSTQKUUg/ChBJGmmr6PjKecm0ynKGE6e6CjmK2UtzKxoLOSkRiz5L7gqG6pfrGcd4ysYqSsrwSVCLKSri6CoKIMgXykAgCUtnSKCqUUj1CAbrygnaSxbrCAnQC7oKe+rHajgqjmn4qxApkomTZtqr6Wth6yPLDYsTyxDKWUguabjItYnEyWeqaWkFKWPKLym66mLK76r5aTLJO4rgaWpLueksKkIJeEsCa4vrb6j4aAXJGGX5KAKphcg0KlfrY4seKp6KD0l"
+  },
+  {
+   "id": "df851381-e785-34ff-b242-0e7b7f7b94cb",
+   "event": "yemen-prison-strike",
+   "was_cluster": "7173471a",
+   "title": "Bombed behind bars: Houthis claim over 50 killed in Saudi airstrike on prison",
+   "outlet": "timesofindia.indiatimes.com",
+   "at": "2026-12-12T12:30:00Z",
+   "vector": "JikMMJ+s6aR2LSoUJynvl3GkAy5xLlombSsBp1AhaCSKnyihZKYEIhUfSaPLLZom7ihvJtSXIysHrfglVymIodqsf6OJqUAotBiGIhYsU6AMKeikCCwyJDumV6mXrp8mxim1KamoxyuMLlQmEiWssR2jySBAJ3iofKW/Lh2pRKS1qBOqKy8kqoQs5CzxKpYsWpuSqc6cRKWNn60mV59fpBMosKnQps+q1B4kqn2p+6XYnoEqUaCNoRYun6qGK+gQMSRXLg+tGyiimbqoqiOkqhOhGKKdKnkqya64q72tPqXFKKCrBiqFLKEnCKbzqyqwliq4JeSeMCxkp3WpA6wAAEstmK3NpQQnwKijq0mwCCgyKzMqYKjIr+Whc5w/ppoo6aPxleKk0SYnDmGmD6ZQLiOMvSARJB2pn6rzJxaltiQWLbGqqKlJky2mXSdoqo6oVSi7IFkfXSECKGgqqanRJRMeuCtFl9okkKsGoDysNSUUrGMo2izLLVkkOCkYqQIsZKlcq2souKZNqYEmw6QWK1woqyxhrf6mpiZZq4sqwiwnLH2gDy34KNGkqSlkqQCwKa1nkpGu25zCJSiodaAAgM6p4qNVlrMhFCBBLRynJSznrH2gHiD6qLuo1ikCLOWl6iSKHFynyCghJjycJiAnqaUt6iQPLMYthay1LRUjgCUWn3YvC6oBKhgo8Z7Wq/qqkCIZqLarOZ0yGTYliCgHHDgsELFtqKwslqkvId8r2x+lrc2qNCpIr6mszCqanVUthRmDpUSJhal+pCui0yieqZGofRpjK28teajrLEmvES5HLTysx6snAcUokiyjKnupEaztIwitxKxqps8gxSAAgGuopyoGmqQeXa2dLISkHqQ9sKUczCcjJLmrLB6prDOtHKs5IPqit6Bdpi+q/BovKKgkyCrWKGskLCivJzSpyqE0sOulHiRoomOpAajYqwesFK9nJC2lPCV/LNYmKaZqIg+qzattLHOcpZ2XKpMoNyhOLFen16fXqX4ojKkBorQj"
+  },
+  {
+   "id": "e5c8c6fe-ab51-3211-8bfe-2cc1af74cc3f",
+   "event": "shutdown-bill",
+   "was_cluster": "89dd1ae9",
+   "title": "Delaware Senators Vote to Pass Continuing Resolution to Avoid Government Shutdown",
+   "outlet": "wgmd.com",
+   "at": "2026-12-12T13:25:00Z",
+   "vector": "KqBVqZstpB2wotaoJq41oLesoCy+prMvcKKmoLunsSwlrxQtFiPOKVssHy5npEkrFxVdLCMrFKempxUpSqg8KH+vcJ8QqQIlbB2AooMecKcoHHgpNhsco+6spSgfGyOnTCiXFQ2oShVSIAcmMS4enB+o+6AeIYcpGqL+GJcog6siHwoyPaVArjKYHCQUpzcm3adXpOgg7SA1qd+gDiy1IS2liae7qIOn1CS+pJsqzqJbJjIkQRdQnBSst6vArPqq8ykUqkgi3CaJLdaZfqFcrsWqZqLDK3aoQKC2Kb+dbqb/Hv6lC6g2LG8oQCl+L8SrP6IKKq+rzqb1JzIpZqIAgC+rL639oAsm9ycXoiMo96CUIC2qQyaiq82kzKjwng6uvSjTKJqpYiYxL2Ol5ijmK0gsua2aozguCajilU+ldqakK6YrNKwFKsQYsSSbpRSxGiT9LQurkSmmnm+vSKWOqqkouqGtLG4j0Ko5qxEgz6k7pUKlkqvQqJshSqqorB+ohSkjL2asxydjqcSs6ST3mwMk76zHqpUp2JkeqHotzqxrqLGpdaZjKzsvzaqXniMr2R9LoeIkmx0/Ghsg/SUAgMepTBx5oNWeOajeqIOpfa+6KxGuQqy8rKOjXCQGKaOj4i2SnYEsjSyKGmosUamfJCepBCVdrG8qZi24pJQpNrBJJrKbCCiMq7mrC6rTIZYqQi/Zpb2rUC+IpM6j8yUAItWupanApGYlZyFSoK6r3JaMJC4oTKmxrXYpA6E0kiomDC7jHIuqDCb6IHAp3iJzpH4g3iq8LuKdM6gOK0eg7S/hqf0lO6ydIvsqNxsrrGEngSuIKzcUUxeTqGMhhSgAgPOh56U1r5qnpiQiqs4ndy7nqf2odTCCKwcrChkKqCidrydGKBSo05y3sBurMq4pKqGhOCanLz0tIKqwnW+lfio8pCUe96auJGUsJyW2KS0s/yUvLLipYSpIKBUqsJ50Lg4qbqmhrasmGiEjmT6g46RJpVQrAqwvqIcoQCXXIwos"
+  },
+  {
+   "id": "03c72647-879a-396a-9618-5b17f7fb829c",
+   "event": "india-canada-deal",
+   "was_cluster": "a16cc38e",
+   "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says | World News",
+   "outlet": "2news.com",
+   "at": "2026-12-12T13:33:00Z",
+   "vector": "56oCqfIqrpsKIiOlCC5xqJikzxBWINgms6h6IY6gYSp3qvOp/qsXIlCo/SV4JSAnpSuzq96pMKPBoNYr1aksLBmsASAlJxEsFqSyoIEoFKs1JHOi3qwwJgutC6TfK7kopKXmrNWug6hUogWuDClOMO+oZagbMGkqrqHqlp4mi6A7oFgdhxkMGFOcQ6zvoSqriqsyrQWqnK2VKbqgyCzepdQs1yNgLWioiCqXsCKn7qSZJmQitCiMq/4meCtYrc6oei1woUiowiwGI3inMKmOJlqiLaxepm0W35ZwLBGqRyKtqwKrC6v9KcGoUS2SI5+syCTOLBuo4Jv1DTCg16IAgI8kuC0vKK0tkiuQJtCiByTNmfqfJqiUKdijFC0ApSmhsK82Jh4pCyoFJSupjRxFK2cqeaytLG6mgiURJyCngizqIqmpaR4mIJidHK5zqHUmzaxULJylzqh7nF8pWiOTLfIRB5XvKACZEZaIpYig0SsjIjojbyuJqDAt+alvLO4roSNPMM2v2KdYqfykAKn2Ktgg5xw+IBAo7qolJ5om6qibpbQdTjG6Kc0sZK3kpQAhRSb2J0Or8yRqJ9shSScAgIgkRqg6o6SnKCK+CbgrDCR2LzIr1S15oZoqKykgqt4n2SYUJoetO6p2KhatOKbup8okYai5KhioaqQWnu0j5SaVrG8tlKClLH2s5KeBHcsp1yZErhksJCsbrjWpRwBJpXkgx6jolVgtaKkHpims/ymrLbedi6n8rMMrMC2unTOoeihdqHKfEavNMrOpLzBvqN2ovaArLs8vLScXq3sieSrkLKStoi4sLYqmaiKDKGKa2SSKJLWskK5LpSSlvCsAgJ+mk6XBqzet96itIoqp1iZArCmi+pcWLLypxyO7qjAi66KNoT2qZqUKraInZSihJSyrPqtCphotpqR2qImZcCblrV+ovK9dI8KmuqhMKFwp26pTpoCoeiVIIQmhU6qQIvkh5yNmJigpX6oLGsUmWyn9rLYmiaFJmHeuC6jrIqKt"
+  },
+  {
+   "id": "145ab233-ad84-33b9-8c7a-06f201e10261",
+   "event": "india-canada-deal",
+   "was_cluster": "a16cc38e",
+   "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says | National",
+   "outlet": "reflector.com",
+   "at": "2026-12-12T13:33:00Z",
+   "vector": "6qrbqCUra6PIH1OiVy5ZqQOlsJVMFioowqgCGo6hCSrdqpep2KmRJVGnIiYkJJ8m0StRrGapw6O0njMsbqnmLCSskyM2JnYsUKF3ncUnPqsnIXqagKxMKJysxZ+CLPsm+aYrrQCvEagUpD2tHSl/MAypFqmhLxUrIKOnDSklap/noc8gsxZGl0SfwashpG6rIqwDra+pcK2/KPCdYixIqE4sRShMLUGoyimTsC2mpaUDKBAkHCnmqg0oSSodrTOpNi1YoOumfyw0JJynKKohJ8akFqzGo3SeFh+qLAmpLx/xqw2qsarYKvSpGS2QJ1asUySgLDio/aIdndqgsqMAgGggHC6mJ8QtrypwJXOasCFJnweYqqWVKsygey0HoiOdF7CTJdApninVIZqoXhxBKnMqEa0PLLKmniT7JTulHC1XJTWpOCLsDhEfz60wp5cnfq18LP2jSKfDnlsp2B/ILa+ajY31KFIWwSLapiqf7ipAIHAmKCp4qlEtEKpSLPcqnSJeMP2v76YrqEinA6pjK5UQaBw6IkEoDaw9KYkndqrQp/EY1TC2KWosFq00pU8kMybVJgOqGiHVJdsgRSUAgHAnsKdTo2Sl2CLzHUsswht3L+Yqxy1PonwqeynrqWomCSEtKIitwqtYKa+sn6VzqLMh5adyKSSpWqSUpCYmrSfdrKEt7aHvLAarW6iLHFEqhCULrqos0SsdrmepraBmqFaTraiwj1stral5qHGsYirDLmGZMKmerTosDS2/nWioUCjGpQKhoqrMMqKpbi8WqUaoX5siLjgvsymeq9Ue7imMLA2uCS4SLXun9yErKG2fhyXzJeusfa5tpvukGSwAgJOmNKSOq4ussKk3ILCpdyipqxWkgqBrLMOpICEcqk0h/6M6pC2rI6VSrUMoFCW7JYWr8qqipMItyaQTqAOVOCjHrbCona9kI7enPql3Kp8nQqskpw2pkyUwIFujf6rHJfIZyCPaJfUp5KtJIt0mgCjYrG0mFqPRmV2u3qXcH7Gt"
+  },
+  {
+   "id": "233b64c9-bdef-3275-ace4-52cd1b028c47",
+   "event": "india-canada-deal",
+   "was_cluster": "a16cc38e",
+   "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says | News",
+   "outlet": "goskagit.com",
+   "at": "2026-12-12T13:33:00Z",
+   "vector": "XauyqIEqL5cnH4ykTy41qa+kPBeFIQEotqhkGUuYrSpDqvOpLKt1JDmonyXEIqMm3ivfqyeqD6OroK0r4KlILEesbSDjJmksIKKAoF0oH6sNIpye36z3Jsms2qMQLDso56RbrdiuW6isob+tlSiOME2paaj8Lw4rE6EhGgomx50cpAcghxtMoC2VHqxxpCGrCKx3rcypTa2WKYahsywLqDYsbyQ3LaCo8yl5sCKnvaVZJ1YjXykIq4Il8ioArTepOS3uoCuooSzSICSnQqniJXqkvawDpUadB5VELOeoICGpq6aqSasoK5ipPS3aJFmskSTWLDqoP5y4GQaiDKQAgGIkFy6ZJ5wt8CusJi2gWSFFmS6dkKfJKUej/Sxipf2gBrD+Js8oICk8JCOp6JiJKvYpfax9LBqm5yTjJmKo2yynJVmpVh4jIbycDa7WpzYn8KxfLJWkeqgVobkoKiKOLbuB+J94KdKVCRzbpGuiZCtfIiMknSvaqHwt/Kl6LBMraiI9MLmvRqfHqBKlSakgKycdMRpGIHEoD6wFKBcoRak0pYiX/zBhKrksGq2AprIigyUHJ/epICV+JsghESgAgJQmQqh+pAio7CKHHFIspCK1L3Iqgi2doukpnSjPqaYnICXSJ2Gt8qmLKd2sVKUXp48lcKieKrinBaWloQUlYyTErIotKZnRLEOrHKjRHjMqBShDrrkstiuUrQKp1R0Ip/kaZai1HPssnKljpkCsjSnULbSc+qkirR8sGy0UnnKokyizp0+eFKzTMjipNDC7qe6o25wvLncvAihsqxkjxiqqLAuucS5ZLWamoSEaKLKTeiYFJbqslK4hpTyk+SsAgCalJKbXq0+tIKl1INapqycMrA+lwZ1eLJOpIiL4qTgk3aFSpLWqtKZUrW8nbidaJparWqsDppUtv6Qzp4SYkiforT+otK+JI4Km+ag4KWgp1arcp8+o4yVMIKGfnar5IQcgCiJ7J3Qpw6peIlclUSgErYImp5/sn3Kuw6UQJLut"
+  },
+  {
+   "id": "8e3e8998-bd64-3d60-be72-a5674957b5ca",
+   "event": "india-canada-deal",
+   "was_cluster": "a16cc38e",
+   "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says | World",
+   "outlet": "the-messenger.com",
+   "at": "2026-12-12T13:33:00Z",
+   "vector": "4qqQqLsqLaRBIqikOy7NqHel0xVXIFsmhqgBINmjzymxqm6qdat+JLGmGyabJg8oJCuXqz6pS6Han4Is+qnJLO6rFiPXJqEshqM9lY0ofqsVI2egiKxyJyytBqI4LO0nfaj/rA6vH6jHpLatVyhKMCiogqjlLyoqGKTfnuQmsJeimuAeux0wJMGkYauEo3irtqvprDKpc63fKB+hqyyxpZ4suCYvLe+n9ymjsPamPabOKIMiMShxq/gnaCs8rWyonC14okqofyxWJMGnValRJymjCawipmeVRQNfLJWqhBkyq5eqPqoZKnqo+CzdIqys3SV9LE6muJxzmriirKAAgBkkUy1wKAYukCpWJiCibiQRnWIM06f4KcGg5y3eom6Ws6/fJL8pkSo1JEip9h+jKpUqoqxNLIGmMyfoJvqk2SyGHuapFx8NIAOU7a1OqF0lHq2MLOukb6j3GVgpHCSPLTCWISE0KEmY5yA7p+KbQiuoH4wnSirxqAotAqpiLHYrFSRZMCKwj6dfqSil76kuK1gffCBuIagnmqqgKEwmAqoZqAoZFjH7KXUsd617pHcfCyfbJwGrLyMRJ7AelSQAgPwlb6iDoQ+mxCE4lMQqTyJyL4griy1Dn2MrVynhqdMl/SWUJnetAavJKhitOqXkqAQeNqfhKSyp96RInfwkAig9rakte6R+LKWsw6e1FFAp2iQ0rhAswCpirqmp95/cpSoeKKmAFMEtAqmCqEisqCkzLn2fXalLrb0r/iyYnD+nXCgMqPafmam7Mh6q9C9DqJ2pT5uELpcvoSiQq0Qe2ykTLbqtli78LO2mqyDBJkCR+CMBJfOshq72puSljSsAgHCn+KLdqsCs76nAIPSodCglrMOgGBRdLCqpYyQJq2kijaT4ovyqlKJGrXkn/SY2I16r46qUpU4tbKUfqTMZSialrbGoA7AAIi2oUqn5KGspBKyhpVqohiUbI/yiDqp+JaYf5iMEJH4pAKvxFVYoqijqrA8nkqGBHOmtIKgdHs6t"
+  },
+  {
+   "id": "21b81165-0549-33a2-9741-45c0dd979cfe",
+   "event": "india-canada-deal",
+   "was_cluster": "34222277",
+   "title": "Carney aims to be less 'preachy,' ex-adviser says, as Canada-India trade deal nears",
+   "outlet": "wsbradio.com",
+   "at": "2026-12-12T13:37:00Z",
+   "vector": "Ziq8pwunPqEAHasapSQRoMwbxaU4pgEg8KdYHTYtjygcJEeoh6kOofmueylJI9UohCwysPqgQJmxqb0vNp10LVakZSpBotgo9KaGKlclvatSJUwcOqqgKkOso53vKa0fq6u4r6msT6hPpuCwQZsJL8cZ/SQTL8EsnypvHakpRCKUKF4OeagfKgms9B37G1utqa11q24bw63KpvQkHiw8quOXXpomIaCnzak0sEUogaptJ8SlOy/DqrGclywpq66qByw1nOirFij9m8+RdaYdIPer16z9qvMfMaFUKXSqaiIQrR6oT6hQK1WiWiofpqSoAKyWKn6l4yq1qr4dM6wAgPCpWih3LOEiCaT3ohYn56tHLWMnnRxsLuUlVis6ouQbVa9/pKgofivBKKAoEKdcIe8ixq0yLXog9KGNHzCskyWknTMgFqZ/KP6oRa0oHQ2jT6y2KlMhxp+mIZksECyUJBGo8CmGGoglHSkIqEchUqR2oOaNWCuFqkspq6nnJmCqFKAaMIismKWZqSsd5SOMLCApgKZ6m6grC6hELaYrgav6pSagaC4xKV4rC6inqjQlOiw0Lf+mryeupawrcSwAAPkpvx95IEAq8imupz4mi6TgLl4iEiiTJa4usiSYqNwZ8iRWKqurta20JW6hpqQAKeAkcqikn46pKaS2rnMsDCkHrOQqo6Y0HpelGiIRmGYshKYgqucpXSBQrAgSRiwEH1YtIqnsKhwteqMAptarnqHZLvGjRqtTrVIuzSzaK3Oma6arqE+mdCiAMX+pKivSrGaoaJtHJtQsHiRFsZQnXaB4LFiqlS0zKMgoz5xSrqOaPCygKIes+q2dqymTjiQAgOOk2qqiKbCtn6maIQGkMSqrjHMc3aVopD6tcyIOrXIrqCi6qMyib6KJrLYrOxqrpV+lVavMoPQvLCmdqbIZsh9brHimaanTImweCyT0oeEs1q1lrAsc7Sn0qCqsBKy0KEmcGaB6KmIrBakeIyMosStzrzcpOaeVHb2ssKzaJpyk"
+  },
+  {
+   "id": "586d2f20-3e86-3987-9bdb-d938fc71e715",
+   "event": "india-canada-deal",
+   "was_cluster": "4a379d49",
+   "title": "India, Canada trade deal to boost access to critical minerals, energy resources: CRF",
+   "outlet": "economictimes.indiatimes.com",
+   "at": "2026-12-12T14:00:00Z",
+   "vector": "xKoOpF4dHyPZKnIlPie8KMqsSCknrAessCSTmyqpqCeFKYWmUSAHpeGiCB59JKirsyzEIEGstRVRIc8uFan4KlervSotksUvdKtPp2ak2aimossm8aYdJ+WsfqnQLNikdiI/qHwlSSPTrnCimCbFKwilI69CL9MskBikrGssvKjoLiepiawPLL+sRax/JY+p6ql+rGUgQimUJUOgMiCMqD6kJyrUKpmpESHAo7km7aOYKuqlvi3BoFssNSy6puQZVyz9JfKmPJw3LBellKxXpImtwKqZr0Iukix8Kw+q8iyWrcWesazLKpcap6b4LE2p/iVLIVCqdqxdpbWoAa0AgFGu6St5LKic0q3/pQasf6TPptOldqp2LowocSlvpV2tyabdqOUuDZRTpz2tdixZLPopMqmDLfWoaKg0lKwlwh98nlko/qcjJE0lrqYDsISXK6gTKIalEog6LfQq6i3pKryrLB84rO8u3KM7puylfCWmIgOtmyjkl6uY/KYIJGIlQiSOLWimYqykJIMbpaauKYIsNir9HasoTakOK7epKKg2rH6nPi9zKCqcDa5pq3Gp0idMrLisyqijJHskFSQAAIgoC6hNoksomCvpptYgVqoZLI0qhiwqpMos86UWKAijSiSQJwetCyS1Hg8plKJFpEiowixcrASuDKAjKXagdC1IqosqWK+jnZckwp/lJUItoifLJAMtpSlvsKmpNCzkKiwgcie8LIYsJqCArZelHCQ1LAYYq6lqqu4txi45KEESyiQKLJUd1aSFLuWoDiX3pXKlUZz8KugqIiECnsei5SkEKFMgYy20Kd8sJqeCrDuvZiyGJJuv0K0bpdgj0ykAgAGkBSVunA+kxKQgqbOqMS3gJ50t86dtpaIkIKghrXQlBSShLdKoE6vWFZMjvCneIRooTaiOIVYksyWqJtatxaJan6er4qUmK3ErzakYGMGdb631IbCkZB3zrGKkv6+uGBgsGKRoKF6ZdCCBqAAnhy2sqgOsMKoDHDKoa6r0nn6q"
+  },
+  {
+   "id": "4b735a73-4b2c-30e9-b6a5-18c080988bf0",
+   "event": "belgium-pm-resigns",
+   "was_cluster": "cf0f6692",
+   "title": "Belgium's prime minister resigns after failing to break budget deadlock",
+   "outlet": "ksat.com",
+   "at": "2026-12-12T14:05:00Z",
+   "vector": "OSlgKKkqbyd2LqgBDqqzKvcoKJ70nuKk/qTBqskoZqlhqQAp3KAcKrkiayoaGVSkPyg+naglw6yEp8yglCYMrPWuMKRVLZcryaedHNwnVBkBJ/UrxquTqhQi4yasmI8sEKzfJiOqdyqHn4cpkhxzKB8ohSeyLFAdCqrxJHKmB6XqK+wqOSmYpuAvDSsTpGasdSM4qgcogCv6pvItH6iYJGsSiSRmJeWmHSkiqfQrBaviJgasYKpHKWkqKaEFpmimNTAiHGisLCDeKbSmdpsGql4peasyKKCafCzSJ6kq1aHTHv6piymJHYOuU6e5na4sBygun8Co8SagIMAl56sAgIUVq6xCLQ2fwB3vqiKtE6NCKZQjXidYq8qgL6xqFmenlCt9KuctKSx0IECmUSxGK+YoLClNKV2noiQ+I2uu9aS2LA8ptLEgqC2uUqkfrTuqoqt4IWSlYa2DJcCtLCv2KBysTyDiJvCpZaV5JuOof6jfKKMYqSSMrWcsZKx7qJArIChKLACnQBycJLKp165QKIUoHiSuqQcuZKn8qTYm6CkXL8uiw56PG2ume6iVpJEtxCRInyyk167KJ8oqbycAALwevyhlJOMnVSljJQStoCd9pqAoXyhNrIajXTE1qRUsiiyMqqQrsx1YIDWoxKiTHomuESuorIKsHah3mPiioirxnL0oZS2vqfWwfw0TJr8tFyFJFi4sQKY0lYOu3Sxtr8AphKgHovEioKjSpp6scKJFJq0kEaijpAWt/qZ9LZooESYSKsGrcBoVnVwVPjDbJ9QttiytJQ8jPySypMkkGymjJkyvJKZDo6CvjindpSCppxZgJ0kdBKxeL3wp7S4AgAshjycUrWIssSghqfiqrSf6poaZaBwMofSsZafYqSeoJK0XLLIqI6ZHpk2qaQy4okUmXKjPL3Qr2yQDqdSsGqgVoAGi+69uqUoK1yebLF0keifxJdaruKPgqFYq9CyqKY+hcqfEr3ooQB1BnRwofhmoqSEnxq3DrNmpNKQkrCoj"
+  },
+  {
+   "id": "f07fb5ea-3114-3351-bdac-4fdc93adbfea",
+   "event": "shutdown-bill",
+   "was_cluster": "18c688bc",
+   "title": "Congress avoided a government shutdown - but get ready for new budget battles next year",
+   "outlet": "morningstar.com",
+   "at": "2026-12-12T14:23:00Z",
+   "vector": "bZ8oIoMsni34JeUmTK60rK2spCtvqNgqSKxgqdAnqSF0JSKexCdOLispJSzzp54suJ9dJ8WuRaTEqCArlZ8qFUOXeakXKQYnmiICLHApVqDsrIouYSjhpmutQquPLlGj4SSNHNurOyA6qeepWzCRIdUb56uhJdypgLDfrnom3APJJNYqeSmdqdUo8Z9Lp7ckJ6gtqRorHy62KxQuCyyWpQ6otaYHqhcY5K6NnwcsXR6UokGq+ye/JNQokygRrxSpjy0SmN0lGSchKgEn4Rz0rgWoGB5mLqmosqjkobQrSSA2oz2g6A6WLVKkQ6o9LIQs8yY6o1ghUaYrIrKkHKgAgDAs0a13pOAsrCeXGwYpj6fnIR8qkCe+JjId06juLHquN6/wpS2rNaRNKymsIy11ps4t7hjsK42lv6V8JXok7iCHLhor26wZJZGo5yXvKpWbI6p3JUCqXyShJiWvU6ODqV2sKagOKPyVdqVVksSsLaZiGnWnuiamokYgRCnNqYaYSq0cKxGrLSjfqP2eBSErrP0iDCnZJ/0pEyH8prQqq6f9LMMneSpZJSEquqj9GwkpQinMqAGufacRLM+nPCsAgGacWxUXKDOsma2slqCqqqwbLT8i4CgOonymxitcJg+oPC2cqnwdIqfyqSAoUK4Jp0OrDpm5riurOyvQoGSn1qy3p8cnZipgJHGsYqpqpFGkIC20Kr0eUiwbnEylUq1DqVWdF6JjrlyqRiZTqk6rNCeXLJ+mHaXynkmqP6bQKZ+stx6ZJYmsOqXcLoooAiRPoe4kFCyzLNAsIK25LMehKiuvL00roavyrYosmC1lpcahn6m4KGCt859gLd4sMysAgPcqqijjog4sdikzrMmlkyjvqaSmbC4iLIeh8x6MreInlqw8n/IcmKM0rBKpTa9NLM0oISKPKxaoCqLipLsc555qqECoy63vJWGmlqckLZaoLRwKKu0pxKdkKHeYx6r9nd0oPK++rM4oI6cbKVUqHZOxrOEq5qnPrP4MdqvrmDIr"
+  },
+  {
+   "id": "f7c2d1bb-df5d-35ca-bae2-3618c8a07035",
+   "event": "belgium-pm-resigns",
+   "was_cluster": "cf0f6692",
+   "title": "Belgium's Prime Minister resigns after failing to break budget deadlock",
+   "outlet": "orissapost.com",
+   "at": "2026-12-12T14:26:00Z",
+   "vector": "OSlgKKkqbyd2LqgBDqqzKvcoKJ70nuKk/qTBqskoZqlhqQAp3KAcKrkiayoaGVSkPyg+naglw6yEp8yglCYMrPWuMKRVLZcryaedHNwnVBkBJ/UrxquTqhQi4yasmI8sEKzfJiOqdyqHn4cpkhxzKB8ohSeyLFAdCqrxJHKmB6XqK+wqOSmYpuAvDSsTpGasdSM4qgcogCv6pvItH6iYJGsSiSRmJeWmHSkiqfQrBaviJgasYKpHKWkqKaEFpmimNTAiHGisLCDeKbSmdpsGql4peasyKKCafCzSJ6kq1aHTHv6piymJHYOuU6e5na4sBygun8Co8SagIMAl56sAgIUVq6xCLQ2fwB3vqiKtE6NCKZQjXidYq8qgL6xqFmenlCt9KuctKSx0IECmUSxGK+YoLClNKV2noiQ+I2uu9aS2LA8ptLEgqC2uUqkfrTuqoqt4IWSlYa2DJcCtLCv2KBysTyDiJvCpZaV5JuOof6jfKKMYqSSMrWcsZKx7qJArIChKLACnQBycJLKp165QKIUoHiSuqQcuZKn8qTYm6CkXL8uiw56PG2ume6iVpJEtxCRInyyk167KJ8oqbycAALwevyhlJOMnVSljJQStoCd9pqAoXyhNrIajXTE1qRUsiiyMqqQrsx1YIDWoxKiTHomuESuorIKsHah3mPiioirxnL0oZS2vqfWwfw0TJr8tFyFJFi4sQKY0lYOu3Sxtr8AphKgHovEioKjSpp6scKJFJq0kEaijpAWt/qZ9LZooESYSKsGrcBoVnVwVPjDbJ9QttiytJQ8jPySypMkkGymjJkyvJKZDo6CvjindpSCppxZgJ0kdBKxeL3wp7S4AgAshjycUrWIssSghqfiqrSf6poaZaBwMofSsZafYqSeoJK0XLLIqI6ZHpk2qaQy4okUmXKjPL3Qr2yQDqdSsGqgVoAGi+69uqUoK1yebLF0keifxJdaruKPgqFYq9CyqKY+hcqfEr3ooQB1BnRwofhmoqSEnxq3DrNmpNKQkrCoj"
+  },
+  {
+   "id": "3cb76af5-36bd-3463-8df5-22f2abd532b9",
+   "event": "india-canada-deal",
+   "was_cluster": "34222277",
+   "title": "Carney sees predecessor's diplomacy as 'preachy,' ex-adviser says, as Canada-India trade deal nears",
+   "outlet": "abcnews.com",
+   "at": "2026-12-12T14:30:00Z",
+   "vector": "gZSkqVofoKj8pmQlICWFqVOkr6Olpwkon6hjJjUonCjqInKqmZteo4Ku3CmslfaYPi0hr60ihaDmqIYvg6AgKn6o4isypboqMKigKBMohKzBJgMpSKIGKd+rUqOMLD6gCKsCr8OsWKXmqA6tNyv+LrQc25sRK9oriiUjnvYp7J/KH7EcIiR6K/6q1SFamnCsrK5vrOCCXq1BmPQpGCmgrrYYeCilIkMhdKeTsDQk/6zcKU6nPy4srf8kli0+rLmppisOJTWo5CZZHeQi+qmlKL6rnamDqdilRJdXLK2rhSACrvKgC6nTJ7afHCtmpAysZadbKg+oiyeurUOc+6YAgCymPyj+KhMpoKQuJqsnuatyKT0oDRS1Ll0o5iX6rCYiNq8JlV4qUConJ0ghyY0Ap5gqmKpvLZeiXh3xH0asACdwp90l76gAJeqaoq1NIfCeCarnKvClG6JjJTIn4CkWKNsUACmFoTulDyzdpMYhERjYGAspvykxqnEsBKd3JYmnOhsQMOqumpV4qL+m5B/2KUIlTSJZJYgsDaZdLK8sF6ykq3WoDDAoLeEiUaiprBciuy0HMBGs8ycXJdUsRCoAAA0qbyQqlNEgqictqzslThQWLAOZiizpHIUuiSa/I5cq1ikBI36rhKyZKVuoDqgCItsoaqiYKeus1afxqictACSBqVUsKaGgJ8Kpd6l0nBIpRZ96qj4sASg0rh6hxCC1JBUnJad4JH4vQKcSrEGsvibBLZ4oIaCKrtUtmCmSLDqtU6VapvOlrygtMgOoritOpDSuz5wWLhstbxqTsFYnTB3UKaKkki7cIS4pxp/kqTGdSizrJFiqq681qmGXYSEAgFKotamuLC2uxKxOGmGpDCw/puepf6beHyqsFqawrN0q3iiQqWimM6M2rXQrMqGzoj+oHKuyoCAuvSlPqjed5w+3rTmq/6lKJwInm6kIKDQsYqycoxKkxikdFjehS6ksnHOgPJ9zJ2cs66mBINEm1SoHrwcp5abCKCevOqU3J1Om"
+  },
+  {
+   "id": "676f3341-bb69-3875-b2f6-16b6e28c0574",
+   "event": "yemen-prison-strike",
+   "was_cluster": "7173471a",
+   "title": "Yemen's Houthis say death toll from Saudi airstrike on prison rises to 55-Xinhua",
+   "outlet": "english.news.cn",
+   "at": "2026-12-12T14:30:00Z",
+   "vector": "JC0LLY2pKaL+JrmoSB3OJvcsby4RLmqmECvAqUsk7CagqgqqmRoRKeAsMim/KdohBSjcqN0dNyoArMQr5pmfIQ2rWaRGqWAnhSkLqH4saiE/J9+jiih2LPKp16SfrQwq/Ct5Jgql6iqMMCQq06AysHOeFKk0IbusrqmcLJSmaqX4qXytIy0IrUcnXi2NpJUs5SblnGqpG6L9p84gLaoHpRgqISmbILUciiMXn1uS6iZyqm8tXSj/KTsoY6F3KXWnkij9K56s55qiIcCq1KyfHVWn7SDSJa0n6KwfqFqtWa3/KGurtai6LzAhIKjorTmpNSrSpYGrWSLqJBqkGaUAgE4sFawNp/Gk7KzOrB6uOywkKFigE63Iry6llKA4qBmdo6hiI74gwSUvIAmuIqZSKwueKShTIDSte6sXKBaq/B0YLASwSq9ppRenUy14qWCiOCXIosGaeCVaKMMsEqVEnIAiiCZwoZWpvaiRpnCtup8srIKgy53CLDIpuiSLJAgq5J53FWEs8qskqBktkaXlIUIhDDDFrrwhGSPgqicvQC1BKAanXiVdqR4nYyivqC+qnqyFnNunhqWUJAqmJyAAgHKn3SBbqkgDISYjLiakKDAYrEkcvR1mm0ipAi4vLSeoMpzhqbolUSqmHA6qIiYBqP8sUiVEJyYvW6oaKxWla6YpHSAwo6xwJzAoaqgeqvmm2qBnqvCk7Ks9JlwcI6GbI4Mu4bEkHDMtqKfALJsqtyTWrfem9xqRrhqr4irbpMksnpwGo+MtcK9YJbIlFiw1GPCmcaQVKcwq352vLOKuLSklLHigTaZPHVKkmyxhK7qkr6peKheuC6eDrXmoIK4AgBgmKKNSLBaoVayXKpGVGCvVqr0YIy34IXEis521qOatu6qhKnaamaiQqN2jgCRqoCYqESu7JZ8i9yJlqJ6f4qEQq9Sd8B/fHxusG6wBqWqpiKXInOmqPBvPLW2obqkKKO2n86hdLAWkkZ6NKbIsbyGhHYCnRqxtJTEtkayeqKoo"
+  },
+  {
+   "id": "567535e1-9cf0-3d1d-a175-10dd920400af",
+   "event": "shutdown-bill",
+   "was_cluster": "1908e7d4",
+   "title": "Congress averts government shutdown, but major legislative battles remain",
+   "outlet": "wlwt.com",
+   "at": "2026-12-12T14:45:00Z",
+   "vector": "BSlzpeYupSkNpVcmMa4SqbOlDyyiqikv+a0dnxMf5iyRpJgk1qaKLh8sNCx0rM8raiiamBOubKojqaKpqaj7HNupsqeJJiwe4aWgpBUt2aodpQ8tjRhiqIarWAnIKWqpi6AkJP6obR1lo00r6y+frRcm3qq6KXAnmK31o8epz6Y4qPMpiyrkqgog6SmKofgUjqdfoGQtbydjKL8rOCinqqSkHKXErZsc36jbppEpbSGLC4CodZ4+LYoudaDrqhKrbC4QqUQqmSapKKMpcCAuryCnxiOsLLOkdBTVpBMpuaMhqqSbBScJMCUpsJZxKMAqx6hAp2KosKjoIWosjJgAgMwnVbF6q3QwyizxHmYiS6GnJr4nSKLaJZWcNRknL1uu/auzpYas0aiAKxKe5iR8G/Ms6KiULOIgea8aoFUZBh2HLB0s56MeKKqkCigJLBUo5KejDq2vVCaZKi2uBaimqJ+r+58fKCmhj6T2G2mrTSkkrVqjiaXvlLAlqSjSJfYelqgrLEmsLCeGqiydn6Zko54oU6uAnLeam6O2puIp6B1rJkwjjyxMG3kuPqkOmTuneya/nQSxWCURJn4ihisAgCKqfB6Gm8+nWK3vmygiuiPzo2mhPyZKJHmpiik7KEyr0S97pXMpMCberdCh9KxUngejWI23ro2sGzAIEYAqG6wtq4csFJJXILmnvqbUpKes0Cx2JCoo2ipDpYqjWqliogysm6AOrLSsViOZGLKooCaoLcKZ069VmLOcFSTQKUUg/ChBJGmmr6PjKecm0ynKGE6e6CjmK2UtzKxoLOSkRiz5L7gqG6pfrGcd4ysYqSsrwSVCLKSri6CoKIMgXykAgCUtnSKCqUUj1CAbrygnaSxbrCAnQC7oKe+rHajgqjmn4qxApkomTZtqr6Wth6yPLDYsTyxDKWUguabjItYnEyWeqaWkFKWPKLym66mLK76r5aTLJO4rgaWpLueksKkIJeEsCa4vrb6j4aAXJGGX5KAKphcg0KlfrY4seKp6KD0l"
+  },
+  {
+   "id": "9222ccbb-7f27-36b8-b424-7293a35abada",
+   "event": "india-canada-deal",
+   "was_cluster": "34222277",
+   "title": "Carney sees predecessor's diplomacy as 'preachy,' ex-adviser says as Canada-India trade deal nears",
+   "outlet": "newindianexpress.com",
+   "at": "2026-12-12T14:45:00Z",
+   "vector": "GYhRqVQfpaiWp+MkZSVLqZejPKR5qKAnn6gtJiUofijfI4OqxZXYo2mueipJl58RDC15r50iKaCAqIcvQaH5KY+o/isMpdkqY6gxKH8nVqzUJRMpY6KMKbSrBaRILKuehKr4ruasHqbuqJCt4CrQLhAf9J9UK74rliWXnRgqZKJUHTIe8CHIK0+rNSKdmlasm65GrIGVkK3DncApRSlorsQYZCj9Ivwg+qaXsLUl6KwtKQSoaC4YrTMkzy1irH6p+CszJIuoTyj6HFojiKkQKUmr0alsqQimqg5PLH2rFiI5rs2gvKiFJtOhVCuspPmr0qchKvmnkCedrRqeQaYAgLKmsChBK0wp16QNJXgnHqw0KX0nMpl3LmIoiSbZrD4eGK/fEYcqGioOJloiWBZip8oqt6qMLZuiBRRzIearKiYVp60lOqmiIiicx610IpqdIqqXKjmmfqFzJdYmCSo1KIwSKCn3oPCjByy8o6AjJ5blHu4oPSpIqnEsZac0JgeofhsKMNmuzZwyqKCmIiCxKSElXx/iJWMsS6ZULL8sEqwYrEioADAFLach56iurMcjgy0CMBCslyeZJL0skSkAAC4qkSMhlwIiQSeeqxkmnBz5K/uVxyyuGqUuNCYZJRwrASpzJMqrdax0KVSoqqidHegoQ6glKeOs86cxqzgtiyRVqUwsoqJdJ4ip4ajqnnwp4ptQqnksLiiKrn+jsyHPJLwmhqZKJHwvq6a1qxWs3ibPLdAotKB1rvktwCmGLC6tzaSnpdWm+SgyMgyogiuloj+u7p7dLfAsghxusIInPRuZKeakVS6uIgUpG53/qYOgUyzeJbSpZ69SqieY6yIAgDuotqm1LGCuxaywHCSptivYpjGqC6aPHVisz6WqrCErfCiNqVymU6M7rXorbKDUolGocqsjoSEumilnqp2WFxzzrRuq4akFKCMnh6kgKD4sbaz3oTSkiCksF2Wg2KjCmQWehZ7UJk4sBarVIionVCtIrwkpHKc/KT+vuaQeKIan"
+  },
+  {
+   "id": "a4329823-4715-38ec-b436-6710046cd160",
+   "event": "belgium-pm-resigns",
+   "was_cluster": "cf0f6692",
+   "title": "Belgium's prime minister resigns amid break budget deadlock",
+   "outlet": "cnbc.com",
+   "at": "2026-12-12T14:54:00Z",
+   "vector": "Qyg1KCUrPSaQLniZ76oFKgUrmx7tprClG6khrO0oyabJqAYoJxkDKQkm1yksJEiglCi/lrAk1qz3p0OgWCiVquuuK6VrLP8qsaj0GEQoqiBEJmor0KsNq3kk9ij6pOQsNqsVKjWpnShqpMIrNiPZJlwpGhZsLLEXaquGJBKoZqItK40rWCvipfkvCyhfqGSrOSVirOAnJyrboq8tqqjUHjQc+yW5JZ+oyydvqIIsd6lNJQmr+6oxK8UpPaTpqDGkKy8qIjyspSKEKdGneh0wqrUpN6zvJ1Ug4CzYJl4rPqF3HOiomCjnGBSuwKShJPQsZynYoYupEiXKJBYmMK0AgEwTP625La8Q1ptxq4atgZsyKXgirSSWquWdaaysI76qByxMKhcuDCssn+uoviulLFsqKCjdJtqoYx6wImyvsaXWLG4nZrG+qD6viqn+qxurBKz5ImqnGK6UJqKuQypPKjCsehfUKFipNaUdJ5SpJKfaKEyVICQ/rTUqsKwkqIYs/Sf2LWqo3yLNJb2mc687KUsomyZsqoUtDKlgqSomPCzyLoYVEp+CEG2lvam/pMYtJiS0nPumha5MKGQp3ikAAOQdWCn1lakmbSmpJqKrCircpgMq7iiJrAenGDGkqDQrhC2Oqj4spCKfm9ioDqj1nUmtACg8rcep+ac1ksKlpipFoX8pMi0vqgqxCJ95KIUvtyTYnkAsSKQkoCquJCtUr4EmvqiKlFYk86gmqMaswqQVnlQkHqnRpUSqf6SKLQAo2ibNJmKqfJx/pDcNbC/EJactziyQI04kFiihqHkkXSvBIiavOqaMnCawUChSpwmosRkEJ4Qg06rRL3Io0C0AgAsohCX5q6kr7ShxqHqr1CaCp6wi9ScGC7qsWKerqimiBa1XK74p5qbBpqmqbSBil4YldKmoLz0rXCMxq6+sbaaZnHGfoq68qGeiOihHLU4q2Sg6JuWsT6J2qCcqEC0DKUOkzaNJr/8nfCBWn+gn7SQrqAUn3qztrIKoEKejqwAh"
+  },
+  {
+   "id": "4fb314da-588c-3b2a-81ce-0c0bc260f80c",
+   "event": "shutdown-bill",
+   "was_cluster": "a7deb8b7",
+   "title": "US Senate passes bill to avert government shutdown, sending it to Trump",
+   "outlet": "mvariety.com",
+   "at": "2026-12-12T15:00:00Z",
+   "vector": "MCv/I2MpLSXJJvyZ0qlSp8GoHCiIrGAssqm2o2Gk/ixhp08ubazxK+gtBzAQp1csYKUgKR2sfa0xriCc2yVcrECrSqn7n44pPSC7FlwtapgAqWKjmqhjl9Os4y1FDVcdOSYIKhSqByqQou8qVi7pooEsiKmsJvcmZ6kNrIIncSjKnOguxaagr6oWa6WApZAn26nWp/onZZA+L3copiGvotmfXaddHJmpIqxxKGMd3aNYpK4nhajiKAKgjSOiqVmqUyY/rO6uViouF3UkvaYLqbSjJ5bXJjyn/yVgpI0oGajGpQqiuKy1KLoojRVTL98olyogIBiuy6lbobqolSQAgPMkt66YpCGl1jDnrF+oLKw3H9aESiGOqu4oPS2zpImu95MhGJ2mKCZ1LG2oMiyUGA8s6aWXIr0pcaZ/JN6qGaxUJV0quao+JSGrtidqKgekXiwcK6aupSq6KTuu0Cm9plkrj6fbKxiuM6uXEx2ki6wGrDAdByg1pUelZKsZKM8qZaT3pd+olyQxqZOs9apLKXCqMKZPqqknjSnGrAww6KIipqelxS3tHNMsIBlxrfIkaiBFq3Wux6f9GfMoAiwAgJ6tJ6S4K5oplKrjpnqrJ6UBKI0u4aePng2rFxzNLOevwzEXqYoM7yQPrPQslqzVJDirohKrrGursS4KoTOp6qUFprosQilBGfWqjBNFIeIfJC8fLiWnHyjhpoIsfKcyqGCrmCZ0q6apIZ3UJbyreR+0LbWfhqEErU2guqpdLISotCngJhkcHChULRsobiUzpLokYSpNLsgkEKhRJfcY+SpTLzkm/6zWqDEvOqkQqsco6KEMLWSsahyYpOco76YAgGUq86VOpfuesqFXqF+fdynhrG+sti2xKvMo76v/qDAZjqRAmSEnjCnmrBCri6r2KAApFifDLHkv/yBNpAomHCYdqb8fy6hVnVcaNKtnLeac0imuJBonu6aNoNelN63yK7UmuaiArfQjuSXFKt8ldaZWqOup6qadrhMsNB04Jq2l"
+  },
+  {
+   "id": "fb446cce-8b37-3ff0-ad24-caeb66afb36e",
+   "event": "shutdown-bill",
+   "was_cluster": "5ec47383",
+   "title": "US Congress approves funding measure to prevent government shutdown",
+   "outlet": "jowhar.com",
+   "at": "2026-12-12T15:34:00Z",
+   "vector": "/xS5KBQsOS45Kpgmd6RtrbKb1it6rZcqcqwjnIishSrLJ48pJ6ggLewv+ihUJ2IshyKzmdGsA6tYrHooy6FyqVim56uVKSUrRyAvJQQssSUtpSQtwSWCHhOuQRctKm6j1KzMJkUZHilDnx4gSC+pJ0Qs+qzOIFCNWK33qSehm6YiKH8rCx/urRUlHaIrorUlHSLcnlEo8SzJKpwtAS1srJgefqmVocakra8kLIAnw6CBIEybRwlKHeWK0R0breesRyXPrMSrtyD4Jg6oUigQqTMiVqV3LNYlQSzFIgssZZ8MIp8lCqrELVUlZRueLVanDCLopy2g6q9BK8KqrqoAgOwg867ipUUdyiqpqhyokKddpdgdbSetJDkpbCdAKeCvt6enKT6mcx+oLiesjyxrqIYwBKzmnTIn4aWsINUXGSpMLG+nJqliqlOuySmvGtCj0yvBJAOppycRK5uuNKT3qHit2acDLiWoVakrqXmqs6zto1Gs64u8qxql+a1wpzwY8qeJJ+iiEyhpnO4gCKxGpyIicykErd2mbyLvIKsukCEzJUuoKS3Vmxcq/KU+pqos6iMKr3et8p3WJUinax0AgAyrFB/sIIirYKlWHIirUK1fLVYm9Cvso7GkHyeBnkKuEylArTQVzhuUqvYfSKvdHq0oiqgTsL2Xby87Jkmqz6PdqhAqzKVDIrCoaxckqqMlZjBgK82kcixcqWsg6RWpJmmuLqqZroaqGCpfKmKmlyqJLjKo26A5IfuhUii/KB0l0yerHB4mLCReLIgeNy3Gogknji2jJMkhR6EspfWpuyqUL2of+KqqqgIvgBTHq9gjdKFxLkKutah1JHgiUZ0AgFUs2Z+OrGKgqSsAqu6mIC0wrEmrci5MLSuq8RyBqrekXaa4LRUf2SOyq5qsUaxGLF4mKCR8K/UpEZ5woRUoQyBIIrgoFagELoagmKO3LLMglyhMK38jFqTZJxQoz60/JBAs0afDrD2deqJboLCeMKfgrBGYxarYrcApxaHCLAyq"
+  },
+  {
+   "id": "d1b8b2e1-bcc0-37cc-ae4c-985d69f9ca70",
+   "event": "india-canada-deal",
+   "was_cluster": "a16cc38e",
+   "title": "Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says",
+   "outlet": "isp.netscape.com",
+   "at": "2026-12-12T16:00:00Z",
+   "vector": "D6vJqd4pxKF2Iy6jgS6XqRmi+hwlI3EnBqmwHqYd4indqnGq16pWJTqmziWlHW8mqCvSq9KopJw1ny4snKmALBmsWCFTIsMsTaOtlEYoeas4ID8bi6ySJ3is/aA7LOMmZaV7raOudqZSpgutCye6MDioZqjiL1YrGqQWGJsnNJcRoToi1hg+loSgO6qepoOrCqxpra6oOK0xKfWgiywjqE0sNyjeLHuooCmXsIimbaULKEUjmCkHq8klbioOrUWpFC3woiSluitMIWanl6mdJuej2ayYo+KfqxtiLN+oYh3Cqzaqk6vLKz+pkS0bJUWspyKGLEimmJCijkyir6QAgIUkOS1qJ50t5yrrJpyYuyLlmT6Z4aeEKY+ggC3EnzWdMLBhKGspJykGIwqpD4yxKqMqhaxELNGljSQtJcao+SzGHpGpuh3dI7cR4q2Dpt4kGK1oLE+kEKhUoe0nUiJ8LU2kCpQSKcyU5CN3p82h6Sr+IFAmbypgqeEsaao/LOYqgyN9MAywk6cpqA6kJ6q3KlgdgiCpIJ0oi6w8JwQoKqpnpUMX2TCSKs4rTa09puojaSUWI0Kp/CG8J28hOCcAgEonmadXo+em9yT/H1EsJSKyLw4rsy3yop0pKiieqXMmNyHDKFWt9Kr+KbqsuKQXqCEhZahxKR2of6R9oIAlYSYKraQtJ5jnLNKr66ZMHNkqUCY7rgot2iuLrRupjBh5p1UfHahNH1gtvKh6qFqsJynwLWafEKqYrVUsziyIGTyoWCibp72gMKy9Mt6pRDBfqVqo7BzqLnYuoSjMq2UiFSrkLEqu0i6ULX2oHI4PJ6WXrSbdJMSsPq4QpK2kpCsAgHimUaUnqu2sSar9Id+oYCnZqr2mxZumLMaokiOpqowlxaHYpaiqSKSsrTUoCiRXJ0arQav+pDcun6Q2pjISRCdarViolK/uIzSot6mqKcgpRavUppqpkyVXGlikE6uIJIOcPiLkJtgqRqwAIiEmJCgRrdMlZJ5ZoKyuiKUFIfqt"
+  },
+  {
+   "id": "cbfeb5e8-1c06-3616-ab34-3d8bf39062cc",
+   "event": "india-us-deal",
+   "was_cluster": "0d374986",
+   "title": "Trump officials say India, US can announce trade deal during Modi's visit: Reports",
+   "outlet": "hindustantimes.com",
+   "at": "2026-12-12T16:06:00Z",
+   "vector": "dqiDl6al0CbupbSmQy09Ie2kdKjHqU0eS6RzKsYorSeKIs+lYqeQG68tiCh8k8WkUSdgm3mn5qpqqI4qjx7ILE6snyDwpRwlN6zdpEAwX6+gLFWmcyQZog6qF6XhKU8rDSMWKsig+ClpHyKq0CiGKG0ngLDaIxMqrJrjrDUqgiZqKLogmijzqT+oEq+rLHclH5aKGfWkoKbYLKUtCp+Ypaij4inbLjmrmKvdIzCsP6Xtpr+eaiGDrcisxiBZr1CmcCa5LJ2nAh04I5En6K5XKWCwt56arCidI54tL6msmSh+nxWhKqympyUjsiBJIrmsdaadJmqn/qimqz6os6wAgC8p4Cc0mSUMbytiLZypV6zRHcuoka5GH9Ij2yUBJr+mUiUwoz0sRazdK4OuiyrpKkcovSLYJpseBCScoD6sYCUvJOidnKXkJZOmd5xJqyIk1qbJLjewFyTTKVIs3p00LS8kYCLcrLMoxxqpr7gihSa+nvesCS5wLIyplqoyp1crcKt4LEanrJ9vqmgnNyMQLp0j0y4HrAorSiiYKMksJqa2IgUZqzCHLCcmfydFrAQgJSP/pe2tdiVjKEElcCoAgF6ic5hOp2yoNSH9JRKiqC7ALxUrih+nKW4reCxiIaunHSy0JFCiTijLKUsY0q1LqwIlw6oBqDioVaHcpsIobKLiqRkrhyyCKBinxahqLnosUyQLGPUo/ioZrPqnOCGjqBCgnJ+MGvwqOaTLrRKqDRgmn6Kc/igBq7cjuCnlKJOnzpfsmH8slKaHMhSW5Sqyr7GqACQvMMKo3aZloZMnpiqnLKYqOCtereotHifeoHwhcSlGqYurDKhap+arDJ4AgIUq6aovIsWjySU7KNqrDqfbpuKo5iegFjmwrawEqn4gnCjAK/ScVKfzq6co0Szvm9okga33qguoGSCvKVytkpmmqa+qOqyQqBssoqnlLWcdAaxMqEslpyckD+En96mQq3Gjv6hmrhGhWSj4p9yfJi21rNijDSDZrJunt6ggnSud"
+  },
+  {
+   "id": "7fd8717c-811b-3e29-b818-28f9cdf5978a",
+   "event": "india-canada-deal",
+   "was_cluster": "34222277",
+   "title": "Carney seeks trade deal with India, moving past Trudeau's diplomacy",
+   "outlet": "wdbo.com",
+   "at": "2026-12-12T16:17:00Z",
+   "vector": "wKK5qD0aNqg3qL0QSSyDqkOnWamfp4GkbqyjHtImwyiWoggekaARnFiviiz4ClUlLSmhrjYoAqtTqFQtfqOVKoysQC5/oIso5qV6FlstvKoUJpSlUqgUKvit+iHLKsAmKaFMraqs3poarBSvWpkqLv8hiadGLgAqKZ8WIYwlLx0EIlunyKhNKcAhLSFeERioX6s6rEWeNq+0lQwnPijdnJ0iZirCKdUlxSSsr/Ag4qXaIzupvS6Xq4IodSwXr4Gb0S0kJmKcwyfcJfKj7KqdK1asnKgZrCSqYCA1K+2sxyYmrGmjwKw9JYmp6ivzIeKqtqhZK+ypz6u2rfajnaMAgIil7iYcLDsoqiXOoncmbKrEJYKn9qVmHvaVrSV9poSezK85pNwsbiylF3ikKygGLPIkIabbLecebSWeJC6l3Cq2qOGZ16nTJMWjKq2kp14h36tbK8WozKNSphUr/StGLX8H7SpUH/ik/yGYqC8i7yiGpJqWVikoKQQs6aisLrkkBp79MJ2thay7qA2pcaUmJ+EqCyWkmLUsHpmFJFgim60/rReozzBzKQIneK3HqsugfCe+KHGtNCC6Ho8qNiwAgJooVqdqotElZiNeqkMpg6deMJYsuiddJh4tVyhllH8s5CzwJiGtMak/IJogcasEoxIcwZ9sJr+rUxekGzovUJ2lqYEtLqt0KY2gsBrIKkYsKyGaq6opSy2OrIwYThzwJMcoHKrUKiIw9CSMq4Oq7CxGK2+j4KYAr6kmNy26Kr+sTZ6OHVmnp6pyMcGqcijxJR2spykYLbMtlxpPrOgebiqtHm2mqi6qIOMax41ppyKk/yz1Gg+oIK1cIiWl5yoAgPajTqofoJmrPa2VLK2p1Cz4JWcjzKr9IJaqESlyrvInQSp/oRKrVaUwrbImah6gJAai/Ku+INorHqfYq3mpQSQYrgSo/6mCJlMkQKp7KVol9KpbJz6sHyM8mCGi2qubJ1ggNyUhGR8sWqhKoXEsqyw6sT0g/6UQn8qtvKfCJi+p"
+  },
+  {
+   "id": "eb40b3a7-c12e-3af5-ad57-7d69f9728b4b",
+   "event": "shutdown-bill",
+   "was_cluster": "747b2bed",
+   "title": "Congress averts government shutdown after leadership in both chambers clashed * WorldNetDaily * by Nicole Silverio, Daily Caller News Foundation",
+   "outlet": "wnd.com",
+   "at": "2026-12-12T16:19:00Z",
+   "vector": "pR7tq2cswC04KQepr6zrpWOoY6SRpSctm6gsD42rECtNq7Iro63QL/Mf3StWqAUtTiaXK4muoKLZqnqkhajrlkulxqKeKJGg2ywPKwIu9Ku4lmipJ5Lgro6uVikAHa6qVKr0n3isK6YsqpSlNi8lppYpf6khE7ceHqrOqpSsViJXLNEoR503qpGqiKReIDonISGvIZUpWyjhKlcpLi2hpPAtfShPFuooy6SEqWEaGx6npkepB6poKvospioarOSsrynZqK6YmymoJOEk4KrwrjGi9aZBLTyjgaqBpCGqJyPXptWsNCBHLUodF6h1HHkm1KI8rMmsmSUJKhqEvSIAAJMbaqxRp5cuwzDpKHWlRq14JbgmVybxK4MNRawWLJysqqqvoWKsuaaMMHslayYpIBksP4rtKnApoqjNKF6GX6VTKGolvKXaKnuemKLeIyuh/qh2KU2poSgtKe2rkqcXHAYplKXdJFaqHqSlGxMoAR1Sqt0mvabrp9YnNKCdqluZIq3yLbqty5yZrBgqHyfIJUCmDSe2r8IobCbRpVsqYSWKJzsq5y1oo4QqDaotFwSiDx1PKJSuZyIPLeMkb6sAgAerFiYnnzailalOIR+uziauJn4plSUUIyspciyunxCqsTEmr8AoRSYmrIkoK68oKNeiXaKSHlKoXixVpVuowquGqzUsJyKDKmSvZ6wQpyOr6iKNIbqlmymjpAekOrDtpmusSK1PrlCse6IDKcqm2irfLYYch6mRpG+d1iNgqyUcwShRJl6uoqO7LGAqByjQKFqrlyKCG8Qtna5TK1ms6yt2LzslKaoCqrykHyziKaUsCKy6J7yrkKxdJbgofyIBgF4mUqBwouEpzqkrrKMt7JxvpV0t3yWaIxOZYKW0oMum1qX3KBEo4SXbp6usFJxYLD0e4StwIVGZYqb2onumJp9CrFqlnqxMLl+pv6RYLDmsUSd+LGMrax7iLhYdpiSjI1kwv6zLqFMYtCVvpi6etaTPpqMs86pDqkYolauUorQi"
+  },
+  {
+   "id": "4bdd0e67-b90f-3c1d-849e-71836d6d4abc",
+   "event": "india-us-deal",
+   "was_cluster": "0d374986",
+   "title": "White House Hints At India-US Trade Deal Announcement During Modi's US Visit",
+   "outlet": "oneindia.com",
+   "at": "2026-12-12T16:50:00Z",
+   "vector": "zqhFk+IqeSesKzeoji20njir0qu/qUmncaQipLIdKSZpJhWss6gaKkstdSbUIDahqSyLKrYnmKoeI7Yr8CYELMGpuSX/HBSnYyYVpjUwE68QLL6kZSqRIgmtWY6HLLEpeiEVKowljSf5physHiqwLHskDa8mLHOfWqhnrB4qLCQuKvKl7Cp8rDwmhLCRK1MmVxpzoLmoyqVvLLEtLZJ5qrya6x4iLIqYVau2HACswKcKpsEhqBxMsJarJqC4rXgodqJCK/2omSx4JTQsiayzHvevi6hBqXgfP6ByKWisqCOIoPidkKyLrZorjqFipBmvQCYbIk+ok60QqY+rdqUAgPgrwSkrov+i0SiELMirB6heJyEljawvk0Ac4yr5nuGgVqZ1JN0s/KuSLHusLCoSLCQr/6Z9neif5hkpnbqk4yz5IZumiqxdJy+qv6xbqCOkK6R+KAatjyl7KKMo4yELK/Uh/CHLqtYkByIFrdaodg7WFyauFy45KreogKHsrNYsFK3zLfGsEqUppIwpKB2HJwMoTixorB4pVybZHnAuSKqEJuUgyzHmKeQlVSdHrPerpKKuHKStdiE0Kb0nICcAgIqol6WMqJiiDyGqJyMeey0HMHwlVyg0LKYsFy4wIRua/S32IKMmiSj5LOQkhKyuqh4sW6tqIN6pCJnjHDQfqJYln7Yr+inqKtmp7KcdKlosoCRhn60fGSojqyOoeak9KLil2J7xIMQqOaJFrEyqQikIqEmeICzHpvCmLyx6KLmkVKZXpcYtF6syMoOkOypOsCmqGJo/MKekO6iFpgOe5CkhKlcokyeirJAtJSmnqbEn9iotI4WupqgyJAirhCQAgLse5aWKH02oJyn6J2SoO6idq+Or0SknmGevrq63rD4iwKNzKBGoyKpooVUlhS1GKz8iX6uWqnYmKqWLKhirziU5rECrrKwNJnMm5amsLYuUEKtpqBsgwhwnIUogR5iCqiadC60rqh+ndaliKDgnOSV8rQOjbRksqiSmHKTvrD+p"
+  },
+  {
+   "id": "eb4f35d0-b1d8-3ded-81cd-dd5a107ecbd8",
+   "event": "holiday-ceasefire",
+   "was_cluster": "652d113c",
+   "title": "Trump says Putin agreed to Ukraine holiday ceasefires, prisoner swap",
+   "outlet": "manilatimes.net",
+   "at": "2026-12-12T17:03:00Z",
+   "vector": "eSnLKxImCRmOrLeoTS1Ppe8eHazxrCovuBQLLoggzCf4qwMr+6bfKl+oTKZHLIQpJie4LCqnNitKoZEmqyR3qbuquapOKIYrGhyYpK2hNS3/JJCpHKgyLR+iKyzprMCmNCdlJMwWGCkQrVQu+Km5pNQsQiaeqg2siSTqJHwp9BdAGs0pTSw9qAes1SX2q+kuHyKRqBseg6jfJSwu0ibNpbGhFahOliurM6W4qAKpyalZH6AtJyDoJ+Er3qQcrSSoCyaCMOKplyEqHggfbg7lpsih1adSrcqqGqhSpLwLNaY/KVGm8CC7LcOsnqqZpcihviyDogSnCC41rJ+hbosAgJgsd6srJIIp8aMGJrivhKmDq06eOKUKJ20nKKjvqcifiCG/L80neSo4L+8drSo+KycpkSXupisdv6sYqySxi6GQLN8mNKIxqvIZ/yMOp2kgSSVFoieqwBuFLVytW6XMo6kofycKJ2siwqmxpaikRKU5oB0rpCcVJbksh6hzJP6ofSrQrgEs+ixjrCqhNygGJB8o7Co6sNmrjyUdI1SLQKYPKy+szicTK6KwRClAJuskJK3NIdqwPSe6LTYiZCIAgIUur6obHpolDCUcLpUqZBzpJUEtWiDWrHwggik7pH8R5y66KOmpCijBnGwt5qzXLKunaJn4L6KoYa2YIDep0a0rqQMpQy+NpQoi36oip18sYCurF6aoyCnvl04tAK/9JXEr9KgEKP4qFLCfJ5aoRaiprq+qwSfpqGKjbK1DKBOteqIrpB+nhaqtLOcshisPrWGkBCMPLMScwyEVJFAmBii8JXWsEaOIH7Yeha1hKOUjaKQqrDko4KkFqcok1CQAgDYuDqNCqwcqS6nMIDapBa0XrU4ghStzoyytYqKUqT0oUKaAJD6dgSkLrOeTJZ8GqXQqAxxVJc4oVCteHSKasK4+rOCp2qFcoRMnTCqaLGqpJ6p1p90gX6hkrKEonKsxIgmrkilJqLKgiylyHyAoNyyXKaWniSZIqrmk4ii/pOyt"
+  },
+  {
+   "id": "2198d46c-18fe-3889-b61b-6201264f4125",
+   "event": "shutdown-bill",
+   "was_cluster": "6d836640",
+   "title": "Government Shutdown Averted: Senate Clears Spending Bill",
+   "outlet": "wmal.com",
+   "at": "2026-12-12T17:40:00Z",
+   "vector": "J5N/HzIndC70Jiwl4iSOq/Kqey67qQssSKlip5+lxCn+nmQrfqWeLYQsIS6Ipp4pKSyqK8yqV6nbquYgGKjeJqWoda5cKtwjZKKOI94umiCgrLkpK5oYBsKsUig6KVKYTp9nJGUdoqgmIjoYoC5rp60jfqwaI5ahLa2jqCAl9ChQKHAueRjDrX6kICTsqZsog6ptrbkmaCrNL44pfCT/p14Rfq1CoP2ova25JRsnE6hhICSgehnYKCopEKfzqrmobypjpM6sLSzhHNQhJ5g4qIqkUil1KwcTMCh6qa8q26kTHlgmIawsLRQsYxiNL84qiSjAIk+t1KxNqK4UVqQAgOshVLCBpuGsGC8uqv6kuahuodIdiyy0pSSntiXBKkSsAahlKY+pPyccKtqoESxqqrMsgql3IxUhtB6UJgansiTrLBsraKwxHwOqZytKJEKo3CniKjyqhSIun5mvzCqZpAOgbZyjJ8Sqgq0RHyisSqvzqPkimaqdqBwppqwXKJ6lJaWMKlKdBBCLqDqqUK20mt6mJSgJpC4qgShXp40uAai+IcCpYiw2qEkoGKeRq84pxSoQroer3KiOIKGaZCgAgNurCSGUKrqliKzjoiin+qqEH0co5qXsI7epkChkKsStLTHEqJIlAyWZquEg45ghl0udriK9r2Wrryx3KVieKqcrpgUlSCA3oEmtyav4HDQOzS4GKP2qkSpfG/+Wb6pZKIKooqlbprCs+CoBJuaq5CTTMI6hhx0drgKqGiRbKBen9CmjIrOlW6eGKqYj9Z82JX+mdizlLIwu0J5mI6AkYi3aJ/4odKpkrbwtKSOlruwmyKKiL2ys6Z+tI1QuFScAgH0slaT9qvUhlB5ZsJMqzC3mrO6pKyzOL8Er1aTFq60ilqs0pdcg9CZxqEitFausJgwlpyU4K8YuHCGcpkMqxitZo2WjN6n3pnsk4KscLEwt7ynOJI0k0qYAJwGln6xTKDMZ269Kq3sgHKa9LK+KCKmkqR8nK658rb4pZqouICGo"
+  },
+  {
+   "id": "58f8b7ef-9b3d-3ebc-b867-96754578f8f4",
+   "event": "vietnam-deal-at-g20",
+   "was_cluster": "1cf84d15",
+   "title": "Trump to sign trade deal with Vietnam during G20 summit, White House says",
+   "outlet": "hindustantimes.com",
+   "at": "2026-12-12T17:58:00Z",
+   "vector": "BaNjK+wrm6ocG0cbsSiPH9Ko16UVKJ+goZggLLYqvSiUqhig9as4q/QkZyr8p6sgwSYypPaojRsEIJUudSgymCGlySwjIjuiQa2+pS4sRqkzKBusXZ3hqCAk+CyCJl8WXqHZHnkqaCgQryqt9RzHL74Y3qTkoEGpAZIFq3oivahYJTAntygxipCrxigGKNYo7iAfotyhYZ70KNcsMy5Hqp8nnS2KIBKw/qxAD6+ppSIoJh2tO6qDr46tWafurF0lsBx6KfekKafSF8wdMKg1qPutGSdrmUgVI6ZLKOat5SEXmCCko6tBKQAkN618qcKqmaeLrTIdTSKgr46lMiIAgPYqjShmHPKXYC0yL9Ofi67joBorC6yoLCmrcC9vG6UosKoTGs+co6xpLo2sEyNNKgwpzyKPpmioSijEokOtJybpBympUayInmStYqT3HMCgDi7WKXSlmSxJJlkrPCZDnFIrECYNqV2klqt3rbgcta0Qpf+pKKiWKZisP50WphotUKumKbip2ZgWpFmh9C0soD+koZ4SqWyiXSsBKqYa56ncqZ4iUy9jLt+sPh01rCKsOidYK9ixk6hDLbwlaCcAgE6dCSZ8HhIdeCqDEv0ohCTIKRYrniCIK1YoiC2xltOqVi4iIYcsfyDPLkMoU6LDLbgYm5yDKj2sRCQGHEQouyxFKtAthS/nqj0rT6lQpvShsy1NrdWdAqGspj0jQSITqkGc6yMnkbYuAqtFq7+tRC38pomlFCfdqC0ghqY7H1yrQSwnoNQt1SlRL+0mUBiyrwgpziVcK6Gpe6vlp4Mo8Jn6pkqoo4ONkRoqdamUr44mOCYPJHSmHK+JHYCoHaoAgLUn9SfIK0omCa2oLUKpxKgjJgUqSKjZoz6u7Kscrb0ph6W3Jm0c7Jj+qkUsRKRLHsuoLaQmKCswKp+PIfEki6XYrNcq3Cavq9Asy5+/KN2kGKPDLCsoSKEDp8KgXBygrGItSg/QrEAoXB2dqqmoSqQbF4uowi4lrcalCZxjrIck"
+  },
+  {
+   "id": "7ebed072-85a2-34e6-865c-a673dbd4e737",
+   "event": "shutdown-bill",
+   "was_cluster": "a7deb8b7",
+   "title": "Senate advances bill to avert government shutdown",
+   "outlet": "weau.com",
+   "at": "2026-12-12T18:00:00Z",
+   "vector": "NiG1JYYnCCskJKMok62gpRWqSS3/qGMt4KrMqaYm8S12paEuDaazLNMraC+Gp60pBik7KAaqmay/qpYmdqBbqSSoua0XKD0lNSdHGOMuHqY9qRYoW6glpSuuXCu6Jk6gQaVyJEWr4Bh+IM8mzS8fqbYcU6luKg6kg6lJqE8d+CZMnTIvICTdrxwlaaCsqIWgFqhiqGIa+SIjLqwp8CSDqbilUKtBGmymIK5qHSMowp8SFSQhWqQ1LFooWKSLI/ysLSV5roOqSStEIysjOqgDqjShWpn7KPSgcyfnqiImZKbonJWlKK07K+4oxCDVLzwraSz6pyqu+axoH4miZiQAgEQp+68EqNSjzzDOqnei66x7nSom2CkDqxIkNivYKb+u6KCGoZed6yUTLcKg4ytYnyUsbabLKoQQ7qEHKGQXKKjkKVgow6ncJHasdiJ/Ks2grip5Jkyt2CRdKKCsriHvqVEmCqlpLL+rwK0mJo6ls6xTrEostaExqKyhb6xjKrEhPKQEJFCjTKIZppWs6Kr2JdepN6r/qaUnYiswq2ovjKpsHJ6nPyzEqGYulqThrtImvip7rFatfqgdpq4pASkAgJ+rXqifKZ2dL60DpV6sEazFnh8oKCPlIDWs1CQtKx2u7zCTqCsolCkmqUclwajYJpkYmaDOrkCmmi+gIXKjCqI7qaQqASQTJgKsuKc0oGCgfy6BLdio0yZGojEoCyAboo+s8aRWqZCsUyv7Jz6o1qJkMImo16ivrEektZtjLDKY5iwrKeKn9yGULBqd0iKopVwj+SydLA8ps6WwoaimqymsKiwrNqzWp/YtDyFCrqAq7SeELu2tgqHbIBMtwScAgM8oUaVLp4AiAyhUrqwkii45rvCsAS5CLAUtPqnNp+MliaSTlBEq2CKWqxmtGg5XJlIgBSeILJIso50RpC4kOivWHA8aWqLbKHGdhKlrLAamqyfjJkUmc6S4phqmKqx8LLAj664dqzwkF6QfLBUfz6ZwrCwbcqojrJIr7aZ/G8er"
+  },
+  {
+   "id": "01c01688-f3ed-3a8c-8bf9-e91c73121273",
+   "event": "shutdown-bill",
+   "was_cluster": "d3606a6b",
+   "title": "'There will be no shutdown': Trump signs funding bill to avert government shutdown",
+   "outlet": "wgxa.tv",
+   "at": "2026-12-12T18:39:00Z",
+   "vector": "dSj4KDUsIJzdKM0lj6qArAggpZkHrNYq8qwupjao4CiCpCsovKlALZ4uOivqnI4sWaiBKIulpasUrYEsYyYorDakZ6s3LlIptZiUKJ8sE6H2HNqpi6htpDipaCtVpEyg1KjxJOeeI6mOnAamfy4IqYkrWa0xoTYqUKUaqFyfdSZLKqMtKRQYreOdoCPrpakkyyWKql0g1ylULUQwdipPrlCiGq1ip3ep3bBFLLem2KsnKVsq5av/GLgqPp15rZGoyhh/qz6wWyUApt0m6Cy/qMYnTKTIGgCpLykmqVkqRKogIMem96ZEKUAbpJyeKx4egizdnsmsWK2pnumrCa0AgKYqTaxvGt4kby+dqUurLaovllkpNCykKKooei0klDev7yiiINGl2Z4uL0Wc7ScZrDssv6kWJFyjq6QOHzKuupxALSkkYqmxqGCsKKVwIMihySw4KQStAiX0KdCsaixXqS8oJqvjJiWmOK1JqouoAq7QqUimCSWXrY2qTqtDHrUp4qy0I7OoMiSLpqskkqhzJYOl16SlqG0YU6O1KH4v0Cl+KtKpgC4kJ9ouCysyqSEoKKZQrSautqQ9Jp4kMiEAgD2riKXvKisgJqoforaqqaO5KFwrNCi7JEylRyFNDRav1S+trI0kgSjAqnci7q/WKdiqV6bwqV+rLJ1wmGCss6gHp3Uqmx6IICajm6h0qekYfjA/KV+UmKILp20qtKi4n86nGiTLreOoYSHjLDepNyLZLWqkYiNcl0uefqm6LDCcLB30pAMdIS3cLHsbJCnEq48exSXMKMcpRJoJqqamkSu0L4gYaq2vqqwvjalZq24q7KjbL8qrLCUlJlYpMqgAgEQqu5kAHWesYix6IyylXqNopzOggy2NK+OrJ6lMr60p/6jTnlcmLid0rEanq6lyKAArHShALJotTBKVlSWcmB4XpxChDaKxKjEhciQZLi+YAiYNIgqZpaFXoKyk+6y5KOQlU6kcrjok9SpUJR8sgaklqR4oHapXrFgv8qqPKJml"
+  },
+  {
+   "id": "546edbe6-0a48-33d8-a21e-4d54a429ccc5",
+   "event": "shutdown-bill",
+   "was_cluster": "d3606a6b",
+   "title": "Trump signs funding bill preventing government shutdown",
+   "outlet": "washingtonexaminer.com",
+   "at": "2026-12-12T19:01:00Z",
+   "vector": "OytDKq4s56MeLCSdW6kcqmgTPhd/q00oUKw2GZif6SXjotopqKvbLKwubCxVpGosOaJCLM2gUqwfrCopwiTBrLKp/6woLUguaZWAJyMssppEKGCdApPCpACnXitPIUMomKItKAoYTaV1IB2gfi20qUMudKqupTIpuhv2JDuddqT9nBww4aAnrjIkhSiLJ4whHBxMrHEpvC17LFAuGyzrrvqTsa3An5iqvq/GLbuiSau1KVAqOKXrlWQpHanorT6sqSPtqa2usygppgEk8y4BpTgpDpy3FSWlQCmepLwqtqlDJ6ajZ6bKJPChxCeNKE+nHCvunM+riKuUn7erHqwAAOEpcawqo/icUC/3otembapqqAskrizmKL4o4Szep3GvLSkFIc6phiCaLvSpsyuYp1YrzqcaJa4mPqM9nw+sGiHILi8gYqjEqXep96rSmd6fGiywJgesoyqzJgKqcCuAqCoWRqr3ITWp0K1Krbapla7Qp5SmbB9jrAKsFaxpKVYs0qnun9yk2CSbHCUaJakLKNOl75cDqo2qfRprKBwtZCrYKRGr/y5TJxkr1ypcq7UpUqSbrS2uAaIoI7ClxSMAgAWmoqXTLHeqLKimn9arLaWhJzMsnywGJHWmhBu7ohyw7S87pkMnqiUwrXso3K64Kz6s+KcPrqyrhCqRI0anlSXWqCUocqFcoseqLqQYp18fky7ZKdIoSSJ/pgoqdqQLHH+rXSEPrluo/iCpKDurgycALlGckx6zpU6hA6w4LG6kHiYio1goViyMLqSgGCZ7qUUpPyqGJ50hf6lvp40fYSxNLtCCyKy7qaUuradUrOQnY6i/Lt+p6iBnJDMt8aUAgBcsRSV2pF2tJSpwJKanrp5YpBapnymHK1qtC6uqr6OlFqu1JxoiMCZPrHeoua3TKvkqaJixLL0vbCQkliMemKMgHt6glyZ3KMsjHCGkLhkqbiopJDYY4Kb/p+Ypw6qmKCMoB6ZGrwYnnyoMpMUg/KymqY8m2KNCrZMtv6ufKxGh"
+  },
+  {
+   "id": "1db0a90b-55a2-3b14-ab34-e44c4ebac06e",
+   "event": "shutdown-bill",
+   "was_cluster": "54dc4c15",
+   "title": "Trump Signs Stopgap Bill To Prevent Government Shutdown. Lawmakers Have Until March To Agree The Next Deal.",
+   "outlet": "ibtimes.com",
+   "at": "2026-12-12T19:10:00Z",
+   "vector": "OyX+KmstaaeCKZQkXakmrLKhmZPkqNksbq/EI9+WYCv1pbgojqFEJcMtPS6OpiQu1qwwLYEasaecqMgkO47xpSuswahVJCYqF6DNIyEtmarFJUipgqiUIOklMy3EoGoppqXTKfKegx8kqWgfVy2vqY0tTKsIJNslDBQ8EE2q8KBiJZEv+hqarg8kEiyNHLohQR0aphUpGx8eLHkt5S9Hrg2r5KyPHHyqaa3uJpCndqiLKKyh6Jz+Hq4nO6KyrbOkPap0qSOquQsZEs4n7iv6Jswm9aufHoOknCa7qNIppKSOpTSkVCJILIwlFSrWK6YkqiWbKxerGqHWpHue16gAgBgoJbAPpwyfvyrFH8CpDqX/n4stNyxypkoY+SzyHhKwqCNhqBKpcJVwLgqsoStaKfYjdKPfqdQnrp06HIun7iiKJ/4pWan6nO2hNKwYJ6SmJyWWKrqvjimmKvytAyeRqXUsCKnVJj4YFatHrJ2om6hkrEyn0iHrrC6tdaONLDQuGq9AIW2nbyZVrWwk2hetIGWawajWrEWqtqXWImgshSuoJ4ep0y2pp78s8SC/qHAl/SZFqziv2yxNKcstzygAgMOoHapqKQ0ijarOpTKrDKm3JOMoQimCHpqj6ChpJTKuxDC7o0EjSisVroIgDrB0KJarGajvpdmtsChPqiqoFZ9fo5wmYiQGrIisnKPJotMg0DDRKKoocClRpYcphSYilK2sBiMFrZKlMoLiI0WqiiNNJ1ih8qatpnQlzatRLxipuC0ZJkQfeSQWML0m/CWLrtCoGSm/oX+Wt6uWqAwkjKOKLJslqasoIHAs764OrwopDp+oLeygSiTuGMSa2KsAgP0itJztoMasSim2KdqhZ6O0pH2KKy96Ky6qQKymrsok35VfpWMmrCncrwWofaxrJjgnPyR5KTsveirDnfqo3Bg6JMannCrUKlgnSagrMBajlSpDJ2UoZph0rHuocqk9J/olySjbrnGlzirQKacqEKvnpz6ixqZOrBYspqjmIl4d"
+  },
+  {
+   "id": "d85b7adc-8e8f-3fa3-89c1-03a1e99e1262",
+   "event": "belgium-pm-resigns",
+   "was_cluster": "cf0f6692",
+   "title": "Belgium's prime minister resigns after failed budget negotiations",
+   "outlet": "the-star.co.ke",
+   "at": "2026-12-12T19:15:00Z",
+   "vector": "xSshLSMtuS2bLXslMqvRLLwqm6Vbq5KoISbEpYQlyB+iqX4qkii0KTiiXCs/IXyluiqJIcEr660MpJIfjinIpqCsSaU9LtkoUKnAmkUnAam9Kq4pmqz6qkgRLyrGK4oopa7mJ+MpG4PlH6cePJoOKjMXMhjFLdsnv6iuJkesnJ8/KJ0orC7vqhcsmyRkp7Wtix2vrGIqzysAJa8scJ0mpNyaHiIBobmjOSf4pZAtvaspJUKtnap6JtUoNqSgq/GlpjDipsuhIiXoKW6mJRztqWMgIKsSJC2nsiyYK92gYKwZo/elIC+7j0+tNBVKqNos0CFjqXeoUSeNpTskLKoAgD0ff6xfLBAlySI8pACplSAeKwCdnBaQo2EcI6a8Jh2mmitpKYMtjii0qbWiQSxgK08qlyhSKB2pYiNYoVavl6WDKzck27BFnjqsiKAErlusn6zuJ6epf6rxKYGuqy0OorCqw6gYmGCnMyJmJa4lR6dcKFKl4BrQrpIudqwTqWAkFCufLKirxyaVqPKin6u8LJkqfaEJpIIsoKhtJk0noSklLF+kbp5pJOMlUamDJcAolir/JweoAK5OnfQqAygAAF+kCC15oBApfx9TI3CoCSkoIIUphRwbrpkiIi8IpwAt5SnArKEqJ6aXHcsm5qo9rDKtJCaepGmu3KeWIAQPViksqQ8nWisWq8CwIyTOFCgu3qO5psAsKaQyJSSwyitar4UtG6k2mHgUsqUSp1ut6KupJp8rIiXMqGesqaUQLnkivB5BLACsYCW3KR+QqS4jnd4uXSuXLC4nuyC0mYUo7R3ZKfuqyqF/pMCv5ZpZo2ipqJgCJRMrM6loMJ4sai8AgIWo4hzAq7Um1CgMrMereiuNpWSnFKQaHcas6aXmqJsfCalMJD4q26qArLiqbaUepPAg46k/LSUq66FwqI2oD6MTpy+scK7/qWAccxSCKIkplCg8LLusN6aboIAsfS4dJ0mZ16gcr+Qj4SNBELkgqaq7p4coC625rY2qWQ5tqaad"
+  },
+  {
+   "id": "1c45216f-f28a-34e6-8aed-7eec1fd48ccf",
+   "event": "india-canada-deal",
+   "was_cluster": "a16cc38e",
+   "title": "Arab News | Carney, Modi eye trade deal as Canada shifts from Trudeau's 'preachy' diplomacy, ex-aide says",
+   "outlet": "arabnews.com",
+   "at": "2026-12-12T19:58:00Z",
+   "vector": "nanzpmEoRZXhoX2lpi20rA4ZPR5pIZIoI5Tupdgk1SiGqKGmCqurppOqCClZK/InEizyq/ConqUMoPkoxqF/LUequJ/2IiUuX6VSqZ0qgKhULAKolajoni2tFqNiLHQqyiaDqr+uqanII7yvYSv+LSap1qd7LoMk06C2IT8mzxxkqW+hXysSqDokWa6VpTClRKxmrLerNa41KUeq6Sggpm4p+R9uLOqpgCm6sQ4YH6RZJOcoDydrqx8qEyugrLqpKCxqnryomiy5GM2oVqmFJL2kgaw4qkklkqbkJ0usgRZYqjqsbKo9KwqmYiL/JF+soh7hKU+kX5QEmTsYEKwAgK4ecCraJvosxSPJKI+oFykWoTSmlaZeKfsedS1ooVaoca6HIRYpASX/JV2oVSLQK7wrIaqsLcWoFiUpKRaqNyo2G1ystZkBHhSrTqyxqrkl1qwyKkCgFalbItYsIiOfLOMaFqRFLLclcyC6owmjvCvfnvMZjCI3oc8sJqVcK2Eq8Z7EMDqtj6UAqHCh8Z9vK9wmdymWoesrDqwbpjAoYKc3nAggNTHrKq4gnKqkIcUi2R44HY+quCgPKTkkrioAgCcnXqVUq82pFifYH9ku4inoLt4qry1FqbQpFx7RqHcm3yVJFMOtE6nlJJ2s75pgpwEp2KnZKlUaKqhPJC4kPycdra8uKZqULQytmailm+kqNCv2rLcsgCu3rckhDyCWnp+izK3aplgtDqnhplamyCxjKZkl5qVkrXkmMixoJ0up/CBzqhkha62DMj8bjDBmqAmsCKDeLbowC5qtqiygdCX5LZatACobLZIkqyUkJZeUhCi7J5uuz64xqDKh6icAgMuoZqVeqmWsvKRsKpSpYCnqrByjYJkUKNOqOCjLrAkoXKLLpTuo7qtrrCwkvBhYKgqs4aojqO4sBh8zpwgkECSNrqWnBa7kJbCo+KY7I8Yqfagmpcqo+SQkIhmahqd+ngOdZip3LVAo4agmKwIpJyUqrtiku49RKH+tPKniIu+t"
+  },
+  {
+   "id": "c34f3820-1807-3f92-925c-70c106bd5477",
+   "event": "india-israel-fta-talks",
+   "was_cluster": "c901f909",
+   "title": "India and Israel conclude third round of FTA talks: What are key negotiation hurdles and what could a trade deal unlock?",
+   "outlet": "livemint.com",
+   "at": "2026-12-12T20:00:00Z",
+   "vector": "LKpAl4KoJR6toG2YEyT/ln4nKCSQrPaiyqsTKiMwaKpwqJqrcqYfI1cdmicxKhiqHCkdpPwpAay6qRMhDCI4LvSpRyQdoAEo26bQn4UpiqzbKxyo9ZX0q3mpH6uaITSht6YMomSo+6Z+qUkmr6P9n1SZzarKKKAoeSCkrPenzhEVMJ6sfCikGhCqzCTnJ9CmfawHrBYqT6dFLLAqrCpOqWsi/Z5Jlbwj/6QtprWoIKh8ptih/6hGpycpcBdpK18suJysIL0fMSahKUCNX68LqFiwaJGPrNGjvpR+LO+tjSAPKo4pQK0FLScoiKddLbioNKqJKPKbWqwLrbUjwq4AgN+nBSw6rh6i6ai5KRwoW6c0qQItv60PJaYpjaOeKfmsHqgGK+MqciEBLgapdy4PLYMq3qQnLL8NECmenbOq0yvCK/Oh15+5Kb2p5KSirCYc9agxKFCuHKHSK5grMqZNpR6nUyu+qMQtf6qmrlsqdaJaqBenGSTKKIolxaYhpVoprazILfakRSrQqfyiICXjIHgqoivbJqsoUKFhKpotd6wapJGl0y2lKUuo9aqQpzqplKV+qmYlBycrKjkqyy8AgMwpTisMqyyq+ipNIPYhZyRILYQsNxZ3IBIsXiNgGJSspDDLpBoqSKp1MWCrUqu0KByiNqmSp2isgK0eI5ksdKzRrI0tgKEAqT+ktKhqKasi3xykpeIl4yxqqi2bpyRjnpsdeKt7KU4raiyJrwSluipfJxGoYCwnmMIuHSmfLzKiZ5s7KPuYs6f0LIUuVSmjpT6pOixDLuYoXqzoqFgjHqAunCArlinqJBUv0ioskmmn4Sx0rMes8K5RKpAOMCkAgHSrVrBvrASqX6uqJaSotynXKCYi26VpI2isuyBCqX8oSyI3K1GoJ7Ahqb0gYyQhFQCkcaAQqxktE6acKKesS6IDpMWob60UqWsl2xouqA4es6WGK4Sf9CSpqCKsuK1Xpw2o56ZvKUcjfiR0K88nzig9r/8l06xgKsmW76wnps6Y"
+  },
+  {
+   "id": "284da194-cb35-32bb-a91c-83bbb1c17659",
+   "event": "shutdown-bill",
+   "was_cluster": "d3606a6b",
+   "title": "Trump signs spending bill, averting last-minute government shutdown",
+   "outlet": "aljazeera.com",
+   "at": "2026-12-12T20:15:00Z",
+   "vector": "5CnnKVIsD5PiLI8W8pn0pV6hso9SraIi7awrI+AWFKCPIRgko6neLTctVSwNpD8rgaMGL/eXwaypqTMi8yCEpOelCK00LBssYSHqJYstUJi7JZaonKR4mfSqai1jKWgnVyhHLAYjOZcAGI2kyS5ipGIvNKy2plAp06jCHrsflR7KKPou8Jcwrm0iHiclFGIpZZyerlAotCVVLwItFCpIrlCmG6mppKKkd6sUKRqq4qjrJNgjciJiIGEmGaeFrsKosCCEJSKt+ydzoDgs6i6cqMEsYpsRIh+gEyjtpEwq+KzVnFmoORcGJ9IjPJ31KhEmyytaJuytLKzYot6kf6oAgLMrO6zfpSCMeyxapcqoMqvBIFkgXy2wLACeGy3sp6yv8B72IIGrcCODKp+pFC1eqZkqYql3IXEjlqRFoiepfB8PLtYr+6uRpMOkTp5vG/GpzCkgLACq5SXip3WsnSzUIeQorqpEGgWsaqz3qqKtU6wopVer5ibeq+ynYaY8JoErkataopunaCZApXonL6ZhJGigopz9I8AcbSEAmd4quibaKqCsJzAbIpUrqyqKqcskFaycrdWvqqeqLOSmbiEAgMGo26RMLYOhh6mLoQKs9SExpvUs+iN0JE6pASIXJ5+uHzKeqiYp+ZCirFEnpq0PJMSth6WGq4SvJ5CIp16rpahQoYwsh6Dup8CsMKXioo0edS4RKnghniiFpG4pJa2joKWr7CXUq96rO6FHKGitzingLA2naiQUoqmmO6v6LGCuwiXvIk8hbibsLp0mSxhLppschinWKLYm66fMnuUoRCxZLOunwKpprcIp06kErOInC6mhLs6n/ynHIT4u/KUAgGIo1SRzplusWirAkkCkBSAopo6Z/SoHKS6pc61esC6gbqpZqJSdcSduqrKn367cK0IsUwswKkgvayfjHm0c1CZmp5WojqFMntwmPKc7LzQsDyr+Io4kMqUKHxuoi639JrceCKxMrfEajiziK6snGq1Ap3UnMah5rYgubKhDICQp"
+  },
+  {
+   "id": "9f82c32e-1fbd-39a5-bb7d-438a2eb1ae6b",
+   "event": "vietnam-deal-at-g20",
+   "was_cluster": "1cf84d15",
+   "title": "Trump expected to sign Vietnam trade deal, meet Xi at G20 summit",
+   "outlet": "cnbc.com",
+   "at": "2026-12-12T20:28:00Z",
+   "vector": "0KiHKWYsZ6rmJTqoOiogJGYgcZygJ+yqX6PQKR8pGih7rT+ow6uyrKKlACjupMSnOSGxqIalQZ7vJectzCj1Ih6gOin4IfekJayHqmwrI6hOJx+s9AFiqoEodCoyJ7cmUKXihrUqnSSlrBuuZCGmMEol+ae+oKggjqYNp8qibqQDoXMktSUFol6oMyoJKVIokaaZpKaejKVXJe4rby3YqNOY1i5KKjqwhKpdn8OpaimbJY6rUqsRriGuM5+7qCEpjCRKKcGpZZzwGNsqqaqwICeuHiYJoouaMKhoKleutKUTIC2n+apbLMwgRaqcqV6o0agCrNkULSmWr6imAiMAgHopqCikpXemay2YLSwdjK8MH6MsMa1ULYCqsi8iHo0pG6XqKUanOaypLJutbyXwIqsqVivTow2qbik4pcitiiePIeWn+qzJm4StWSJPGx8olC6wKQWiQih5mEIsHiQUqU0ud6G+qcKj7KbvrHci/6zJpVyoPqlLLK+sE6Q6qZUtjawjLGColCBOqfikHCwwILGkF6kJpMyX9yKQKTglzKiDqgkhiS0NLe2s3CGOqZyp85V5KzmxXayjLEEqQikAgKYp3Cayn9ql0SswnyUo4ChpKmgsA6jfK+ImUC7PID2oPTBAmeUqMCPsLmMhA6XgKAuhMiO7LLSsVqLCoSyL4ynuJpMuXjBDqFgrEaO1n9aeLC5dqykoTSRIoiwpfCZvq1qoBicMqAcwyKsmqKOunyzNqoyp5Z2nqcqU06XDJPWrfSrWqBUtfStYL4chgCScsHydkBpcKgeptKhHpcQslKT3oxuaQRw5o4ksRyRPrgkkpSq6HYUlJa1fJLmSYacAgFEoSSeRKeclIK02LJetUqlpHWQriKZ2pdyt6KjZq3kinaRZJteeip9vrcosUqWWqDWpNaJ8lZ0sv6cPIgGfA58jricqTigmqlks+6TSLNKnESV7KZMpE6EhFn6gsSLyrLwufifqrkUo6iibq+8XYqLepT+Wdi5QqyukTqburTKc"
+  },
+  {
+   "id": "e2e04c6e-e348-37a3-b46e-25f86a294c4e",
+   "event": "belgium-pm-resigns",
+   "was_cluster": "cf0f6692",
+   "title": "Belgium's prime minister resigns after failed budget negotiations - International",
+   "outlet": "dailymirror.lk",
+   "at": "2026-12-12T20:45:00Z",
+   "vector": "xCuDLCItEy2eLTMjlKsWLfMqS6Y5rHepBSSbo6gkzR03qtIpzyZ7KACiVCqOI1+kNipnICosta3No9odVCkJpUCsMKhxLsIo4Km1oP4n56kDLNEnLavBqyQhUykhK4Ap/a7MKDMq9iGIII8d0h6GKmgf5pr4LVcmz6c8JzerZI7oJ5snNS+9qlIsUiNYpeGt9RFRq7MqySppJcYsnKBanHEdxiUrnAanLCgBpgQuO6zgJIys5ao5JaQpuqTPquim5TAcpq+kiCSSKsKmmJLvp4WcEKumI0CnFyw/LD+l1ayBpaWmEy+gHkCthSCIprYsLSOeqeKpFSijp0cif6kAgO+OX6zMLAsmbiHvpLWpSyOBKuoWSp6/o/UgJKTxJwSgPSyPKdEtHioQp+yhxyyeK4Iq8SgZKEuppyAroUKvl6ccKowgybDCmUesWKMvriOsTqyfKOaqQ6s6K1+ubS0FmnapGKjioFunRJSiHhUoTqQKKBmliB5Br3MuGKx7qpcn5yrZLD6s3yVrp4mn7asWLNAr155ppp4sSagHJTAodyl8KrWfaqLpJHwlYalVJSop6CotKVWo1a0ZnTIrjScAAKGiXSx0ogYoSRjNI1+opytFJCQqJxXMrWwkATBRqKAtpylfrVcrsKQ/JIEmpqkirEGttyVmmr6ubKmNHA+VsCkTquQoRSquqsGwnxoonfUt8KRupREsKqbcIi+wuyoUr4QsH6rWnikgFahOqLStU6vOIWIrPSUbqWKsL6TELcomzh0KLAqrICdiKmGgiC+soNktiCu7LOcmFxu9oF8n6J8AKh+rNqa9o5CvERYdpICo1RtJJTIrhqhjL0AsjS8AgDipphrXq7UpBydgrEysiCqCpYCm4qQnHaSslKdSqLQaf6nlJhAqLqphrM6qaaTRp2kgnqlzLYQojqHcqE6oPqDVpk2s4a64qZEhvxJZKCkneijnLJSsMKh/nLErYC4JJwEZXqjAr5YlciLwIAMlhanMqBcp0awFrTOqF6WdqcOg"
+  },
+  {
+   "id": "6c8d6439-7fc7-356b-ad24-5cfd3493621a",
+   "event": "vietnam-deal-at-g20",
+   "was_cluster": "1cf84d15",
+   "title": "Trump to sign Vietnam trade deal with To Lam at G20 summit",
+   "outlet": "inquisitr.com",
+   "at": "2026-12-12T20:48:00Z",
+   "vector": "caziKE6g9qstqRQiTSndIkOmJKQ3Le6fn6gCLA0mOCHqp8CVM6kdpxesgyb/pNIcY6b8p3ys8qXLJqIq9i28IbGkfCu9Llanma49jxcj26n1KwutF6XdqZUtvR1zJK8pGR+3GRcnPiQprJ2twCDhMEcmU6cfpZekMqoHqp+oyqHBpEYl4RQJqASoRSzRLLmfsxjJH4QozZTXKGssry1eoe0o/SxvouWvqqyjGzCnDJSmK5+tpZ44rXOtKKierd4iayfMKeinV6WTEU2ksazyqg+sVinyIqsmXaIOJNesJiG5pxii8KcGI88r56ymovmpeKj1pyonIqWLsLwiU6kAgAotBiEtqaGgFi0xLjAlcrFRENgpSauwLLCroC9lJBgsa6pkIEYnGrCyLKSobycEog8uwygyqfatrySyJoes6Sc9n/imZKxEKSiuBKWoG3Qo4SkOKZukHCpzIPYnKyweJYMsyiaxouOloqazq50TQ6xuIfSmzB5xI3GsL6EVq8wmZKU0JRup7SZdoniszSyoo2wkQKl0Fg6o6SF6Kn0gtagsqGoqTS4OLrqq4KeQn2mo+CWvKXuvdKniLsIaPC0AADKlPyhFIlcowSxZrmkpuiWPlYkm9KbkKFqigC0rJNmlKyx+GUEsLRXdLbKmjgFAMCApnR8BLJusgCtmog+nYCtZKSUs8i5xpgcsTBk5JtKldS6ArCYoXKmpqGInliykqPynnRVznUQtm6zfJWGsmym1I2WkKqZhq1OeeKEKoIOqxy7onuQszpWDKQeo2qberrwqUBSpLKGs3Kutn/ctZ6GfqZeoPpy4Hr8qXKGWrQmZayUTIPKnXa5WI2IVlaQAgCUmDynYHC8l1ar7LTesraQeKhsvwiBpIE2sWKYUriorXqhEn3Ce0averKQuRagKJD+sJ6J9qPgtYCkoG7mdVqHKrGotgilOqyEt1KnXK+Ej3ImDLdIkSKXNnC6olxgnrUMk7yR7rVekjiYYplygPanknuij6i6DpOepSKi/qF4o"
+  },
+  {
+   "id": "e8c25820-26c5-31dc-b7c5-fcd09440f8bb",
+   "event": "yemen-prison-strike",
+   "was_cluster": "7173471a",
+   "title": "Saudi Airstrike in Yemen | 55 killed in Saudi strike on detention facility in Yemen",
+   "outlet": "thedailystar.net",
+   "at": "2026-12-12T21:00:00Z",
+   "vector": "cSzKLZye3h4FJKIVWxtWpJkqfSzVKLoggig9qAQmmylypMOoR52SpvymdS2zKj6gKaE8JWkovytUrtGgPCgFJMeloShBn/ckfacsmkUuRxr6nFukOitFpyShoSI9qdUoSy4SJU0l/SadLU4seyz6sPalRal0JoSugaRYKgadxakWrHqrHzBUrvMtl6DzpkgsfyzbFR0gvxPkIM+rCqxLpWsn2iCvqPoeahvmo90dzCsBomoqRR8gLTYnyqpSKFGpUCjlLAGutSQzKkKstKgQpoOojiXIpoufW6v7rcWvTajgqEar3qqbJ4cl0KgZrw2onChPnu+pHpnyqIeoRKQAgOwmwKW1qfqhLaQvqSuqWC32KYogrKnNscyVj6WQGAUkXI6EonunJykipMOsn6xGLrukNS06Jl+sqaXBJJGriCzTKeOnJq79qkCs0ShRnvGrP50gnkKgQSpWKHsi2amzJ0wtsybdKiCfNyzcq5SkzpikqvokpiIgLycsKicEFtwsVxjcIsac4qgvJqEqvxmaKlIs+Sxyr2SipSRDq0gsiioRK2qoFCicqJGphClZpyGt0aJYJtCs5aXgpdaeGDAAgHMhmCiqrXImlSiaKRMpLi5yrbwnVB7gJFit7SbPLDcakCNsqG6lFynIIeeocyxuqNIsPB0NpMYsDKiyLe8oEqCiKRks3KmUnzqf5CRMFRGqVSRJId2pOihpoJwdGyyuDogstrKlqMgoxaBoIXws+yfwrGKrsybwr6CrxyVVInospp/EqLgqo61omIQq/CuWJo4k0ySWKxAqaqXhLX6wvS0jLOKMLqwKJPmauC5lKuujJ67FqlGtP6JXpYOZ1K0AgPUiLKMLKDWsNKtfLcuovSpprIqlDiS1pyyceCS7phusOaejJ1+p9yCTon6ZF6e7JTokNi/lJMqoJSSrJl2klqgMqPCkV6m3JnOo+KgErH+s/qpkJiSrhByIKYeoVaw2qBetQyYFLT2jDKpaLN0n/STKKLqsTKMHGW8qjKvvqp4n"
+  },
+  {
+   "id": "4d2f81d4-34a7-3e1f-bc56-6c92053f94f6",
+   "event": "shutdown-bill",
+   "was_cluster": "d3606a6b",
+   "title": "Trump Signs Stopgap Funding Bill to Prevent Government Shutdown",
+   "outlet": "time.com",
+   "at": "2026-12-12T21:12:00Z",
+   "vector": "GidYLI0rtKNELMEUv6QUrAGjcKMNqrUmc67QGneqziaIHIwqFaQpKSgvGy1RGDYtPKmYLAEfkaldqRookSYmqzirlK1FLIQtnRj/Jk0rS6gwKWOl0RhYpJMgDSvloGUrZ6MiJyMjXKg5oz+bGy43qdwtC6wao8snUxPoJbCleaE4o7owCZv5rjYnbyyCIKQdG5WTrOgodCx7Kpou3SyurlobNK2kJCap7q5tLCmkeqy0KlYoL6YWHDIrsqTdrtupWqlArCWt/yOJpM6dAy+UoSApWar3Hv4XBiqcppAqVagVoCWkNh7JKQwcUShrKwemnikKJIur16rtHUGsZawAAM4pz60Xpw6lOSxjIJuoSKphogQsuCyLJH8oFy3MmaevLCZUm+ep4KKBLWWo0yoinfQrH6EaqYMnC6TAj7ip7CdKLJUipKjEqZelQKx4Ceahmyp/KFytEit1KhSthyo/qrokSquwJOSh4qwDre6qeK0CqIKdGRLMrfSs+av0KmUsy6uPnD6pHCJ8qdgkm6noIOcmX6QEra6s2KVpKq4sAyxyK7CsAC1go3As+ihBqjonPyEkrYGvkio5Gdgj+CQAgL2k/KUOLXqkg6jjpQOr3KgqLKUqry01ImynECGBnGOvdDDWpQEmdCkrrGckQa8uKYKqvqjPqrasQioxIAim3SPfpJUo8KJkqJWqCJ8LqYEhXTDwKGojVCZlphYoT6OrnKasfyCTrkynUBmJKUurMSOoLJ2YV6HfpPshLazrLU+ouCtYHuwm9iZwLsglwiQSrBgkBSrmkYIZP6hTqCEjZyWRLL2ft6nro6At86qar20qGaRDLjGmJiBfKqMl3qgAgP4mRiaFp/6sjCxAJLioGR0ppzqkiSyMLRasO6rgr/ud+6JmJAMmkCf0rOGn1K3yJG4mdhgNKtIuRCnopdCkv6EeJeqmjinUK70nbqXGL2MhTCyIHyAnQ6QbrKQoqaaAKQ4kVyQ/r3uagygQJQgogqzcp9kikqjLrPQts6v+JOmi"
+  },
+  {
+   "id": "768609f6-f075-3b53-a818-eba438837fd9",
+   "event": "india-canada-deal",
+   "was_cluster": "397cb708",
+   "title": "Indian PM meets Carney in Ottawa to seal Canada trade deal",
+   "outlet": "freemalaysiatoday.com",
+   "at": "2026-12-12T21:47:00Z",
+   "vector": "WKijGysnWiESrLsSnyqXpP4YRKelqomr86kFIHAldyuSKUQsPiaaoGasdyjBpMWoDSEirxahjpsUoC8v/aXjKXWRxS0xKZ8k86kGohAsfasnJbYkS6pjKhwbThucJb0tzKRZrCAp5Kl1rDqu8SdhKdqrYqwOLcso+6ftJjSlUx1LJ5MkcKlVJ2AqBKr+GoWrtKmhrjKp86stn5WeDpdDIQQm0Sa+LBSfeChIrF0sQCS+p2OqkSW+qaEmByj1rTqrsDDfJvKiRix0pWukKqvMqOSryCU5rWqqDSjuKXmk0ChJrAybNqieLGis4CxlLVuqAK0HLbKgramMqcgoWycAgIGq1yRhKdQfNyybpQMrSqy8JQ4plqiqqE+eLCEArookmqxfq68mpimrpA6sKSlwKtIlWKuvLVSkeS9QJ1CluykGl6grNamqpAwfBKwnqr8i9q6hJ5ir9KU9rLyaWir4Lk4qFiOPn4Elh6WNpVyqLKOPKVep0iR+KLklvKn0LG2iJSj5MFaspqnFKWWr8SSxKGsskR9nJWIveiooLYUlE6wRq54kFi5DKRsq7aoJpCcYKp6JFrmshCdLKTEsHywAgIwotaRYqIgpVylsq6kpfqrPLhos9ikbLJUtGCmro+UqtijtLE6tM6kQqtOsLqnhoyci3xOIpYSsrx5LoCstRStip1EU/K01JA8pxiSEKC4u9qn3pDseQSoqrI+jAioSp44nIaLxKSIrDh3EqaelCDBjLoGhwqgMrYEqfyifKyyrPSwoHBqpFa23L+KljChJqH+rLSUuLLErxybjq2QptCi7nlKpfijSKdcj16TDHBym6SvZK4CmfZkcosyleCsAgAcgAaVbrbCtz6UrKJWppSUvn28i56kNo+Ws252trCcCYilSHXiuna2greSg/R95jsSpF691JlEvd6gLnAKsyCa/q2ys/qhBI4GkS6SiKdQmxqVirFmhfiXiJUQl46X8Ic2pySjmKUcnb6NkJYApOy6Grywm2yyQqTyxGKsdH8ys"
+  },
+  {
+   "id": "63c94855-906b-3746-9bab-a80fc0f11457",
+   "event": "shutdown-bill",
+   "was_cluster": "d3606a6b",
+   "title": "Government shutdown averted as Trump signs funding bill – here's what happens next",
+   "outlet": "thepinknews.com",
+   "at": "2026-12-12T21:51:00Z",
+   "vector": "DijKI1ktTwmWLJ0kwKhipvqQqJSUpR8sCKwgqMGnWSiZqAokNK42LSAseCx2qC0qoaXKLD2nCKx0rAgotSasq0yo4KwZK/MolyBMl+4rGqMEKNOr96n8ptQYPSj4m9CfJqqMIJ2i56PqJO6ZXisMHGgssKgYmWoqpBgUo6Sfryg8LKMpBqAArgkpQyVNKjQb7BmGrMMptizXLbsuoy23rdQnoqy4qJKpta9zJUyk8KcGKeYqUalGpGQtXCZwrr+kuiEHqGmtiyATqVctjSlcrFcmq6CUIdempypOqM4rcKkyF86dEqKWLM4PiaE/Kw+lvCoiKLKsZqwDnxen+a0AgLQpm65DpiglZy+rqQuowKNqpnkmECtpIgwZdC7aqLuvayXjJP2rpSlyL/akDCwupJYsV6LZIv8i0Rg3oTquiSTvLH0fXqx5pQynwqRXIFigGCi8KmysmipVKZGtYSyWqeEn7qdWHFWqpa2tpASsY6zsq46qU5wzrGwoDqwhH1oniq0qFUSdDaIprG4p/Kk7JOmiqSHnoREkD6WAmTMv2SowLUisOC6pJPwt/CkEHOek1J3ursquAKghKhMrGS0AgJSoKhhIJumksKgKp+ap5J1oKe4rzyK+JuMlTSotHEeuRTGjreclDyrOpbWV5a2CLAOrsKLYqN+r/aOdo3Gm5KnMqWotsCn3JfuiCK2aqdOoVTC6IjGdQBgyFtwpR6mxKP+laxhGrMqpbSMrLYeqiSSuLjars6onJnurpKjoLbmNzKVknxceFCS5LQeWnCmDqKClGps5LaspmqH9lpUkEysFLz8cOqtjreguRKTIpVgixqbxKs+sMyN3JP8o56UAgJMh6RixpSupHi05pOiqEiWAokWj1SSxLJ6iL6qVsK4pqaj6oJwmsiKArPypiazDKOQmeycqKd0vlZ82HPGljKGbqggheqC/njcm5p2BLnYfuyKPoQMnOaf2IFao163QKjUp/awurWwmSiSzJvct8a2hq5Qk/qsUrFMnEa/VFfAi"
+  },
+  {
+   "id": "8af95665-29ac-3d7d-9111-146225f16ac3",
+   "event": "india-canada-deal",
+   "was_cluster": "e66bcad8",
+   "title": "PM Modi, Carney hold high-stakes talks in Canada; all eyes on trade deal",
+   "outlet": "thehindu.com",
+   "at": "2026-12-12T21:55:00Z",
+   "vector": "nagmqC4q4KGbpcOkRyw7qMaDiqXCqxwZD625oL0jFytiI1qiNKtMJayp7yeRoxYoxSZwrfCscij/GEwsNaHdLaylZCd8KsMs6auErMkkuqeJKEikDa3yIVul7qapLHQq1CQwqE+pXqbNJfau4SokLwejaatJMMolEaVSp9KlBaZHKHIeFaJHKMwjVKmdKsmrkqR7q0Kji6mMoOmqECwgHKYi4aRXLf2toSjprm0mECLHpaAf3KG0qX8lsC16rRslGi/cnAmmMSv8JlUgCqw8pgCrCqcwqcOhpR/dK4Cs/Sc0nxcfc6nGLKSoay3MKQmwc6ZCKt6oW6bylYAlCKsAgFsmSCwyIyAuI5tWKgKdTaQyGIwoKaVRJWunDSqWpqatGaz7qNoraSBzKv6eiSAXLVQsBaxULquqqysAKb6ptSTXHxel+6VzKOwgJqx8rEiLNK2HKC+sxah0rEco/aBpJBKpWqRGqIYlLqD0GEmg6iYLomusJynDJMEpaZz2FHomaaa1MfKsfahcpWOb/w7RLDkpMgw7JFcsaauKK/8kNptepKygaDCuKsAt+6xJHEamZyaqosmuZCLTLEIndycAABghN6i/mYQqRSQco6onO6gALY8k0SfdGX4s1CrZGZ4fJR90KWmppqs5I9Wq4akJJykjvawNptGtViZFp9IgQCEGrWQo6aPJKSijkag8JmssliQprwIqLis/q2qkrAqnnXYtgyBcpIYpBxzDEDEiBixVL4imaKi4rMEp6yxGKCqr7Cs6Jb+lD6/uMb2hUC6yrMCfHSGsLMQu5pZNnJ8tESDrLrSoviwZK/sqUCr6KLio7Ck+Jnypb6xmKk+oWygAgH6iBKa4rbiuL6hrIzmZ5CObpPEosyiVJhCwKKohrOsj6qgoKrWohaLSqeooIiIrLLmo3awrIYosBCB4GpKqPiEKrpiqDa7IH7Gr1BKzKrsnGKmGrkCfNpM8KRgkGK06pc2jrqQupzkqZSdVKhEqHzDpreAgRShXqeKtpK5uq2Op"
+  },
+  {
+   "id": "00184661-2877-3244-8647-09bfc56aa46d",
+   "event": "india-canada-deal",
+   "was_cluster": "bd9804aa",
+   "title": "Mark Carney Beats Donald Trump to Landmark Free Trade Deal With India",
+   "outlet": "newsweek.com",
+   "at": "2026-12-12T21:58:00Z",
+   "vector": "zaZjpfQcLqlUoikpZSXsqUCdD61HIfat+6RJpC8sICiDqMEpESNXpUOwa5w1qD0ezyOvrfAjk62hrCkodCjCqCWpbSwEpCSl5ae7KNMtXK0kJ32pNqhOKgelxijpEjQthCSgrpWrFSxWqwuvfqNiK0As06jPJQosrSSFIk0oBKrpLiskzK2VIAClWCz/JcKjIiY4qsAol6G0rB4sACk6K80X9aa1pNKo/SBOqG0k8an3JLeqCC99qfOp/CMDrlSq4Sr0KheoNiVWHHYYRq0HKXmokiAerGilv51JJGsXmSrOq/8nGK7VIV2s86GIKTispqrPKQWsUKBOsMwpYawAgEojtSL5KrWtKiYXHGGsVasPJhOiMqynHM8mRicHpUeeaa7lqD+YoSiYDeIkCioALWIl7Ks3pv+gMxW5Hr2rSqhAEqspUqnonIupxKqTrXqlSK18KEqoZJpxrdYp1SkZLNcoPyfWqJYkq6DZrtWlOBqkpCKjmiwUKjKqm6mUK4Qn4KotLTWmDKlHIZYgqy0YKOgoZieZpS4qEyrNJuOofKasqQOpXjGnHzstk6bXrD6mEizpInKsaibyoQEQ9SwAgLkc2ajyKB8eKi4CqQeiIih7MIYsWSnNJNgsOCgXK+6arSsULFOuWpgtKxMqNaX3LMIhZKhiHJioTKhdqRstDSTiHBMlQqKzqNAdMylrLvUqNZ44m32goS2Sp6QbFakrKh8tBinhneQuayYLrNmrKi36LYYkgahhoDap1JywLE6nVivepMUhr5nYMNSmW6EHKDqtdSkSpNotsqhsLP8qbCnwLgOmrS32nssnWyyfpVGrJSi1HzYoMqmuqV6Xlh0AgM8kUqoXpMgR1apRMN2oSidJnpUlxZ59qjWvzRoNsD6qXSjAJvytwqULqros/yUXKFeMzasGKnksyicSrLak7ae9r3apryDEKjMrrqPPJEQtA6hBJxsmUanrnnuiy60ElJUrZSmDqsYkAZnEpg8tZimursoj3iOnpQcppKngLDYX"
+  },
+  {
+   "id": "8063c39a-8374-3118-9e0f-aa2a826333e6",
+   "event": "india-canada-deal",
+   "was_cluster": "fd4e4904",
+   "title": "Canada and India conclude trade talks to cut or eliminate tariffs on over 95% of trade, Carney says",
+   "outlet": "fox21online.com",
+   "at": "2026-12-12T22:04:00Z",
+   "vector": "K6T/oSUlBajBHzkQVS2FqXmog6UXoPcnh6sijm0q/CmqJOolJKSSoI6oYSgBpBwgmC4Qq4Gq863+qYMtO6WTLQirCC4irIEjRai7pEwpyarEH3kr060nLeWsIyQAJVgcco8LowOqzyrqq/6pxCgEKUmhi61aLpQsWR+iqTQm2BcaLfCfc6jDJrerEyB6IJymdKr8qoidm6AlnXMpMRuPJBGsKB6VKYOkIqqDr0CYW6dIpROs4ihwpnwoeizhqYMloCznGz0layCQHuOp56xPqZevxqmKq0sgJaiwKhOtbSGtrBYq+qxKKXotRCleJsOo26n3LQAoKaf7qYknJaYAgCuhdR1bmfmeriaHKPOhVKAvKqGnz64bqsIlzSkqKFurQKznoEksOyVfIsEleif2L9giVKvsJgSstKjsHNeg7imVJaEke6kYLUSkBSR4qxQo862LGtqo96qaIoGmbp0rJHesKCjPqJ0otSq0qyUnYSAroaupqSlmJ/QoTqm6JkGedSRUMWGngKoXqwCqXCICKAwsGit1J50ulqS2LAgnVKx7q9qq2SwHqXMrf636phYX5iAtpUOpCCZvp+kpSCwAgC0eRSyQnykoZaA4qMkpFCVIKAosjSwlpjgbfixEq4CgCi7bK32sPaSrm26oAKnoJPslXak1pVquTSaMphIqXiapqR0qU6r5pKmpxSv3KW+kcCUbrIirLi1qrPunqSn/KPAmXqUVLKwwGCsWp6qo3yltMKioLaeGrfMtmy7CKOCrFy03G3WliylvMnmoeyzmG4Glp6jCLTQqzJ0ArRMptSsmK6mm2S7RIJ0n26lfrmGicCxKJnytSqx2pympk6EAgGijaqveocqouqwHLIqmRTBkqaSoySUdJdWwEqS2q3GO+ST9LcUe86lhqdQhTp7QK44iZqcuJ0YthyWnq5OqjKdnp1GdOKhOp2EqgaLTKS8jH62hmacfySWjIoWsh6mfn+4gtBLVIKMsFakJpKkMYy6Oreangq6ipTyreKUbKB+n"
+  },
+  {
+   "id": "727922a6-1f92-371b-9b6c-7dcc388a6920",
+   "event": "india-canada-deal",
+   "was_cluster": "fd4e4904",
+   "title": "Canada and India conclude talks to cut or eliminate tariffs on 95% of trade",
+   "outlet": "breakingnews.ie",
+   "at": "2026-12-12T22:06:00Z",
+   "vector": "o6YbmsIoO6XrKJcgNS22o0KqfCFYouEnsKqmIkgoHCnLJhMpBqZ4JOKgkSjnHP2mMy51qESqv672pz0sWKRSLZOuVS4TrT8inqjgpJYqz6ydJdArfa0ZLA2rTqKWJScgQiHnJNykJytyrMilCyumIMCdea44L7ssBqLJqa0Z+JMuLtGl7qelKFesYSDQI8WaW6esp1akZqYgIN0ryKfoJFSs+IrNJ/SfWqrgrgWkiKmvDf2qRCByFVgq0ioToewlJiiAJsMddyZiJAOnIq5/qjmv2qtdrA6YqaYlK+CtPRjfrPQq6qs1oHAv7pNtJpOmcabaLWooRKtHqLMiBJ4AgI+nKp15qNqjSxzdKJilFSgzJgCgg6/PphsovyqvKcqslY8NJ7Itn6K8nX0kISreL+Uj8qj2JmCsF6kUmjab1yxoJPYot6lpLr6kOCnCqvUngq3hJDim8anVKXOhyaCMoNSpPSQ8qRUsLin7qnEmoaHSpjyrFCnEGB8oRaqJqFQleh2WMD6mTaperDuqtSRZIBwsNSzGJ50uuqayLC8oxKz6p8yqxydrqYwqsqwhpOMfsiQFqrCoshmCpe4ojCsAABkeXi1NopMp+hRMonEokihaIg0tICoOqtagRC6+qaykYS5SLG2sSKBnJr+m/qmzJzse3adopIivqR73pRKlfCbwqsspF6w4nSKqiCsiKAunESUvqT+reiwRqrOqeSlDKuEhv6D/KrgwuSqjqMWodSOkLoyoAptBrS8uey4NJ6is+CyFJoEZeikNMvmnpSxEo26mmqukLQ8mxSO5qxknWiwNK6iRMC6Ppr8oj6gSrA+oECwwJ6uuhaszpLOpSqMAgMunRqu+pqggaazKK8ar7C/LqeenxipSKfqwtaHyqS6id6CZLzwYnKrNo7EpRhgGLOAl8JuXISIsRioyocSsUqZcqJGmi6kJqvAnuaC9LN6ab6zIJ64iVSjNIWWteqvwo2skbqRSH5Uq5KdYpJKjmiw7rBqscrAMpAWnUqlwIHyl"
+  },
+  {
+   "id": "bb1009e3-cd59-3776-b81a-3dd588ddeefa",
+   "event": "india-canada-deal",
+   "was_cluster": "bd9804aa",
+   "title": "Mark Carney beats Donald Trump to landmark free trade deal with India",
+   "outlet": "aol.com",
+   "at": "2026-12-12T22:35:00Z",
+   "vector": "zaZjpfQcLqlUoikpZSXsqUCdD61HIfat+6RJpC8sICiDqMEpESNXpUOwa5w1qD0ezyOvrfAjk62hrCkodCjCqCWpbSwEpCSl5ae7KNMtXK0kJ32pNqhOKgelxijpEjQthCSgrpWrFSxWqwuvfqNiK0As06jPJQosrSSFIk0oBKrpLiskzK2VIAClWCz/JcKjIiY4qsAol6G0rB4sACk6K80X9aa1pNKo/SBOqG0k8an3JLeqCC99qfOp/CMDrlSq4Sr0KheoNiVWHHYYRq0HKXmokiAerGilv51JJGsXmSrOq/8nGK7VIV2s86GIKTispqrPKQWsUKBOsMwpYawAgEojtSL5KrWtKiYXHGGsVasPJhOiMqynHM8mRicHpUeeaa7lqD+YoSiYDeIkCioALWIl7Ks3pv+gMxW5Hr2rSqhAEqspUqnonIupxKqTrXqlSK18KEqoZJpxrdYp1SkZLNcoPyfWqJYkq6DZrtWlOBqkpCKjmiwUKjKqm6mUK4Qn4KotLTWmDKlHIZYgqy0YKOgoZieZpS4qEyrNJuOofKasqQOpXjGnHzstk6bXrD6mEizpInKsaibyoQEQ9SwAgLkc2ajyKB8eKi4CqQeiIih7MIYsWSnNJNgsOCgXK+6arSsULFOuWpgtKxMqNaX3LMIhZKhiHJioTKhdqRstDSTiHBMlQqKzqNAdMylrLvUqNZ44m32goS2Sp6QbFakrKh8tBinhneQuayYLrNmrKi36LYYkgahhoDap1JywLE6nVivepMUhr5nYMNSmW6EHKDqtdSkSpNotsqhsLP8qbCnwLgOmrS32nssnWyyfpVGrJSi1HzYoMqmuqV6Xlh0AgM8kUqoXpMgR1apRMN2oSidJnpUlxZ59qjWvzRoNsD6qXSjAJvytwqULqros/yUXKFeMzasGKnksyicSrLak7ae9r3apryDEKjMrrqPPJEQtA6hBJxsmUanrnnuiy60ElJUrZSmDqsYkAZnEpg8tZimursoj3iOnpQcppKngLDYX"
+  },
+  {
+   "id": "32a6b8f6-ab73-3efa-a292-da515de7210e",
+   "event": "india-canada-deal",
+   "was_cluster": "397cb708",
+   "title": "India PM in Ottawa for Carney talks, eyes Canada trade deal",
+   "outlet": "channelnewsasia.com",
+   "at": "2026-12-12T22:45:00Z",
+   "vector": "M6ompxojZqNnqRkhpS/RnvcYdZ9xq5aqHq3UH/Qn5CoZJFAoQiRlFZKsPSkEp0Wm5ii+rBWiOaMgoWYuLRKNLIWh4CvcIsUgn6uNqZUqKKnoGMghSaxOJzIJ26MhKVAtcxx/qm6cnqpkqsqtBCymKwWs16kPMGspsaYvIOYgNR+9IuAb9qblKuErWarJpPmm9aGWri6rIKjAIBahQidNDGwm8CCBLNOoKiUWrSEoiieCqh+mzCiLpHooFiZvrsGlDCwtJE+qrSlgk0OiRqiGnPSuMR6QrD+l0Z2nK6SsnCo6rFKpAavjLDSqlSruLISqc6kwLRUc7ai4q0ughBwAgOymPirWJqIkeyY2pSYqkKkDKfkkoqr6rAUg4p2vql6aXKtsqScnrScnogSrdxwMLpErKKlcL1Cs4y1nJRCpFypnnX4sFh/wpu+m/ql4qMIlBK1vKgesSavbqa0pHisaLsoouaIiGIUkcaUfnqUmVia0JEKpjCjPJZIsVquGK1aoyiHeMNutXazVoHCsLCOQJ94tTCb4KEEvCyHWLC2kwqp4q7Wicy5ZKH0rJKkmowymbZWdEaSp9xl6Hd0rsCgAgFibbiQtrGckYyR9pXIsfCFVMA8tKylWIswrhSWZom0p2CoQKLquW6oeFhGp8qhwq38aUhYWJG+tyRxuGw0qfSXUrUUrx6uGomAk9p84I3UuaaXrqGwryytLrFyoOCmtH1Io/aaMJS4seiYkoA+o7iw7MNGnkx8vr/QqjCPUIR+s6yrTI2mqq6xDMqyoby2MrRqt/ygILJYu6iq4rI4rSyh9J3yk1i6uLBsm4adsJZWlmivAJMWryKY6IWeiIywAgPWmDKx2q6usEp80m7qs3SsrHn8pvqpxJHKtF6lurGckbSXfHQOsFK3wqskgMSR2KaykNa/rHa8toqiTo3ep8ihgqCeueKynolKmE6AsLEwlA6v7rJyhrCSOKCMk2am0qH2pcKS6FGUrgZ6SDsYnGixBr1QnHiiiqGGvEKIwqBKt"
+  },
+  {
+   "id": "77852d81-9022-3192-973a-61934ef727e7",
+   "event": "shutdown-bill",
+   "was_cluster": "d3606a6b",
+   "title": "U.S. government shutdown averted: Trump signs bill",
+   "outlet": "cp24.com",
+   "at": "2026-12-12T23:00:00Z",
+   "vector": "QCdLKJstJCAWKf8mt6oAqL+SZBQsrEcszaovpJQghSfMG3sqKquyLDYuQS8FqRAs4KZ4KiKlD6qIrqInAiXBrECn/60RLPkp1hQGIPAtHaS5JNOqJ6YbqMyqcixBoHwmmaUzLNImFR4QpDyj+S+YpQ4ufauJpEomMKXTptCaDCd8JBEueKDSrjYlXyQDncElQZ55qZonLScFMAYtjCq0rSmlnKy9qYOlwq74KFGp9qYHJ9gpcSQSoYwr+qLkqmerAycqqCewcCngk7YqgCa+ptsszCAdICGr/ieOqQgthqtMnN+ncqfPIVcleaJcLLKn/Cu4I8Wtoqy7qCakGqkAgDopaa0ro5qgNzA3qc+rZqu3I5IpGykrLFMojS6+lEKuMSZGn06pdyEGLlqoQixIpQMmq6LKox8ke6WynBir8RpXLVsUkKhaod+oJaHFJhipyinUKtCtIClTKL6rPypUpYUsQamGJhSoWKz2qFSr0ayRqFyhayZWq9SoA6N1LDcsj6zQoNKlwB1tqmwhJaHhJPSlH6hVpFagwCMNndkte5YwKImqHS9En8IttCghqqUVW6iprUGwkKKPLOEqSCcAgLms6KJ2LOycXKtdpRKp6hguIe0sBiNSKGCplSieJx+vzTArrCkoGiCirB0cUK8IKx6sxKCeqTKvOCa6qimqd5LdqE0uQyl6oj+rcKqLkdIh7C+mK0Yjnic+pWMsqaYwpDSqPynIrNepTxasLIKrJyNrLw6pYZ/BG7mmCayKLp6pBCGFIREmUijZLMacLiAarLKdQiMKLK8ixactFYyg9SxqLX8hqq0Gq30s46fHrG0kXKnELnqpMylFIF4mg6kAgA0mqZKAJ9WsAylaIFapN5fpq9ejKSyWJ6yp5aq6rkkk0KpoIo4nECpHq2ChlK3OJMUo3id4KzUtdCVRnaOgKyCXoq+o6iMCJnkoZ6i5LiAoGiiwIPomcKd1JNep5KtHKykiO6nzrT4e3Ct0JjkoAq0iqpMYSakbrQIuz6pnovWR"
+  },
+  {
+   "id": "89bdc5ec-8686-30d2-89d3-2747832c6a96",
+   "event": "india-canada-deal",
+   "was_cluster": "b42392e1",
+   "title": "Canada, India agree to slash or eliminate most tariffs",
+   "outlet": "rte.ie",
+   "at": "2026-12-12T23:23:00Z",
+   "vector": "zKHjqD8pqqaNIzIlnycKpEmkqyQ1JzAoOaYZLDKjoykWKbwsCSjpoHAfDJ0kKD2myS35qI2nC630pBwj36cRJretTy+Mo3Kcxqf2qAssKK4KJo0pJK5ZGqephKg+K9Wn0h7dJLAtmCt+sKGktS1inVuo0qvDMDcs2KphprIo3yFwLXCsBahwK8KtOSQtJBKrU6Yuou6m2amPIqgqNKU5DumqOCalKSEr2SJ+rlKo9qivKEKroypSKUoutCiRoVyn1CpfKIaszx6NKTqoWLBPIYKsSqqrrS+kQCRCKfmndiB0sIAlv6z8qKcs56keK/Cnw6utJ4SkcagDqcsnI6sAgHOsWif/KS6t1anbpTcgNi3GEe6ioq0IIV0oyioMLPismCI0HO8oPidZpEYpuyzUK+2k8axMJFSs9aSdJmMnQib+nI0sNaqOLgkfQiaHrdopGa1NJ8+rsqhwLZIoMSpKoaynOCQorLcq9S1nrL4jd5LLp2eseyz8ISmpjqukqR0kUiaULuSk26KhqySpo6NzKGUsbCsAqTctQanDK/Im8KyBrMSZEi2CpNsteq8TIpKpwSkKqLao0hlxk4skPCsAAIYotiwqoeEmHp+3pCwmgyEzJhosaSmEJGejWStHnbChcyO7KsqvqKtcoHUYpZ3RKIKnbRdEqFKufSihpMig5iunqJIoRK52JPSu1S0dKeKiOKrWo2Eaoy2Ep/Sszxn2Kg4nf6QvIQouwSQmqUqq7aFaLrYpO6qcrckvuy6FKkclBCqYJ5Yk3SWPL9irQyiknNapC6kKLFwZWBmVIQKdRyi/LZShgylqo3qlrKwfpb+s7iqMKO6uC6hwnkilZh0AgI+qEKeToe8rdqriKWGqNjDIGWWluyyBovOpA6UkquEmAqKPL7unHiSsrIwt+Co2HdorUqTPpC8mYCsVKFiryaI+pJenvanNmmAcNyJXK26meazhnH4j5yB9JNGtMaybm+IiJZx+pt0oGqwipAYjSiqWqzeqF67zo0YpUqvmKKuf"
+  },
+  {
+   "id": "e8c3ce46-7cfd-377e-8603-d75b0aecaaac",
+   "event": "shutdown-bill",
+   "was_cluster": "633f2c55",
+   "title": "US Government shutdown: US Congress passes bill, President Donald Trump signs legislation. What will happen now?",
+   "outlet": "economictimes.indiatimes.com",
+   "at": "2026-12-12T23:30:00Z",
+   "vector": "9iReImUtnKasIhkkp6yUql6muKihoTItWqmXlW0oTSvtpYkm3a0DLX8szCyWrLAsIK2pK4yqvKtwrg2qxpVUqgSk/x3cHb2aWykCpv0sIanQkIWsyq2LJSSYYSwJKDahAKVtLBekQJGyp08oqy1dq24pgquRI3YpaaaSqOShBiknLjwZHKWRrnkpnyQMqEooohwUD8Um0KBRKvksACwmrFAVNKlbq3Wq/K7/KMOnBKldpnQhBq3Uqf4q0hkDrzgWrijqoTiphCQgqscsXSmwrRiizSjSKjKq4iXeog4sPKtrqEigWKDQLasnNqBQIQeKLChaIdmetaIrqu0pDa0AgEqhaq3JqlwtuS/oqE2gxqeHK7gedSj5nEMkNzCgoVOvPSgfJEimWSVKLEYaFCzRJBIqmqmzCsIhJaokpdKreZxQKDksZ6y6KTyqHZ2CKMOiRyySKGCu7yh7KKutVC2tJLMr16OCJHCpe6tgpXOpSKQqrF6tpp6Fp7kjDyaZJDUrE626GwkhSqJnqU0ob40AIZCpwSFfHKMry6URqmEuPyZVl48gCTCNodsuMSoGKFOXyqkTrl6tf6NFLDYq/ysAgJ+nRCWDpLAq0awSqTKpNypQIdIqHSCyGSGf5ywDJfetPDBcpSYlOS1pqy0nfq8QLBCt96NIpiauiQulrKmg+KmvqKAvoSutocuolaxNpcKs/C8SKfmZLilgpIIrMqWvJsKtDCEdqSup2SI5HNKsOi1tLUyrdJdYKHKpK6iIKlGk8SYeIY8jvChjK1MndjBxrOyoaqINKi0k56Q6I4GkkSnkLMqgN66TrSEvwqgZpWmHZqBUKiqsNyo0pE4iW6gAgLKdyp36qreq7ynFIsao5qGbpQgbSyQfIBqntasfrU0qQ6tPJOejJx/frMepE6vULYIpcCocK8AuOphxJ/Kiup8wqx0jNBlcpKCpPRKCLikksR7UKbEkK6V5GWqt+awfKfwonpoZrNklrya2KHUtYKp0pQ8nfp+lrugt+K3PKayc"
+  },
+  {
+   "id": "753c3e66-9b08-3001-87c8-be37d1ddc0ee",
+   "event": "shutdown-bill",
+   "was_cluster": "d3606a6b",
+   "title": "World News: Trump signs bill to avert government shutdown",
+   "outlet": "gdnonline.com",
+   "at": "2026-12-13T00:30:00Z",
+   "vector": "iSYtKM4sKCE1KyWbFKzHpRKgoqC0q9AqgavLKA4gaSj4obwqdauGLPgs2y5DoBQtGqrcKOemL60+rdQm2yKkrOul0KvNLFMqaydFnYkuKqf2KrCsY6g5qimqwCznmWwqzaSqKiAcdKcBoNimOC/4qgYtgqoRoO8hr53xpWGkOCBuKWsugx2grZweTZgjoWYptygVqw6czaZhL2MshyfgrZyZ36xTo8+nD6x0HQasVKt1J9Mor6XPnGwsXSUIq62phiRCqQaw/ykzoropUCurpjMr0p97qcymniHApfInl6nCFCSs3KIkIvQkPpxUJaqYSCyAHaKtUKqPoE8YOqMAgH8peq33nWMkLDCPomitrqqMI80hrClOKTAnNC6lpGivtCWmnHWobyqsLmeomizhpQUoMRCMIQwiSKj3HomqRqWGKe4gwKhgoIisRKhCI5eq1ypqKf6uWCgCKxOpNSyoqD0s+Kk+KYyn/65LqnalrauhpYOjJSh2qyupp6a8KvIt/qs3GqKoHyH/qpKVGaJDKFOpSqAPpyajDCeeplstYSWMKi6pqzB4GwYvHSHuqoWcYKbyq7+w5RlzK6ol0yMAgKuseqaYKh8cUq33lfasjCdsouosSCWoJOiokSpwKPetdzGvrN0kgykFqsgWx7BBLeGry6SLqHSuHigKqLmt/iGWqZgr6iM1osysRaippywk6S5VKzClaRamrEUs9qfgHhistyRIrM+gsp2NKX+s3CTmKxynZKR7oG+kN6t0LGypHCaqnvUnsCy9LuQfdyhMqamaUyGVKxAl8KVvqACmiywOLp0bGaxaq+suJakDrEgnsaksLq+qoSYWGd0ltqkAgKIeTaJODdirNSD6H1+oQqajq0mlyC0mJv+qtaqBrlIioarYJWUmJSphqC2dlKrkKTQtNyczK/Ms1Cc2pzqZ8KOtqH6cDhv6KA4ql6CwLUMkfyjvJdsmlJn8HJ+oWKcwKR8sMqk3r9oeeS3LldMq8KgWqFwke6ktqnctN6xJH0ai"
+  },
+  {
+   "id": "fa1d6217-ea38-3041-9451-5d279118792f",
+   "event": "shutdown-bill",
+   "was_cluster": "d3606a6b",
+   "title": "Trump Signs Funding Bill to Avoid Government Shutdown",
+   "outlet": "theepochtimes.com",
+   "at": "2026-12-13T00:30:00Z",
+   "vector": "cyvtKskraaWnK2OdB6keqOkfgKNHqk0jUqwvlFuhJCM7n3Eo9anhK64tDipyoCIsjp2MKeiVnqyDrCcqryZGq5uouqzZLLMtPiFrKZkqQBwDKGKkIpoQo3GnVymzHPMoQqIJKPMhi6fAG1OkLi1bqJcuxqpLp8YnPZ3lB6wdI6WOHBowcRl8rdAmpSmyJsMghR7+rCEoLS1FLTUv0ypXrrygAax2omSqZK+XLfyhY6oYKkcqradjoRgoPKqNrlipAxySquyuCCgppnQkSC+JoEMq+RwwmAakoykQpPYqGau2KAujOacZJkCa+yT6KB2mwytUlIWraKwfpNWsMa0AgEMpeKyJplqhAS6kpXiW/aoIqYEefiz1KVwp3y22qoivJyeQIj6oRSXELZCr7ipJp3ksPqoTHzUl66DdoRqsFSVBLiegGKgvp2+pg6q+IJWMRCxwKFWspCgrJWuqEyy+qMclvKuuIzipkq1zrYarj69QpzarYyCCrIGsSK1bJ0ouU6pVoSGiQSMkoCSZqKgcJW+o2p7jpmeorRH4KMgtMSvbKtqrlC44KcMsOCuoqb4olafZrRGuXaQLIpSmHikAgJmeE6G1LfmoKKnSIFiqOKdcKLksQCykJPmn2iGAH9SvBTDBqe8nKSVZqiwnl67YKwCsIKnGrnasDSOWIFCoayjNqDEgeBvuHv6ouKJ8pU8mSy/+J4gmSJa1qKIpQaaXIOqqQiZ1riWkxR4hJu+qhil+LUoI2yTwnhQUqazTLI2qVJJMp8opcCyoLnYX9CHqqKIozilAKDEivKi7pkMmZywNLjCc7asyqs0uFanQrAweFaiqLi2pACQDKK8sfKgAgMEp7Cbsnb+sYikQJJ2pGSCNoPmp+ylQKwKtUarGr4GkkagGJR4XmSj9q1OlWa5DKugqNqDjLU8w5CaZoZgiCKDTn7+h0SWRJ+0nqpgaLqQq0yowJAog9qhrqHkpq6zdKA4nXqgWr9AndipgosEmuayapWcosKCyrCIt+avrKzel"
+  },
+  {
+   "id": "a0455ee8-44cb-3021-a5c3-c9b49c45490f",
+   "event": "india-canada-deal",
+   "was_cluster": "b42392e1",
+   "title": "Canada, India agree to slash or eliminate most tariffs — Carney",
+   "outlet": "manilatimes.net",
+   "at": "2026-12-13T00:37:00Z",
+   "vector": "WKVfqYEpfqXRpP4kACidp2imw6WbHZkiVqluKf6i5ih+KIks7idsohSp4CA/Ip4kPi6dq1mp3aovqkoo+qTVKJesyS7nJEmgxaI9qhAq5KzNIAgnk65QKBKsBp7fK2mXgSBGpvYq0CuHrnWsuisBJu2jNqkDMWgs0aiZojIpVSR/K9Krwqk3KCqsiyfaJjStNaqEquuoFqnwDKso3yP+IoqnYyT0K+gpZyH9r9+ldaliJ6KshC7SH1UtYCsTqX6pei0xisqoyyPWKFGpk68hmoirJajarLEXaCXGKd+jYCW7r62er63MGv8jPaWwLCSqjastKyCoZ6IqqkgoOKwAgNOrcCnMLJessqhIqvOMbSm1IkqlxqxIF6slQCphK/2pTasiqbgnwykMlYUrCCzHLLam7q2UJpKsYRQ3KdcohxlHI4AqZKxRLLCcT55/rhQom60jJ4mrU6gIJwUoZixsJSmoCiWAqWko4i30qx2DsiSSp1msiyxNnWSknqeTHKYcog59MCioa6SZqByptJyvJZ0tEif4oTctxKICKqUgeq3RrkalHjCqplUvGbCcImSoAygsnlaoMyQ1n0QmpisAAE0o8yt/HagnUKYMqPcnaKavKRwq9ybNKkwi1ye9ok0iDSVtKjewF6u0qcKcuaEPKcGi7aDjp4iucyydqacqVimlqfwoE64iJFOtvS20J3Yg4KlxqFeiEy5Jp2OsQZh2Ka4pGqa1Ikku0CSBozSqDCiTMPIoU6ylq2YvEC4XKhogrSlOnBCmbKKCMO+sGCRLJa+py6S1KO4q2RbXol4Ywx+ELtynpyznDNSipKurqC+qISw5KkStCqpEpI2dVCQAgOSjtaZLpDEnjqvoKG+oITCnpeymGSs9px6r+JWmrYspVSOyLoWp8CHkrRgtayktHzcm+KbTiDwpyyoMpa+pH6FcqbCmsqpZJsiYnSXBJ52hZ6xCp0qOLyHtJimsc6xRIJclkCYCnmsru6zQImMpeC2crS+lr6yjpUYlsasbKkil"
+  },
+  {
+   "id": "6c9480fd-3e43-366c-9979-4a6fe646ff93",
+   "event": "india-canada-deal",
+   "was_cluster": "b42392e1",
+   "title": "Canada, India agree to slash or eliminate most tariffs: Carney",
+   "outlet": "torontosun.com",
+   "at": "2026-12-13T00:45:00Z",
+   "vector": "/5xrqUQoaqYApCUlFiiXqMOl46XbHEwXtqmnKRagbCjlKGQs6yiFpFmoQhsFJFYk6S0Bq3mnMqqWqqIlHKgNKS6tFC8LJROiH6XeqBwsP62wIjok7K1MJ+SqJJwzLEIccBmCpSYrGCu3rs2scytcJhqmfKlgMDUs7qkTnrImBiZRK/Grv6qsKeas0ST6J+6sa6gNqmaozKnXnJgplyYDIPin+yVfLLAodSKQryOlEqm6JZ+sui1jInstSixUqRGpKC35HXapPCTlJ4Sn2K7wGFis8qdDrQeTKicFKSunvCbXr9GQI662IeogY6c7LUSqRatLKpio9aKAqlkp0qwAgN2soyfMLT6sfqmPqmmfOChVIECnVKwQnnYmRCoELGeq6auwp/ol6SkSnMwr+SumLFmmtK2jKOCrDBlTKqkpGhRhHwEq4azwK8Cd9qX2rmYow6yAJ42qx6YUKC8oMywUKNqjQSTKqX4nRSx1rDsLHCZ8pwWsFCwwHyOm/6Z3IpGff5hZMGGnpaT1qNSppZg+Jt4t+CnnpoctPp/iKq4kIa2XrrOlQi+xpk4vGbBrJTyqpCdmoDyqOiWqjwEnxCoAAAwosSkEkG8pu6MjqKAq0qftKkMqAiUCKyQlfCkco1MkXSe4KiuwQaoJqvCiYaW6Kf2gmqFUqjKuUivJquYoZiaRqm8omK4HIvKsUywjKbYj8am+qA2e9S4eqEus8JxNKoEoN6ftHcEu/5XhoGapWihiMN8pvaxbrKouji5PKrok2inrmIilOpKCMAutiicaJsOrS5/5JjEr/iIRnLMfrhsfLlyn/CrXHC+i6qqYpDirnyyQKret7ahmoZihgCUAgH+lv6Y5pGgoNawUKUSn0C+FpWSi3CovpjWqUZ8Prs4pwCApLySqRZxdriUtASk5IXMkl6eDkpgoBStKps2pnp2bqY2ot6pLJ7OgFiYJKbWkSaxvqDobNR5wKNWsbazZIHcg+yQApd8rRqyBIvcpYi3prZulAay9oWcnnav9Ktmf"
+  },
+  {
+   "id": "380b7643-0e85-301e-a925-32f3945c7f85",
+   "event": "india-canada-deal",
+   "was_cluster": "f594bf4f",
+   "title": "India-Canada trade deal: 70 billion Canadian dollars only our first benchmark, says Piyush Goyal",
+   "outlet": "economictimes.indiatimes.com",
+   "at": "2026-12-13T01:45:00Z",
+   "vector": "9JfepOiqbCq8qqgoOyyFK5OaLipFp+KoMiE6KJWlUKzfKtWYzyk9piSszg0DJrCsADAeqO0RHKnkJDYqxqjMKzKoPy6uq/onFqJJpLwpxaXQKNsnUiYzIXCrABhKKEMqRqfOH7mlji3eqiindi5IKOUgIbD2K40sm6wAq9woq6hXLPWsxKQvq6usMiQZHkgmxKdQHuSi+p5/mUUnMaVRqSkoe6aXIxop1ZzhpFknfS7cojGqAS6MoOYrqyytqmUgQydhLQSlDJ+pKxyh36fGK3GpmaykmU6V8yg6I8Gn3ijGq4Upkq6aIwAjSKJSpQapryihJ/2kPSXMr6mqx6YAAGCqgCo4KdioabDakMIa/RibqGch5K7XJ16qjC3UpR8mk64gpV8tBhwaKmWoAywMHGAri6nEI1mr75kDqSWorSEZJDmW/qAqrDgngKulrFQsma5iKUKn8ancpCMtiaQkJAsAGy1ppnkskagpobusf6ggH7mtDibwKpmnuK1VJ9mlV6o1MS+hnx8tp4Mjt6iYoP8pWSV1LLEotip4JoMjRqyrqSYkQilPKw0jeaRaphykFqhGpKOpjw44JAAo0CUAgFSq3CXaqIosXitKqjwqEi6NKzguHi8Ypicruyw4FAcloKdHJiyqcqw+qSSfAaR/KNglkS0sqkew8qY8Kfil6CSerIUr4ax1JdGbtJvLLA0roaOXpQYkxKJ5oFep+SZOKq4lkBCwKt8wpqLNq5mlvCwPKSepnSmurgosWCxdqsIqX6gfJ3An6aXmLGypkKRPq6ujhCBsKZIslxkZqbQsbTDhLckZaSxepVMqf53KJKusQCSOKQqwvKnwo+qprycAgGeui6vEqE2m9ak3poyrWy04qA+nOyj2qb6vQyY0q7ImF6zCKlikP61eqvAtwyJjqwio8qZPHDkuhJ4vqc2rfqP8qniqFZVzJMMmaiQmLh0XsqwbIwip+So6JRIok6xGpeoobKr1KTEpX6RqrFMqgyqrrgKmVK3kqT6s3q0iJyeg"
+  },
+  {
+   "id": "bd0941ec-6277-3615-8d6c-f2c099d599eb",
+   "event": "canada-us-deal-unlikely",
+   "was_cluster": "e6a5afe1",
+   "title": "Canada, U.S. unlikely to sign trade deal at G20: sources",
+   "outlet": "cedarnews.net",
+   "at": "2026-12-13T02:22:00Z",
+   "vector": "PyDuqL4q0BQVnsAUVCV8m/6mkSU1qWMtsCYxJH0ijaZjpMmq46PmHdqiJ6TXKIasXi2PsFQgSKmwo3srvqqZJDWm6yysKxiZD6qAC4son6gHKkimh5dyJgGi3ytdIIclYqxMoQ0pQCDPqJuu3Cp6LjKsZK0ILc+Ro6A2rYQkNqGnIVAeoik+IKmpBqigKTGtGK2VoGSlh6ZxLAim6Sunm8yh9p8AIk6si6RMruAfXSy/kcWk86YMq34osyigq2gplC3PK/+qUiOGKtInCBuiK8msNSmaq0ypBihQJ/qshyiXrtokpa4lniQnW6iXIkmv3xwALCar2acVsAUl460AgP+gmyoWpeCgtR6BJn4gBSZ1nygtGazCKs8Gsi7FnoEhSaNrpaYqMpc8KeOpkCgYJR2hcaUpo8+rJiy+pRKqAx1YCDclFilenqOqQxwhp50hKaWwKhusqySWL+EsxCzZoqwngicXnY0sVK4+q0OpCCYppX2rS5WrKEipJya9Jdyko6WyMMSpc6ipqrSoEStTF9MkTigjLdUqpCTuLCcr+qlpq3SfbC5YLx2owKNQIFmqlZ/hJAOuJKr7K/ArGSwAAI0Wp6IIHSQip5ekpT4rASyhKG4qaCyCKIktGS1mpNqlribjKdCr1qlkLLuihCOSLKUrCJ9cKQ2uJqn/J0AlWDADJR4qtiRknYKoaaNcmDSiSCicqUAhlSZdrG8ryS6IKQQp7iFVKiswH6xKq06pfyy6J36r0CSkrJ8llSrXK1OuZCtkKjIiBCy7Lm0mvC2Mq5GmmqYBL0ktW51hqzspW6qWKGOQrhbOKicqyK2HrS+sSyMMKICwh6hBoC6sJ6sAgKOlTyuzpgqrMKy1KpeqkKcLIWYtaKBTpt+sSawdrtQomKz+KwymNKZgr+0t1qoPIfCjbaz2K9Mt5SAMqt+oa5Ioqx6pSKifpwQZzar2GHupXq06nWmg2yOCqTityqhtqEsoNSafqGAcuqbtk7Ilkikbq4+srRqNqaapga42o2Mh"
+  },
+  {
+   "id": "bb31c530-7885-3cc7-8e8c-3e098c1d7498",
+   "event": "vietnam-deal-at-g20",
+   "was_cluster": "1cf84d15",
+   "title": "Trump to meet China's Xi Jinping, sign Vietnam trade deal during two-day G20 Leaders' Summit in Florida",
+   "outlet": "livemint.com",
+   "at": "2026-12-13T02:45:00Z",
+   "vector": "ZaxjKmguO6TqJQmjqCpPou0fGqkEJ9apmqQ/KT8pq5/WrXgfoKp8rmmajJ+HjRapVaWupkuj/CkSKS4sLiWhKQKsDitKJA2h26lXqv4oyKkLKtuqqyoSrZ4pVidKoN4m0qZLqK0lyiqQrCytMCcsMeUoDqxcqocri6f0npUlfqhAoxwmlabFJ7WjDSvcGRgo8qfmnhmotKSHIiUnPixHqFQksiv4LJetd6YSquSqayquItihCqnCq8Os6Sq1re4sKqWnKAarIBmgH8QrSihiHTCqYii2q9qeNiOEJa+pQqZqITmeppxyK50emo+GqkKr3xwtp30m+5n6rUWSaxoAgBUt9isiJfgeailaLlWlDa5+nqUsbaj6KSOpqy6THu2jBKnoHTKok619LrOtGh/xIPMsMyr8okuhOyK8oo6pdCMkGcke3qlepNKqjKaxozceVS4+I44Q6Cv7pswk6Z0flsIvsh5SrfyphZyYrLOHJasdpM+rd6CXJK2szKCrrfwujappLOKkOaDzqsShsyxYJyAmjqgaJQWfDJ+UKfslAaLcqSAlXC/KLTushxnKqZagIijvKM6xXKf3LoUcVKEAgOWhKywVJaklMy0Sq0othCamIZui063CKwUsLyheKGKpRzBWpXAg1icqKfmky6mWJu2k9SOIL9SvmqKIIw0iSi3kJjUsDCzzrBwjhah7n0WrTyxPrFEjuJlbIVQtLSSzqiGpbyoPrWUvAq4gpryuCiuDrEKrY5zupEIm2qeIKjWqOSpnpQMuFS3CL8iipChHrcCdBoycKVuj46v2KREpOKRdIC0iBajWqmQoEKZor68qMyxFpdOg9KpWl6SplawAgE8lhSmeKt4gVKxhKqirOqgNLE4spCAvpZ6uXJycrbchpahTKbahzqFrrRAs+6e5oROoaxwoqVgtfCEjp5qnnaQIrk0s8CcAqyUoRqqGLGeilSjGKX0qHyYTJjqp3IVGreEtLS5Bro4imR56rNoBmykHIiueeCuqqyGod6oKrs4n"
+  },
+  {
+   "id": "943aaf0f-fa8a-3f55-997d-a764bb34b386",
+   "event": "india-canada-deal",
+   "was_cluster": "fd4e4904",
+   "title": "India, Canada conclude trade deal talks, Ottawa to cut tariffs on 98% lines",
+   "outlet": "business-standard.com",
+   "at": "2026-12-13T03:00:00Z",
+   "vector": "b6s2HiUdxKZQIJodyy3fKoGlvCU8pxgdRqyxJtseFCvbI3Mq+Kl1KOMdRypJoOqj1C8UIG6i76gDppgsa6jqLCOrpC1bqkoVB6q9ow8upqiBJ04t0ayHKwGd6qW8JNUoVShqJ1WhfSiRrgIkEiqgJK2o4qx1LwUr1BaJqHMoAiKSLIuiTqdCKQWk4acEJgmn8qWkqb2aEZn2JhUtBqh3ps+iR6g+KHol3amarKAmGqmIKZGqax9OKKkr5SeSqHqe1yHUIm6k7ir7Fhcic61Dp2KrBKkQqGIV5ardK86qhaQFrTqkIqtNqS8tHxDJJq2a36r8LNAgRqodIGAn+ioAgIaqSRooomaozSdTJEepLilqJdUq+64Gr4UlPSZDJXarMSEypKUkQCnKrV2lNi3ILXgnWKhWKD2tCZqbpbKftCqdKCIoVKxoLUmWWBwmoQwsYq7mJlapFazsKAYexKT+JYec3yAvrPsr3iU4mN4obKoOqG2meywxKMsp76xVq6scqR1TL+6pJ6fHqYOqSR7ZpTwrHS3pIPouoqmlLLspW69cpUapWSocpyos7qv/IBCpWqURqiOtS5+2nPErESwAABWn0C2LrHYkPqEBHaileSlBKmgw2CreqV6oRi3OqAannCzTLb+qSKwIKOmoxKrrJxekW6QBqFauK5gLKGqmtiRUrLssFqtXKGOluizuKvQeAiH+pp6msSryqK2qCyA5K02m+yUvKZcwoi2CIYirNCpPLESmr6ULsFMvhCiYFzCtCS9CJwqZcSShMbykICx6pP6sdqYlLq0mZiN0rMkooi1hKiWhNi8RIxwlR6ZTqDyopCmuIDms6akgoTeoOJwAgM2odqo/pvggxqBYKsisvS4Gq4WleSHvKECyEqQ6pMemL6mbLkqkhqsNpw0s9BkzJUElIKSSKFsvKKiRHQCpc6U3pV2tsKvkqp4jnqTCLAamrapqm2olJifcJhqtvapSqAIdG6xSI3IrSKiOqbaqXB4RrUKVA6+zo0Wqyhx3oPip"
+  },
+  {
+   "id": "6cb2c9ed-e613-3eca-a996-fe56f406ec8f",
+   "event": "shutdown-bill",
+   "was_cluster": "d3606a6b",
+   "title": "Trump signs bill to avert US government shutdown",
+   "outlet": "straitstimes.com",
+   "at": "2026-12-13T03:15:00Z",
+   "vector": "SSgbJ7IsvqWQJlePyarfpj2h8aErrOIqM6rqESMmnClVHY4sZqmtLGYvxy4wqZkrw6pLKqakSazNrCUoPSfOrBinJ61hKtAsbSbdIactuaTPJi2o+KRppumpqy02oxwqwCGeK4sjKiAOptaZcC9vqOQuaqlSppAiG588pXiczB0rJk8v/ZJZrz0kJSTuoQQoYJ6IqUwmEyVlLu8rkChDrqimHqyPpLKm6K6OKO2qtakrJlwq5x6tlGQlwKVWrHerYySZpnyvHijzomEphiiEpgksSCSSmKqrmSXJp+grDapdom+onaWLncMj3SD9KLSnCiswI5+t+Knxo8mlbKYAgBEpMa09pcKgZjDCoUmqraweIpAneCv7KY4quy62n2WveSkTqeCoxRqHLc+pLizXpzMnB6b5nCgngalno0qrqxlMLDUnZaWQpaSoeaK9JBGn8iutKuetTypaKcmqgSwfpKcsq6yoKoiqnKwWq9Ko/61yqLOlUChzqlSs3KZdLPMsmqqMpUyk0h/TqG6Y1J9AKHSndah7pcqj5ycoIAQtlQ4SIK2pdi9+JCou9icsrMEVmKhqrbyv4KD9KQ4owCUAgKerA6hGLbIdM6wVnaKqwyVcnnQsnyhOJkmqnSZ8KWWv1DDWp/kmpiAbrXQliK/YK3as6KdcrIGvUii0qauofZvvps8r3ia6oc2rIqfpouglIy4hLKIiKyR0qIcsUqUppgut9SljrOSoupxmKM+spCYpLoeo1Z0+oE+Z/KzhLbmoOCdXJGkmdSzhLUscsB44rEEmOSSxLCCmX6QxqJSVhytyLZsgx67/qBMthaoMrf0n2KehL2OqxSfpJ5kmqqkAgIYk7STPJ46s8RwBKCKpU5wbqvGpJiwmI9WqrKx8raocAah7JLwkNCmzq0+kOK50KBQrRx/1LDAu7ie+HIeXsRz1o1Wi9CScIv4oSqdPL6AkoChAJi0nOqSLocKodqmiKlco/qQjr7sjgis2HIUpl6yWqGAgvqbCrPQtzaikJduk"
+  },
+  {
+   "id": "3f28b3dd-da27-3eef-a992-32ee2e2d6594",
+   "event": "canada-us-deal-unlikely",
+   "was_cluster": "e6a5afe1",
+   "title": "Canada, U.S. unlikely to sign trade deal at G20: sources - National",
+   "outlet": "globalnews.ca",
+   "at": "2026-12-13T03:45:00Z",
+   "vector": "PpA/qAwsepRiIDchaCQNoGioMSTiqhItdyfmIsYW2aVepl2pZaR0ITuk7pt1KEWs2iyesK0gVqkGpBEr8akOKBWocy1cLK+h/qnJnEUoaKizKkSotZrwJquh9iwVJkckcqwnnSgpRROOqJ2uNSxQLu2rb63fLBocjp64rSYfVqMRIvAeGylkIeaqiaeHKkWtiqxFn16kmqgiLE2iByzUDTudfRiqIjyslaKkrpMhSSzdlQClzKj1q9Mp4yisqjkpLy1cK0eqLyYnKw8oDY0LLBWtRCkBq4imCSnoJ0KsDCgZrkkhjK7qnxEne6iVJDyvXBFDK/Kq1qgysEQola0AgP6kVCsyosmlCRj3JTweMyZ2jtcsk6ucLOWSDC9roM4k3Ka9pakrFx4oKiqp+yjOIhqh/6Zyo3mrEywkphynKhlMIRklJinlphqpwyClqL8YAagjK4CrrSdIL5Es8Cx+nrsoDCceHNss/a1GrLCo+SUfpVuqaqCFI3mooCQAJ5ikrKX4MG2rt6dgqQmqDCtCHmckmigfLaEqnSL3Lfspf6sCq7CdNC6uLrGns6QOInaq55yYJv+tBqqjKuwqWisAAJQUFpwPlrkgMB0CqGQpkymgKD4rbyzeKAwuGy2UpVmnmyOeKFmsTasDLM6WlB6GLOwrKZ6WKLytOKbPJ0ghTTBOJGQpjiLBmoKomqVomyujhycrqbkRRSf3rJMr2y2BKWEoRR4tKTgwP6xOrAipCy3WKM6qgyanrBclDitHKjWuTyuBKRIjKCxKL+0m3SymqsWkyqhrLmEt7RyuqnAox6qRKAmcGx4PKlYrg60QrSasoh/AKWuw6KcVpTOr/qoAgEqlCyuUqDOpF6wAKl2rTqhaGnEtf51GpXCtn6s6rvYmLK1jLMenHKVFry8u26vQGFmi4KsvLMot9SHvqdKogiAVrCGpGqliplwhsKiIIemrjq3amHek0iNoqlutjam5qFwo3CfnqMCZXKYqHeMm3Chbq5OsA6DDqGCqMK6HoyMk"
+  },
+  {
+   "id": "851c99d6-1593-3e36-acd5-9a31bda4d434",
+   "event": "yemen-prison-strike",
+   "was_cluster": "7173471a",
+   "title": "55 killed, 27 injured in Saudi airstrikes on Yemen detention facility",
+   "outlet": "business-standard.com",
+   "at": "2026-12-13T04:00:00Z",
+   "vector": "+SzyK5ilipdUI9QfQSNgJdkpFC6jLEeYSCwwo3MiaRlAqlKqC6jCp6SrCy3pLJOm3KVvLNuXJilyrFiifih0n70i5B4VFbom+agapxMsrCTEHeyhOykzHpciL6o2rAQrCi5FKpghnykVLQwt8iojsdSmwarwpNqshxeXK9knyarkrFusAzCKroQwSiVRqyUtOyrekQKmVB06Gnenp6YKoFgnxacapz0l4yPlpTmcjS2opjcsG6Q5LqEpUKl0HfKmUSjqLCewmCjAKkOrHh8KoMippCUdIz2kfa0prZKuKaO3mmio5apGKq4eU6cxroOiCiwWqfqePZrZpeKkjqgAgFgpyKXypDYl/aeQrGqrgCpKK3GpdKmgsI0r46suqOMouiR6J2mlOCkfHs2sSqlIK+QomSqLJEWo6x8CGE6sLSytKzyrL6xzrIasgypcpMms76ImIS0ofC3FK8spDqDKIHwjOh8IKcqifaCArZCmPCByqT4qE6DGL9MsuCewHAYosB4vpROiTqgAKbss5KX9K/MqJi6zsAefTiPTqhAmqis/KhmooRbyJiSpdCcfrBaqNaY9ooGoTKl8qEyqbCwAgJkkXyR3rdiciCk9JgQrBy7KqOmjuaHiIV2smiijKgEohqI3qAelJypdHmaoqiifIjwpDiz3nZokJ6eBLD0reqhRIiMs4qkFnEmlop5hnJWotidOqemreCa3J5EjaCneIW8oObJ4qz0hTasRJeYtFhoYrH2tYyl/rkiqbicDIZgrv6e8qospvK1XpPEoaSyKJZ2oBSB5Kv4psKV+L52vhyulJo2bFqwTH9Yeli1fL0yn6qteqGusRKl7mBaYILAAgHGbH6Lxm1qqGK2qLIKt7y0zqTYkOSeeoi8nSylWqBCkTqQkLKWpgqYUoCmYFKWVLAks/S37IW8d9aRIoQKiF62npnSe0Sg9JP8oAq2QrAqrtantJJerJSRYLcag962zIzmsk59xLP2ojanhK44quCWaKWWqSSUVFFMpQaw9qGQW"
+  },
+  {
+   "id": "bdea7abe-5acf-3a22-bffd-d0e291134288",
+   "event": "us-mexico-deal-unlikely",
+   "was_cluster": "d4caed87",
+   "title": "US-Mexico trade deal at G20 unlikely as Washington steps up tariff pressure",
+   "outlet": "business-standard.com",
+   "at": "2026-12-13T04:00:00Z",
+   "vector": "Ga3sKXcqWik8JH6lTyRTqLqtlJnkqR4rry4OLA+i9CQhrKGsI6sfKqYv4BWJq5invitvrlikEqV9o0YoR60IJfiqeCzxKGWoDyWAoNUqyaGpomskmanLGRSqrah2LXccRKsvKcApESFcpBqpzyZ4La+sD6wUKSCdaKZ+r8Gk0yBvks6k+Q6zqBuru6TuKk2oMKDeJrIrUCHALAWn+qVtpcEjLBgaohSusK0Zp5iaCyiTpUipSarJrQGs0Se/qfIqLyYpKO2quZ9kLdckt48nojmsNimAJE6jMq3/H1gm7SuDrMUo569JKU8pC678qE6w2hH5I9etyqbMrBgoT60AgDOojSktrfSpXpUzLTcsnClSJKwpAK/sKSAkIyxZo12ksqvVpTUrPqd1K2+qY6ckJOOkYSvFoxWuIyhcn1SrxiQGKX0iDpzgI0ijoCtlJzWsKSQ6LQGp1C4JHwCbLyqSnpqro6AzoAcrkqNrrfuorqQwpUmrNyPaK02gOiDpp8srHCqYL1mq+6UgqXUrWyk4oEkkmyISKEUsIirSJokuwa0arN2m+iytKgWoPh6XI+ulRyVfLG6oi5dBLXunWicAgEwkYSnJmJyVsiqUpEEcKiGxKDGofioeL4EqXTC4npqmmSgwIUmihiQlIbgl2KfGLaQoVqmWk2KtNCQlLdwn2yXGKM8q9CQ3KRWoYx2IK0SnKCUYrGSpFib3p4MsmCg/pberoiliGnIwvqiTpWaq6CmvKPOkT6ndpjeaHCsvKDuwCyv+J5Ae9ZrBLbEqZCwNIwqrpqBTLGYi5phbpkeiCaBoJy4k4SXdJWUshxe1rZChtirTLDuvop6gqEyuS6kAgMCixJsVmqkdAq2QLIOsjya5KUArgyuIJdQnIKD6sHAmZ6RkMHWkHqWCrCouWKxMKuYr5aBHGssblKaxpH0lKxodriMebaBLrG+gHinNICKukqTtJcysTyQiqM6wQ626r58ttyVyp1oldaicmOcs2KXfq1qnjKwfo3+niaMxnQSb"
+  },
+  {
+   "id": "cad087be-17b1-3835-8219-e2fa772ac8a8",
+   "event": "vietnam-deal-at-g20",
+   "was_cluster": "1cf84d15",
+   "title": "Trump to sign trade deal with Vietnam during G20 summit: White House",
+   "outlet": "business-standard.com",
+   "at": "2026-12-13T04:00:00Z",
+   "vector": "faQgLJkslasxIWEjJSOkmVSowKMJJ6SflA1oK6opvyi4qR6ko6wVqo+aPSr1pzaepySSorOovRxIEBItDSvHpo2mby0WKOelLqzKpNgsyKn1KLGsDZfuqbckhSyAKGycOJyNDCMsmin/ruCsKh7KLwedgqVeF66pnKP/qFubM6liGHEhgCceoVyo5SV/KT0psCbfo/Oi4KQ1KQotHi41qmQphy0QIbWvrqzXHcOqpx1jJZasHKu6r4WsvaieqygljSL9KMqlox+IIr0irKmMp4etDiXykRKgnKWlJh6u2xs/pKWiNqtVKM8k6q2VpxSr3hkBrR0W6aA8sFWlzCEAgFwp4ieXnF4Y+SxHL6+k360umxssM6oLLQWsSC9AIGQpTqs3IFqjBq0OLc2riSTyK/wo4iHxpRio5ih7nXisdig1nAqoEa7ooxKua6iqHSGkvC0WK9mgIS6+I6QrZikzD0stmiXWqFOjRazJrCWlP649o0OqKagSKK+sNySbp5It4KtIKWCsHBXWpXyjsy2MpZEWJKZ0qB+fTCz7KfwgfKoCqqAhnzDTLg2sTAyequWsoijyK7axRakCLeIgLSYAgFiiHyjdGAwgwyukovIoEx0EKXMq+6FyK2kq1y07Hg+pWS9UHgQsZSH2LtMoe6QxLp6QXBovKy2sdCVJIw0nTCxUK5Qt0i5JqoEp1qjQpFumXS42rRQcwibTpT8cYZwcqxScjBc/ph8vkKw8qtat9i3tpzmftif5o6KlFaRVHmOsWSu2oT0tXyjtLUUkzqFcr4wmkCVDKRippqqZpvQmpyFAqf+o06ITp7Ypi6SlrkYlsijGI36lRq46JFiqBKkAgJ4n+ycjKs0pp62OLe2p3qm4JR8sdanUoqGtzKrRraMo4KF1Kfehl51yqnAshKSWIpioCaDBJHovDKBtJ8Ik6JtorqoqviWqqhsrz6OgJYGhXqMsLE8kNaCKos+mVRvUrDMuyaLnq70n9BomqeSjpqYTncanIS4RrN6mQ56UrKkm"
+  },
+  {
+   "id": "b1613aa1-6759-3796-a996-463f3d6b19b1",
+   "event": "india-canada-deal",
+   "was_cluster": "b42392e1",
+   "title": "Arab News | Carney: Canada, India agree to slash or eliminate most tariffs",
+   "outlet": "arabnews.com",
+   "at": "2026-12-13T04:06:00Z",
+   "vector": "VZ8opVkmRKTnpuEhTiierC8aJaH/IwckwRUrF0yb/ShmKUwtjZxErDqsgyeBLIclBS67q6uneaojqbUk6B/vKZerIy0JJcEpkKOerJot66n7LdemF6tInnCsyplXLHgoSSnaH7MjyyNCqhKwMi1NpTuon6iPLqgki6dDIbMnIydxIIusIihroQqmwadlJdikVashqO+rM63smFeZ/aKQlYGoPKYBKqkeu5T9sI4kNagUJrqoUS25pa8uCyyPpV+qLyvZJOys7Sg1JDmpA67yorWsRaqgrnAgPKllGx+rlyKkriqkR6tFIOUma647LKKslKtYKMynsqOhqw4o764AgPWrBCUaLbqq9KzupXqoHyz+GwKrDKsoI3UoIyraJKOqrqqlqMAmUicpJHsoDSy+Ld+kT6v9KymswxoeLNGe5qD7iTQRZasmK0OspZYrr3EnO6zgIySmy6iFKdQt1ituJ5SgM54gJtIprSqxqWwjeChfqVWquCQ5IEwlFBbmIiwfeKeOMD+kNh6zqhuohCoWKX4u8SyrqAwwBaRRFy0nKawkrDOd9jA+oSMngK17KVqo/SGWIAWpCitrl24lWS0AgG8ocCl6qcCi/R0uqbMtvyahK0wqbii4IUkh1SBEndodaSqBHhSw+6YjrEaYtxSPKbgiXqa8j/2p7CQhpUgp5yXUq2Msxqz6KVauMCz3JGwjRZwkpbulsC0HqCqidxZtKhgiNq6kp4MvmSA+Gz2K0yw9LAEsnqg4rLQlJy15LMWleRtCqq2iJKoJMWejWyucJFeuYKhRKXsvpagLpR2oOKIfL+qnXSKFJG0rvKbHqB2pLixoKtGu1qymqbaVraEAgC2qh6Rloggn5qc2LeCodi/2qHicmyetqnisWSjmrwwscyGNLDunHaxXrbAoTCQhKXAe3acop48nmCxioL+hrqKgrGCoN6jeJa+jhihDI2ofSqrdpEEeVSSgKUipr6kkErGQSCzEKtwlU6mHK8EsJSqSrpOpL6qnJtIhka3EK4On"
+  },
+  {
+   "id": "fdd974c3-d62e-33f3-bca6-1dc8ccb7019c",
+   "event": "india-canada-deal",
+   "was_cluster": "fd4e4904",
+   "title": "Canada and India Strike Historic Deal to Slash Tariffs on 95% of Trade",
+   "outlet": "gulfnews.com",
+   "at": "2026-12-13T04:30:00Z",
+   "vector": "V6ReihMklJwgHSolHB7xJtylhCFxnYYjxalTLGYflyrKoIoszacPGSSs+yBmGxKsAzA8poCiKqxkpy0qK6wJLO+tDi7uqmeiu6jCqPYsN6+dJd8stawCLOyrjRwsLSolMiZ7KWcpFyxXqwWpFSyEJaynz63bMJkrqagMp68rxaSzJY6s8Z0pnFeucCKeHdWne6oooi6ijafLhP0sPK3IqAamipykJq8rGSCXrYQltiANKCWt9iqrpEstxiERJLinmSmjKmmUdSSEJYKqka/To6mqvatWrgalDaNqKk6s/hmKr4Mmnay2rcArq6cJLBup/aPGKoepWKairGklkJgAgPyejCQvrBqoaZ9+IQEdDSxPHZIhrq6SqBgoPCaAJgapsKmhqJEtJBhaqbUp6StaLeqnEqfiJNirQae3pHAljiCOJEcmTavULxcsSajXq4oqmq0aJ1aqqqlDJRMqGyNOqQsnOydnq18sBC12qrmmJqSYqdas+CvZKYye4as3HWAlUxusMH6jQpOVrGukNSVgo2gsbRn5KBEthhUALMkirqwkpg6rtCxRpoQpZqxtp6meXp/pnXOpUZl/IBMiIy4AgHikFS6qp/UroBuvqwqmGCixob0uvCzTpMWnCCxhpymjSin8Laitq6WoIUqkaqhXKCgiCyNanFquiKATIJGnpizcEdMm16z8pf6scC82LJCpJKKSJ3WleC0jqtWplig3KJIqgyfVK/IvKi39qCmp0ySRLKenCqk3rRktZy1TKXihIyy/KBGYJKNmL8GmM54ao3CgCKTDLLKlT5rGH9sl/y0DLAGY8yxlpIeklSCMq3YU3SlsnBquvakIpICpsiYAgMCqpp7VpcsldacSLYCqOi9FqeynVyZZGGuvU6HYrOqXVaGzLlSggqDcqbgsNy3iJcwmUCbho9YqIC36nCitEqQZp2mtT6wnqdYra6gYKlKsT6smIJ6iYyiKHBmsWKx1oVMozZGgK/MspqcXJUmgsCfOrQKsMa+up9ccyqoFoGGm"
+  },
+  {
+   "id": "334e5027-5d1d-3fab-b3b7-6dcd9673c3ba",
+   "event": "india-canada-deal",
+   "was_cluster": "fd4e4904",
+   "title": "Canada, India conclude free trade talks to cut tariffs on over 95% of trade",
+   "outlet": "aa.com.tr",
+   "at": "2026-12-13T06:15:00Z",
+   "vector": "aKl5pCgpDKBRLJUkCi1/odKkdSk6niih7KvuqGsrnSJbJYMm6KSWGyOjFimXI1KmnS5GqRak067fGx0srqLILS+t6i4erOgmgalOp7wmsqslJD4r4a0zLnSqdaU3KrAkZyADJJiocSxyrZOejimGoEimOq/GLYUsX5eerAEiBKWYLaUZRKkZLBurgKYbo2UdTJ+HqCAUHqbkJC4sz6m0JPGqoKRmnzIouarXrTGlZaSqI+iqdRnjJAIiGyriockgUCn0J7igdyJNIYil0q1upu+uUql6qz6Zt6U4Le+sDyJKrJwsSKwlpykqO6kBJy0jvqrYLTwqhqpSqRwkBaQAgHajkScwpiKmFyBwKrWnCSg8Hismi6/KquQkoSkvJLGscKD7H2YtsiJbqBQjZSqeLx0eU6w8JXOuoahjmkmn2iz3KbsmxKLnLealhCvcqt4mvK0ko1wTRqnlJuSo4alLqO2o1Si6qZkqx6Qcqholk5rqqbugHytXKH0apqhlp/wlLpt5LpepdqoYq5Sp7yWKIhUrdS3BHXIwe6vRLMwhpqzsp0is5yjgpTMrsayWqt+isiaOqzupgRNqqJsiUSsAAPcd7CrupmonXSgInp+g5y0qKBctZSpgqCaniy7spJ6pIy2FLKusTJ0gJXyfoqhXJY8kWKc6p6GssyLdJVOlRChYrLcrBKttqBaqQyx7KTepOCGCqRqr4y0GrGGrmyQKJNUpsSjAK3cwsy2pq5+cxiSjLNio1RR/rEYtfi1wHx6tEi8/JSIklCYXMuWjey3+H/2qOqqELgIpfBzdqDcnZCxRLHykES2zppUof6rvqoqogCq8IsKtW6rEoqmnxpwAgOSmk6v8plkpKaklLOGsEi+gqsGhASmUKGGxIRkAq/2haKE2Lqwjk6zNpHksIZCyKRwkS6ieJ38rUyV+qSesPqbvqeeo5KrDpN8lMqQdLoShCqsBLKEqOaDPpNOqjKiWqAgppJo4pw8sVyK9pUie7y6hqo+rCq5RpVyqeKWipaul"
+  },
+  {
+   "id": "34a56880-dcee-3507-a624-3cc18bfcfaf9",
+   "event": "india-canada-deal",
+   "was_cluster": "b42392e1",
+   "title": "Canada, India agree to slash or eliminate tariffs on over 95% trade",
+   "outlet": "article.wn.com",
+   "at": "2026-12-13T07:00:00Z",
+   "vector": "yqQhqB4on6efKLoikSihEdqqUyQFKOYjuqdxKYmhvCnZJrQsvqainumlkCIEHkGsPy6SqQmq+q1dosUo9KlyKxmvES8ErRucvKi8qU8tL67QKjYsKa8eK9KpQqReKKqgRyQqKPccKiw8r9SniyhxnUKj/K1YMMAp76BIpwUqnBHoLJKp46mOJpuuFiQCJBeokagqpX6ms6ggHHAseqSRJUCpsSp9KaUlqKH+rtSi4J+wJyGrzimXHgwtXSnqoBUhgCghKXqpQZkIJ8eoMbAznjyvsqzvrK4exhuHKeisciCvsCEo76xWqC0ti6QNKd6maKjpLOcY/aVEpx8hxakAgBSreidUIHqq3KVaFqeeuyprmpqbaLCoHa8e4SjWKTSpxR12JOYs4ZBwoYwoxSsuLL6lcKpdHluqZqM8HlAnGycCIQ8lRas9L3sd+ChXrFcrWK5IKDuqbKiIK8onAikTp2Cleyd+rfgrRiwmrIygnZ/1pEis/SiCIEylqqqSpkIe3ZwCL8ShhqlprDinTB8HH8YrKSz7nlMt1KHnLGcoZq1SrH6oJCjnpHAsbK3QG52hMidtqZ+iVqEooB0hRykAAIMm+CqZpWEqDp+3pyEiWyfeJLYsGipwpLekeCvdptKjiigOLU2uFak7I6qfiqEqLKWd8yLHqOGsrShQoySolyl3oDsjAa6XnwGt5i45LLWiz6FJogKnBS4pqJus5ikbJvkplhjDKCIvUCk5qUWpPSsVLtklD6mvrMMvTy8RKYqkEyzGJzsmjSVBMJKsOCoIobinv6q/LKugMCWCDdco6imoLCSXJSxYpWKmtKsyp3SoayxeKMmubaZNpXmqXhwAgP+oKqjDoroqCasjLWKrji+opdGk7yoxFZWvPKdyqhglxadMMGehDaEtqbItACo2KNsqe6C6oIwpxiqapcGssaaBpS2oWqqGpmEr6KT4KduoS61TG3cjmx2gkQauO6pioDooc6HQJqUr4asgnP+jKiuTrOGqjrAUm6Ybu6qGJ/Kl"
+  },
+  {
+   "id": "e297bb30-f42c-3e0b-9cac-ecf2112561eb",
+   "event": "india-canada-deal",
+   "was_cluster": "b42392e1",
+   "title": "Carney: Canada, India agree to slash or eliminate most tariffs",
+   "outlet": "thefrontierpost.com",
+   "at": "2026-12-13T07:30:00Z",
+   "vector": "ZKB7qZIov6Y+pFImVSgnqLuk66ZHGtefDKqbKGiiXCljKIQroia+pK+qXxN9IJcmrC0/q06nDqhNq4QmJKZ8KZ6sKi+vJTykhaEHqhIr8awZI8UhoK2XKFarrJ1zLNAiiwJ9pkMqzioYrqytTCosJhClN6m+MHgsUqgtnwAm+CRwKxusyap3KYqr4Ce6KLyscanRq6KoB6xypH4owCVzl2Sk1B6OLL8oxx21r6OcRqoAJ6GsnC5xFQgt8iwUqaOoIC0Kkl2oWSVVKPylqa5Roius2aiArQqQLyUyKa+ljybOr/keAa6CISEj1aZYLDmrWquHKvaoTp/CqQsoKKwAgBWspyiPLaKrcKgNrOGggCY2ItanjKxGliojvCm1KruooKwmqV0mfCmGCyks3yqFLKunRa1sKS6r/SGhKTMpdx+jIhAqnawzLBafVKbirpEo0Kw6Jw6qHae+JCwojCyOKBin7SNSqE8nICwAq10e/CQiqEarWCxfkw2egqewJP2biKCCMOeoFqIXp/ap1xc4JTwuHyijn4ctpJ5LK3gfSq3hrt+lxS+UpaguHrBgJC6qqSb7GlSqQibbn2okSSsAADgoYimOH9Ioo6VVqTEpEaiJKyoqFSTUK84muymJougl7yjQKjGwtanyqiikfKY9KbSgtp9eqkiueSuaqtsqMyXyqC8oh65kJN6sqyzjKDMlB6pIqQelZS7TpRWsso3YKiMoD6YPI08vypX8ojapayl3MMEoOK3aq7ItXS70Kb0hSipFoBynoKLsMC+tGyYvJ+CrXKGeJ28sMR/mon4cVhteLfKmUixfIbmY+ahRovGqAi3oKhStq6nHopKglyYAgAylG6VppvgmrKz6KGim6y/rouWcZSrtpEmsWB6RrvgqtCQ8Lviqi6BArgMtBSlGHz8kC6jrm2ApsirnpveosJwyq1WmrarkJgqhPiY7KCGkUawZqSaWeiAAKRGslKwOJD8kdSWfpFsrd6wcJbMrgC2brjWgJ6sVo2MinKzMKtaj"
+  },
+  {
+   "id": "b4f60914-82ae-3525-90eb-2479eb3f7b69",
+   "event": "india-us-deal",
+   "was_cluster": "3efacd9c",
+   "title": "Explained | India-US interim trade deal: Tariffs, implementation, $500 billion purchase plan and key provisions",
+   "outlet": "deccanherald.com",
+   "at": "2026-12-15T00:41:00Z",
+   "vector": "oa1PJpaanyZkKSUpVSjqJqivt6VGJg0lh6TPqlYJGyr+KpCpDqrikguhIiT8qniqQCenJ+yctq0EoiogyqXALymsAi00n8wmWqXwpxYs77DGLDmclamZLE6e/ZPSIW0sCaeWGYgcmygRq/ShP6aaHMSjw63nKa4hZKUUq80oFyZEKnCsx6UeqXerIyQbKrOYXqTIIuydkKrNLQYuHykKprWpfyoZJCqidaugm/uoHhZJn4iqpyhHrwQgkqXvpeEf/RobI+icnyajLeUnva3LphmweqyOqSQVThyXKnCuBKcFqkshkqtSk24oE6TWLYWsliW4LFuk9a0WsOKiz6gAgAGpb6CVql+lkatPJCMs2ah6pWIpQq7PHfOfvi1wJz+rFKydIEYwaiHjGBSneSytKZikbCqeKIGo7RY/J1MkFS13Ie2eYK0UKesn46sTp7Cpt6wILKaoqxg0IgcsayDcLFssayU5r+orJSU3sE+nX6XgplqrYCaDKleqEqp+I9wt76zBLemnQag3psSgpR++oMIugiz9rMct9Su7LCklIKSpqyyVBS8OKksopx08oRGr1iLdI6al9ilNHqQkCC4AgKosTSwaqt2owBieoRmscS0DLHQq2KwvISkooSxnpB2pNyrBqPQiryV/LUYnT6y+m90kkSnyoQ+prqqlH48o+Kn8q08pF6UDEsclpyXQLL+mPCZHnYwZoiywpVUjxCf7Hw+s/SHXge0tuCq/rtyshyTaH6elfCZuqIItci2cHR4WGKT0HEYuPq03MJ6qTZM/rTKvPqPALuop36osqeYlDSttpKcqpSdOk38ss6GvqtwpLSvUJ+Ct+aW5pyKp0wwAgNIPNKw0oXUmr6SwJgytOCqlqMwiEiBWoD+sb6q6raMkuCNRL6+qk6l3pF8t7yjDrBMmgSRsoF4uRyizIl2r5yvmpe2rr6iDpYYqaKmgK5msla4PJMEoLyUvp3Sg0K8BqYIobKqtq+whmhywIeokkynfqn6fZ6yroKwan6hrpvAh"
+  },
+  {
+   "id": "d7c8b4c3-1801-3cc3-bc4e-5e5b0085ec10",
+   "event": "dyer-county-data-centre-vote",
+   "was_cluster": "e055c1b1",
+   "title": "Dyer County commissioners reject proposed data center zoning resolution",
+   "outlet": "fox13memphis.com",
+   "at": "2026-12-15T04:07:00Z",
+   "vector": "6Z54pS4kYSzmIq2uH60rrAccNSpJo1yiu5UcqFGmhClEJOEO/CuoKAkpShINrFGog6RdLG2lgC9qK0Om2aZHMFsbfSj7LFuoUhr3ozek/qjoKzconSjGnFetg538J8UkfaowqA4rXJahqVeecqh1IJMhWiz1KuUl+SiYqAQSBKnlKbcsAqLsqNApiK0Uoe4l6yMfKWEolyuErbgryC/wrkmsBp0GpWstgKy+pksRMp8mKiuo7SuIqJWriKRsqXYjfKfVrr8k0qSXjNYnBatSrFUkUalTpZIl86hfKqQd7RaBKNOn+aZmJRYlaqAIoYCj565ko9arzKvzLySN1qwAABYk6CNNHAepXyghKN0snSA6Kq0lJh5QJTQiwquiJjwk/iUgJeGprCjXKocoSicbjVKp+iX8rYQrtC5+IW+kgarPLXUtAy0dLHwk9SdLqE8sip0mqKutbokRKBOoGy3PqfglvaZpLQEmCKJgKHYs26tMoAOuYCwtKOKg8acWrt4jux56rjEoy6TtLNCtXiitHfQrBi24lTysOauCLfCkkKZTIpwlFyMsJQMlYK2PJlUrYa3dpaqpxSdpqBcmEiUAgBmrRKc6oaQd36urJRQnba/dMCGvJqR1qhskO6poqLyi6aqarOibLKVcnS4XGaRKlVmlhiAVraio7iobKq2puazUHWeWbRgzrqQfmCUWqr8iI6QFoE2pkSO8nuipsy0uH1SnXaEkLGwsBaB+n3osKS7uLoehTxrvLL4uySL1pHkleylyLOQsCip4K2YjIBQjrDmlc6jdKCwkTB3QL6Kf0in9rdgqzadODUwwYyF2JKGsziRkJUGp+a2BqkMs4CgAgPCqzqAbsJUlNS6GH5ijTSxxqiQm9jCJqBmusxuQKTetuC3YoBCs6qSBqe2Bpq9FqzQo7KL8oysg9qgxKSMno6sOHagmRCQZqJItJi50KXYqsyeqLBqo46RYKD4q7CqxqikrT5xMqGUnf6v6GPwphaGmpvOq/a5SoLCrbCnRqGEk"
+  },
+  {
+   "id": "5a924bd6-a10e-30ea-bac7-43a276e45834",
+   "event": "vietnam-deal-at-g20",
+   "was_cluster": "1cf84d15",
+   "title": "Trump and Vietnam's To Lam Sign Trade Deal; Hanoi to Scrap Tariffs on Most US Imports",
+   "outlet": "heraldgoa.in",
+   "at": "2026-12-15T04:10:00Z",
+   "vector": "vKY+JZOm8avWIOcoDyoinS2pQh2oLKgZR6h4KUgg3SpeqTaoD6ZeJJGu9qZ9p16lPKaCneCpzqgTmq8bw5N3La6oHS4BL0WklKkfHPcpvaytLRKq/hVTqOOW9SLUIushHSu9JOwhrithqxCf5iUMLAgstCain0SnB6qupkqgdqEeIB6m3qjiHxGsZixOlOIlAqYNKlkrzKWhLHcqRi33rFGllyrwq5uvMKyPJ3Wq7acPLuioMosorgqpGK1CrX4nGibaLSilSaF5KUMls6wHryms2ijjl0mpp6T1KHyqVaS5qOcb7K3gImIs2K1MpSGrMaaBqrknlaywr98eYKwAgCgpFyI6rZ+rpihdKZUpBbBDJbIdvK2GKbuoli/BJggqd6uBoUsoj6xiK6eqqSNnp8cs4I3/qnCq+CiJJ1+n1yyAKQ2hfqzLLOmuOSHiIZskBiuYJdCZ4S3WCFwoAyk0IZUpFKLRqTCoaiMKsNymFq1dJgmsthz0J6yqgKEGo4ktBqQ0HoWqeCwHrF6spSwcrNApyanQIuAjGSqlKJ0qLazxrfknfSxQJOumSaTEqM2sdisNH+mtdqbiKKumeSwAALCrIC+fJQmiqynirJkqJywrKJ8cGa1fp1KpTS3fJR6loy9KKAcsTx2YKQqiQ6gaMbgegiimKgOw/Cn9nzodEyNbJl8u/yd8oZwpFSirJDuqqy7vrLuoEymNrYqhRaWyp7yo/BjcniQt/qokIOatFS0DKAImZCGwqoOlPyo9q32orypWJKcvqKd0Kc+qEp4SrOQYoZ8yIO+ry6vUouYqgSl0pLCpr5/ooroloCkcreAf4Zq9FV2ph6xmoDwjw6cAgKUs4apXIWEseqzxKcigxC3QpEgri5qzIISrTKpNplEsXiglKSuqMq1tqU4uS6PmKNqoVC1HrNgpgiJ0H2cklx30qDUsFSqWrFgvuK2XKZMmAagNLmMiyZxGKTWpOKolqbIp6icmqS2r4xptF+ce96XtqB8m3CZyFDwjihtoLDEq"
+  },
+  {
+   "id": "82e4d3ec-26ba-35fc-a5cb-1de8e2416af9",
+   "event": "india-us-deal",
+   "was_cluster": "3efacd9c",
+   "title": "What does the interim India-US trade deal mean for India? 12 key FAQs answered",
+   "outlet": "timesofindia.indiatimes.com",
+   "at": "2026-12-15T05:00:00Z",
+   "vector": "gK2OpOWoNCY4Jdgs9CxFJ8mtPai7Kjcjp6ULqzWjDSmSI7OsgKPlozWm+CY+qgat2SvQplmdlqwOJCMpWKm8LowluywhpYyXABkMKBUtgK2qLBSriJltJEWksxwZo1Ij5aojIpAlJxx/sPgj+RmeK/iqvKvqJD4n/iDHqWooNC3bLEmuGaLUqNKl+6bQoWqdrKp4pBeja6s0KeQsMyrJpFWnLyoZHtYlnqh/obeoaKamqkGg8ykzr3AnLSNOqNQhzyZFKA8c4ZwWLpaS56u6JcWwKqmPrSode5r1KCyuViYjqc+ndKzGI6AotKb3KU+um6obLTKrLK0+r12p46kAgB+lKKWDqImojaj5IZApzakAH9sq8KwKJo2d+SAfJNykKav9lqEwv6mOJ7ylrSUoKpMh5yj5JGOkWafFKI6pUSw4qhwZ56sQKGCgeKpuqSKpBqqHLESsJCbDLQUohSp4LpYsnCsaraInlCYtsH6nIyETp9amrqEgKr6nZq4bITEtZK2OL+qfsKtTqmAjfyNJHrUtDSqWrIguISYCJ88n9YDdpock/i4SKpQmlaI3nXiq1ShtGpCkHyKpoEAqay4AgIssyyRWr8wi7yjoo8eori+jL2kjCqoDKhws7CeVqQioJCVGqECnxiyDLWQodq29qFQllCkBoX2oyq1fKlUuL63BrIYsNKn3qgQrsqgEK3EnUiphqsQk1SqYqr0ggiojnmOqRqHPJWArPix3qlatxCpXq34hvSi1qYQuUSwTJOUdEpz4HSIsuap6LOulzyNiq/Ku9yL9LoIlQqR6rLQXVyikp6Yrx6bBKwsosJWxqPkqpyy6KVGpR6PxpZmeyKgAgBcifKkNoYsj1ST/I0esuCWfJN8fjyHuox2oRa5qrBUjZiV1LEGr4a2jGpgthCkVqdIgz5IOJJYsfyRUlGasgCnmpY6scqg9K8YvQa0/KKGsra9mKcoXUSUBq9whGq5ZqFCltqgLppGiFiBCJAYo6yhYqdqjLKYhplyouCIOpmYV"
+  },
+  {
+   "id": "d1b37dd0-6c1c-3e7c-9207-0f00733ff2f9",
+   "event": "india-us-deal",
+   "was_cluster": "0d374986",
+   "title": "India, US Ink Historic Trade Deal As PM Modi Holds 'Productive' Talks With President Trump",
+   "outlet": "dailyexcelsior.com",
+   "at": "2026-12-15T06:00:00Z",
+   "vector": "uaWlptWnpSAZl92royqcndKoQa28oigkmKPnKVUdEitPJvCqm6e4pbcoWCxSKXuq2ij0KAylVa05I8gmwCHwKxOqO6ZOoeso9araIqQwqLDxJfemOChkq2iqI6ttKz8rRCZTJQ+cJyx/ppWfDSxeKb8nOaxdKRgokqADoy8dOaQ8LG+lRirBo+uop6p4JScnYqillUmmvKQwLDMtfaXZoUMpxiiNLvwc+KhBJCerrKvYmOSh7aL6n0OqpyIFrvqkkSDBLTSnUys6JLspOK9anfOt4KQ/rVOiL6VTLtSsjSZpqt4mGqvuqh0k1yDEIlKq0KZmJAas4qXHrYGqa6oAAJ0sMSEZoREtSKN8L2ymYaogoyOqFK6xFMGmtybcKSGuDaLsnU4rnap/FDurzSxELD8vHiaxK0UnCKeVF5OohCl0qK6n66svI30bGqsFqusnVK1HLnmsXSHKKeUpWxlsLcKeVB/MrdcrbBmarw+rmqLEkn6stCwwLZypTaS7rIktv5cKMHiqSaoNpswplyo6KyQq6igTpgUt0hvXJlgplBuroTCgby3zJQ8sGSSArC+mKyotJjOv0idYKfYYMykAgDubYyfKqUYpQyiHIPWnByxpKYkpcCixHfUsjC6dKQ0abS3EoLCpVqhALSYpb63IpAKloqx6rjeq7KnIoSQhlRY5pMkqxCJII/yoV6zQLoYlVaV3KF4raio7qMeqxqvuoseXuaCJHCQpcKJhrxKsUSXwpIggUZz7q+IcPyeBK2+ll6HkJTMwxqhbMvGfWy0lryynpijhL8gmLKjQKAQrXys7KSksgStrrIEohizepGGpOC38qXSiQ6pHppyr8CUAgCYjhaw7qbCjUydmKSGp7SCPJuCoACZXqEavpq29qB+mWidtLGqpFKtmJjomqCz1KVuknqwyonGkU50zIEqtWCgdrH6t/K26otkslqsALH4goaXgnQ8lxhyDJ+Yep6olqEmmBacXr+Mo9CrEEDwSHiM2qimdn6hCq7ubCaRHqPim"
+  },
+  {
+   "id": "c896f268-75ae-3b9e-942d-21d8c6044bc1",
+   "event": "dyer-county-data-centre-vote",
+   "was_cluster": "dfba83ba",
+   "title": "Dyer County commissioners vote against proposed data center regulations",
+   "outlet": "wbbjtv.com",
+   "at": "2026-12-15T07:00:00Z",
+   "vector": "JKgyqKWnJim0KNSrGKj8qG8gWiq2GboiVSCdnWqULCxoKX6UsyGCJ7kmdRxnrTcg8qcnKrCf6Sx/Kx6k9qlnHWykxxg9LGepziSUqummrKgZKm2eBqupI1etnZ7mKEyoNqsDGycFpyF+qgEiAJh8qvkjQh2TLVmgnixHq9ikYCSspzctZqDArAksFLCfqSQlwiFtI1MmEy1/r0oqADAPrsOkUygmo7UtJSUso8OqEJnElBKpYytlJJkaHRjnqiIiMar8rH8lUabdrDYqJq1aqJQpzqzfqMYhwaSYKkulK6BxGhOo+J+5HlKlriqlpDkuv64+psWsqat/MTqpiqsAADAlgCavoTylpSuYn5AsfSYuokGb+CBsJKehzanxKIAmaJQQpkmfeg9MKt+hHCaNpc2gYiRSru0VUTAAK4qkWq0rMGgsAigMLJemAiYfqJUuCaxOolGrOKbjHPmgUiqIpn4sqKmTKdse2R4OLEQrY61joRGsgCmuJjCmgireqPciXiR1rmMmNqnLLDCtUyiCJb8h+ChKqwKsWKs5HjWoyKyhCEwkkyvPKGAnla1EHJcs5qx4HOqo5CHzqJcjxKYAgLythqVDnhcrsKIOllgfebA0MYekESWZrBaZHqnKKPSn9a/xqfAmo6iMIJ4lM5voI1anwaY3rl+rcC6PLTSs/6gxJFsYq50+rAylXyiKG8IpySLmI18cGKOfIUapsy07J+MkPaTPKuwqiyUfLbwhAyvcMDOjAZl7JG0urCUrI4gkUy0qLFcseifmLWcWD56grZOjnqa/KGul36nGL2ENyCu2rvcrvqlIpewuoCSHKmGtcZyTHg6tM6n7prcoBioAgMYYn6hcq4YtDy5HpD6lNS6to/grczEnqFSnIagDJucaryv1Hpynw6GXFF2jk69UqJ8iABCmn3gp1qb1KVUJ1asYq1AkwKuXqOYosSjyKbwukiZrJnghzqa/JOQqbyldoQAqCis5rLMh06Bgo8grD6zRnlOqcq2RJfesKi3noFcg"
+  },
+  {
+   "id": "3e33166c-b1e9-3287-9e77-585ccf67ee6c",
+   "event": "india-us-deal",
+   "was_cluster": "3efacd9c",
+   "title": "India-US interim trade deal: Full text of joint statement, PIB and USTR releases",
+   "outlet": "moneycontrol.com",
+   "at": "2026-12-15T07:45:00Z",
+   "vector": "g6xxoKum1yaioTwuCCdbJjCqpalnJvIlYiOFqGkpQh+BIIGofaFIJNqpfyCQrDKsYCqzH2EkpK9NnrqoFKVOLrqoTyqSKDClx6WEoVktoK42LYSovyPeJHymhCfnoKIk7KgsJaYnthoMqa4hbycSLX6kya0LD9gjlanoIDgojSJXLbSsgCdjo9upQKcOHY0fsK2RGg2mz6A4Kn8sXybQqJybnyRvmcChC6vDI5+ojaROpu6mnin+rUcpiybeqcGojakILRikkiUcL3Ygra6aoHiwPKx4qVismCgbK3Ct8aCHrCOmB67WIzcoJaJ7LOuwRp54Lleo6KjosGir1asAgDuoLaV9p46jLa3EKLAmAa5mn8gdvq3pKZKj9xnHjG2sQau4Jd4uLxleGWQXPR3PKo8eURo7H1yqjKr6JWClTSwlKHonlaodqAKreKgRoEkXl6rpKtGraqLLLAcssZiVLmcsdCbnrKMs4Z+Br5Sl6xy5qOWpkBeEKUOpISNjnsUp1K3QLyOlEaelqlAkEZ+VowMudibknQQmhywqLjsojaVIIbclxTAEK30p6hQFGVatcxTaLASpaiguJ+grQzAAgNUoeyg4q4ypERzbp7wn8SzzLGUqeqi1JQ0sPCeMI0ymmSiAqECdGCl3LAMkzKwAkTorRSnpJrWn9aqzJ7QkJ6rzrMsrU6g4qAYlDaZaKZag7xw0oV8hVipCqHyl1CqJpFuqrZUrnqcs6SsbrTKtFCLmqb0JhyfFpgssEy+vJCqd/qg4AlkwhK7aLg2qWyv7qYqvaKDTLwgupqqhqzuoJCocpJktaxBXJkUtdR0Sq44kWitmIfKsWaLPISWgPJgAgCooFKvRp9IiiCWYH9GoHx8qqCwoNCFhmwisQK0nqZ0nTxr5KHWm06gSou4taS0Gq1OoMKFAJcQp5KU6H+ai4CdoqA+tiJZZnE4vPacWLL6gWq+qK+IZOyzlokSjia95rSAnj6s3qs2lsRNGnlcpQSy/q7uc06nunm+oaqj1Gq8k"
+  },
+  {
+   "id": "a42ea4fa-f879-3988-9236-f8bdfa2afa16",
+   "event": "india-us-deal",
+   "was_cluster": "31afcf37",
+   "title": "'India-US trade deal is historic, will boost economy and create jobs': BJP",
+   "outlet": "prokerala.com",
+   "at": "2026-12-15T09:15:00Z",
+   "vector": "M640oeismR+qHiYsMSGooRet9qxkqvYnkqeuFkWmsy0LJIueSyxWrNSsACPSnBWt1Sy5I8ASu60rn1cj7KnCK0GjMy6NpDkhuKQiKtwtDrAPJreiiqd3qF6mYyT9KSUd+KK3JoMVcykTJqKa7SN0J/KpWKj+p2YqaKWNpSIp9SJkKMWsl6m+pMSsZaRAjbAdNagYHkWGhKrCK3YtECYoqAogrRyCpHibj6tzJo+rx6Lip6yqoSDUrcCrJyhrp2anfBiuLj0mPiiyKpkdwayOJR+ulprNquGeBCCZLmyrvCrurHoqX621q1sa1qSFphslRR/aKgyu4Ko6sJCuE6kAgDQnfKFcqzqm7KlVLc2cRKhoqBkb0K+Uok0cGCu+JD6qSa9Tp7kvRKfHp6okGqKaJQ8rjqE/KconNanQJHQkhCZhrSspm6tLK1Glx6oFq+yeP6rmLRCs3yluLbYtPyyQLKegDCuEqpssZCqZr+2g+Jo+pm2lhShZKamtZqz3qRYrgKlTMOof+qftp8YraCyfJ5snFC2urRstsSzBLD8ozKUkmAOsei0spjYt9yh6p7GoKSkKLIKq/yyiKJcqbisAgDqhkCwEr0wk3SKeqBCnyyV1KcsmnyTEKVEp9i1IJGGs0yDcH2mqGSi1KYQwI617nSUj5aJGrY+p6KdmH5klGqH8pfkr9hadpuOoQqsBLrkaGCQrKGKp9SkeqjKojpGDJQWliJJApdgrrSqgrISkFCdToUmqFCBSqmYp5CwCLJol6yQDo1AskRhwL28kfSpirfmtlC93IyumEKhALHgUDi3mJvQlzi27qHgsQCosrXQkvSvCoAmtjan4qTSiShsAgEApZa2fqBwniKlWqMCtRSs+pq8gLChwKGmtuiHOoX0jWCuaKoaoR6w3JRssSiuTJOkc2iNsqWoomqTkInCsAS5RqZmv6KStmdcta6lPKyqsqqpXJ54naxwFnKGli6Tlpj8XKKtWp2giRSabpvwkQSbBrEWld6pZrrqmdJxwKnyi"
+  },
+  {
+   "id": "4ae307c5-1d27-3905-8567-2adddb87704a",
+   "event": "india-us-deal",
+   "was_cluster": "3efacd9c",
+   "title": "India-US trade deal: Why is it still 'interim', what's pending and what next",
+   "outlet": "timesofindia.indiatimes.com",
+   "at": "2026-12-15T09:30:00Z",
+   "vector": "xKxbrDeeSihxK/En/SSXI4ukYaOEJWQqoKoFmusViSeoJW+uh6ThpJat+SjwqVqu1yseI3akb658IZika6NJL9Kl8Sv+p5mlf6iVIBwvS69RLCesFqo1KmSo7aBhG2ahiJ9HplYpq6cVqneayad4KXKeRK1KKIogKqDbp3EoLyqfKp6sJiYrlpsl+aUnKVmkiqh6IRciJ6jLLlcrcCw7pIwg2Rb8IjQeZqgwJQmphB2uqvSn5SjIrBolWiOrqUmcPyAiLYOnFSEkKrsnsK4qlYGvJaqSq5CoWyVXLMmtJCX6qtEjqq8NKpoqU6crKESsC6D2Ll2oz6y4rVQnaqkAgMSqGqg4qd6n1qiWI6wscKmIpHgXtK8lKdOhAChjH/CsaqkgHh0uXCBqJDilCpbOKy6oHSehJseaiSXhJK6q4C0Tn3MifKwdoLyhEqtCopSkxqoCLRCtX5y0LOgoeRZRLa0aviheq40sEqFIr5ypeyGrp8mroBw5KVKnJaidqIktpqtwMNGb9qfcreIclyWCpkItOyXlqI0r1yjpJ5AmY6T6oxQkJzDDKa8ri6hXqs6pcR70KKasnCjKINQsAjEAAK4tCygZr1+mpiVeomoUNy6lKeAh4Kh+JhEl1ip+o92iJSiUp3EjfSnZL6goQq0vJJMp1CZzpxqpL61uLMgoJ6zppgcsjyRqoTkcO6URKtAc3aSXohckyikioGMngSzyHZ6rICIWJCouVSw2qqesRCmEriGqnpuqoYkuFy0YJXCscaYEJ7wuK60hLe2sGCz8q4CxzCaeLRIstaRgrMkYNieTqsEsVyQDoqAsvSt4qWEoyCvaoMysPZ5YoX+okiIAgJkqmq6LpiGomidfoASrQCaMJ/glhyW4oDOqtKyDq0AoGShMLA6rZKsFpogsYSazrKSjMqEMnX8prxhGiHOqOyhMIdCnQKh9IVcuYarEFiGr4awJJmkksiSWp7ihka4kpKwhJ6hYqwaqTZ8ZJcYqYSu1rDignKwhkSaoHq1Ol90q"
+  },
+  {
+   "id": "10362573-b840-3a70-b77b-1e0d0e5e9018",
+   "event": "yemen-hospital-strike",
+   "was_cluster": "d67a1f75",
+   "title": "Yemen's Houthi rebels say 7 killed an airstrike on hospital",
+   "outlet": "prod.naharnet.com",
+   "at": "2026-12-15T10:15:00Z",
+   "vector": "zimyLxqjdKe3JxCrVii0KrcoKDClKuQaSiprqGGbVShpql6rtyJfIyae0C5RKzUqRioGpywiGC41qhAZmCaQlFWu5SVmp1IiVCpcHLgqMypIKSUmtyjVpMMXi6U2rDeZEy+nLBOm0hE/LLYsIyMKsr+sHay4o0qr0qQzKhwg16i+rMepBitPrQUseS4jIW0qGS3aKSauPaDKHgSpYatwp10qEiFpGJ0mDSIsGG6exCl7EwUoFo0aLGouuapmJhyrBSHrHEaqnCivKV+rXSDdI26olScoK0IjY6ujq6evrqe8J/KqMaupKZsmJ6XDrpekWycPonmkRyatJ9aowaYAgBcqZ6lcK+gmD55PqGSueyzXLJ4ZxqtZsYgms6ZIKmset6fXnlKoRiiPJPau0K77KrmjoCzFIbwpNKiTpE2sgyttLOOo+Kwjq3Gp+yyvmfOk8SkKom8kMiyLLUAk2qu7IE4q8qKgKgqiRaRMoNwbuScdpycqhCgmKystCR9loZkgIaxxKBsu06rdIqknC6t+J9CkCCwVrqooPySDrfQobiuJLMSpP6AwKduiYyMGqR6t4azdqBypaSSrphMj8agAgFWnnildq6UnBqJKLLun4ysurA+qEitWHNqqqSoTK62dPp9fpiwpx5+JnnWkgiiJrFotFSjSKH8sw6AsKXQqYa1fJb8urqlkJ8qpJqHbpQGsPiTgrAyoK6q9oQseQiyQqNksH7DLJKsmo6d8oloqlRwJrVesHStisAQm8yiUmE4u56weIoAtmKO5HgCrZyluK4mnUSxnK9QdUKjTH8mvjSwxmYSpqKsjI4eoYi5hK5alHJtwKTqje6hKJkOjArEAgEooK6qtJUKr7q6PntKqDipHqG4r+ihuI1+pASy3qXmlQaQdJEAbEq7rq3ell5vtJhEuJi0hqQ4kt6jcn8egM6mirEmmtKhIJ96izKvkp7Srix3MKGOomSA0JQalGiPyqNqlqKu3L88k9xHQKNKdkqlAnTqo/KDVJnApqaenowko"
+  },
+  {
+   "id": "1eb53dc1-d80b-3410-b3b6-afde8d92445a",
+   "event": "india-us-deal",
+   "was_cluster": "0d374986",
+   "title": "India, US ink historic trade deal as PM Modi holds 'productive' talks with President Trump",
+   "outlet": "dailyexcelsior.com",
+   "at": "2026-12-15T10:30:00Z",
+   "vector": "uaWlptWnpSAZl92royqcndKoQa28oigkmKPnKVUdEitPJvCqm6e4pbcoWCxSKXuq2ij0KAylVa05I8gmwCHwKxOqO6ZOoeso9araIqQwqLDxJfemOChkq2iqI6ttKz8rRCZTJQ+cJyx/ppWfDSxeKb8nOaxdKRgokqADoy8dOaQ8LG+lRirBo+uop6p4JScnYqillUmmvKQwLDMtfaXZoUMpxiiNLvwc+KhBJCerrKvYmOSh7aL6n0OqpyIFrvqkkSDBLTSnUys6JLspOK9anfOt4KQ/rVOiL6VTLtSsjSZpqt4mGqvuqh0k1yDEIlKq0KZmJAas4qXHrYGqa6oAAJ0sMSEZoREtSKN8L2ymYaogoyOqFK6xFMGmtybcKSGuDaLsnU4rnap/FDurzSxELD8vHiaxK0UnCKeVF5OohCl0qK6n66svI30bGqsFqusnVK1HLnmsXSHKKeUpWxlsLcKeVB/MrdcrbBmarw+rmqLEkn6stCwwLZypTaS7rIktv5cKMHiqSaoNpswplyo6KyQq6igTpgUt0hvXJlgplBuroTCgby3zJQ8sGSSArC+mKyotJjOv0idYKfYYMykAgDubYyfKqUYpQyiHIPWnByxpKYkpcCixHfUsjC6dKQ0abS3EoLCpVqhALSYpb63IpAKloqx6rjeq7KnIoSQhlRY5pMkqxCJII/yoV6zQLoYlVaV3KF4raio7qMeqxqvuoseXuaCJHCQpcKJhrxKsUSXwpIggUZz7q+IcPyeBK2+ll6HkJTMwxqhbMvGfWy0lryynpijhL8gmLKjQKAQrXys7KSksgStrrIEohizepGGpOC38qXSiQ6pHppyr8CUAgCYjhaw7qbCjUydmKSGp7SCPJuCoACZXqEavpq29qB+mWidtLGqpFKtmJjomqCz1KVuknqwyonGkU50zIEqtWCgdrH6t/K26otkslqsALH4goaXgnQ8lxhyDJ+Yep6olqEmmBacXr+Mo9CrEEDwSHiM2qimdn6hCq7ubCaRHqPim"
+  },
+  {
+   "id": "e7d91042-c6b3-3310-9ee2-3f5192f0e67c",
+   "event": "india-us-deal",
+   "was_cluster": "3efacd9c",
+   "title": "India-US Interim Trade Deal: What the PMO FAQ Says",
+   "outlet": "dailypioneer.com",
+   "at": "2026-12-15T10:30:00Z",
+   "vector": "P63xqimnTx62KbYrYywkKTOtq6KHJQoquKgJGTQjLi0fKyWqFyJwIEwh/iBcrFyt2Ck3o5egJ6UIIFcoIawBMEkpDymfItgldxVVJaMsz65GLxaq/CScnp4gYiRRI60m76heIcokjqRCr/GhWaNsLA6o1629F0qbG6looXAmlCxrMBGtNyi1pyinaahRoQwdIqpcqB+lWaLvKistAymxqpilfCl+KvOm2aq1JgOlNqOkqb8gOCuKrmycliNwo2MkyR7cKoOlS5yXLaAkEK++Jd+u5al9quKonCNkLCGvLSjqpxKm6aypqMAq4JxEKyuw0alILW+oWaz6rEoh9qcAgOuq951SJTCpFKgpJ6UoPatyGA8s5q0pJD6cYZQyHT2oZKXWnjswp6h7KsuoxB/eKa8YUC2sK9KohqY3KAGp1y05oCYh5K6nI6asy6kNrD+kp6yQLeyu+SW+KQSlKyUJLnIsQyLkqiwqB6AosCildafRpFCo5ST7ogyjBKztqXksOqx+Ly2qCqwSqD8ePSlmo0stGix2rY8skSuDKXMoYaqNJCErKzDCLpIpqR9+IWqqgio4JGqi9qC6JdEssy0AAB4lmCTxrGWkLSNqnA2j+iwTMA4kVKjrHnIrEBiWqD2nbiQ5qWyjMylNLwgo3qkwEWwrhCItpSKoY6w2KYcrE6mGrQsoQ6aiq0aW6CQZLHYt/CQZGVgoMCvuqCOUNih5qx6kN6SuoVkpFitOrq6oVCrFq1uYYys5rLss8iuPIIKolZALKfUtA6wqLY6rbCmqqKavNCRgMCEmeqe5qnQbNixaqPAsn6jLKBEi4Khtl+clwikpmc6pGJ0vHxqoPqAAgOMkrK1aHVCguSNUIpSsAiTxIx8aSighqN+oAK5QrBwgQSjNKceqH6odqf8uGSdEqZ8dUaXiIiglVqqjJ2ypzCtjn42pq61pKBAwmKojJB6tNKzXIw8oeiczqNAZFK4CrImonKlhhJOlGCTPlrIq9iWYpjehL6aKp2aidaZRoR6k"
+  }
+ ]
+}

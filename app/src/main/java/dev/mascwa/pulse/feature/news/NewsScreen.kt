@@ -38,12 +38,21 @@ import dev.mascwa.pulse.feature.common.LoadingState
 import dev.mascwa.pulse.feature.common.PulseScaffold
 import dev.mascwa.pulse.feature.common.StaleBanner
 import dev.mascwa.pulse.feature.live.LiveVideoPlayer
+import dev.mascwa.pulse.feature.worldstate.WorldStateBand
+import dev.mascwa.pulse.feature.worldstate.WorldStateNewsViewModel
+import dev.mascwa.pulse.feature.worldstate.WorldStatePane
 import dev.mascwa.pulse.ui.theme.JetBrainsMono
 import dev.mascwa.pulse.ui.theme.Pulse
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NewsScreen(vm: NewsViewModel, onRead: ((title: String, url: String) -> Unit)? = null) {
+fun NewsScreen(
+    vm: NewsViewModel,
+    /** World State's tab and the band on Breaking (U-06). Null leaves both out. */
+    worldState: WorldStateNewsViewModel? = null,
+    onOpenWorldStateConsole: (() -> Unit)? = null,
+    onRead: ((title: String, url: String) -> Unit)? = null,
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     val analyses by vm.analyses.collectAsStateWithLifecycle()
     val coverageByUrl by vm.coverageByUrl.collectAsStateWithLifecycle()
@@ -122,13 +131,20 @@ fun NewsScreen(vm: NewsViewModel, onRead: ((title: String, url: String) -> Unit)
             )
         }
         val content = state.content
+        val selectedTab = state.tabs.getOrNull(state.selectedIndex)
         // Live television is not a list of articles and has nothing to pull down for, so it sits
         // outside the refresh box entirely rather than inside it doing nothing.
-        val liveTab = !state.searchMode && state.tabs.getOrNull(state.selectedIndex)?.live == true
+        val liveTab = !state.searchMode && selectedTab?.live == true
+        // An article from World State opens the way a feed's does: the reader when it can read it.
+        val open: (String, String) -> Unit = { title, url ->
+            if (onRead != null && Readability.canRead(url)) onRead(title, url) else openUrl(context, url)
+        }
         if (liveTab) {
             LiveVideoPlayer(
                 modifier = Modifier.padding(12.dp),
             )
+        } else if (!state.searchMode && selectedTab?.worldState == true && worldState != null) {
+            WorldStatePane(worldState, onOpenConsole = onOpenWorldStateConsole, onOpen = open)
         } else PullToRefreshBox(
             isRefreshing = content.loading && content.data != null,
             onRefresh = { vm.refresh() },
@@ -144,6 +160,18 @@ fun NewsScreen(vm: NewsViewModel, onRead: ((title: String, url: String) -> Unit)
                         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
                     ) {
                         item { StaleBanner(content) }
+                        if (worldState != null && !state.searchMode && selectedTab?.breaking == true) {
+                            item {
+                                WorldStateBand(
+                                    worldState,
+                                    onOpenAll = { vm.selectTabByKey(WORLD_STATE_TAB) },
+                                    onOpenCluster = { id ->
+                                        worldState.expand(id)
+                                        vm.selectTabByKey(WORLD_STATE_TAB)
+                                    },
+                                )
+                            }
+                        }
                         items(distinctArticles, key = { it.url }) { article ->
                             ArticleCard(
                                 article,

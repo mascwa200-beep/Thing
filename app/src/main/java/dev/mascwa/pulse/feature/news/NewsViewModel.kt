@@ -48,6 +48,11 @@ data class NewsTab(
      * that could never finish and then reporting "no articles found".
      */
     val live: Boolean = false,
+    /**
+     * World State's own tab (U-06: World State is part of News). Like live television it has nothing for
+     * this view model to fetch: its pane reads the engine's payloads through its own view model.
+     */
+    val worldState: Boolean = false,
 )
 
 data class NewsUiState(
@@ -115,8 +120,11 @@ class NewsViewModel(
                     val tabs = buildList {
                         // Breaking leads: the freshest stories across topics, "just reported on".
                         add(NewsTab("BREAKING", "Breaking", null, custom = false, breaking = true))
-                        // Second, because watching a channel is the other thing you reach for when
-                        // something is happening — and it must not displace the lead.
+                        // Second: the owner's own news engine, beside the lead rather than behind a menu
+                        // (U-06). Breaking also carries its band, so the engine's events are on the first
+                        // screen News opens.
+                        add(NewsTab(WORLD_STATE_TAB, "World State", null, custom = false, worldState = true))
+                        // Then live television, the other thing you reach for when something is happening.
                         add(NewsTab("LIVE", "Live TV", null, custom = false, live = true))
                         NewsCategory.entries.forEach { add(NewsTab(it.name, it.title, it, false)) }
                         // Community sources, each its own tab (Lemmy · Mastodon · Hacker News).
@@ -246,6 +254,12 @@ class NewsViewModel(
         }
     }
 
+    /** Switch to the tab with [key], if News has one: the World State band on Breaking opens World State's tab. */
+    fun selectTabByKey(key: String) {
+        val i = _state.value.tabs.indexOfFirst { it.key == key }
+        if (i >= 0) selectTab(i)
+    }
+
     fun selectTab(index: Int, force: Boolean = false) {
         val tabs = _state.value.tabs
         if (tabs.isEmpty()) return
@@ -256,7 +270,7 @@ class NewsViewModel(
         // Live television has nothing to fetch. Settling on a loaded-and-empty result rather than
         // leaving the flow loading is what stops the screen showing a refresh that never finishes,
         // and the screen renders the player instead of the (correctly) empty article list.
-        if (tab.live) {
+        if (tab.live || tab.worldState) {
             _state.update { it.copy(content = Async(data = emptyList(), loading = false)) }
             return
         }
@@ -351,3 +365,6 @@ class NewsViewModel(
         private const val TAPE_MATURITY_MS = 100 * 60 * 1000L
     }
 }
+
+/** The key of World State's tab in News. */
+const val WORLD_STATE_TAB = "WORLD_STATE"

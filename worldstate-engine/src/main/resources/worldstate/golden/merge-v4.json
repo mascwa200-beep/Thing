@@ -1,0 +1,6966 @@
+{
+ "_about": "The merge judge's golden set for its fourth prompt, which is not written yet (DEV-15, LLM-10): the 149 pairs of merge-v3 with merge-v3's labels and lead-up sides, unchanged, and under each headline the outlets it stood under. Both judges compare headlines, and a headline does not say which country, state or company it is about; that is nearly every wrong merge read in production, so the next prompt is to show the judge the outlets. They were read on 2026-12-20 from production's and staging's state files, where every one of the 599 headlines was found again by its title and minute. 38 of them stand under several outlets (syndicated copies), and all of those are listed, in alphabetical order. The labels were made from the headlines alone. A pair may read differently once its outlets are seen, and such a row still changes only through two blind labelers and the owner's word. merge-v3 itself is unchanged and scores the third prompt.",
+ "set": "merge-v4",
+ "reviewed": false,
+ "cases": [
+  {
+   "id": "p001",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.827,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 05:29",
+      "title": "India, Canada end trade talks to cut tariffs, Carney says",
+      "outlets": [
+       "dw.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 9,
+    "headlines": [
+     {
+      "published": "2026-12-13 03:36",
+      "title": "Canada and India will cut or eliminate most bilateral tariffs, Carney says",
+      "outlets": [
+       "bbc.co.uk",
+       "bbc.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 07:30",
+      "title": "Carney: Canada, India agree to slash or eliminate most tariffs",
+      "outlets": [
+       "thefrontierpost.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 07:00",
+      "title": "Canada, India agree to slash or eliminate tariffs on over 95% trade",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 00:45",
+      "title": "Canada, India agree to slash or eliminate most tariffs: Carney",
+      "outlets": [
+       "torontosun.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p002",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.906,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 05:29",
+      "title": "India, Canada end trade talks to cut tariffs, Carney says",
+      "outlets": [
+       "dw.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 152,
+    "headlines": [
+     {
+      "published": "2026-12-12 22:04",
+      "title": "Canada and India conclude trade talks to cut or eliminate tariffs on over 95% of trade, Carney says",
+      "outlets": [
+       "fox21online.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:15",
+      "title": "Canada, India conclude free trade talks to cut tariffs on over 95% of trade",
+      "outlets": [
+       "aa.com.tr"
+      ]
+     },
+     {
+      "published": "2026-12-13 04:30",
+      "title": "Canada and India Strike Historic Deal to Slash Tariffs on 95% of Trade",
+      "outlets": [
+       "gulfnews.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 03:00",
+      "title": "India, Canada conclude trade deal talks, Ottawa to cut tariffs on 98% lines",
+      "outlets": [
+       "business-standard.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p003",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.836,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 23:15",
+      "title": "India-Canada trade deal talks conclude, tariffs on nearly 100% products to be eliminated",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 9,
+    "headlines": [
+     {
+      "published": "2026-12-13 07:00",
+      "title": "Canada, India agree to slash or eliminate tariffs on over 95% trade",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 07:30",
+      "title": "Carney: Canada, India agree to slash or eliminate most tariffs",
+      "outlets": [
+       "thefrontierpost.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 00:45",
+      "title": "Canada, India agree to slash or eliminate most tariffs: Carney",
+      "outlets": [
+       "torontosun.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 04:06",
+      "title": "Arab News | Carney: Canada, India agree to slash or eliminate most tariffs",
+      "outlets": [
+       "arabnews.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p004",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.893,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 23:15",
+      "title": "India-Canada trade deal talks conclude, tariffs on nearly 100% products to be eliminated",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 152,
+    "headlines": [
+     {
+      "published": "2026-12-12 22:06",
+      "title": "Canada and India conclude talks to cut or eliminate tariffs on 95% of trade",
+      "outlets": [
+       "breakingnews.ie"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:15",
+      "title": "Canada, India conclude free trade talks to cut tariffs on over 95% of trade",
+      "outlets": [
+       "aa.com.tr"
+      ]
+     },
+     {
+      "published": "2026-12-13 04:30",
+      "title": "Canada and India Strike Historic Deal to Slash Tariffs on 95% of Trade",
+      "outlets": [
+       "gulfnews.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 03:00",
+      "title": "India, Canada conclude trade deal talks, Ottawa to cut tariffs on 98% lines",
+      "outlets": [
+       "business-standard.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p005",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.85,
+   "a": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India, US ink historic trade deal as PM Modi holds 'productive' talks with President Trump",
+      "outlets": [
+       "dailyexcelsior.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:00",
+      "title": "India, US Ink Historic Trade Deal As PM Modi Holds 'Productive' Talks With President Trump",
+      "outlets": [
+       "dailyexcelsior.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 16:50",
+      "title": "White House Hints At India-US Trade Deal Announcement During Modi's US Visit",
+      "outlets": [
+       "oneindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 16:06",
+      "title": "Trump officials say India, US can announce trade deal during Modi's visit: Reports",
+      "outlets": [
+       "hindustantimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 23,
+    "headlines": [
+     {
+      "published": "2026-12-15 04:30",
+      "title": "India-US Trade Deal: Modi-Trump sign historic pact",
+      "outlets": [
+       "organiser.org"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Trade deal marks a new chapter in history of India-US relations': PM Modi",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Trade Deal LIVE: PM Modi arrives at Trump's Doral resort ahead of G20 summit",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:30",
+      "title": "PM Modi joins Trump-hosted G20 dinner after landmark India-US trade deal breakthrough",
+      "outlets": [
+       "mexicostar.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p006",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.871,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:48",
+      "title": "India, US Seal Historic Trade Deal, Target $500 Billion Trade by 2030",
+      "outlets": [
+       "thenorthlines.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:16",
+      "title": "India-US agree to trade deal, targeting $500 billion trade by 2030",
+      "outlets": [
+       "lufkindailynews.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:45",
+      "title": "India-US agree to trade deal, targeting US$500 billion trade by 2030",
+      "outlets": [
+       "businesstimes.com.sg"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p008",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.855,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:32",
+      "title": "US, India reach interim trade deal; India plans $500bn purchases",
+      "outlets": [
+       "pajhwok.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-15 00:41",
+      "title": "Explained | India-US interim trade deal: Tariffs, implementation, $500 billion purchase plan and key provisions",
+      "outlets": [
+       "deccanherald.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Interim Trade Deal: What the PMO FAQ Says",
+      "outlets": [
+       "dailypioneer.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:30",
+      "title": "India-US trade deal: Why is it still 'interim', what's pending and what next",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US interim trade deal: Full text of joint statement, PIB and USTR releases",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p009",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.84,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:32",
+      "title": "US, India reach interim trade deal; India plans $500bn purchases",
+      "outlets": [
+       "pajhwok.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:41",
+      "title": "India-US Interim Trade Deal Opens New Growth Avenues, Industry Cheers $500 Billion Trade Ambition By 2030",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p010",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.827,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:32",
+      "title": "US, India reach interim trade deal; India plans $500bn purchases",
+      "outlets": [
+       "pajhwok.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:15",
+      "title": "India, US announce interim trade deal",
+      "outlets": [
+       "forbesindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:46",
+      "title": "India and US sign interim trade deal",
+      "outlets": [
+       "dw.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:30",
+      "title": "US, India sign interim trade deal as Trump joins Modi at signing ceremony",
+      "outlets": [
+       "gulfnews.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p011",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.928,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:18",
+      "title": "Parliament passes revised anti-LGBTQ+ Bill",
+      "outlets": [
+       "ghanaiantimes.com.gh"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:56",
+      "title": "Parliament passes anti-LGBTQ+ Bill...After amendments",
+      "outlets": [
+       "graphic.com.gh"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p012",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.825,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:15",
+      "title": "'India-US trade deal is historic, will boost economy and create jobs': BJP",
+      "outlets": [
+       "prokerala.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:45",
+      "title": "India-US trade deal may boost exports, jobs in labour-intensive sectors: Experts",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:45",
+      "title": "From tariffs to farm protections: Decoding the India-US interim trade deal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:39",
+      "title": "India-US Trade Deal Explained: Proposed 17% Tariff, Implementation Timeline, Export Advantages And Protection For Farmers",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:09",
+      "title": "From 50% tariffs to proposed 17% duty: A timeline of India US trade tensions and negotiations",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p013",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.836,
+   "a": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-15 00:41",
+      "title": "Explained | India-US interim trade deal: Tariffs, implementation, $500 billion purchase plan and key provisions",
+      "outlets": [
+       "deccanherald.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Interim Trade Deal: What the PMO FAQ Says",
+      "outlets": [
+       "dailypioneer.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:30",
+      "title": "India-US trade deal: Why is it still 'interim', what's pending and what next",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US interim trade deal: Full text of joint statement, PIB and USTR releases",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:45",
+      "title": "From tariffs to farm protections: Decoding the India-US interim trade deal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:45",
+      "title": "India-US trade deal may boost exports, jobs in labour-intensive sectors: Experts",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:39",
+      "title": "India-US Trade Deal Explained: Proposed 17% Tariff, Implementation Timeline, Export Advantages And Protection For Farmers",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:09",
+      "title": "From 50% tariffs to proposed 17% duty: A timeline of India US trade tensions and negotiations",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p014",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.847,
+   "a": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-15 00:41",
+      "title": "Explained | India-US interim trade deal: Tariffs, implementation, $500 billion purchase plan and key provisions",
+      "outlets": [
+       "deccanherald.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Interim Trade Deal: What the PMO FAQ Says",
+      "outlets": [
+       "dailypioneer.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:30",
+      "title": "India-US trade deal: Why is it still 'interim', what's pending and what next",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US interim trade deal: Full text of joint statement, PIB and USTR releases",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:30",
+      "title": "India-US Interim Bilateral Trade Agreement: What India gains from lower tariffs, market access",
+      "outlets": [
+       "vietnamtribune.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:15",
+      "title": "India-Us Interim Trade Agreement: India-US trade deal: From jewellery to automobiles, sector-wise impact explained",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p015",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.845,
+   "a": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:30",
+      "title": "India-US trade deal: Why is it still 'interim', what's pending and what next",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Interim Trade Deal: What the PMO FAQ Says",
+      "outlets": [
+       "dailypioneer.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US interim trade deal: Full text of joint statement, PIB and USTR releases",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:00",
+      "title": "What does the interim India-US trade deal mean for India? 12 key FAQs answered",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 03:33",
+      "title": "India US interim trade deal: What does India gain, which sectors stand to benefit?",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p016",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.84,
+   "a": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-15 00:41",
+      "title": "Explained | India-US interim trade deal: Tariffs, implementation, $500 billion purchase plan and key provisions",
+      "outlets": [
+       "deccanherald.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Interim Trade Deal: What the PMO FAQ Says",
+      "outlets": [
+       "dailypioneer.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:30",
+      "title": "India-US trade deal: Why is it still 'interim', what's pending and what next",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US interim trade deal: Full text of joint statement, PIB and USTR releases",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:15",
+      "title": "India-US trade deal: From 17% tariffs to $500 billion purchases, 10 key things to know",
+      "outlets": [
+       "livemint.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:45",
+      "title": "India-US Trade Deal Decoded: What India Gains, What It Gives And What Lies Ahead",
+      "outlets": [
+       "outlookindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US trade deal – A big relief for Indian markets?",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:03",
+      "title": "India US trade deal: Who gains, what stays protected? 12 important facts every Indian should know",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p017",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.889,
+   "a": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:30",
+      "title": "India-US trade deal: Why is it still 'interim', what's pending and what next",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Interim Trade Deal: What the PMO FAQ Says",
+      "outlets": [
+       "dailypioneer.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US interim trade deal: Full text of joint statement, PIB and USTR releases",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:00",
+      "title": "What does the interim India-US trade deal mean for India? 12 key FAQs answered",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:15",
+      "title": "India, US announce interim trade deal",
+      "outlets": [
+       "forbesindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:46",
+      "title": "India and US sign interim trade deal",
+      "outlets": [
+       "dw.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:30",
+      "title": "US, India sign interim trade deal as Trump joins Modi at signing ceremony",
+      "outlets": [
+       "gulfnews.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p018",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.855,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:45",
+      "title": "India-US trade deal: 20 key takeaways on tariffs, farm protections, export opportunities, jobs and investment",
+      "outlets": [
+       "economictimes.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:45",
+      "title": "India-US trade deal may boost exports, jobs in labour-intensive sectors: Experts",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:45",
+      "title": "From tariffs to farm protections: Decoding the India-US interim trade deal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:39",
+      "title": "India-US Trade Deal Explained: Proposed 17% Tariff, Implementation Timeline, Export Advantages And Protection For Farmers",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:00",
+      "title": "India-US Trade Deal: 8 Things To Know",
+      "outlets": [
+       "dailypioneer.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:45",
+      "title": "India-US Trade Deal Decoded: What India Gains, What It Gives And What Lies Ahead",
+      "outlets": [
+       "outlookindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:15",
+      "title": "India-US trade deal: From 17% tariffs to $500 billion purchases, 10 key things to know",
+      "outlets": [
+       "livemint.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US trade deal – A big relief for Indian markets?",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p019",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.845,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:45",
+      "title": "From tariffs to farm protections: Decoding the India-US interim trade deal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:45",
+      "title": "India-US trade deal may boost exports, jobs in labour-intensive sectors: Experts",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:39",
+      "title": "India-US Trade Deal Explained: Proposed 17% Tariff, Implementation Timeline, Export Advantages And Protection For Farmers",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:09",
+      "title": "From 50% tariffs to proposed 17% duty: A timeline of India US trade tensions and negotiations",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:00",
+      "title": "From dairy to apples: Key takeaways from India-US interim trade deal",
+      "outlets": [
+       "morungexpress.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p020",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.823,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:45",
+      "title": "India-US trade deal may boost exports, jobs in labour-intensive sectors: Experts",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:45",
+      "title": "From tariffs to farm protections: Decoding the India-US interim trade deal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:39",
+      "title": "India-US Trade Deal Explained: Proposed 17% Tariff, Implementation Timeline, Export Advantages And Protection For Farmers",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:09",
+      "title": "From 50% tariffs to proposed 17% duty: A timeline of India US trade tensions and negotiations",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 14,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:00",
+      "title": "India-US trade deal could create 10 lakh jobs, benefit USD 30 billion exports: CTI",
+      "outlets": [
+       "nepalnational.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:00",
+      "title": "CTI welcomes India-US interim trade deal, says it could create 10 lakh jobs",
+      "outlets": [
+       "ianslive.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p021",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.822,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:45",
+      "title": "India-US trade deal: 20 key takeaways on tariffs, farm protections, export opportunities, jobs and investment",
+      "outlets": [
+       "economictimes.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:45",
+      "title": "India-US trade deal may boost exports, jobs in labour-intensive sectors: Experts",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:45",
+      "title": "From tariffs to farm protections: Decoding the India-US interim trade deal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:39",
+      "title": "India-US Trade Deal Explained: Proposed 17% Tariff, Implementation Timeline, Export Advantages And Protection For Farmers",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:45",
+      "title": "India-US trade deal safeguards farmers, dairy; opens up opportunities for Indian exporters: Goyal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Farmers' interests fully protected, absolutely no compromise': Piyush Goyal on India-US trade deal",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:30",
+      "title": "India-US Trade Deal Protects Farmers: Goyal Explains Key Safeguards",
+      "outlets": [
+       "deccanchronicle.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:17",
+      "title": "India-US trade deal protects farmers, dairy; opens opportunities across sectors: Goyal",
+      "outlets": [
+       "orissapost.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p022",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.838,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:39",
+      "title": "India-US Trade Deal Explained: Proposed 17% Tariff, Implementation Timeline, Export Advantages And Protection For Farmers",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:45",
+      "title": "India-US trade deal may boost exports, jobs in labour-intensive sectors: Experts",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:45",
+      "title": "From tariffs to farm protections: Decoding the India-US interim trade deal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:09",
+      "title": "From 50% tariffs to proposed 17% duty: A timeline of India US trade tensions and negotiations",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:00",
+      "title": "Explained: How India-US trade deal is set to benefit farmers, domestic exporters",
+      "outlets": [
+       "ianslive.in"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:45",
+      "title": "India-US Trade Deal Boosts Agriculture and Farmers",
+      "outlets": [
+       "chennaionline.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p023",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.833,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 12:39",
+      "title": "Ryanair passengers warned 'be cautious' following data breach",
+      "outlets": [
+       "manchestereveningnews.co.uk"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 156,
+    "headlines": [
+     {
+      "published": "2026-12-13 06:08",
+      "title": "Warning issued to 500,000 passengers after Ryanair data breach",
+      "outlets": [
+       "derbytelegraph.co.uk",
+       "leicestermercury.co.uk",
+       "nottinghampost.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:30",
+      "title": "Ryanair and Jet2 Have Been Affected by a Data Breach Involving the Personal Information of 575,000 Customers",
+      "outlets": [
+       "bgnes.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 05:15",
+      "title": "European airlines hit by major data breach - World",
+      "outlets": [
+       "dawn.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 04:30",
+      "title": "Tech Talk: Data breaches at European airlines",
+      "outlets": [
+       "gdnonline.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p024",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.851,
+   "a": {
+    "articles": 6,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:30",
+      "title": "Trump signs trade deal with India, targets $500bn bilateral trade by 2030",
+      "outlets": [
+       "tribune.com.pk"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:45",
+      "title": "Trump signs trade deal with India, targets $500 bln trade by 2030 - International",
+      "outlets": [
+       "dailymirror.lk"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:15",
+      "title": "Trump signs trade deal with India, targets $500 bln trade by 2030",
+      "outlets": [
+       "en.apa.az"
+      ]
+     },
+     {
+      "published": "2026-12-15 04:56",
+      "title": "Trump signs trade deal with India, says it is worth $500 billion",
+      "outlets": [
+       "spokesman.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 11,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:30",
+      "title": "Trump signs trade deal with India, tariff details pending",
+      "outlets": [
+       "kathmandupost.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 00:15",
+      "title": "Trump says India trade deal 'going fine'",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 20:00",
+      "title": "Trump says trade deal with India",
+      "outlets": [
+       "bignewsnetwork.com",
+       "calcuttanews.net"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p025",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.913,
+   "a": {
+    "articles": 6,
+    "headlines": [
+     {
+      "published": "2026-12-15 04:56",
+      "title": "Trump signs trade deal with India, says it is worth $500 billion",
+      "outlets": [
+       "spokesman.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "Trump signs trade deal with India, targets $500bn bilateral trade by 2030",
+      "outlets": [
+       "tribune.com.pk"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:45",
+      "title": "Trump signs trade deal with India, targets $500 bln trade by 2030 - International",
+      "outlets": [
+       "dailymirror.lk"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:15",
+      "title": "Trump signs trade deal with India, targets $500 bln trade by 2030",
+      "outlets": [
+       "en.apa.az"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 23,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:01",
+      "title": "Trump signs trade deal with India 'worth $500 billion' at G20",
+      "outlets": [
+       "lbc.co.uk"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Trade deal marks a new chapter in history of India-US relations': PM Modi",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Trade Deal LIVE: PM Modi arrives at Trump's Doral resort ahead of G20 summit",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:30",
+      "title": "PM Modi joins Trump-hosted G20 dinner after landmark India-US trade deal breakthrough",
+      "outlets": [
+       "mexicostar.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p026",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.822,
+   "a": {
+    "articles": 6,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:45",
+      "title": "Trump signs trade deal with India, targets $500 bln trade by 2030 - International",
+      "outlets": [
+       "dailymirror.lk"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "Trump signs trade deal with India, targets $500bn bilateral trade by 2030",
+      "outlets": [
+       "tribune.com.pk"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:15",
+      "title": "Trump signs trade deal with India, targets $500 bln trade by 2030",
+      "outlets": [
+       "en.apa.az"
+      ]
+     },
+     {
+      "published": "2026-12-15 04:56",
+      "title": "Trump signs trade deal with India, says it is worth $500 billion",
+      "outlets": [
+       "spokesman.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:16",
+      "title": "India-US agree to trade deal, targeting $500 billion trade by 2030",
+      "outlets": [
+       "lufkindailynews.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:45",
+      "title": "India-US agree to trade deal, targeting US$500 billion trade by 2030",
+      "outlets": [
+       "businesstimes.com.sg"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p027",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.831,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:15",
+      "title": "India-Us Interim Trade Agreement: India-US trade deal: From jewellery to automobiles, sector-wise impact explained",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:30",
+      "title": "India-US Interim Bilateral Trade Agreement: What India gains from lower tariffs, market access",
+      "outlets": [
+       "vietnamtribune.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 03:33",
+      "title": "India US interim trade deal: What does India gain, which sectors stand to benefit?",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p028",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.837,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:30",
+      "title": "India-US Interim Bilateral Trade Agreement: What India gains from lower tariffs, market access",
+      "outlets": [
+       "vietnamtribune.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:15",
+      "title": "India-Us Interim Trade Agreement: India-US trade deal: From jewellery to automobiles, sector-wise impact explained",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:46",
+      "title": "India and US sign interim trade deal",
+      "outlets": [
+       "dw.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:15",
+      "title": "India, US announce interim trade deal",
+      "outlets": [
+       "forbesindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:30",
+      "title": "US, India sign interim trade deal as Trump joins Modi at signing ceremony",
+      "outlets": [
+       "gulfnews.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p029",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.838,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 07:50",
+      "title": "Zelenskyy backs Trump holiday ceasefires in Ukraine as prisoner swap nears",
+      "outlets": [
+       "dailytimes.com.pk"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 29,
+    "headlines": [
+     {
+      "published": "2026-12-12 10:29",
+      "title": "Zelenskyy renews invitation for Trump to visit Ukraine as holiday ceasefires set",
+      "outlets": [
+       "thehindubusinessline.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 07:00",
+      "title": "Zelenskyy invites Trump to Ukraine amid ceasefire push",
+      "outlets": [
+       "siasat.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 08:26",
+      "title": "Zelenskyy renews invitation for Trump to visit Ukraine as holiday ceasefires are set",
+      "outlets": [
+       "the-messenger.com",
+       "winknews.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 04:00",
+      "title": "Zelenskyy renews invitation for Trump to visit Ukraine amid ceasefire push",
+      "outlets": [
+       "business-standard.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p030",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.839,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:30",
+      "title": "Ukraine and Russia confirm ceasefire over end-of-year holidays",
+      "outlets": [
+       "thefrontierpost.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:15",
+      "title": "Ukraine, Russia agree holiday ceasefire – Zelenskyy",
+      "outlets": [
+       "en.interfax.com.ua"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:19",
+      "title": "Russia announces three temporary ceasefires in Ukraine over holidays",
+      "outlets": [
+       "pajhwok.com"
+      ]
+     },
+     {
+      "published": "2026-12-14 15:25",
+      "title": "Russia announces 3 holiday ceasefires in Ukraine if Kyiv agrees",
+      "outlets": [
+       "dailyherald.com",
+       "dailylocal.com",
+       "times-standard.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-12 18:15",
+      "title": "Putin Agrees to Ukraine Ceasefire During New Year and Orthodox Christmas Holidays",
+      "outlets": [
+       "theindianawaaz.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 04:34",
+      "title": "Russia says it will observe Ukraine ceasefire for Western Christmas on December 24-25",
+      "outlets": [
+       "dailymaverick.co.za"
+      ]
+     },
+     {
+      "published": "2026-12-15 04:00",
+      "title": "Putin sets three holiday ceasefires with Ukraine | Northwest Arkansas Democrat-Gazette",
+      "outlets": [
+       "nwaonline.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 03:25",
+      "title": "Russia Announces Christmas Ceasefire In Ukraine",
+      "outlets": [
+       "worthynews.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p031",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.857,
+   "a": {
+    "articles": 20,
+    "headlines": [
+     {
+      "published": "2026-12-12 07:40",
+      "title": "Senate passes stopgap bill, narrowly averting government shutdown",
+      "outlets": [
+       "delawarepublic.org",
+       "knau.org",
+       "kvnf.org",
+       "redriverradio.org",
+       "ualrpublicradio.org",
+       "wcbe.org",
+       "wfdd.org",
+       "wwno.org"
+      ]
+     },
+     {
+      "published": "2026-12-12 19:10",
+      "title": "Trump Signs Stopgap Bill To Prevent Government Shutdown. Lawmakers Have Until March To Agree The Next Deal.",
+      "outlets": [
+       "ibtimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 12:00",
+      "title": "US Senate Approves Stopgap Bill to Prevent Government Shutdown, Awaits Trump's Signature",
+      "outlets": [
+       "dailypioneer.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 01:58",
+      "title": "US Senate passes stopgap bill to avert weekend government shutdown",
+      "outlets": [
+       "wsau.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-12 18:00",
+      "title": "Senate advances bill to avert government shutdown",
+      "outlets": [
+       "weau.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 15:00",
+      "title": "US Senate passes bill to avert government shutdown, sending it to Trump",
+      "outlets": [
+       "mvariety.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 10:05",
+      "title": "Senate passes bill to avert government shutdown, sending it to Trump",
+      "outlets": [
+       "westhawaiitoday.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p032",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.897,
+   "a": {
+    "articles": 20,
+    "headlines": [
+     {
+      "published": "2026-12-12 19:10",
+      "title": "Trump Signs Stopgap Bill To Prevent Government Shutdown. Lawmakers Have Until March To Agree The Next Deal.",
+      "outlets": [
+       "ibtimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 07:40",
+      "title": "Senate passes stopgap bill, narrowly averting government shutdown",
+      "outlets": [
+       "delawarepublic.org",
+       "knau.org",
+       "kvnf.org",
+       "redriverradio.org",
+       "ualrpublicradio.org",
+       "wcbe.org",
+       "wfdd.org",
+       "wwno.org"
+      ]
+     },
+     {
+      "published": "2026-12-12 12:00",
+      "title": "US Senate Approves Stopgap Bill to Prevent Government Shutdown, Awaits Trump's Signature",
+      "outlets": [
+       "dailypioneer.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 01:58",
+      "title": "US Senate passes stopgap bill to avert weekend government shutdown",
+      "outlets": [
+       "wsau.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 57,
+    "headlines": [
+     {
+      "published": "2026-12-12 21:12",
+      "title": "Trump Signs Stopgap Funding Bill to Prevent Government Shutdown",
+      "outlets": [
+       "time.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 23:30",
+      "title": "Trump signs bill to avert government shutdown",
+      "outlets": [
+       "en.apa.az"
+      ]
+     },
+     {
+      "published": "2026-12-13 00:30",
+      "title": "World News: Trump signs bill to avert government shutdown",
+      "outlets": [
+       "gdnonline.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 03:15",
+      "title": "Trump signs bill to avert US government shutdown",
+      "outlets": [
+       "straitstimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p034",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.837,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-12 14:15",
+      "title": "Trump and Putin announced a New Year ceasefire in Ukraine",
+      "outlets": [
+       "nt.am"
+      ]
+     },
+     {
+      "published": "2026-12-12 15:46",
+      "title": "Trump-Putin Ukraine Ceasefire: Russia Confirms New Year Truce as 25 December Pause Remains Unclear",
+      "outlets": [
+       "ibtimes.co.uk"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-12 14:54",
+      "title": "Trump says Putin agreed to two holiday ceasefires in Ukraine | Nation & World News",
+      "outlets": [
+       "komu.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 04:34",
+      "title": "Russia says it will observe Ukraine ceasefire for Western Christmas on December 24-25",
+      "outlets": [
+       "dailymaverick.co.za"
+      ]
+     },
+     {
+      "published": "2026-12-15 04:00",
+      "title": "Putin sets three holiday ceasefires with Ukraine | Northwest Arkansas Democrat-Gazette",
+      "outlets": [
+       "nwaonline.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 03:25",
+      "title": "Russia Announces Christmas Ceasefire In Ukraine",
+      "outlets": [
+       "worthynews.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p035",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.84,
+   "a": {
+    "articles": 33,
+    "headlines": [
+     {
+      "published": "2026-12-13 06:45",
+      "title": "\"Consensus on verge of being reached on almost all issues\": Piyush Goyal on India-US trade deal",
+      "outlets": [
+       "batonrougepost.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:30",
+      "title": "Congress wanted free trade deal with China: Piyush Goyal attacks Rahul Gandhi's criticism of India-US deal",
+      "outlets": [
+       "massachusettssun.com",
+       "myanmarnews.net"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:15",
+      "title": "'If the gentleman does not understand...': Piyush Goyal hits back at Rahul Gandhi over allegations on India-US interim trade deal",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:15",
+      "title": "'Complete ignorance, lack of understanding': Piyush Goyal hits back at Rahul Gandhi over India-US trade deal(IANS Exclusive)",
+      "outlets": [
+       "prokerala.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Farmers' interests fully protected, absolutely no compromise': Piyush Goyal on India-US trade deal",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:45",
+      "title": "India-US trade deal safeguards farmers, dairy; opens up opportunities for Indian exporters: Goyal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:30",
+      "title": "India-US Trade Deal Protects Farmers: Goyal Explains Key Safeguards",
+      "outlets": [
+       "deccanchronicle.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:17",
+      "title": "India-US trade deal protects farmers, dairy; opens opportunities across sectors: Goyal",
+      "outlets": [
+       "orissapost.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p036",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.861,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-12 14:54",
+      "title": "Trump says Putin agreed to two holiday ceasefires in Ukraine | Nation & World News",
+      "outlets": [
+       "komu.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 04:34",
+      "title": "Russia says it will observe Ukraine ceasefire for Western Christmas on December 24-25",
+      "outlets": [
+       "dailymaverick.co.za"
+      ]
+     },
+     {
+      "published": "2026-12-15 04:00",
+      "title": "Putin sets three holiday ceasefires with Ukraine | Northwest Arkansas Democrat-Gazette",
+      "outlets": [
+       "nwaonline.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 03:25",
+      "title": "Russia Announces Christmas Ceasefire In Ukraine",
+      "outlets": [
+       "worthynews.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-12 17:03",
+      "title": "Trump says Putin agreed to Ukraine holiday ceasefires, prisoner swap",
+      "outlets": [
+       "manilatimes.net"
+      ]
+     },
+     {
+      "published": "2026-12-12 02:56",
+      "title": "Ukraine war briefing: Putin agrees to holiday ceasefire and prisoner swap in 'constructive' Trump call",
+      "outlets": [
+       "aol.co.uk"
+      ]
+     },
+     {
+      "published": "2026-12-11 18:18",
+      "title": "Trump and Putin agree to Ukraine war holiday ceasefires and major prisoner swap",
+      "outlets": [
+       "independent.co.uk"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p037",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.875,
+   "a": {
+    "articles": 11,
+    "headlines": [
+     {
+      "published": "2026-12-13 00:15",
+      "title": "Trump says India trade deal 'going fine'",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:30",
+      "title": "Trump signs trade deal with India, tariff details pending",
+      "outlets": [
+       "kathmandupost.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 20:00",
+      "title": "Trump says trade deal with India",
+      "outlets": [
+       "bignewsnetwork.com",
+       "calcuttanews.net"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 23,
+    "headlines": [
+     {
+      "published": "2026-12-12 19:15",
+      "title": "Trump says trade deal with India \"going fine\" ahead of PM Modis Miami G20 visit",
+      "outlets": [
+       "news.webindia123.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Trade deal marks a new chapter in history of India-US relations': PM Modi",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Trade Deal LIVE: PM Modi arrives at Trump's Doral resort ahead of G20 summit",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:30",
+      "title": "PM Modi joins Trump-hosted G20 dinner after landmark India-US trade deal breakthrough",
+      "outlets": [
+       "mexicostar.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p038",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.845,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:22",
+      "title": "India-US Trade Deal: Key Highlights You Need To Know",
+      "outlets": [
+       "rediff.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:45",
+      "title": "India-US Trade Deal Decoded: What India Gains, What It Gives And What Lies Ahead",
+      "outlets": [
+       "outlookindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:15",
+      "title": "India-US trade deal: From 17% tariffs to $500 billion purchases, 10 key things to know",
+      "outlets": [
+       "livemint.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US trade deal – A big relief for Indian markets?",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:03",
+      "title": "India US trade deal signed, but key details remain unclear: What has each side gained?",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p039",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.822,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:45",
+      "title": "India-US trade deal",
+      "outlets": [
+       "udaipurkiran.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:45",
+      "title": "India-US Trade Deal Decoded: What India Gains, What It Gives And What Lies Ahead",
+      "outlets": [
+       "outlookindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:15",
+      "title": "India-US trade deal: From 17% tariffs to $500 billion purchases, 10 key things to know",
+      "outlets": [
+       "livemint.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US trade deal – A big relief for Indian markets?",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:46",
+      "title": "India and US sign interim trade deal",
+      "outlets": [
+       "dw.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:15",
+      "title": "India, US announce interim trade deal",
+      "outlets": [
+       "forbesindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:30",
+      "title": "US, India sign interim trade deal as Trump joins Modi at signing ceremony",
+      "outlets": [
+       "gulfnews.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p040",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.881,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:00",
+      "title": "Much remains unclear about the Canada-India trade deal",
+      "outlets": [
+       "cbc.ca"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-13 05:56",
+      "title": "India-Canada Trade Deal: What's in It for Both Nations",
+      "outlets": [
+       "rediff.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 02:24",
+      "title": "India-Canada Trade Deal: What Gets Cheaper For Indians And What Becomes Cheaper For Canadian Buyers?",
+      "outlets": [
+       "oneindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 01:45",
+      "title": "India-Canada trade deal: What gets cheaper, which sectors benefit and what stays protected",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p041",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.844,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:00",
+      "title": "Much remains unclear about the Canada-India trade deal",
+      "outlets": [
+       "cbc.ca"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-13 03:45",
+      "title": "Canada and India Reach Sweeping Trade Deal",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 01:30",
+      "title": "Canada, India Reach Major Free Trade Deal",
+      "outlets": [
+       "newser.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p042",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.826,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:00",
+      "title": "Much remains unclear about the Canada-India trade deal",
+      "outlets": [
+       "cbc.ca"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:45",
+      "title": "The missing link in India's trade deals with Canada and the US",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p043",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.851,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 17:40",
+      "title": "Government Shutdown Averted: Senate Clears Spending Bill",
+      "outlets": [
+       "wmal.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-12 18:00",
+      "title": "Senate advances bill to avert government shutdown",
+      "outlets": [
+       "weau.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 15:00",
+      "title": "US Senate passes bill to avert government shutdown, sending it to Trump",
+      "outlets": [
+       "mvariety.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 10:05",
+      "title": "Senate passes bill to avert government shutdown, sending it to Trump",
+      "outlets": [
+       "westhawaiitoday.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p044",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.865,
+   "a": {
+    "articles": 146,
+    "headlines": [
+     {
+      "published": "2026-12-12 14:55",
+      "title": "Palestinian baby delivered alive after mother killed in Israeli airstrike",
+      "outlets": [
+       "breakingnews.ie"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-12 18:11",
+      "title": "Baby born after pregnant mother killed in Israeli airstrike on Gaza",
+      "outlets": [
+       "thenational.scot"
+      ]
+     },
+     {
+      "published": "2026-12-13 02:47",
+      "title": "Doctors save baby in Gaza by C-section after mother killed in Israeli airstrike",
+      "outlets": [
+       "cedarnews.net"
+      ]
+     },
+     {
+      "published": "2026-12-12 21:45",
+      "title": "Gaza doctors save baby from womb of mother killed in Israeli airstrike",
+      "outlets": [
+       "yalibnan.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 16:35",
+      "title": "Gaza baby saved by C-section after Israeli airstrike kills mother",
+      "outlets": [
+       "aol.co.uk"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p045",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.822,
+   "a": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-13 06:30",
+      "title": "India-Canada trade deal: What gets cheaper as textiles, jewellery, auto parts emerge as biggest export gainers",
+      "outlets": [
+       "livemint.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:30",
+      "title": "India-Canada trade deal: Textiles, gems, pharma to get zero-duty access",
+      "outlets": [
+       "asianews.network"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:15",
+      "title": "India-Canada trade deal explained: From textiles and pharma to jewellery, what gets cheaper and which sectors gain",
+      "outlets": [
+       "economictimes.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 05:22",
+      "title": "India-Canada trade deal: Zero-duty boost for textiles, gems, pharma",
+      "outlets": [
+       "deccanherald.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-13 02:24",
+      "title": "India-Canada Trade Deal: What Gets Cheaper For Indians And What Becomes Cheaper For Canadian Buyers?",
+      "outlets": [
+       "oneindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 05:56",
+      "title": "India-Canada Trade Deal: What's in It for Both Nations",
+      "outlets": [
+       "rediff.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 01:45",
+      "title": "India-Canada trade deal: What gets cheaper, which sectors benefit and what stays protected",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p046",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.831,
+   "a": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:17",
+      "title": "India-US trade deal protects farmers, dairy; opens opportunities across sectors: Goyal",
+      "outlets": [
+       "orissapost.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Farmers' interests fully protected, absolutely no compromise': Piyush Goyal on India-US trade deal",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:45",
+      "title": "India-US trade deal safeguards farmers, dairy; opens up opportunities for Indian exporters: Goyal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:30",
+      "title": "India-US Trade Deal Protects Farmers: Goyal Explains Key Safeguards",
+      "outlets": [
+       "deccanchronicle.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:45",
+      "title": "India-US Trade Deal Boosts Agriculture and Farmers",
+      "outlets": [
+       "chennaionline.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:00",
+      "title": "Explained: How India-US trade deal is set to benefit farmers, domestic exporters",
+      "outlets": [
+       "ianslive.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p047",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.826,
+   "a": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-12 15:00",
+      "title": "US Senate passes bill to avert government shutdown, sending it to Trump",
+      "outlets": [
+       "mvariety.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 18:00",
+      "title": "Senate advances bill to avert government shutdown",
+      "outlets": [
+       "weau.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 10:05",
+      "title": "Senate passes bill to avert government shutdown, sending it to Trump",
+      "outlets": [
+       "westhawaiitoday.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 57,
+    "headlines": [
+     {
+      "published": "2026-12-13 03:15",
+      "title": "Trump signs bill to avert US government shutdown",
+      "outlets": [
+       "straitstimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 23:30",
+      "title": "Trump signs bill to avert government shutdown",
+      "outlets": [
+       "en.apa.az"
+      ]
+     },
+     {
+      "published": "2026-12-13 00:30",
+      "title": "World News: Trump signs bill to avert government shutdown",
+      "outlets": [
+       "gdnonline.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 00:30",
+      "title": "Trump Signs Funding Bill to Avoid Government Shutdown",
+      "outlets": [
+       "theepochtimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p048",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.843,
+   "a": {
+    "articles": 23,
+    "headlines": [
+     {
+      "published": "2026-12-15 04:30",
+      "title": "India-US Trade Deal: Modi-Trump sign historic pact",
+      "outlets": [
+       "organiser.org"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Trade deal marks a new chapter in history of India-US relations': PM Modi",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Trade Deal LIVE: PM Modi arrives at Trump's Doral resort ahead of G20 summit",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:30",
+      "title": "PM Modi joins Trump-hosted G20 dinner after landmark India-US trade deal breakthrough",
+      "outlets": [
+       "mexicostar.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:30",
+      "title": "US, India sign interim trade deal as Trump joins Modi at signing ceremony",
+      "outlets": [
+       "gulfnews.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:15",
+      "title": "India, US announce interim trade deal",
+      "outlets": [
+       "forbesindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:46",
+      "title": "India and US sign interim trade deal",
+      "outlets": [
+       "dw.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p049",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.859,
+   "a": {
+    "articles": 23,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:45",
+      "title": "Trump signs $500 billion trade deal with India at G20 Summit",
+      "outlets": [
+       "dunyanews.tv"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Trade deal marks a new chapter in history of India-US relations': PM Modi",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Trade Deal LIVE: PM Modi arrives at Trump's Doral resort ahead of G20 summit",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:30",
+      "title": "PM Modi joins Trump-hosted G20 dinner after landmark India-US trade deal breakthrough",
+      "outlets": [
+       "mexicostar.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 25,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:45",
+      "title": "US, India sign $500bn trade deal at G20 summit",
+      "outlets": [
+       "samaa.tv"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:45",
+      "title": "US and India sign trade deal worth 'at least $500 billion' on sidelines of G20 summit",
+      "outlets": [
+       "euronews.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:15",
+      "title": "US, India sign trade deal on G20 summit sidelines - World",
+      "outlets": [
+       "dawn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 01:02",
+      "title": "US, India sign trade deal on G20 summit sidelines",
+      "outlets": [
+       "omanobserver.om"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p050",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.897,
+   "a": {
+    "articles": 9,
+    "headlines": [
+     {
+      "published": "2026-12-13 07:00",
+      "title": "Canada, India agree to slash or eliminate tariffs on over 95% trade",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 07:30",
+      "title": "Carney: Canada, India agree to slash or eliminate most tariffs",
+      "outlets": [
+       "thefrontierpost.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 00:45",
+      "title": "Canada, India agree to slash or eliminate most tariffs: Carney",
+      "outlets": [
+       "torontosun.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 04:06",
+      "title": "Arab News | Carney: Canada, India agree to slash or eliminate most tariffs",
+      "outlets": [
+       "arabnews.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 152,
+    "headlines": [
+     {
+      "published": "2026-12-12 22:06",
+      "title": "Canada and India conclude talks to cut or eliminate tariffs on 95% of trade",
+      "outlets": [
+       "breakingnews.ie"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:15",
+      "title": "Canada, India conclude free trade talks to cut tariffs on over 95% of trade",
+      "outlets": [
+       "aa.com.tr"
+      ]
+     },
+     {
+      "published": "2026-12-13 04:30",
+      "title": "Canada and India Strike Historic Deal to Slash Tariffs on 95% of Trade",
+      "outlets": [
+       "gulfnews.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 03:00",
+      "title": "India, Canada conclude trade deal talks, Ottawa to cut tariffs on 98% lines",
+      "outlets": [
+       "business-standard.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p051",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.858,
+   "a": {
+    "articles": 19,
+    "headlines": [
+     {
+      "published": "2026-12-12 07:16",
+      "title": "Jet2 data breach affects more than 75,000 passengers",
+      "outlets": [
+       "braintreeandwithamtimes.co.uk",
+       "brentwoodlive.co.uk",
+       "chelmsfordcitynews.co.uk",
+       "ealingtimes.co.uk",
+       "eastlondonadvertiser.co.uk",
+       "halsteadgazette.co.uk",
+       "heraldseries.co.uk",
+       "ilfordrecorder.co.uk",
+       "newhamrecorder.co.uk",
+       "wharfedaleobserver.co.uk",
+       "wirralglobe.co.uk",
+       "witneygazette.co.uk"
+      ]
+     },
+     {
+      "published": "2026-12-12 18:07",
+      "title": "Jet2 confirms data breach affecting 75,000 customers",
+      "outlets": [
+       "worcesternews.co.uk"
+      ]
+     },
+     {
+      "published": "2026-12-12 08:58",
+      "title": "Jet2 latest target of data breach as passengers warned",
+      "outlets": [
+       "braintreeandwithamtimes.co.uk",
+       "brentwoodlive.co.uk",
+       "chelmsfordcitynews.co.uk",
+       "gazette-news.co.uk",
+       "halsteadgazette.co.uk",
+       "maldonandburnhamstandard.co.uk"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 156,
+    "headlines": [
+     {
+      "published": "2026-12-12 12:11",
+      "title": "Ryanair and Jet2 hit by data breach involving 575,000 passengers",
+      "outlets": [
+       "andoveradvertiser.co.uk",
+       "basingstokegazette.co.uk",
+       "bracknellnews.co.uk",
+       "brentwoodlive.co.uk",
+       "bromsgroveadvertiser.co.uk",
+       "chardandilminsternews.co.uk",
+       "countytimes.co.uk",
+       "ealingtimes.co.uk",
+       "eastlothiancourier.com",
+       "echo-news.co.uk",
+       "edp24.co.uk",
+       "elystandard.co.uk",
+       "eveshamjournal.co.uk",
+       "freepressseries.co.uk",
+       "glasgowtimes.co.uk",
+       "huntspost.co.uk",
+       "islingtongazette.co.uk",
+       "kidderminstershuttle.co.uk",
+       "lancashiretelegraph.co.uk",
+       "leaderlive.co.uk",
+       "malverngazette.co.uk",
+       "northsomersettimes.co.uk",
+       "northwichguardian.co.uk",
+       "oxfordmail.co.uk",
+       "penarthtimes.co.uk",
+       "readingchronicle.co.uk",
+       "sloughobserver.co.uk",
+       "somersetcountygazette.co.uk",
+       "southwalesargus.co.uk",
+       "surreycomet.co.uk",
+       "theargus.co.uk",
+       "thenorthernecho.co.uk",
+       "thetelegraphandargus.co.uk",
+       "timesandstar.co.uk",
+       "tivysideadvertiser.co.uk",
+       "warringtonguardian.co.uk",
+       "wharfedaleobserver.co.uk",
+       "whtimes.co.uk",
+       "wirralglobe.co.uk",
+       "worcesternews.co.uk",
+       "yourlocalguardian.co.uk"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:30",
+      "title": "Ryanair and Jet2 Have Been Affected by a Data Breach Involving the Personal Information of 575,000 Customers",
+      "outlets": [
+       "bgnes.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:08",
+      "title": "Warning issued to 500,000 passengers after Ryanair data breach",
+      "outlets": [
+       "derbytelegraph.co.uk",
+       "leicestermercury.co.uk",
+       "nottinghampost.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 05:15",
+      "title": "European airlines hit by major data breach - World",
+      "outlets": [
+       "dawn.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p052",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.83,
+   "a": {
+    "articles": 156,
+    "headlines": [
+     {
+      "published": "2026-12-12 21:00",
+      "title": "European airlines Wizz Air, LOT confirm customer data breaches",
+      "outlets": [
+       "aa.com.tr"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:30",
+      "title": "Ryanair and Jet2 Have Been Affected by a Data Breach Involving the Personal Information of 575,000 Customers",
+      "outlets": [
+       "bgnes.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:08",
+      "title": "Warning issued to 500,000 passengers after Ryanair data breach",
+      "outlets": [
+       "derbytelegraph.co.uk",
+       "leicestermercury.co.uk",
+       "nottinghampost.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 05:15",
+      "title": "European airlines hit by major data breach - World",
+      "outlets": [
+       "dawn.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 123,
+    "headlines": [
+     {
+      "published": "2026-12-12 08:47",
+      "title": "Wizz Air and Jet2 customers affected by data breaches",
+      "outlets": [
+       "thenational.scot"
+      ]
+     },
+     {
+      "published": "2026-12-12 11:50",
+      "title": "Wizz Air, Jet2 and Gumtree among the latest firms hit by data breaches",
+      "outlets": [
+       "aol.co.uk",
+       "standard.co.uk"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p053",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.891,
+   "a": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-13 05:56",
+      "title": "India-Canada Trade Deal: What's in It for Both Nations",
+      "outlets": [
+       "rediff.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 02:24",
+      "title": "India-Canada Trade Deal: What Gets Cheaper For Indians And What Becomes Cheaper For Canadian Buyers?",
+      "outlets": [
+       "oneindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 01:45",
+      "title": "India-Canada trade deal: What gets cheaper, which sectors benefit and what stays protected",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-13 03:45",
+      "title": "Canada and India Reach Sweeping Trade Deal",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 01:30",
+      "title": "Canada, India Reach Major Free Trade Deal",
+      "outlets": [
+       "newser.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p054",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "auto",
+   "similarity": 0.825,
+   "a": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-13 05:56",
+      "title": "India-Canada Trade Deal: What's in It for Both Nations",
+      "outlets": [
+       "rediff.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 02:24",
+      "title": "India-Canada Trade Deal: What Gets Cheaper For Indians And What Becomes Cheaper For Canadian Buyers?",
+      "outlets": [
+       "oneindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 01:45",
+      "title": "India-Canada trade deal: What gets cheaper, which sectors benefit and what stays protected",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:45",
+      "title": "The missing link in India's trade deals with Canada and the US",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p055",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": ">=0.82",
+   "similarity": 0.89,
+   "a": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-12 20:26",
+      "title": "Social Security cuts off some state connections amid cyberattacks",
+      "outlets": [
+       "wdbo.com",
+       "wgauradio.com",
+       "wokv.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 20:26",
+      "title": "Social Security cuts off some state connections amid cyberattacks - WSB-TV Channel 2",
+      "outlets": [
+       "wsbtv.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p056",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": ">=0.82",
+   "similarity": 0.925,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 16:02",
+      "title": "Plentisoft: Hue.AI Launches a New Creative Studio Built Around Competing AI Models",
+      "outlets": [
+       "finanznachrichten.de"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 17,
+    "headlines": [
+     {
+      "published": "2026-12-12 15:51",
+      "title": "Hue.AI Launches a New Creative Studio Built Around Competing AI Models",
+      "outlets": [
+       "cantechletter.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p057",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": ">=0.82",
+   "similarity": 0.826,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 06:15",
+      "title": "Opposition to chief justice's impeachment spreads across campuses",
+      "outlets": [
+       "koreaherald.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:51",
+      "title": "Campus protests spread against impeachment of chief justice",
+      "outlets": [
+       "koreatimes.co.kr"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p058",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": ">=0.82",
+   "similarity": 0.84,
+   "a": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-12 12:05",
+      "title": "Airlines say data from over half a million customers has been compromised in data breaches",
+      "outlets": [
+       "leadertelegram.com",
+       "wdtimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 156,
+    "headlines": [
+     {
+      "published": "2026-12-13 04:30",
+      "title": "Tech Talk: Data breaches at European airlines",
+      "outlets": [
+       "gdnonline.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:30",
+      "title": "Ryanair and Jet2 Have Been Affected by a Data Breach Involving the Personal Information of 575,000 Customers",
+      "outlets": [
+       "bgnes.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:08",
+      "title": "Warning issued to 500,000 passengers after Ryanair data breach",
+      "outlets": [
+       "derbytelegraph.co.uk",
+       "leicestermercury.co.uk",
+       "nottinghampost.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 05:15",
+      "title": "European airlines hit by major data breach - World",
+      "outlets": [
+       "dawn.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p059",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": ">=0.82",
+   "similarity": 0.976,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 21:04",
+      "title": "Social Security cuts off some computer connections from states amid cyberattacks",
+      "outlets": [
+       "nbcnewyork.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 74,
+    "headlines": [
+     {
+      "published": "2026-12-12 20:25",
+      "title": "Social Security Administration cuts off some computer connections from states amid cyberattacks",
+      "outlets": [
+       "aol.com",
+       "bangordailynews.com",
+       "bozemandailychronicle.com",
+       "caledonianrecord.com",
+       "click2houston.com",
+       "clickondetroit.com",
+       "clickorlando.com",
+       "couriernews.com",
+       "dailygazette.com",
+       "enidnews.com",
+       "idahostatejournal.com",
+       "independent.co.uk",
+       "joplinglobe.com",
+       "khqa.com",
+       "kob.com",
+       "ksat.com",
+       "ktvo.com",
+       "news-gazette.com",
+       "news4jax.com",
+       "niagarafallsreview.ca",
+       "ottumwacourier.com",
+       "stcatharinesstandard.ca",
+       "sun-sentinel.com",
+       "thedailystar.com",
+       "thepeterboroughexaminer.com",
+       "therecord.com",
+       "tribdem.com",
+       "wboc.com",
+       "wdio.com",
+       "wdtimes.com",
+       "winnipegfreepress.com",
+       "wsls.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 02:30",
+      "title": "Social Security Administration Cuts Off Some Computer Connections From States Amid Cyberattacks",
+      "outlets": [
+       "theyeshivaworld.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 21:16",
+      "title": "Social Security Administration cuts off some computer connections from states amid cyberattacks – WTOP News",
+      "outlets": [
+       "wtop.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p060",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": ">=0.82",
+   "similarity": 0.947,
+   "a": {
+    "articles": 81,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:32",
+      "title": "Wage growth fails to outstrip inflation for first time in more than three years",
+      "outlets": [
+       "aol.co.uk",
+       "standard.co.uk"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:50",
+      "title": "Wage growth fails to outstrip inflation for first time since 2023",
+      "outlets": [
+       "thenational.scot"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p061",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": ">=0.82",
+   "similarity": 0.845,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 14:45",
+      "title": "Belgian Prime Minister resigns",
+      "outlets": [
+       "en.apa.az"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 33,
+    "headlines": [
+     {
+      "published": "2026-12-12 20:45",
+      "title": "Belgium's prime minister resigns after failed budget negotiations - International",
+      "outlets": [
+       "dailymirror.lk"
+      ]
+     },
+     {
+      "published": "2026-12-12 19:15",
+      "title": "Belgium's prime minister resigns after failed budget negotiations",
+      "outlets": [
+       "the-star.co.ke"
+      ]
+     },
+     {
+      "published": "2026-12-12 14:05",
+      "title": "Belgium's prime minister resigns after failing to break budget deadlock",
+      "outlets": [
+       "aol.com",
+       "clickondetroit.com",
+       "clickorlando.com",
+       "krmg.com",
+       "ksat.com",
+       "news4jax.com",
+       "wsls.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 14:54",
+      "title": "Belgium's prime minister resigns amid break budget deadlock",
+      "outlets": [
+       "cnbc.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p062",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": ">=0.82",
+   "similarity": 0.907,
+   "a": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:53",
+      "title": "Japan city appeals landmark ruling recognising overseas same-sex marriage",
+      "outlets": [
+       "cyprus-mail.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:34",
+      "title": "Japan city appeals ruling on overseas same-sex marriage",
+      "outlets": [
+       "punchng.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:00",
+      "title": "City in Japan appeals landmark ruling recognizing overseas same-sex marriage",
+      "outlets": [
+       "japantoday.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:45",
+      "title": "Japanese city challenges ruling recognising same-sex marriage",
+      "outlets": [
+       "freemalaysiatoday.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p063",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": ">=0.82",
+   "similarity": 0.902,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 02:09",
+      "title": "Social Security Administration cuts off some computer connections from states to protect from cyberattacks",
+      "outlets": [
+       "nbcnews.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-13 02:31",
+      "title": "Social Security Administration cuts some access for states amid cyberattacks",
+      "outlets": [
+       "fox10phoenix.com",
+       "fox13seattle.com",
+       "fox29.com",
+       "fox35orlando.com",
+       "fox5dc.com",
+       "fox5ny.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p064",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": ">=0.82",
+   "similarity": 0.93,
+   "a": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-13 02:17",
+      "title": "Social Security Administration cuts off some connections amid cyberattacks – NBC 7 San Diego",
+      "outlets": [
+       "nbcsandiego.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 02:17",
+      "title": "Social Security Administration cuts off some connections amid cyberattacks – NBC 6 South Florida",
+      "outlets": [
+       "nbcmiami.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 02:17",
+      "title": "Social Security Administration cuts off some connections amid cyberattacks – NBC 5 Dallas-Fort Worth",
+      "outlets": [
+       "nbcdfw.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 02:17",
+      "title": "Social Security Administration cuts off some connections amid cyberattacks – NBC4 Washington",
+      "outlets": [
+       "nbcwashington.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p066",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": ">=0.82",
+   "similarity": 0.889,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 16:30",
+      "title": "Wave of data breaches shakes airline industry",
+      "outlets": [
+       "israelnationalnews.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 156,
+    "headlines": [
+     {
+      "published": "2026-12-13 04:30",
+      "title": "Tech Talk: Data breaches at European airlines",
+      "outlets": [
+       "gdnonline.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:30",
+      "title": "Ryanair and Jet2 Have Been Affected by a Data Breach Involving the Personal Information of 575,000 Customers",
+      "outlets": [
+       "bgnes.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 06:08",
+      "title": "Warning issued to 500,000 passengers after Ryanair data breach",
+      "outlets": [
+       "derbytelegraph.co.uk",
+       "leicestermercury.co.uk",
+       "nottinghampost.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 05:15",
+      "title": "European airlines hit by major data breach - World",
+      "outlets": [
+       "dawn.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p067",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.801,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:48",
+      "title": "India, US Seal Historic Trade Deal, Target $500 Billion Trade by 2030",
+      "outlets": [
+       "thenorthlines.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:41",
+      "title": "India-US Interim Trade Deal Opens New Growth Avenues, Industry Cheers $500 Billion Trade Ambition By 2030",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p068",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.79,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:00",
+      "title": "Sergio Gor says India-US trade deal a 'major step' towards realising full potential of economic partnership",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 20:30",
+      "title": "India-US trade deal 'as close as it's ever been', announcement likely at G20: Sergio Gor",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:45",
+      "title": "Sergio gor calls US-India trade deal \"historic step,\" cites fast-tracked talks toward USD 500B goal",
+      "outlets": [
+       "news.webindia123.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p069",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.819,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:45",
+      "title": "India-US trade deal: Avanti Feeds, Apex Frozen Foods, Gokaldas Exports, Pearl Global rally up to 14% - how will textiles, seafood exporters benefit",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:45",
+      "title": "India-US trade deal impact: Gokaldas, Avanti, Apex Frozen zoom up to 15%",
+      "outlets": [
+       "business-standard.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:30",
+      "title": "India-US trade deal sends shrimp, seafood stocks Apex Foods, Avanti Feeds, others soaring up to 15%",
+      "outlets": [
+       "economictimes.indiatimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p070",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.775,
+   "a": {
+    "articles": 20,
+    "headlines": [
+     {
+      "published": "2026-12-12 07:40",
+      "title": "Senate passes stopgap bill, narrowly averting government shutdown",
+      "outlets": [
+       "delawarepublic.org",
+       "knau.org",
+       "kvnf.org",
+       "redriverradio.org",
+       "ualrpublicradio.org",
+       "wcbe.org",
+       "wfdd.org",
+       "wwno.org"
+      ]
+     },
+     {
+      "published": "2026-12-12 19:10",
+      "title": "Trump Signs Stopgap Bill To Prevent Government Shutdown. Lawmakers Have Until March To Agree The Next Deal.",
+      "outlets": [
+       "ibtimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 12:00",
+      "title": "US Senate Approves Stopgap Bill to Prevent Government Shutdown, Awaits Trump's Signature",
+      "outlets": [
+       "dailypioneer.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 01:58",
+      "title": "US Senate passes stopgap bill to avert weekend government shutdown",
+      "outlets": [
+       "wsau.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 17:40",
+      "title": "Government Shutdown Averted: Senate Clears Spending Bill",
+      "outlets": [
+       "wmal.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p071",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.789,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 04:33",
+      "title": "Australia's central bank offloads half of its gold reserves",
+      "outlets": [
+       "dailymail.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:15",
+      "title": "In rare move, Australia's central bank pares gold reserves as others buy",
+      "outlets": [
+       "thedailystar.net"
+      ]
+     },
+     {
+      "published": "2026-12-15 04:04",
+      "title": "In rare move, Australia's central bank pares gold reserves as others buy - Economy",
+      "outlets": [
+       "thejakartapost.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p072",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.802,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:00",
+      "title": "Much remains unclear about the Canada-India trade deal",
+      "outlets": [
+       "cbc.ca"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 00:45",
+      "title": "Canada and India announce trade deal, but a reset isn't a clean slate · Digg",
+      "outlets": [
+       "digg.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p073",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.813,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 02:33",
+      "title": "Unvaccinated Ohio Teen Dies of Measles, State's First in Decades",
+      "outlets": [
+       "hngn.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 7,
+    "headlines": [
+     {
+      "published": "2026-12-14 23:21",
+      "title": "Ohio reports first measles death in decades",
+      "outlets": [
+       "nbcbayarea.com",
+       "nbcchicago.com",
+       "nbcconnecticut.com",
+       "nbclosangeles.com",
+       "nbcnewyork.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "Ohio reports first measles death in decades, in Wayne County | News, Sports, Jobs",
+      "outlets": [
+       "lahainanews.com"
+      ]
+     },
+     {
+      "published": "2026-12-14 23:21",
+      "title": "Ohio reports first measles death in decades – NBC10 Philadelphia",
+      "outlets": [
+       "nbcphiladelphia.com"
+      ]
+     },
+     {
+      "published": "2026-12-14 18:46",
+      "title": "Ohio records its first measles death in decades Sunday",
+      "outlets": [
+       "athensmessenger.com",
+       "grandrapidsmn.com",
+       "vintonjacksoncourier.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p074",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.797,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:45",
+      "title": "UK PM accuses Russia of cyberattack on energy sector",
+      "outlets": [
+       "bignewsnetwork.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:21",
+      "title": "Britain accuses Russia of cyberattack on energy infrastructure",
+      "outlets": [
+       "bnn-news.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 35,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:04",
+      "title": "UK Sanctions Russian FSB Unit Over Cyberattack On Energy Sector",
+      "outlets": [
+       "leadership.ng"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:30",
+      "title": "UK sanctions Russian security agency over cyberattack",
+      "outlets": [
+       "israelherald.com",
+       "phoenixherald.com",
+       "srilankasource.com",
+       "vietnamtribune.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p075",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.794,
+   "a": {
+    "articles": 6,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:15",
+      "title": "\"India emerging as major economic power under PM Modi's leadership\": CM Dhami on India-US trade deal",
+      "outlets": [
+       "calcuttanews.net"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:00",
+      "title": "\"Farmers' interests given top priority\": Uttarakhand CM Dhami welcomes India-US trade deal",
+      "outlets": [
+       "calcuttanews.net"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:30",
+      "title": "Farmers interests given top priority\": Uttarakhand CM Dhami welcomes India-US trade deal",
+      "outlets": [
+       "news.webindia123.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 23,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Trade deal marks a new chapter in history of India-US relations': PM Modi",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Trade Deal LIVE: PM Modi arrives at Trump's Doral resort ahead of G20 summit",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:30",
+      "title": "PM Modi joins Trump-hosted G20 dinner after landmark India-US trade deal breakthrough",
+      "outlets": [
+       "mexicostar.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:08",
+      "title": "At G20 summit in Miami, Trump announces trade deals with India and Vietnam",
+      "outlets": [
+       "albeu.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p076",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.8,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:00",
+      "title": "Dyer County commissioners vote against proposed data center regulations",
+      "outlets": [
+       "wbbjtv.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 04:07",
+      "title": "Dyer County commissioners reject proposed data center zoning resolution",
+      "outlets": [
+       "fox13memphis.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p077",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.754,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 07:00",
+      "title": "US unemployment sites down in Texas, Maryland, other states after cyberattacks",
+      "outlets": [
+       "jpost.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-11 15:06",
+      "title": "Some unemployment checks delayed by cyberattacks: What to know",
+      "outlets": [
+       "foxla.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p078",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.78,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:23",
+      "title": "US trade deal: What Indian exporters could get, and what is still to be settled",
+      "outlets": [
+       "hindustantimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:45",
+      "title": "India-US trade deal: Indian exporters could challenge Asian rivals in nearly $9 billion of US imports",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:49",
+      "title": "From toys to textiles: Six US markets where Indian exporters have room to grow after the trade deal",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p079",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.81,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 23:30",
+      "title": "Trump-Zelensky Call Tense; Ceasefire Agreement Reached",
+      "outlets": [
+       "almontasaf.net"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 14:48",
+      "title": "Trump Held Tense Conversation With Zelenskyy And Agreed Ceasefire With Putin: Report",
+      "outlets": [
+       "ibtimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p080",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.799,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-13 01:15",
+      "title": "Follow election results live in Louisiana | Elections",
+      "outlets": [
+       "theadvocate.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 01:15",
+      "title": "Follow election results live in Louisiana | Local Elections",
+      "outlets": [
+       "nola.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 04:30",
+      "title": "Louisiana Dec. 12 election results",
+      "outlets": [
+       "wdsu.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p081",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.754,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:23",
+      "title": "US trade deal: What Indian exporters could get, and what is still to be settled",
+      "outlets": [
+       "hindustantimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:45",
+      "title": "India-US trade deal: Indian exporters could challenge Asian rivals in nearly $9 billion of US imports",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 14,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:00",
+      "title": "India-US trade deal could create 10 lakh jobs, benefit USD 30 billion exports: CTI",
+      "outlets": [
+       "nepalnational.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:00",
+      "title": "CTI welcomes India-US interim trade deal, says it could create 10 lakh jobs",
+      "outlets": [
+       "ianslive.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p082",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.795,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:30",
+      "title": "Pharma, textiles, leather, jewellery to gain significantly from India-US trade deal: Goyal",
+      "outlets": [
+       "retail.economictimes.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:30",
+      "title": "Pharma, Textiles, Leather, Jewellery to Gain from India-US Trade Deal: Piyush Goyal",
+      "outlets": [
+       "deccanchronicle.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:52",
+      "title": "India-US trade deal: Textile, jewellery & seafood stocks surge",
+      "outlets": [
+       "deccanherald.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p083",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.789,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 14:48",
+      "title": "Trump Held Tense Conversation With Zelenskyy And Agreed Ceasefire With Putin: Report",
+      "outlets": [
+       "ibtimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-12 17:49",
+      "title": "Trump raises voice at Zelensky in tense call after Putin ceasefire announcement, clashes over Ukraine war claims",
+      "outlets": [
+       "hindustantimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 12:10",
+      "title": "Trump yells at Zelensky in explosive phone call as Ukraine peace talks in tatters | World | News",
+      "outlets": [
+       "express.co.uk"
+      ]
+     },
+     {
+      "published": "2026-12-12 12:10",
+      "title": "Trump yells at Zelensky in explosive phone call as Ukraine peace talks in tatters",
+      "outlets": [
+       "aol.co.uk"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p084",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.817,
+   "a": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:30",
+      "title": "India-US trade deal: Why is it still 'interim', what's pending and what next",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Interim Trade Deal: What the PMO FAQ Says",
+      "outlets": [
+       "dailypioneer.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US interim trade deal: Full text of joint statement, PIB and USTR releases",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:00",
+      "title": "What does the interim India-US trade deal mean for India? 12 key FAQs answered",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:00",
+      "title": "From dairy to apples: Key takeaways from India-US interim trade deal",
+      "outlets": [
+       "morungexpress.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p085",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.779,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:00",
+      "title": "India to offer quota-based duty concessions on US apple imports under trade deal, farmers fully protected: Goyal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:15",
+      "title": "India-US trade deal protects India's apple growers: Piyush Goyal",
+      "outlets": [
+       "prokerala.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p086",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.806,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:00",
+      "title": "Much remains unclear about the Canada-India trade deal",
+      "outlets": [
+       "cbc.ca"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-13 02:11",
+      "title": "Canada clinches India trade deal with tariff concessions, investment pledges - Economy",
+      "outlets": [
+       "thejakartapost.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 02:45",
+      "title": "Canada clinches India trade deal with farm tariff concessions, investment pledges",
+      "outlets": [
+       "kathmandupost.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p087",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.817,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 07:30",
+      "title": "Toronto Maple Leafs winger William Nylander ends long goal drought in OT triumph",
+      "outlets": [
+       "tsn.ca"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 07:00",
+      "title": "Leafs' Nylander snaps long goal drought",
+      "outlets": [
+       "globalnews.ca"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p088",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.801,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:28",
+      "title": "India-US Trade Deal: How Will It Impact India's Tech & IT Sectors?",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 03:33",
+      "title": "India US interim trade deal: What does India gain, which sectors stand to benefit?",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p089",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.781,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:59",
+      "title": "US trade deal creates openings for Indian farm exports, but hurdles remain",
+      "outlets": [
+       "livemint.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:10",
+      "title": "Trade deal to open Indian market for American farmers, says US",
+      "outlets": [
+       "thehindubusinessline.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p090",
+   "same_event": true,
+   "lead_up": "b",
+   "stratum": "0.75-0.82",
+   "similarity": 0.802,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-12 20:30",
+      "title": "India-US trade deal 'as close as it's ever been', announcement likely at G20: Sergio Gor",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:00",
+      "title": "Sergio Gor says India-US trade deal a 'major step' towards realising full potential of economic partnership",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-13 02:30",
+      "title": "India, US closest ever to trade deal, says Gor",
+      "outlets": [
+       "prokerala.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p091",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.775,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:15",
+      "title": "India-US Trade Deal: 17% Tariff, Bigger US Market For Indian Exporters; Farmers, Textile Industry And MSMEs Set To Gain",
+      "outlets": [
+       "newsx.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:45",
+      "title": "India-US trade deal may boost exports, jobs in labour-intensive sectors: Experts",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:45",
+      "title": "From tariffs to farm protections: Decoding the India-US interim trade deal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:39",
+      "title": "India-US Trade Deal Explained: Proposed 17% Tariff, Implementation Timeline, Export Advantages And Protection For Farmers",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:45",
+      "title": "India-US trade deal improves export competitiveness; GDP growth seen at 7.4% in FY27: CareEdge's Rajani Sinha",
+      "outlets": [
+       "news.webindia123.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p092",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.802,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:45",
+      "title": "From tariffs to farm protections: Decoding the India-US interim trade deal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:45",
+      "title": "India-US trade deal may boost exports, jobs in labour-intensive sectors: Experts",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:39",
+      "title": "India-US Trade Deal Explained: Proposed 17% Tariff, Implementation Timeline, Export Advantages And Protection For Farmers",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:09",
+      "title": "From 50% tariffs to proposed 17% duty: A timeline of India US trade tensions and negotiations",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:30",
+      "title": "India-US Interim Bilateral Trade Agreement: What India gains from lower tariffs, market access",
+      "outlets": [
+       "vietnamtribune.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:15",
+      "title": "India-Us Interim Trade Agreement: India-US trade deal: From jewellery to automobiles, sector-wise impact explained",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p093",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.771,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-12 16:32",
+      "title": "Quantum Computing Is Heading Into a Make-or-Break 2027. If You Could Only Buy 1 Stock Before It Starts, This Is It.",
+      "outlets": [
+       "fool.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:30",
+      "title": "5 Best Quantum Computing and Post-Quantum Cybersecurity Stocks to Buy for 2027",
+      "outlets": [
+       "insidermonkey.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p094",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.807,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:45",
+      "title": "India-US trade deal",
+      "outlets": [
+       "udaipurkiran.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:45",
+      "title": "India-US Trade Deal Decoded: What India Gains, What It Gives And What Lies Ahead",
+      "outlets": [
+       "outlookindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:15",
+      "title": "India-US trade deal: From 17% tariffs to $500 billion purchases, 10 key things to know",
+      "outlets": [
+       "livemint.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US trade deal – A big relief for Indian markets?",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 23,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Trade deal marks a new chapter in history of India-US relations': PM Modi",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Trade Deal LIVE: PM Modi arrives at Trump's Doral resort ahead of G20 summit",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:30",
+      "title": "PM Modi joins Trump-hosted G20 dinner after landmark India-US trade deal breakthrough",
+      "outlets": [
+       "mexicostar.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:08",
+      "title": "At G20 summit in Miami, Trump announces trade deals with India and Vietnam",
+      "outlets": [
+       "albeu.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p095",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.793,
+   "a": {
+    "articles": 43,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:00",
+      "title": "India-US interim trade agreement: 'Are you trading India's future?' Rahul Gandhi questions Modi over US trade deal",
+      "outlets": [
+       "economictimes.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:45",
+      "title": "'His remote control is with Donald Trump': Rahul Gandhi launches fresh attack on PM Modi after India-US interim trade deal",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:45",
+      "title": "\"Are you trading India's future for a photo-op\": Rahul Gandhi question trade deal committment of buying $500 billion of US goods",
+      "outlets": [
+       "news.webindia123.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:58",
+      "title": "Rahul Gandhi Tears Into India-US Trade Deal, Shoots Five Questions At PM Modi On Data, Farmers, $500 Bn Purchases",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 23,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Trade deal marks a new chapter in history of India-US relations': PM Modi",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Trade Deal LIVE: PM Modi arrives at Trump's Doral resort ahead of G20 summit",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:30",
+      "title": "PM Modi joins Trump-hosted G20 dinner after landmark India-US trade deal breakthrough",
+      "outlets": [
+       "mexicostar.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:08",
+      "title": "At G20 summit in Miami, Trump announces trade deals with India and Vietnam",
+      "outlets": [
+       "albeu.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p096",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.75-0.82",
+   "similarity": 0.814,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 23:30",
+      "title": "US Government shutdown: US Congress passes bill, President Donald Trump signs legislation. What will happen now?",
+      "outlets": [
+       "economictimes.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 57,
+    "headlines": [
+     {
+      "published": "2026-12-12 21:51",
+      "title": "Government shutdown averted as Trump signs funding bill – here's what happens next",
+      "outlets": [
+       "thepinknews.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 23:30",
+      "title": "Trump signs bill to avert government shutdown",
+      "outlets": [
+       "en.apa.az"
+      ]
+     },
+     {
+      "published": "2026-12-13 00:30",
+      "title": "World News: Trump signs bill to avert government shutdown",
+      "outlets": [
+       "gdnonline.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 03:15",
+      "title": "Trump signs bill to avert US government shutdown",
+      "outlets": [
+       "straitstimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p097",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.669,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:00",
+      "title": "BOK sees inflation staying above target for considerable period",
+      "outlets": [
+       "koreaherald.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:30",
+      "title": "BOK Sees Inflation Staying Above 2% Target for Extended Period",
+      "outlets": [
+       "world.kbs.co.kr"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 16:19",
+      "title": "CBK forecasts inflation above 7.5% ceiling through January 2027",
+      "outlets": [
+       "kenya-today.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p098",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.728,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:30",
+      "title": "India-US trade deal to create new opportunities for aviation sector: Civil Aviation Minister Rammohan Naidu",
+      "outlets": [
+       "news.webindia123.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:30",
+      "title": "India-US trade deal offers tariff relief to auto, aircraft part makers",
+      "outlets": [
+       "business-standard.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:15",
+      "title": "India-US trade deal: Auto component makers expect tariff relief, export gains, investments",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p099",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.72,
+   "a": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-12 14:30",
+      "title": "Yemen's Houthis say death toll from Saudi airstrike on prison rises to 55-Xinhua",
+      "outlets": [
+       "english.news.cn"
+      ]
+     },
+     {
+      "published": "2026-12-13 04:00",
+      "title": "55 killed, 27 injured in Saudi airstrikes on Yemen detention facility",
+      "outlets": [
+       "business-standard.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 21:00",
+      "title": "Saudi Airstrike in Yemen | 55 killed in Saudi strike on detention facility in Yemen",
+      "outlets": [
+       "thedailystar.net"
+      ]
+     },
+     {
+      "published": "2026-12-12 12:30",
+      "title": "Bombed behind bars: Houthis claim over 50 killed in Saudi airstrike on prison",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:15",
+      "title": "Yemen's Houthi rebels say 7 killed an airstrike on hospital",
+      "outlets": [
+       "prod.naharnet.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p100",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.666,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 14:45",
+      "title": "Is your bank password safe? Understanding quantum computing and the future of encryption",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 00:00",
+      "title": "AI, encryption, quantum encryption",
+      "outlets": [
+       "homelandsecuritynewswire.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p101",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.656,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 04:00",
+      "title": "US-Mexico trade deal at G20 unlikely as Washington steps up tariff pressure",
+      "outlets": [
+       "business-standard.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-13 03:45",
+      "title": "Canada, U.S. unlikely to sign trade deal at G20: sources - National",
+      "outlets": [
+       "globalnews.ca"
+      ]
+     },
+     {
+      "published": "2026-12-13 02:22",
+      "title": "Canada, U.S. unlikely to sign trade deal at G20: sources",
+      "outlets": [
+       "cedarnews.net"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p102",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.685,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 02:33",
+      "title": "Unvaccinated Ohio Teen Dies of Measles, State's First in Decades",
+      "outlets": [
+       "hngn.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-14 14:52",
+      "title": "Ohio lawmakers seek to ease school vaccine rules amid measles outbreak",
+      "outlets": [
+       "daytondailynews.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p103",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.673,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:45",
+      "title": "Brazil's Lula warns against weaponizing trade through discriminatory tariffs",
+      "outlets": [
+       "cnbcafrica.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 04:17",
+      "title": "Brazil's Lula Heads to Trump's G20 as Tariffs Stay Open",
+      "outlets": [
+       "riotimesonline.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p104",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.661,
+   "a": {
+    "articles": 30,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:30",
+      "title": "\"Framework to ruin country\": Congress's Nana Patole attacks India-US trade deal",
+      "outlets": [
+       "israelherald.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 23,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:30",
+      "title": "'Trade deal marks a new chapter in history of India-US relations': PM Modi",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US Trade Deal LIVE: PM Modi arrives at Trump's Doral resort ahead of G20 summit",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:30",
+      "title": "PM Modi joins Trump-hosted G20 dinner after landmark India-US trade deal breakthrough",
+      "outlets": [
+       "mexicostar.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:08",
+      "title": "At G20 summit in Miami, Trump announces trade deals with India and Vietnam",
+      "outlets": [
+       "albeu.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p105",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.671,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 18:00",
+      "title": "Texas data center plans could triple electric demand, impact water supply ERCOT report finds",
+      "outlets": [
+       "kdhnews.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 23:30",
+      "title": "Two-thirds of planned Texas data centers don't have customers yet as 'phantom' AI projects increase — power requests risk driving homeowner's utility prices much higher",
+      "outlets": [
+       "tomshardware.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p106",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.68,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 17:30",
+      "title": "'Other Customers Should Not Bear Those Costs': Texas Puts Meta Data Center On The Hook For Its Power Plant",
+      "outlets": [
+       "dailycaller.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 19:24",
+      "title": "Texas Passed Billions in Data Center Incentives. Corporations May Not Even Care.",
+      "outlets": [
+       "truthout.org"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p107",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.736,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:25",
+      "title": "LG Display Plans CES 2027 Showing of 8-Inch Light-Field Panel for Humanoid Robots",
+      "outlets": [
+       "econotimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-13 02:28",
+      "title": "LG Display to showcase displays for humanoid robot face at CES 2027",
+      "outlets": [
+       "koreatimes.co.kr"
+      ]
+     },
+     {
+      "published": "2026-12-13 01:30",
+      "title": "LG Display To Unveil Humanoid Robot Face Display At CES 2027",
+      "outlets": [
+       "rttnews.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p108",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.74,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 14:23",
+      "title": "Congress avoided a government shutdown - but get ready for new budget battles next year",
+      "outlets": [
+       "morningstar.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 14,
+    "headlines": [
+     {
+      "published": "2026-12-12 12:15",
+      "title": "Congress averts government shutdown, but major legislative battles remain",
+      "outlets": [
+       "wdsu.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p109",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.701,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:21",
+      "title": "India's trade deal blitz: 10 pacts in 4.5 years, three in a week",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:24",
+      "title": "Three trade deals in six days: How India plans to tap nearly half of the global economy",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p110",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.724,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:15",
+      "title": "India-US Trade Deal: 17% Tariff, Bigger US Market For Indian Exporters; Farmers, Textile Industry And MSMEs Set To Gain",
+      "outlets": [
+       "newsx.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:45",
+      "title": "India-US trade deal may boost exports, jobs in labour-intensive sectors: Experts",
+      "outlets": [
+       "prokerala.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 06:45",
+      "title": "From tariffs to farm protections: Decoding the India-US interim trade deal",
+      "outlets": [
+       "newindianexpress.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:39",
+      "title": "India-US Trade Deal Explained: Proposed 17% Tariff, Implementation Timeline, Export Advantages And Protection For Farmers",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:45",
+      "title": "Surat textile industry to benefit from India-US trade deal, say industry representatives",
+      "outlets": [
+       "news.webindia123.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p111",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.721,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:39",
+      "title": "In Depth: Federal Reserve signals more rate hikes as inflation remains a concern",
+      "outlets": [
+       "fox23.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:30",
+      "title": "Warsh Signals Further Rate Hikes as U.S. Inflation Stays Above Fed Goal",
+      "outlets": [
+       "econotimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p112",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.665,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 10:05",
+      "title": "Legislative leaders should treat data centers like NextEra.",
+      "outlets": [
+       "postandcourier.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 04:30",
+      "title": "Barbara Tish: Data centers inspiring bipartisanship ... for now",
+      "outlets": [
+       "thedailytimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p113",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.691,
+   "a": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:45",
+      "title": "Nvidia offers Amazon up to a year to pay for AI chips: FT",
+      "outlets": [
+       "economictimes.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 05:14",
+      "title": "Nvidia offers Amazon up to a year to pay for AI chips, FT reports",
+      "outlets": [
+       "aol.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-12 11:36",
+      "title": "My Top Artificial Intelligence (AI) Stock to Buy in December Is This Incredibly Cheap Infrastructure Provider (Hint: It Isn't Micron or Nvidia)",
+      "outlets": [
+       "fool.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p114",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.718,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 04:37",
+      "title": "AI compute, standards, supply chains: India-US trade breakthrough puts tech in focus",
+      "outlets": [
+       "hindustantimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:30",
+      "title": "How Asia's manufacturing supply chains could help it beat the U.S. in physical AI",
+      "outlets": [
+       "fortune.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p115",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.699,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 22:00",
+      "title": "Odisha man among 3 held over AI-enabled cyberattack",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 18:00",
+      "title": "Opinion: AI cyberattacks have quickly become the norm — how they work and what can be done about them",
+      "outlets": [
+       "kspress.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p116",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.728,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 20:00",
+      "title": "Alaska government payment system taken down as precaution amid multi-state cyberattack",
+      "outlets": [
+       "adn.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 21:20",
+      "title": "One Contractor, Five States: Cyberattack Knocks Government Payment Systems Offline",
+      "outlets": [
+       "redstate.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p117",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.703,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:00",
+      "title": "ODH announces first measles-associated death in decades",
+      "outlets": [
+       "starbeacon.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 7,
+    "headlines": [
+     {
+      "published": "2026-12-14 23:21",
+      "title": "Ohio reports first measles death in decades",
+      "outlets": [
+       "nbcbayarea.com",
+       "nbcchicago.com",
+       "nbcconnecticut.com",
+       "nbclosangeles.com",
+       "nbcnewyork.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "Ohio reports first measles death in decades, in Wayne County | News, Sports, Jobs",
+      "outlets": [
+       "lahainanews.com"
+      ]
+     },
+     {
+      "published": "2026-12-14 23:21",
+      "title": "Ohio reports first measles death in decades – NBC10 Philadelphia",
+      "outlets": [
+       "nbcphiladelphia.com"
+      ]
+     },
+     {
+      "published": "2026-12-14 18:46",
+      "title": "Ohio records its first measles death in decades Sunday",
+      "outlets": [
+       "athensmessenger.com",
+       "grandrapidsmn.com",
+       "vintonjacksoncourier.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p118",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.711,
+   "a": {
+    "articles": 33,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:26",
+      "title": "Piyush Goyal calls India-US trade deal a defining moment in India's global rise",
+      "outlets": [
+       "thehindubusinessline.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:30",
+      "title": "Congress wanted free trade deal with China: Piyush Goyal attacks Rahul Gandhi's criticism of India-US deal",
+      "outlets": [
+       "massachusettssun.com",
+       "myanmarnews.net"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:15",
+      "title": "'If the gentleman does not understand...': Piyush Goyal hits back at Rahul Gandhi over allegations on India-US interim trade deal",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:15",
+      "title": "'Complete ignorance, lack of understanding': Piyush Goyal hits back at Rahul Gandhi over India-US trade deal(IANS Exclusive)",
+      "outlets": [
+       "prokerala.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 03:55",
+      "title": "India US trade deal: Piyush Goyal confirms zero duty access for Indian smartphones in the US",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p119",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.686,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:00",
+      "title": "India-Us Trade Deal: 'Deal diya, dard liya': Congress calls India-US trade pact 'midnight surrender' | India News",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:45",
+      "title": "India-US Trade Deal Decoded: What India Gains, What It Gives And What Lies Ahead",
+      "outlets": [
+       "outlookindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:15",
+      "title": "India-US trade deal: From 17% tariffs to $500 billion purchases, 10 key things to know",
+      "outlets": [
+       "livemint.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US trade deal – A big relief for Indian markets?",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:03",
+      "title": "India US trade deal: Who gains, what stays protected? 12 important facts every Indian should know",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p120",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.694,
+   "a": {
+    "articles": 8,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:45",
+      "title": "India-US Trade Deal Decoded: What India Gains, What It Gives And What Lies Ahead",
+      "outlets": [
+       "outlookindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:15",
+      "title": "India-US trade deal: From 17% tariffs to $500 billion purchases, 10 key things to know",
+      "outlets": [
+       "livemint.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:45",
+      "title": "India-US trade deal – A big relief for Indian markets?",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 07:03",
+      "title": "India US trade deal: Who gains, what stays protected? 12 important facts every Indian should know",
+      "outlets": [
+       "businesstoday.in"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:30",
+      "title": "Trade Deal done, India secures tariff gains on $30 bn exports",
+      "outlets": [
+       "mexicostar.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p123",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.708,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-14 12:04",
+      "title": "Nestlé cyberattack exposes hidden risks of digitalisation",
+      "outlets": [
+       "confectionerynews.com",
+       "dairyreporter.com",
+       "foodnavigator.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 41,
+    "headlines": [
+     {
+      "published": "2026-12-12 16:30",
+      "title": "Fears cyberattacks 'here to stay' as hacks deepen",
+      "outlets": [
+       "areanews.com.au",
+       "armidaleexpress.com.au",
+       "batemansbaypost.com.au",
+       "begadistrictnews.com.au",
+       "bendigoadvertiser.com.au",
+       "bluemountainsgazette.com.au",
+       "bordermail.com.au",
+       "centralwesterndaily.com.au",
+       "cootamundraherald.com.au",
+       "dailyadvertiser.com.au",
+       "dungogchronicle.com.au",
+       "gleninnesexaminer.com.au",
+       "gloucesteradvocate.com.au",
+       "greatlakesadvocate.com.au",
+       "illawarramercury.com.au",
+       "inverelltimes.com.au",
+       "irrigator.com.au",
+       "juneesoutherncross.com.au",
+       "katherinetimes.com.au",
+       "lithgowmercury.com.au",
+       "macleayargus.com.au",
+       "maitlandmercury.com.au",
+       "manningrivertimes.com.au",
+       "moreechampion.com.au",
+       "mudgeeguardian.com.au",
+       "newcastleherald.com.au",
+       "northerndailyleader.com.au",
+       "northweststar.com.au",
+       "oberonreview.com.au",
+       "portnews.com.au",
+       "portstephensexaminer.com.au",
+       "singletonargus.com.au",
+       "southcoastregister.com.au",
+       "southernhighlandnews.com.au",
+       "standard.net.au",
+       "tenterfieldstar.com.au",
+       "theadvocate.com.au",
+       "thecourier.com.au",
+       "theleader.com.au",
+       "therural.com.au",
+       "ulladullatimes.com.au"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p125",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.727,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:45",
+      "title": "'India-US trade deal opens $30 trillion market for Indian sectors without compromising national interests': Praveen Khandelwal",
+      "outlets": [
+       "mangalorean.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:45",
+      "title": "\"Whole world is being drawn to India's economic potential\": Ravi Shankar Prasad on US-India trade deal",
+      "outlets": [
+       "news.webindia123.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p126",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.683,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 14:00",
+      "title": "India, Canada trade deal to boost access to critical minerals, energy resources: CRF",
+      "outlets": [
+       "economictimes.indiatimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-13 05:56",
+      "title": "India-Canada Trade Deal: What's in It for Both Nations",
+      "outlets": [
+       "rediff.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 02:24",
+      "title": "India-Canada Trade Deal: What Gets Cheaper For Indians And What Becomes Cheaper For Canadian Buyers?",
+      "outlets": [
+       "oneindia.com"
+      ]
+     },
+     {
+      "published": "2026-12-13 01:45",
+      "title": "India-Canada trade deal: What gets cheaper, which sectors benefit and what stays protected",
+      "outlets": [
+       "timesofindia.indiatimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p127",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.738,
+   "a": {
+    "articles": 5,
+    "headlines": [
+     {
+      "published": "2026-12-12 15:00",
+      "title": "GUEST VIEWPOINT: The measles outbreak is getting a new plan — just not from the CDC",
+      "outlets": [
+       "dailyrecordnews.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 10:05",
+      "title": "The measles outbreak is getting a new plan — just not from the CDC",
+      "outlets": [
+       "hawaiitribune-herald.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 10:00",
+      "title": "Lisa Jarvis: The measles outbreak is getting a new plan — just not from the CDC",
+      "outlets": [
+       "citizensvoice.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 11:30",
+      "title": "CDC raises measles death toll to 17, resolving contentious debate over data",
+      "outlets": [
+       "inquirer.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p128",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.65-0.75",
+   "similarity": 0.66,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 03:20",
+      "title": "BOM's 2026 State of the Climate report warns Australia faces more extreme heat, bushfires, drought and floods",
+      "outlets": [
+       "perthnow.com.au"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-13 05:30",
+      "title": "El Nino 2027: How record-breaking sea surface temperatures and climate change are driving extreme weather in Australia",
+      "outlets": [
+       "brisbanetimes.com.au",
+       "smh.com.au",
+       "theage.com.au"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p129",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.574,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 08:20",
+      "title": "B.C. appoints interim chair of Human Rights Tribunal as government plans review",
+      "outlets": [
+       "mywestnipissingnow.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 11:30",
+      "title": "Human rights commission selection panel to hold first meeting in late December: law minister",
+      "outlets": [
+       "bdnews24.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p130",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.569,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:45",
+      "title": "EU notes increase in outbreak severity in 2025 in new report",
+      "outlets": [
+       "foodsafetynews.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 23:03",
+      "title": "Influenza A in 2026-2027: Global Outbreaks, Pandemic Risks, and How to Protect Humans and Animals",
+      "outlets": [
+       "newstalkflorida.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p132",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.591,
+   "a": {
+    "articles": 4,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:17",
+      "title": "'Not an Invasion': Putin Denies Russia Invaded Ukraine in G20 Address as European Leaders Rebuke Him",
+      "outlets": [
+       "ibtimes.co.uk"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:15",
+      "title": "Full speech: Putin tells G20 Ukraine war was not an 'invasion' | Vladimir Putin News",
+      "outlets": [
+       "aljazeera.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:15",
+      "title": "Putin Denies Russian 'Invasion' of Ukraine in Speech to G20 - Latest News In Nigeria, Nigeria News Today, Your Online Nigerian Newspaper",
+      "outlets": [
+       "nigerianeye.com"
+      ]
+     },
+     {
+      "published": "2026-12-14 17:30",
+      "title": "Putin denies Russian 'invasion' of Ukraine in speech to G20",
+      "outlets": [
+       "koreatimes.co.kr"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:30",
+      "title": "Does Britain still back Ukraine joining NATO? Burnham faces questions after saying Russia should not fear 'strategic defeat'",
+      "outlets": [
+       "dailymail.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p133",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.603,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:39",
+      "title": "In Depth: Federal Reserve signals more rate hikes as inflation remains a concern",
+      "outlets": [
+       "fox23.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:26",
+      "title": "Treasury yields steady as traders brace for wholesale inflation data",
+      "outlets": [
+       "cnbc.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p134",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.606,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-14 23:30",
+      "title": "GOP Senator Pushes Bill to Keep AI Chips Out of China: 'Big Tech Cannot Be Trusted'",
+      "outlets": [
+       "townhall.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:12",
+      "title": "Senator Josh Hawley introduces No AI Chips to China Act",
+      "outlets": [
+       "pravdareport.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p135",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.561,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 02:28",
+      "title": "Cyberattacks Hit More US States, Disrupting Key Services",
+      "outlets": [
+       "eurasiareview.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:41",
+      "title": "New York sets aside another $10 million to protect water systems from cyberattacks",
+      "outlets": [
+       "fingerlakes1.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p136",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.571,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-12 12:02",
+      "title": "Durbin on if He Backs Impeachments: We Promised Voters We'd Deal With Costs, That Must Be 'Highest Priority'",
+      "outlets": [
+       "breitbart.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 11:00",
+      "title": "Trump's actions call for impeachment",
+      "outlets": [
+       "heraldpalladium.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p137",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.583,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 11:00",
+      "title": "UK food inflation forecast to rise again in 2027",
+      "outlets": [
+       "thescottishfarmer.co.uk"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 16:19",
+      "title": "CBK forecasts inflation above 7.5% ceiling through January 2027",
+      "outlets": [
+       "kenya-today.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p139",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.58,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-12 10:00",
+      "title": "Wind farm community payments set to rise by 20 per cent",
+      "outlets": [
+       "bordertelegraph.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:15",
+      "title": "Wind farm compensation and the rising cost of Christmas",
+      "outlets": [
+       "irishtimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p140",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.59,
+   "a": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-12 12:15",
+      "title": "nato's end, may be?....",
+      "outlets": [
+       "yourdemocracy.net",
+       "yourdemocracy.net.au"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 01:39",
+      "title": "Under Trump, NATO Prepares to Back Down in its 75-Year War to Conquer Russia",
+      "outlets": [
+       "greanvillepost.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p142",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.551,
+   "a": {
+    "articles": 12,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:06",
+      "title": "IQM Quantum Computers: IQM Selected to Lead GBP 14 Million Quantum Computing Consortium as Part of UK Government's ProQure Program, Announces Plans to Open a New R&D Hub in Edinburgh to Support the Project",
+      "outlets": [
+       "finanznachrichten.de"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:10",
+      "title": "IQM Selected to Lead GBP 14 Million Quantum Computing Consortium as Part of UK Government's ProQure Program, Announces Plans to Open a New R&D Hub in Edinburgh to Support the Project",
+      "outlets": [
+       "intelligencer.ca",
+       "nationalpost.com",
+       "owensoundsuntimes.com",
+       "recorder.ca",
+       "thewhig.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 02:37",
+      "title": "Microsoft, UNM to partner on quantum computing center",
+      "outlets": [
+       "kob.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p143",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.614,
+   "a": {
+    "articles": 3,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:30",
+      "title": "India-US Trade Deal: 1,850+ Product Categories Get Tariff Relief, Boosting Exporters Over China, ETRetail",
+      "outlets": [
+       "retail.economictimes.indiatimes.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 10:30",
+      "title": "India-US trade deal: 1,850 categories exempt from tariffs, USD 500 billion trade by 2030 | ...",
+      "outlets": [
+       "article.wn.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 08:30",
+      "title": "India-US Trade Deal: 1,850 Products Get Tariff Relief, $500B Target Set!",
+      "outlets": [
+       "gulte.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:45",
+      "title": "Cheaper-Costlier: 10 Products That Could Get Cheaper After India-US Trade Deal, From Wine to Phones and Laptops; What's Exempt, What Could Cost More?",
+      "outlets": [
+       "newsx.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p144",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.641,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:47",
+      "title": "Is India-US trade deal signed? What the breakthrough means and what's pending",
+      "outlets": [
+       "hindustantimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:50",
+      "title": "FPJ Quick Take At 12 PM: 'India-US Trade Deal Inked, Google Overhauls Gemini Agent'; Your Daily Afternoon Guide To News Headlines",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p145",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.64,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:52",
+      "title": "Stock markets slip from early highs as retail inflation crosses 6 per cent",
+      "outlets": [
+       "rediff.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-15 04:56",
+      "title": "Stock markets pare early gains on elevated domestic inflation reading, weak global trends",
+      "outlets": [
+       "thehindu.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p146",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.56,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:45",
+      "title": "US trade deal to give a boost to electronic components, upside limited for smartphones, IT hardware",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:28",
+      "title": "India-US Trade Deal: How Will It Impact India's Tech & IT Sectors?",
+      "outlets": [
+       "freepressjournal.in"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p147",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.605,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:00",
+      "title": "Semiconductor supply chain capacity to remain tight in 2027",
+      "outlets": [
+       "it-online.co.za"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 06:45",
+      "title": "Semiconductor Supply Chain Reshaping: Precision Logistics Is Key to Resilience",
+      "outlets": [
+       "digitimes.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p148",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.644,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:06",
+      "title": "Apologies and False Reassurance: The Era of Global Cyberattacks",
+      "outlets": [
+       "nuclear-news.net"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 24,
+    "headlines": [
+     {
+      "published": "2026-12-15 04:31",
+      "title": "Red flag hints cyberattacks might be state-sponsored",
+      "outlets": [
+       "areanews.com.au",
+       "armidaleexpress.com.au",
+       "batemansbaypost.com.au",
+       "begadistrictnews.com.au",
+       "bordermail.com.au",
+       "dailyliberal.com.au",
+       "dungogchronicle.com.au",
+       "gleninnesexaminer.com.au",
+       "gloucesteradvocate.com.au",
+       "greatlakesadvocate.com.au",
+       "inverelltimes.com.au",
+       "lithgowmercury.com.au",
+       "macleayargus.com.au",
+       "maitlandmercury.com.au",
+       "manningrivertimes.com.au",
+       "moreechampion.com.au",
+       "mudgeeguardian.com.au",
+       "oberonreview.com.au",
+       "portnews.com.au",
+       "portstephensexaminer.com.au",
+       "southernhighlandnews.com.au",
+       "standard.net.au",
+       "tenterfieldstar.com.au",
+       "theleader.com.au"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p149",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.64,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 09:45",
+      "title": "EU notes increase in outbreak severity in 2025 in new report",
+      "outlets": [
+       "foodsafetynews.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 23:30",
+      "title": "New outbreak numbers spur dire warning from ex-GOP VP's doctor: 'It doesn't end well'",
+      "outlets": [
+       "rawstory.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p151",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.646,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:45",
+      "title": "West's Stranglehold on Supply Chains Fuels Global Vulnerabilities – Malaysian Analyst",
+      "outlets": [
+       "sputnikglobe.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 11,
+    "headlines": [
+     {
+      "published": "2026-12-13 05:00",
+      "title": "China's Economic Retaliation Tools Put Global Supply Chains at Risk",
+      "outlets": [
+       "chinamoneynetwork.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 16:30",
+      "title": "China's expanding economic retaliation toolkit raises risks for US supply chains: Report",
+      "outlets": [
+       "austinglobe.com",
+       "batonrougepost.com"
+      ]
+     },
+     {
+      "published": "2026-12-12 16:15",
+      "title": "Chinas expanding economic retaliation toolkit raises risks for US supply chains: Report",
+      "outlets": [
+       "news.webindia123.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p152",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.649,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:15",
+      "title": "EU slaps sanctions on Iranian state actors linked to cyberattacks on supermarkets",
+      "outlets": [
+       "prod.naharnet.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 35,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:30",
+      "title": "UK sanctions Russian security agency over cyberattack",
+      "outlets": [
+       "israelherald.com",
+       "phoenixherald.com",
+       "srilankasource.com",
+       "vietnamtribune.com"
+      ]
+     },
+     {
+      "published": "2026-12-15 09:04",
+      "title": "UK Sanctions Russian FSB Unit Over Cyberattack On Energy Sector",
+      "outlets": [
+       "leadership.ng"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p153",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.591,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:34",
+      "title": "India's WPI inflation eases to 11.92%",
+      "outlets": [
+       "newstodaynet.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 08:00",
+      "title": "Inflation in Kyrgyzstan reaches 9.8%",
+      "outlets": [
+       "akipress.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p154",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.635,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 19:56",
+      "title": "Wis. Leads In Measles Cases: Johnson Calls It 'Scare Tactic'",
+      "outlets": [
+       "crooksandliars.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 05:30",
+      "title": "John Turley: US loses measles status, much at stake in WV (Opinion)",
+      "outlets": [
+       "wvgazettemail.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p155",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.611,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:39",
+      "title": "In Depth: Federal Reserve signals more rate hikes as inflation remains a concern",
+      "outlets": [
+       "fox23.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:45",
+      "title": "The inflation problem is getting broader",
+      "outlets": [
+       "moneycontrol.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p156",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.582,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 16:00",
+      "title": "City planning commission to define data center in monthly meeting",
+      "outlets": [
+       "newspressnow.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 05:18",
+      "title": "Shawnee County Planning Commission holds public hearing on potential data center development Monday night",
+      "outlets": [
+       "kmaj1440.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p157",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.578,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:15",
+      "title": "EU slaps sanctions on Iranian state actors linked to cyberattacks on supermarkets",
+      "outlets": [
+       "prod.naharnet.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-12 19:16",
+      "title": "Why Iran's Regime Is Openly Admitting to Cyberattacks and Nuclear Weapons Ambitions",
+      "outlets": [
+       "ncr-iran.org"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p159",
+   "same_event": false,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.601,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-13 03:00",
+      "title": "AI accelerates encryption deadlines as US lawmakers warn of Chinese cyber threats",
+      "outlets": [
+       "thestar.com.my"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 2,
+    "headlines": [
+     {
+      "published": "2026-12-12 11:47",
+      "title": "Bitcoin at $50,000: Is AI a Real Threat to Its Encryption?",
+      "outlets": [
+       "fool.com"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "p160",
+   "same_event": true,
+   "lead_up": null,
+   "stratum": "0.55-0.65",
+   "similarity": 0.592,
+   "a": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 07:29",
+      "title": "RTX Says NATO Agency Awards COMLOG €2.42 Billion Patriot Interceptor Contract",
+      "outlets": [
+       "econotimes.com"
+      ]
+     }
+    ]
+   },
+   "b": {
+    "articles": 1,
+    "headlines": [
+     {
+      "published": "2026-12-15 10:00",
+      "title": "Nato countries make US$2.7bil Patriot air defence order",
+      "outlets": [
+       "freemalaysiatoday.com"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

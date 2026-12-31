@@ -79,6 +79,20 @@ on:
       # AND cancels whatever is in flight under `cancel-in-progress` — which in practice means
       # holding the push until an unrelated run has published, and that has already cost real time.
       - "scratchpad/**"
+      # ⚠️ World State (docs/world-state/PLAN.md): its documents, its backend engine, the engine's
+      # extraction tool and the engine's workflow. Checked to the same bar as the entries above:
+      # NOTHING declares `project(":worldstate-engine")` — it is an `application`, which nothing can
+      # depend on — and no build script reads a path under `docs/` or `tools/worldstate/`. The
+      # engine runs on its own workflow, and an engine-only commit would otherwise republish a
+      # 662 MB APK with nothing in it changed.
+      #
+      # `settings.gradle.kts`, where the engine is registered, is deliberately NOT listed: a change
+      # there can move this build. Nor will the pure `:core:worldstate` that Phase 3 adds be listed,
+      # because `:app` will depend on it.
+      - "docs/**"
+      - "worldstate-engine/**"
+      - "tools/worldstate/**"
+      - ".github/workflows/world-state.yml"
   workflow_dispatch:
 
 permissions:
