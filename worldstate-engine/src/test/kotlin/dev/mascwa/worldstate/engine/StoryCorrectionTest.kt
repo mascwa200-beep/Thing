@@ -243,7 +243,7 @@ class StoryCorrectionTest {
         }
         // What the real profiles name, so that a change to either is a deliberate one.
         assertEquals(emptyList<String>(), StoryCorrection.named(ConfigLoader.load("staging")).map { it.story })
-        // Production names fifty-two, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
+        // Production names sixty, each on the owner's word. U-42: the sentence of 2026-12-27 that had a minister say
         // what another paragraph reports. U-45: two that gave a speaker what the source states in its own voice.
         // U-46: five parts of one story that said an order was signed where its better source says it will be.
         // U-47: two parts of one story, which gave a speaker the report's own account and said a bill is law now; and,
@@ -283,7 +283,9 @@ class StoryCorrectionTest {
                 listOf("st-1d292242acdd07a5" to "crawl", "st-acce9d19826025dd" to "broadcast_script", "st-71168c733efd5028" to "broadcast_script") +
                 listOf("summary", "broadcast_script").map { "st-23d38e0ae2ce2310" to it } +
                 listOf("summary", "broadcast_script").map { "st-8081562d4bc803e0" to it } +
-                listOf("summary", "summary").map { "st-c79a306bdc6867a1" to it },
+                listOf("summary", "summary").map { "st-c79a306bdc6867a1" to it } +
+                ("st-fbc5bb2fb5e525b5" to "summary") + listOf("broadcast_script", "summary", "summary").map { "st-1d8434cbdb15f57c" to it } +
+                listOf("deck", "cover_line", "broadcast_script").map { "st-992fccb373094ac0" to it } + ("st-7e5711b9d2c89ab0" to "summary"),
             named.map { it.story to it.field },
         )
         // Found on 2026-12-29 by the judge of who said what, in a script no reading by hand had covered: Ukrainian
@@ -402,6 +404,31 @@ class StoryCorrectionTest {
                     "Maybank Singapore detected suspicious activity on December 24 and restricted its web banking platform the next day.",
             ),
             (50..51).map { named[it].from to named[it].to },
+        )
+        // U-47 and U-52, found on 2026-12-31 in four of the seven stories of the evening of 30 Dec, each read beside all
+        // its reports: a prime minister given the report's own statement; "experts" no report has, twice, and a count of
+        // users given to the company; a court said to have ordered what an office granted, in three fields; and a
+        // secretary of state given the president's words.
+        assertEquals(
+            listOf(
+                "The websites of France's National Assembly and legislative elections portal were knocked offline overnight by a cyberattack, Prime Minister Sébastien Lecornu said on Wednesday." to
+                    "The websites of France's National Assembly and legislative elections portal were knocked offline overnight by a cyberattack, and Prime Minister Sébastien Lecornu said on Wednesday that France faces a wave of cyberattacks.",
+                "Experts warn the stolen code could be used to bypass safety guardrails." to
+                    "The stolen code could be used to bypass safety guardrails, according to dailymail.com.",
+                "Security experts warn that the stolen code could be used to create uncensored versions of the AI that bypass safety guardrails designed to prevent harmful outputs." to
+                    "The stolen code could be used to create uncensored versions of the AI that bypass safety guardrails designed to prevent harmful outputs, according to dailymail.com.",
+                "The models are used by approximately 130 million Americans, according to Alphabet." to
+                    "The models are used by approximately 130 million Americans, according to dailymail.com.",
+                "Federal Constitutional Court finds accelerated border procedures violated two Somali women's right to legal protection, orders their entry into Germany." to
+                    "Federal Constitutional Court finds accelerated border procedures violated two Somali women's right to legal protection; they have been allowed to enter Germany.",
+                "Court orders entry for two women" to
+                    "Court backs two asylum seekers",
+                "The court ordered their entry into Germany." to
+                    "The Federal Office for Migration and Refugees granted them permission to enter Germany.",
+                "US Secretary of State Marco Rubio said Washington’s goal is democratic elections, not domination, and reported “extremely good talks” with unnamed Cuban figures, identified by media as Raul Guillermo Rodriguez Castro." to
+                    "US Secretary of State Marco Rubio said Washington’s goal is democratic elections, not domination, and Trump said Rubio had held “extremely good talks” with unnamed Cuban figures, identified by media as Raul Guillermo Rodriguez Castro.",
+            ),
+            (52..59).map { named[it].from to named[it].to },
         )
         // U-52, found on 2026-12-29 in the story of the Iranian tankers under the blockade. Neither of its reports speaks
         // of the world's oil supply, and both call the body that made the count an advocacy group.

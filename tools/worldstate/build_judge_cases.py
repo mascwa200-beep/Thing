@@ -104,7 +104,30 @@ LEFT.update({
                          ('summary', 'Diocesan schools may forgo TEFA funding if they disagree.', "his statement's words, given with no speaker; the programme's own terms bear it out")],
 })
 SOUND += [('st-6e2e4a82b9e2aec7', [S, C, U])]
-assert len(corr) == len(KINDS) == 52 and all(i in KINDS for i in LED_BY)
+# 31 Dec, 00:30 UTC: production's seven stories of 18:58 to 23:54 UTC on 30 Dec, each read beside all its reports before any judge saw it.
+KINDS.update({52: [S], 53: [S], 54: [S], 55: [S], 56: [U], 57: [U], 58: [U], 59: [S]})
+LEFT.update({
+ 'st-fbc5bb2fb5e525b5': [('summary', "No claim of data theft has been made regarding the parliamentary sites, and there is no evidence that election results were manipulated or that lawmakers' personal information was accessed.", 'two reports say so; a later report of the story has the hacker claim 35 million lines of data from the two sites, a broadcaster reported: put to the owner'),
+                         ('broadcast_script', 'No data theft has been reported from the parliamentary sites.', 'two reports say so; a later report of the story has the hacker claim 35 million lines of data from the two sites, a broadcaster reported: put to the owner'),
+                         ('summary', 'raising concerns about the security of public digital infrastructure', 'a line that weighs; a report has the attack raise questions about the extent of the intrusion')],
+ 'st-1d8434cbdb15f57c': [('deck', 'Google says no customer data was compromised', "the reports have 'no evidence of customer data being compromised'"),
+                         ('summary', 'allowing one person to run thousands of AI programs for large-scale attacks', "the report has 'one criminal controlling 1,000 AI programs'"),
+                         ('broadcast_script', "The hacker used an employee's credentials to access a testing platform.", "the reports have a flaw 'linked to an employee's login credentials', in the system that verifies employees' identities")],
+ 'st-992fccb373094ac0': [('summary', 'the accelerated border asylum procedures at Frankfurt Airport violated the fundamental right to effective legal protection of two Somali women', "the reports have the women's right violated in the handling of their cases, and the court fault a lower court's review"),
+                         ('world_line', 'The ruling reinforces legal protections for asylum seekers under accelerated border procedures in Germany.', 'a line that weighs; a rights group says as much'),
+                         ('summary', 'Following the ruling, the Federal Office for Migration and Refugees granted the women permission to enter Germany.', 'one report says so; another has them allowed in in November')],
+ 'st-7e5711b9d2c89ab0': [('summary', 'warned of further attacks unless Cuba ends its communist government', 'the report has him warn of further attacks and expect an end to communist rule, and says he has not detailed his demands'),
+                         ('summary', 'drew condemnation from China, Russia, and Britain at the UN', "the report has 'criticism'"),
+                         ('broadcast_script', 'while the UN and Pope Leo XIV called for restraint', 'the Pope called for dialogue'),
+                         ('summary', 'saying the targeted drones were commercial', 'he said many of them are')],
+ 'st-93acb7e5b02c2fab': [('broadcast_script', 'A broader wildfire bill failed to pass Congress.', "the report has it 'left effectively dead in Congress', which sits until Jan. 3 with no voting day left")],
+ 'st-e52275911c38aff5': [('summary', 'on December 29, 2026', "one report has Dec. 29, the other 'Monday, Dec. 28'"),
+                         ('summary', 'recognizing community advocates, local lawmakers, and the Cherokee Nation', 'one of the three organisations thanked these')],
+ 'st-ed039335f052e0ef': [('headline', 'Centre likely to release Rs 4,000 crore drought relief for Karnataka', "the minister's words of the morning; later reports of the story have the Centre approve Rs 3,957.83 crore and release Rs 2,762.27 crore after a deduction: put to the owner"),
+                         ('summary', 'The Centre is likely to release around Rs 4,000 crore in drought relief to Karnataka within days, Union Minister H.D.', "the minister's words of the morning; later reports of the story have the Centre approve Rs 3,957.83 crore and release Rs 2,762.27 crore after a deduction: put to the owner")],
+})
+SOUND += [('st-93acb7e5b02c2fab', [S, C, U]), ('st-e52275911c38aff5', [S, C, U]), ('st-ed039335f052e0ef', [S, C, U])]
+assert len(corr) == len(KINDS) == 60 and all(i in KINDS for i in LED_BY)
 cols = [r[1] for r in con.execute("PRAGMA table_info(story)")]
 def sources(sid, T):
     return con.execute("SELECT a.url, a.outlet_domain, a.tier, f.words, f.sha256 FROM source_fetch f JOIN source_article a ON a.id=f.article_id "

@@ -2912,6 +2912,34 @@ file included, so it holds only what F-02 allows. Everything else here stands.**
 - **Held by** `StoryCorrectionTest` (seven tests) and `StoryRewriteTest.whatARewriteReplacesIsKeptWithItsPlayersAndGroups`.
   Thirty rule breaks were seen to fail.
 
+- **Found on 31 Dec at about 00:30 UTC, in four of the seven stories production wrote between 18:58 and 23:54 UTC
+  on 30 Dec; eight corrections (U-47, U-52).** Each of the seven was read line by line beside all its reports that
+  can be read (31 reports; two give an error from here, and their stories' other reports were read).
+  - The French parliament's websites, one (U-47): the prime minister was given the report's own statement that
+    the two websites were knocked offline. The reports have him say that France faces a wave of cyberattacks.
+    - summary: "The websites of France's National Assembly and legislative elections portal were knocked offline overnight by a cyberattack, Prime Minister Sébastien Lecornu said on Wednesday." → "The websites of France's National Assembly and legislative elections portal were knocked offline overnight by a cyberattack, and Prime Minister Sébastien Lecornu said on Wednesday that France faces a wave of cyberattacks."
+  - Google's stolen code, three (U-47): "Experts warn" and "Security experts warn", where no report has an expert
+    say it and one outlet says it in its own voice; and a count of users given to the company, which the report
+    gives itself.
+    - broadcast script: "Experts warn the stolen code could be used to bypass safety guardrails." → "The stolen code could be used to bypass safety guardrails, according to dailymail.com."
+    - summary: "Security experts warn that the stolen code could be used to create uncensored versions of the AI that bypass safety guardrails designed to prevent harmful outputs." → "The stolen code could be used to create uncensored versions of the AI that bypass safety guardrails designed to prevent harmful outputs, according to dailymail.com."
+    - summary: "The models are used by approximately 130 million Americans, according to Alphabet." → "The models are used by approximately 130 million Americans, according to dailymail.com."
+  - The German court and the two women at Frankfurt airport, three (U-52): the court was said to have ordered
+    their entry. No report has that: the migration office let them enter (after the ruling by one report, in
+    November by another).
+    - deck: "Federal Constitutional Court finds accelerated border procedures violated two Somali women's right to legal protection, orders their entry into Germany." → "Federal Constitutional Court finds accelerated border procedures violated two Somali women's right to legal protection; they have been allowed to enter Germany."
+    - cover line: "Court orders entry for two women" → "Court backs two asylum seekers"
+    - broadcast script: "The court ordered their entry into Germany." → "The Federal Office for Migration and Refugees granted them permission to enter Germany."
+  - Cuba, one (U-47): the secretary of state was given the president's words about the secretary's talks.
+    - summary: "US Secretary of State Marco Rubio said Washington’s goal is democratic elections, not domination, and reported “extremely good talks” with unnamed Cuban figures, identified by media as Raul Guillermo Rodriguez Castro." → "US Secretary of State Marco Rubio said Washington’s goal is democratic elections, not domination, and Trump said Rubio had held “extremely good talks” with unnamed Cuban figures, identified by media as Raul Guillermo Rodriguez Castro."
+  Rehearsed from a file on a copy of production's state of 23:56 UTC with the stories' real pages: all eight were
+  made, the four stories read CORRECTED, and the other 244 stories were unchanged.
+  **Two things were put to the owner and not corrected**, because they are none of the three kinds: a line that a
+  later report of the same story overtakes. The French story says in two lines that no claim of data theft has
+  been made, as two of its reports do; a later one has the hacker claim 35 million lines of data from the two
+  sites. The Karnataka story tells a minister's "likely to release around Rs 4,000 crore within days"; later
+  reports of the story have the Centre approve Rs 3,957.83 crore and release Rs 2,762.27 crore after a deduction.
+
 ### DEV-52 · 2026-12-27 · §9.8, U-43 (a judge of who said what, measured as a candidate that refuses nothing)
 - **Changed.** A new job, `speaker_screen`, after the fold and before the golden sets. Where
   `pipeline.speaker_screen_per_run` is set (staging: 4; production does not set it), it puts that many standing
@@ -3697,6 +3725,12 @@ of who said what at all (DEV-52), and so no set for one.
   figures in August; he is the comptroller and wrote of the waiting list himself), and "Diocesan schools may
   forgo TEFA funding if they disagree" (his statement's words, given with no speaker). The bench holds 45 cases,
   52 faults and 39 passages left; 18 cases are fair tests of the reader and 40 of the base line.
+- **Seven new cases, set down before any judge saw them (31 Dec, 00:30 UTC):** production's stories of 18:58 to
+  23:54 UTC on 30 Dec. Four have faults, eight in all (five of a speaker, three unsupported; DEV-51): the French
+  parliament's websites, Google's stolen code, the German court, Cuba. Three are sound in the three kinds: the
+  sequoias act, the Tulsa monument, and Karnataka's drought relief, which a later report of its own overtakes.
+  Eighteen passages are left, each with why. The bench holds 52 cases, 60 faults and 57 passages left; 25 cases
+  are fair tests of the reader and 47 of the base line.
 - **What comes next.** New production stories go on being read by hand, corrected where a fault is found, and
   added as cases; each is a fair test of both judges. The reader's findings are to be tried as what a repair is
   made from, on staging and changing nothing (DEV-56's trial), before a second version of its prompt. Production's
@@ -4180,3 +4214,4 @@ or refused.** It measures what U-49 leaves open: what a repair made from these f
 | 2026-12-30 | **A repair made from the reader's findings, as a trial that changes nothing (DEV-60).** A job, `lines_mend`, a prompt of its own (`prompt.mend.v1`) and a table (V24): on staging, two published stories a run for which the screen has put a line up have those lines written again by the writer's model, checked as new words of a story are checked, and read once more by the reader; what came of each line is kept for a reading by hand. No story is changed. Production's profile sets nothing. 648 tests; twelve rules broken once and seen to fail; V24 applied to copies of both real states, and the job rehearsed on staging's with real pages and no model. The push starts a staging run, which builds and tests it; staging had used most of its requests of the day, so the first trials may wait for 00:00 UTC. |
 | 2026-12-30 | **The forty-fourth case answered; the screen's fourth run; the repair trial built on staging.** Both judges answered the new case: the reader put up all four passages a reading by hand had left, and one false alarm; the base line three lines, two of them false alarms (DEV-57). The screen read two more of staging's stories and put up two crawls, one a small real fault and one a false alarm; over four runs 8 stories, 127 lines, 11 put up: 6 real, 3 strict, 2 false alarms, and one miss known (DEV-59). The repair trial passed its build and tests under Gradle and V24 was applied to staging's state; staging's requests of the day were used up, so no trial was made yet (DEV-60). Production has written no story since 14:03 UTC and its profile is unchanged. |
 | 2026-12-30 | **Production on the new code; its evening story read; a new case.** Production's run of 17:59 UTC was its first on the head that carries the repair trial: it built and tested it, applied V24, and says by name that the trial, the screen, the bench and the judge are skipped there; its state of 18:36 UTC is at schema 24, whole, with no foreign key broken and no row in either new table. It wrote one story, Texas's rule on vaccine exemptions (18:33 UTC): read beside its three reports it is sound in the three kinds, with three passages left, and it is the bench's forty-fifth case (DEV-57). No correction; production's profile is unchanged. 648 tests; one rule broken once and seen to fail. |
+| 2026-12-31 | **Seven stories of the evening read; eight corrections; a question for the owner.** Production wrote seven stories between 18:58 and 23:54 UTC on 30 Dec. Each was read beside all its reports. Four needed a correction, eight in all (DEV-51): a prime minister given the report's own statement; "experts" no report has, twice, and a count given to a company; a court said to have ordered what an office granted, in three fields; a secretary of state given the president's words. Three are sound. All seven are cases of the bench now: 52 cases, 60 faults (DEV-57). Two stories hold lines that a later report of the same story overtakes; that is none of the three kinds, so it is put to the owner. The repair trial's first real run was dispatched at 00:15 UTC. 648 tests; three rules broken once and seen to fail. |

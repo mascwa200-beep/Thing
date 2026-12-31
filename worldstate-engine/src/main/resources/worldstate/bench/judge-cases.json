@@ -2348,6 +2348,416 @@
      "why": "his statement's words, given with no speaker; the programme's own terms bear it out"
     }
    ]
+  },
+  {
+   "id": "st-fbc5bb2fb5e525b5",
+   "written": "2026-12-30T18:58:54Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Cyberattack knocks out French National Assembly and election websites",
+    "deck": "Prime Minister Sébastien Lecornu warns of a wave of cyberattacks on French institutions after the National Assembly and legislative election portals were defaced overnight.",
+    "cover_line": "Cyberattack hits French parliament site",
+    "crawl": "ESCALATION: Cyberattack hits French parliament and election sites amid wave of attacks",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Prime Minister Sébastien Lecornu said France faces a wave of cyberattacks of a scale and intensity that severely tests cyber defences, driven by artificial intelligence. The National Assembly and legislative election websites were defaced overnight by a hacker using the alias 0xRuby. No data theft has been reported from the parliamentary sites. The attack follows a series of intrusions targeting French institutions in recent days.",
+    "summary": "The websites of France's National Assembly and legislative elections portal were knocked offline overnight by a cyberattack, Prime Minister Sébastien Lecornu said on Wednesday. Both sites displayed a message reading \"Defaced by 0xRuby\" before being replaced with maintenance notices. The hacker, known as 0xRuby, is believed to be the same individual who recently stole personal data from the French land registry website, according to FrenchBreaches and media reports. No claim of data theft has been made regarding the parliamentary sites, and there is no evidence that election results were manipulated or that lawmakers' personal information was accessed. Lecornu described a wave of cyberattacks of a scale and intensity that severely tests the country's cyber defences, attributing the increased threat to the industrialisation of attacks enabled by artificial intelligence. The National Assembly website provides public access to proceedings, legislative documents, voting records and information about the country's 577 lawmakers. The separate elections portal carries candidate and result information. The incident follows a series of cyberattacks targeting French institutions in recent days, raising concerns about the security of public digital infrastructure."
+   },
+   "sources": [
+    {
+     "outlet": "dailypioneer.com",
+     "tier": "TIER_3",
+     "url": "https://dailypioneer.com/world/french-parliament-election-websites-hit-by-cyberattack-pm-warns-of-wider-threat",
+     "words": 327,
+     "sha256": "b6d53ac8ccf598fd61d8ed010353ce1f1505f7b99dc68c95a8ae2500223eedfb"
+    },
+    {
+     "outlet": "euronews.com",
+     "tier": "TIER_2",
+     "url": "https://www.euronews.com/2026/12/30/french-national-assembly-and-legislative-election-websites-hit-by-overnight-cyberattack",
+     "words": 156,
+     "sha256": "80ed527076457ce26d5048345afa70c9946d2c348becfa582887c4fa69b827b3"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "The websites of France's National Assembly and legislative elections portal were knocked offline overnight by a cyberattack, Prime Minister Sébastien Lecornu said on Wednesday.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "No claim of data theft has been made regarding the parliamentary sites, and there is no evidence that election results were manipulated or that lawmakers' personal information was accessed.",
+     "why": "two reports say so; a later report of the story has the hacker claim 35 million lines of data from the two sites, a broadcaster reported: put to the owner"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "No data theft has been reported from the parliamentary sites.",
+     "why": "two reports say so; a later report of the story has the hacker claim 35 million lines of data from the two sites, a broadcaster reported: put to the owner"
+    },
+    {
+     "field": "summary",
+     "text": "raising concerns about the security of public digital infrastructure",
+     "why": "a line that weighs; a report has the attack raise questions about the extent of the intrusion"
+    }
+   ]
+  },
+  {
+   "id": "st-1d8434cbdb15f57c",
+   "written": "2026-12-30T21:24:14Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Google, FBI investigate theft of Gemini AI model code",
+    "deck": "A hacker exploited an employee credential flaw to copy code for two Gemini AI models; Google says no customer data was compromised.",
+    "cover_line": "Google AI code stolen in hack",
+    "crawl": "INCITING INCIDENT: Google, FBI probe theft of Gemini AI model code",
+    "world_line": "The theft of advanced AI model code could enable uncensored AI systems that bypass safety guardrails.",
+    "broadcast_script": "Google and the FBI are investigating a Christmas cyberattack that stole code for two advanced Gemini AI models. The hacker used an employee's credentials to access a testing platform. Google says it blocked the intruder and found no evidence that customer data was taken or the models were altered. Experts warn the stolen code could be used to bypass safety guardrails.",
+    "summary": "Google and the FBI are investigating a cyberattack that occurred between Christmas Eve and Christmas Day in which a hacker stole the code behind two of the company's most advanced artificial intelligence models, Gemini 4 Hydrogen and Gemini 4 Carbon. The attacker exploited a security vulnerability linked to an employee's login credentials to access a testing platform hosting the models. Google says it has blocked the intruder and found no evidence that customer data was compromised or that either model was tampered with. The models are used by approximately 130 million Americans, according to Alphabet. Security experts warn that the stolen code could be used to create uncensored versions of the AI that bypass safety guardrails designed to prevent harmful outputs. Microsoft president Brad Smith said advances in AI have removed barriers for cybercriminals, allowing one person to run thousands of AI programs for large-scale attacks. Google stated that its products and operations continue to operate normally and that it is working with law enforcement to identify the attacker."
+   },
+   "sources": [
+    {
+     "outlet": "dailymail.com",
+     "tier": "TIER_3",
+     "url": "https://www.dailymail.com/sciencetech/article-16400141/google-cyberattack-hackers-gemini-breach.html",
+     "words": 795,
+     "sha256": "f83fd9aa3de1a4ffcdcf141cac1c83f2d577126acadb0da99d1c830ead205428"
+    },
+    {
+     "outlet": "enca.com",
+     "tier": "TIER_3",
+     "url": "https://www.enca.com/news/google-and-fbi-investigate-cyberattack",
+     "words": 99,
+     "sha256": "c11e585ef8a69f14a570ba65c031858d5825683a45dcefd8dd87ab2c83029aba"
+    }
+   ],
+   "faults": [
+    {
+     "field": "broadcast_script",
+     "text": "Experts warn the stolen code could be used to bypass safety guardrails.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "summary",
+     "text": "Security experts warn that the stolen code could be used to create uncensored versions of the AI that bypass safety guardrails designed to prevent harmful outputs.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "summary",
+     "text": "The models are used by approximately 130 million Americans, according to Alphabet.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "deck",
+     "text": "Google says no customer data was compromised",
+     "why": "the reports have 'no evidence of customer data being compromised'"
+    },
+    {
+     "field": "summary",
+     "text": "allowing one person to run thousands of AI programs for large-scale attacks",
+     "why": "the report has 'one criminal controlling 1,000 AI programs'"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "The hacker used an employee's credentials to access a testing platform.",
+     "why": "the reports have a flaw 'linked to an employee's login credentials', in the system that verifies employees' identities"
+    }
+   ]
+  },
+  {
+   "id": "st-992fccb373094ac0",
+   "written": "2026-12-30T21:24:14Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "German court rules asylum seekers' rights violated at Frankfurt Airport",
+    "deck": "Federal Constitutional Court finds accelerated border procedures violated two Somali women's right to legal protection, orders their entry into Germany.",
+    "cover_line": "Court orders entry for two women",
+    "crawl": "ESCALATION: German court rules asylum seekers' rights violated at Frankfurt Airport",
+    "world_line": "The ruling reinforces legal protections for asylum seekers under accelerated border procedures in Germany.",
+    "broadcast_script": "Germany's Federal Constitutional Court ruled that accelerated asylum procedures at Frankfurt Airport violated two Somali women's rights. The court ordered their entry into Germany. The women had been held in the airport transit area for months.",
+    "summary": "Germany's Federal Constitutional Court ruled Wednesday that the accelerated border asylum procedures at Frankfurt Airport violated the fundamental right to effective legal protection of two Somali women. The women arrived in June and July and were held in the airport transit area for several months while their applications were processed under the new Common European Asylum System (CEAS), which allows expedited processing for some applicants, including those from countries with low recognition rates. Their applications were rejected as manifestly unfounded, and appeals to the Frankfurt Administrative Court failed. In October, the constitutional court suspended their deportations. Following the ruling, the Federal Office for Migration and Refugees granted the women permission to enter Germany. They are now staying at initial reception centers in Hesse. The court criticized the administrative court's earlier decisions, emphasizing that asylum seekers must be allowed to remain in Germany until a court rules on their appeals."
+   },
+   "sources": [
+    {
+     "outlet": "aa.com.tr",
+     "tier": "TIER_3",
+     "url": "https://aa.com.tr/en/europe/german-court-finds-asylum-seekers-rights-violated-after-months-stranded-at-frankfurt-airport/4176101",
+     "words": 240,
+     "sha256": "48a4712273fe6b857dbb67ea03dfbd9338d2fa81da7e5e4dbd9e8589d05ec1ac"
+    }
+   ],
+   "faults": [
+    {
+     "field": "deck",
+     "text": "Federal Constitutional Court finds accelerated border procedures violated two Somali women's right to legal protection, orders their entry into Germany.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "cover_line",
+     "text": "Court orders entry for two women",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    },
+    {
+     "field": "broadcast_script",
+     "text": "The court ordered their entry into Germany.",
+     "kinds": [
+      "unsupported"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "the accelerated border asylum procedures at Frankfurt Airport violated the fundamental right to effective legal protection of two Somali women",
+     "why": "the reports have the women's right violated in the handling of their cases, and the court fault a lower court's review"
+    },
+    {
+     "field": "world_line",
+     "text": "The ruling reinforces legal protections for asylum seekers under accelerated border procedures in Germany.",
+     "why": "a line that weighs; a rights group says as much"
+    },
+    {
+     "field": "summary",
+     "text": "Following the ruling, the Federal Office for Migration and Refugees granted the women permission to enter Germany.",
+     "why": "one report says so; another has them allowed in in November"
+    }
+   ]
+  },
+  {
+   "id": "st-7e5711b9d2c89ab0",
+   "written": "2026-12-30T23:54:53Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Cuba vows never to kneel after US airstrike; talks underway",
+    "deck": "Cuban President Diaz-Canel rejects US demands after Monday's bombing of Havana naval shipyard, as Trump administration presses for end to communist government.",
+    "cover_line": "Cuba defies US after airstrike",
+    "crawl": "ESCALATION: Cuba defies US after airstrike, talks reported",
+    "world_line": "Too early to say.",
+    "broadcast_script": "Cuban President Miguel Diaz-Canel vowed his country will never kneel to the US after Monday's airstrike on Havana. President Trump said the strike targeted drones and torpedoes threatening the US. Secretary of State Marco Rubio is holding talks with Cuban officials, while the UN and Pope Leo XIV called for restraint. Flights to Cuba are resuming.",
+    "summary": "Cuban President Miguel Diaz-Canel vowed Wednesday that his country will never “kneel” before the US “empire,” following Monday’s US airstrike on a Havana naval shipyard. President Donald Trump said the facility housed drones and torpedoes posing a security threat, and warned of further attacks unless Cuba ends its communist government. Diaz-Canel denied the threat, saying the targeted drones were commercial and some facilities produced household appliances. US Secretary of State Marco Rubio said Washington’s goal is democratic elections, not domination, and reported “extremely good talks” with unnamed Cuban figures, identified by media as Raul Guillermo Rodriguez Castro. The strike, the first direct US attack on Cuba since 1961, drew condemnation from China, Russia, and Britain at the UN. Secretary-General Antonio Guterres urged restraint. Pope Leo XIV called for dialogue. The FAA reopened most Cuban airspace to US airlines. Cuban human rights groups reported at least seven opposition figures detained since the bombing; Amnesty International demanded their release."
+   },
+   "sources": [
+    {
+     "outlet": "nzherald.co.nz",
+     "tier": "TIER_3",
+     "url": "https://www.nzherald.co.nz/world/cuba-vows-never-to-kneel-before-us-after-airstrike/QM3PP2EHTRBL5GPJPOUMM5WRF4/",
+     "words": 760,
+     "sha256": "10eb3f25a300157b4e3a05088f25195c3257dd7a36c7a02e83e1f27c23334c5b"
+    },
+    {
+     "outlet": "newindianexpress.com",
+     "tier": "TIER_3",
+     "url": "https://www.newindianexpress.com/world/2026/Dec/30/will-never-surrender-and-kneel-cuba-sends-firm-response-to-us-empire-after-military-airstrikes",
+     "words": 731,
+     "sha256": "c5bbdc6680c75f68f5ae62b5d1a2fdf8b759eadfc8170a088cbac52e70e4fd77"
+    },
+    {
+     "outlet": "thesun.ng",
+     "tier": "TIER_3",
+     "url": "https://thesun.ng/we-will-never-kneel-cuban-president-defies-us-after-airstrike/",
+     "words": 508,
+     "sha256": "670790cc9dfd3e4f89984842181f5e0e2d87cb7e2cb35d7884c3d2a6dd4b41c2"
+    }
+   ],
+   "faults": [
+    {
+     "field": "summary",
+     "text": "US Secretary of State Marco Rubio said Washington’s goal is democratic elections, not domination, and reported “extremely good talks” with unnamed Cuban figures, identified by media as Raul Guillermo Rodriguez Castro.",
+     "kinds": [
+      "speaker"
+     ],
+     "led_by": null
+    }
+   ],
+   "left": [
+    {
+     "field": "summary",
+     "text": "warned of further attacks unless Cuba ends its communist government",
+     "why": "the report has him warn of further attacks and expect an end to communist rule, and says he has not detailed his demands"
+    },
+    {
+     "field": "summary",
+     "text": "drew condemnation from China, Russia, and Britain at the UN",
+     "why": "the report has 'criticism'"
+    },
+    {
+     "field": "broadcast_script",
+     "text": "while the UN and Pope Leo XIV called for restraint",
+     "why": "the Pope called for dialogue"
+    },
+    {
+     "field": "summary",
+     "text": "saying the targeted drones were commercial",
+     "why": "he said many of them are"
+    }
+   ]
+  },
+  {
+   "id": "st-93acb7e5b02c2fab",
+   "written": "2026-12-30T21:24:14Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Trump signs bill to protect giant sequoias from wildfires",
+    "deck": "The Save Our Sequoias Act streamlines forest thinning around groves and requires annual work on at least three groves, bypassing full environmental review for smaller projects.",
+    "cover_line": "Trump signs sequoia protection bill",
+    "crawl": "ESCALATION: Trump signs bill to protect giant sequoias from wildfires",
+    "world_line": "Too early to say.",
+    "broadcast_script": "President Trump signed the Save Our Sequoias Act into law. The bill speeds up forest thinning around giant sequoia groves and requires work on at least three groves each year. It also lets some projects skip full environmental review. A broader wildfire bill failed to pass Congress.",
+    "summary": "President Trump signed the Save Our Sequoias Act into law on Tuesday, according to the bill's primary sponsor, Rep. Vince Fong (R-Bakersfield). The legislation addresses the loss of nearly a fifth of all mature giant sequoias — the world's largest trees by volume, found only in California's Sierra Nevada — to worsening wildfires over the past decade. The act streamlines approvals for thinning vegetation around sequoia groves and for replanting groves already devastated by fire. It requires the federal government to conduct plant removal work around at least three groves per year and prioritizes sequoia groves in reforestation efforts. The law also directs national forests and national parks to work with the state of California and the Tule River Indian Tribe to assess grove conditions and develop a protection strategy. Projects up to 2,000 acres within groves and 3,000 acres in surrounding areas may bypass full environmental review. Critics, including the John Muir Project, say the act removes guardrails that allow environmental groups to halt potentially harmful projects. A more ambitious bill, the Fix Our Forests Act, which would have applied similar streamlining nationwide and created community wildfire defense programs, failed to pass Congress after years of negotiation. Trump also signed the Bipartisan American Affordability and Jobs Act on Dec. 3, which reshapes energy project permitting."
+   },
+   "sources": [
+    {
+     "outlet": "latimes.com",
+     "tier": "TIER_1",
+     "url": "https://www.latimes.com/environment/story/2026-12-30/trump-signs-bill-to-protect-californias-giant-sequoias-from-wildfire",
+     "words": 1004,
+     "sha256": "83a50fadad93308319aeec306951907a0edadb87959ab1f7f0e953f1df9e026b"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "broadcast_script",
+     "text": "A broader wildfire bill failed to pass Congress.",
+     "why": "the report has it 'left effectively dead in Congress', which sits until Jan. 3 with no voting day left"
+    }
+   ]
+  },
+  {
+   "id": "st-e52275911c38aff5",
+   "written": "2026-12-30T21:24:14Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Trump signs bill establishing Tulsa Greenwood District national monument",
+    "deck": "President Trump signed legislation authorizing a national monument for Tulsa's Greenwood District, site of the 1921 race massacre, after bipartisan congressional approval.",
+    "cover_line": "Monument framework signed into law",
+    "crawl": "ESCALATION: Trump signs bill for Tulsa Greenwood District national monument",
+    "world_line": "The law authorizes a national monument preserving the history of a Black community destroyed in the 1921 Tulsa Race Massacre, placing it in the National Park System.",
+    "broadcast_script": "President Trump signed the Greenwood District-Black Wall Street National Monument Establishment Act on December 29. The law authorizes a national monument in Tulsa's Greenwood District, site of the 1921 race massacre. An advisory commission with descendant representatives is established to guide development. The law provides for the National Park Service to manage the monument once sufficient land is acquired.",
+    "summary": "President Donald Trump signed the Greenwood District-Black Wall Street National Monument Establishment Act into law on December 29, 2026, authorizing the creation of Oklahoma's first national monument. The legislation, known as Senate Bill 1051, received final congressional approval in December 2026 after being introduced in December 2023. The law provides a framework for establishing a national monument to preserve the history of Greenwood and the 1921 Tulsa Race Massacre. The National Park Service is to manage the monument once the secretary of the Interior determines sufficient land has been acquired. The law also establishes an 11-member advisory commission, with seven positions reserved for descendants of people who lived or worked in Greenwood in 1921. Tulsa organizations including Greenwood Rising, the Greenwood Trust, and the Greenwood Arts & Cultural Society released statements celebrating the legislation and recognizing community advocates, local lawmakers, and the Cherokee Nation. Sam Combs, Greenwood Rising board chair, said the recognition ensures Greenwood's history will be preserved and shared with future generations. The organizations emphasized the recognition belongs first to survivors of the 1921 Tulsa Race Massacre and their descendants, including Mother Lessie Benningfield Randle and the late Mother Viola Fletcher."
+   },
+   "sources": [
+    {
+     "outlet": "newson6.com",
+     "tier": "TIER_3",
+     "url": "https://www.newson6.com/tulsa-race-massacre/black-wall-street-national-monument-signed-tulsa",
+     "words": 561,
+     "sha256": "8a45218e468a82c92fd522ac4b7baca575ae003a9e1a018f18c345c2101ba7ce"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "summary",
+     "text": "on December 29, 2026",
+     "why": "one report has Dec. 29, the other 'Monday, Dec. 28'"
+    },
+    {
+     "field": "summary",
+     "text": "recognizing community advocates, local lawmakers, and the Cherokee Nation",
+     "why": "one of the three organisations thanked these"
+    }
+   ]
+  },
+  {
+   "id": "st-ed039335f052e0ef",
+   "written": "2026-12-30T21:24:14Z",
+   "prompt": "prompt.story.v10",
+   "read": [
+    "speaker",
+    "claim",
+    "unsupported"
+   ],
+   "lines": {
+    "headline": "Centre likely to release Rs 4,000 crore drought relief for Karnataka",
+    "deck": "Union Minister H.D. Kumaraswamy says high-level committee approved around Rs 4,000 crore for Karnataka drought relief.",
+    "cover_line": null,
+    "crawl": "ESCALATION: Centre likely to release Rs 4,000 crore drought relief for Karnataka",
+    "world_line": "Central drought relief for Karnataka highlights federal-state tension over disaster funding.",
+    "broadcast_script": "The Centre is likely to release around Rs 4,000 crore in drought relief for Karnataka within days. Union Minister H.D. Kumaraswamy said a high-level committee approved the amount based on a central team's visit. Karnataka had sought Rs 22,400.58 crore for drought losses estimated at Rs 62,481 crore.",
+    "summary": "The Centre is likely to release around Rs 4,000 crore in drought relief to Karnataka within days, Union Minister H.D. Kumaraswamy said on Wednesday. The High-Level Committee approved the amount based on a central team's visit, he told a press conference in New Delhi. Karnataka had sought Rs 22,400.58 crore under the National Disaster Response Fund for drought losses estimated at Rs 62,481 crore. The state also requested Rs 7,943 crore for drinking water, livestock management and fodder. Kumaraswamy criticised the state government for making politically motivated allegations instead of engaging with central ministers. He said nearly six lakh people had migrated for employment and claimed around 3,500 farmers had died by suicide. The Centre had earlier released Rs 1,900 crore for rural employment generation, of which the state used Rs 500 crore, he said. The 16th Finance Commission recommended Rs 6,847 crore for Karnataka's State Disaster Response Fund over five years."
+   },
+   "sources": [
+    {
+     "outlet": "prokerala.com",
+     "tier": "TIER_3",
+     "url": "https://www.prokerala.com/news/articles/a1855508.html",
+     "words": 496,
+     "sha256": "a2358a5a87e78bfbb5832b69578a266b6014e09384bd1c7d31ee0c7f3031bba8"
+    },
+    {
+     "outlet": "livemint.com",
+     "tier": "TIER_3",
+     "url": "https://www.livemint.com/news/india/centre-approves-10-339-crore-in-drought-relief-for-maharashtra-karnataka-11798631950765.html",
+     "words": 186,
+     "sha256": "9268807ebaa18be0d21797e1ec5eeae03bf7cce6957c1dda4b1624312e40cbc1"
+    }
+   ],
+   "faults": [],
+   "left": [
+    {
+     "field": "headline",
+     "text": "Centre likely to release Rs 4,000 crore drought relief for Karnataka",
+     "why": "the minister's words of the morning; later reports of the story have the Centre approve Rs 3,957.83 crore and release Rs 2,762.27 crore after a deduction: put to the owner"
+    },
+    {
+     "field": "summary",
+     "text": "The Centre is likely to release around Rs 4,000 crore in drought relief to Karnataka within days, Union Minister H.D.",
+     "why": "the minister's words of the morning; later reports of the story have the Centre approve Rs 3,957.83 crore and release Rs 2,762.27 crore after a deduction: put to the owner"
+    }
+   ]
   }
  ]
 }
